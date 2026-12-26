@@ -3,6 +3,7 @@
 from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 from ..browser_types import (
     BackendType,
@@ -18,6 +19,19 @@ class BrowserBackend(ABC):
     """Abstract base class for all browser backends."""
 
     backend_type: BackendType
+    allow_domains: set[str] | None = None
+
+    def _check_allow_domains(self, url: str) -> None:
+        """Raise PermissionError if `allow_domains` is configured and `url` is outside it."""
+        domains = self.allow_domains or getattr(getattr(self, "config", None), "allow_domains", None)
+        if not domains:
+            return
+        normalized = {d.lower() for d in domains}
+        host = (urlparse(url).hostname or "").lower()
+        if not any(host == d or host.endswith(f".{d}") for d in normalized):
+            raise PermissionError(
+                f"URL host {host!r} is outside allow_domains {sorted(normalized)}"
+            )
 
     @abstractmethod
     async def initialize(

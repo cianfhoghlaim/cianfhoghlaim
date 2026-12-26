@@ -81,10 +81,17 @@ DEFAULT_PIPELINE_ALLOCATIONS: dict[str, int] = {
 
 
 def _get_con() -> Any:
-    """Open the MotherDuck / DuckLake connection."""
+    """Open the lakehouse connection honoring `CIANFHOGHLAIM_LAKEHOUSE_MODE`."""
+    import os
+
     import duckdb
 
-    return duckdb.connect("md:cianfhoghlaim")
+    from dlt_sources.common.lakehouse_mode import resolve_lakehouse_mode
+
+    mode = resolve_lakehouse_mode(default="motherduck")
+    if mode == "motherduck":
+        return duckdb.connect(os.getenv("CIANFHOGHLAIM_MOTHERDUCK_DB", "md:cianfhoghlaim"))
+    return duckdb.connect(os.getenv("CIANFHOGHLAIM_LOCAL_DUCKDB", ":memory:"))
 
 
 @asset(

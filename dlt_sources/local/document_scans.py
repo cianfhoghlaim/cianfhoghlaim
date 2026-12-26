@@ -138,7 +138,7 @@ def apple_photos_documents_source(
     DocumentRoutedRow
         One row per document scan, with paperless-ngx routing metadata.
     """
-    return _documents_router(include_gps=include_gps)
+    return _documents_router(include_gps=include_gps, base_path=base_path)
 
 
 @dlt.resource(
@@ -146,7 +146,10 @@ def apple_photos_documents_source(
     write_disposition="merge",
     primary_key="photo_id",
 )
-def _documents_router(include_gps: bool) -> Iterator[dict[str, Any]]:
+def _documents_router(
+    include_gps: bool,
+    base_path: str | pathlib.Path = "",
+) -> Iterator[dict[str, Any]]:
     """Read apple_photos where is_document_scan=true → route to paperless.
 
     This is a 2-stage pipeline:
@@ -173,10 +176,33 @@ def _documents_router(include_gps: bool) -> Iterator[dict[str, Any]]:
         return iter([])
 
     try:
-        conn = duckdb.connect("md:cianfhoghlaim")
+        from dlt_sources.common.lakehouse_mode import resolve_lakehouse_mode
+
+        mode = resolve_lakehouse_mode(
+            source_path=base_path or "stedding/apple_photos",
+            default="local",
+        )
+        if mode == "motherduck":
+            db_uri = os.environ.get("CIANFHOGHLAIM_MOTHERDUCK_DB", "md:cianfhoghlaim")
+            conn = duckdb.connect(db_uri)
+        else:
+            local_db = pathlib.Path(
+                os.environ.get(
+                    "CIANFHOGHLAIM_LOCAL_DUCKDB",
+                    "stedding/lakehouse/apple_photos.duckdb",
+                )
+            )
+            if not local_db.is_file():
+                logger.info(
+                    "apple_photos_documents_source: local duckdb %s not found (mode=%s); returning empty source",
+                    local_db,
+                    mode,
+                )
+                return iter([])
+            conn = duckdb.connect(str(local_db), read_only=True)
     except Exception as e:
         logger.warning(
-            "apple_photos_documents_source: cannot connect to md:cianfhoghlaim: %s",
+            "apple_photos_documents_source: cannot connect to lakehouse: %s",
             e,
         )
         return iter([])

@@ -41,6 +41,16 @@ processors:
     check_interval: 1s
     limit_percentage: 80
     spike_limit_percentage: 20
+  # Drop private/vault (stedding/) spans before any SaaS Logfire cloud egress.
+  filter/drop_private_vault:
+    error_mode: ignore
+    traces:
+      span:
+        - 'attributes["sensitivity.tier"] == "private"'
+        - 'attributes["sensitivity.tier"] == "vault"'
+        - 'resource.attributes["sensitivity.tier"] == "private"'
+        - 'resource.attributes["sensitivity.tier"] == "vault"'
+        - 'resource.attributes["deployment.zone"] == "stedding"'
   # Resource attributes that let Logfire group traces by service.
   resource/logfire_metadata:
     attributes:
@@ -63,6 +73,10 @@ exporters:
     timeout: 30s
     headers:
       Authorization: "Basic ${env:LANGFUSE_AUTH_HEADER}"
+  # MLflow tracking — forwards via OTLP/HTTP to mlflow:5000/api/2.0/mlflow/traces
+  otlphttp/mlflow:
+    endpoint: http://mlflow:5000/api/2.0/mlflow/traces
+    timeout: 30s
   # Local debug logging so we can see OTEL pipeline activity.
   debug:
     verbosity: basic
@@ -71,7 +85,7 @@ exporters:
 
 extensions:
   health_check:
-    endpoint: 0.0.0.0:8888
+    endpoint: 0.0.0.0:13133
   pprof:
     endpoint: 0.0.0.0:1777
   zpages:
@@ -80,11 +94,14 @@ extensions:
 service:
   extensions: [health_check, pprof, zpages]
   pipelines:
-    traces:
+    traces/selfhosted:
       receivers: [otlp]
       processors: [memory_limiter, resource/logfire_metadata, batch]
-      # Fan-out: every trace goes to BOTH logfire cloud AND langfuse.
-      exporters: [logfire, otlphttp/langfuse, debug]
+      exporters: [otlphttp/langfuse, otlphttp/mlflow, debug]
+    traces/logfire_cloud:
+      receivers: [otlp]
+      processors: [memory_limiter, resource/logfire_metadata, filter/drop_private_vault, batch]
+      exporters: [logfire]
   telemetry:
     metrics:
       address: 0.0.0.0:8889

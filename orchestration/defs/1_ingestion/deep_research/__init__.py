@@ -28,6 +28,11 @@ from scripts.deep_research.gdrive_sync import (
     MANIFEST_FILENAME,
     sync_gdrive_deep_research,
 )
+from .governance import (
+    deep_research_budget_asset,
+    deep_research_quality_check,
+    deep_research_trigger_sensor,
+)
 
 GROUP_INGEST = "1_ingestion_deep_research"
 GROUP_INDEX = "3_model_lifecycle_deep_research"
@@ -188,11 +193,14 @@ deep_research_daily_sync_schedule = dg.ScheduleDefinition(
 
 
 __all__ = [
+    "deep_research_budget_asset",
     "deep_research_chunks",
     "deep_research_daily_sync_schedule",
     "deep_research_graph_edges",
     "deep_research_lakehouse",
     "deep_research_manifest_sensor",
+    "deep_research_quality_check",
     "deep_research_sync_job",
+    "deep_research_trigger_sensor",
     "gdrive_deep_research_exports",
 ]

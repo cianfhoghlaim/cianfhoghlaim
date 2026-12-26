@@ -44,9 +44,17 @@ def docs_index_memory_job(context) -> dict[str, Any]:
     )
 
     try:
+        import os
+
         import duckdb
 
-        con = duckdb.connect("md:cianfhoghlaim")
+        from dlt_sources.common.lakehouse_mode import resolve_lakehouse_mode
+
+        mode = resolve_lakehouse_mode(default="motherduck")
+        if mode == "motherduck":
+            con = duckdb.connect(os.getenv("CIANFHOGHLAIM_MOTHERDUCK_DB", "md:cianfhoghlaim"))
+        else:
+            con = duckdb.connect(os.getenv("CIANFHOGHLAIM_LOCAL_DUCKDB", ":memory:"))
     except Exception as exc:
         context.log.warning(f"docs_index_memory_job.connection_failed: {exc}")
         return {"status": "error", "error": str(exc)}

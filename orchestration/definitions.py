@@ -7,6 +7,7 @@ British Isles curriculum schedules.
 """
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Any
 
@@ -15,13 +16,15 @@ import structlog
 
 _locket_env = Path("/run/secrets/locket/secrets.env")
 _env_file = Path(__file__).parent.parent / ".env"
+_locket_present = _locket_env.exists() or os.getenv("IN_DOCKER") == "1"
 
 if _locket_env.exists():
     from dotenv import load_dotenv
     load_dotenv(_locket_env)
 if _env_file.exists():
     from dotenv import load_dotenv
-    load_dotenv(_env_file, override=True)
+    # Keep Locket/container-injected secrets authoritative in Docker; only override locally.
+    load_dotenv(_env_file, override=not _locket_present)
 
 logger = structlog.get_logger(__name__)
 

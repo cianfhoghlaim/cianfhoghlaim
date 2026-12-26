@@ -60,8 +60,8 @@ def write_status(lakehouse_uri: str, status: dict) -> None:
     try:
         con.execute(
             """
-            CREATE SCHEMA IF NOT EXISTS cianfhoghlaim.education.filesystem._audit;
-            CREATE TABLE IF NOT EXISTS cianfhoghlaim.education.filesystem._audit.daily_sync_status (
+            CREATE SCHEMA IF NOT EXISTS education_filesystem__audit;
+            CREATE TABLE IF NOT EXISTS education_filesystem__audit.daily_sync_status (
                 flight_name VARCHAR,
                 sync_at TIMESTAMP,
                 exit_code INT,
@@ -73,7 +73,7 @@ def write_status(lakehouse_uri: str, status: dict) -> None:
         )
         con.execute(
             """
-            INSERT INTO cianfhoghlaim.education.filesystem._audit.daily_sync_status
+            INSERT INTO education_filesystem__audit.daily_sync_status
             VALUES (?, ?, ?, ?, ?, ?)
             """,
             [

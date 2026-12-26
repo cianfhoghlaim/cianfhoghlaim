@@ -52,8 +52,14 @@ class StagehandBackend(BrowserBackend):
 
     backend_type = BackendType.STAGEHAND_LOCAL
 
-    def __init__(self, config: BrowserConfig | None = None):
+    def __init__(
+        self,
+        config: BrowserConfig | None = None,
+        *,
+        allow_domains: set[str] | None = None,
+    ):
         self.config = config or get_config()
+        self.allow_domains = {d.lower() for d in allow_domains} if allow_domains else None
         self._client: AsyncStagehand | None = None
         self._session = None
         self._playwright = None
@@ -225,6 +231,7 @@ class StagehandBackend(BrowserBackend):
         wait_until: str = "load",
         timeout: float | None = None,
     ) -> NavigationResult:
+        self._check_allow_domains(url)
         await self._ensure_session()
         start_time = time.perf_counter()
 

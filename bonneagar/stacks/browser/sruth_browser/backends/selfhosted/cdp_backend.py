@@ -27,8 +27,14 @@ class CDPBackend(BrowserBackend):
 
     backend_type = BackendType.CDP_LOCAL
 
-    def __init__(self, config: BrowserConfig | None = None):
+    def __init__(
+        self,
+        config: BrowserConfig | None = None,
+        *,
+        allow_domains: set[str] | None = None,
+    ):
         self.config = config or get_config()
+        self.allow_domains = {d.lower() for d in allow_domains} if allow_domains else None
         self._playwright: Any = None
         self._browser: Any = None
         self._context: Any = None
@@ -144,6 +150,7 @@ class CDPBackend(BrowserBackend):
         timeout: float | None = None,
     ) -> NavigationResult:
         """Navigate to URL using CDP."""
+        self._check_allow_domains(url)
         if not self._page:
             raise BackendError("CDP not initialized", self.backend_type)
 

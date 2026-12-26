@@ -1,0 +1,68 @@
+# =============================================================================
+# DEPLOY DAGSTER OCI — arm1-oci GitOps Rollout, Healthcheck & Workspace Reload
+# =============================================================================
+# Pulled automatically by Komodo Core v2.4+ via ResourceSync
+# (`bonneagar/komodo/resource-syncs/arm1-oci.toml`, every 60s).
+# Pin immutable tags via DAGSTER_OCI_IMAGE=ghcr.io/cianfhoghlaim/dagster-oci:sha-<12>
+# Rollback = revert the image tag commit on `main` and re-run this procedure.
+# =============================================================================
+
+[[action]]
+name = "pull-dagster-oci"
+type = "command"
+description = "Pull pinned DAGSTER_OCI_IMAGE for dagster and dagster-daemon"
+command = """
+cd /home/ubuntu/cianfhoghlaim/bonneagar/stacks/dagster
+docker compose -f compose.oci.yaml pull dagster dagster-daemon
+"""
+timeout = 180
+
+[[action]]
+name = "deploy-dagster-oci"
+type = "command"
+description = "Roll out dagster-unified and dagster-daemon with --remove-orphans"
+command = """
+cd /home/ubuntu/cianfhoghlaim/bonneagar/stacks/dagster
+docker compose -f compose.oci.yaml up -d --remove-orphans dagster dagster-daemon
+"""
+timeout = 120
+
+[[action]]
+name = "wait-dagster-health"
+type = "command"
+description = "Poll Dagster webserver /server_info on 127.0.0.1:3335 until healthy"
+command = """
+for i in $(seq 1 24); do
+  if curl -fsS http://127.0.0.1:3335/server_info >/dev/null; then
+    echo "Dagster healthy on attempt $i"
+    exit 0
+  fi
+  sleep 5
+done
+echo "Dagster did not become healthy within 120s"
+exit 1
+"""
+timeout = 150
+
+[[action]]
+name = "reload-workspace"
+type = "command"
+description = "Trigger Dagster GraphQL reloadWorkspace so updated definitions load cleanly"
+command = """
+curl -fsS -X POST http://127.0.0.1:3335/graphql \
+  -H "Content-Type: application/json" \
+  -d '{"query":"mutation { reloadWorkspace { __typename } }"}'
+echo ""
+"""
+timeout = 60
+
+[[action]]
+name = "verify-otel-egress-guard"
+type = "command"
+description = "Confirm OTEL collector keeps filter/drop_private_vault before SaaS Logfire export"
+command = """
+grep -q "filter/drop_private_vault" /home/ubuntu/cianfhoghlaim/bonneagar/stacks/lakehouse/otel-collector.yaml
+grep -q "filter/drop_private_vault" /home/ubuntu/cianfhoghlaim/bonneagar/stacks/logfire/config/otelcol.yaml
+echo "OTEL egress guard verified"
+"""
+timeout = 30

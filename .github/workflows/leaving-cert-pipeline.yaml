@@ -1,5 +1,5 @@
 name: leaving-cert-pipeline
-description: "Leaving Certificate 2026 — daily resource pipeline build"
+description: "Leaving Certificate — scheduled/manual resource pipeline build (orchestration.definitions)"
 
 on:
   workflow_dispatch:
@@ -9,8 +9,11 @@ on:
         type: string
         default: ""
   schedule:
-    # Daily at 06:00 UTC during the exam window (5-11 June 2026)
+    # Daily at 06:00 UTC during the exam window (5-11 June)
     - cron: "0 6 5-11 6 *"
+
+permissions:
+  contents: read
 
 jobs:
   pipeline:
@@ -19,35 +22,31 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v4
-        with:
-          version: "0.5.x"
+        uses: astral-sh/setup-uv@v5
 
-      - name: Set up Python
+      - name: Set up Python 3.12 and sync dependencies
         run: |
           uv python install 3.12
-          uv venv --python 3.12
+          uv sync --frozen --no-dev
 
-      - name: Install with source (oideachais data platform)
-        run: uv pip install -e oideachais/
-
-      - name: Run per-subject pipeline
+      - name: Run per-subject pipeline via orchestration.definitions
         env:
           R2_ACCESS_KEY: ${{ secrets.R2_ACCESS_KEY }}
           R2_SECRET_KEY: ${{ secrets.R2_SECRET_KEY }}
           MOTHERDUCK_TOKEN: ${{ secrets.MOTHERDUCK_TOKEN }}
-          OPENCODE_GO_API_KEY: ${{ secrets.OPENCODE_GO_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           USE_DUCKLAKE: "false"
+          USE_LOCAL_SCRAPES: "true"
         run: |
           if [ -n "${{ inputs.subject }}" ]; then
-            DAGSTER_HOME=. uv run dagster job execute \
-              -m oideachais.data_platform.dagster_defs.definitions \
+            DAGSTER_HOME=. uv run --no-sync dagster job execute \
+              -m orchestration.definitions \
               -j leaving_cert_${{ inputs.subject }}
           else
-            DAGSTER_HOME=. uv run dagster job execute \
-              -m oideachais.data_platform.dagster_defs.definitions \
+            DAGSTER_HOME=. uv run --no-sync dagster job execute \
+              -m orchestration.definitions \
               -j leaving_cert_full
           fi

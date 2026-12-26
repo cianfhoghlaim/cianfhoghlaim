@@ -1956,11 +1956,11 @@ wait
 """
 
 [tasks."web:dev:full"]
-description = "Start self-hosted web dev environment + check local Gemma 4 (:8888), FastAPI AG-UI (:8000), and Media Studio (:8890)"
+description = "Start self-hosted web dev environment + check local Gemma 4 (:8888), FastAPI AG-UI (:8002), and Media Studio (:8890)"
 run = """
 #!/usr/bin/env bash
 set -euo pipefail
-for svc in "Gemma4:http://127.0.0.1:8888/v1/models" "FastAPI-AGUI:http://127.0.0.1:8000/health" "MediaStudio:http://127.0.0.1:8890/health" "Komodo:http://127.0.0.1:9120" "Glance:http://127.0.0.1:8080"; do
+for svc in "Gemma4:http://127.0.0.1:8888/v1/models" "FastAPI-AGUI:http://127.0.0.1:8002/health" "MediaStudio:http://127.0.0.1:8890/health" "Komodo:http://127.0.0.1:9120" "Glance:http://127.0.0.1:8086"; do
   name="${svc%%:*}"
   url="${svc#*:}"
   if curl -fsS --max-time 1 "$url" >/dev/null 2>&1; then
@@ -2550,6 +2550,18 @@ run = 'uv run --no-sync python scripts/deep_research/iac_queue.py record "$@"'
 [tasks."research:prompts:budget"]
 description = "RESEARCH prompts:budget — Print rolling 24h/30d Deep Research tier budget summary as JSON"
 run = 'uv run --no-sync python scripts/deep_research/iac_queue.py budget "$@"'
+
+[tasks."mcp:smoke:core"]
+description = "MCP smoke:core — Check core zero-cost MCP servers (codeolas, cocoindex-code, gemini-docs, crawl4ai, dlt-workspace-mcp, design-system, chrome)"
+run = '''
+for srv in codeolas cocoindex-code gemini-docs crawl4ai dlt-workspace-mcp design-system chrome; do
+  bash scripts/mcp_smoke.sh "$srv"
+done
+'''
+
+[tasks."context:fresh"]
+description = "CONTEXT fresh — Validate Códeolas catalog and sync software_stack upstream docs for fresh agent context"
+run = 'uv run --no-sync codeolas validate && uv run --no-sync codeolas sync --domain software_stack "$@"'
 
 [tasks."devops:arm1:bootstrap"]
 description = "DEVOPS arm1:bootstrap — Converge Oracle Cloud Free Tier (arm1-oci) repos, Forgejo (:3030), Paseo (:6767), and toolchains"

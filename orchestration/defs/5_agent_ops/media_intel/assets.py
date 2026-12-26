@@ -79,6 +79,7 @@ media_intel_daily = ScheduleDefinition(
 )
 
 defs = Definitions(
+    assets=[media_descriptor_agent_run],
     jobs=[media_intel_job],
     schedules=[media_intel_daily],
 )

@@ -8,7 +8,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.dagster.oci
-    image: cianfhoghlaim/dagster-oci:latest
+    image: ${DAGSTER_OCI_IMAGE:-ghcr.io/cianfhoghlaim/dagster-oci:latest}
     container_name: dagster-unified
     restart: unless-stopped
     entrypoint: ["dagster-webserver", "-h", "0.0.0.0", "-p", "3000", "-w", "/opt/dagster/home/workspace.yaml"]
@@ -17,6 +17,9 @@ services:
     env_file:
       - /etc/komodo/lakehouse.env
     environment:
+      IN_DOCKER: "1"
+      CIANFHOGHLAIM_EMBED_MODEL: google/embeddinggemma-2
+      CIANFHOGHLAIM_EMBED_DIM: "768"
       DAGSTER_HOME: /opt/dagster/home
       DAGSTER_PG_HOST: lakehouse-postgres
       DAGSTER_PG_PORT: "5432"
@@ -47,7 +50,7 @@ services:
       - newt_default
 
   dagster-daemon:
-    image: cianfhoghlaim/dagster-oci:latest
+    image: ${DAGSTER_OCI_IMAGE:-ghcr.io/cianfhoghlaim/dagster-oci:latest}
     container_name: dagster-daemon
     restart: unless-stopped
     entrypoint: ["dagster-daemon", "run", "-w", "/opt/dagster/home/workspace.yaml"]
@@ -56,6 +59,9 @@ services:
     env_file:
       - /etc/komodo/lakehouse.env
     environment:
+      IN_DOCKER: "1"
+      CIANFHOGHLAIM_EMBED_MODEL: google/embeddinggemma-2
+      CIANFHOGHLAIM_EMBED_DIM: "768"
       DAGSTER_HOME: /opt/dagster/home
       DAGSTER_PG_HOST: lakehouse-postgres
       DAGSTER_PG_PORT: "5432"

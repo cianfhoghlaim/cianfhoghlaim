@@ -27,8 +27,14 @@ class SkyvernBackend(ResearchCapableBackend):
 
     backend_type = BackendType.SKYVERN_LOCAL
 
-    def __init__(self, config: BrowserConfig | None = None):
+    def __init__(
+        self,
+        config: BrowserConfig | None = None,
+        *,
+        allow_domains: set[str] | None = None,
+    ):
         self.config = config or get_config()
+        self.allow_domains = {d.lower() for d in allow_domains} if allow_domains else None
         self._client: httpx.AsyncClient | None = None
 
     async def initialize(self) -> None:
@@ -63,6 +69,7 @@ class SkyvernBackend(ResearchCapableBackend):
         timeout: float | None = None,
     ) -> NavigationResult:
         """Navigate using Skyvern task."""
+        self._check_allow_domains(url)
         if not self._client:
             raise BackendError("Skyvern not initialized", self.backend_type)
 

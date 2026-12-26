@@ -1,0 +1,83 @@
+name: Data Pipeline & Observability CI
+
+on:
+  pull_request:
+    paths:
+      - "dlt_sources/**"
+      - "orchestration/**"
+      - "baml_src/**"
+      - "scripts/deep_research/**"
+      - "docs/examples/antigravity/prompts/deep_research/**"
+      - "bonneagar/stacks/dagster/**"
+      - "bonneagar/stacks/lakehouse/**"
+      - "bonneagar/stacks/logfire/**"
+      - "bonneagar/stacks/mlflow/**"
+      - "bonneagar/stacks/langfuse/**"
+      - ".github/workflows/data-pipeline-ci.yaml"
+  push:
+    branches: [main, develop]
+    paths:
+      - "dlt_sources/**"
+      - "orchestration/**"
+      - "baml_src/**"
+      - "scripts/deep_research/**"
+      - "docs/examples/antigravity/prompts/deep_research/**"
+      - "bonneagar/stacks/dagster/**"
+      - "bonneagar/stacks/lakehouse/**"
+      - "bonneagar/stacks/logfire/**"
+      - "bonneagar/stacks/mlflow/**"
+      - "bonneagar/stacks/langfuse/**"
+      - ".github/workflows/data-pipeline-ci.yaml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-data-pipeline:
+    name: Validate DLT, Dagster, IaC Prompts & OTEL Guards
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      USE_LOCAL_SCRAPES: "true"
+      CIANFHOGHLAIM_OFFLINE_ONLY: "1"
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Set up Python 3.12 and sync dependencies
+        run: |
+          uv python install 3.12
+          uv sync --frozen
+
+      - name: Lint DLT paths and nested hints
+        run: |
+          if [ -f scripts/lint_dlt_paths.py ]; then uv run --no-sync python scripts/lint_dlt_paths.py; fi
+          if [ -f scripts/lint_dlt_nested_hints.py ]; then uv run --no-sync python scripts/lint_dlt_nested_hints.py; fi
+
+      - name: Verify Deep Research IaC prompts (zero Zone-B egress)
+        run: uv run --no-sync python scripts/deep_research/iac_queue.py verify-prompts
+
+      - name: Verify OTEL collector egress filter & MLflow fan-out
+        run: |
+          uv run --no-sync python - <<'PY'
+          import pathlib, yaml
+          for p in [
+              "bonneagar/stacks/lakehouse/otel-collector.yaml",
+              "bonneagar/stacks/logfire/config/otelcol.yaml",
+          ]:
+              doc = yaml.safe_load(pathlib.Path(p).read_text())
+              assert "filter/drop_private_vault" in doc["processors"], f"Missing egress filter in {p}"
+              assert "traces/selfhosted" in doc["service"]["pipelines"], f"Missing selfhosted pipeline in {p}"
+              assert "traces/logfire_cloud" in doc["service"]["pipelines"], f"Missing logfire_cloud pipeline in {p}"
+              assert "otlphttp/mlflow" in doc["exporters"], f"Missing MLflow exporter in {p}"
+              assert doc["extensions"]["health_check"]["endpoint"] != "0.0.0.0:8888", f"Port 8888 collision in {p}"
+              print("OK:", p)
+          PY
+
+      - name: Ruff check (changed pipeline modules)
+        run: uv run --no-sync ruff check scripts/deep_research orchestration/defs/1_ingestion/deep_research
+
+      - name: Strict Dagster definitions check
+        run: uv run --no-sync dg check defs

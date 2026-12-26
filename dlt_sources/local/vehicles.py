@@ -191,7 +191,7 @@ def apple_photos_vehicles_source(
     VehicleObservationRow
         One row per vehicle photo, with plate + VLM metadata.
     """
-    return _vehicles_observer(include_gps=include_gps)
+    return _vehicles_observer(include_gps=include_gps, base_path=base_path)
 
 
 @dlt.resource(
@@ -199,7 +199,10 @@ def apple_photos_vehicles_source(
     write_disposition="merge",
     primary_key="observation_id",
 )
-def _vehicles_observer(include_gps: bool) -> Iterator[dict[str, Any]]:
+def _vehicles_observer(
+    include_gps: bool,
+    base_path: str | pathlib.Path = "",
+) -> Iterator[dict[str, Any]]:
     """Read apple_photos where has_vehicle_hint=true → run OCR.
 
     This is a 2-stage pipeline:
@@ -221,10 +224,33 @@ def _vehicles_observer(include_gps: bool) -> Iterator[dict[str, Any]]:
         return iter([])
 
     try:
-        conn = duckdb.connect("md:cianfhoghlaim")
+        from dlt_sources.common.lakehouse_mode import resolve_lakehouse_mode
+
+        mode = resolve_lakehouse_mode(
+            source_path=base_path or "stedding/apple_photos",
+            default="local",
+        )
+        if mode == "motherduck":
+            db_uri = os.environ.get("CIANFHOGHLAIM_MOTHERDUCK_DB", "md:cianfhoghlaim")
+            conn = duckdb.connect(db_uri)
+        else:
+            local_db = pathlib.Path(
+                os.environ.get(
+                    "CIANFHOGHLAIM_LOCAL_DUCKDB",
+                    "stedding/lakehouse/apple_photos.duckdb",
+                )
+            )
+            if not local_db.is_file():
+                logger.info(
+                    "apple_photos_vehicles_source: local duckdb %s not found (mode=%s); returning empty source",
+                    local_db,
+                    mode,
+                )
+                return iter([])
+            conn = duckdb.connect(str(local_db), read_only=True)
     except Exception as e:
         logger.warning(
-            "apple_photos_vehicles_source: cannot connect to md:cianfhoghlaim: %s",
+            "apple_photos_vehicles_source: cannot connect to lakehouse: %s",
             e,
         )
         return iter([])

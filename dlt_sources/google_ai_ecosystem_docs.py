@@ -1,4 +1,4 @@
-"""dlt_sources.api_sources.google_ai_ecosystem_docs — Primary Google AI docs DLT source.
+"""dlt_sources.google_ai_ecosystem_docs — Primary Google AI docs DLT source.
 
 Ingests machine-readable primary documentation from the three Google AI ecosystem
 surfaces into the Cianfhoghlaim Lakehouse:

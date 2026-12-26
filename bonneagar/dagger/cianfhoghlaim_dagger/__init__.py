@@ -1,15 +1,14 @@
 """Cianfhoghlaim Dagger module -- polyglot CI/CD for the monorepo.
 
-Python root (``infrastructure/dagger/``) with 3 pipelines:
-  * ``InfrastructurePipeline`` -- Pulumi IaC + Komodo GitOps + Pangolin verify
+Python root (``bonneagar/dagger/``) with 3 pipelines:
+  * ``InfrastructurePipeline`` -- Bonneagar IaC verify + Komodo GitOps + Pangolin verify
   * ``WebPipeline`` -- bun turbo build + Cloudflare Pages + Komodo
   * ``DataPipeline`` -- Dagster materialise + Komodo + LiteLLM smoke test
 
-The prior ``bonneagar/dagger/`` TypeScript implementation is preserved
-read-only at ``infrastructure/dagger/ts_submodules/bonneagar/`` for
-reference.  The HTTP calls (Komodo / Pangolin / Cloudflare / LiteLLM)
-go through ``curlimages/curl:8.11.1`` containers, which is the same
-pattern the prior TypeScript implementation used.
+The prior TypeScript implementation is archived for reference.
+The HTTP calls (Komodo / Pangolin / Cloudflare / LiteLLM) go through
+``curlimages/curl:8.11.1`` containers, which is the same pattern the
+prior TypeScript implementation used.
 
 All 8 callable functions compose via ``CianfhoghlaimDagger``, the
 top-level orchestrator registered as the Dagger entry-point class.
@@ -121,7 +120,7 @@ IGNORE_PATTERNS: list[str] = [
     "dlthub/",
     "instagram_output/",
     "docs/",
-    "oideachais/data_platform/datasets/",
+    "datasets/",
     "**/__pycache__/",
     "**/node_modules/",
 ]
@@ -195,7 +194,7 @@ class InfisicalSecret:
     """A reference to a secret in the ``dev-baile`` Infisical vault.
 
     ``folder`` is the Infisical folder (typically the subproject name
-    like ``komodo``, ``pangolin``, ``oideachais``, ``tuatha``, etc.).
+    like ``komodo``, ``pangolin``, ``cianfhoghlaim``, ``tuatha``, etc.).
     ``key`` is the secret name within the folder.
 
     The rendered template reference is
@@ -255,7 +254,6 @@ INFRA_SECRETS: list[InfisicalSecret] = [
     InfisicalSecret("forgejo", "admin-token"),
     InfisicalSecret("pocket-id", "client-secret"),
     InfisicalSecret("crowdsec", "bouncer-key"),
-    InfisicalSecret("pulumi", "access-token"),
     InfisicalSecret("cloudflare", "account-id"),
     InfisicalSecret("cloudflare", "api-token"),
     InfisicalSecret("cloudflare_r2", "access-key-id"),
@@ -263,19 +261,19 @@ INFRA_SECRETS: list[InfisicalSecret] = [
 ]
 
 WEB_SECRETS: list[InfisicalSecret] = [
-    InfisicalSecret("oideachais", "anthropic-api-key"),
-    InfisicalSecret("oideachais", "litellm-master-key"),
-    InfisicalSecret("oideachais", "litellm-salt-key"),
-    InfisicalSecret("oideachais", "convex-deploy-key"),
-    InfisicalSecret("oideachais", "convex-url"),
+    InfisicalSecret("cianfhoghlaim", "anthropic-api-key"),
+    InfisicalSecret("cianfhoghlaim", "litellm-master-key"),
+    InfisicalSecret("cianfhoghlaim", "litellm-salt-key"),
+    InfisicalSecret("cianfhoghlaim", "convex-deploy-key"),
+    InfisicalSecret("cianfhoghlaim", "convex-url"),
     InfisicalSecret("tuatha", "siwe-domain-secret"),
-    InfisicalSecret("oideachais", "better-auth-secret"),
-    InfisicalSecret("oideachais", "x402-wallet-address"),
-    InfisicalSecret("oideachais", "walletconnect-project-id"),
-    InfisicalSecret("oideachais", "github-oauth-client-id"),
-    InfisicalSecret("oideachais", "github-oauth-client-secret"),
-    InfisicalSecret("oideachais", "firecrawl-api-key"),
-    InfisicalSecret("oideachais", "browserbase-api-key"),
+    InfisicalSecret("cianfhoghlaim", "better-auth-secret"),
+    InfisicalSecret("cianfhoghlaim", "x402-wallet-address"),
+    InfisicalSecret("cianfhoghlaim", "walletconnect-project-id"),
+    InfisicalSecret("cianfhoghlaim", "github-oauth-client-id"),
+    InfisicalSecret("cianfhoghlaim", "github-oauth-client-secret"),
+    InfisicalSecret("cianfhoghlaim", "firecrawl-api-key"),
+    InfisicalSecret("cianfhoghlaim", "browserbase-api-key"),
 ]
 
 # The 2 SEC credentials for the state-exams-ie persistent profile vault
@@ -287,28 +285,28 @@ EXAMINATIONS_IE_SECRETS: list[InfisicalSecret] = [
 ]
 
 DATA_SECRETS: list[InfisicalSecret] = [
-    InfisicalSecret("oideachais", "github-access-token"),
-    InfisicalSecret("oideachais", "motherduck-token"),
-    InfisicalSecret("oideachais", "coingecko-api-key"),
-    InfisicalSecret("oideachais", "defillama-api-key"),
-    InfisicalSecret("oideachais", "binance-api-key"),
-    InfisicalSecret("oideachais", "binance-api-secret"),
-    InfisicalSecret("oideachais", "firecrawl-api-key"),
-    InfisicalSecret("oideachais", "langfuse-public-key"),
-    InfisicalSecret("oideachais", "langfuse-secret-key"),
-    InfisicalSecret("oideachais", "neo4j-uri"),
-    InfisicalSecret("oideachais", "neo4j-user"),
-    InfisicalSecret("oideachais", "neo4j-password"),
-    InfisicalSecret("oideachais", "memgraph-password"),
-    InfisicalSecret("oideachais", "falkordb-password"),
-    InfisicalSecret("oideachais", "cognee-api-key"),
-    InfisicalSecret("oideachais", "graphiti-tenant"),
-    InfisicalSecret("oideachais", "lancedb-uri"),
-    InfisicalSecret("oideachais", "duckdb-path"),
-    InfisicalSecret("oideachais", "postgres-url"),
-    InfisicalSecret("oideachais", "dagster-home"),
-    InfisicalSecret("oideachais", "litellm-base-url"),
-    InfisicalSecret("oideachais", "litellm-api-key"),
+    InfisicalSecret("cianfhoghlaim", "github-access-token"),
+    InfisicalSecret("cianfhoghlaim", "motherduck-token"),
+    InfisicalSecret("cianfhoghlaim", "coingecko-api-key"),
+    InfisicalSecret("cianfhoghlaim", "defillama-api-key"),
+    InfisicalSecret("cianfhoghlaim", "binance-api-key"),
+    InfisicalSecret("cianfhoghlaim", "binance-api-secret"),
+    InfisicalSecret("cianfhoghlaim", "firecrawl-api-key"),
+    InfisicalSecret("cianfhoghlaim", "langfuse-public-key"),
+    InfisicalSecret("cianfhoghlaim", "langfuse-secret-key"),
+    InfisicalSecret("cianfhoghlaim", "neo4j-uri"),
+    InfisicalSecret("cianfhoghlaim", "neo4j-user"),
+    InfisicalSecret("cianfhoghlaim", "neo4j-password"),
+    InfisicalSecret("cianfhoghlaim", "memgraph-password"),
+    InfisicalSecret("cianfhoghlaim", "falkordb-password"),
+    InfisicalSecret("cianfhoghlaim", "cognee-api-key"),
+    InfisicalSecret("cianfhoghlaim", "graphiti-tenant"),
+    InfisicalSecret("cianfhoghlaim", "lancedb-uri"),
+    InfisicalSecret("cianfhoghlaim", "duckdb-path"),
+    InfisicalSecret("cianfhoghlaim", "postgres-url"),
+    InfisicalSecret("cianfhoghlaim", "dagster-home"),
+    InfisicalSecret("cianfhoghlaim", "litellm-base-url"),
+    InfisicalSecret("cianfhoghlaim", "litellm-api-key"),
 ]
 
 # ============================================================================
@@ -349,7 +347,7 @@ async def lint_python(c: Container) -> str:
 
 
 async def typecheck_python(c: Container) -> str:
-    """Run ``uv run mypy oideachais tuatha infrastructure/browser``."""
+    """Run ``uv run mypy orchestration dlt_sources packages/oss-browser``."""
     return await c.with_exec(
         [
             "uv",
@@ -357,9 +355,9 @@ async def typecheck_python(c: Container) -> str:
             "--directory",
             "/src",
             "mypy",
-            "oideachais",
-            "tuatha",
-            "infrastructure/browser",
+            "orchestration",
+            "dlt_sources",
+            "packages/oss-browser",
         ]
     ).stdout()
 
@@ -420,15 +418,16 @@ class InfrastructurePipeline:
         c = python_container(source, include_dev=True)
         out = await lint_python(c)
         out += await typecheck_python(c)
+        c = bun_container(source)
         out += await c.with_exec(
             [
-                "uv",
+                "bun",
                 "run",
-                "--directory",
-                "/src/infrastructure",
-                "python",
-                "-c",
-                "import pulumi; pulumi.validate()",
+                "--cwd",
+                "/src/bonneagar",
+                "iac/cli.ts",
+                "gitops:verify",
+                "--dry-run",
             ]
         ).stdout()
         return out
@@ -438,7 +437,7 @@ class InfrastructurePipeline:
         self,
         source: Annotated[Directory, DefaultPath(".")],
     ) -> str:
-        """Build the ``oideachais-api`` container image."""
+        """Build the ``cianfhoghlaim-api`` container image."""
         c = (
             python_container(source)
             .with_exec(
@@ -446,15 +445,15 @@ class InfrastructurePipeline:
                     "uv",
                     "sync",
                     "--directory",
-                    "/src/oideachais",
+                    "/src",
                     "--package",
-                    "oideachais",
+                    "cianfhoghlaim",
                 ]
             )
             .with_entrypoint(
                 [
                     "uvicorn",
-                    "oideachais.api.main_simple:app",
+                    "agents.api.main_simple:app",
                     "--host",
                     "0.0.0.0",
                     "--port",
@@ -473,17 +472,12 @@ class InfrastructurePipeline:
         api_secret: Secret | None = None,
         forgejo_token: Secret | None = None,
     ) -> str:
-        """Deploy the infra stack: Pulumi -> Locket -> Komodo -> Pangolin."""
-        # 1. Pulumi up
-        pulumi_out = await (
-            dag.container()
-            .from_(
-                "pulumi/pulumi-python:3.83.0"
-            )
-            .with_directory("/src", source)
-            .with_workdir("/src/infrastructure/pulumi")
-            .with_exec(["pulumi", "stack", "select", environment, "--create"])
-            .with_exec(["pulumi", "up", "--yes", "--skip-preview"])
+        """Deploy the infra stack: Bonneagar GitOps verify -> Locket -> Komodo -> Pangolin."""
+        # 1. Bonneagar GitOps verify (replaces legacy Pulumi up)
+        gitops_out = await (
+            bun_container(source)
+            .with_workdir("/src/bonneagar")
+            .with_exec(["bun", "run", "iac/cli.ts", "gitops:verify", "--dry-run"])
             .stdout()
         )
 
@@ -556,8 +550,8 @@ class InfrastructurePipeline:
         return "\n".join(
             [
                 f"# InfrastructurePipeline deploy to {environment}",
-                "## 1. Pulumi up",
-                pulumi_out,
+                "## 1. Bonneagar GitOps verify",
+                gitops_out,
                 "## 2. Locket secrets.env rendered",
                 secrets_env_text,
                 "## 3. Komodo redeploy",
@@ -629,7 +623,7 @@ class WebPipeline:
 
     komodo_url: str = "https://komodo.cianfhoghlaim.ie"
     cloudflare_account_id: str = "cians-cloudflare-account"
-    cloudflare_project: str = "oideachais-web"
+    cloudflare_project: str = "cianfhoghlaim-nua"
 
     @function
     async def test(
@@ -658,12 +652,11 @@ class WebPipeline:
                     "turbo",
                     "run",
                     "build",
-                    "--filter=oideachais-web",
-                    "--filter=tuatha-ui",
+                    "--filter=@cianfhoghlaim/cianfhoghlaim-nua",
                 ]
             )
         )
-        return await c.directory("/src/oideachais/web/dist").id()
+        return await c.directory("/src/web/apps/cianfhoghlaim-nua/dist").id()
 
     @function
     async def deploy(
@@ -681,10 +674,10 @@ class WebPipeline:
             bun_container(source)
             .with_exec(["bun", "install", "--frozen-lockfile"])
             .with_exec(
-                ["bun", "turbo", "run", "build", "--filter=oideachais-web"]
+                ["bun", "turbo", "run", "build", "--filter=@cianfhoghlaim/cianfhoghlaim-nua"]
             )
         )
-        build_path = await c.directory("/src/oideachais/web/dist").id()
+        build_path = await c.directory("/src/web/apps/cianfhoghlaim-nua/dist").id()
 
         # 2. Cloudflare Pages deploy
         cf_url = (
@@ -847,7 +840,7 @@ class DataPipeline:
         self,
         source: Annotated[Directory, DefaultPath(".")],
     ) -> str:
-        """Lint + typecheck + pytest the oideachais + tuath workspaces."""
+        """Lint + typecheck + pytest the cianfhoghlaim + sruth/tuatha workspaces."""
         c = python_container(source, include_dev=True)
         out = await lint_python(c)
         out += await typecheck_python(c)
@@ -856,7 +849,7 @@ class DataPipeline:
                 "uv",
                 "run",
                 "--directory",
-                "/src/oideachais",
+                "/src",
                 "pytest",
                 "-q",
                 "--tb=short",
@@ -870,22 +863,22 @@ class DataPipeline:
         source: Annotated[Directory, DefaultPath(".")],
     ) -> str:
         """Build the Dagster + LanceDB + LiteLLM data-plane images."""
-        oideachais_img = (
+        cianfhoghlaim_img = (
             python_container(source)
             .with_exec(
                 [
                     "uv",
                     "sync",
                     "--directory",
-                    "/src/oideachais",
+                    "/src",
                     "--package",
-                    "oideachais",
+                    "cianfhoghlaim",
                 ]
             )
             .with_entrypoint(
                 [
                     "uvicorn",
-                    "oideachais.api.main_simple:app",
+                    "agents.api.main_simple:app",
                     "--host",
                     "0.0.0.0",
                     "--port",
@@ -893,7 +886,7 @@ class DataPipeline:
                 ]
             )
         )
-        oid_id = await oideachais_img.id()
+        cf_id = await cianfhoghlaim_img.id()
 
         tuath_img = (
             python_container(source)
@@ -902,7 +895,7 @@ class DataPipeline:
                     "uv",
                     "sync",
                     "--directory",
-                    "/src/tuatha",
+                    "/src/sruth/tuatha",
                     "--package",
                     "tuath",
                 ]
@@ -922,7 +915,7 @@ class DataPipeline:
 
         return "\n".join(
             [
-                f"oideachais: {oid_id}",
+                f"cianfhoghlaim: {cf_id}",
                 f"tuath: {tuath_id}",
             ]
         )
@@ -950,7 +943,7 @@ class DataPipeline:
                     "uv",
                     "run",
                     "--directory",
-                    "/src/oideachais",
+                    "/src",
                     "dg",
                     "launch",
                     "--asset",
@@ -1373,8 +1366,8 @@ class CianfhoghlaimDagger:
             return await c.publish(ref)
 
         refs = await asyncio.gather(
-            _publish("oideachais-api", self.infra.build_api),
-            _publish("oideachais-web", self.web.build),
+            _publish("cianfhoghlaim-api", self.infra.build_api),
+            _publish("cianfhoghlaim-nua", self.web.build),
             _publish("dagster-unified", self.data.build),
         )
         return list(refs)
