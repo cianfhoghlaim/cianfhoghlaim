@@ -62,6 +62,7 @@ jobs:
       - name: Generate Edge Showcase snapshot & build
         run: |
           bun run scripts/generate-edge-showcase-snapshot.ts
+          node scripts/generate-repo-explorer-snapshot.mjs
           (cd web/apps/cianfhoghlaim-nua && bun run build)
       - name: Deploy via Wrangler (when CI token valid) or verify live Edge Worker
         env:

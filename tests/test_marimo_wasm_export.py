@@ -45,9 +45,61 @@ def test_sanitize_guards_canonical_dependencies_without_breaking_runtime(
     assert ns["VALUE"] == 3
 
 
-def test_sanitize_leaves_unrelated_source_unchanged() -> None:
+def test_sanitize_preserves_valid_source_without_shared_imports() -> None:
     source = "import marimo\napp = marimo.App()\n"
-    assert exporter.sanitize_notebook_for_wasm(source) == source
+    sanitized = exporter.sanitize_notebook_for_wasm(source)
+    assert "Pyodide WASM fallback shim" in sanitized
+    assert "import marimo\napp = marimo.App()\n" in sanitized
+    # Idempotent if applied twice
+    assert exporter.sanitize_notebook_for_wasm(sanitized) == sanitized
+
+
+def test_pyodide_shim_blocks_module_not_found_in_subprocess() -> None:
+    """Execute sanitized code in a fresh subprocess where `notebooks` is blocked."""
+    import sys
+
+    sample = (
+        '"""Sample dashboard."""\n'
+        "from __future__ import annotations\n"
+        "from notebooks._shared._pep723_template import CANONICAL_DEPENDENCIES\n"
+        "from notebooks._shared.marimo_patterns import setup_biep_registry_header\n"
+        "from notebooks._shared.marimo_integration_runtime import something_optional\n"
+        "from notebooks._shared.db import connect_md\n"
+        "from notebooks._shared.area_shims.academic_history import ACADEMIC_HISTORY_TABS\n"
+        "from notebooks._shared.area_shims.celtic_languages import CELTIC_LANGUAGES_TABS\n"
+        "from notebooks._shared.area_shims.biep_v3_dashboard import build_dashboard\n"
+        "from notebooks._shared.area_shims.sync_health import SYNC_HEALTH_TABS\n"
+        "assert CANONICAL_DEPENDENCIES == []\n"
+        "assert setup_biep_registry_header() is None\n"
+        "assert something_optional() is None\n"
+        "assert connect_md() is None\n"
+        "assert ACADEMIC_HISTORY_TABS == []\n"
+        "assert CELTIC_LANGUAGES_TABS == []\n"
+        "assert build_dashboard() is None\n"
+        "assert SYNC_HEALTH_TABS == []\n"
+    )
+    sanitized = exporter.sanitize_notebook_for_wasm(sample)
+    runner = (
+        "import sys\n"
+        "for _k in [k for k in sys.modules if k == 'notebooks' or k.startswith('notebooks.')]:\n"
+        "    del sys.modules[_k]\n"
+        "class _BlockNotebooks:\n"
+        "    def find_spec(self, fullname, path=None, target=None):\n"
+        "        if fullname == 'notebooks' or fullname.startswith('notebooks.'):\n"
+        "            raise ModuleNotFoundError(f\"No module named {fullname!r}\")\n"
+        "        return None\n"
+        "sys.meta_path.insert(0, _BlockNotebooks())\n"
+        f"exec({sanitized!r}, {{}})\n"
+        "print('SHIM_OK')\n"
+    )
+    proc = subprocess.run(
+        [sys.executable, "-c", runner],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, f"Subprocess failed: {proc.stderr}"
+    assert "SHIM_OK" in proc.stdout
 
 
 def test_export_uses_sanitized_temp_copy_and_preserves_source(

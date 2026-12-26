@@ -31,15 +31,122 @@ _PEP723_IMPORT_RE = re.compile(
     re.MULTILINE,
 )
 
+# Compact pure-stdlib Pyodide fallback shim injected into exported WASM copies
+# so standalone browser bundles never crash with `ModuleNotFoundError: No module named 'notebooks'`.
+_PYODIDE_NOTEBOOKS_SHIM = """# --- Pyodide WASM fallback shim (injected by scripts/marimo_wasm_export.py) ---
+try:
+    import notebooks._shared  # noqa: F401
+except ImportError:
+    import sys as _sys
+    import types as _types
+
+    def _wasm_noop(*_args, **_kwargs):
+        return None
+
+    def _wasm_make_mod(_name, _attrs=None, _area_shim=False):
+        _m = _types.ModuleType(_name)
+        _m.__path__ = []
+        if _attrs:
+            for _k, _v in _attrs.items():
+                setattr(_m, _k, _v)
+        if _area_shim:
+            def _getattr(_attr):
+                if _attr.endswith("_TABS"):
+                    return []
+                if _attr.startswith("build_"):
+                    return _wasm_noop
+                return _wasm_noop
+            _m.__getattr__ = _getattr
+        else:
+            def _getattr(_attr):
+                return _wasm_noop
+            _m.__getattr__ = _getattr
+        _sys.modules[_name] = _m
+        return _m
+
+    _nb = _wasm_make_mod("notebooks")
+    _sh = _wasm_make_mod("notebooks._shared")
+    _nb._shared = _sh
+    _sh._pep723_template = _wasm_make_mod(
+        "notebooks._shared._pep723_template",
+        {"CANONICAL_DEPENDENCIES": []},
+    )
+    _sh.marimo_patterns = _wasm_make_mod(
+        "notebooks._shared.marimo_patterns",
+        {
+            "setup_biep_registry_header": _wasm_noop,
+            "cli_argparser_biep": _wasm_noop,
+            "cli_main_if_argv": _wasm_noop,
+            "cli_payload_to_output": _wasm_noop,
+        },
+    )
+    _sh.marimo_integration_runtime = _wasm_make_mod(
+        "notebooks._shared.marimo_integration_runtime"
+    )
+    _sh.db = _wasm_make_mod("notebooks._shared.db", {"connect_md": _wasm_noop})
+    _ash = _wasm_make_mod("notebooks._shared.area_shims")
+    _sh.area_shims = _ash
+    for _sub in (
+        "biep_v3_dashboard",
+        "meaisin",
+        "celtic_languages",
+        "corpus_overview",
+        "speedrun_mmo",
+        "academic_history",
+        "irish_law",
+        "sync_health",
+    ):
+        setattr(
+            _ash,
+            _sub,
+            _wasm_make_mod(f"notebooks._shared.area_shims.{_sub}", _area_shim=True),
+        )
+# --- End Pyodide WASM fallback shim ---
+"""
+
+
+def _insert_shim_after_header(source: str, shim: str) -> str:
+    """Insert ``shim`` after shebang, encoding, leading docstring, and ``__future__`` imports."""
+    lines = source.splitlines(keepends=True)
+    idx = 0
+    # Skip shebang / leading blank lines / comments
+    while idx < len(lines) and (
+        not lines[idx].strip()
+        or lines[idx].lstrip().startswith("#")
+    ):
+        idx += 1
+    # Skip leading triple-quoted module docstring if present
+    if idx < len(lines):
+        stripped = lines[idx].lstrip()
+        for quote in ('"""', "'''"):
+            if stripped.startswith(quote):
+                if stripped.count(quote) >= 2 and len(stripped.strip()) > 3:
+                    idx += 1
+                else:
+                    idx += 1
+                    while idx < len(lines) and quote not in lines[idx]:
+                        idx += 1
+                    if idx < len(lines):
+                        idx += 1
+                break
+    # Skip blank lines and `from __future__ import ...`
+    while idx < len(lines) and (
+        not lines[idx].strip()
+        or lines[idx].lstrip().startswith("from __future__ import ")
+    ):
+        idx += 1
+    prefix = "".join(lines[:idx])
+    rest = "".join(lines[idx:])
+    return f"{prefix}{shim}\n{rest}"
+
 
 def sanitize_notebook_for_wasm(source: str) -> str:
-    """Guard top-level ``CANONICAL_DEPENDENCIES`` imports for Pyodide WASM.
+    """Inject a Pyodide fallback shim and guard ``CANONICAL_DEPENDENCIES`` imports.
 
-    Standalone Pyodide bundles do not include the ``notebooks`` package, so an
-    unguarded ``from notebooks._shared._pep723_template import CANONICAL_DEPENDENCIES``
-    crashes at startup with ``ModuleNotFoundError: No module named 'notebooks'``.
+    Standalone Pyodide bundles do not include the ``notebooks`` package, so
+    unguarded imports from ``notebooks._shared.*`` crash at startup with
+    ``ModuleNotFoundError: No module named 'notebooks'``.
     """
-
     def _replace(match: re.Match[str]) -> str:
         indent = match.group("indent")
         comment = match.group("comment")
@@ -50,7 +157,10 @@ def sanitize_notebook_for_wasm(source: str) -> str:
             f"{indent}    CANONICAL_DEPENDENCIES = []"
         )
 
-    return _PEP723_IMPORT_RE.sub(_replace, source)
+    guarded = _PEP723_IMPORT_RE.sub(_replace, source)
+    if "Pyodide WASM fallback shim" not in guarded:
+        guarded = _insert_shim_after_header(guarded, _PYODIDE_NOTEBOOKS_SHIM)
+    return guarded
 
 # The 16 BIEP v3 jurisdiction + grouped dashboards to export
 # (per the 2026-08-10-marimo-v14-cascading-effects-verification-v1 change)

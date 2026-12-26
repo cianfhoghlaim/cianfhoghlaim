@@ -77,6 +77,19 @@ export interface ShowcaseSnapshot {
     allowlist_party_count?: number;
     accounts?: InstagramAccount[];
   };
+  academic_library?: {
+    total_files?: number;
+    total_pdfs?: number;
+    total_mb?: number;
+    pillars?: Array<{ id: string; file_count: number; pdf_count: number; size_mb: number }>;
+  };
+  party_evidence_schema?: {
+    dataset?: string;
+    channels?: string[];
+    views?: string[];
+    tools_module?: string;
+    source_module?: string;
+  };
 }
 
 export type ShowcaseState = SnapshotState<ShowcaseSnapshot>;
@@ -303,6 +316,8 @@ export function ResearchSection({ state }: { state: ShowcaseState }): React.Reac
   const dr = state.data?.deep_research_e2e_ducklake;
   const ig = state.data?.instagram_case_study;
   const politics = state.data?.public_politics?.counts;
+  const academic = state.data?.academic_library;
+  const partySchema = state.data?.party_evidence_schema;
   return (
     <DemoSection
       id="research"
@@ -338,6 +353,70 @@ export function ResearchSection({ state }: { state: ShowcaseState }): React.Reac
               </li>
             ))}
           </ul>
+        </Card>
+      ) : null}
+      {academic && (academic.pillars?.length ?? 0) > 0 ? (
+        <Card title="Academic library (docs/academic · 7 pillars)">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--cf-text-muted)]">
+            <span>
+              {fmt(academic.total_files)} files · {fmt(academic.total_pdfs)} PDFs ·{" "}
+              {academic.total_mb ?? 0} MB across {academic.pillars?.length ?? 0} domain pillars.
+            </span>
+            <a href={repoHref("docs/academic")} className="cf-link font-medium">
+              Browse docs/academic/ →
+            </a>
+          </div>
+          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {(academic.pillars ?? []).map((p) => (
+              <li key={p.id}>
+                <a
+                  href={repoHref(`docs/academic/${p.id}`)}
+                  className="block rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface-2)] p-2.5 text-xs transition hover:border-[var(--cf-accent)]"
+                >
+                  <div className="truncate font-mono font-semibold text-[var(--cf-text)]">
+                    {p.id}/
+                  </div>
+                  <div className="mt-0.5 text-[11px] text-[var(--cf-text-muted)]">
+                    {fmt(p.pdf_count)} PDFs · {fmt(p.file_count)} files · {p.size_mb} MB
+                  </div>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
+      {partySchema ? (
+        <Card title="Unified party evidence schema">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            <span className="cf-eyebrow mr-1">Dataset</span>
+            <span className="cf-chip cf-chip-accent font-mono">
+              {partySchema.dataset ?? "party_evidence"}
+            </span>
+            <span className="cf-eyebrow ml-2 mr-1">Channels</span>
+            {(partySchema.channels ?? []).map((ch) => (
+              <span key={ch} className="cf-chip font-mono">
+                {ch}
+              </span>
+            ))}
+            <span className="cf-eyebrow ml-2 mr-1">Views</span>
+            {(partySchema.views ?? []).map((v) => (
+              <span key={v} className="cf-chip cf-chip-gold font-mono">
+                {v}
+              </span>
+            ))}
+          </div>
+          <div className="mt-2.5 flex flex-wrap gap-3 text-[11px] text-[var(--cf-text-muted)]">
+            {partySchema.source_module ? (
+              <a href={repoHref(partySchema.source_module)} className="cf-link font-mono">
+                {partySchema.source_module}
+              </a>
+            ) : null}
+            {partySchema.tools_module ? (
+              <a href={repoHref(partySchema.tools_module)} className="cf-link font-mono">
+                {partySchema.tools_module}
+              </a>
+            ) : null}
+          </div>
         </Card>
       ) : null}
     </DemoSection>

@@ -1,11 +1,11 @@
 {
   "schema_version": "showcase.v1",
-  "generated_at": "2026-12-24T23:19:23.052Z",
+  "generated_at": "2026-12-26T21:47:22.285Z",
   "zone": "cloudflare_public_edge",
   "public_readonly_mode": true,
   "zero_vault_egress_verified": true,
   "repo_metrics": {
-    "bonneagar_stacks": 119,
+    "bonneagar_stacks": 121,
     "dlt_source_groups": 38,
     "baml_src_dirs": 17,
     "cocoindex_flow_dirs": 19,
@@ -2351,5 +2351,68 @@
     },
     "parties": [],
     "people": []
+  },
+  "academic_library": {
+    "total_files": 462,
+    "total_pdfs": 433,
+    "total_mb": 1080.1,
+    "pillars": [
+      {
+        "id": "dynamical_systems_and_simulation",
+        "file_count": 109,
+        "pdf_count": 109,
+        "size_mb": 328.5
+      },
+      {
+        "id": "educational_research_and_pedagogy",
+        "file_count": 107,
+        "pdf_count": 78,
+        "size_mb": 162.9
+      },
+      {
+        "id": "irish_and_low_resource_nlp",
+        "file_count": 42,
+        "pdf_count": 42,
+        "size_mb": 58.7
+      },
+      {
+        "id": "llm_systems_agents_and_federated",
+        "file_count": 104,
+        "pdf_count": 104,
+        "size_mb": 238.5
+      },
+      {
+        "id": "networks_and_knowledge_graphs",
+        "file_count": 43,
+        "pdf_count": 43,
+        "size_mb": 174.9
+      },
+      {
+        "id": "ocr_htr_and_document_ai",
+        "file_count": 14,
+        "pdf_count": 14,
+        "size_mb": 74.1
+      },
+      {
+        "id": "statistical_inference_and_modelling",
+        "file_count": 43,
+        "pdf_count": 43,
+        "size_mb": 42.6
+      }
+    ]
+  },
+  "party_evidence_schema": {
+    "dataset": "party_evidence",
+    "channels": [
+      "website",
+      "instagram",
+      "deep_research"
+    ],
+    "views": [
+      "v_party_subnation_coverage",
+      "v_party_topic_distribution"
+    ],
+    "tools_module": "agents/adk/tools/party_discourse_statistics.py",
+    "source_module": "dlt_sources/british_isles/unified_party_evidence.py"
   }
 }

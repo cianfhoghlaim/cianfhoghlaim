@@ -30,6 +30,7 @@ jobs:
 
       - name: Run marimo check on all BIEP v3 notebooks (fail-fast on broken notebooks)
         run: |
+          set -o pipefail
           pip install ibis-framework[duckdb] anywidget traitlets 2>&1 | tail -5
           for nb in notebooks/19_ireland_pipeline_dashboard.py \
                    notebooks/20_england_pipeline_dashboard.py \

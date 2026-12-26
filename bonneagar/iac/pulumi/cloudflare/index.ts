@@ -247,7 +247,7 @@ const customWafRules = [
   {
     action: "block",
     description: "Slot 2/5: Pangolin Private-Surface Edge Shield (block public hits to private hosts & mutation APIs)",
-    expression: `((http.host in {${privateSubdomainList}}) or (${privateApiExpr})) and not (len(http.request.headers["cf-access-client-id"][0]) > 0)`,
+    expression: `((http.host in {${privateSubdomainList}}) or (${privateApiExpr})) and not (len(http.request.headers["cf-access-client-id"][0]) > 0) and not (http.host eq "demo.${domain}" and http.request.method eq "GET" and http.request.uri.path in {"/api/ops/stacks" "/api/ops/architecture" "/api/control-panel/datasets"})`,
     enabled: true,
   },
   {

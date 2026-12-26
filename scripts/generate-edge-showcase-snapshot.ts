@@ -7,7 +7,7 @@
  * GEMINI.md Rule #2 redaction gate (fails build if any vault marker or secret
  * pattern appears in the serialized JSON).
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import {
@@ -406,7 +406,81 @@ const snapshot = {
   },
 };
 
-const serialized = JSON.stringify(snapshot, null, 2);
+function scanAcademicLibrary(): {
+  total_files: number;
+  total_pdfs: number;
+  total_mb: number;
+  pillars: Array<{ id: string; file_count: number; pdf_count: number; size_mb: number }>;
+} {
+  const academicRoot = resolve(REPO_ROOT, "docs/academic");
+  if (!existsSync(academicRoot)) {
+    return { total_files: 0, total_pdfs: 0, total_mb: 0, pillars: [] };
+  }
+  const walk = (dir: string): { files: number; pdfs: number; bytes: number } => {
+    let files = 0;
+    let pdfs = 0;
+    let bytes = 0;
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name.startsWith(".")) continue;
+      const full = resolve(dir, entry.name);
+      if (entry.isDirectory()) {
+        const sub = walk(full);
+        files += sub.files;
+        pdfs += sub.pdfs;
+        bytes += sub.bytes;
+      } else if (entry.isFile()) {
+        files += 1;
+        if (entry.name.toLowerCase().endsWith(".pdf")) pdfs += 1;
+        bytes += statSync(full).size;
+      }
+    }
+    return { files, pdfs, bytes };
+  };
+  const pillars: Array<{ id: string; file_count: number; pdf_count: number; size_mb: number }> = [];
+  let totalFiles = 0;
+  let totalPdfs = 0;
+  let totalBytes = 0;
+  for (const entry of readdirSync(academicRoot, { withFileTypes: true })) {
+    if (!entry.isDirectory() || entry.name.startsWith(".")) continue;
+    const stats = walk(resolve(academicRoot, entry.name));
+    totalFiles += stats.files;
+    totalPdfs += stats.pdfs;
+    totalBytes += stats.bytes;
+    pillars.push({
+      id: entry.name,
+      file_count: stats.files,
+      pdf_count: stats.pdfs,
+      size_mb: Number((stats.bytes / (1024 * 1024)).toFixed(1)),
+    });
+  }
+  pillars.sort((a, b) => a.id.localeCompare(b.id));
+  return {
+    total_files: totalFiles,
+    total_pdfs: totalPdfs,
+    total_mb: Number((totalBytes / (1024 * 1024)).toFixed(1)),
+    pillars,
+  };
+}
+
+const academicLibrary = scanAcademicLibrary();
+
+const partyEvidenceSchema = {
+  dataset: "party_evidence",
+  channels: ["website", "instagram", "deep_research"],
+  views: ["v_party_subnation_coverage", "v_party_topic_distribution"],
+  tools_module: "agents/adk/tools/party_discourse_statistics.py",
+  source_module: "dlt_sources/british_isles/unified_party_evidence.py",
+};
+
+const serialized = JSON.stringify(
+  {
+    ...snapshot,
+    academic_library: academicLibrary,
+    party_evidence_schema: partyEvidenceSchema,
+  },
+  null,
+  2,
+);
 
 // Hard GEMINI.md Rule #2 Zero-Vault & Secret Redaction Gate
 const FORBIDDEN_PATTERNS = [

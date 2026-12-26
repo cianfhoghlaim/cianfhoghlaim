@@ -39,6 +39,7 @@ services:
       OIDEACHAIS_IG_MEDIA_DIR: /srv/stedding/lakehouse/instagram_media
       OIDEACHAIS_IG_DUCKDB_PATH: /opt/dagster/storage/instagram_case_study.duckdb
       OIDEACHAIS_PARTY_EVIDENCE_DUCKDB_PATH: /opt/dagster/storage/unified_party_evidence.duckdb
+      OIDEACHAIS_ACADEMIC_DUCKDB_PATH: /opt/dagster/storage/academic_context.duckdb
     volumes:
       - dagster-storage:/opt/dagster/storage
       - dagster-home:/opt/dagster/home
@@ -82,6 +83,7 @@ services:
       OIDEACHAIS_IG_MEDIA_DIR: /srv/stedding/lakehouse/instagram_media
       OIDEACHAIS_IG_DUCKDB_PATH: /opt/dagster/storage/instagram_case_study.duckdb
       OIDEACHAIS_PARTY_EVIDENCE_DUCKDB_PATH: /opt/dagster/storage/unified_party_evidence.duckdb
+      OIDEACHAIS_ACADEMIC_DUCKDB_PATH: /opt/dagster/storage/academic_context.duckdb
     volumes:
       - dagster-storage:/opt/dagster/storage
       - dagster-home:/opt/dagster/home
