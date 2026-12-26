@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import re
+import shutil
 from collections import defaultdict
 from collections.abc import Iterator, Sequence
 from dataclasses import asdict, dataclass
@@ -240,6 +241,7 @@ class AcademicResourceRow:
     extension: str
     size_kb: float
     year_hint: int | None
+    local_doc_path: str | None
     mirror_url: str
     cianfhoghlaim_targets: str
 
@@ -247,14 +249,27 @@ class AcademicResourceRow:
         return asdict(self)
 
 
+def _unique_dest_filename(dest_dir: Path, filename: str, rel_path: str) -> str:
+    """Avoid overwriting distinct PDFs that share a basename inside a pillar."""
+    candidate = dest_dir / filename
+    if not candidate.exists():
+        return filename
+    stem = Path(filename).stem
+    suffix = Path(filename).suffix
+    short_hash = hashlib.sha256(rel_path.encode("utf-8")).hexdigest()[:6]
+    return f"{stem}__{short_hash}{suffix}"
+
+
 def build_academic_resources(
     leabharlann_root: str | Path = DEFAULT_LEABHARLANN_ROOT,
     *,
     branch: str = LEABHARLANN_DEFAULT_BRANCH,
     source_dirs: Sequence[str] = ACADEMIC_SOURCE_DIRS,
+    local_pdfs_root: str | Path | None = None,
 ) -> list[AcademicResourceRow]:
     """Read-only scan of the 7 selected academic collections into pillar-grouped rows."""
     root = Path(leabharlann_root)
+    pdfs_root = Path(local_pdfs_root) if local_pdfs_root else None
     rows: list[AcademicResourceRow] = []
 
     for rel_dir in source_dirs:
@@ -264,6 +279,10 @@ def build_academic_resources(
             domain_id = classify_academic_domain(rel_dir, rel_path)
             domain = _DOMAIN_BY_ID[domain_id]
             filename = Path(rel_path).name
+            ext = Path(rel_path).suffix.lower()
+            local_doc_path: str | None = None
+            if pdfs_root is not None and ext == ".pdf":
+                local_doc_path = f"docs/academic/{domain_id}/{filename}"
             rows.append(
                 AcademicResourceRow(
                     resource_id=_resource_id(rel_path),
@@ -271,9 +290,10 @@ def build_academic_resources(
                     source_module=rel_dir,
                     rel_path=rel_path,
                     filename=filename,
-                    extension=Path(rel_path).suffix.lower(),
+                    extension=ext,
                     size_kb=round(float(entry.size_bytes) / 1024.0, 1),
                     year_hint=_extract_year(filename),
+                    local_doc_path=local_doc_path,
                     mirror_url=to_leabharlann_mirror_url(rel_path, branch=branch),
                     cianfhoghlaim_targets=", ".join(domain.cianfhoghlaim_targets),
                 )
@@ -282,14 +302,106 @@ def build_academic_resources(
     return rows
 
 
+def copy_pdfs_to_docs_academic(
+    leabharlann_root: str | Path,
+    dest_root: str | Path,
+    resources: Sequence[AcademicResourceRow],
+) -> tuple[list[AcademicResourceRow], int]:
+    """Copy PDFs read-only from ``leabharlann/`` into ``dest_root/<domain_id>/``."""
+    src_root = Path(leabharlann_root)
+    out_root = Path(dest_root)
+    updated: list[AcademicResourceRow] = []
+    copied_count = 0
+    assigned: dict[tuple[str, str], str] = {}
+
+    for row in resources:
+        if row.extension != ".pdf":
+            updated.append(row)
+            continue
+        domain_dir = out_root / row.domain_id
+        domain_dir.mkdir(parents=True, exist_ok=True)
+        src_file = src_root / row.rel_path
+        key = (row.domain_id, row.filename.lower())
+        if key in assigned:
+            dest_name = _unique_dest_filename(domain_dir, row.filename, row.rel_path)
+        else:
+            dest_name = row.filename
+            assigned[key] = row.rel_path
+        dest_file = domain_dir / dest_name
+        if not dest_file.exists() or dest_file.stat().st_size != src_file.stat().st_size:
+            shutil.copy2(src_file, dest_file)
+            copied_count += 1
+        updated.append(
+            AcademicResourceRow(
+                resource_id=row.resource_id,
+                domain_id=row.domain_id,
+                source_module=row.source_module,
+                rel_path=row.rel_path,
+                filename=row.filename,
+                extension=row.extension,
+                size_kb=row.size_kb,
+                year_hint=row.year_hint,
+                local_doc_path=f"docs/academic/{row.domain_id}/{dest_name}",
+                mirror_url=row.mirror_url,
+                cianfhoghlaim_targets=row.cianfhoghlaim_targets,
+            )
+        )
+    return updated, copied_count
+
+
+def render_docs_academic_readme(resources: Sequence[AcademicResourceRow]) -> str:
+    """Render ``docs/academic/README.md`` indexing all 6 reorganized PDF pillars."""
+    by_domain: dict[str, list[AcademicResourceRow]] = defaultdict(list)
+    for row in resources:
+        if row.extension == ".pdf":
+            by_domain[row.domain_id].append(row)
+
+    total_pdfs = sum(len(v) for v in by_domain.values())
+    total_mb = sum(r.size_kb for v in by_domain.values() for r in v) / 1024.0
+    lines = [
+        "# Academic Reference PDFs (`docs/academic/`)",
+        "",
+        f"Reorganized **read-only hard copies** (**{total_pdfs} PDFs**, **{total_mb:.1f} MB**) copied from `leabharlann/` into **6 Cianfhoghlaim-aligned thematic pillars**. Originals remain untouched in [`leabharlann`]({LEABHARLANN_GITHUB_BASE}) (`{LEABHARLANN_DEFAULT_BRANCH}`).",
+        "",
+        "Full cross-linked catalog (including non-PDF lab files and DLT schema): [`../research/ACADEMIC-CONTEXT-SOURCE.md`](../research/ACADEMIC-CONTEXT-SOURCE.md).",
+        "",
+        "| Pillar Directory | PDFs | Size (MB) | Primary Cianfhoghlaim Targets |",
+        "| --- | ---: | ---: | --- |",
+    ]
+    for domain in ACADEMIC_DOMAINS:
+        items = by_domain.get(domain.domain_id, [])
+        mb = sum(r.size_kb for r in items) / 1024.0
+        targets = ", ".join(f"`{t}`" for t in domain.cianfhoghlaim_targets)
+        lines.append(
+            f"| [`{domain.domain_id}/`]({domain.domain_id}/) — {domain.title} | {len(items)} | {mb:.1f} | {targets} |"
+        )
+    lines.extend(
+        [
+            "",
+            "## Regenerate & Reload Context",
+            "",
+            "```bash",
+            "uv run python -m dlt_sources.local.academic_context_source --copy-pdfs-to docs/academic --write-docs --load-duckdb stedding/lakehouse/academic_context.duckdb",
+            "```",
+            "",
+        ]
+    )
+    return "\n".join(lines)
+
+
 @dlt.source(name="academic_context")
 def academic_context_source(
     leabharlann_root: str | Path = DEFAULT_LEABHARLANN_ROOT,
     *,
     branch: str = LEABHARLANN_DEFAULT_BRANCH,
+    local_pdfs_root: str | Path | None = None,
 ):
     """Offline-first DLT source exposing reorganized academic hard-copy metadata."""
-    resources = build_academic_resources(leabharlann_root, branch=branch)
+    resources = build_academic_resources(
+        leabharlann_root,
+        branch=branch,
+        local_pdfs_root=local_pdfs_root,
+    )
 
     @dlt.resource(
         name="academic_domains",
@@ -388,8 +500,8 @@ def render_academic_context_markdown(
                 f"- **Skills:** {', '.join(f'`{s}`' for s in domain.related_skills)}",
                 f"- **Source modules:** {', '.join(f'`{m}`' for m in domain.source_modules)}",
                 "",
-                "| File | Source Collection | Type | Size (KB) | Year |",
-                "| --- | --- | --- | ---: | ---: |",
+                "| File | Local Copy | Source Collection | Type | Size (KB) | Year |",
+                "| --- | --- | --- | --- | ---: | ---: |",
             ]
         )
         for row in items:
@@ -397,8 +509,13 @@ def render_academic_context_markdown(
             ext = row.extension or "(none)"
             yr = str(row.year_hint) if row.year_hint else "—"
             src_short = row.source_module.removeprefix("ollscoil_na_gaillimhe/mata/")
+            if row.local_doc_path:
+                rel_from_research = row.local_doc_path.replace("docs/", "../", 1)
+                local_cell = f"[PDF]({rel_from_research.replace(' ', '%20')})"
+            else:
+                local_cell = "—"
             lines.append(
-                f"| [{safe_name}]({row.mirror_url}) | `{src_short}` | `{ext}` | {row.size_kb:.1f} | {yr} |"
+                f"| [{safe_name}]({row.mirror_url}) | {local_cell} | `{src_short}` | `{ext}` | {row.size_kb:.1f} | {yr} |"
             )
         lines.append("")
 
@@ -420,6 +537,11 @@ def main(argv: list[str] | None = None) -> int:
         help="Write docs/research/ACADEMIC-CONTEXT-SOURCE.md.",
     )
     parser.add_argument(
+        "--copy-pdfs-to",
+        default=None,
+        help="Copy PDFs read-only into pillar subdirs (e.g. docs/academic) and write README.md.",
+    )
+    parser.add_argument(
         "--load-duckdb",
         default=None,
         help="Optional destination DuckDB path (e.g. stedding/lakehouse/academic_context.duckdb).",
@@ -431,7 +553,21 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    resources = build_academic_resources(args.leabharlann_root)
+    resources = build_academic_resources(
+        args.leabharlann_root,
+        local_pdfs_root=args.copy_pdfs_to,
+    )
+    if args.copy_pdfs_to:
+        dest_root = Path(args.copy_pdfs_to)
+        resources, copied = copy_pdfs_to_docs_academic(
+            args.leabharlann_root,
+            dest_root,
+            resources,
+        )
+        readme_path = dest_root / "README.md"
+        readme_path.write_text(render_docs_academic_readme(resources), encoding="utf-8")
+        print(f"Copied {copied} PDF(s) into {dest_root} and wrote {readme_path}")
+
     by_domain: dict[str, int] = defaultdict(int)
     for r in resources:
         by_domain[r.domain_id] += 1
@@ -457,7 +593,12 @@ def main(argv: list[str] | None = None) -> int:
             dataset_name="academic_catalog",
             pipelines_dir=str(pipelines_dir),
         )
-        load_info = pipeline.run(academic_context_source(args.leabharlann_root))
+        load_info = pipeline.run(
+            academic_context_source(
+                args.leabharlann_root,
+                local_pdfs_root=args.copy_pdfs_to,
+            )
+        )
         print(f"Loaded into {db_path} (load_id={load_info.loads_ids[-1] if load_info.loads_ids else None})")
 
     return 0
