@@ -27,6 +27,7 @@ It ships a permissive-internal BUSL-1.1 grant covering every governmental body o
   - [11. Citizen (self-host) (CIANCHOSAINT-CITIZEN)](#11-citizen-self-host-cianchosaint-citizen)
 - [File naming convention](#file-naming-convention)
 - [The 7 pipelines — what each one does](#the-7-pipelines--what-each-one-does)
+- [Self-directed political research guide](docs/SELF_DIRECTED_POLITICAL_RESEARCH.md) — offline-first, multi-source workflow (`instagram_profile_case_study.py`, `unified_party_evidence.py`, ADK analytics & source-diversity stats) with neutral `EN` / `IE` / `NI` election research designs
 - [The architecture — how the 7 pipelines hang together](#the-architecture--how-the-7-pipelines-hang-together)
 - [10 case studies — concrete files + commands + output](#10-case-studies--concrete-files--commands--output)
 - [File & function quick lookup](#file--function-quick-lookup)
