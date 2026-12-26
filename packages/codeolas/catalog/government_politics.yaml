@@ -43,3 +43,24 @@
   max_posts: 12
   tags: [uk, england, gov-uk, policy-papers, consultations, politics]
   notes: Official GOV.UK Atom feed for white papers, statutory consultations, and legislative priorities.
+
+- id: politics.allowlist-parties
+  kind: local_path
+  domain: government_politics
+  title: British Isles Verified Political Party Allowlist (24 parties)
+  locator: dlt_sources/british_isles/fixtures/allowlist_parties.yaml
+  tags: [parties, allowlist, british-isles, instagram, neutral]
+
+- id: politics.unified-party-evidence
+  kind: local_path
+  domain: government_politics
+  title: Unified British Isles Party Evidence DLT Merge Pipeline
+  locator: dlt_sources/british_isles/unified_party_evidence.py
+  tags: [dlt, duckdb, party-evidence, public-only, neutral]
+
+- id: politics.party-discourse-statistics
+  kind: local_path
+  domain: government_politics
+  title: Neutral Party Discourse Statistics & Source-Diversity ADK Tools
+  locator: agents/adk/tools/party_discourse_statistics.py
+  tags: [adk, duckdb, shannon-entropy, jaccard, neutral]

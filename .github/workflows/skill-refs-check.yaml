@@ -44,7 +44,7 @@ jobs:
             echo "ERROR: legacy sruth/ PATH reference in $f"
             grep -nE "sruth/(cianfhoghlaim|meaisinfhoghlaim|tuatha|croilar|oideachais)/" -- "$f"
             HIT=1
-          done < <(find .agents/skills docs \( -path "docs/BitCraftPublic" -o -path "docs/research/clones" \) -prune -o -type f \( -name "*.md" -o -name "SKILL.md" \) -exec grep -lE "sruth/(cianfhoghlaim|meaisinfhoghlaim|tuatha|croilar|oideachais)/" -- {} + 2>/dev/null || true)
+          done < <(find .agents/skills docs \( -path "docs/BitCraftPublic" -o -path "docs/research/clones" -o -path "docs/academic" \) -prune -o -type f \( -name "*.md" -o -name "SKILL.md" \) -exec grep -lE "sruth/(cianfhoghlaim|meaisinfhoghlaim|tuatha|croilar|oideachais)/" -- {} + 2>/dev/null || true)
           if [ "$HIT" = "1" ]; then
             echo ""
             echo "Run the P3 sed migration from openspec/changes/2026-08-04-skill-and-mcp-migration-v1/proposal.md"

@@ -48,3 +48,9 @@ Never reintroduce `opencode.json`, `.opencode/`, `openchamber`, `openclaw`, `her
   3. **Google Drive (Plane 3)** — encrypted `rclone` DR archive mirror (not a live lockable backend).
   4. **PlanetScale PostgreSQL (`pulumi_state_catalog`)** — audit/metadata catalog plane only (Pulumi has no native Postgres live state driver).
 - **Docs & entrypoints**: [`docs/INFRASTRUCTURE-AND-DEPLOYMENT.md`](docs/INFRASTRUCTURE-AND-DEPLOYMENT.md), `scripts/iac/pulumi-backend.sh`, and `mise run pulumi:{login:local,login:garage,state:backup:gdrive,state:status,preview}`.
+
+## 5. December 2026 Converged Surfaces
+
+- **Repo-First Demo (`demo.cianfhoghlaim.ie`)**: `/` (Home), `/repo?path=<dir>` (311+ embedded READMEs from `public/repo-explorer/`), `/demo` (8-section showcase).
+- **Docs Hub & Academic Library**: [`docs/README.md`](docs/README.md), 6 consolidated `docs/{RESEARCH-*,EXAMPLES-AND-WORKFLOWS,STACKS-CATALOG}.md` digests, 7-pillar [`docs/academic/`](docs/academic/README.md), and [`docs/CONVERGENCE-AUDIT-2026-12.md`](docs/CONVERGENCE-AUDIT-2026-12.md).
+- **`leabharlann-main` Mirror & Party Evidence**: `dlt_sources/local/{leabharlann_mirror,academic_context_source}.py` + `scripts/leabharlann/context_engine.py`; neutral `dlt_sources/british_isles/unified_party_evidence.py` + `agents/adk/tools/{british_isles_party_analytics,party_discourse_statistics}.py`.

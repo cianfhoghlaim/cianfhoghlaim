@@ -67,9 +67,12 @@ DLT_SOURCE_REGISTRY: dict[str, str] = {
     "leabharlann_takeout": "dlt_sources.local.takeout_v1:takeout_v1_source",
     "leabharlann_email_inbox": "dlt_sources.local.email_inbox:email_inbox_source",
     "leabharlann_education_notes": "dlt_sources.leabharlann_education_notes:leabharlann_education_notes",
+    "academic_context_source": "dlt_sources.local.academic_context_source:academic_context_source",
     # Official Media, API Sources, Portfolio, Crypteolas, Media-Intel & Geospatial
     "upstream_blog_post": "dlt_sources.upstream_blog:upstream_blog_source",
     "instagram_export": "dlt_sources.instagram_export:instagram_export_source",
+    "instagram_profile_case_study": "dlt_sources.instagram_profile_case_study:instagram_profile_case_study_source",
+    "unified_party_evidence": "dlt_sources.british_isles.unified_party_evidence:unified_party_evidence_source",
     "linkedin_profiles": "dlt_sources.linkedin:linkedin_profiles_source",
     "researchgate_profiles": "dlt_sources.researchgate:researchgate_profiles_source",
     "github_repos": "dlt_sources.github:github_repos_source",

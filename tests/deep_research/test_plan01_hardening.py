@@ -14,7 +14,7 @@ from agents.meaisinfhoghlaim.firecrawl_mcp.memory.deep_research_graph_sync impor
 )
 from cianfhoghlaim.dlt_common.plan_compiler import compile_plans_from_duckdb
 from cianfhoghlaim.dlt_common.project_taxonomy import detect_retired_references
-from cocoindex_flows.corpus import deep_research_flow as dr_flow
+from cocoindex_flows.local import deep_research as dr_flow
 
 
 def _seed_research_duckdb(

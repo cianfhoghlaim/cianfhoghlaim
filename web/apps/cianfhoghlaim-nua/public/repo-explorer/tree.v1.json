@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-26T20:45:56.671Z",
-  "commit": "296e077e8",
+  "generated_at": "2026-12-26T21:23:26.421Z",
+  "commit": "d8a944116",
   "root": {
     "path": "",
     "name": "cianfhoghlaim",
     "kind": "dir",
-    "fileCount": 27695,
-    "sizeKb": 890585.3,
+    "fileCount": 28162,
+    "sizeKb": 1996872.9,
     "languages": {
-      "Python": 6090,
+      "Python": 6092,
       "BAML": 480,
-      "Markdown": 6384,
+      "Markdown": 6387,
       "YAML": 1668,
       "JSON": 509,
       "Shell": 178,
@@ -5970,7 +5970,7 @@
         "name": ".github",
         "kind": "dir",
         "fileCount": 37,
-        "sizeKb": 109.9,
+        "sizeKb": 110,
         "languages": {
           "YAML": 36,
           "Markdown": 1
@@ -5981,7 +5981,7 @@
             "name": "workflows",
             "kind": "dir",
             "fileCount": 37,
-            "sizeKb": 109.9,
+            "sizeKb": 110,
             "languages": {
               "YAML": 36,
               "Markdown": 1
@@ -6084,7 +6084,7 @@
         "name": ".system_generated",
         "kind": "dir",
         "fileCount": 1,
-        "sizeKb": 1,
+        "sizeKb": 1.1,
         "languages": {
           "JSON": 1
         },
@@ -6094,7 +6094,7 @@
             "name": "swarm",
             "kind": "dir",
             "fileCount": 1,
-            "sizeKb": 1,
+            "sizeKb": 1.1,
             "languages": {
               "JSON": 1
             }
@@ -7853,7 +7853,7 @@
         "name": "bonneagar",
         "kind": "dir",
         "fileCount": 1331,
-        "sizeKb": 7400.5,
+        "sizeKb": 7409.4,
         "languages": {
           "Python": 101,
           "Markdown": 169,
@@ -8476,7 +8476,7 @@
             "name": "stacks",
             "kind": "dir",
             "fileCount": 910,
-            "sizeKb": 4960,
+            "sizeKb": 4968.9,
             "languages": {
               "YAML": 576,
               "Markdown": 139,
@@ -8702,7 +8702,7 @@
                 "name": "audiobookshelf",
                 "kind": "dir",
                 "fileCount": 27,
-                "sizeKb": 1754.1,
+                "sizeKb": 1762.8,
                 "languages": {
                   "YAML": 4,
                   "JavaScript": 15,
@@ -8733,7 +8733,7 @@
                     "name": "metadata",
                     "kind": "dir",
                     "fileCount": 6,
-                    "sizeKb": 1308,
+                    "sizeKb": 1316.7,
                     "languages": {}
                   },
                   {
@@ -9405,7 +9405,7 @@
                 "name": "dagster",
                 "kind": "dir",
                 "fileCount": 12,
-                "sizeKb": 34.1,
+                "sizeKb": 34.3,
                 "languages": {
                   "YAML": 9,
                   "Markdown": 1
@@ -12827,10 +12827,10 @@
         "path": "dlt_sources",
         "name": "dlt_sources",
         "kind": "dir",
-        "fileCount": 548,
-        "sizeKb": 3187.6,
+        "fileCount": 549,
+        "sizeKb": 3211.4,
         "languages": {
-          "Python": 494,
+          "Python": 495,
           "Markdown": 8,
           "YAML": 33,
           "JSON": 11,
@@ -13072,7 +13072,7 @@
             "name": "common",
             "kind": "dir",
             "fileCount": 36,
-            "sizeKb": 373.2,
+            "sizeKb": 373.5,
             "languages": {
               "Python": 33,
               "SQL": 2,
@@ -13214,10 +13214,10 @@
             "path": "dlt_sources/local",
             "name": "local",
             "kind": "dir",
-            "fileCount": 40,
-            "sizeKb": 547.8,
+            "fileCount": 41,
+            "sizeKb": 571.3,
             "languages": {
-              "Python": 36,
+              "Python": 37,
               "YAML": 3,
               "Markdown": 1
             }
@@ -13733,10 +13733,10 @@
         "path": "docs",
         "name": "docs",
         "kind": "dir",
-        "fileCount": 3604,
-        "sizeKb": 247837.6,
+        "fileCount": 4069,
+        "sizeKb": 1354102.2,
         "languages": {
-          "Markdown": 1248,
+          "Markdown": 1251,
           "YAML": 76,
           "Python": 437,
           "BAML": 16,
@@ -13761,6 +13761,103 @@
         ],
         "readme": "/repo-explorer/readmes/docs.md",
         "children": [
+          {
+            "path": "docs/academic",
+            "name": "academic",
+            "kind": "dir",
+            "fileCount": 463,
+            "sizeKb": 1106071.7,
+            "languages": {
+              "Markdown": 1
+            },
+            "readme": "/repo-explorer/readmes/docs__academic.md",
+            "children": [
+              {
+                "path": "docs/academic/dynamical_systems_and_simulation",
+                "name": "dynamical_systems_and_simulation",
+                "kind": "dir",
+                "fileCount": 109,
+                "sizeKb": 336342.3,
+                "languages": {}
+              },
+              {
+                "path": "docs/academic/educational_research_and_pedagogy",
+                "name": "educational_research_and_pedagogy",
+                "kind": "dir",
+                "fileCount": 107,
+                "sizeKb": 166780.9,
+                "languages": {},
+                "children": [
+                  {
+                    "path": "docs/academic/educational_research_and_pedagogy/uog_research_project",
+                    "name": "uog_research_project",
+                    "kind": "dir",
+                    "fileCount": 57,
+                    "sizeKb": 78023.1,
+                    "languages": {}
+                  },
+                  {
+                    "path": "docs/academic/educational_research_and_pedagogy/zotero_oideachas",
+                    "name": "zotero_oideachas",
+                    "kind": "dir",
+                    "fileCount": 50,
+                    "sizeKb": 88757.8,
+                    "languages": {}
+                  }
+                ]
+              },
+              {
+                "path": "docs/academic/irish_and_low_resource_nlp",
+                "name": "irish_and_low_resource_nlp",
+                "kind": "dir",
+                "fileCount": 42,
+                "sizeKb": 60064,
+                "languages": {}
+              },
+              {
+                "path": "docs/academic/llm_systems_agents_and_federated",
+                "name": "llm_systems_agents_and_federated",
+                "kind": "dir",
+                "fileCount": 104,
+                "sizeKb": 244205,
+                "languages": {}
+              },
+              {
+                "path": "docs/academic/networks_and_knowledge_graphs",
+                "name": "networks_and_knowledge_graphs",
+                "kind": "dir",
+                "fileCount": 43,
+                "sizeKb": 179098,
+                "languages": {}
+              },
+              {
+                "path": "docs/academic/ocr_htr_and_document_ai",
+                "name": "ocr_htr_and_document_ai",
+                "kind": "dir",
+                "fileCount": 14,
+                "sizeKb": 75918.4,
+                "languages": {}
+              },
+              {
+                "path": "docs/academic/statistical_inference_and_modelling",
+                "name": "statistical_inference_and_modelling",
+                "kind": "dir",
+                "fileCount": 43,
+                "sizeKb": 43660.7,
+                "languages": {}
+              },
+              {
+                "path": "docs/academic/README.md",
+                "name": "README.md",
+                "kind": "file",
+                "fileCount": 1,
+                "sizeKb": 2.4,
+                "languages": {
+                  "Markdown": 1
+                }
+              }
+            ]
+          },
           {
             "path": "docs/assets",
             "name": "assets",
@@ -13885,10 +13982,10 @@
             "path": "docs/research",
             "name": "research",
             "kind": "dir",
-            "fileCount": 3457,
-            "sizeKb": 215486.4,
+            "fileCount": 3458,
+            "sizeKb": 215672,
             "languages": {
-              "Markdown": 1121,
+              "Markdown": 1122,
               "BAML": 16,
               "TypeScript": 284,
               "JSON": 177,
@@ -16634,6 +16731,16 @@
             }
           },
           {
+            "path": "docs/CONVERGENCE-AUDIT-2026-12.md",
+            "name": "CONVERGENCE-AUDIT-2026-12.md",
+            "kind": "file",
+            "fileCount": 1,
+            "sizeKb": 6.9,
+            "languages": {
+              "Markdown": 1
+            }
+          },
+          {
             "path": "docs/CURRICULUM-AND-BIEP.md",
             "name": "CURRICULUM-AND-BIEP.md",
             "kind": "file",
@@ -16738,7 +16845,7 @@
             "name": "README.md",
             "kind": "file",
             "fileCount": 1,
-            "sizeKb": 11,
+            "sizeKb": 11.4,
             "languages": {
               "Markdown": 1
             }
@@ -18928,7 +19035,7 @@
         "name": "openspec",
         "kind": "dir",
         "fileCount": 3230,
-        "sizeKb": 17327.9,
+        "sizeKb": 17327.7,
         "languages": {
           "Markdown": 3188,
           "Python": 18,
@@ -18956,7 +19063,7 @@
             "name": "changes",
             "kind": "dir",
             "fileCount": 2674,
-            "sizeKb": 11847.7,
+            "sizeKb": 11847.5,
             "languages": {
               "Markdown": 2636,
               "Python": 16,
@@ -19008,116 +19115,6 @@
                 ]
               },
               {
-                "path": "openspec/changes/2026-12-14-cocoindex-1-4-incremental-indexing-v1",
-                "name": "2026-12-14-cocoindex-1-4-incremental-indexing-v1",
-                "kind": "dir",
-                "fileCount": 3,
-                "sizeKb": 7.8,
-                "languages": {
-                  "Markdown": 3
-                },
-                "children": [
-                  {
-                    "path": "openspec/changes/2026-12-14-cocoindex-1-4-incremental-indexing-v1/specs",
-                    "name": "specs",
-                    "kind": "dir",
-                    "fileCount": 1,
-                    "sizeKb": 2.6,
-                    "languages": {
-                      "Markdown": 1
-                    }
-                  }
-                ]
-              },
-              {
-                "path": "openspec/changes/2026-12-14-codeolas-platform-integration-v1",
-                "name": "2026-12-14-codeolas-platform-integration-v1",
-                "kind": "dir",
-                "fileCount": 3,
-                "sizeKb": 4.2,
-                "languages": {
-                  "Markdown": 3
-                },
-                "children": [
-                  {
-                    "path": "openspec/changes/2026-12-14-codeolas-platform-integration-v1/specs",
-                    "name": "specs",
-                    "kind": "dir",
-                    "fileCount": 1,
-                    "sizeKb": 1.5,
-                    "languages": {
-                      "Markdown": 1
-                    }
-                  }
-                ]
-              },
-              {
-                "path": "openspec/changes/2026-12-14-dev-env-mcp-readme-hardening-v1",
-                "name": "2026-12-14-dev-env-mcp-readme-hardening-v1",
-                "kind": "dir",
-                "fileCount": 3,
-                "sizeKb": 6.5,
-                "languages": {
-                  "Markdown": 3
-                },
-                "children": [
-                  {
-                    "path": "openspec/changes/2026-12-14-dev-env-mcp-readme-hardening-v1/specs",
-                    "name": "specs",
-                    "kind": "dir",
-                    "fileCount": 1,
-                    "sizeKb": 2.3,
-                    "languages": {
-                      "Markdown": 1
-                    }
-                  }
-                ]
-              },
-              {
-                "path": "openspec/changes/2026-12-26-ciandlithe-ni-roi-lakehouse-fullstack-v1",
-                "name": "2026-12-26-ciandlithe-ni-roi-lakehouse-fullstack-v1",
-                "kind": "dir",
-                "fileCount": 4,
-                "sizeKb": 23.4,
-                "languages": {
-                  "Markdown": 4
-                },
-                "children": [
-                  {
-                    "path": "openspec/changes/2026-12-26-ciandlithe-ni-roi-lakehouse-fullstack-v1/specs",
-                    "name": "specs",
-                    "kind": "dir",
-                    "fileCount": 2,
-                    "sizeKb": 10,
-                    "languages": {
-                      "Markdown": 2
-                    }
-                  }
-                ]
-              },
-              {
-                "path": "openspec/changes/2026-12-26-hmgcc-cocreation-jan14-poc-and-bid-v1",
-                "name": "2026-12-26-hmgcc-cocreation-jan14-poc-and-bid-v1",
-                "kind": "dir",
-                "fileCount": 4,
-                "sizeKb": 32.9,
-                "languages": {
-                  "Markdown": 4
-                },
-                "children": [
-                  {
-                    "path": "openspec/changes/2026-12-26-hmgcc-cocreation-jan14-poc-and-bid-v1/specs",
-                    "name": "specs",
-                    "kind": "dir",
-                    "fileCount": 1,
-                    "sizeKb": 8.4,
-                    "languages": {
-                      "Markdown": 1
-                    }
-                  }
-                ]
-              },
-              {
                 "path": "openspec/changes/2026-12-multimodal-curation-and-eval-loop-v1",
                 "name": "2026-12-multimodal-curation-and-eval-loop-v1",
                 "kind": "dir",
@@ -19131,12 +19128,12 @@
                 "path": "openspec/changes/archive",
                 "name": "archive",
                 "kind": "dir",
-                "fileCount": 2628,
-                "sizeKb": 11744.3,
+                "fileCount": 2648,
+                "sizeKb": 11820.4,
                 "languages": {
-                  "Markdown": 2597,
+                  "Markdown": 2616,
                   "Python": 16,
-                  "YAML": 11
+                  "YAML": 12
                 },
                 "children": [
                   {
@@ -24676,6 +24673,67 @@
                     }
                   },
                   {
+                    "path": "openspec/changes/archive/2026-12-26-2026-12-14-cocoindex-1-4-incremental-indexing-v1",
+                    "name": "2026-12-26-2026-12-14-cocoindex-1-4-incremental-indexing-v1",
+                    "kind": "dir",
+                    "fileCount": 3,
+                    "sizeKb": 7.7,
+                    "languages": {
+                      "Markdown": 3
+                    }
+                  },
+                  {
+                    "path": "openspec/changes/archive/2026-12-26-2026-12-14-codeolas-platform-integration-v1",
+                    "name": "2026-12-26-2026-12-14-codeolas-platform-integration-v1",
+                    "kind": "dir",
+                    "fileCount": 3,
+                    "sizeKb": 4.1,
+                    "languages": {
+                      "Markdown": 3
+                    }
+                  },
+                  {
+                    "path": "openspec/changes/archive/2026-12-26-2026-12-14-dev-env-mcp-readme-hardening-v1",
+                    "name": "2026-12-26-2026-12-14-dev-env-mcp-readme-hardening-v1",
+                    "kind": "dir",
+                    "fileCount": 3,
+                    "sizeKb": 6.5,
+                    "languages": {
+                      "Markdown": 3
+                    }
+                  },
+                  {
+                    "path": "openspec/changes/archive/2026-12-26-ciandlithe-ni-roi-lakehouse-fullstack-v1",
+                    "name": "2026-12-26-ciandlithe-ni-roi-lakehouse-fullstack-v1",
+                    "kind": "dir",
+                    "fileCount": 4,
+                    "sizeKb": 23.4,
+                    "languages": {
+                      "Markdown": 4
+                    }
+                  },
+                  {
+                    "path": "openspec/changes/archive/2026-12-26-epic-01-antigravity-gemini-gemma4-substrate",
+                    "name": "2026-12-26-epic-01-antigravity-gemini-gemma4-substrate",
+                    "kind": "dir",
+                    "fileCount": 3,
+                    "sizeKb": 1.5,
+                    "languages": {
+                      "YAML": 1,
+                      "Markdown": 2
+                    }
+                  },
+                  {
+                    "path": "openspec/changes/archive/2026-12-26-hmgcc-cocreation-jan14-poc-and-bid-v1",
+                    "name": "2026-12-26-hmgcc-cocreation-jan14-poc-and-bid-v1",
+                    "kind": "dir",
+                    "fileCount": 4,
+                    "sizeKb": 32.9,
+                    "languages": {
+                      "Markdown": 4
+                    }
+                  },
+                  {
                     "path": "openspec/changes/archive/add-openchamber-stack-and-opencode-ui",
                     "name": "add-openchamber-stack-and-opencode-ui",
                     "kind": "dir",
@@ -25144,17 +25202,6 @@
                     }
                   }
                 ]
-              },
-              {
-                "path": "openspec/changes/epic-01-antigravity-gemini-gemma4-substrate",
-                "name": "epic-01-antigravity-gemini-gemma4-substrate",
-                "kind": "dir",
-                "fileCount": 3,
-                "sizeKb": 1.5,
-                "languages": {
-                  "YAML": 1,
-                  "Markdown": 2
-                }
               },
               {
                 "path": "openspec/changes/epic-02-bonneagar-unified-stacks-and-komodo-v2",
@@ -29425,7 +29472,7 @@
         "name": "packages",
         "kind": "dir",
         "fileCount": 134,
-        "sizeKb": 625.4,
+        "sizeKb": 626.9,
         "languages": {
           "TOML": 10,
           "Python": 89,
@@ -29524,7 +29571,7 @@
             "name": "codeolas",
             "kind": "dir",
             "fileCount": 37,
-            "sizeKb": 159.7,
+            "sizeKb": 161.2,
             "languages": {
               "YAML": 12,
               "TOML": 1,
@@ -29538,7 +29585,7 @@
                 "name": "catalog",
                 "kind": "dir",
                 "fileCount": 12,
-                "sizeKb": 45,
+                "sizeKb": 46.5,
                 "languages": {
                   "YAML": 12
                 }
@@ -36154,10 +36201,10 @@
         "path": "tests",
         "name": "tests",
         "kind": "dir",
-        "fileCount": 141,
-        "sizeKb": 878.8,
+        "fileCount": 142,
+        "sizeKb": 881.4,
         "languages": {
-          "Python": 136,
+          "Python": 137,
           "TypeScript": 2,
           "Markdown": 1,
           "Shell": 2
@@ -36303,10 +36350,10 @@
             "path": "tests/dlt_sources",
             "name": "dlt_sources",
             "kind": "dir",
-            "fileCount": 10,
-            "sizeKb": 94,
+            "fileCount": 11,
+            "sizeKb": 96.5,
             "languages": {
-              "Python": 10
+              "Python": 11
             }
           },
           {
@@ -37072,7 +37119,7 @@
             "name": "test_zotero_highlights.py",
             "kind": "file",
             "fileCount": 1,
-            "sizeKb": 24.4,
+            "sizeKb": 24.5,
             "languages": {
               "Python": 1
             }
@@ -37780,7 +37827,7 @@
         "name": "AGENTS.md",
         "kind": "file",
         "fileCount": 1,
-        "sizeKb": 12,
+        "sizeKb": 13.5,
         "languages": {
           "Markdown": 1
         }
@@ -37828,7 +37875,7 @@
         "name": "GEMINI.md",
         "kind": "file",
         "fileCount": 1,
-        "sizeKb": 7.4,
+        "sizeKb": 8.2,
         "languages": {
           "Markdown": 1
         }
@@ -37848,7 +37895,7 @@
         "name": "mise.toml",
         "kind": "file",
         "fileCount": 1,
-        "sizeKb": 141.9,
+        "sizeKb": 142.8,
         "languages": {
           "TOML": 1
         }
@@ -37878,7 +37925,7 @@
         "name": "README.md",
         "kind": "file",
         "fileCount": 1,
-        "sizeKb": 38.2,
+        "sizeKb": 21.4,
         "languages": {
           "Markdown": 1
         },

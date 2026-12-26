@@ -28,8 +28,13 @@ import duckdb
 import pymupdf as fitz
 import pytest
 
-from cocoindex_flows.corpus import leabharlann_embedding, leabharlann_flow
-from dlt_sources.raw_files import zotero as zotero_dlt
+from cocoindex_flows.local import (
+    leabharlann_archives as leabharlann_embedding,
+)
+from cocoindex_flows.local import (
+    leabharlann_corpora as leabharlann_flow,
+)
+from dlt_sources.local import zotero as zotero_dlt
 from meaisinfhoghlaim.document_factory.pdf_annotation_extractor import (
     classify_highlight_color,
     extract_pdf_annotations,

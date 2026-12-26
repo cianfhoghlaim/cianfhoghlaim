@@ -83,3 +83,21 @@
   locator: /Users/cianmacandeisigh/dev/leabharlann/mata
   private: true
   tags: [leabharlann, mata, duckdb, ddia, linear-algebra, ml]
+
+- id: mirror.leabharlann.main
+  kind: github_repo
+  domain: education
+  title: Leabharlann GitHub Mirror (branch leabharlann-main)
+  locator: "cianfhoghlaim/leabharlann"
+  private: false
+  tags: [leabharlann, mirror, leabharlann-main, zotero, mata]
+  notes: Read-only mirror URL helper at dlt_sources/local/leabharlann_mirror.py (branch is leabharlann-main, not main).
+
+- id: local.docs.academic
+  kind: local_path
+  domain: education
+  title: Consolidated Academic PDFs (docs/academic/)
+  locator: docs/academic
+  private: false
+  tags: [academic, docs, context-source, dlt]
+  notes: Consolidated academic corpus indexed by dlt_sources/local/academic_context_source.py.

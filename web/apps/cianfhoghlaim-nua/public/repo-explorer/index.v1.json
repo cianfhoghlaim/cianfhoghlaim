@@ -954,6 +954,12 @@
     "bytes": 6275
   },
   {
+    "path": "docs/academic/README.md",
+    "slug": "docs__academic",
+    "title": "Academic Reference PDFs (`docs/academic/`)",
+    "bytes": 2428
+  },
+  {
     "path": "docs/assets/README.md",
     "slug": "docs__assets",
     "title": "Documentation Assets (`docs/assets/`)",
@@ -975,7 +981,7 @@
     "path": "docs/README.md",
     "slug": "docs",
     "title": "Cianfhoghlaim Documentation Hub (`docs/`)",
-    "bytes": 11284
+    "bytes": 11669
   },
   {
     "path": "docs/research/baml/2025-09-09-generative-uis/README.md",
@@ -1647,7 +1653,7 @@
     "path": "README.md",
     "slug": "ROOT",
     "title": "Cianfhoghlaim",
-    "bytes": 39095
+    "bytes": 21883
   },
   {
     "path": "scripts/graph_storage/README.md",

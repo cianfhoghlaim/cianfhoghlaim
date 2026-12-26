@@ -43,6 +43,7 @@ ADK / API: agents/adk/operator/personal_archive_module_assistant.py
 | CocoIndex | [`cocoindex_flows/local/root_pdfs.py`](../../cocoindex_flows/local/root_pdfs.py) | Root PDF indexing |
 | Dagster L1 | [`orchestration/defs/1_ingestion/tertiary/uog_personal_archive_assets.py`](../../orchestration/defs/1_ingestion/tertiary/uog_personal_archive_assets.py) | Tertiary UoG ingestion assets |
 | Dagster L1-L3 | `orchestration/pipelines/raw_files/{zotero,leabharlann_books}/defs.yaml` & `orchestration/defs/3_model_lifecycle/cocoindex_v1/leabharlann_*/defs.yaml` | Declarative raw-file & CocoIndex asset defs |
+| Context Engine | [`scripts/leabharlann/context_engine.py`](../../scripts/leabharlann/context_engine.py) | Unified leabharlann retrieval & brief context engine (wired in `mise.toml`) |
 | ADK Agent | [`agents/adk/operator/personal_archive_module_assistant.py`](../../agents/adk/operator/personal_archive_module_assistant.py) | Module assistant over ingested UoG archive |
 | API Route | [`agents/api/_cianfhoghlaim_api/routes/cross_archive_graph.py`](../../agents/api/_cianfhoghlaim_api/routes/cross_archive_graph.py) | Cross-archive graph API surface |
 

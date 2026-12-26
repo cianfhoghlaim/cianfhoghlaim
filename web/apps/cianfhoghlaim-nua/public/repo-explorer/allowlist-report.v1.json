@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-26T20:45:56.671Z",
-  "commit": "296e077e8",
-  "readme_count": 311,
+  "generated_at": "2026-12-26T21:23:26.421Z",
+  "commit": "d8a944116",
+  "readme_count": 312,
   "truncated_readmes": [],
-  "skipped_dir_count": 731,
+  "skipped_dir_count": 733,
   "skipped_file_count": 568,
   "skipped_dirs": [
     {
@@ -325,6 +325,14 @@
     },
     {
       "path": "agents/workflows/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "baml_client/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "baml_client/baml_client/__pycache__",
       "reason": "excluded_rule"
     },
     {
@@ -1997,14 +2005,6 @@
     },
     {
       "path": "sruth/cianchosaint/dlt_sources/road_safety/__pycache__",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "sruth/cianchosaint/dlt_sources/road_safety/open_feeds/__pycache__",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "sruth/cianchosaint/meaisinfhoghlaim/hmgcc_poc/__pycache__",
       "reason": "excluded_rule"
     }
   ]
