@@ -59,8 +59,97 @@ import dlt
 import os
 from collections.abc import Callable
 from typing import Any
+from urllib.parse import urlparse
 
 import dlt_sources
+
+# ============================================================================
+# PRIVATE_VAULT zero-egress destination firewall
+# ============================================================================
+
+AIRGAPPED_ALLOWED_HOSTS: frozenset[str] = frozenset(
+    {
+        "127.0.0.1",
+        "localhost",
+        "::1",
+        "ai-vault.cianfhoghlaim.ie",
+    }
+)
+
+_FORBIDDEN_CLOUD_DESTINATION_MARKERS: tuple[str, ...] = (
+    "md:",
+    "motherduck",
+    "planetscale",
+    "r2.cloudflarestorage",
+    "convex.cloud",
+    "pscale",
+)
+
+_CLOUD_SECRET_ENV_KEYS: tuple[str, ...] = (
+    "MOTHERDUCK_TOKEN",
+    "PLANETSCALE_DATABASE_URL",
+    "CLOUDFLARE_API_TOKEN",
+)
+
+
+class ZeroEgressViolationError(RuntimeError):
+    """Raised when a PRIVATE_VAULT operation targets a non-airgapped endpoint or cloud destination."""
+
+
+def assert_airgapped_endpoint(url: str) -> str:
+    """Validate that ``url`` targets only a loopback host or the private vault Pangolin host.
+
+    Allowed hosts: ``127.0.0.1``, ``localhost``, ``::1``, ``ai-vault.cianfhoghlaim.ie``.
+    Raises :class:`ZeroEgressViolationError` for any external or unparseable host.
+    """
+    raw = (url or "").strip()
+    if not raw:
+        raise ZeroEgressViolationError("empty endpoint URL is not permitted in PRIVATE_VAULT mode")
+    parsed = urlparse(raw)
+    host = (parsed.hostname or "").lower()
+    if host not in AIRGAPPED_ALLOWED_HOSTS:
+        raise ZeroEgressViolationError(
+            f"endpoint host {host!r} (from {raw!r}) violates PRIVATE_VAULT zero-egress policy; "
+            f"allowed hosts: {sorted(AIRGAPPED_ALLOWED_HOSTS)}"
+        )
+    return url
+
+
+def enforce_private_vault_destination_firewall(
+    destination_or_url: str | None = None,
+    *,
+    strip_env: bool = True,
+) -> dict[str, Any]:
+    """Enforce zero-egress destination rules for PRIVATE_VAULT execution.
+
+    - Rejects cloud destinations (``md:``, ``motherduck``, ``planetscale``,
+      ``r2.cloudflarestorage``, ``convex.cloud``, ``pscale``, or any non-allowlisted
+      URL host) by raising :class:`ZeroEgressViolationError`.
+    - When ``strip_env=True``, removes cloud credential env vars
+      (``MOTHERDUCK_TOKEN``, ``PLANETSCALE_DATABASE_URL``, ``CLOUDFLARE_API_TOKEN``)
+      from ``os.environ`` and returns a dict listing only the stripped key names
+      (never their values).
+    """
+    if destination_or_url is not None:
+        candidate = destination_or_url.strip()
+        lowered = candidate.lower()
+        for marker in _FORBIDDEN_CLOUD_DESTINATION_MARKERS:
+            if marker in lowered:
+                raise ZeroEgressViolationError(
+                    f"destination {candidate!r} contains forbidden cloud marker {marker!r} "
+                    "under PRIVATE_VAULT zero-egress policy"
+                )
+        if "://" in candidate:
+            assert_airgapped_endpoint(candidate)
+
+    stripped_keys: list[str] = []
+    if strip_env:
+        for key in _CLOUD_SECRET_ENV_KEYS:
+            if key in os.environ:
+                os.environ.pop(key, None)
+                stripped_keys.append(key)
+
+    return {"stripped_keys": stripped_keys}
 
 # ============================================================================
 # Named destination registry
@@ -170,6 +259,10 @@ def named_destination(name: str) -> Any:
 
 
 __all__ = [
+    "AIRGAPPED_ALLOWED_HOSTS",
     "DESTINATIONS",
+    "ZeroEgressViolationError",
+    "assert_airgapped_endpoint",
+    "enforce_private_vault_destination_firewall",
     "named_destination",
 ]

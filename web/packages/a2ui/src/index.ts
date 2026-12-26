@@ -112,6 +112,11 @@ export function createCatalog(): A2UICatalog {
       "MilestoneBadge",
       "KCWeightsBar",
       "ExamPaperCardGrid",
+      "ClaimElementCard",
+      "DisabilityHarmCard",
+      "DamagesBracketCard",
+      "LimitationCountdownCard",
+      "CustodyManifestCard",
     ],
   };
 }
@@ -489,6 +494,219 @@ export const ExamPaperCardGrid: React.FC<ExamPaperCardGridProps> = ({ papers }) 
         `${p.year}: ${p.title}`,
       ),
     ),
+  );
+
+// ─── Ciandlithe NI/ROI Civil Litigation Legal Cards (A2UI 1.0) ──────────────
+
+export interface ClaimElementCardData {
+  jurisdiction: string;
+  cause_of_action: string;
+  legal_element: string;
+  strength_score: number;
+  rationale: string;
+  span_anchors: string[];
+}
+
+export type ClaimElementCardProps = {
+  element: ClaimElementCardData;
+};
+
+export const ClaimElementCard: React.FC<ClaimElementCardProps> = ({ element }) =>
+  React.createElement(
+    "article",
+    {
+      "data-a2ui": "ClaimElementCard",
+      className: "rounded-xl border border-slate-200 bg-white p-4 shadow-xs space-y-2",
+    },
+    React.createElement(
+      "div",
+      { className: "flex items-center justify-between gap-2 text-xs" },
+      React.createElement(
+        "span",
+        { className: "rounded bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-700" },
+        `${element.jurisdiction} · ${element.cause_of_action}`,
+      ),
+      React.createElement(
+        "span",
+        { className: "font-semibold text-slate-700" },
+        `Strength: ${Math.round(element.strength_score * 100)}%`,
+      ),
+    ),
+    React.createElement("h4", { className: "text-sm font-bold text-slate-900" }, element.legal_element),
+    React.createElement("p", { className: "text-xs text-slate-700" }, element.rationale),
+    element.span_anchors.length > 0
+      ? React.createElement(
+          "div",
+          { className: "flex flex-wrap gap-1 pt-1" },
+          element.span_anchors.map((anchor, idx) =>
+            React.createElement(
+              "code",
+              { key: `${anchor}-${idx}`, className: "rounded bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-600" },
+              anchor,
+            ),
+          ),
+        )
+      : null,
+  );
+
+export interface DisabilityHarmCardData {
+  condition_domain: string;
+  pre_conduct_baseline_summary: string;
+  alleged_conduct_or_omission: string;
+  post_conduct_exacerbation_delta: string;
+  thin_skull_foreseeability_note: string;
+  clinical_corroboration_level: "CLINICAL_RECORD" | "CONTEMPORANEOUS_REPORT" | "SELF_REPORT_ONLY";
+  supporting_span_anchors?: string[];
+}
+
+export type DisabilityHarmCardProps = {
+  harm: DisabilityHarmCardData;
+};
+
+export const DisabilityHarmCard: React.FC<DisabilityHarmCardProps> = ({ harm }) => {
+  const badgeClass =
+    harm.clinical_corroboration_level === "CLINICAL_RECORD"
+      ? "bg-emerald-100 text-emerald-800"
+      : harm.clinical_corroboration_level === "CONTEMPORANEOUS_REPORT"
+        ? "bg-amber-100 text-amber-800"
+        : "bg-slate-100 text-slate-700";
+  return React.createElement(
+    "article",
+    {
+      "data-a2ui": "DisabilityHarmCard",
+      className: "rounded-xl border border-slate-200 bg-white p-4 shadow-xs space-y-2",
+    },
+    React.createElement(
+      "div",
+      { className: "flex items-center justify-between gap-2" },
+      React.createElement("h4", { className: "text-sm font-bold text-slate-900" }, harm.condition_domain),
+      React.createElement(
+        "span",
+        { className: `rounded-full px-2 py-0.5 text-[11px] font-semibold ${badgeClass}` },
+        harm.clinical_corroboration_level,
+      ),
+    ),
+    React.createElement("p", { className: "text-xs text-slate-700" }, `Baseline: ${harm.pre_conduct_baseline_summary}`),
+    React.createElement("p", { className: "text-xs text-slate-700" }, `Conduct: ${harm.alleged_conduct_or_omission}`),
+    React.createElement("p", { className: "text-xs font-medium text-slate-900" }, `Delta: ${harm.post_conduct_exacerbation_delta}`),
+    React.createElement("p", { className: "text-xs italic text-slate-600" }, `Thin-skull note: ${harm.thin_skull_foreseeability_note}`),
+  );
+};
+
+export interface DamagesBracketCardData {
+  jurisdiction: "NI" | "ROI";
+  source_guide: string;
+  injury_category: string;
+  severity_band: string;
+  currency: "GBP" | "EUR";
+  lower_bound: number;
+  upper_bound: number;
+  effective_year: number;
+  notes?: string;
+}
+
+export type DamagesBracketCardProps = {
+  bracket: DamagesBracketCardData;
+};
+
+export const DamagesBracketCard: React.FC<DamagesBracketCardProps> = ({ bracket }) => {
+  const symbol = bracket.currency === "GBP" ? "£" : "€";
+  return React.createElement(
+    "article",
+    {
+      "data-a2ui": "DamagesBracketCard",
+      className: "rounded-xl border border-slate-200 bg-white p-4 shadow-xs space-y-1.5",
+    },
+    React.createElement(
+      "div",
+      { className: "flex items-center justify-between text-xs text-slate-500" },
+      React.createElement("span", { className: "font-semibold text-indigo-700" }, `${bracket.jurisdiction} · ${bracket.source_guide}`),
+      React.createElement("span", null, `${bracket.effective_year}`),
+    ),
+    React.createElement("h4", { className: "text-sm font-bold text-slate-900" }, `${bracket.injury_category} (${bracket.severity_band})`),
+    React.createElement(
+      "div",
+      { className: "text-base font-bold text-emerald-700" },
+      `${symbol}${bracket.lower_bound.toLocaleString()} – ${symbol}${bracket.upper_bound.toLocaleString()}`,
+    ),
+    bracket.notes ? React.createElement("p", { className: "text-xs text-slate-600" }, bracket.notes) : null,
+  );
+};
+
+export interface LimitationCountdownCardData {
+  claim_track: string;
+  jurisdiction: "NI" | "ROI";
+  statute_reference: string;
+  deadline_iso: string;
+  days_remaining: number;
+  status: "OK" | "WARNING" | "URGENT" | "EXPIRED";
+}
+
+export type LimitationCountdownCardProps = {
+  limitation: LimitationCountdownCardData;
+};
+
+export const LimitationCountdownCard: React.FC<LimitationCountdownCardProps> = ({ limitation }) => {
+  const tone =
+    limitation.status === "EXPIRED" || limitation.status === "URGENT"
+      ? "border-red-300 bg-red-50 text-red-900"
+      : limitation.status === "WARNING"
+        ? "border-amber-300 bg-amber-50 text-amber-900"
+        : "border-emerald-200 bg-emerald-50 text-emerald-900";
+  return React.createElement(
+    "article",
+    {
+      "data-a2ui": "LimitationCountdownCard",
+      className: `rounded-xl border p-4 shadow-xs space-y-1 ${tone}`,
+    },
+    React.createElement(
+      "div",
+      { className: "flex items-center justify-between text-xs font-semibold" },
+      React.createElement("span", null, `${limitation.jurisdiction} · ${limitation.claim_track}`),
+      React.createElement("span", null, limitation.status),
+    ),
+    React.createElement("div", { className: "text-lg font-bold" }, `${limitation.days_remaining} days remaining`),
+    React.createElement("div", { className: "text-xs opacity-80" }, `Deadline: ${limitation.deadline_iso} · ${limitation.statute_reference}`),
+  );
+};
+
+export interface CustodyManifestCardData {
+  bundle_id: string;
+  track: "CIVIL_ORDER_24_PART_I" | "CIVIL_ORDER_24_PART_II_PRIVILEGED" | "CRIMINAL_SEALED_REFERRAL";
+  exhibit_count: number;
+  sha256_root: string;
+  generated_at_iso: string;
+  verified: boolean;
+}
+
+export type CustodyManifestCardProps = {
+  manifest: CustodyManifestCardData;
+};
+
+export const CustodyManifestCard: React.FC<CustodyManifestCardProps> = ({ manifest }) =>
+  React.createElement(
+    "article",
+    {
+      "data-a2ui": "CustodyManifestCard",
+      className: "rounded-xl border border-slate-200 bg-white p-4 shadow-xs space-y-1.5",
+    },
+    React.createElement(
+      "div",
+      { className: "flex items-center justify-between text-xs" },
+      React.createElement("span", { className: "font-semibold text-slate-700" }, manifest.track),
+      React.createElement(
+        "span",
+        {
+          className: `rounded-full px-2 py-0.5 font-semibold ${
+            manifest.verified ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
+          }`,
+        },
+        manifest.verified ? "HASH VERIFIED" : "UNVERIFIED",
+      ),
+    ),
+    React.createElement("h4", { className: "text-sm font-bold text-slate-900" }, `Bundle ${manifest.bundle_id}`),
+    React.createElement("p", { className: "text-xs text-slate-700" }, `${manifest.exhibit_count} exhibits · Generated ${manifest.generated_at_iso}`),
+    React.createElement("code", { className: "block truncate rounded bg-slate-100 px-2 py-1 text-[11px] text-slate-600" }, manifest.sha256_root),
   );
 
 export {

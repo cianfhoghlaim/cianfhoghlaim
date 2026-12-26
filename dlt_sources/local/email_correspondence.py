@@ -14,16 +14,23 @@ from __future__ import annotations
 
 import email
 import hashlib
+import html
 import mailbox
 import re
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from email import policy
 from email.utils import parsedate_to_datetime
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
 import pymupdf as fitz
+
+try:
+    from bs4 import BeautifulSoup
+except ImportError:  # pragma: no cover - stdlib fallback always available
+    BeautifulSoup = None  # type: ignore[assignment]
 
 # Institutional & statutory sender domains (Ireland, Northern Ireland, Great Britain)
 INSTITUTIONAL_LEGAL_DOMAINS: tuple[str, ...] = (
@@ -86,18 +93,94 @@ _EMAIL_ADDR_RE = re.compile(r"[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}")
 _SUBJECT_PREFIX_RE = re.compile(r"^(?:(?:re|fwd|fw)\s*[:\-]\s*)+", re.IGNORECASE)
 
 _DATE_FORMATS: tuple[str, ...] = (
+    "%A, %B %d, %Y %I:%M:%S %p",
     "%A, %B %d, %Y %I:%M %p",
+    "%A, %d %B %Y %H:%M:%S",
     "%A, %d %B %Y %H:%M",
+    "%A, %d %B %Y %I:%M:%S %p",
     "%A, %d %B %Y %I:%M %p",
+    "%a, %d %b %Y %H:%M:%S",
+    "%a, %d %b %Y %H:%M",
+    "%a, %b %d, %Y %I:%M %p",
+    "%d %B %Y %H:%M:%S",
     "%d %B %Y %H:%M",
+    "%d %B %Y %I:%M %p",
+    "%d %b %Y %H:%M:%S",
     "%d %b %Y %H:%M",
+    "%d %b %Y %I:%M %p",
+    "%B %d, %Y %I:%M:%S %p",
     "%B %d, %Y %I:%M %p",
+    "%B %d, %Y %H:%M",
+    "%b %d, %Y %I:%M %p",
+    "%d/%m/%Y %H:%M:%S",
     "%d/%m/%Y %H:%M",
+    "%d/%m/%Y %I:%M %p",
+    "%d-%m-%Y %H:%M:%S",
+    "%d-%m-%Y %H:%M",
+    "%d-%m-%Y %I:%M %p",
+    "%d/%m/%Y",
+    "%d-%m-%Y",
     "%Y-%m-%d %H:%M:%S",
+    "%Y-%m-%d %H:%M",
     "%Y-%m-%d",
     "%d %B %Y",
+    "%d %b %Y",
     "%B %d, %Y",
+    "%b %d, %Y",
 )
+
+_HEADER_DATE_PREFIX_RE = re.compile(r"^(?:Sent|Date)\s*:\s*", re.IGNORECASE)
+_ON_WROTE_DATE_RE = re.compile(r"^On\s+(?P<inner>.+?)\s+wrote:\s*$", re.IGNORECASE)
+_MONTH_NAME_PATTERN = (
+    r"(?:January|February|March|April|May|June|July|August|September|October|November|December|"
+    r"Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)"
+)
+_NUMERIC_DMY_RE = re.compile(
+    r"\b(?P<a>\d{1,2})[/-](?P<b>\d{1,2})[/-](?P<year>20\d{2}|19\d{2})"
+    r"(?:[\s,T]+(?P<hour>\d{1,2}):(?P<minute>\d{2})(?::(?P<second>\d{2}))?(?:\s*(?P<ampm>AM|PM))?)?\b",
+    re.IGNORECASE,
+)
+_LONG_DMY_RE = re.compile(
+    rf"\b(?P<day>\d{{1,2}})(?:st|nd|rd|th)?\s+(?P<month>{_MONTH_NAME_PATTERN}),?\s+(?P<year>20\d{{2}}|19\d{{2}})"
+    r"(?:(?:\s+at|\s*,)?\s+(?P<hour>\d{1,2}):(?P<minute>\d{2})(?::(?P<second>\d{2}))?(?:\s*(?P<ampm>AM|PM))?)?\b",
+    re.IGNORECASE,
+)
+_LONG_MDY_RE = re.compile(
+    rf"\b(?P<month>{_MONTH_NAME_PATTERN})\s+(?P<day>\d{{1,2}})(?:st|nd|rd|th)?,?\s+(?P<year>20\d{{2}}|19\d{{2}})"
+    r"(?:(?:\s+at|\s*,)?\s+(?P<hour>\d{1,2}):(?P<minute>\d{2})(?::(?P<second>\d{2}))?(?:\s*(?P<ampm>AM|PM))?)?\b",
+    re.IGNORECASE,
+)
+_TZ_ABBREV_RE = re.compile(r"\b(?:IST|GMT|BST|UTC|EST|EDT|CST|CDT|PST|PDT)\b", re.IGNORECASE)
+_ORDINAL_DAY_RE = re.compile(r"\b(\d{1,2})(?:st|nd|rd|th)\b", re.IGNORECASE)
+_HTML_BLOCK_TAGS = frozenset(
+    {
+        "p",
+        "div",
+        "br",
+        "tr",
+        "li",
+        "ul",
+        "ol",
+        "table",
+        "thead",
+        "tbody",
+        "tfoot",
+        "blockquote",
+        "hr",
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6",
+        "section",
+        "article",
+        "header",
+        "footer",
+        "pre",
+    }
+)
+_HTML_SKIP_TAGS = frozenset({"script", "style", "noscript", "head", "svg"})
 
 
 @dataclass
@@ -107,7 +190,7 @@ class EmailTurnRecord:
     turn_id: str
     source_path: str
     source_file_name: str
-    source_format: str  # printed_email_pdf | eml | mbox
+    source_format: str  # printed_email_pdf | eml | mbox | html_email_capture
     turn_index: int
     thread_subject_norm: str
     raw_subject: str
@@ -122,6 +205,7 @@ class EmailTurnRecord:
     procedural_tags: list[str] = field(default_factory=list)
     is_institutional: bool = False
     page_count: int = 1
+    full_body_text: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -140,11 +224,68 @@ def extract_domain(header_val: str) -> str:
     return m.group(0).split("@", 1)[1].lower()
 
 
-def parse_flexible_date(raw: str) -> str | None:
-    """Best-effort parse of RFC-2822, Outlook, Gmail, or ISO dates to ISO-8601 UTC."""
-    text = re.sub(r"\s+", " ", (raw or "").strip())
+def _build_utc_iso(
+    year: int,
+    month: int,
+    day: int,
+    hour_s: str | None = None,
+    minute_s: str | None = None,
+    second_s: str | None = None,
+    ampm: str | None = None,
+) -> str | None:
+    hour = int(hour_s) if hour_s is not None else 0
+    minute = int(minute_s) if minute_s is not None else 0
+    second = int(second_s) if second_s is not None else 0
+    if ampm:
+        ap = ampm.upper()
+        if ap == "PM" and hour < 12:
+            hour += 12
+        elif ap == "AM" and hour == 12:
+            hour = 0
+    try:
+        dt = datetime(year, month, day, hour, minute, second, tzinfo=UTC)
+        return dt.isoformat()
+    except ValueError:
+        return None
+
+
+def _parse_month_name(name: str) -> int | None:
+    normalized = name.strip().capitalize()
+    if normalized == "Sept":
+        normalized = "Sep"
+    for fmt in ("%B", "%b"):
+        try:
+            return datetime.strptime(normalized, fmt).month
+        except ValueError:
+            continue
+    return None
+
+
+def parse_email_date_to_iso(raw_date: str) -> str | None:
+    """Normalize email dates to ISO-8601 UTC with UK/IE day-first precedence.
+
+    Handles:
+      - RFC 2822 (`Mon, 14 Oct 2024 09:30:12 +0100`)
+      - ISO-8601 (`2024-10-14`, `2024-10-14T09:30:12Z`, `2024-10-14T09:30:12+01:00`)
+      - UK/IE numeric (`14/10/2024`, `14/10/2024 09:30`, `14-10-2024`)
+      - Long/short month (`14 October 2024 at 09:30`, `Monday, 14 October 2024 09:30`)
+      - US numeric fallback **only** when the first part is <= 12 and the second part is > 12
+        (never flips valid UK/IE `DD/MM/YYYY`)
+      - Outlook/Gmail printed header prefixes (`Sent:`, `Date:`, `On ... wrote:`)
+    """
+    text = re.sub(r"\s+", " ", (raw_date or "").strip())
     if not text:
         return None
+
+    # Strip Outlook/Gmail printed header wrappers
+    text = _HEADER_DATE_PREFIX_RE.sub("", text).strip()
+    m_on = _ON_WROTE_DATE_RE.match(text)
+    if m_on:
+        inner = m_on.group("inner").strip()
+        # Drop trailing sender (e.g. "14 Oct 2024 at 09:30, Alice <a@b.ie>")
+        text = re.sub(r",\s+[^,\d]+(?:<[^>]+>)?$", "", inner).strip()
+
+    # 1. RFC 2822
     try:
         dt = parsedate_to_datetime(text)
         if dt.tzinfo is None:
@@ -152,33 +293,108 @@ def parse_flexible_date(raw: str) -> str | None:
         return dt.astimezone(UTC).isoformat()
     except Exception:
         pass
-    # Strip timezone abbreviations like IST, GMT, BST, UTC
-    clean = re.sub(r"\b(?:IST|GMT|BST|UTC|EST|PST)\b", "", text).strip(" ,")
+
+    # 2. Strict ISO-8601
+    iso_candidate = text
+    if iso_candidate.endswith("Z"):
+        iso_candidate = f"{iso_candidate[:-1]}+00:00"
+    try:
+        dt = datetime.fromisoformat(iso_candidate)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=UTC)
+        return dt.astimezone(UTC).isoformat()
+    except ValueError:
+        pass
+
+    # 3. Clean timezone abbreviations, ordinals, and "at" glue for strptime
+    clean = _TZ_ABBREV_RE.sub("", text).strip(" ,")
+    clean = _ORDINAL_DAY_RE.sub(r"\1", clean)
     clean = re.sub(r"\bat\b", "", clean, flags=re.IGNORECASE)
-    clean = re.sub(r"\s+", " ", clean).strip()
+    clean = re.sub(r"\bSept\b", "Sep", clean, flags=re.IGNORECASE)
+    clean = re.sub(r"\s+", " ", clean).strip(" ,")
     for fmt in _DATE_FORMATS:
         try:
             dt = datetime.strptime(clean, fmt).replace(tzinfo=UTC)
             return dt.isoformat()
         except ValueError:
             continue
-    # Fallback: match DD Month YYYY or YYYY-MM-DD anywhere in string
-    m_iso = re.search(r"\b(20\d{2}-\d{2}-\d{2})\b", text)
-    if m_iso:
-        return f"{m_iso.group(1)}T00:00:00+00:00"
-    m_dmy = re.search(
-        r"\b(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(20\d{2})\b",
+
+    # 4. Embedded ISO-8601 date/datetime anywhere in string
+    m_iso = re.search(
+        r"\b(20\d{2}|19\d{2})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?(Z|[+-]\d{2}:?\d{2})?)?\b",
         text,
-        re.IGNORECASE,
     )
-    if m_dmy:
-        for fmt in ("%d %B %Y", "%d %b %Y"):
+    if m_iso:
+        tz_s = m_iso.group(7)
+        if tz_s:
+            norm = m_iso.group(0)
+            if norm.endswith("Z"):
+                norm = f"{norm[:-1]}+00:00"
+            elif re.match(r".*[+-]\d{4}$", norm):
+                norm = f"{norm[:-2]}:{norm[-2:]}"
             try:
-                dt = datetime.strptime(f"{m_dmy.group(1)} {m_dmy.group(2)} {m_dmy.group(3)}", fmt).replace(tzinfo=UTC)
-                return dt.isoformat()
+                return datetime.fromisoformat(norm).astimezone(UTC).isoformat()
             except ValueError:
-                continue
+                pass
+        built = _build_utc_iso(
+            int(m_iso.group(1)),
+            int(m_iso.group(2)),
+            int(m_iso.group(3)),
+            m_iso.group(4),
+            m_iso.group(5),
+            m_iso.group(6),
+        )
+        if built:
+            return built
+
+    # 5. UK/IE numeric DD/MM/YYYY or DD-MM-YYYY (US fallback only when second part > 12)
+    m_num = _NUMERIC_DMY_RE.search(text)
+    if m_num:
+        a, b, year = int(m_num.group("a")), int(m_num.group("b")), int(m_num.group("year"))
+        if 1 <= a <= 31 and 1 <= b <= 12:
+            day, month = a, b
+        elif 1 <= a <= 12 and 13 <= b <= 31:
+            # Unambiguously US MM/DD/YYYY
+            month, day = a, b
+        else:
+            day = month = 0
+        if day and month:
+            built = _build_utc_iso(
+                year,
+                month,
+                day,
+                m_num.group("hour"),
+                m_num.group("minute"),
+                m_num.group("second"),
+                m_num.group("ampm"),
+            )
+            if built:
+                return built
+
+    # 6. Embedded long/short month DD Month YYYY or Month DD, YYYY
+    for pat in (_LONG_DMY_RE, _LONG_MDY_RE):
+        m_mon = pat.search(text)
+        if m_mon:
+            month = _parse_month_name(m_mon.group("month"))
+            if month is not None:
+                built = _build_utc_iso(
+                    int(m_mon.group("year")),
+                    month,
+                    int(m_mon.group("day")),
+                    m_mon.group("hour"),
+                    m_mon.group("minute"),
+                    m_mon.group("second"),
+                    m_mon.group("ampm"),
+                )
+                if built:
+                    return built
+
     return None
+
+
+def parse_flexible_date(raw: str) -> str | None:
+    """Best-effort parse of RFC-2822, UK/IE, Outlook, Gmail, or ISO dates to ISO-8601 UTC."""
+    return parse_email_date_to_iso(raw)
 
 
 def _detect_tags_and_refs(text: str, filename: str = "") -> tuple[list[str], list[str]]:
@@ -271,6 +487,7 @@ def split_printed_email_pdf_text(
                 procedural_tags=tags,
                 is_institutional=sender_dom in INSTITUTIONAL_LEGAL_DOMAINS,
                 page_count=page_count,
+                full_body_text=text,
             )
         )
         return turns
@@ -282,7 +499,7 @@ def split_printed_email_pdf_text(
         sender = hdr["from"]
         sender_dom = extract_domain(sender)
         recips = _EMAIL_ADDR_RE.findall(f"{hdr['to']} {hdr['cc']}")
-        sent_iso = parse_flexible_date(hdr["date"]) or _date_from_filename(source_file_name)
+        sent_iso = parse_email_date_to_iso(hdr["date"]) or _date_from_filename(source_file_name)
         refs, tags = _detect_tags_and_refs(f"{raw_subj}\n{body}", source_file_name)
         tid = hashlib.sha256(f"{source_path}::{idx}::{hdr['date']}".encode()).hexdigest()[:16]
         turns.append(
@@ -308,6 +525,7 @@ def split_printed_email_pdf_text(
                     or any(r.split("@")[-1].lower() in INSTITUTIONAL_LEGAL_DOMAINS for r in recips)
                 ),
                 page_count=page_count,
+                full_body_text=body,
             )
         )
 
@@ -372,13 +590,14 @@ def parse_eml_file(path: Path) -> list[EmailTurnRecord]:
             sender_domain=sender_dom,
             recipients=recips[:12],
             sent_at_raw=date_raw[:80],
-            sent_at_iso=parse_flexible_date(date_raw),
+            sent_at_iso=parse_email_date_to_iso(date_raw),
             body_excerpt=re.sub(r"\s+", " ", body_str[:320]).strip(),
             full_body_chars=len(body_str),
             case_references=refs,
             procedural_tags=tags,
             is_institutional=sender_dom in INSTITUTIONAL_LEGAL_DOMAINS,
             page_count=1,
+            full_body_text=body_str,
         )
     ]
 
@@ -416,17 +635,125 @@ def parse_mbox_file(path: Path, *, limit: int = 500) -> list[EmailTurnRecord]:
                     sender_domain=sender_dom,
                     recipients=recips[:12],
                     sent_at_raw=date_raw[:80],
-                    sent_at_iso=parse_flexible_date(date_raw),
+                    sent_at_iso=parse_email_date_to_iso(date_raw),
                     body_excerpt=re.sub(r"\s+", " ", body_str[:320]).strip(),
                     full_body_chars=len(body_str),
                     case_references=refs,
                     procedural_tags=tags,
                     is_institutional=sender_dom in INSTITUTIONAL_LEGAL_DOMAINS,
                     page_count=1,
+                    full_body_text=body_str,
                 )
             )
         except Exception:
             continue
+    return turns
+
+
+class _StdlibHTMLToTextParser(HTMLParser):
+    """Dependency-free HTML-to-text extractor stripping script/style noise."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self._skip_depth = 0
+        self._parts: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        if t in _HTML_SKIP_TAGS:
+            self._skip_depth += 1
+            return
+        if self._skip_depth == 0 and t in _HTML_BLOCK_TAGS:
+            self._parts.append("\n")
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t in _HTML_SKIP_TAGS and self._skip_depth > 0:
+            self._skip_depth -= 1
+            return
+        if self._skip_depth == 0 and t in _HTML_BLOCK_TAGS:
+            self._parts.append("\n")
+
+    def handle_data(self, data: str) -> None:
+        if self._skip_depth == 0:
+            self._parts.append(data)
+
+    def get_text(self) -> str:
+        return html.unescape("".join(self._parts))
+
+
+def _html_to_clean_lines_text(raw_html: str) -> str:
+    """Convert raw HTML email capture to newline-preserving clean plain text."""
+    if BeautifulSoup is not None:
+        soup = BeautifulSoup(raw_html, "html.parser")
+        for tag in soup(list(_HTML_SKIP_TAGS)):
+            tag.decompose()
+        text = soup.get_text(separator="\n")
+    else:
+        parser = _StdlibHTMLToTextParser()
+        parser.feed(raw_html)
+        parser.close()
+        text = parser.get_text()
+
+    text = text.replace("\r\n", "\n").replace("\r", "\n").replace("\xa0", " ")
+    # Join standalone header labels split across HTML table/div lines (e.g. "From:\nAlice <a@b.ie>")
+    lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in text.split("\n")]
+    lines = [ln for ln in lines if ln]
+    joined: list[str] = []
+    i = 0
+    while i < len(lines):
+        cur = lines[i]
+        if (
+            re.fullmatch(r"(?:From|Sender|Sent|Date|To|Cc|Subject):", cur, re.IGNORECASE)
+            and i + 1 < len(lines)
+        ):
+            joined.append(f"{cur} {lines[i + 1]}")
+            i += 2
+            continue
+        joined.append(cur)
+        i += 1
+    return "\n".join(joined)
+
+
+def parse_html_email_capture(
+    html_path_or_bytes: Path | str | bytes,
+    *,
+    default_source_path: str = "",
+) -> list[EmailTurnRecord]:
+    """Parse a saved `.html` webmail/email capture into chronological `EmailTurnRecord` rows.
+
+    Uses BeautifulSoup when installed, falling back to stdlib `html.parser` with zero
+    hard external dependencies. Strips `<script>`/`<style>` noise, splits embedded header
+    turns (`From:`/`Sent:`/`To:`/`Subject:` and `On ... wrote:`), normalizes dates via
+    `parse_email_date_to_iso()`, and preserves non-truncated `full_body_text`.
+    """
+    source_path = default_source_path
+    if isinstance(html_path_or_bytes, Path):
+        source_path = default_source_path or str(html_path_or_bytes)
+        source_file_name = html_path_or_bytes.name
+        raw_html = html_path_or_bytes.read_bytes().decode("utf-8", errors="replace")
+    elif isinstance(html_path_or_bytes, (bytes, bytearray)):
+        source_file_name = Path(default_source_path).name if default_source_path else "capture.html"
+        raw_html = bytes(html_path_or_bytes).decode("utf-8", errors="replace")
+    else:
+        maybe_path = Path(html_path_or_bytes) if "<" not in html_path_or_bytes else None
+        if maybe_path is not None and maybe_path.is_file():
+            source_path = default_source_path or str(maybe_path)
+            source_file_name = maybe_path.name
+            raw_html = maybe_path.read_bytes().decode("utf-8", errors="replace")
+        else:
+            source_file_name = Path(default_source_path).name if default_source_path else "capture.html"
+            raw_html = html_path_or_bytes
+
+    clean_text = _html_to_clean_lines_text(raw_html)
+    turns = split_printed_email_pdf_text(
+        clean_text,
+        source_path=source_path,
+        source_file_name=source_file_name,
+        page_count=1,
+    )
+    for turn in turns:
+        turn.source_format = "html_email_capture"
     return turns
 
 
@@ -436,8 +763,10 @@ __all__ = [
     "STATUTORY_AND_PROCEDURAL_PATTERNS",
     "EmailTurnRecord",
     "normalize_subject",
+    "parse_email_date_to_iso",
     "parse_eml_file",
     "parse_flexible_date",
+    "parse_html_email_capture",
     "parse_mbox_file",
     "parse_printed_email_pdf",
     "split_printed_email_pdf_text",

@@ -1,5 +1,5 @@
 # =============================================================================
-# LAKEHOUSE - Database Manifest (single source of truth for 14 databases)
+# LAKEHOUSE - Database Manifest (single source of truth for 16 databases)
 # =============================================================================
 # ADDED 2026-08-24 (lakehouse-stack-doctor-and-env-var-cleanup-v1).
 #
@@ -17,8 +17,8 @@
 
 databases:
 
-  # 6 DuckLake catalog databases (per project). These store the DuckLake
-  # write-ahead-log + catalog metadata for each BIEP jurisdiction.
+  # 8 DuckLake catalog databases (per project). These store the DuckLake
+  # write-ahead-log + catalog metadata for each BIEP jurisdiction and vertical.
   ducklake:
     - ducklake_cianfhoghlaim
     - ducklake_crypteolas
@@ -26,6 +26,8 @@ databases:
     - ducklake_croilar
     - ducklake_tuath
     - ducklake_meaisinfhoghlaim
+    - ducklake_ciandlithe_osint    # added 2026-12-26 (ciandlithe-ni-roi-lakehouse-fullstack-v1); planetscale_enabled: false
+    - ducklake_ciandlithe_private  # added 2026-12-26 (ciandlithe-ni-roi-lakehouse-fullstack-v1); planetscale_enabled: false; LAKEKEEPER__OIDC namespace: ciandlithe_private
 
   # 1 Dagster metadata database (per-subject pipelines).
   dagster:
@@ -55,14 +57,30 @@ databases:
   olake_source:
     - olake_source
 
-# Total: 14 databases (6 ducklake + 1 dagster + 2 lakehouse_internal +
+# Total: 16 databases (8 ducklake + 1 dagster + 2 lakehouse_internal +
 #                   3 downstream + 1 graph_db + 1 olake_source)
+
+# Isolation policies for private/restricted catalogs (no PlanetScale PS-5 egress).
+catalog_isolation:
+  ducklake_ciandlithe_osint:
+    planetscale_enabled: false
+    planetscale_ps5_access: false
+  ducklake_ciandlithe_private:
+    role: ciandlithe_vault_role
+    planetscale_enabled: false
+    planetscale_ps5_access: false
+    lakekeeper_oidc_rbac_namespace: ciandlithe_private
 
 # Per-service users (created in init-db.sql for security best-practice).
 users:
   - name: cognee
     database: cognee_cianfhoghlaim
     description: "Cognee KG builder (added 2026-08-23 for user isolation)"
+  - name: ciandlithe_vault_role
+    database: ducklake_ciandlithe_private
+    planetscale_enabled: false
+    oidc_rbac_namespace: ciandlithe_private
+    description: "Dedicated isolated role for ducklake_ciandlithe_private (zero PlanetScale PS-5 access; LAKEKEEPER__OIDC namespace ciandlithe_private)"
   # Future users:
   # - name: langfuse
   #   database: langfuse

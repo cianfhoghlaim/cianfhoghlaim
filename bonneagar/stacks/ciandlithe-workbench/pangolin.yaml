@@ -1,0 +1,33 @@
+# =============================================================================
+# CIANDLITHE-WORKBENCH — Pangolin Private-Resource Discovery Labels
+# =============================================================================
+# Strictly private-only resources (public=false, sso=true) gated by
+# PocketID OIDC + TinyAuth over WireGuard / Pangolin Site.
+# =============================================================================
+
+services:
+  ciandlithe-workbench:
+    labels:
+      - "pangolin.private-resources.ciandlithe-workbench.name=Ciandlithe Litigation Workbench"
+      - "pangolin.private-resources.ciandlithe-workbench.mode=http"
+      - "pangolin.private-resources.ciandlithe-workbench.full-domain=dlithe.cianfhoghlaim.ie"
+      - "pangolin.private-resources.ciandlithe-workbench.destination-port=3480"
+      - "pangolin.private-resources.ciandlithe-workbench.protocol=http"
+      - "pangolin.private-resources.ciandlithe-workbench.sso=true"
+      - "pangolin.private-resources.ciandlithe-workbench.public=false"
+      - "pangolin.private-resources.ciandlithe-workbench.auth=pocketid-oidc+tinyauth"
+      - "pangolin.private-resources.ciandlithe-workbench.transport=wireguard"
+      - "pangolin.private-resources.ciandlithe-workbench.roles[0]=Admin"
+
+  ciandlithe-notebooks:
+    labels:
+      - "pangolin.private-resources.ciandlithe-notebooks.name=Ciandlithe Marimo Audit Notebooks"
+      - "pangolin.private-resources.ciandlithe-notebooks.mode=http"
+      - "pangolin.private-resources.ciandlithe-notebooks.full-domain=dlithe-notebooks.cianfhoghlaim.ie"
+      - "pangolin.private-resources.ciandlithe-notebooks.destination-port=2728"
+      - "pangolin.private-resources.ciandlithe-notebooks.protocol=http"
+      - "pangolin.private-resources.ciandlithe-notebooks.sso=true"
+      - "pangolin.private-resources.ciandlithe-notebooks.public=false"
+      - "pangolin.private-resources.ciandlithe-notebooks.auth=pocketid-oidc+tinyauth"
+      - "pangolin.private-resources.ciandlithe-notebooks.transport=wireguard"
+      - "pangolin.private-resources.ciandlithe-notebooks.roles[0]=Admin"

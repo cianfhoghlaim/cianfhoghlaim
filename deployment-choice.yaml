@@ -127,6 +127,7 @@ enabled_stacks:
   cognee: true
   graphiti: true
   lakehouse: true
+  ciandlithe_workbench: true
   paseo: true
   adk_web: true
   unsloth: true

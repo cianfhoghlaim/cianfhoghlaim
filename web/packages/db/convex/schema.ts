@@ -510,6 +510,57 @@ export const vernacular_documents = defineTable({
   .index("by_vernacular_jurisdiction", ["vernacular", "jurisdiction"])
   .index("by_vernacular_subject", ["vernacular", "subject_slug"]);
 
+// ─── 14. Ciandlithe Zone-A PUBLIC NI/ROI Reference Tables ───────────────────
+//
+// ZERO-EGRESS / PRIVACY BOUNDARY (NON-NEGOTIABLE):
+//   ONLY Zone-A **public** statutory metadata and published judicial damages
+//   guidelines may exist in Convex Cloud.
+//   NO private vault (`dlithe_vault` / `PRIVATE_VAULT`), exhibit text, audio,
+//   custody records, privileged legal advice, criminal-hold material, or PII
+//   tables may EVER be added to this Convex schema.
+
+export const ciandlithePublicStatutes = defineTable({
+  jurisdiction: v.union(
+    v.literal("NI"),
+    v.literal("ROI"),
+    v.literal("CROSS_BORDER_NI_ROI"),
+  ),
+  citation: v.string(),
+  title: v.string(),
+  section_ref: v.optional(v.string()),
+  domain: v.string(),
+  limitation_years: v.optional(v.number()),
+  source_url: v.string(),
+  summary_public: v.string(),
+  updated_at: v.number(),
+})
+  .index("by_jurisdiction", ["jurisdiction"])
+  .index("by_citation", ["citation"])
+  .index("by_domain", ["domain"]);
+
+export const ciandlitheDamagesBrackets = defineTable({
+  jurisdiction: v.union(
+    v.literal("NI"),
+    v.literal("ROI"),
+  ),
+  source_guide: v.string(),  // e.g. "NI Green Book 6th Ed." | "ROI Judicial Council PI Guidelines"
+  injury_category: v.string(),
+  severity_band: v.string(),
+  currency: v.union(
+    v.literal("GBP"),
+    v.literal("EUR"),
+  ),
+  lower_bound: v.number(),
+  upper_bound: v.number(),
+  effective_year: v.number(),
+  source_url: v.string(),
+  notes: v.optional(v.string()),
+  updated_at: v.number(),
+})
+  .index("by_jurisdiction", ["jurisdiction"])
+  .index("by_injury_category", ["injury_category"])
+  .index("by_jurisdiction_category", ["jurisdiction", "injury_category"]);
+
 export default defineSchema({
   users,
   agents,
@@ -525,4 +576,6 @@ export default defineSchema({
   formative_attempts,
   audio_segments,
   vernacular_documents,
+  ciandlithePublicStatutes,
+  ciandlitheDamagesBrackets,
 });

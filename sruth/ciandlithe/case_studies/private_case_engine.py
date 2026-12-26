@@ -51,10 +51,56 @@ DEFAULT_LEABHARLANN_DR = DEV_ROOT / "leabharlann" / "gemini_deep_research"
 DEFAULT_GDRIVE_DR = DEFAULT_STEDDING_ROOT / "deep_research" / "gdrive_exports"
 DEFAULT_UNSLOTH_LOCAL_URL = os.environ.get("UNSLOTH_LOCAL_URL", "http://127.0.0.1:8888/v1/chat/completions")
 
-_SKIP_DIR_NAMES = frozenset({".venv", "__pycache__", "node_modules", ".git", "website_backup_showing_allowed_applicants"})
-_SUPPORTED_EXTS = frozenset(
-    {".pdf", ".docx", ".doc", ".md", ".txt", ".eml", ".mbox", ".png", ".jpg", ".jpeg", ".heic", ".mov", ".opus"}
+PRUNED_DIR_NAMES = frozenset(
+    {".venv", "venv", "__pycache__", "node_modules", ".git", ".pytest_cache", ".ruff_cache", ".mypy_cache"}
 )
+_SKIP_DIR_NAMES = PRUNED_DIR_NAMES | frozenset({"website_backup_showing_allowed_applicants"})
+_SUPPORTED_EXTS = frozenset(
+    {
+        ".pdf",
+        ".docx",
+        ".doc",
+        ".odt",
+        ".md",
+        ".txt",
+        ".html",
+        ".eml",
+        ".mbox",
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".heic",
+        ".webp",
+        ".gif",
+        ".mov",
+        ".mp4",
+        ".m4a",
+        ".opus",
+        ".csv",
+        ".xlsx",
+        ".json",
+        ".jsonl",
+        ".parquet",
+    }
+)
+_HTML_EXTS = frozenset({".html"})
+_STRUCTURED_DATA_EXTS = frozenset({".csv", ".xlsx", ".json", ".jsonl", ".parquet"})
+_VISUAL_AV_EXTS = frozenset({".png", ".jpg", ".jpeg", ".heic", ".webp", ".gif", ".mov", ".mp4", ".m4a", ".opus"})
+_EMAIL_EXTS = frozenset({".eml", ".mbox"})
+
+
+def _classify_artifact_modality(path: Path, *, text_sample: str = "") -> str:
+    """Classify vault artifact modality cleanly across all supported extensions."""
+    ext = path.suffix.lower()
+    if ext in _HTML_EXTS:
+        return "html_capture"
+    if ext in _STRUCTURED_DATA_EXTS:
+        return "structured_data"
+    if ext in _EMAIL_EXTS:
+        return ArtifactModality.EMAIL_CORRESPONDENCE.value
+    if ext in _VISUAL_AV_EXTS:
+        return ArtifactModality.VISUAL_AV_EXHIBIT.value
+    return detect_modality(path, text_sample=text_sample).value
 
 # Primary curated case-study profiles with statutory frameworks and Deep Research link keywords
 CURATED_CASE_PROFILES: dict[str, dict[str, Any]] = {
@@ -247,6 +293,498 @@ def _init_schema(con: duckdb.DuckDBPyConnection) -> None:
         )
         """
     )
+    con.execute(
+        """
+        CREATE TABLE IF NOT EXISTS ciandlithe_private.case_custody_ledger (
+            custody_id VARCHAR PRIMARY KEY,
+            artifact_id VARCHAR NOT NULL,
+            sha256 VARCHAR NOT NULL,
+            event_type VARCHAR NOT NULL,
+            source_relpath VARCHAR NOT NULL,
+            size_bytes BIGINT NOT NULL,
+            prev_entry_hash VARCHAR NOT NULL,
+            entry_hash VARCHAR NOT NULL,
+            recorded_at_utc VARCHAR NOT NULL,
+            actor_or_tool VARCHAR NOT NULL
+        )
+        """
+    )
+    con.execute(
+        """
+        CREATE TABLE IF NOT EXISTS ciandlithe_private.case_artifact_sightings (
+            sighting_id VARCHAR PRIMARY KEY,
+            artifact_id VARCHAR NOT NULL,
+            sha256 VARCHAR NOT NULL,
+            case_id VARCHAR NOT NULL,
+            sub_folder VARCHAR NOT NULL,
+            source_path VARCHAR NOT NULL,
+            file_size_bytes BIGINT NOT NULL,
+            mtime_utc VARCHAR NOT NULL,
+            is_live_on_disk BOOLEAN NOT NULL,
+            is_duplicate_content BOOLEAN NOT NULL,
+            first_seen_utc VARCHAR NOT NULL,
+            last_seen_utc VARCHAR NOT NULL
+        )
+        """
+    )
+    con.execute(
+        """
+        CREATE TABLE IF NOT EXISTS ciandlithe_private.case_multimodal_spans (
+            span_id VARCHAR PRIMARY KEY,
+            artifact_id VARCHAR NOT NULL,
+            case_id VARCHAR NOT NULL,
+            sha256 VARCHAR NOT NULL,
+            modality VARCHAR NOT NULL,
+            page_number INTEGER,
+            start_ms INTEGER,
+            end_ms INTEGER,
+            speaker_label VARCHAR,
+            bbox_x0 DOUBLE,
+            bbox_y0 DOUBLE,
+            bbox_x1 DOUBLE,
+            bbox_y1 DOUBLE,
+            text_content VARCHAR,
+            extraction_backend VARCHAR,
+            confidence DOUBLE,
+            is_ocr_required BOOLEAN,
+            extracted_at_utc VARCHAR
+        )
+        """
+    )
+    con.execute(
+        """
+        CREATE TABLE IF NOT EXISTS ciandlithe_private.case_local_llm_analyses (
+            analysis_id VARCHAR PRIMARY KEY,
+            artifact_id VARCHAR NOT NULL,
+            case_id VARCHAR NOT NULL,
+            jurisdiction_scope VARCHAR NOT NULL,
+            track_isolation VARCHAR NOT NULL,
+            privilege_class VARCHAR NOT NULL,
+            poi_redaction_tier VARCHAR NOT NULL,
+            safety_hold BOOLEAN NOT NULL,
+            asserted_event_date_iso VARCHAR,
+            actors_json VARCHAR NOT NULL,
+            contradictions_json VARCHAR NOT NULL,
+            green_book_or_jc_bracket_hint VARCHAR,
+            model_client VARCHAR NOT NULL,
+            status VARCHAR NOT NULL,
+            statutory_guard_flags_json VARCHAR NOT NULL,
+            osint_ceiling_enforced BOOLEAN NOT NULL,
+            analyst_review_required BOOLEAN NOT NULL,
+            raw_result_json VARCHAR NOT NULL,
+            analyzed_at_utc VARCHAR NOT NULL
+        )
+        """
+    )
+    con.execute(
+        """
+        CREATE TABLE IF NOT EXISTS ciandlithe_private.case_entities_and_actors (
+            entity_id VARCHAR PRIMARY KEY,
+            analysis_id VARCHAR NOT NULL,
+            artifact_id VARCHAR NOT NULL,
+            case_id VARCHAR NOT NULL,
+            actor_role VARCHAR NOT NULL,
+            entity_label VARCHAR NOT NULL,
+            pseudonym_token VARCHAR,
+            safety_hold BOOLEAN NOT NULL,
+            track_isolation VARCHAR NOT NULL,
+            recorded_at_utc VARCHAR NOT NULL
+        )
+        """
+    )
+    con.execute(
+        """
+        CREATE TABLE IF NOT EXISTS ciandlithe_private.case_claim_elements (
+            element_id VARCHAR PRIMARY KEY,
+            analysis_id VARCHAR NOT NULL,
+            artifact_id VARCHAR NOT NULL,
+            case_id VARCHAR NOT NULL,
+            jurisdiction VARCHAR NOT NULL,
+            cause_of_action VARCHAR NOT NULL,
+            legal_element VARCHAR NOT NULL,
+            strength_score DOUBLE NOT NULL,
+            rationale VARCHAR NOT NULL,
+            span_anchors_json VARCHAR NOT NULL,
+            statutory_guard_ok BOOLEAN NOT NULL,
+            recorded_at_utc VARCHAR NOT NULL
+        )
+        """
+    )
+    con.execute(
+        """
+        CREATE TABLE IF NOT EXISTS ciandlithe_private.case_disability_harm_ledger (
+            harm_id VARCHAR PRIMARY KEY,
+            analysis_id VARCHAR NOT NULL,
+            artifact_id VARCHAR NOT NULL,
+            case_id VARCHAR NOT NULL,
+            condition_domain VARCHAR NOT NULL,
+            pre_conduct_baseline_summary VARCHAR NOT NULL,
+            alleged_ceo_conduct_or_omission VARCHAR NOT NULL,
+            post_conduct_exacerbation_delta VARCHAR NOT NULL,
+            thin_skull_foreseeability_note VARCHAR NOT NULL,
+            supporting_span_anchors_json VARCHAR NOT NULL,
+            clinical_corroboration_level VARCHAR NOT NULL,
+            analyst_review_required BOOLEAN NOT NULL,
+            recorded_at_utc VARCHAR NOT NULL
+        )
+        """
+    )
+    con.execute(
+        """
+        CREATE TABLE IF NOT EXISTS ciandlithe_private.case_damages_ledger (
+            damages_id VARCHAR PRIMARY KEY,
+            analysis_id VARCHAR,
+            artifact_id VARCHAR,
+            case_id VARCHAR NOT NULL,
+            jurisdiction VARCHAR NOT NULL,
+            head_of_loss VARCHAR NOT NULL,
+            bracket_source VARCHAR NOT NULL,
+            currency VARCHAR NOT NULL,
+            low_amount DOUBLE NOT NULL,
+            high_amount DOUBLE NOT NULL,
+            midpoint_amount DOUBLE NOT NULL,
+            severity_band VARCHAR NOT NULL,
+            reference_only BOOLEAN NOT NULL,
+            analyst_review_required BOOLEAN NOT NULL,
+            notes VARCHAR NOT NULL,
+            recorded_at_utc VARCHAR NOT NULL
+        )
+        """
+    )
+    con.execute(
+        """
+        CREATE TABLE IF NOT EXISTS ciandlithe_private.case_deadlines_and_bundles (
+            deadline_id VARCHAR PRIMARY KEY,
+            case_id VARCHAR NOT NULL,
+            artifact_id VARCHAR,
+            jurisdiction VARCHAR NOT NULL,
+            cause_type VARCHAR NOT NULL,
+            event_date_iso VARCHAR NOT NULL,
+            date_of_knowledge_iso VARCHAR,
+            limitation_expiry_iso VARCHAR NOT NULL,
+            statute_authority VARCHAR NOT NULL,
+            years_limit DOUBLE NOT NULL,
+            stop_clock_note VARCHAR,
+            track_isolation VARCHAR NOT NULL,
+            bundle_part VARCHAR NOT NULL,
+            is_expired BOOLEAN NOT NULL,
+            analyst_review_required BOOLEAN NOT NULL,
+            recorded_at_utc VARCHAR NOT NULL
+        )
+        """
+    )
+
+
+def upsert_multimodal_spans(
+    con: duckdb.DuckDBPyConnection,
+    spans: list[Any] | tuple[Any, ...],
+) -> int:
+    """Upsert multimodal span rows into `ciandlithe_private.case_multimodal_spans`.
+
+    Accepts dicts or dataclasses/objects exposing the span column attributes.
+    Returns the number of rows upserted.
+    """
+    if not spans:
+        return 0
+    _init_schema(con)
+    columns = (
+        "span_id",
+        "artifact_id",
+        "case_id",
+        "sha256",
+        "modality",
+        "page_number",
+        "start_ms",
+        "end_ms",
+        "speaker_label",
+        "bbox_x0",
+        "bbox_y0",
+        "bbox_x1",
+        "bbox_y1",
+        "text_content",
+        "extraction_backend",
+        "confidence",
+        "is_ocr_required",
+        "extracted_at_utc",
+    )
+    now_iso = datetime.now(UTC).isoformat()
+    rows: list[list[Any]] = []
+    for item in spans:
+        if isinstance(item, dict):
+            row = [item.get(col) for col in columns]
+        else:
+            row = [getattr(item, col, None) for col in columns]
+        if row[-1] is None:
+            row[-1] = now_iso
+        rows.append(row)
+
+    placeholders = ", ".join("?" for _ in columns)
+    col_sql = ", ".join(columns)
+    con.executemany(
+        f"INSERT OR REPLACE INTO ciandlithe_private.case_multimodal_spans ({col_sql}) VALUES ({placeholders})",
+        rows,
+    )
+    return len(rows)
+
+
+def _compute_custody_entry_hash(
+    *,
+    prev_entry_hash: str,
+    artifact_id: str,
+    sha256: str,
+    event_type: str,
+    source_relpath: str,
+    size_bytes: int,
+    recorded_at_utc: str,
+    actor_or_tool: str,
+) -> str:
+    payload = "|".join(
+        [
+            prev_entry_hash,
+            artifact_id,
+            sha256,
+            event_type,
+            source_relpath,
+            str(int(size_bytes)),
+            recorded_at_utc,
+            actor_or_tool,
+        ]
+    )
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def record_custody_event(
+    con: duckdb.DuckDBPyConnection,
+    *,
+    artifact_id: str,
+    sha256: str,
+    event_type: str,
+    source_relpath: str,
+    size_bytes: int,
+    actor_or_tool: str = "private_case_engine",
+    recorded_at_utc: str | None = None,
+) -> dict[str, Any]:
+    """Append a hash-chained custody event into `ciandlithe_private.case_custody_ledger`."""
+    ts = recorded_at_utc or datetime.now(UTC).isoformat()
+    row = con.execute(
+        """
+        SELECT entry_hash
+        FROM ciandlithe_private.case_custody_ledger
+        ORDER BY recorded_at_utc DESC, rowid DESC
+        LIMIT 1
+        """
+    ).fetchone()
+    prev_entry_hash = str(row[0]) if row else "GENESIS"
+    entry_hash = _compute_custody_entry_hash(
+        prev_entry_hash=prev_entry_hash,
+        artifact_id=artifact_id,
+        sha256=sha256,
+        event_type=event_type,
+        source_relpath=source_relpath,
+        size_bytes=size_bytes,
+        recorded_at_utc=ts,
+        actor_or_tool=actor_or_tool,
+    )
+    custody_id = f"cst_{entry_hash[:16]}"
+    con.execute(
+        """
+        INSERT INTO ciandlithe_private.case_custody_ledger
+        (custody_id, artifact_id, sha256, event_type, source_relpath, size_bytes,
+         prev_entry_hash, entry_hash, recorded_at_utc, actor_or_tool)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        [
+            custody_id,
+            artifact_id,
+            sha256,
+            event_type,
+            source_relpath,
+            int(size_bytes),
+            prev_entry_hash,
+            entry_hash,
+            ts,
+            actor_or_tool,
+        ],
+    )
+    return {
+        "custody_id": custody_id,
+        "artifact_id": artifact_id,
+        "sha256": sha256,
+        "event_type": event_type,
+        "source_relpath": source_relpath,
+        "size_bytes": int(size_bytes),
+        "prev_entry_hash": prev_entry_hash,
+        "entry_hash": entry_hash,
+        "recorded_at_utc": ts,
+        "actor_or_tool": actor_or_tool,
+    }
+
+
+def _upsert_artifact_sighting(
+    con: duckdb.DuckDBPyConnection,
+    *,
+    artifact_id: str,
+    sha256: str,
+    case_id: str,
+    sub_folder: str,
+    source_path: str,
+    file_size_bytes: int,
+    mtime_utc: str,
+    seen_at_utc: str,
+) -> tuple[str, bool]:
+    """Insert or refresh a sighting row in `ciandlithe_private.case_artifact_sightings`.
+
+    Returns `(sighting_id, is_new_sighting)`.
+    """
+    sighting_id = f"sgt_{hashlib.sha256(f'{case_id}::{source_path}'.encode('utf-8')).hexdigest()[:16]}"
+    existing = con.execute(
+        "SELECT first_seen_utc FROM ciandlithe_private.case_artifact_sightings WHERE sighting_id = ?",
+        [sighting_id],
+    ).fetchone()
+    if existing is None:
+        con.execute(
+            """
+            INSERT INTO ciandlithe_private.case_artifact_sightings
+            (sighting_id, artifact_id, sha256, case_id, sub_folder, source_path,
+             file_size_bytes, mtime_utc, is_live_on_disk, is_duplicate_content,
+             first_seen_utc, last_seen_utc)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, TRUE, FALSE, ?, ?)
+            """,
+            [
+                sighting_id,
+                artifact_id,
+                sha256,
+                case_id,
+                sub_folder,
+                source_path,
+                int(file_size_bytes),
+                mtime_utc,
+                seen_at_utc,
+                seen_at_utc,
+            ],
+        )
+        return sighting_id, True
+
+    con.execute(
+        """
+        UPDATE ciandlithe_private.case_artifact_sightings
+        SET artifact_id = ?, sha256 = ?, sub_folder = ?, file_size_bytes = ?,
+            mtime_utc = ?, is_live_on_disk = TRUE, last_seen_utc = ?
+        WHERE sighting_id = ?
+        """,
+        [artifact_id, sha256, sub_folder, int(file_size_bytes), mtime_utc, seen_at_utc, sighting_id],
+    )
+    return sighting_id, False
+
+
+def deduplicate_by_sha256(
+    con: duckdb.DuckDBPyConnection,
+    *,
+    case_id: str | None = None,
+) -> dict[str, Any]:
+    """Mark byte-identical live sightings as `is_duplicate_content = TRUE` without deleting originals.
+
+    The earliest-seen (tie-broken by `source_path`) sighting per `sha256` remains canonical
+    (`is_duplicate_content = FALSE`).
+    """
+    where_sql = "WHERE is_live_on_disk = TRUE"
+    params: list[Any] = []
+    if case_id is not None:
+        where_sql += " AND case_id = ?"
+        params.append(case_id)
+
+    rows = con.execute(
+        f"""
+        SELECT sighting_id, sha256
+        FROM ciandlithe_private.case_artifact_sightings
+        {where_sql}
+        ORDER BY sha256, first_seen_utc ASC, source_path ASC
+        """,
+        params,
+    ).fetchall()
+
+    seen_hashes: set[str] = set()
+    canonical_ids: list[str] = []
+    duplicate_ids: list[str] = []
+    for sighting_id, sha256 in rows:
+        if sha256 in seen_hashes:
+            duplicate_ids.append(str(sighting_id))
+        else:
+            seen_hashes.add(str(sha256))
+            canonical_ids.append(str(sighting_id))
+
+    if canonical_ids:
+        con.executemany(
+            "UPDATE ciandlithe_private.case_artifact_sightings SET is_duplicate_content = FALSE WHERE sighting_id = ?",
+            [[sid] for sid in canonical_ids],
+        )
+    if duplicate_ids:
+        con.executemany(
+            "UPDATE ciandlithe_private.case_artifact_sightings SET is_duplicate_content = TRUE WHERE sighting_id = ?",
+            [[sid] for sid in duplicate_ids],
+        )
+
+    return {
+        "unique_hashes": len(seen_hashes),
+        "canonical_sightings": len(canonical_ids),
+        "duplicate_sightings_marked": len(duplicate_ids),
+    }
+
+
+def reconcile_stale_sightings(
+    con: duckdb.DuckDBPyConnection,
+    *,
+    live_source_paths: set[str] | frozenset[str],
+    case_id: str | None = None,
+    actor_or_tool: str = "private_case_engine",
+    recorded_at_utc: str | None = None,
+) -> dict[str, Any]:
+    """Mark live sightings absent from `live_source_paths` as `is_live_on_disk = FALSE`."""
+    ts = recorded_at_utc or datetime.now(UTC).isoformat()
+    where_sql = "WHERE is_live_on_disk = TRUE"
+    params: list[Any] = []
+    if case_id is not None:
+        where_sql += " AND case_id = ?"
+        params.append(case_id)
+
+    rows = con.execute(
+        f"""
+        SELECT sighting_id, artifact_id, sha256, source_path, file_size_bytes
+        FROM ciandlithe_private.case_artifact_sightings
+        {where_sql}
+        ORDER BY source_path ASC
+        """,
+        params,
+    ).fetchall()
+
+    stale_ids: list[str] = []
+    for sighting_id, artifact_id, sha256, source_path, file_size_bytes in rows:
+        if str(source_path) in live_source_paths:
+            continue
+        con.execute(
+            """
+            UPDATE ciandlithe_private.case_artifact_sightings
+            SET is_live_on_disk = FALSE, last_seen_utc = ?
+            WHERE sighting_id = ?
+            """,
+            [ts, sighting_id],
+        )
+        record_custody_event(
+            con,
+            artifact_id=str(artifact_id),
+            sha256=str(sha256),
+            event_type="STALE_PATH_RECONCILED",
+            source_relpath=str(Path(str(source_path)).name),
+            size_bytes=int(file_size_bytes),
+            actor_or_tool=actor_or_tool,
+            recorded_at_utc=ts,
+        )
+        stale_ids.append(str(sighting_id))
+
+    return {
+        "reconciled_count": len(stale_ids),
+        "stale_sighting_ids": stale_ids,
+    }
 
 
 def _load_legacy_uog_case_pipeline_labels(vault_root: Path) -> dict[str, str]:
@@ -316,22 +854,25 @@ def _iter_case_files(roots: list[Path]) -> list[tuple[Path, str]]:
         if not root.exists():
             continue
         if root.is_file():
-            if root.suffix.lower() in _SUPPORTED_EXTS:
+            if not root.name.startswith(".") and root.suffix.lower() in _SUPPORTED_EXTS:
                 found.append((root, root.parent.name))
             continue
-        for p in sorted(root.rglob("*")):
-            if not p.is_file():
-                continue
-            if any(part in _SKIP_DIR_NAMES or part == "case_pipeline" for part in p.parts):
-                continue
-            if p.name.startswith(".") or p.suffix.lower() not in _SUPPORTED_EXTS:
-                continue
-            try:
-                rel = p.relative_to(root)
-                sub_folder = rel.parts[0] if len(rel.parts) > 1 else root.name
-            except ValueError:
-                sub_folder = p.parent.name
-            found.append((p, sub_folder))
+        for dirpath, dirnames, filenames in os.walk(root):
+            # Prune dev-env and legacy pipeline directories in-place so their files are never scanned or hashed.
+            dirnames[:] = sorted(d for d in dirnames if d not in _SKIP_DIR_NAMES and d != "case_pipeline")
+            current_dir = Path(dirpath)
+            for fname in sorted(filenames):
+                if fname.startswith("."):
+                    continue
+                p = current_dir / fname
+                if p.suffix.lower() not in _SUPPORTED_EXTS:
+                    continue
+                try:
+                    rel = p.relative_to(root)
+                    sub_folder = rel.parts[0] if len(rel.parts) > 1 else root.name
+                except ValueError:
+                    sub_folder = current_dir.name
+                found.append((p, sub_folder))
     return found
 
 
@@ -381,12 +922,15 @@ def hydrate_private_case_studies(
     total_artifacts = 0
     total_email_turns = 0
     total_dr_links = 0
+    total_duplicates_marked = 0
+    total_stale_reconciled = 0
     case_summaries: list[dict[str, Any]] = []
 
     try:
         for case_id, spec in cases_spec.items():
             roots = [(vault_root / rel).resolve() for rel in spec["rel_roots"]]
             files = _iter_case_files(roots)
+            live_source_paths: set[str] = set()
             case_artifacts = 0
             case_turns = 0
             case_legacy_hits = 0
@@ -395,6 +939,14 @@ def hydrate_private_case_studies(
                 sha = compute_sha256(path)
                 artifact_id = f"art_{hashlib.sha256(f'{case_id}::{sha}'.encode()).hexdigest()[:14]}"
                 ext = path.suffix.lower()
+                st = path.stat()
+                size_bytes = st.st_size
+                mtime_utc = datetime.fromtimestamp(st.st_mtime, tz=UTC).isoformat()
+                try:
+                    source_relpath = str(path.relative_to(vault_root))
+                except ValueError:
+                    source_relpath = path.name
+                live_source_paths.add(str(path))
                 page_count = 1
                 sample_text = ""
 
@@ -409,10 +961,10 @@ def hydrate_private_case_studies(
                     except Exception:
                         sample_text = ""
 
-                modality = detect_modality(path, text_sample=sample_text)
+                modality = _classify_artifact_modality(path, text_sample=sample_text)
                 # Force Dean of Students & Ombudsman correspondence PDFs into email reconstruction when headers exist
                 is_email_candidate = (
-                    modality == ArtifactModality.EMAIL_CORRESPONDENCE
+                    modality == ArtifactModality.EMAIL_CORRESPONDENCE.value
                     or (ext == ".pdf" and ("dean_of_students" in sub_folder.lower() or "ombudsman" in sub_folder.lower() or "school_of_education" in sub_folder.lower()))
                 )
 
@@ -435,9 +987,9 @@ def hydrate_private_case_studies(
                         path.name,
                         str(path),
                         sha,
-                        modality.value,
+                        modality,
                         ext,
-                        path.stat().st_size,
+                        size_bytes,
                         page_count,
                         json.dumps(refs),
                         json.dumps(tags),
@@ -445,6 +997,28 @@ def hydrate_private_case_studies(
                         now_iso,
                     ],
                 )
+                _, is_new_sighting = _upsert_artifact_sighting(
+                    con,
+                    artifact_id=artifact_id,
+                    sha256=sha,
+                    case_id=case_id,
+                    sub_folder=sub_folder,
+                    source_path=str(path),
+                    file_size_bytes=size_bytes,
+                    mtime_utc=mtime_utc,
+                    seen_at_utc=now_iso,
+                )
+                if is_new_sighting:
+                    record_custody_event(
+                        con,
+                        artifact_id=artifact_id,
+                        sha256=sha,
+                        event_type="INTAKE_SIGHTING",
+                        source_relpath=source_relpath,
+                        size_bytes=size_bytes,
+                        actor_or_tool="private_case_engine",
+                        recorded_at_utc=now_iso,
+                    )
                 case_artifacts += 1
                 total_artifacts += 1
 
@@ -541,6 +1115,16 @@ def hydrate_private_case_studies(
                     now_iso,
                 ],
             )
+            stale_res = reconcile_stale_sightings(
+                con,
+                live_source_paths=live_source_paths,
+                case_id=case_id,
+                recorded_at_utc=now_iso,
+            )
+            dedup_res = deduplicate_by_sha256(con, case_id=case_id)
+            total_stale_reconciled += int(stale_res["reconciled_count"])
+            total_duplicates_marked += int(dedup_res["duplicate_sightings_marked"])
+
             case_summaries.append(
                 {
                     "case_id": case_id,
@@ -549,6 +1133,8 @@ def hydrate_private_case_studies(
                     "email_turns": case_turns,
                     "deep_research_links": case_dr,
                     "legacy_labels_imported": case_legacy_hits,
+                    "duplicate_sightings_marked": int(dedup_res["duplicate_sightings_marked"]),
+                    "stale_sightings_reconciled": int(stale_res["reconciled_count"]),
                 }
             )
     finally:
@@ -565,6 +1151,8 @@ def hydrate_private_case_studies(
         "total_artifacts": total_artifacts,
         "total_email_turns": total_email_turns,
         "total_deep_research_links": total_dr_links,
+        "duplicate_sightings_marked": total_duplicates_marked,
+        "stale_sightings_reconciled": total_stale_reconciled,
         "cases": case_summaries,
     }
 
@@ -970,10 +1558,15 @@ __all__ = [
     "CURATED_CASE_PROFILES",
     "DEFAULT_DLITHE_VAULT_ROOT",
     "DEFAULT_PRIVATE_CASES_DB",
+    "PRUNED_DIR_NAMES",
     "analyze_case_artifact_local",
+    "deduplicate_by_sha256",
     "export_case_evidence_schedule",
     "get_private_case_detail",
     "hydrate_private_case_studies",
     "list_private_case_studies",
+    "reconcile_stale_sightings",
+    "record_custody_event",
     "save_case_hitl_annotation",
+    "upsert_multimodal_spans",
 ]

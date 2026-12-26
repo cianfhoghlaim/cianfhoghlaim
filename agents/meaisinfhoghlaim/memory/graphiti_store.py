@@ -19,6 +19,9 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
+PRIVATE_VAULT_LOOPBACK_URL = "http://127.0.0.1:8888/v1"
+PRIVATE_VAULT_EMBEDDER_MODEL = "embeddinggemma-2"
+
 
 @dataclass(frozen=True)
 class GraphitiHit:
@@ -45,21 +48,83 @@ class GraphitiMemoryStore:
         *,
         group_id: str = "firecrawl_corpus",
         uri: str | None = None,
+        clearance_zone: str = "OSINT",
+        private_vault: bool = False,
     ) -> None:
         self.group_id = group_id
         self.uri = uri or os.environ.get("FALKORDB_URI", "falkor://localhost:6379")
+        self.clearance_zone = (
+            "PRIVATE_VAULT" if private_vault else clearance_zone.upper()
+        )
+        self.private_vault = bool(
+            private_vault or self.clearance_zone == "PRIVATE_VAULT"
+        )
+        self.llm_base_url: str | None = (
+            PRIVATE_VAULT_LOOPBACK_URL if self.private_vault else None
+        )
+        self.embedder_model: str | None = (
+            PRIVATE_VAULT_EMBEDDER_MODEL if self.private_vault else None
+        )
+
+    def _build_private_vault_clients(self) -> tuple[Any, Any]:
+        """Build loopback-only LLM & embedder clients for PRIVATE_VAULT mode.
+
+        Strictly pins both LLM and embedder to ``http://127.0.0.1:8888/v1``
+        and ``embeddinggemma-2`` with zero external cloud fallback.
+        """
+        from graphiti_core.embedder.openai import (  # type: ignore[import-not-found]
+            OpenAIEmbedder,
+            OpenAIEmbedderConfig,
+        )
+        from graphiti_core.llm_client.config import (  # type: ignore[import-not-found]
+            LLMConfig,
+        )
+        from graphiti_core.llm_client.openai_generic_client import (  # type: ignore[import-not-found]
+            OpenAIGenericClient,
+        )
+
+        llm_config = LLMConfig(
+            api_key="local-unsloth",
+            base_url=PRIVATE_VAULT_LOOPBACK_URL,
+            model=os.environ.get(
+                "PRIVATE_VAULT_LLM_MODEL", "unsloth/gemma-4-26B-A4B-it-GGUF"
+            ),
+        )
+        embedder_config = OpenAIEmbedderConfig(
+            api_key="local-unsloth",
+            base_url=PRIVATE_VAULT_LOOPBACK_URL,
+            embedding_model=PRIVATE_VAULT_EMBEDDER_MODEL,
+        )
+        return (
+            OpenAIGenericClient(config=llm_config),
+            OpenAIEmbedder(config=embedder_config),
+        )
 
     def _get_client(self) -> Any:
         """Lazy-import the Graphiti client (CI-safe)."""
         try:
             from graphiti_core import Graphiti  # type: ignore[import-not-found]
 
+            if self.private_vault:
+                llm_client, embedder = self._build_private_vault_clients()
+                return Graphiti(
+                    uri=self.uri,
+                    group_id=self.group_id,
+                    llm_client=llm_client,
+                    embedder=embedder,
+                )
+
             return Graphiti(
                 uri=self.uri,
                 group_id=self.group_id,
             )
         except ImportError:  # pragma: no cover — CI fallback
-            logger.warning("GraphitiMemoryStore.runtime_unavailable")
+            if self.private_vault:
+                logger.warning(
+                    "GraphitiMemoryStore.private_vault_runtime_unavailable"
+                )
+            else:
+                logger.warning("GraphitiMemoryStore.runtime_unavailable")
             return None
 
     async def add_episode(
@@ -169,4 +234,9 @@ class GraphitiMemoryStore:
             return []
 
 
-__all__ = ["GraphitiHit", "GraphitiMemoryStore"]
+__all__ = [
+    "GraphitiHit",
+    "GraphitiMemoryStore",
+    "PRIVATE_VAULT_EMBEDDER_MODEL",
+    "PRIVATE_VAULT_LOOPBACK_URL",
+]

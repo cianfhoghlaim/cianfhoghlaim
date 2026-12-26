@@ -49,6 +49,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
+from urllib.parse import urlparse
 
 from cianfhoghlaim.model_registry import (
     MODEL_REGISTRY,
@@ -67,6 +68,39 @@ PathName = Literal["baml", "unstract", "gemma4_vision", "qwen3_vl", "gemma4"]
 
 DEFAULT_MAX_PAGES: int = 50
 _BACKGROUND_TASKS: set[asyncio.Task[Any]] = set()
+
+AIRGAPPED_ALLOWED_HOSTS: frozenset[str] = frozenset(
+    {
+        "127.0.0.1",
+        "localhost",
+        "::1",
+        "ai-vault.cianfhoghlaim.ie",
+    }
+)
+
+
+def _is_airgap_env_enabled() -> bool:
+    """Return True if ``CIANDLITHE_AIRGAP_MODE`` enables strict zero-egress mode."""
+    return os.getenv("CIANDLITHE_AIRGAP_MODE", "").lower() in {"1", "true", "yes"}
+
+
+def assert_airgapped_endpoint(url: str) -> str:
+    """Validate that ``url`` targets only a loopback host or the private vault host.
+
+    Allowed hosts: ``127.0.0.1``, ``localhost``, ``::1``, ``ai-vault.cianfhoghlaim.ie``.
+    Raises ``RuntimeError`` for any external or unparseable host.
+    """
+    raw = (url or "").strip()
+    if not raw:
+        raise RuntimeError("empty endpoint URL is not permitted in airgapped PRIVATE_VAULT mode")
+    parsed = urlparse(raw)
+    host = (parsed.hostname or "").lower()
+    if host not in AIRGAPPED_ALLOWED_HOSTS:
+        raise RuntimeError(
+            f"endpoint host {host!r} (from {raw!r}) violates airgapped zero-egress policy; "
+            f"allowed hosts: {sorted(AIRGAPPED_ALLOWED_HOSTS)}"
+        )
+    return url
 
 _UNSLOTH_SHORT_KEY_TO_GGUF: dict[str, str] = {
     "gemma-4-26b-a4b": "unsloth/gemma-4-26B-A4B-it-GGUF",
@@ -233,7 +267,9 @@ class EnsembledExtractor:
         ragas_threshold: float = 0.70,
         qwen3_vl_endpoint: str | None = None,
         max_pages: int = DEFAULT_MAX_PAGES,
+        private_vault: bool = False,
     ) -> None:
+        self.private_vault = bool(private_vault or _is_airgap_env_enabled())
         self.docling_url = docling_url
         self.unstract_url = unstract_url
         self.unstract_workflow_id = unstract_workflow_id
@@ -249,6 +285,15 @@ class EnsembledExtractor:
             gemma4_endpoint
             or default_unsloth
         )
+        if self.private_vault:
+            os.environ.pop("OCR_WEBHOOK_URL", None)
+            for ep in (
+                self.docling_url,
+                self.unstract_url,
+                self.gemma4_vision_endpoint,
+                self.gemma4_endpoint,
+            ):
+                assert_airgapped_endpoint(ep)
         self.ragas_threshold = ragas_threshold
         self.max_pages = max(1, int(max_pages))
         # Stashed observations from the most recent BAML Collector
@@ -631,6 +676,9 @@ class EnsembledExtractor:
         skipped. A webhook failure is caught by the background task's
         try/except — it never propagates back to the caller.
         """
+        if self.private_vault or _is_airgap_env_enabled():
+            os.environ.pop("OCR_WEBHOOK_URL", None)
+            return  # zero-egress PRIVATE_VAULT / airgap mode — never emit webhooks
         webhook_url = os.getenv("OCR_WEBHOOK_URL", "")
         if not webhook_url:
             return  # dev mode — skip silently

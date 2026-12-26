@@ -253,6 +253,16 @@ sources:
     body: Police Ombudsman for Northern Ireland (PONI)
     cohort: garda_discrimination
     source_family: police_ombudsman_ni
+  - url: https://www.employmenttribunalsni.org.uk/
+    jurisdiction: NI
+    body: Office of the Industrial Tribunals and the Fair Employment Tribunal (OITFET)
+    cohort: workplace_relations_wrc_et
+    source_family: oitfet_ni
+  - url: https://www.nipso.org.uk/
+    jurisdiction: NI
+    body: Northern Ireland Public Services Ombudsman (NIPSO)
+    cohort: civil_litigation_forms
+    source_family: nipso_ni
 
 
   # ---------------------------------------------------------------------------

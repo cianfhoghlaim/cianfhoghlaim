@@ -44,6 +44,16 @@ PROVIDERS = [
         ),
     },
     {
+        "slug": "kev-system1-bunchloch",
+        "name": "Kev System-1 Decider GGUF (bunchloch M4 Metal :8892)",
+        "api_base": "http://host.docker.internal:8892/v1",
+        "capability": "openai",
+        "notes": (
+            "Local native /v1/systemone GGUF decider on bunchloch (:8892) with "
+            "zero cloud egress for private vault routing and classification."
+        ),
+    },
+    {
         "slug": "litellm-bunchloch",
         "name": "LiteLLM 3-Tier Gateway (bunchloch :4000)",
         "api_base": "http://litellm:4000/v1",
@@ -65,6 +75,21 @@ RESOURCES = [
         "providers": ["unsloth-gemma4-bunchloch", "litellm-bunchloch"],
         "key_placeholder": "none",
         "notes": "Reachable only via Pangolin.app / Olm iPad / Pangolin CLI tunnel (Bearer none).",
+    },
+    {
+        "name": "ai-dlithe-vault",
+        "fqdn": "ai-vault.cianfhoghlaim.ie",
+        "type": "ai-gateway",
+        "auth": "client_identity",
+        "roles": ["Admin"],
+        "providers": ["unsloth-gemma4-bunchloch", "kev-system1-bunchloch"],
+        "key_placeholder": "none",
+        "notes": (
+            "Private-only zero-egress AI Gateway for Ciandlithe vault workloads "
+            "(NO overlapping public resource). Strictly pinned to local "
+            "unsloth-gemma4-bunchloch (:8888) and kev-system1-bunchloch (:8892); "
+            "litellm-bunchloch is explicitly excluded."
+        ),
     },
     {
         "name": "ai-public",

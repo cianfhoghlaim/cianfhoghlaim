@@ -5,7 +5,7 @@
 -- `centralise-data-plane` 7-stack rewrite, 2026-07 + the
 -- `2026-08-15-lakehouse-unified-data-plane-v1` change):
 --
---   • 6 DuckLake catalog databases (per project)
+--   • 8 DuckLake catalog databases (per project)
 --   • dagster_local                         (dagster)
 --   • lakekeeper, nimtable, olake_state     (lakehouse-internal metadata)
 --   • langfuse                              (consumed by langfuse stack)
@@ -34,7 +34,7 @@
 -- Lakekeeper docs) — cognee no longer uses the shared `lakekeeper` superuser.
 --
 -- ADDED 2026-08-24 (lakehouse-stack-doctor-and-env-var-cleanup-v1):
--- The canonical list of 14 databases lives at `db_manifest.yaml` in this
+-- The canonical list of 16 databases lives at `db_manifest.yaml` in this
 -- directory. Any drift between this SQL file and the manifest is caught
 -- by `scripts/lakehouse-stack-doctor.sh`. When adding/renaming a database:
 --   1. Update `db_manifest.yaml` FIRST
@@ -53,6 +53,16 @@ CREATE DATABASE ducklake_aleyum;  -- legacy: sruth/aleyum, superseded by croilar
 CREATE DATABASE ducklake_croilar;
 CREATE DATABASE ducklake_tuath;
 CREATE DATABASE ducklake_meaisinfhoghlaim;  -- added in extend-lakehouse-with-nimtable-olake-lancedb
+-- ADDED 2026-12-26 (ciandlithe-ni-roi-lakehouse-fullstack-v1):
+--   planetscale_enabled: false (zero PlanetScale PS-5 access for either catalog)
+--   LAKEKEEPER__OIDC RBAC namespace: ciandlithe_private (for private catalog)
+CREATE DATABASE ducklake_ciandlithe_osint;    -- NI/ROI OSINT DuckLake catalog (planetscale_enabled: false)
+CREATE DATABASE ducklake_ciandlithe_private;  -- private vault DuckLake catalog (planetscale_enabled: false; OIDC namespace: ciandlithe_private)
+
+-- Dedicated isolated role for ducklake_ciandlithe_private (password set post-init via Infisical/Locket)
+CREATE ROLE ciandlithe_vault_role LOGIN;
+REVOKE ALL ON DATABASE ducklake_ciandlithe_private FROM PUBLIC;
+GRANT ALL PRIVILEGES ON DATABASE ducklake_ciandlithe_private TO ciandlithe_vault_role;
 
 -- ---------------------------------------------------------------------------
 -- Dagster metadata (per-subject pipelines)
@@ -120,7 +130,10 @@ CREATE EXTENSION IF NOT EXISTS "vector";
 
 -- ---------------------------------------------------------------------------
 -- Grant permissions on every database to the lakekeeper superuser.
--- All 14 databases share the single superuser (POSTGRES_USER in compose.yaml).
+-- All 16 databases share the single superuser (POSTGRES_USER in compose.yaml),
+-- except `ducklake_ciandlithe_private` which is additionally restricted from PUBLIC
+-- and granted to the dedicated `ciandlithe_vault_role` (zero PlanetScale PS-5 access;
+-- LAKEKEEPER__OIDC RBAC namespace: ciandlithe_private).
 -- Per-service passwords are layered on top by the LANGFUSE_DB_PASSWORD /
 -- MLFLOW_DB_PASSWORD / LITELLM_DB_PASSWORD / COGNEE_POSTGRES_PASSWORD env
 -- vars when each downstream service connects. Using ONE superuser keeps
@@ -130,8 +143,10 @@ GRANT ALL PRIVILEGES ON DATABASE ducklake_cianfhoghlaim     TO lakekeeper;
 GRANT ALL PRIVILEGES ON DATABASE ducklake_crypteolas     TO lakekeeper;
 GRANT ALL PRIVILEGES ON DATABASE ducklake_aleyum         TO lakekeeper;
 GRANT ALL PRIVILEGES ON DATABASE ducklake_croilar        TO lakekeeper;
-GRANT ALL PRIVILEGES ON DATABASE ducklake_tuath          TO lakekeeper;
-GRANT ALL PRIVILEGES ON DATABASE ducklake_meaisinfhoghlaim TO lakekeeper;
+GRANT ALL PRIVILEGES ON DATABASE ducklake_tuath              TO lakekeeper;
+GRANT ALL PRIVILEGES ON DATABASE ducklake_meaisinfhoghlaim   TO lakekeeper;
+GRANT ALL PRIVILEGES ON DATABASE ducklake_ciandlithe_osint   TO lakekeeper;
+GRANT ALL PRIVILEGES ON DATABASE ducklake_ciandlithe_private TO lakekeeper;
 GRANT ALL PRIVILEGES ON DATABASE dagster_local           TO lakekeeper;
 GRANT ALL PRIVILEGES ON DATABASE olake_state             TO lakekeeper;
 GRANT ALL PRIVILEGES ON DATABASE nimtable                TO lakekeeper;
@@ -159,3 +174,9 @@ CREATE EXTENSION IF NOT EXISTS "vector";
 GRANT ALL ON SCHEMA public TO cognee;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO cognee;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO cognee;
+
+\c ducklake_ciandlithe_private
+REVOKE ALL ON SCHEMA public FROM PUBLIC;
+GRANT ALL ON SCHEMA public TO ciandlithe_vault_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO ciandlithe_vault_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO ciandlithe_vault_role;

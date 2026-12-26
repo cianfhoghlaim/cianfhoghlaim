@@ -1,4 +1,4 @@
-// routes/(researcher)/ciandlithe.tsx — Two-Zone BLIG v1 Legal & Deep Research Hub.
+// routes/(researcher)/ciandlithe/index.tsx — Two-Zone BLIG v1 Legal & Deep Research Hub.
 // Zone A (PUBLIC): Unified Public Gemini Deep Research Context Shelf + British Isles Statutory Matrix.
 // Zone B (PRIVATE_VAULT): Local Air-Gapped Legal, Email-Chronology & Disability Case-Study Workbench.
 
@@ -7,10 +7,9 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import * as React from "react";
 
-import { LineageStrip } from "../../components/lineage";
-import { getApiBaseUrl } from "../../copilot/agui-bridge";
+import { getApiBaseUrl } from "../../../copilot/agui-bridge";
 
-export const Route = createFileRoute("/ciandlithe" as never)({
+export const Route = createFileRoute("/ciandlithe/" as never)({
   component: CiandlitheHubPage,
 });
 
@@ -86,6 +85,16 @@ const DOMAIN_FILTERS = [
   { id: "legal_statutory", label: "Legal & Statutory" },
   { id: "medicine_disability", label: "Medicine & Disability Policy" },
   { id: "education_pedagogy", label: "Education & EdTech" },
+];
+
+const PERSONA_LINKS = [
+  { to: "/ciandlithe/self-rep", label: "Self-Represented" },
+  { to: "/ciandlithe/wrc", label: "WRC / OITFET" },
+  { to: "/ciandlithe/health-complain", label: "Health Complaints" },
+  { to: "/ciandlithe/piab", label: "PIAB / IRB" },
+  { to: "/ciandlithe/coroner", label: "Coroner" },
+  { to: "/ciandlithe/inquest", label: "Inquest" },
+  { to: "/ciandlithe/legal-aid", label: "Legal Aid" },
 ];
 
 export function CiandlitheHubPage(): React.ReactElement {
@@ -176,8 +185,6 @@ export function CiandlitheHubPage(): React.ReactElement {
         </div>
       </header>
 
-      <LineageStrip routeId="ciandlithe" />
-
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatusCard
           componentId="blig-zone-a-research"
@@ -197,6 +204,26 @@ export function CiandlitheHubPage(): React.ReactElement {
           message="All private vault PDFs, printed email threads, and medical records run strictly on local deterministic parsers + Tier-3 Unsloth Gemma 4."
           status="success"
         />
+      </div>
+
+      {/* Persona Workspaces Navigation */}
+      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="text-xs font-bold uppercase tracking-wider text-slate-600">
+            Guided Statutory Persona Routes (analyst_review_required · Zero Automated Submission)
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {PERSONA_LINKS.map((p) => (
+              <Link
+                key={p.to}
+                to={p.to as never}
+                className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-800"
+              >
+                {p.label}
+              </Link>
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* ZONE A: Public Gemini Deep Research Explorer */}
@@ -276,10 +303,10 @@ export function CiandlitheHubPage(): React.ReactElement {
             </span>
           ) : (
             <Link
-              to={"/ciandlithe-workbench" as never}
+              to={"/ciandlithe/workbench" as never}
               className="rounded-md bg-indigo-700 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-indigo-800"
             >
-              Open Standalone /ciandlithe-workbench →
+              Open 5-Workspace /ciandlithe/workbench →
             </Link>
           )}
         </div>

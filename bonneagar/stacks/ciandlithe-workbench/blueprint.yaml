@@ -1,0 +1,41 @@
+# =============================================================================
+# CIANDLITHE-WORKBENCH — Pangolin Private Resource Blueprint
+# =============================================================================
+# Zero public exposure: public-resources is explicitly empty. All endpoints
+# require PocketID OIDC + TinyAuth over WireGuard / Pangolin Site.
+# =============================================================================
+
+public-resources: []
+
+private-resources:
+  ciandlithe-workbench:
+    name: "Ciandlithe Litigation Workbench"
+    full-domain: "dlithe.cianfhoghlaim.ie"
+    mode: http
+    destination: ciandlithe-workbench
+    destination-port: 3480
+    protocol: http
+    sso: true
+    public: false
+    auth: pocketid-oidc+tinyauth
+    transport: wireguard
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
+    roles:
+      - Admin
+
+  ciandlithe-notebooks:
+    name: "Ciandlithe Marimo Audit Notebooks"
+    full-domain: "dlithe-notebooks.cianfhoghlaim.ie"
+    mode: http
+    destination: ciandlithe-notebooks
+    destination-port: 2728
+    protocol: http
+    sso: true
+    public: false
+    auth: pocketid-oidc+tinyauth
+    transport: wireguard
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
+    roles:
+      - Admin

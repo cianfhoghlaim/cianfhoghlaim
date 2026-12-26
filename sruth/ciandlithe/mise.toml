@@ -64,6 +64,59 @@ run = "uv run --isolated --python 3.12 python scripts/lint_skills.py"
 description = "Validate every openspec change + every canonical spec (--strict)"
 run = "openspec validate --all --strict"
 
+[tasks."ciandlithe:lint:zero-egress"]
+description = "Verify zero-egress BAML client isolation (UnslothVaultOnly declared once across baml_src/; zero cloud client refs in ciandlithe vault BAML files)"
+run = '''
+python3 - <<'PY'
+import re
+import sys
+from pathlib import Path
+
+repo_root = Path(".").resolve()
+while repo_root != repo_root.parent and not (repo_root / "baml_src" / "sruth" / "ciandlithe").is_dir():
+    repo_root = repo_root.parent
+baml_root = repo_root / "baml_src"
+if not baml_root.is_dir():
+    sys.exit("ERROR: baml_src/ not found")
+
+def strip_comments(text: str) -> str:
+    return "\n".join(line.split("//", 1)[0] for line in text.splitlines())
+
+decl_re = re.compile(r"\bclient\s*<llm>\s+UnslothVaultOnly\b")
+decls = [
+    str(p.relative_to(repo_root))
+    for p in sorted(baml_root.rglob("*.baml"))
+    if decl_re.search(strip_comments(p.read_text(encoding="utf-8")))
+]
+if len(decls) != 1:
+    sys.exit(f"ERROR: Expected exactly 1 UnslothVaultOnly declaration, found {len(decls)}: {decls}")
+
+forbidden_re = re.compile(
+    r"\bclient\s+(Primary|Fallback|Gemini\w*|OpenAI\w*|Anthropic\w*|Claude\w*|GPT\w*|Cloud\w*)\b"
+)
+vault_files = [
+    baml_root / "sruth" / "ciandlithe" / "private_case_and_email_chronology.baml",
+    baml_root / "sruth" / "ciandlithe" / "ni_roi_civil_litigation_vault.baml",
+]
+errors = []
+for vf in vault_files:
+    if not vf.is_file():
+        errors.append(f"Missing vault BAML file: {vf.relative_to(repo_root)}")
+        continue
+    text = strip_comments(vf.read_text(encoding="utf-8"))
+    hits = forbidden_re.findall(text)
+    if hits:
+        errors.append(f"{vf.relative_to(repo_root)} references forbidden cloud client(s): {hits}")
+    if "client UnslothVaultOnly" not in text:
+        errors.append(f"{vf.relative_to(repo_root)} does not reference client UnslothVaultOnly")
+
+if errors:
+    sys.exit("ERROR:\n  - " + "\n  - ".join(errors))
+
+print(f"zero-egress BAML lint: OK (UnslothVaultOnly declared once at {decls[0]})")
+PY
+'''
+
 
 # ---------------------------------------------------------------------------
 # 3. sync — knowledge sync loop (per the 14-layer knowledge sync loop spec)
@@ -329,3 +382,26 @@ description = "Cross-repo smoke test — SU agents consume real KCG data from ~/
 run = [
   "/Users/cianmacandeisigh/dev/cianchosaint/.venv/bin/python3 ${CIANDLITHE_REPO_ROOT}/agents/adk/students_union/_smoke_test_cross_repo.py",
 ]
+
+# ---------------------------------------------------------------------------
+# 14. ciandlithe:vault:* — Zero-egress Marimo audit notebooks
+# ---------------------------------------------------------------------------
+
+[tasks."ciandlithe:vault:audit"]
+description = "Syntax-check all 3 zero-egress CIANDLITHE Marimo vault audit notebooks and run the zero-egress BAML lint"
+run = [
+  "mise run ciandlithe:lint:zero-egress",
+  "python3 -m py_compile notebooks/01_vault_intake_and_backlog_audit.py notebooks/02_ni_roi_chronology_and_contradictions.py notebooks/03_disability_causation_and_damages_calculator.py",
+]
+
+[tasks."ciandlithe:vault:notebook:intake"]
+description = "Launch Marimo vault intake, custody chain, and backlog audit notebook (read-only, zero-egress)"
+run = "marimo run notebooks/01_vault_intake_and_backlog_audit.py"
+
+[tasks."ciandlithe:vault:notebook:chronology"]
+description = "Launch Marimo NI/ROI unified chronology and contradictions audit notebook (read-only, zero-egress)"
+run = "marimo run notebooks/02_ni_roi_chronology_and_contradictions.py"
+
+[tasks."ciandlithe:vault:notebook:damages"]
+description = "Launch Marimo disability causation, limitation countdown, and damages reference calculator (read-only, zero-egress)"
+run = "marimo run notebooks/03_disability_causation_and_damages_calculator.py"

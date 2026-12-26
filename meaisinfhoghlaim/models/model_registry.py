@@ -1513,6 +1513,42 @@ def _voice_entries() -> dict[str, ModelRegistryEntry]:
             env_var=None,
             notes="Whisper Large ASR for English + 99 langs.",
         ),
+        "whisper-large-v3": ModelRegistryEntry(
+            key="whisper-large-v3",
+            family="voice",
+            role="asr_local_vault",
+            display_name="Whisper Large v3 (local zero-egress ASR)",
+            unsloth_id=None,
+            mlx_id="mlx-community/whisper-large-v3-mlx",
+            upstream_id="openai/whisper-large-v3",
+            backend="local",
+            available=True,
+            litellm_alias=None,
+            env_var=None,
+            notes=(
+                "Strictly local zero-egress ASR for private vault media "
+                "(meaisinfhoghlaim/speech/local_vault_asr.py)."
+            ),
+            capabilities=("asr", "local", "zero_egress"),
+        ),
+        "whisperx": ModelRegistryEntry(
+            key="whisperx",
+            family="voice",
+            role="asr_aligner",
+            display_name="WhisperX (local forced alignment)",
+            unsloth_id=None,
+            mlx_id=None,
+            upstream_id="m-bain/whisperX",
+            backend="local",
+            available=True,
+            litellm_alias=None,
+            env_var=None,
+            notes=(
+                "Local word-level forced aligner paired with Whisper Large v3 "
+                "(meaisinfhoghlaim/speech/local_vault_asr.py)."
+            ),
+            capabilities=("alignment", "local", "zero_egress"),
+        ),
         "wav2vec2-irish": ModelRegistryEntry(
             key="wav2vec2-irish",
             family="voice",

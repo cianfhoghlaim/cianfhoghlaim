@@ -1,17 +1,13 @@
 public-resources:
   # ---------------------------------------------------------------------------
-  # Garage S3 API (Virtual-Host Style) - Stays public for programmatic access
+  # Garage S3 API (Explicit Virtual-Host Buckets ONLY)
   # ---------------------------------------------------------------------------
-  lakehouse-s3:
-    name: "Lakehouse S3 API"
-    full-domain: "s3.lakehouse.cianfhoghlaim.ie"
-    protocol: "http"
-    targets:
-      - site: "${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}"
-        hostname: "lakehouse-garage"
-        method: "http"
-        port: 3900
-
+  # SECURITY (2026-12-26, ciandlithe-ni-roi-lakehouse-fullstack-v1):
+  # Root path-style `s3.lakehouse.cianfhoghlaim.ie` has been MOVED to
+  # `private-resources:` so unauthenticated callers cannot reach non-public
+  # buckets via path-style URLs. Public ingress MUST deny any request matching:
+  #   - path prefix `/ciandlithe-private-vault*`
+  #   - header `Host: ciandlithe-private-vault.*`
   lakehouse-s3-iceberg:
     name: "Lakehouse Iceberg Bucket"
     full-domain: "iceberg.s3.lakehouse.cianfhoghlaim.ie"
@@ -43,6 +39,24 @@ public-resources:
         port: 3900
 
 private-resources:
+  # ---------------------------------------------------------------------------
+  # Root Path-Style Garage S3 API (moved from public-resources 2026-12-26)
+  # ---------------------------------------------------------------------------
+  # Requires PocketID/Pangolin Member auth. Public ingress rules MUST reject:
+  #   - Path: `/ciandlithe-private-vault*`
+  #   - Host: `ciandlithe-private-vault.*`
+  lakehouse-s3:
+    name: "Lakehouse S3 API (Path-Style — Private)"
+    mode: "http"
+    sites:
+      - "${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}"
+    destination-port: 3900
+    full-domain: "s3.lakehouse.cianfhoghlaim.ie"
+    protocol: "http"
+    roles:
+      - "Member"
+    destination: "lakehouse-garage"
+
   # Disabled: no `lakehouse-admin` container exists in `lakehouse/compose.yaml`.
   # lakehouse-admin:
   #   name: "Lakehouse Admin"
@@ -184,4 +198,19 @@ private-resources:
     roles:
       - "Member"
     destination: "lakehouse-memgraph-lab"
+
+# Explicit public-ingress deny policy (documented for Traefik / Pangolin edge enforcement)
+ingress-deny-rules:
+  - id: deny-ciandlithe-private-vault-path
+    scope: public-ingress
+    action: deny
+    match:
+      path-prefix: "/ciandlithe-private-vault*"
+    reason: "Private vault bucket must never be reachable over public ingress"
+  - id: deny-ciandlithe-private-vault-host
+    scope: public-ingress
+    action: deny
+    match:
+      host-pattern: "ciandlithe-private-vault.*"
+    reason: "Private vault virtual-host must never be reachable over public ingress"
 

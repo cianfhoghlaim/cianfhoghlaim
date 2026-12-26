@@ -1,0 +1,116 @@
+# =============================================================================
+# CIANDLITHE-WORKBENCH — Private Zero-Egress Litigation Workbench & Notebooks
+# =============================================================================
+# Air-gapped Zone-B private workbench (`dlithe.cianfhoghlaim.ie`) and reactive
+# Marimo audit notebook server (`dlithe-notebooks.cianfhoghlaim.ie`).
+# Strictly bound to 127.0.0.1 and the internal/newt_default WireGuard networks
+# with ZERO public host exposure, non-root UID 65532, read-only rootfs, and
+# zero cloud egress (local Unsloth Gemma 4 :8888 & Kev System-1 :8892 only).
+# =============================================================================
+
+name: ciandlithe-workbench
+
+services:
+  ciandlithe-workbench:
+    image: ${CIANDLITHE_WORKBENCH_IMAGE:-ghcr.io/cianfhoghlaim/ciandlithe-workbench:v0.1.0}
+    container_name: ${COMPOSE_PROJECT_NAME:-ciandlithe-workbench}
+    restart: unless-stopped
+    user: "65532:65532"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    ports:
+      - "127.0.0.1:${CIANDLITHE_WORKBENCH_PORT:-3480}:3480"
+    environment:
+      PORT: "3480"
+      HOST: "0.0.0.0"
+      PRIVATE_VAULT_MODE: "true"
+      ZERO_EGRESS_ENFORCED: "true"
+      MOTHERDUCK_TOKEN: ""
+      PLANETSCALE_DATABASE_URL: ""
+      CLOUDFLARE_API_TOKEN: ""
+      OCR_WEBHOOK_URL: ""
+      UNSLOTH_API_BASE: ${UNSLOTH_API_BASE:-http://host.docker.internal:8888/v1}
+      KEV_SYSTEM1_API_BASE: ${KEV_SYSTEM1_API_BASE:-http://host.docker.internal:8892/v1}
+      GARAGE_VAULT_ENDPOINT: ${GARAGE_VAULT_ENDPOINT:-http://lakehouse-garage:3900}
+      GARAGE_VAULT_BUCKET: ${GARAGE_VAULT_BUCKET:-ciandlithe-private-vault}
+      DOCUSEAL_API_BASE: ${DOCUSEAL_API_BASE:-http://host.docker.internal:3002/api}
+      STIRLING_PDF_API_BASE: ${STIRLING_PDF_API_BASE:-http://host.docker.internal:8080}
+    tmpfs:
+      - /tmp:uid=65532,gid=65532,mode=1777
+    volumes:
+      - ciandlithe-workbench-data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3480/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - ciandlithe-workbench-net
+      - newt_default
+
+  ciandlithe-notebooks:
+    image: ${CIANDLITHE_NOTEBOOKS_IMAGE:-ghcr.io/cianfhoghlaim/ciandlithe-notebooks:v0.1.0}
+    container_name: ${COMPOSE_PROJECT_NAME:-ciandlithe-workbench}-notebooks
+    restart: unless-stopped
+    user: "65532:65532"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    ports:
+      - "127.0.0.1:${CIANDLITHE_NOTEBOOKS_PORT:-2728}:2728"
+    command:
+      - marimo
+      - run
+      - /app/notebooks
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "2728"
+      - --headless
+      - --no-token
+    environment:
+      PRIVATE_VAULT_MODE: "true"
+      ZERO_EGRESS_ENFORCED: "true"
+      MOTHERDUCK_TOKEN: ""
+      PLANETSCALE_DATABASE_URL: ""
+      CLOUDFLARE_API_TOKEN: ""
+      UNSLOTH_API_BASE: ${UNSLOTH_API_BASE:-http://host.docker.internal:8888/v1}
+      KEV_SYSTEM1_API_BASE: ${KEV_SYSTEM1_API_BASE:-http://host.docker.internal:8892/v1}
+      GARAGE_VAULT_ENDPOINT: ${GARAGE_VAULT_ENDPOINT:-http://lakehouse-garage:3900}
+      GARAGE_VAULT_BUCKET: ${GARAGE_VAULT_BUCKET:-ciandlithe-private-vault}
+    tmpfs:
+      - /tmp:uid=65532,gid=65532,mode=1777
+    volumes:
+      - ciandlithe-notebooks-data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:2728/', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - ciandlithe-workbench-net
+      - newt_default
+
+volumes:
+  ciandlithe-workbench-data:
+    driver: local
+  ciandlithe-notebooks-data:
+    driver: local
+
+networks:
+  ciandlithe-workbench-net:
+    driver: bridge
+    name: ${COMPOSE_PROJECT_NAME:-ciandlithe-workbench}_net
+  newt_default:
+    external: true

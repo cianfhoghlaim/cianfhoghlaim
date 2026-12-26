@@ -36,7 +36,7 @@ function ExtractCaseEmailChronology(
   case_id: string,
   printed_email_text: string
 ) -> ReconstructedCaseEmailThread {
-  client Primary
+  client UnslothVaultOnly
   prompt #"
     {{ _.role("user") }}
     Reconstruct the chronological email turns, actors, case reference IDs, and
@@ -57,7 +57,7 @@ function AssessDisabilityAndProceduralFairness(
   disability_context_summary: string,
   deep_research_titles: string[]
 ) -> DisabilityAccommodationAssessment {
-  client Primary
+  client UnslothVaultOnly
   prompt #"
     {{ _.role("user") }}
     Cross-reference the chronological institutional correspondence with the linked
