@@ -3,7 +3,6 @@ import * as React from "react";
 
 import { InteractivePlatformExplorer } from "../components/architecture/InteractivePlatformExplorer";
 import { getApiBaseUrl } from "../copilot/agui-bridge";
-import { LineageStrip } from "../components/lineage";
 
 type OpsTab = "two_node" | "architecture" | "storage" | "stacks" | "pipelines" | "observability";
 
@@ -255,7 +254,6 @@ export function PlatformOpsPage(): React.ReactElement {
         </div>
       </header>
       <p className="cf-muted text-xs">Operate: live view of the two-node platform. Everything here is read from bonneagar/ and the edge snapshot; mutations are disabled on the public demo.</p>
-      <LineageStrip routeId="ops" />
 
       {/* 2-Step Dry-Run Confirmation Modal/Banner */}
       {pendingPlan ? (

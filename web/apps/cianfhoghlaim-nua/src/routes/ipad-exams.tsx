@@ -7,7 +7,6 @@ import {
   ApplePencilExamCanvas,
   type CapturedStroke,
 } from "../components/workbench/ApplePencilExamCanvas";
-import { LineageStrip } from "../components/lineage";
 
 interface BlankBooklet {
   booklet_id: string;
@@ -278,7 +277,6 @@ export function IpadExamsStudioPage(): React.ReactElement {
         </div>
       </header>
       <p className="cf-muted text-xs">Build: public blank exam catalogue; handwritten work stays in the private zone.</p>
-      <LineageStrip routeId="ipad-exams" />
 
       {banner && (
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-950">

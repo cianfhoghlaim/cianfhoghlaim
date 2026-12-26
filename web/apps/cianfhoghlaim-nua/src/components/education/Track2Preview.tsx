@@ -15,13 +15,23 @@ type Track2 = {
   next_week_plan?: { title: string; items: string[] };
 };
 
+import { IS_PUBLIC_DEMO_MODE } from "../CianfhoghlaimOS";
+
 export function Track2Preview() {
   const [t2, setT2] = React.useState<Track2 | null>(null);
 
   React.useEffect(() => {
-    fetch("/api/curriculum/track2/preview")
+    const url = IS_PUBLIC_DEMO_MODE ? "/edge-snapshots/showcase.v1.json" : "/api/curriculum/track2/preview";
+    fetch(url)
       .then((r) => (r.ok ? r.json() : null))
-      .then((j) => setT2(j as Track2 | null))
+      .then((j) => {
+        if (!j || typeof j !== "object") {
+          setT2(null);
+          return;
+        }
+        const payload = IS_PUBLIC_DEMO_MODE ? (j as { track2_preview?: Track2 }).track2_preview : j;
+        setT2((payload ?? null) as Track2 | null);
+      })
       .catch(() => setT2(null));
   }, []);
 

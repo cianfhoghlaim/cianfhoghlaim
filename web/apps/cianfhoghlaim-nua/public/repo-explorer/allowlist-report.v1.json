@@ -1,0 +1,2011 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-26T19:57:14.098Z",
+  "commit": "6d001c4ac",
+  "readme_count": 309,
+  "truncated_readmes": [],
+  "skipped_dir_count": 730,
+  "skipped_file_count": 844,
+  "skipped_dirs": [
+    {
+      "path": "__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "_dormant_international/cocoindex_flows/american_nations/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "_dormant_international/cocoindex_flows/american_nations/united_states/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "_dormant_international/cocoindex_flows/commonwealth/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "_dormant_international/cocoindex_flows/commonwealth/canada/provinces/quebec/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "_dormant_international/cocoindex_flows/commonwealth/nigeria/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "_dormant_international/cocoindex_flows/commonwealth_cross/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "_dormant_international/cocoindex_flows/european_nations/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "_dormant_international/cocoindex_flows/european_nations_cross/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "_dormant_international/cocoindex_flows/european_union/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "_dormant_international/cocoindex_flows/media/brezhoneg/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "_dormant_international/dlt_sources/american_nations/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "_dormant_international/dlt_sources/ciancheiltis/en_ga_eu/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "_dormant_international/dlt_sources/commonwealth/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "_dormant_international/dlt_sources/european_nations/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "_dormant_international/dlt_sources/european_union/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "_dormant_international/orchestration/defs/2_materials/eu_multilingual/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": ".cocoindex_code",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": ".dlt",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": ".git",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": ".mypy_cache",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": ".pytest_cache",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": ".ruff_cache",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": ".turbo",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": ".venv",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/adk/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/adk/apps/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/adk/apps/curriculum/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/adk/apps/dev_env/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/adk/apps/email_triage/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/adk/apps/geospatial/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/adk/apps/infra_orchestrator/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/adk/apps/jc_subject/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/adk/apps/lc_subject/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/adk/apps/media_intel/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/adk/apps/operator_hub/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/adk/apps/personal_archive/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/adk/apps/political_analyst/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/adk/apps/research/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/adk/apps/root/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/adk/apps/translation/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/adk/callbacks/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/adk/curriculum/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/adk/domain/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/adk/media/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/adk/operator/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/adk/orchestrators/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/adk/research/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/adk/stages/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/adk/subjects/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/adk/subjects/lc/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/adk/tools/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/adk/tuatha_mmo/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/adk/workflows/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/antigravity_sdk/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/api/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/api/_cianfhoghlaim_api/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/api/_cianfhoghlaim_api/middleware/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/api/_cianfhoghlaim_api/middleware/agui/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/api/_cianfhoghlaim_api/routes/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/api/_cianfhoghlaim_api/services/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/api/agent_os/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/contracts/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/core/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/integrations/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/meaisinfhoghlaim/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/meaisinfhoghlaim/_shared/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/meaisinfhoghlaim/educational/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/meaisinfhoghlaim/educational/students_union/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/meaisinfhoghlaim/firecrawl_mcp/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/meaisinfhoghlaim/firecrawl_mcp/memory/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/meaisinfhoghlaim/media_intel/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/meaisinfhoghlaim/memory/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/meaisinfhoghlaim/oss_browser_mcp/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/services/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/tools/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/tuatha/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/tuatha/agents/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "agents/workflows/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "baml_client/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "baml_client/baml_client/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "baml_src/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "baml_src/_shared/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "baml_src/british_isles/_shared/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "baml_src/british_isles/isle_of_man/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "baml_src/british_isles/northern_ireland/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "baml_src/british_isles/republic_of_ireland/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "baml_src/british_isles/scotland/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "baml_src/tuatha/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "bonneagar/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "bonneagar/.ruff_cache",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "bonneagar/iac/node_modules",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "bonneagar/iac/pulumi/cloudflare/node_modules",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "bonneagar/iac/pulumi/gcp/node_modules",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "bonneagar/locket-shim/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "bonneagar/scripts/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "bonneagar/stacks/browser/.ruff_cache",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "bonneagar/stacks/browser/sruth_browser/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "bonneagar/stacks/browser/sruth_browser/backends/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "bonneagar/stacks/browser/sruth_browser/backends/paid/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "bonneagar/stacks/browser/sruth_browser/backends/selfhosted/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "bonneagar/stacks/browser/sruth_browser/client/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "bonneagar/stacks/browser/sruth_browser/core/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "bonneagar/stacks/browser/sruth_browser/tools/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "bonneagar/stacks/lakehouse/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "bonneagar/stacks/marimo/multi-notebook-server/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "bonneagar/stacks/ocr-router/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "bonneagar/stacks/vaultwarden",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "bonneagar/stedding",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "cian_mac_an_déisigh_uí_liatháin/identity",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "cocoindex_flows/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "cocoindex_flows/_shared/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "cocoindex_flows/bonneagar/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "cocoindex_flows/british_isles/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "cocoindex_flows/british_isles/crown_dependencies/guernsey/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "cocoindex_flows/british_isles/crown_dependencies/guernsey/education/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "cocoindex_flows/british_isles/crown_dependencies/isle_of_man/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "cocoindex_flows/british_isles/crown_dependencies/isle_of_man/education/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "cocoindex_flows/british_isles/crown_dependencies/jersey/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "cocoindex_flows/british_isles/crown_dependencies/jersey/education/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "cocoindex_flows/british_isles/hmgcc/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "cocoindex_flows/british_isles/republic_of_ireland/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "cocoindex_flows/british_isles/republic_of_ireland/education/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "cocoindex_flows/british_isles/republic_of_ireland/education/university/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "cocoindex_flows/british_isles/united_kingdom_of_great_britain_and_northern_ireland/england/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "cocoindex_flows/british_isles/united_kingdom_of_great_britain_and_northern_ireland/england/education/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "cocoindex_flows/british_isles/united_kingdom_of_great_britain_and_northern_ireland/northern_ireland/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "cocoindex_flows/british_isles/university/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "cocoindex_flows/ciancheiltis/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "cocoindex_flows/crypteolas/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "cocoindex_flows/curriculum/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "cocoindex_flows/curriculum/tertiary/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "cocoindex_flows/geospatial/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "cocoindex_flows/local/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "cocoindex_flows/local/apple_photos/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "cocoindex_flows/local/portfolio/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "cocoindex_flows/tuatha/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/bonneagar/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/_cross/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/crown_dependencies/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/crown_dependencies/guernsey/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/crown_dependencies/guernsey/education/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/crown_dependencies/guernsey/law/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/crown_dependencies/guernsey/medicine/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/crown_dependencies/isle_of_man/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/crown_dependencies/isle_of_man/education/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/crown_dependencies/isle_of_man/law/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/crown_dependencies/isle_of_man/medicine/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/crown_dependencies/jersey/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/crown_dependencies/jersey/education/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/crown_dependencies/jersey/law/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/crown_dependencies/jersey/medicine/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/hmgcc/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/republic_of_ireland/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/republic_of_ireland/education/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/republic_of_ireland/education/junior_cycle_cbas/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/republic_of_ireland/education/junior_cycle_short_courses/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/republic_of_ireland/education/junior_cycle_subjects/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/republic_of_ireland/education/subjects/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/republic_of_ireland/education/subjects/applied_mathematics/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/republic_of_ireland/education/subjects/chemistry/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/republic_of_ireland/education/subjects/computer_science/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/republic_of_ireland/education/subjects/english/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/republic_of_ireland/education/subjects/gaeilge/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/republic_of_ireland/education/subjects/geography/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/republic_of_ireland/education/subjects/history/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/republic_of_ireland/education/subjects/mathematics/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/republic_of_ireland/education/university/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/republic_of_ireland/education/university/exam_papers/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/republic_of_ireland/education/university/official_docs/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/republic_of_ireland/education/university/personal_archive/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/republic_of_ireland/law/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/republic_of_ireland/medicine/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/republic_of_ireland/statistics/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/england/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/england/education/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/england/education/a_level/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/england/education/aqa/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/england/education/gcse/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/england/education/ocr/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/england/education/pearson/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/england/education/subjects/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/england/education/subjects/biology/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/england/education/subjects/chemistry/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/england/education/subjects/computing_science/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/england/education/subjects/english/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/england/education/subjects/mathematics/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/england/education/subjects/physics/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/england/law/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/england/medicine/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/england/statistics/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/northern_ireland/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/northern_ireland/education/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/northern_ireland/education/ccea/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/northern_ireland/law/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/northern_ireland/medicine/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/northern_ireland/statistics/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/scotland/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/scotland/education/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/scotland/education/sqa/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/scotland/law/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/scotland/medicine/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/scotland/statistics/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/wales/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/wales/education/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/wales/education/wjec/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/wales/law/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/wales/medicine/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/wales/statistics/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/ciancheiltis/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/common/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/common/destinations/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/crypteolas/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/crypteolas/chain/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/crypteolas/chain/github/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/crypteolas/chain/local/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/crypteolas/defi/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/crypteolas/docs/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/crypteolas/docs/documentation/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/geospatial/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/geospatial/boundaries/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/local/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/tuatha/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/tuatha/animation/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/tuatha/animation/atla_korra_aang_film/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/tuatha/celtic_history_research/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/tuatha/celtic_history_research/aran_islands/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/tuatha/celtic_history_research/brehon_law/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/tuatha/celtic_history_research/celtic_law/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/tuatha/celtic_history_research/celtic_mythology/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/tuatha/celtic_history_research/dyfed/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/tuatha/celtic_history_research/irish_mythology/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/tuatha/celtic_history_research/isle_of_man/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/tuatha/celtic_history_research/isle_of_skye/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/tuatha/celtic_history_research/tuatha_de_danann/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/tuatha/comic/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/tuatha/comic/dc_absolute_superman/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/tuatha/comic/hickman_marvel/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/tuatha/wheel_of_time/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "docs/examples/google_examples/adk-examples/adk-recipes/.git",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "docs/research/clones/dlt/small-data-sf-2025/.dlt",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "docs/research/clones/game/SpacetimeDB/crates/bindings-csharp/Runtime/build",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "docs/research/clones/infrastructure/dagger/dot.nix/dist",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "docs/research/clones/infrastructure/dagger/rawkode-academy/content/technologies/bank-vaults",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "docs/research/clones/infrastructure/dagger/rawkode-academy/projects/rawkode.academy/identity",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "docs/research/clones/marimo/marimo/youtube-material/.git",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "docs/research/dlt/github_api_init/.dlt",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "docs/research/lakefs/dagster-integration/.cache",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "docs/research/web/cloudflare/tanstack-start-on-cloudflare/.wrangler",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "meaisinfhoghlaim/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "meaisinfhoghlaim/alignment/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "meaisinfhoghlaim/backends/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "meaisinfhoghlaim/certificate/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "meaisinfhoghlaim/certificate/backends/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "meaisinfhoghlaim/config/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "meaisinfhoghlaim/datasets/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "meaisinfhoghlaim/document_factory/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "meaisinfhoghlaim/document_factory/converters/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "meaisinfhoghlaim/evaluation/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "meaisinfhoghlaim/federated/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "meaisinfhoghlaim/media/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "meaisinfhoghlaim/media_studio/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "meaisinfhoghlaim/media_studio/capture/tuatha_capture/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "meaisinfhoghlaim/media_studio/fibo/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "meaisinfhoghlaim/media_studio/graphics/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "meaisinfhoghlaim/media_studio/routers/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "meaisinfhoghlaim/models/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "meaisinfhoghlaim/models/ci/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "meaisinfhoghlaim/ocr/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "meaisinfhoghlaim/ocr/ensemble/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "meaisinfhoghlaim/ocr/models/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "meaisinfhoghlaim/process/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "meaisinfhoghlaim/quality/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "meaisinfhoghlaim/speech/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "meaisinfhoghlaim/training/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "meaisinfhoghlaim/training/local/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "meaisinfhoghlaim/training/modal_finetune/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "motherduck/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "motherduck/dives/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "motherduck/flights/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "node_modules",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "notebooks/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "notebooks/_shared/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "notebooks/_shared/area_shims/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "notebooks/colab/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "notebooks/dashboards/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "notebooks/tuatha_anam/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "notebooks/tuatha_anam/helpers/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "notebooks/tuatha_anam/tabs/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "notebooks/tutorial/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "observability/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/assets/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/automation/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/components/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/components/pipeline_kind_handlers/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/0_foundation/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/0_foundation/sensors/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/1_ingestion/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/1_ingestion/apple_photos/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/1_ingestion/bonneagar_observability/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/1_ingestion/codeolas/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/1_ingestion/cognee_health/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/1_ingestion/deep_research/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/1_ingestion/external_drives/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/1_ingestion/instagram_case_study/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/1_ingestion/media_intel/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/1_ingestion/tertiary/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/_base/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/biep_v3/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/crown_dependencies_education/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/endpoint_health/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/england_education/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/filesystem_pipelines/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/guernsey_education/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/heritage_pipelines/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/ie_law/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/ireland_education/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/isle_of_man_education/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/jersey_education/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/junior_cycle/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/language_pipelines/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/lc_extraction/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/legal_research/ireland_legal_extraction/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/meaisin_agents/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/meaisin_document_factory/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/meaisin_education_ops/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/meaisin_ocr_htr/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/media_intel/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/northern_ireland_education/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/ocr_comparison/ensemble_comparison/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/official_media/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/portal_eval/scripts/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/scotland_education/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/sct_wls_ni_education/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/tertiary/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/tg4_foghlaim/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/tuatha_media_intel/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/unified_party_evidence/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/vernacular/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/2_materials/wales_education/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/3_model_lifecycle/cognify/sensors/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/3_model_lifecycle/legal_research/gemini_corpus/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/3_model_lifecycle/media_intel/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/3_model_lifecycle/sync_health/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/3_model_lifecycle/tertiary/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/4_asset_generation/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/4_asset_generation/media_intel/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/4_asset_generation/secrets/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/4_asset_generation/tertiary/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/4_budget/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/4_memory/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/5_agent_ops/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/5_agent_ops/adk_eval/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/5_agent_ops/media_intel/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/pipelines/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/pipelines/_shared/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/pipelines/education/tertiary/british_isles/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/pipelines/education/tertiary/nui_federation/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/pipelines/education/tertiary/uog/exam_papers/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/pipelines/education/tertiary/uog/official_docs/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/pipelines/education/tertiary/uog/personal_archive/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/pipelines/education/tertiary/uog/personal_archive/figures/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/pipelines/education/tertiary/uog/students_union/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/pipelines/media_comics/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/pipelines/media_intel/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/storage/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "packages/agui-bridge/src/cianfhoghlaim/agui_bridge/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "packages/civic-resolver/src/cianfhoghlaim/civic_resolver/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "packages/civic-resolver/tests/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "packages/codeolas/src/cianfhoghlaim/codeolas/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "packages/codeolas/src/cianfhoghlaim/codeolas/fetchers/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "packages/codeolas/tests/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "packages/dlt-common/src/cianfhoghlaim/dlt_common/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "packages/fleet/src/cianfhoghlaim/fleet/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "packages/fleet/src/cianfhoghlaim/fleet/educational/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "packages/fleet/src/cianfhoghlaim/fleet/tools/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "packages/model-registry/src/cianfhoghlaim/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "packages/model-registry/src/cianfhoghlaim/model_registry/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "packages/observability/src/cianfhoghlaim/observability/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "packages/oss-browser/src/cianfhoghlaim/oss_browser/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "packages/oss-browser/tests/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "packages/theming/src/cianfhoghlaim/theming/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "packages/web3-credentials/src/cianfhoghlaim/web3_credentials/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "packages/web3-credentials/tests/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "scripts/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "scripts/ci/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "scripts/deep_research/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "scripts/graph_storage/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "scripts/graph_storage/_shared/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "scripts/graph_storage/cognify/cognee_integration/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "scripts/graph_storage/cognify/rules/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "scripts/hooks/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "scripts/iac/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "scripts/leabharlann",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "scripts/lint/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "scripts/meaisin_ocr_htr_tests/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "scripts/pangolin/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "scripts/secrets/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "scripts/sync/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "scripts/verify/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/ciancheiltis/.ruff_cache",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/ciancheiltis/agents/teanga/src/teanga/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/ciancheiltis/agents/teanga/src/teanga/agents/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/ciancheiltis/agents/teanga/src/teanga/tools/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/ciancheiltis/dlt_sources/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/ciancheiltis/dlt_sources/_cross/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/ciancheiltis/dlt_sources/_shared/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/ciancheiltis/dlt_sources/common/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/ciancheiltis/dlt_sources/cultural_heritage/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/ciancheiltis/dlt_sources/language/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/ciancheiltis/dlt_sources/lexicographic/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/ciancheiltis/meaisinfhoghlaim/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/ciancheiltis/meaisinfhoghlaim/.ruff_cache",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/ciancheiltis/meaisinfhoghlaim/models/src/ciancheiltis/meaisinfhoghlaim/models/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/ciancheiltis/observability/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/ciancheiltis/stedding",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/ciancheiltis/tests/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/ciancheiltis/tests/dlt/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/.pytest_cache",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/.ruff_cache",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/agents/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/agents/adk/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/agents/cianchosaint/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/agents/cianchosaint/budget/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/agents/cianchosaint/ga_specialists/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/agents/cianchosaint/memory_bank/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/agents/cianchosaint/met_specialists/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/agents/cianchosaint/narrative/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/agents/cianchosaint/plugins/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/agents/cianchosaint/psni_specialists/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/agents/cianchosaint/tools/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/agents/cianchosaint/workflows/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/agents/integrations/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/agents/meaisinfhoghlaim/firecrawl_mcp/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/agents/meaisinfhoghlaim/firecrawl_mcp/memory/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/cocoindex_flows/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/cocoindex_flows/_shared/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/cocoindex_flows/cianchosaint/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/cocoindex_flows/cianchosaint/_shared/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/_cross/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/_shared/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/british_isles/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/british_isles/_cross/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/_cross/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/advisors/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/bipp_v2/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/crown_dependencies/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/elections_2027/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/funders/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/historical_associations/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/ireland/defence_forces/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/ireland/law/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/ni/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/political_parties/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/political_parties/crown_dependencies/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/political_parties/ni/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/political_parties/roi/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/political_parties/scotland/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/political_parties/uk/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/political_parties/wales/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/politicians/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/politicians/ni/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/politicians/scotland/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/politicians/uk/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/uk/bailo/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/uk/cyberchef/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/uk/gaffer/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/uk/government/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/uk/intelligence_agencies/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/uk/intelligence_oversight/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/uk/military/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/uk/policing/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/uk/stroom/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/wikipedia_archives/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/common/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/hardware_forensics/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/law_enforcement/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/law_enforcement/england/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/law_enforcement/guernsey/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/law_enforcement/ireland/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/law_enforcement/isle_of_man/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/law_enforcement/jersey/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/law_enforcement/northern_ireland/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/law_enforcement/scotland/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/law_enforcement/wales/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/official_media_cianchosaint/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/official_media_cianchosaint/companies_house/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/official_media_cianchosaint/ggy/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/official_media_cianchosaint/hmgcc/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/official_media_cianchosaint/iom/__pycache__",
+      "reason": "excluded_rule"
+    }
+  ]
+}

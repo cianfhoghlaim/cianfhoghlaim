@@ -1,0 +1,491 @@
+/**
+ * Data sections for the single interactive demo page. All data comes from
+ * sanitized static snapshots in `public/edge-snapshots/` (no private data,
+ * no live API calls).
+ */
+import * as React from "react";
+
+import { InteractivePlatformExplorer } from "../architecture/InteractivePlatformExplorer";
+import { Track1Sample } from "../education/Track1Sample";
+import { Track2Preview } from "../education/Track2Preview";
+import { LeabharlannCatalogExplorer } from "../showcase/LeabharlannCatalogExplorer";
+import {
+  Card,
+  DemoSection,
+  fmt,
+  GITHUB_REPO,
+  repoHref,
+  Stat,
+  type SnapshotState,
+  Unavailable,
+  useStaticJson,
+} from "./shared";
+
+/* ------------------------------ snapshot types ------------------------------ */
+
+interface Subnation {
+  code: string;
+  name: string;
+  authorities?: string;
+  flagship_qualifications?: string;
+  hydrated_pdfs?: number;
+}
+
+interface ServiceRow {
+  id: string;
+  name: string;
+  node?: string;
+  category?: string;
+  description?: string;
+  status?: string;
+}
+
+interface InstagramAccount {
+  handle: string;
+  entity: string;
+  kind: string;
+  followers: string;
+  posts_observed: number;
+  note?: string;
+}
+
+export interface ShowcaseSnapshot {
+  generated_at?: string;
+  repo_metrics?: Record<string, number | string>;
+  two_node?: {
+    nodes?: Record<string, { name?: string; role?: string; cpu?: string; ram_used_gb?: number; ram_total_gb?: number; disk_used_gb?: number; disk_total_gb?: number }>;
+    transfers?: Array<{ id: string; label: string; direction: string; size: string; status: string }>;
+  };
+  bonneagar_services?: { total?: number; services?: ServiceRow[] };
+  british_isles_education?: {
+    subnation_count?: number;
+    total_hydrated_pdfs?: number;
+    ncce_equivalency_pairs?: number;
+    ni_roi_equivalency_pairs?: number;
+    subnations?: Subnation[];
+  };
+  deep_research_e2e_ducklake?: {
+    medallion_layers?: string[];
+    counts?: Record<string, number | string>;
+  };
+  public_deep_research?: { public_count?: number };
+  public_politics?: { counts?: Record<string, number> };
+  instagram_case_study?: {
+    snapshot_date?: string;
+    verified_accounts?: number;
+    observed_posts?: number;
+    allowlist_party_count?: number;
+    accounts?: InstagramAccount[];
+  };
+}
+
+export type ShowcaseState = SnapshotState<ShowcaseSnapshot>;
+
+export function useShowcaseSnapshot(): ShowcaseState {
+  return useStaticJson<ShowcaseSnapshot>("/edge-snapshots/showcase.v1.json");
+}
+
+/* -------------------------------- 1. pipeline ------------------------------- */
+
+const PIPELINE_STAGES = [
+  { stage: "1. Ingest", pkg: "dlt", path: "dlt_sources/", detail: "Cache-first portals, APIs and filesystem sources, written as idempotent merge tables." },
+  { stage: "2. Extract", pkg: "BAML", path: "baml_src/", detail: "Typed schemas turn PDFs and pages into validated structured records." },
+  { stage: "3. Index", pkg: "CocoIndex", path: "cocoindex_flows/", detail: "Incremental embeddings so only changed documents are re-processed." },
+  { stage: "4. Store", pkg: "DuckLake / LanceDB", path: "bonneagar/stacks/lakehouse/", detail: "DuckDB tables, Garage S3 objects, vector and graph stores." },
+  { stage: "5. Serve", pkg: "Dagster / TanStack", path: "orchestration/", detail: "Orchestration, notebooks, agents and this web app." },
+] as const;
+
+const MODEL_TIERS = [
+  { tier: "1A", name: "Gemini 4 Carbon", role: "Architecture, legal and security reasoning" },
+  { tier: "1B", name: "Gemini 4 Neon", role: "Default multimodal, OCR and BAML extraction" },
+  { tier: "1C", name: "Gemini 4 Hydrogen", role: "High-fan-out sweeps, migrations, link checks" },
+  { tier: "2", name: "Vertex AI Gemini", role: "Enterprise cloud fallback" },
+  { tier: "3", name: "Local Gemma 4", role: "Zero-egress private work on the local machine" },
+] as const;
+
+export function PipelineSection({ state }: { state: ShowcaseState }): React.ReactElement {
+  const m = state.data?.repo_metrics;
+  return (
+    <DemoSection
+      id="pipeline"
+      title="Pipeline: from source documents to this page"
+      lead="Five stages turn public documents into queryable data. Each stage lives in its own top-level directory; the counts below come from the repository snapshot taken at deploy time."
+      repoPaths={["dlt_sources", "baml_src", "cocoindex_flows", "orchestration"]}
+    >
+      <ol className="grid grid-cols-1 gap-3 md:grid-cols-5">
+        {PIPELINE_STAGES.map((s) => (
+          <li key={s.stage} className="rounded-xl border border-slate-200 bg-white p-3">
+            <div className="text-xs font-bold text-indigo-700">{s.stage}</div>
+            <div className="text-sm font-semibold text-slate-900">{s.pkg}</div>
+            <p className="mt-1 text-xs text-slate-600">{s.detail}</p>
+            <a href={repoHref(s.path)} className="mt-2 inline-block font-mono text-[11px] text-indigo-700 hover:underline">
+              {s.path}
+            </a>
+          </li>
+        ))}
+      </ol>
+      {m ? (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <Stat label="DLT source groups" value={fmt(m.dlt_source_groups)} />
+          <Stat label="BAML schema dirs" value={fmt(m.baml_src_dirs)} />
+          <Stat label="CocoIndex flow dirs" value={fmt(m.cocoindex_flow_dirs)} />
+          <Stat label="Compose stacks" value={fmt(m.bonneagar_stacks)} />
+        </div>
+      ) : state.status === "unavailable" ? (
+        <Unavailable what="The repository metrics snapshot" />
+      ) : null}
+      <Card title="Three-tier model routing">
+        <ul className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2 lg:grid-cols-5">
+          {MODEL_TIERS.map((t) => (
+            <li key={t.tier} className="rounded-lg bg-slate-50 p-2">
+              <div className="font-semibold text-slate-900">
+                Tier {t.tier} · {t.name}
+              </div>
+              <div className="text-slate-600">{t.role}</div>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 text-xs text-slate-500">
+          Private material never leaves the local machine; only public sources are sent to cloud models.
+        </p>
+      </Card>
+    </DemoSection>
+  );
+}
+
+/* --------------------------------- 2. infra --------------------------------- */
+
+export function InfraSection({ state }: { state: ShowcaseState }): React.ReactElement {
+  const nodes = state.data?.two_node?.nodes;
+  const transfers = state.data?.two_node?.transfers ?? [];
+  const services = state.data?.bonneagar_services?.services ?? [];
+  const [category, setCategory] = React.useState<string>("all");
+  const categories = React.useMemo(
+    () => ["all", ...Array.from(new Set(services.map((s) => s.category ?? "other"))).sort()],
+    [services],
+  );
+  const shown = category === "all" ? services : services.filter((s) => (s.category ?? "other") === category);
+
+  return (
+    <DemoSection
+      id="infra"
+      title="Infrastructure: two nodes, one platform"
+      lead="A free-tier Oracle ARM server runs the always-on lakehouse and control plane. A local Apple Silicon machine handles GPU work and private data. Cloudflare serves this static snapshot. This section is a read-only snapshot; the controls are disabled on the public site."
+      repoPaths={["bonneagar", "bonneagar/stacks", "bonneagar/iac"]}
+    >
+      {state.status === "unavailable" ? <Unavailable what="The infrastructure snapshot" /> : null}
+      {nodes ? (
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          {Object.entries(nodes).map(([key, n]) => (
+            <Card key={key} title={n.name ?? key}>
+              <p className="text-xs text-slate-600">{n.role}</p>
+              <dl className="mt-2 grid grid-cols-2 gap-1 text-[11px] text-slate-600">
+                {n.cpu ? (<><dt className="font-semibold">CPU</dt><dd>{n.cpu}</dd></>) : null}
+                {n.ram_total_gb ? (<><dt className="font-semibold">RAM</dt><dd>{n.ram_used_gb} / {n.ram_total_gb} GB</dd></>) : null}
+                {n.disk_total_gb ? (<><dt className="font-semibold">Disk</dt><dd>{n.disk_used_gb} / {n.disk_total_gb} GB</dd></>) : null}
+              </dl>
+            </Card>
+          ))}
+        </div>
+      ) : null}
+      {transfers.length > 0 ? (
+        <Card title="Data transfers between nodes">
+          <ul className="divide-y divide-slate-100 text-xs">
+            {transfers.map((t) => (
+              <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 py-1.5">
+                <span className="font-medium text-slate-800">{t.label}</span>
+                <span className="text-slate-500">{t.direction} · {t.size} · {t.status}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
+      {services.length > 0 ? (
+        <Card title={`Self-hosted services (${state.data?.bonneagar_services?.total ?? services.length})`}>
+          <div className="mb-2 flex flex-wrap gap-1.5" role="tablist" aria-label="Service category">
+            {categories.map((c) => (
+              <button
+                key={c}
+                type="button"
+                role="tab"
+                aria-selected={category === c}
+                onClick={() => setCategory(c)}
+                className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                  category === c ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300"
+                }`}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+          <ul className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2 lg:grid-cols-3">
+            {shown.map((s) => (
+              <li key={s.id} className="rounded-lg border border-slate-100 bg-slate-50 p-2">
+                <div className="font-semibold text-slate-900">{s.name}</div>
+                <div className="text-[11px] text-slate-500">{s.node} · {s.category}</div>
+                {s.description ? <p className="mt-0.5 text-slate-600">{s.description}</p> : null}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
+      <InteractivePlatformExplorer />
+    </DemoSection>
+  );
+}
+
+/* ------------------------------- 3. education ------------------------------- */
+
+export function EducationSection({ state }: { state: ShowcaseState }): React.ReactElement {
+  const edu = state.data?.british_isles_education;
+  const subs = edu?.subnations ?? [];
+  const [active, setActive] = React.useState<string | null>(null);
+  const current = subs.find((s) => s.code === active) ?? subs[0];
+  return (
+    <DemoSection
+      id="education"
+      title="Education: British Isles curriculum coverage"
+      lead="Official syllabus and exam documents from eight jurisdictions, hydrated, extracted and cross-walked between qualification systems."
+      repoPaths={["dlt_sources/british_isles", "baml_src", "notebooks"]}
+    >
+      {edu ? (
+        <>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <Stat label="Subnations" value={fmt(edu.subnation_count)} />
+            <Stat label="Hydrated PDFs" value={fmt(edu.total_hydrated_pdfs)} />
+            <Stat label="Equivalency pairs" value={fmt(edu.ncce_equivalency_pairs)} />
+            <Stat label="NI ↔ ROI pairs" value={fmt(edu.ni_roi_equivalency_pairs)} />
+          </div>
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+            <Card title="Jurisdictions" className="lg:col-span-1">
+              <ul className="space-y-1" role="tablist" aria-label="Jurisdiction">
+                {subs.map((s) => (
+                  <li key={s.code}>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={current?.code === s.code}
+                      onClick={() => setActive(s.code)}
+                      className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs ${
+                        current?.code === s.code ? "bg-slate-900 text-white" : "bg-slate-50 text-slate-800 hover:bg-indigo-50"
+                      }`}
+                    >
+                      <span>{s.name}</span>
+                      <span className="font-mono text-[10px] opacity-80">{fmt(s.hydrated_pdfs)} PDFs</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+            {current ? (
+              <Card title={`${current.name} (${current.code})`} className="lg:col-span-2">
+                <dl className="space-y-2 text-xs text-slate-700">
+                  <div><dt className="font-semibold">Authorities</dt><dd>{current.authorities ?? "—"}</dd></div>
+                  <div><dt className="font-semibold">Flagship qualifications</dt><dd>{current.flagship_qualifications ?? "—"}</dd></div>
+                  <div><dt className="font-semibold">Hydrated documents</dt><dd>{fmt(current.hydrated_pdfs)}</dd></div>
+                </dl>
+              </Card>
+            ) : null}
+          </div>
+        </>
+      ) : state.status === "unavailable" ? (
+        <Unavailable what="The education coverage snapshot" />
+      ) : null}
+      <Track1Sample />
+      <Track2Preview />
+    </DemoSection>
+  );
+}
+
+/* -------------------------------- 4. research ------------------------------- */
+
+export function ResearchSection({ state }: { state: ShowcaseState }): React.ReactElement {
+  const dr = state.data?.deep_research_e2e_ducklake;
+  const ig = state.data?.instagram_case_study;
+  const politics = state.data?.public_politics?.counts;
+  return (
+    <DemoSection
+      id="research"
+      title="Research: Deep Research reports and party evidence"
+      lead="Public Deep Research reports and official party channels are merged into neutral, source-attributed tables. Only factual counts and attributed excerpts are produced: no rankings, scores or labels."
+      repoPaths={["orchestration/defs/1_ingestion", "dlt_sources/british_isles", "dlt_sources/instagram_profile_case_study.py", "agents/adk/tools"]}
+    >
+      {state.status === "unavailable" ? <Unavailable what="The research snapshot" /> : null}
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {dr?.counts ? <Stat label="Indexed public sources" value={fmt(dr.counts.public_zone_a)} sub="public-zone documents" /> : null}
+        {state.data?.public_deep_research ? <Stat label="Public reports" value={fmt(state.data.public_deep_research.public_count)} /> : null}
+        {ig ? <Stat label="Parties in allowlist" value={fmt(ig.allowlist_party_count)} /> : null}
+        {politics ? <Stat label="Parties in master table" value={fmt(politics.political_parties_master)} /> : null}
+      </div>
+      {dr?.medallion_layers ? (
+        <p className="text-xs text-slate-600">
+          Medallion layers: {dr.medallion_layers.map((l) => (<code key={l} className="mx-0.5 rounded bg-slate-100 px-1.5 py-0.5">{l}</code>))}
+        </p>
+      ) : null}
+      {ig?.accounts && ig.accounts.length > 0 ? (
+        <Card title={`Official-account case study · snapshot ${ig.snapshot_date ?? ""}`}>
+          <p className="mb-2 text-xs text-slate-600">
+            {fmt(ig.verified_accounts)} verified accounts and {fmt(ig.observed_posts)} observed posts. The Welsh
+            Government executive account is kept separate from political parties.
+          </p>
+          <ul className="grid grid-cols-1 gap-2 md:grid-cols-3">
+            {ig.accounts.map((a) => (
+              <li key={a.handle} className="rounded-lg border border-slate-100 bg-slate-50 p-2.5 text-xs">
+                <div className="font-bold text-slate-900">{a.handle}</div>
+                <div className="text-slate-700">{a.entity}</div>
+                <div className="text-[11px] text-slate-500">{a.kind}</div>
+                <div className="mt-1 font-mono text-[10px] text-slate-500">{a.followers} followers · {fmt(a.posts_observed)} posts</div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
+    </DemoSection>
+  );
+}
+
+/* -------------------------------- 5. catalog -------------------------------- */
+
+export function CatalogSection(): React.ReactElement {
+  return (
+    <DemoSection
+      id="catalog"
+      title="Catalog: the research library map"
+      lead="A browsable index of the public Deep Research reports and corpus sub-directories (metadata and GitHub links only). The library itself is a read-only research corpus."
+      repoPaths={["scripts/generate_leabharlann_edge_catalog.py", "docs"]}
+    >
+      <LeabharlannCatalogExplorer />
+    </DemoSection>
+  );
+}
+
+/* ------------------------------- 6. notebooks ------------------------------- */
+
+interface NotebookManifest {
+  count?: number;
+  notebooks?: Array<{ name: string; real_export?: boolean }>;
+}
+
+export function NotebooksSection(): React.ReactElement {
+  const { data, status } = useStaticJson<NotebookManifest>("/notebooks/manifest.json");
+  const list = data?.notebooks ?? [];
+  return (
+    <DemoSection
+      id="notebooks"
+      title="Notebooks: reactive marimo dashboards"
+      lead="Each notebook is exported to a static in-browser bundle that runs on Pyodide. Bundles are large (about 20 MB) and some cells that need repository-local modules may show an error in the browser; the Python source is always one click away."
+      repoPaths={["notebooks", "scripts/marimo_wasm_export.py"]}
+    >
+      {status === "unavailable" ? <Unavailable what="The notebook manifest" /> : null}
+      {list.length > 0 ? (
+        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {list.map((nb) => (
+            <li key={nb.name} className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs">
+              <span className="truncate font-mono text-slate-800" title={nb.name}>{nb.name}</span>
+              <span className="flex shrink-0 gap-2">
+                <a href={`/notebooks/${nb.name}/wasm/`} target="_blank" rel="noreferrer" className="font-semibold text-indigo-700 hover:underline">
+                  Open
+                </a>
+                <a href={`${GITHUB_REPO}/blob/main/notebooks/${nb.name}.py`} target="_blank" rel="noreferrer" className="text-slate-500 hover:underline">
+                  Source
+                </a>
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <p className="text-xs text-slate-600">
+        A lightweight static preview is also available:{" "}
+        <a className="font-semibold text-indigo-700 hover:underline" href="/notebooks/deep-research-ducklake.html" target="_blank" rel="noreferrer">
+          deep-research-ducklake.html
+        </a>
+        .
+      </p>
+    </DemoSection>
+  );
+}
+
+/* --------------------------------- 7. atlas --------------------------------- */
+
+interface AtlasEra {
+  era_id?: string;
+  polity_count?: number;
+  royal_seat_count?: number;
+  vector_count?: number;
+  syllabus_realm_count?: number;
+}
+interface AtlasSnapshot {
+  default_era: string;
+  eras: Record<string, AtlasEra>;
+}
+
+export function AtlasSection(): React.ReactElement {
+  const { data, status } = useStaticJson<AtlasSnapshot>("/edge-snapshots/tuatha-atlas.v1.json");
+  const eras = data ? Object.entries(data.eras) : [];
+  return (
+    <DemoSection
+      id="atlas"
+      title="Túatha atlas: a historical map linked to the syllabus"
+      lead="A four-era atlas of early Irish polities used as the game world for the formative-assessment realms. This teaser shows the snapshot contents; the interactive map runs in local mode."
+      repoPaths={["sruth/tuatha", "web/apps/cianfhoghlaim-nua"]}
+    >
+      {status === "unavailable" ? <Unavailable what="The atlas snapshot" /> : null}
+      {eras.length > 0 ? (
+        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <table className="w-full min-w-[32rem] text-left text-xs">
+            <thead className="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
+              <tr>
+                <th className="px-3 py-2">Era</th>
+                <th className="px-3 py-2 text-right">Polities</th>
+                <th className="px-3 py-2 text-right">Royal seats</th>
+                <th className="px-3 py-2 text-right">Vector features</th>
+                <th className="px-3 py-2 text-right">Syllabus realms</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {eras.map(([id, e]) => (
+                <tr key={id}>
+                  <td className="px-3 py-2 font-mono text-[11px] text-slate-800">{id.replace(/^era_\d+_/, "").replace(/_/g, " ")}</td>
+                  <td className="px-3 py-2 text-right">{fmt(e.polity_count)}</td>
+                  <td className="px-3 py-2 text-right">{fmt(e.royal_seat_count)}</td>
+                  <td className="px-3 py-2 text-right">{fmt(e.vector_count)}</td>
+                  <td className="px-3 py-2 text-right">{fmt(e.syllabus_realm_count)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
+    </DemoSection>
+  );
+}
+
+/* ----------------------------- 8. cianchosaint ------------------------------ */
+
+export function CianchosaintSection(): React.ReactElement {
+  return (
+    <DemoSection
+      id="cianchosaint"
+      title="Cianchosaint: public political research guide"
+      lead="A neutral, reproducible workflow for studying a party's own public words: capture official profiles in your own browser, merge them with official websites and public reports, and compare sources statistically. No rankings, no scores, no login or CAPTCHA bypass."
+      repoPaths={["sruth/cianchosaint", "agents/adk/tools", "dlt_sources/british_isles"]}
+    >
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+        <Card title="1. Use at least three channels">
+          <p className="text-xs text-slate-600">Official website, public Instagram profile and public Deep Research. Pair related and contrasting parties, and keep the source URL, observation time and attribution note with every quote.</p>
+        </Card>
+        <Card title="2. Measure sample balance">
+          <p className="text-xs text-slate-600">Shannon entropy over channels shows whether your sample leans on a single source. It describes your corpus, never a party.</p>
+        </Card>
+        <Card title="3. Compare side by side">
+          <p className="text-xs text-slate-600">Jaccard term overlap and shared-term counts sit next to verbatim excerpts so you read the words, not a summary score.</p>
+        </Card>
+      </div>
+      <p className="text-xs">
+        <a className="font-semibold text-indigo-700 hover:underline" target="_blank" rel="noreferrer" href={`${GITHUB_REPO}/blob/main/sruth/cianchosaint/docs/SELF_DIRECTED_POLITICAL_RESEARCH.md`}>
+          Read the full guide on GitHub ↗
+        </a>
+      </p>
+    </DemoSection>
+  );
+}

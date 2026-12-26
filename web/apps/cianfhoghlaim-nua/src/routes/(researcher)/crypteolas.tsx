@@ -7,7 +7,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import * as React from "react";
 
-import { LineageStrip } from "../../components/lineage";
 import { useWorkbenchState } from "../../copilot/CopilotKitProvider";
 import { getApiBaseUrl } from "../../copilot/agui-bridge";
 
@@ -213,7 +212,6 @@ export function CrypteolasHubPage(): React.ReactElement {
         </div>
       </header>
 
-      <LineageStrip routeId="crypteolas" />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatusCard

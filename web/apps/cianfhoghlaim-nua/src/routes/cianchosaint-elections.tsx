@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import * as React from "react";
 
 import { Elections2027GeospatialAtlas } from "../components/cianchosaint/Elections2027GeospatialAtlas";
-import { LineageStrip } from "../components/lineage";
 
 export function CianchosaintElectionsPage(): React.ReactElement {
   return (
@@ -31,7 +30,6 @@ export function CianchosaintElectionsPage(): React.ReactElement {
         </div>
       </header>
 
-      <LineageStrip routeId="cianchosaint-elections" />
 
       <Elections2027GeospatialAtlas />
     </div>

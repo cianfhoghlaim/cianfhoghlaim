@@ -1,0 +1,1856 @@
+[
+  {
+    "path": "_dormant_international/baml_legacy/ireland_education_legacy/grading/README.md",
+    "slug": "_dormant_international__baml_legacy__ireland_education_legacy__grading",
+    "title": "_legacy/grading/ — Archived BAML grading files",
+    "bytes": 1380
+  },
+  {
+    "path": "_dormant_international/baml_legacy/ireland_education_legacy/pdfs/README.md",
+    "slug": "_dormant_international__baml_legacy__ireland_education_legacy__pdfs",
+    "title": "_legacy/pdfs/ — Archived BAML PDFs files",
+    "bytes": 1366
+  },
+  {
+    "path": "_dormant_international/baml_legacy/ireland_education_legacy/web/README.md",
+    "slug": "_dormant_international__baml_legacy__ireland_education_legacy__web",
+    "title": "_legacy/web/ — Archived BAML web files",
+    "bytes": 1134
+  },
+  {
+    "path": "_dormant_international/baml_src/european_union/README.md",
+    "slug": "_dormant_international__baml_src__european_union",
+    "title": "EU institutional BAML cluster",
+    "bytes": 1682
+  },
+  {
+    "path": "_dormant_international/README.md",
+    "slug": "_dormant_international",
+    "title": "`_dormant_international/` — Quarantined Non-British-Isles Pipelines",
+    "bytes": 484
+  },
+  {
+    "path": ".agents/skills/cloudflare/turnstile-spin/README.md",
+    "slug": ".agents__skills__cloudflare__turnstile-spin",
+    "title": "turnstile-spin (skill)",
+    "bytes": 2772
+  },
+  {
+    "path": ".agents/skills/crawl4ai/tests/README.md",
+    "slug": ".agents__skills__crawl4ai__tests",
+    "title": "Crawl4AI Skill Tests",
+    "bytes": 1400
+  },
+  {
+    "path": ".agents/skills/dignified-python/references/README.md",
+    "slug": ".agents__skills__dignified-python__references",
+    "title": "Dignified Python Reference Documentation",
+    "bytes": 8887
+  },
+  {
+    "path": "agents/adk/apps/political_analyst/README.md",
+    "slug": "agents__adk__apps__political_analyst",
+    "title": "British Isles Political Analyst — Google ADK App",
+    "bytes": 1163
+  },
+  {
+    "path": "agents/adk/apps/README.md",
+    "slug": "agents__adk__apps",
+    "title": "`agents/adk/apps/` — Google ADK Web Studio App Matrix (`:8020`)",
+    "bytes": 4590
+  },
+  {
+    "path": "agents/adk/README.md",
+    "slug": "agents__adk",
+    "title": "`agents/adk/` — Google ADK Agent Surface",
+    "bytes": 679
+  },
+  {
+    "path": "agents/api/_cianfhoghlaim_api/README.md",
+    "slug": "agents__api___cianfhoghlaim_api",
+    "title": "`agents/api/_cianfhoghlaim_api/`",
+    "bytes": 450
+  },
+  {
+    "path": "agents/README.md",
+    "slug": "agents",
+    "title": "Agents (`agents/`)",
+    "bytes": 3910
+  },
+  {
+    "path": "baml_src/_shared/templates/README.md",
+    "slug": "baml_src___shared__templates",
+    "title": "BAML Domain Templates",
+    "bytes": 3708
+  },
+  {
+    "path": "baml_src/british_isles/england/education/README.md",
+    "slug": "baml_src__british_isles__england__education",
+    "title": "England BAML Extraction Schemas (BIEP v3)",
+    "bytes": 1798
+  },
+  {
+    "path": "baml_src/README.md",
+    "slug": "baml_src",
+    "title": "`baml_src/` — BAML Extraction Schemas (`v0.226.3`)",
+    "bytes": 6084
+  },
+  {
+    "path": "bonneagar/audit/README.md",
+    "slug": "bonneagar__audit",
+    "title": "bonneagar/audit — Live Container Audit Scripts",
+    "bytes": 4554
+  },
+  {
+    "path": "bonneagar/dagger/README.md",
+    "slug": "bonneagar__dagger",
+    "title": "`infrastructure/dagger/` — Cianfhoghlaim Dagger module",
+    "bytes": 18625
+  },
+  {
+    "path": "bonneagar/dagger/ts_submodules/bonneagar/README.md",
+    "slug": "bonneagar__dagger__ts_submodules__bonneagar",
+    "title": "`ts_submodules/bonneagar/` — preserved TypeScript submodule",
+    "bytes": 2586
+  },
+  {
+    "path": "bonneagar/docs/README.md",
+    "slug": "bonneagar__docs",
+    "title": "`bonneagar/docs/`",
+    "bytes": 2053
+  },
+  {
+    "path": "bonneagar/iac/README.md",
+    "slug": "bonneagar__iac",
+    "title": "bonneagar/iac — The merged Komodo + Pangolin + Infisical IaC",
+    "bytes": 4396
+  },
+  {
+    "path": "bonneagar/komodo/README.md",
+    "slug": "bonneagar__komodo",
+    "title": "Komodo Infrastructure",
+    "bytes": 4519
+  },
+  {
+    "path": "bonneagar/legacy/README.md",
+    "slug": "bonneagar__legacy",
+    "title": "Legacy Scripts",
+    "bytes": 1454
+  },
+  {
+    "path": "bonneagar/README.md",
+    "slug": "bonneagar",
+    "title": "`bonneagar/` — Infrastructure as Code (IaC)",
+    "bytes": 22083
+  },
+  {
+    "path": "bonneagar/stacks/_archived/cognee/README.md",
+    "slug": "bonneagar__stacks___archived__cognee",
+    "title": "Cognee — AI Memory System with GraphRAG",
+    "bytes": 8510
+  },
+  {
+    "path": "bonneagar/stacks/_archived/falkordb/README.md",
+    "slug": "bonneagar__stacks___archived__falkordb",
+    "title": "FalkorDB — Vector + Graph Hybrid Database",
+    "bytes": 2608
+  },
+  {
+    "path": "bonneagar/stacks/_archived/graphiti/README.md",
+    "slug": "bonneagar__stacks___archived__graphiti",
+    "title": "Graphiti — Temporal Knowledge Graph",
+    "bytes": 2935
+  },
+  {
+    "path": "bonneagar/stacks/_archived/lancedb/README.md",
+    "slug": "bonneagar__stacks___archived__lancedb",
+    "title": "LanceDB — Embedded Vector Database",
+    "bytes": 2923
+  },
+  {
+    "path": "bonneagar/stacks/_archived/memgraph/README.md",
+    "slug": "bonneagar__stacks___archived__memgraph",
+    "title": "Memgraph — In-Memory Graph Database with MAGE",
+    "bytes": 3058
+  },
+  {
+    "path": "bonneagar/stacks/actual/README.md",
+    "slug": "bonneagar__stacks__actual",
+    "title": "Actual Budget — Self-Hosted Personal Finance Manager",
+    "bytes": 2649
+  },
+  {
+    "path": "bonneagar/stacks/adk-web/README.md",
+    "slug": "bonneagar__stacks__adk-web",
+    "title": "ADK Web Studio — Google DeepMind Agent Development Kit UI & API Server",
+    "bytes": 2284
+  },
+  {
+    "path": "bonneagar/stacks/agent-os/README.md",
+    "slug": "bonneagar__stacks__agent-os",
+    "title": "AgentOS (Agno Multi-Agent Runtime)",
+    "bytes": 4634
+  },
+  {
+    "path": "bonneagar/stacks/audiobookshelf/README.md",
+    "slug": "bonneagar__stacks__audiobookshelf",
+    "title": "Audiobookshelf — Self-Hosted Audiobook and Podcast Server",
+    "bytes": 2677
+  },
+  {
+    "path": "bonneagar/stacks/backrest/README.md",
+    "slug": "bonneagar__stacks__backrest",
+    "title": "Backrest — Web UI for Restic Backups",
+    "bytes": 3166
+  },
+  {
+    "path": "bonneagar/stacks/bailo/README.md",
+    "slug": "bonneagar__stacks__bailo",
+    "title": "Bailo (`bonneagar/stacks/bailo/`)",
+    "bytes": 1858
+  },
+  {
+    "path": "bonneagar/stacks/beszel/README.md",
+    "slug": "bonneagar__stacks__beszel",
+    "title": "Beszel — Lightweight Server Monitoring",
+    "bytes": 2860
+  },
+  {
+    "path": "bonneagar/stacks/browser/gemini-3-flash/README.md",
+    "slug": "bonneagar__stacks__browser__gemini-3-flash",
+    "title": "Stagehand + Browserbase: Gemini 3 Flash Agent Example",
+    "bytes": 2309
+  },
+  {
+    "path": "bonneagar/stacks/browser/polymarket-research/README.md",
+    "slug": "bonneagar__stacks__browser__polymarket-research",
+    "title": "Stagehand + Browserbase: Market Research Automation",
+    "bytes": 2863
+  },
+  {
+    "path": "bonneagar/stacks/bytebase/README.md",
+    "slug": "bonneagar__stacks__bytebase",
+    "title": "Bytebase",
+    "bytes": 2818
+  },
+  {
+    "path": "bonneagar/stacks/cal-diy/README.md",
+    "slug": "bonneagar__stacks__cal-diy",
+    "title": "cal-diy — Team Scheduling",
+    "bytes": 312
+  },
+  {
+    "path": "bonneagar/stacks/changedetection/README.md",
+    "slug": "bonneagar__stacks__changedetection",
+    "title": "Changedetection — Website Monitoring",
+    "bytes": 834
+  },
+  {
+    "path": "bonneagar/stacks/cianchosaint-georisk/README.md",
+    "slug": "bonneagar__stacks__cianchosaint-georisk",
+    "title": "`cianchosaint-georisk` — Road-Risk Spatial & Vector Tile Overlay Stack",
+    "bytes": 3132
+  },
+  {
+    "path": "bonneagar/stacks/cianfhoghlaim/README.md",
+    "slug": "bonneagar__stacks__cianfhoghlaim",
+    "title": "Oideachais Stack",
+    "bytes": 6895
+  },
+  {
+    "path": "bonneagar/stacks/clu/README.md",
+    "slug": "bonneagar__stacks__clu",
+    "title": "CLU — Comic Library Utilities (`allaboutduncan/comic-utils-web`)",
+    "bytes": 376
+  },
+  {
+    "path": "bonneagar/stacks/coder/README.md",
+    "slug": "bonneagar__stacks__coder",
+    "title": "Coder",
+    "bytes": 3023
+  },
+  {
+    "path": "bonneagar/stacks/codex/README.md",
+    "slug": "bonneagar__stacks__codex",
+    "title": "Codex — Western Comic Server, Reading-Order Catalog & OPDS-PSE Streamer",
+    "bytes": 1173
+  },
+  {
+    "path": "bonneagar/stacks/comfyui/README.md",
+    "slug": "bonneagar__stacks__comfyui",
+    "title": "ComfyUI",
+    "bytes": 242
+  },
+  {
+    "path": "bonneagar/stacks/control-plane/README.md",
+    "slug": "bonneagar__stacks__control-plane",
+    "title": "CONTROL-PLANE STACK — Bundled 5-control-plane setup for arm1-oci",
+    "bytes": 5784
+  },
+  {
+    "path": "bonneagar/stacks/convex/README.md",
+    "slug": "bonneagar__stacks__convex",
+    "title": "CONVEX — PlanetScale PG migration (Phase B.0)",
+    "bytes": 1883
+  },
+  {
+    "path": "bonneagar/stacks/crawl4ai/README.md",
+    "slug": "bonneagar__stacks__crawl4ai",
+    "title": "Crawl4AI",
+    "bytes": 2444
+  },
+  {
+    "path": "bonneagar/stacks/croilar/croilar-convex/README.md",
+    "slug": "bonneagar__stacks__croilar__croilar-convex",
+    "title": "=============================================================================",
+    "bytes": 535
+  },
+  {
+    "path": "bonneagar/stacks/croilar/croilar-dagster/README.md",
+    "slug": "bonneagar__stacks__croilar__croilar-dagster",
+    "title": "Croilar Dagster",
+    "bytes": 3486
+  },
+  {
+    "path": "bonneagar/stacks/croilar/croilar-marimo/README.md",
+    "slug": "bonneagar__stacks__croilar__croilar-marimo",
+    "title": "Croilar Marimo",
+    "bytes": 2945
+  },
+  {
+    "path": "bonneagar/stacks/croilar/croilar-web/README.md",
+    "slug": "bonneagar__stacks__croilar__croilar-web",
+    "title": "Croilar Web",
+    "bytes": 3242
+  },
+  {
+    "path": "bonneagar/stacks/croilar/README.md",
+    "slug": "bonneagar__stacks__croilar",
+    "title": "croilar",
+    "bytes": 526
+  },
+  {
+    "path": "bonneagar/stacks/dagster/README.md",
+    "slug": "bonneagar__stacks__dagster",
+    "title": "DAGSTER — PlanetScale PG migration (Phase B.0 env swap only)",
+    "bytes": 1859
+  },
+  {
+    "path": "bonneagar/stacks/docling-serve/README.md",
+    "slug": "bonneagar__stacks__docling-serve",
+    "title": "Docling Serve — PDF Document Understanding Server",
+    "bytes": 2802
+  },
+  {
+    "path": "bonneagar/stacks/docuseal/README.md",
+    "slug": "bonneagar__stacks__docuseal",
+    "title": "DocuSeal — One-Button Fillable PDF Forms & Apple Pencil Signing",
+    "bytes": 463
+  },
+  {
+    "path": "bonneagar/stacks/dots-ocr/README.md",
+    "slug": "bonneagar__stacks__dots-ocr",
+    "title": "Dots OCR — Lightweight Document OCR Service",
+    "bytes": 2196
+  },
+  {
+    "path": "bonneagar/stacks/dozzle/README.md",
+    "slug": "bonneagar__stacks__dozzle",
+    "title": "Dozzle — Container Log Viewer",
+    "bytes": 2542
+  },
+  {
+    "path": "bonneagar/stacks/dragonfly/README.md",
+    "slug": "bonneagar__stacks__dragonfly",
+    "title": "Dragonfly",
+    "bytes": 2841
+  },
+  {
+    "path": "bonneagar/stacks/drop/README.md",
+    "slug": "bonneagar__stacks__drop",
+    "title": "drop",
+    "bytes": 520
+  },
+  {
+    "path": "bonneagar/stacks/enclosed/README.md",
+    "slug": "bonneagar__stacks__enclosed",
+    "title": "Enclosed — Private, Encrypted Note Sharing",
+    "bytes": 2335
+  },
+  {
+    "path": "bonneagar/stacks/forgejo-runner/README.md",
+    "slug": "bonneagar__stacks__forgejo-runner",
+    "title": "Forgejo Runner — Self-Hosted CI/CD Actions Runner",
+    "bytes": 2732
+  },
+  {
+    "path": "bonneagar/stacks/forgejo/README.md",
+    "slug": "bonneagar__stacks__forgejo",
+    "title": "Forgejo — Self-Hosted Git Forge with Package Registry",
+    "bytes": 3226
+  },
+  {
+    "path": "bonneagar/stacks/frontend/README.md",
+    "slug": "bonneagar__stacks__frontend",
+    "title": "Frontend Stack",
+    "bytes": 3356
+  },
+  {
+    "path": "bonneagar/stacks/gaffer/README.md",
+    "slug": "bonneagar__stacks__gaffer",
+    "title": "Gaffer (`bonneagar/stacks/gaffer/`)",
+    "bytes": 1769
+  },
+  {
+    "path": "bonneagar/stacks/gcp-bigquery-mirror/README.md",
+    "slug": "bonneagar__stacks__gcp-bigquery-mirror",
+    "title": "gcp-bigquery-mirror — GCP mirror stack",
+    "bytes": 871
+  },
+  {
+    "path": "bonneagar/stacks/gcp-cloud-run/README.md",
+    "slug": "bonneagar__stacks__gcp-cloud-run",
+    "title": "gcp-cloud-run — GCP mirror stack",
+    "bytes": 859
+  },
+  {
+    "path": "bonneagar/stacks/gcp-gcs-bucket/README.md",
+    "slug": "bonneagar__stacks__gcp-gcs-bucket",
+    "title": "gcp-gcs-bucket — GCP mirror stack",
+    "bytes": 861
+  },
+  {
+    "path": "bonneagar/stacks/gcp-gemini-vertex/README.md",
+    "slug": "bonneagar__stacks__gcp-gemini-vertex",
+    "title": "gcp-gemini-vertex — GCP Vertex AI Gemini 4 & Gemini 3.5 Mirror Stack",
+    "bytes": 2556
+  },
+  {
+    "path": "bonneagar/stacks/gcp-gemma-unsloth/README.md",
+    "slug": "bonneagar__stacks__gcp-gemma-unsloth",
+    "title": "gcp-gemma-unsloth — GCP mirror stack",
+    "bytes": 867
+  },
+  {
+    "path": "bonneagar/stacks/gcp-secret-manager/README.md",
+    "slug": "bonneagar__stacks__gcp-secret-manager",
+    "title": "gcp-secret-manager — GCP mirror stack",
+    "bytes": 869
+  },
+  {
+    "path": "bonneagar/stacks/glance/README.md",
+    "slug": "bonneagar__stacks__glance",
+    "title": "Glance — Dashboard",
+    "bytes": 322
+  },
+  {
+    "path": "bonneagar/stacks/gluetun/README.md",
+    "slug": "bonneagar__stacks__gluetun",
+    "title": "Gluetun",
+    "bytes": 3405
+  },
+  {
+    "path": "bonneagar/stacks/headplane/README.md",
+    "slug": "bonneagar__stacks__headplane",
+    "title": "Headplane — Web UI for Headscale",
+    "bytes": 2558
+  },
+  {
+    "path": "bonneagar/stacks/headscale/README.md",
+    "slug": "bonneagar__stacks__headscale",
+    "title": "Headscale — Self-Hosted Tailscale-Compatible Coordination Server",
+    "bytes": 2623
+  },
+  {
+    "path": "bonneagar/stacks/hmgcc-poc/README.md",
+    "slug": "bonneagar__stacks__hmgcc-poc",
+    "title": "HMGCC Co-Creation PoC Workbench (`bonneagar/stacks/hmgcc-poc/`)",
+    "bytes": 5377
+  },
+  {
+    "path": "bonneagar/stacks/hono-api-staging/README.md",
+    "slug": "bonneagar__stacks__hono-api-staging",
+    "title": "hono-api-staging",
+    "bytes": 918
+  },
+  {
+    "path": "bonneagar/stacks/infisical/README.md",
+    "slug": "bonneagar__stacks__infisical",
+    "title": "Infisical — Secret Vault",
+    "bytes": 2775
+  },
+  {
+    "path": "bonneagar/stacks/invokeai/README.md",
+    "slug": "bonneagar__stacks__invokeai",
+    "title": "InvokeAI",
+    "bytes": 3091
+  },
+  {
+    "path": "bonneagar/stacks/it-tools/README.md",
+    "slug": "bonneagar__stacks__it-tools",
+    "title": "IT Tools — Developer Utility Collection",
+    "bytes": 2427
+  },
+  {
+    "path": "bonneagar/stacks/Kapowarr/README.md",
+    "slug": "bonneagar__stacks__Kapowarr",
+    "title": "Kapowarr — Comic and Manga Download Manager",
+    "bytes": 2328
+  },
+  {
+    "path": "bonneagar/stacks/karakeep/README.md",
+    "slug": "bonneagar__stacks__karakeep",
+    "title": "Karakeep — Self-Hosted Bookmark and Read-Later Service",
+    "bytes": 2870
+  },
+  {
+    "path": "bonneagar/stacks/komga/README.md",
+    "slug": "bonneagar__stacks__komga",
+    "title": "Komga — Secondary Comic/Manga OPDS Server",
+    "bytes": 274
+  },
+  {
+    "path": "bonneagar/stacks/komodo/README.md",
+    "slug": "bonneagar__stacks__komodo",
+    "title": "Komodo — Container Orchestration and GitOps",
+    "bytes": 2880
+  },
+  {
+    "path": "bonneagar/stacks/lakehouse/notebooks/README.md",
+    "slug": "bonneagar__stacks__lakehouse__notebooks",
+    "title": "Lakehouse Notebooks",
+    "bytes": 4730
+  },
+  {
+    "path": "bonneagar/stacks/lakehouse/README.md",
+    "slug": "bonneagar__stacks__lakehouse",
+    "title": "Lakehouse — Unified Data Plane + Graph DB Stack",
+    "bytes": 15588
+  },
+  {
+    "path": "bonneagar/stacks/langfuse/README.md",
+    "slug": "bonneagar__stacks__langfuse",
+    "title": "Langfuse — LLM Observability Platform (v3)",
+    "bytes": 3283
+  },
+  {
+    "path": "bonneagar/stacks/LetterFeed/README.md",
+    "slug": "bonneagar__stacks__LetterFeed",
+    "title": "LetterFeed — Self-Hosted RSS Reader",
+    "bytes": 2254
+  },
+  {
+    "path": "bonneagar/stacks/libretro-retroarch/README.md",
+    "slug": "bonneagar__stacks__libretro-retroarch",
+    "title": "Libretro RetroArch",
+    "bytes": 323
+  },
+  {
+    "path": "bonneagar/stacks/linkwarden/README.md",
+    "slug": "bonneagar__stacks__linkwarden",
+    "title": "Linkwarden — Collaborative Bookmark Manager",
+    "bytes": 2766
+  },
+  {
+    "path": "bonneagar/stacks/litellm/README.md",
+    "slug": "bonneagar__stacks__litellm",
+    "title": "LiteLLM Gateway",
+    "bytes": 5362
+  },
+  {
+    "path": "bonneagar/stacks/llama-swap/README.md",
+    "slug": "bonneagar__stacks__llama-swap",
+    "title": "llama-swap",
+    "bytes": 1722
+  },
+  {
+    "path": "bonneagar/stacks/lmnr/README.md",
+    "slug": "bonneagar__stacks__lmnr",
+    "title": "LMNR — LLM Observability and Monitoring",
+    "bytes": 2564
+  },
+  {
+    "path": "bonneagar/stacks/locket/README.md",
+    "slug": "bonneagar__stacks__locket",
+    "title": "Locket",
+    "bytes": 9818
+  },
+  {
+    "path": "bonneagar/stacks/logfire/README.md",
+    "slug": "bonneagar__stacks__logfire",
+    "title": "Logfire Stack (Pydantic Observability Platform)",
+    "bytes": 3973
+  },
+  {
+    "path": "bonneagar/stacks/mailcow-dockerized/README.md",
+    "slug": "bonneagar__stacks__mailcow-dockerized",
+    "title": "Mailcow — Self-Hosted Email Server",
+    "bytes": 2861
+  },
+  {
+    "path": "bonneagar/stacks/marimo/README.md",
+    "slug": "bonneagar__stacks__marimo",
+    "title": "marimo",
+    "bytes": 524
+  },
+  {
+    "path": "bonneagar/stacks/mlflow/README.md",
+    "slug": "bonneagar__stacks__mlflow",
+    "title": "MLflow — ML Experiment Tracking and Model Registry",
+    "bytes": 2845
+  },
+  {
+    "path": "bonneagar/stacks/mlx-omni/README.md",
+    "slug": "bonneagar__stacks__mlx-omni",
+    "title": "MLX-Omni",
+    "bytes": 3152
+  },
+  {
+    "path": "bonneagar/stacks/motherduck/README.md",
+    "slug": "bonneagar__stacks__motherduck",
+    "title": "MotherDuck - Managed DuckLake Lakehouse (SaaS reference)",
+    "bytes": 1845
+  },
+  {
+    "path": "bonneagar/stacks/mylar3/README.md",
+    "slug": "bonneagar__stacks__mylar3",
+    "title": "Mylar3 — Comic Book Download Manager",
+    "bytes": 7855
+  },
+  {
+    "path": "bonneagar/stacks/n8n/README.md",
+    "slug": "bonneagar__stacks__n8n",
+    "title": "n8n Workflow Automation",
+    "bytes": 4054
+  },
+  {
+    "path": "bonneagar/stacks/navidrome/README.md",
+    "slug": "bonneagar__stacks__navidrome",
+    "title": "`navidrome` — Sovereign Music Server Stack",
+    "bytes": 491
+  },
+  {
+    "path": "bonneagar/stacks/newt-arm1-oci/README.md",
+    "slug": "bonneagar__stacks__newt-arm1-oci",
+    "title": "newt-arm1-oci",
+    "bytes": 538
+  },
+  {
+    "path": "bonneagar/stacks/newt/README.md",
+    "slug": "bonneagar__stacks__newt",
+    "title": "newt",
+    "bytes": 520
+  },
+  {
+    "path": "bonneagar/stacks/ocr-router/README.md",
+    "slug": "bonneagar__stacks__ocr-router",
+    "title": "OCR Router — OCR / VLM Capability Gateway",
+    "bytes": 5065
+  },
+  {
+    "path": "bonneagar/stacks/olm-arm1-oci/README.md",
+    "slug": "bonneagar__stacks__olm-arm1-oci",
+    "title": "olm-arm1-oci",
+    "bytes": 536
+  },
+  {
+    "path": "bonneagar/stacks/olmocr/README.md",
+    "slug": "bonneagar__stacks__olmocr",
+    "title": "OLMOCR — MLX-Accelerated OCR for Exam Papers",
+    "bytes": 2499
+  },
+  {
+    "path": "bonneagar/stacks/paddleocr/README.md",
+    "slug": "bonneagar__stacks__paddleocr",
+    "title": "PaddleOCR — Multi-Language OCR with Layout Analysis",
+    "bytes": 2748
+  },
+  {
+    "path": "bonneagar/stacks/pangolin-site/README.md",
+    "slug": "bonneagar__stacks__pangolin-site",
+    "title": "Pangolin Site — v1.23+ canonical new-site pattern",
+    "bytes": 4274
+  },
+  {
+    "path": "bonneagar/stacks/pangolin/README.md",
+    "slug": "bonneagar__stacks__pangolin",
+    "title": "Pangolin — Identity-Aware Tunneled Reverse Proxy",
+    "bytes": 4265
+  },
+  {
+    "path": "bonneagar/stacks/paperless-ngx/README.md",
+    "slug": "bonneagar__stacks__paperless-ngx",
+    "title": "Paperless-ngx — Document Management",
+    "bytes": 365
+  },
+  {
+    "path": "bonneagar/stacks/paseo/README.md",
+    "slug": "bonneagar__stacks__paseo",
+    "title": "Paseo — Self-Hosted Agent Workspace & Antigravity ACP Orchestrator",
+    "bytes": 3514
+  },
+  {
+    "path": "bonneagar/stacks/pastemax/README.md",
+    "slug": "bonneagar__stacks__pastemax",
+    "title": "Pastemax — Self-Hosted Code Pastebin",
+    "bytes": 2019
+  },
+  {
+    "path": "bonneagar/stacks/pinchflat/README.md",
+    "slug": "bonneagar__stacks__pinchflat",
+    "title": "Pinchflat — YouTube Channel Downloader and Media Manager",
+    "bytes": 2693
+  },
+  {
+    "path": "bonneagar/stacks/pipecat/README.md",
+    "slug": "bonneagar__stacks__pipecat",
+    "title": "Pipecat",
+    "bytes": 3068
+  },
+  {
+    "path": "bonneagar/stacks/pocket-id/README.md",
+    "slug": "bonneagar__stacks__pocket-id",
+    "title": "Pocket ID — Passkey-Based OIDC Identity Provider",
+    "bytes": 3350
+  },
+  {
+    "path": "bonneagar/stacks/public-oci/README.md",
+    "slug": "bonneagar__stacks__public-oci",
+    "title": "public-oci — Oracle Cloud Always-Free Public Read-Only Stack",
+    "bytes": 1834
+  },
+  {
+    "path": "bonneagar/stacks/pulumi/README.md",
+    "slug": "bonneagar__stacks__pulumi",
+    "title": "Pulumi — Infrastructure as Code (Self-Hosted State Backend)",
+    "bytes": 2696
+  },
+  {
+    "path": "bonneagar/stacks/qbittorrent-gluetun/README.md",
+    "slug": "bonneagar__stacks__qbittorrent-gluetun",
+    "title": "qBittorrent + gluetun — VPN-egress torrent client",
+    "bytes": 8322
+  },
+  {
+    "path": "bonneagar/stacks/qdrant/README.md",
+    "slug": "bonneagar__stacks__qdrant",
+    "title": "Qdrant — Vector Similarity Search Engine",
+    "bytes": 2864
+  },
+  {
+    "path": "bonneagar/stacks/README.md",
+    "slug": "bonneagar__stacks",
+    "title": "Infrastructure Stacks",
+    "bytes": 6655
+  },
+  {
+    "path": "bonneagar/stacks/risingwave/README.md",
+    "slug": "bonneagar__stacks__risingwave",
+    "title": "RisingWave — Streaming Database for Real-Time Analytics",
+    "bytes": 2664
+  },
+  {
+    "path": "bonneagar/stacks/romm/README.md",
+    "slug": "bonneagar__stacks__romm",
+    "title": "RomM — ROM Manager and Game Library Organiser",
+    "bytes": 2602
+  },
+  {
+    "path": "bonneagar/stacks/rybbit/README.md",
+    "slug": "bonneagar__stacks__rybbit",
+    "title": "Rybbit — Self-Hosted RabbitMQ Management Alternative",
+    "bytes": 2743
+  },
+  {
+    "path": "bonneagar/stacks/sam3-server/README.md",
+    "slug": "bonneagar__stacks__sam3-server",
+    "title": "SAM3 Server",
+    "bytes": 255
+  },
+  {
+    "path": "bonneagar/stacks/sam3d-objects-server/README.md",
+    "slug": "bonneagar__stacks__sam3d-objects-server",
+    "title": "SAM-3D-Objects Server",
+    "bytes": 272
+  },
+  {
+    "path": "bonneagar/stacks/searxng/README.md",
+    "slug": "bonneagar__stacks__searxng",
+    "title": "SearXNG — Privacy-Respecting Metasearch Engine",
+    "bytes": 2730
+  },
+  {
+    "path": "bonneagar/stacks/skyvern/README.md",
+    "slug": "bonneagar__stacks__skyvern",
+    "title": "Skyvern — AI-Powered Browser Automation",
+    "bytes": 3052
+  },
+  {
+    "path": "bonneagar/stacks/stagehand/README.md",
+    "slug": "bonneagar__stacks__stagehand",
+    "title": "Stagehand",
+    "bytes": 6592
+  },
+  {
+    "path": "bonneagar/stacks/state-exams-ie/README.md",
+    "slug": "bonneagar__stacks__state-exams-ie",
+    "title": "state-exams-ie",
+    "bytes": 540
+  },
+  {
+    "path": "bonneagar/stacks/stirling-pdf/README.md",
+    "slug": "bonneagar__stacks__stirling-pdf",
+    "title": "Stirling PDF — Self-Hosted PDF Manipulation Toolkit",
+    "bytes": 2688
+  },
+  {
+    "path": "bonneagar/stacks/sunshine/README.md",
+    "slug": "bonneagar__stacks__sunshine",
+    "title": "sunshine",
+    "bytes": 528
+  },
+  {
+    "path": "bonneagar/stacks/technitium/README.md",
+    "slug": "bonneagar__stacks__technitium",
+    "title": "Technitium DNS Server — Local DNS Resolution",
+    "bytes": 2560
+  },
+  {
+    "path": "bonneagar/stacks/tinyauth/README.md",
+    "slug": "bonneagar__stacks__tinyauth",
+    "title": "Tinyauth",
+    "bytes": 2293
+  },
+  {
+    "path": "bonneagar/stacks/tuatha-media-intel/README.md",
+    "slug": "bonneagar__stacks__tuatha-media-intel",
+    "title": "tuatha-media-intel",
+    "bytes": 2471
+  },
+  {
+    "path": "bonneagar/stacks/tuatha/README.md",
+    "slug": "bonneagar__stacks__tuatha",
+    "title": "Tuatha — Educational MMO + Celtic Curriculum Game World",
+    "bytes": 4411
+  },
+  {
+    "path": "bonneagar/stacks/unsloth-serve/README.md",
+    "slug": "bonneagar__stacks__unsloth-serve",
+    "title": "Unsloth Studio Integration",
+    "bytes": 7282
+  },
+  {
+    "path": "bonneagar/stacks/unsloth/README.md",
+    "slug": "bonneagar__stacks__unsloth",
+    "title": "Unsloth — Pangolin Traefik Routing Stack",
+    "bytes": 1738
+  },
+  {
+    "path": "bonneagar/stacks/unstract/README.md",
+    "slug": "bonneagar__stacks__unstract",
+    "title": "Unstract — LLM-Powered Document Processing Platform",
+    "bytes": 3044
+  },
+  {
+    "path": "bonneagar/stacks/vikunja/README.md",
+    "slug": "bonneagar__stacks__vikunja",
+    "title": "Vikunja — Team Task Management",
+    "bytes": 551
+  },
+  {
+    "path": "bonneagar/stacks/wave2/immich/README.md",
+    "slug": "bonneagar__stacks__wave2__immich",
+    "title": "Immich — Self-hosted Photo Management",
+    "bytes": 1288
+  },
+  {
+    "path": "bonneagar/stacks/wave2/kavita/README.md",
+    "slug": "bonneagar__stacks__wave2__kavita",
+    "title": "Kavita — Ebook + Manga Reader",
+    "bytes": 1059
+  },
+  {
+    "path": "bonneagar/stacks/wave2/khoj/README.md",
+    "slug": "bonneagar__stacks__wave2__khoj",
+    "title": "Khoj — Personal AI Assistant",
+    "bytes": 1154
+  },
+  {
+    "path": "bonneagar/stacks/wave2/letta/README.md",
+    "slug": "bonneagar__stacks__wave2__letta",
+    "title": "Letta — Stateful Agent Memory Layer",
+    "bytes": 1235
+  },
+  {
+    "path": "bonneagar/stacks/wave2/mealie/README.md",
+    "slug": "bonneagar__stacks__wave2__mealie",
+    "title": "Mealie — Recipe Manager + Meal Planner",
+    "bytes": 1160
+  },
+  {
+    "path": "bonneagar/stacks/wave2/outline/README.md",
+    "slug": "bonneagar__stacks__wave2__outline",
+    "title": "Outline — Team Wiki + Knowledge Base",
+    "bytes": 1144
+  },
+  {
+    "path": "bonneagar/stacks/wave2/siyuan/README.md",
+    "slug": "bonneagar__stacks__wave2__siyuan",
+    "title": "SiYuan — Block-based Note-taking",
+    "bytes": 1059
+  },
+  {
+    "path": "bonneagar/stacks/webdav-ipad/README.md",
+    "slug": "bonneagar__stacks__webdav-ipad",
+    "title": "WebDAV iPad Sync (`copyparty`)",
+    "bytes": 459
+  },
+  {
+    "path": "bonneagar/stacks/windmill/README.md",
+    "slug": "bonneagar__stacks__windmill",
+    "title": "Windmill",
+    "bytes": 3385
+  },
+  {
+    "path": "cian_mac_an_déisigh_uí_liatháin/README.md",
+    "slug": "cian_mac_an_déisigh_uí_liatháin",
+    "title": "cian_mac_an_déisigh_uí_liatháin/",
+    "bytes": 2630
+  },
+  {
+    "path": "cocoindex_flows/README.md",
+    "slug": "cocoindex_flows",
+    "title": "`cocoindex_flows/` — CocoIndex 1.4 Embedding & Hybrid Search Layer",
+    "bytes": 3575
+  },
+  {
+    "path": "data/biep/syllabi_raw/england/README.md",
+    "slug": "data__biep__syllabi_raw__england",
+    "title": "England — Canonical Official Education PDF Sources (per Step 3)",
+    "bytes": 2042
+  },
+  {
+    "path": "data/ireland/ncca_policy/README.md",
+    "slug": "data__ireland__ncca_policy",
+    "title": "NCCA Policy PDFs (Phase 7 Source of Truth)",
+    "bytes": 1177
+  },
+  {
+    "path": "dlt_sources/common/README.md",
+    "slug": "dlt_sources__common",
+    "title": "`dlt_sources/common/` — Shared DLT Ingestion Helpers",
+    "bytes": 917
+  },
+  {
+    "path": "dlt_sources/README.md",
+    "slug": "dlt_sources",
+    "title": "`dlt_sources/` — DLT Ingestion Layer",
+    "bytes": 6238
+  },
+  {
+    "path": "docs/assets/README.md",
+    "slug": "docs__assets",
+    "title": "Documentation Assets (`docs/assets/`)",
+    "bytes": 1676
+  },
+  {
+    "path": "docs/examples/antigravity/README.md",
+    "slug": "docs__examples__antigravity",
+    "title": "Antigravity Examples & Reusable Workflows for `cianfhoghlaim`",
+    "bytes": 2466
+  },
+  {
+    "path": "docs/examples/README.md",
+    "slug": "docs__examples",
+    "title": "`docs/examples/` — Antigravity Workflows, Prompt Recipes & Upstream Reference Examples",
+    "bytes": 3038
+  },
+  {
+    "path": "docs/README.md",
+    "slug": "docs",
+    "title": "Cianfhoghlaim Documentation Hub (`docs/`)",
+    "bytes": 8184
+  },
+  {
+    "path": "docs/research/baml/2025-09-09-generative-uis/README.md",
+    "slug": "docs__research__baml__2025-09-09-generative-uis",
+    "title": "🦄 ai that works: Generative UIs and Structured Streaming",
+    "bytes": 3957
+  },
+  {
+    "path": "docs/research/baml/2025-09-30-dyanmic-schemas/README.md",
+    "slug": "docs__research__baml__2025-09-30-dyanmic-schemas",
+    "title": "🦄 ai that works: Dynamic Schemas",
+    "bytes": 1726
+  },
+  {
+    "path": "docs/research/baml/2025-12-09-git-worktrees/README.md",
+    "slug": "docs__research__baml__2025-12-09-git-worktrees",
+    "title": "ai that works: Git Worktrees for AI Coding Agents",
+    "bytes": 1335
+  },
+  {
+    "path": "docs/research/baml/extract-anything/README.md",
+    "slug": "docs__research__baml__extract-anything",
+    "title": "Extract Anything",
+    "bytes": 559
+  },
+  {
+    "path": "docs/research/cocoindex/amazon_s3_embedding/README.md",
+    "slug": "docs__research__cocoindex__amazon_s3_embedding",
+    "title": "docs/research/cocoindex/amazon_s3_embedding",
+    "bytes": 7868
+  },
+  {
+    "path": "docs/research/cocoindex/audio_to_text/README.md",
+    "slug": "docs__research__cocoindex__audio_to_text",
+    "title": "docs/research/cocoindex/audio_to_text",
+    "bytes": 7898
+  },
+  {
+    "path": "docs/research/cocoindex/azure_blob_embedding/README.md",
+    "slug": "docs__research__cocoindex__azure_blob_embedding",
+    "title": "Azure Blob Storage Embedding",
+    "bytes": 1355
+  },
+  {
+    "path": "docs/research/cocoindex/bigquery_target/README.md",
+    "slug": "docs__research__cocoindex__bigquery_target",
+    "title": "BigQuery Target Example",
+    "bytes": 3802
+  },
+  {
+    "path": "docs/research/cocoindex/cocoindex_agents/README.md",
+    "slug": "docs__research__cocoindex__cocoindex_agents",
+    "title": "CocoIndex Agents",
+    "bytes": 4207
+  },
+  {
+    "path": "docs/research/cocoindex/code_embedding_lancedb/README.md",
+    "slug": "docs__research__cocoindex__code_embedding_lancedb",
+    "title": "docs/research/cocoindex/code_embedding_lancedb",
+    "bytes": 8954
+  },
+  {
+    "path": "docs/research/cocoindex/code_embedding/README.md",
+    "slug": "docs__research__cocoindex__code_embedding",
+    "title": "docs/research/cocoindex/code_embedding",
+    "bytes": 8490
+  },
+  {
+    "path": "docs/research/cocoindex/conversation_to_knowledge/README.md",
+    "slug": "docs__research__cocoindex__conversation_to_knowledge",
+    "title": "Phase 1 — one memoized component per episode: transcribe, extract, declare nodes + edges",
+    "bytes": 9670
+  },
+  {
+    "path": "docs/research/cocoindex/csv_to_kafka/README.md",
+    "slug": "docs__research__cocoindex__csv_to_kafka",
+    "title": "Catch-up run: reconcile the topic up to now, then exit",
+    "bytes": 9007
+  },
+  {
+    "path": "docs/research/cocoindex/discord_support_faq/README.md",
+    "slug": "docs__research__cocoindex__discord_support_faq",
+    "title": "Discord Support FAQ",
+    "bytes": 8238
+  },
+  {
+    "path": "docs/research/cocoindex/discord_text_embedding/README.md",
+    "slug": "docs__research__cocoindex__discord_text_embedding",
+    "title": "Discord Text Embedding",
+    "bytes": 4259
+  },
+  {
+    "path": "docs/research/cocoindex/docs_to_knowledge_graph/README.md",
+    "slug": "docs__research__cocoindex__docs_to_knowledge_graph",
+    "title": "docs/research/cocoindex/docs_to_knowledge_graph",
+    "bytes": 9808
+  },
+  {
+    "path": "docs/research/cocoindex/entire_session_search/README.md",
+    "slug": "docs__research__cocoindex__entire_session_search",
+    "title": "docs/research/cocoindex/entire_session_search",
+    "bytes": 9028
+  },
+  {
+    "path": "docs/research/cocoindex/face_recognition/README.md",
+    "slug": "docs__research__cocoindex__face_recognition",
+    "title": "docs/research/cocoindex/face_recognition",
+    "bytes": 9198
+  },
+  {
+    "path": "docs/research/cocoindex/fastapi_server_docker/README.md",
+    "slug": "docs__research__cocoindex__fastapi_server_docker",
+    "title": "For local testing",
+    "bytes": 1221
+  },
+  {
+    "path": "docs/research/cocoindex/files_transform/README.md",
+    "slug": "docs__research__cocoindex__files_transform",
+    "title": "docs/research/cocoindex/files_transform",
+    "bytes": 7719
+  },
+  {
+    "path": "docs/research/cocoindex/gdrive_text_embedding/README.md",
+    "slug": "docs__research__cocoindex__gdrive_text_embedding",
+    "title": "docs/research/cocoindex/gdrive_text_embedding",
+    "bytes": 8427
+  },
+  {
+    "path": "docs/research/cocoindex/hn_trending_topics/README.md",
+    "slug": "docs__research__cocoindex__hn_trending_topics",
+    "title": "docs/research/cocoindex/hn_trending_topics",
+    "bytes": 9383
+  },
+  {
+    "path": "docs/research/cocoindex/image_search_colpali/README.md",
+    "slug": "docs__research__cocoindex__image_search_colpali",
+    "title": "the collection itself carries the multi-vector setup:",
+    "bytes": 8985
+  },
+  {
+    "path": "docs/research/cocoindex/image_search/README.md",
+    "slug": "docs__research__cocoindex__image_search",
+    "title": "docs/research/cocoindex/image_search",
+    "bytes": 8517
+  },
+  {
+    "path": "docs/research/cocoindex/kafka_to_lancedb/README.md",
+    "slug": "docs__research__cocoindex__kafka_to_lancedb",
+    "title": "Catch-up run: consume everything up to now, write the rows, then exit",
+    "bytes": 9427
+  },
+  {
+    "path": "docs/research/cocoindex/manuals_llm_extraction/README.md",
+    "slug": "docs__research__cocoindex__manuals_llm_extraction",
+    "title": "docs/research/cocoindex/manuals_llm_extraction",
+    "bytes": 9055
+  },
+  {
+    "path": "docs/research/cocoindex/meeting_notes_graph_falkordb/README.md",
+    "slug": "docs__research__cocoindex__meeting_notes_graph_falkordb",
+    "title": "docs/research/cocoindex/meeting_notes_graph_falkordb",
+    "bytes": 11244
+  },
+  {
+    "path": "docs/research/cocoindex/meeting_notes_graph_neo4j/README.md",
+    "slug": "docs__research__cocoindex__meeting_notes_graph_neo4j",
+    "title": "docs/research/cocoindex/meeting_notes_graph_neo4j",
+    "bytes": 10429
+  },
+  {
+    "path": "docs/research/cocoindex/meeting_notes_graph_surrealdb/README.md",
+    "slug": "docs__research__cocoindex__meeting_notes_graph_surrealdb",
+    "title": "docs/research/cocoindex/meeting_notes_graph_surrealdb",
+    "bytes": 10130
+  },
+  {
+    "path": "docs/research/cocoindex/multi_codebase_summarization/README.md",
+    "slug": "docs__research__cocoindex__multi_codebase_summarization",
+    "title": "The model and schema are module-level values that CocoIndex cannot see in the",
+    "bytes": 9507
+  },
+  {
+    "path": "docs/research/cocoindex/multi_format_indexing/README.md",
+    "slug": "docs__research__cocoindex__multi_format_indexing",
+    "title": "docs/research/cocoindex/multi_format_indexing",
+    "bytes": 8871
+  },
+  {
+    "path": "docs/research/cocoindex/oci_object_storage_embedding/README.md",
+    "slug": "docs__research__cocoindex__oci_object_storage_embedding",
+    "title": "docs/research/cocoindex/oci_object_storage_embedding",
+    "bytes": 9256
+  },
+  {
+    "path": "docs/research/cocoindex/paper_metadata/README.md",
+    "slug": "docs__research__cocoindex__paper_metadata",
+    "title": "docs/research/cocoindex/paper_metadata",
+    "bytes": 9371
+  },
+  {
+    "path": "docs/research/cocoindex/patient_intake_extraction_baml/README.md",
+    "slug": "docs__research__cocoindex__patient_intake_extraction_baml",
+    "title": "Patient_Intake_Form_David_Artificial.json",
+    "bytes": 8672
+  },
+  {
+    "path": "docs/research/cocoindex/patient_intake_extraction_dspy/README.md",
+    "slug": "docs__research__cocoindex__patient_intake_extraction_dspy",
+    "title": "Patient_Intake_Form_David_Artificial.json",
+    "bytes": 9247
+  },
+  {
+    "path": "docs/research/cocoindex/pdf_elements_embedding/README.md",
+    "slug": "docs__research__cocoindex__pdf_elements_embedding",
+    "title": "docs/research/cocoindex/pdf_elements_embedding",
+    "bytes": 4914
+  },
+  {
+    "path": "docs/research/cocoindex/pdf_embedding/README.md",
+    "slug": "docs__research__cocoindex__pdf_embedding",
+    "title": "docs/research/cocoindex/pdf_embedding",
+    "bytes": 7952
+  },
+  {
+    "path": "docs/research/cocoindex/pdf_to_markdown/README.md",
+    "slug": "docs__research__cocoindex__pdf_to_markdown",
+    "title": "docs/research/cocoindex/pdf_to_markdown",
+    "bytes": 7382
+  },
+  {
+    "path": "docs/research/cocoindex/postgres_source/README.md",
+    "slug": "docs__research__cocoindex__postgres_source",
+    "title": "docs/research/cocoindex/postgres_source",
+    "bytes": 8519
+  },
+  {
+    "path": "docs/research/cocoindex/product_recommendation/README.md",
+    "slug": "docs__research__cocoindex__product_recommendation",
+    "title": "docs/research/cocoindex/product_recommendation",
+    "bytes": 9292
+  },
+  {
+    "path": "docs/research/cocoindex/README.md",
+    "slug": "docs__research__cocoindex",
+    "title": "Examples",
+    "bytes": 3943
+  },
+  {
+    "path": "docs/research/cocoindex/sec_edgar_analytics/README.md",
+    "slug": "docs__research__cocoindex__sec_edgar_analytics",
+    "title": "PII is redacted *before* chunking, so it never enters the index. Both source",
+    "bytes": 8759
+  },
+  {
+    "path": "docs/research/cocoindex/slides_to_speech/README.md",
+    "slug": "docs__research__cocoindex__slides_to_speech",
+    "title": "docs/research/cocoindex/slides_to_speech",
+    "bytes": 9628
+  },
+  {
+    "path": "docs/research/cocoindex/snowflake_target/README.md",
+    "slug": "docs__research__cocoindex__snowflake_target",
+    "title": "Snowflake Target Example",
+    "bytes": 4932
+  },
+  {
+    "path": "docs/research/cocoindex/text_embedding_lancedb/README.md",
+    "slug": "docs__research__cocoindex__text_embedding_lancedb",
+    "title": "docs/research/cocoindex/text_embedding_lancedb",
+    "bytes": 8089
+  },
+  {
+    "path": "docs/research/cocoindex/text_embedding_qdrant/README.md",
+    "slug": "docs__research__cocoindex__text_embedding_qdrant",
+    "title": "docs/research/cocoindex/text_embedding_qdrant",
+    "bytes": 8310
+  },
+  {
+    "path": "docs/research/cocoindex/text_embedding_turbopuffer/README.md",
+    "slug": "docs__research__cocoindex__text_embedding_turbopuffer",
+    "title": "docs/research/cocoindex/text_embedding_turbopuffer",
+    "bytes": 8210
+  },
+  {
+    "path": "docs/research/cocoindex/text_embedding/README.md",
+    "slug": "docs__research__cocoindex__text_embedding",
+    "title": "docs/research/cocoindex/text_embedding",
+    "bytes": 8694
+  },
+  {
+    "path": "docs/research/crawl4ai/firecrawl/README.md",
+    "slug": "docs__research__crawl4ai__firecrawl",
+    "title": "Firecrawl LLMs.txt Generator",
+    "bytes": 5578
+  },
+  {
+    "path": "docs/research/dagster/dagster-dspy/README.md",
+    "slug": "docs__research__dagster__dagster-dspy",
+    "title": "Economic Data Project",
+    "bytes": 10173
+  },
+  {
+    "path": "docs/research/dagster/deploy/README.md",
+    "slug": "docs__research__dagster__deploy",
+    "title": "docs/research/dagster/deploy",
+    "bytes": 89
+  },
+  {
+    "path": "docs/research/dlt/dlt_modal/README.md",
+    "slug": "docs__research__dlt__dlt_modal",
+    "title": "docs/research/dlt/dlt_modal",
+    "bytes": 1384
+  },
+  {
+    "path": "docs/research/ducklake/README.md",
+    "slug": "docs__research__ducklake",
+    "title": "DuckLake TPCH Demo",
+    "bytes": 8748
+  },
+  {
+    "path": "docs/research/game/agui_kotlin/README.md",
+    "slug": "docs__research__game__agui_kotlin",
+    "title": "AG-UI Kotlin SDK",
+    "bytes": 1718
+  },
+  {
+    "path": "docs/research/game/AnyLanguageModel/README.md",
+    "slug": "docs__research__game__AnyLanguageModel",
+    "title": "AnyLanguageModel",
+    "bytes": 19761
+  },
+  {
+    "path": "docs/research/game/README.md",
+    "slug": "docs__research__game",
+    "title": "Game Development Reference Library",
+    "bytes": 12080
+  },
+  {
+    "path": "docs/research/infrastructure/locket/README.md",
+    "slug": "docs__research__infrastructure__locket",
+    "title": "locket",
+    "bytes": 13272
+  },
+  {
+    "path": "docs/research/infrastructure/README.md",
+    "slug": "docs__research__infrastructure",
+    "title": "Ansible Automation for Komodo",
+    "bytes": 31049
+  },
+  {
+    "path": "docs/research/lakefs/dagster-integration/README.md",
+    "slug": "docs__research__lakefs__dagster-integration",
+    "title": "Integration of lakeFS with Dagster",
+    "bytes": 945
+  },
+  {
+    "path": "docs/research/lakefs/iceberg/README.md",
+    "slug": "docs__research__lakefs__iceberg",
+    "title": "Iceberg Examples with lakeFS",
+    "bytes": 1465
+  },
+  {
+    "path": "docs/research/lakefs/lakefs-mount-demo/README.md",
+    "slug": "docs__research__lakefs__lakefs-mount-demo",
+    "title": "Fast Data Loading and Reproducibility for Deep Learning Workloads with lakeFS Mount",
+    "bytes": 3210
+  },
+  {
+    "path": "docs/research/lakefs/ml/README.md",
+    "slug": "docs__research__lakefs__ml",
+    "title": "ML/AI Examples with lakeFS",
+    "bytes": 1490
+  },
+  {
+    "path": "docs/research/lakefs/README.md",
+    "slug": "docs__research__lakefs",
+    "title": "lakeFS Examples",
+    "bytes": 2711
+  },
+  {
+    "path": "docs/research/lance/Advance_RAG_LOTR/README.md",
+    "slug": "docs__research__lance__Advance_RAG_LOTR",
+    "title": "docs/research/lance/Advance_RAG_LOTR",
+    "bytes": 1369
+  },
+  {
+    "path": "docs/research/lance/Chatbot_with_Parler_TTS/README.md",
+    "slug": "docs__research__lance__Chatbot_with_Parler_TTS",
+    "title": "Chat with PDF using LanceDB and Paler TTS",
+    "bytes": 1605
+  },
+  {
+    "path": "docs/research/lance/Chunking_Analysis/README.md",
+    "slug": "docs__research__lance__Chunking_Analysis",
+    "title": "**Chunking Approaches for Multilingual Text Processing**",
+    "bytes": 1416
+  },
+  {
+    "path": "docs/research/lance/cognee-RAG/README.md",
+    "slug": "docs__research__lance__cognee-RAG",
+    "title": "Cognee - Get Started",
+    "bytes": 6285
+  },
+  {
+    "path": "docs/research/lance/Geospatial-Recommendation-System/README.md",
+    "slug": "docs__research__lance__Geospatial-Recommendation-System",
+    "title": "Geospatial Recommendation System",
+    "bytes": 1606
+  },
+  {
+    "path": "docs/research/lance/multi-document-agentic-rag/README.md",
+    "slug": "docs__research__lance__multi-document-agentic-rag",
+    "title": "Multidocument Agentic RAG",
+    "bytes": 858
+  },
+  {
+    "path": "docs/research/lance/Multilingual_RAG/README.md",
+    "slug": "docs__research__lance__Multilingual_RAG",
+    "title": "Multilingual-RAG",
+    "bytes": 1885
+  },
+  {
+    "path": "docs/research/lance/README.md",
+    "slug": "docs__research__lance",
+    "title": "lance-namespace",
+    "bytes": 1112
+  },
+  {
+    "path": "docs/research/lance/time-travel-rag/README.md",
+    "slug": "docs__research__lance__time-travel-rag",
+    "title": "Time-travel RAG wiht versioned data",
+    "bytes": 388
+  },
+  {
+    "path": "docs/research/machine_learning/README.md",
+    "slug": "docs__research__machine_learning",
+    "title": "Celtic Education Scraping Agent",
+    "bytes": 11062
+  },
+  {
+    "path": "docs/research/marimo/ai/README.md",
+    "slug": "docs__research__marimo__ai",
+    "title": "AI 🤖",
+    "bytes": 1355
+  },
+  {
+    "path": "docs/research/marimo/cloud/README.md",
+    "slug": "docs__research__marimo__cloud",
+    "title": "Cloud ☁️",
+    "bytes": 974
+  },
+  {
+    "path": "docs/research/marimo/control_flow/README.md",
+    "slug": "docs__research__marimo__control_flow",
+    "title": "Control Flow",
+    "bytes": 1087
+  },
+  {
+    "path": "docs/research/marimo/frameworks/README.md",
+    "slug": "docs__research__marimo__frameworks",
+    "title": "Frameworks 🧩",
+    "bytes": 328
+  },
+  {
+    "path": "docs/research/marimo/layouts/README.md",
+    "slug": "docs__research__marimo__layouts",
+    "title": "Layouts 📽️",
+    "bytes": 1127
+  },
+  {
+    "path": "docs/research/marimo/markdown/README.md",
+    "slug": "docs__research__marimo__markdown",
+    "title": "Markdown",
+    "bytes": 986
+  },
+  {
+    "path": "docs/research/marimo/misc/README.md",
+    "slug": "docs__research__marimo__misc",
+    "title": "Misc ✨",
+    "bytes": 806
+  },
+  {
+    "path": "docs/research/marimo/README.md",
+    "slug": "docs__research__marimo",
+    "title": "Examples",
+    "bytes": 2444
+  },
+  {
+    "path": "docs/research/marimo/sql/README.md",
+    "slug": "docs__research__marimo__sql",
+    "title": "SQL 🛢️",
+    "bytes": 1955
+  },
+  {
+    "path": "docs/research/marimo/testing/README.md",
+    "slug": "docs__research__marimo__testing",
+    "title": "Testing 🧪",
+    "bytes": 188
+  },
+  {
+    "path": "docs/research/marimo/third_party/README.md",
+    "slug": "docs__research__marimo__third_party",
+    "title": "Third-party 📦",
+    "bytes": 993
+  },
+  {
+    "path": "docs/research/marimo/ui/README.md",
+    "slug": "docs__research__marimo__ui",
+    "title": "UI 🖱️",
+    "bytes": 1086
+  },
+  {
+    "path": "docs/research/README.md",
+    "slug": "docs__research",
+    "title": "Research Index (`docs/research/`)",
+    "bytes": 9262
+  },
+  {
+    "path": "docs/stacks/README.md",
+    "slug": "docs__stacks",
+    "title": "Infrastructure Stack Documentation (`docs/stacks/`)",
+    "bytes": 14626
+  },
+  {
+    "path": "meaisinfhoghlaim/alignment/README.md",
+    "slug": "meaisinfhoghlaim__alignment",
+    "title": "Alignment",
+    "bytes": 439
+  },
+  {
+    "path": "meaisinfhoghlaim/document_factory/README.md",
+    "slug": "meaisinfhoghlaim__document_factory",
+    "title": "Document_factory",
+    "bytes": 453
+  },
+  {
+    "path": "meaisinfhoghlaim/evaluation/README.md",
+    "slug": "meaisinfhoghlaim__evaluation",
+    "title": "Evaluation",
+    "bytes": 441
+  },
+  {
+    "path": "meaisinfhoghlaim/models/ci/README.md",
+    "slug": "meaisinfhoghlaim__models__ci",
+    "title": "cianfhoghlaim/ci — Code-only utilities for the cianfhoghlaim CI surface",
+    "bytes": 1946
+  },
+  {
+    "path": "meaisinfhoghlaim/models/README.md",
+    "slug": "meaisinfhoghlaim__models",
+    "title": "`meaisinfhoghlaim/models/` — the model registry",
+    "bytes": 7074
+  },
+  {
+    "path": "meaisinfhoghlaim/quality/README.md",
+    "slug": "meaisinfhoghlaim__quality",
+    "title": "Quality",
+    "bytes": 435
+  },
+  {
+    "path": "meaisinfhoghlaim/README.md",
+    "slug": "meaisinfhoghlaim",
+    "title": "`meaisinfhoghlaim/` — OCR/HTR/Alignment & Unified Model Registry Sub-Package",
+    "bytes": 6714
+  },
+  {
+    "path": "meaisinfhoghlaim/training/local/README.md",
+    "slug": "meaisinfhoghlaim__training__local",
+    "title": "Training",
+    "bytes": 418
+  },
+  {
+    "path": "meaisinfhoghlaim/training/modal_finetune/README.md",
+    "slug": "meaisinfhoghlaim__training__modal_finetune",
+    "title": "Modal_finetune",
+    "bytes": 449
+  },
+  {
+    "path": "motherduck/README.md",
+    "slug": "motherduck",
+    "title": "`motherduck/` — MotherDuck Dives + Flights",
+    "bytes": 6821
+  },
+  {
+    "path": "notebooks/colab/README.md",
+    "slug": "notebooks__colab",
+    "title": "Cianfhoghlaim Google Colab (AI Ultra) Exploratory & Pedagogical Suite",
+    "bytes": 16363
+  },
+  {
+    "path": "notebooks/README.md",
+    "slug": "notebooks",
+    "title": "`notebooks/` — Marimo dashboards for the BIEP lakehouse",
+    "bytes": 22688
+  },
+  {
+    "path": "observability/README.md",
+    "slug": "observability",
+    "title": "`observability/` — Unified Observability & Multimodal Evaluation Plane",
+    "bytes": 2190
+  },
+  {
+    "path": "openspec/changes/archive/2026-07-29-2026-08-01-bonneagar-iac-namespace-alignment-v1/README.md",
+    "slug": "openspec__changes__archive__2026-07-29-2026-08-01-bonneagar-iac-namespace-alignment-v1",
+    "title": "A2 — Stub (deferred to bonneagar repo)",
+    "bytes": 900
+  },
+  {
+    "path": "openspec/changes/archive/2026-08-23-cianchosaint-baml-schemas-v1/README.md",
+    "slug": "openspec__changes__archive__2026-08-23-cianchosaint-baml-schemas-v1",
+    "title": "cianchosaint-baml-schemas-v1",
+    "bytes": 101
+  },
+  {
+    "path": "openspec/changes/archive/2026-08-23-cianchosaint-provider-router-v1/README.md",
+    "slug": "openspec__changes__archive__2026-08-23-cianchosaint-provider-router-v1",
+    "title": "cianchosaint-provider-router-v1",
+    "bytes": 150
+  },
+  {
+    "path": "openspec/changes/archive/2026-08-23-cianchosaint-self-improvement-agent-v1/README.md",
+    "slug": "openspec__changes__archive__2026-08-23-cianchosaint-self-improvement-agent-v1",
+    "title": "cianchosaint-self-improvement-agent-v1",
+    "bytes": 114
+  },
+  {
+    "path": "openspec/changes/archive/cianfhoghlaim-website-rewrite/README.md",
+    "slug": "openspec__changes__archive__cianfhoghlaim-website-rewrite",
+    "title": "cianfhoghlaim-website-rewrite",
+    "bytes": 666
+  },
+  {
+    "path": "openspec/changes/archive/rewrite-cianfhoghlaim-leaving-cert-v2/README.md",
+    "slug": "openspec__changes__archive__rewrite-cianfhoghlaim-leaving-cert-v2",
+    "title": "rewrite-cianfhoghlaim-leaving-cert-v2",
+    "bytes": 544
+  },
+  {
+    "path": "openspec/README.md",
+    "slug": "openspec",
+    "title": "`openspec/` — Spec-Driven Change Governance (`OpenSpec v2.3`)",
+    "bytes": 1315
+  },
+  {
+    "path": "orchestration/README.md",
+    "slug": "orchestration",
+    "title": "Orchestration — Dagster layer",
+    "bytes": 6927
+  },
+  {
+    "path": "packages/codeolas/README.md",
+    "slug": "packages__codeolas",
+    "title": "`cianfhoghlaim-codeolas` — Códeolas source tracker",
+    "bytes": 3788
+  },
+  {
+    "path": "packages/README.md",
+    "slug": "packages",
+    "title": "`packages/` — Shared Python Workspace Packages",
+    "bytes": 7340
+  },
+  {
+    "path": "README.md",
+    "slug": "ROOT",
+    "title": "Cianfhoghlaim",
+    "bytes": 39513
+  },
+  {
+    "path": "scripts/graph_storage/README.md",
+    "slug": "scripts__graph_storage",
+    "title": "`storage/` — Graph Database + Cache + Cognee Integration",
+    "bytes": 3035
+  },
+  {
+    "path": "scripts/README.md",
+    "slug": "scripts",
+    "title": "`scripts/` — Automation, Verification, Sync & Guardrail Scripts",
+    "bytes": 2447
+  },
+  {
+    "path": "scripts/verify/README.md",
+    "slug": "scripts__verify",
+    "title": "`scripts/verify/` — Reproducible Domain Verification Runners",
+    "bytes": 1868
+  },
+  {
+    "path": "sruth/ciancheiltis/meaisinfhoghlaim/README.md",
+    "slug": "sruth__ciancheiltis__meaisinfhoghlaim",
+    "title": "`ciancheiltis.meaisinfhoghlaim` — Celtic & Insular Vernacular ML Surface",
+    "bytes": 1290
+  },
+  {
+    "path": "sruth/ciancheiltis/README.md",
+    "slug": "sruth__ciancheiltis",
+    "title": "`sruth/ciancheiltis` — Celtic Languages, Heritage & HTR Flow (Dec 2026)",
+    "bytes": 3493
+  },
+  {
+    "path": "sruth/cianchosaint/ci/README.md",
+    "slug": "sruth__cianchosaint__ci",
+    "title": "ci/ — CI conventions for cianchosaint",
+    "bytes": 3086
+  },
+  {
+    "path": "sruth/cianchosaint/docs/hmgcc-cocreation/README.md",
+    "slug": "sruth__cianchosaint__docs__hmgcc-cocreation",
+    "title": "HMGCC Co-Creation — Counterfeit Phone Finder Bid, Condensed PoC & 12-Week Delivery Package",
+    "bytes": 12624
+  },
+  {
+    "path": "sruth/cianchosaint/docs/politics-pipeline/README.md",
+    "slug": "sruth__cianchosaint__docs__politics-pipeline",
+    "title": "2026 Politics Pipeline — Graft Database + DuckLake + CocoIndex for the Politics Dir",
+    "bytes": 4865
+  },
+  {
+    "path": "sruth/cianchosaint/docs/source-catalogue/README.md",
+    "slug": "sruth__cianchosaint__docs__source-catalogue",
+    "title": "CIANCHOSAINT British Isles Source Catalogue",
+    "bytes": 5643
+  },
+  {
+    "path": "sruth/cianchosaint/docs/source-policy/README.md",
+    "slug": "sruth__cianchosaint__docs__source-policy",
+    "title": "docs/source-policy — Per-Source Context-Aware Documentation",
+    "bytes": 4851
+  },
+  {
+    "path": "sruth/cianchosaint/README.md",
+    "slug": "sruth__cianchosaint",
+    "title": "CIANCHOSAINT — the British Isles defence / policing / intel-oversight OSINT platform",
+    "bytes": 86482
+  },
+  {
+    "path": "sruth/ciandlithe/ci/README.md",
+    "slug": "sruth__ciandlithe__ci",
+    "title": "ci/ — CI conventions for ciandlithe",
+    "bytes": 3051
+  },
+  {
+    "path": "sruth/ciandlithe/README.md",
+    "slug": "sruth__ciandlithe",
+    "title": "CIANDLITHE",
+    "bytes": 12266
+  },
+  {
+    "path": "sruth/crypteolas/README.md",
+    "slug": "sruth__crypteolas",
+    "title": "Crypteolas (`sruth/crypteolas`)",
+    "bytes": 1417
+  },
+  {
+    "path": "sruth/gemini_hackathon/gemini_hackathon_backend/README.md",
+    "slug": "sruth__gemini_hackathon__gemini_hackathon_backend",
+    "title": "`gemini_hackathon_backend/` — the ADK 2 + AG-UI + A2UI bridge",
+    "bytes": 3165
+  },
+  {
+    "path": "sruth/gemini_hackathon/hf_spaces/gemini_hackathon_aistear/README.md",
+    "slug": "sruth__gemini_hackathon__hf_spaces__gemini_hackathon_aistear",
+    "title": "Aistear — Early Years (0-6)",
+    "bytes": 1051
+  },
+  {
+    "path": "sruth/gemini_hackathon/hf_spaces/gemini_hackathon_bunscoil/README.md",
+    "slug": "sruth__gemini_hackathon__hf_spaces__gemini_hackathon_bunscoil",
+    "title": "Bunscoil — Primary (4-12)",
+    "bytes": 1028
+  },
+  {
+    "path": "sruth/gemini_hackathon/hf_spaces/gemini_hackathon_editorial_studio/README.md",
+    "slug": "sruth__gemini_hackathon__hf_spaces__gemini_hackathon_editorial_studio",
+    "title": "Editorial Studio — British Isles Education Workflow Canvas",
+    "bytes": 1167
+  },
+  {
+    "path": "sruth/gemini_hackathon/hf_spaces/gemini_hackathon_junior_cycle/README.md",
+    "slug": "sruth__gemini_hackathon__hf_spaces__gemini_hackathon_junior_cycle",
+    "title": "MeanScoil — Junior Cycle (12-15)",
+    "bytes": 1078
+  },
+  {
+    "path": "sruth/gemini_hackathon/hf_spaces/gemini_hackathon_learning_graphs/README.md",
+    "slug": "sruth__gemini_hackathon__hf_spaces__gemini_hackathon_learning_graphs",
+    "title": "An Léaráid Foghlama — The Learning Graph Studio",
+    "bytes": 2387
+  },
+  {
+    "path": "sruth/gemini_hackathon/hf_spaces/gemini_hackathon_leaving_certificate/README.md",
+    "slug": "sruth__gemini_hackathon__hf_spaces__gemini_hackathon_leaving_certificate",
+    "title": "Scoil Sinsearach — Leaving Certificate (15-19)",
+    "bytes": 1127
+  },
+  {
+    "path": "sruth/gemini_hackathon/hf_spaces/README.md",
+    "slug": "sruth__gemini_hackathon__hf_spaces",
+    "title": "HF Spaces — gemini_hackathon_* (5 headline demos)",
+    "bytes": 1443
+  },
+  {
+    "path": "sruth/gemini_hackathon/notebooks/converted/README.md",
+    "slug": "sruth__gemini_hackathon__notebooks__converted",
+    "title": "notebooks/converted/ — the 17 Jupyter notebooks (Phase 7)",
+    "bytes": 4297
+  },
+  {
+    "path": "sruth/gemini_hackathon/README.md",
+    "slug": "sruth__gemini_hackathon",
+    "title": "gemini_hackathon — The British Isles Education Platform",
+    "bytes": 27641
+  },
+  {
+    "path": "sruth/gemini_hackathon/web/README.md",
+    "slug": "sruth__gemini_hackathon__web",
+    "title": "gemini-hackathon — Web Frontend (Firebase + GCP-native)",
+    "bytes": 15372
+  },
+  {
+    "path": "sruth/README.md",
+    "slug": "sruth",
+    "title": "`sruth/` — Bounded Domain Verticals",
+    "bytes": 2711
+  },
+  {
+    "path": "sruth/tuatha/README.md",
+    "slug": "sruth__tuatha",
+    "title": "tuatha — the British Isles Formative Assessment MMO",
+    "bytes": 11908
+  },
+  {
+    "path": "tests/README.md",
+    "slug": "tests",
+    "title": "`tests/` — Verification & Test Suite",
+    "bytes": 1403
+  },
+  {
+    "path": "web/apps/cianfhoghlaim-nua/README.md",
+    "slug": "web__apps__cianfhoghlaim-nua",
+    "title": "`@cianfhoghlaim/cianfhoghlaim-nua`",
+    "bytes": 3176
+  },
+  {
+    "path": "web/hono-api/README.md",
+    "slug": "web__hono-api",
+    "title": "`@cianfhoghlaim/hono-api` — Canonical Hono API Gateway (Dec 2026)",
+    "bytes": 3141
+  },
+  {
+    "path": "web/packages/api-client/README.md",
+    "slug": "web__packages__api-client",
+    "title": "@cianfhoghlaim/api-client — TanStack AI + CopilotKit v2 + AG-UI",
+    "bytes": 1813
+  },
+  {
+    "path": "web/packages/auth/README.md",
+    "slug": "web__packages__auth",
+    "title": "@cianfhoghlaim/auth — Better Auth 1.7 + Convex integration",
+    "bytes": 1538
+  },
+  {
+    "path": "web/packages/contracts/README.md",
+    "slug": "web__packages__contracts",
+    "title": "@cianfhoghlaim/contracts — shared TS types + Zod schemas",
+    "bytes": 1756
+  },
+  {
+    "path": "web/packages/db/README.md",
+    "slug": "web__packages__db",
+    "title": "@cianfhoghlaim/db — Convex reactive backend",
+    "bytes": 1142
+  },
+  {
+    "path": "web/packages/ui-kit/README.md",
+    "slug": "web__packages__ui-kit",
+    "title": "@cianfhoghlaim/ui-kit — Radix UI + Tailwind 4",
+    "bytes": 1397
+  },
+  {
+    "path": "web/README.md",
+    "slug": "web",
+    "title": "`web/` — Unified Agentic Frontend & Hono API Gateway (Dec 2026)",
+    "bytes": 4227
+  }
+]

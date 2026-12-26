@@ -19,7 +19,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import * as React from "react";
 
 import { getApiBaseUrl } from "../../copilot/agui-bridge";
-import { LineageStrip } from "../../components/lineage";
 
 export const Route = createFileRoute("/portfolio/" as never)({
   component: CroilarPortfolioHubPage,
@@ -264,7 +263,6 @@ export function CroilarPortfolioHubPage(): React.ReactElement {
         </div>
       </header>
       <p className="cf-muted text-xs">Showcase: how the public portfolio is assembled from repo sources and published to the edge.</p>
-      <LineageStrip routeId="portfolio" />
 
       {/* 9-Subproject Navigation Rail */}
       <nav

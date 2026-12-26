@@ -22,6 +22,8 @@ import { getApiBaseUrl } from "../copilot/agui-bridge";
 
 export type AudienceGroup =
   | "showcase"
+  | "repo"
+  | "demo"
   | "provenance"
   | "admin"
   | "ops"
@@ -44,65 +46,43 @@ export interface CianfhoghlaimOSProps {
   onSelectRouteGroup?: (group: AudienceGroup) => void;
 }
 
-const IS_PUBLIC_DEMO_MODE =
+export const IS_PUBLIC_DEMO_MODE =
   (import.meta as unknown as { env?: Record<string, string | undefined> }).env
     ?.VITE_PUBLIC_DEMO_MODE === "true" ||
   (typeof window !== "undefined" &&
-    window.location.hostname.endsWith(".workers.dev"));
+    (window.location.hostname.endsWith(".workers.dev") ||
+      window.location.hostname.startsWith("demo.")));
 
-const LOCAL_ONLY_GROUPS = new Set<AudienceGroup>(["hitl", "media"]);
-
-type NavSection = "learn" | "build" | "operate" | "research";
-
-const NAV_SECTIONS: ReadonlyArray<{ id: NavSection; label: string; hint: string }> = [
-  { id: "learn", label: "Learn", hint: "Education verticals & the Túatha MMO" },
-  { id: "build", label: "Build", hint: "Guided tour, lakehouse & provenance" },
-  { id: "operate", label: "Operate", hint: "Two-node ops, fleet & review tools" },
-  { id: "research", label: "Research", hint: "Public OSINT, law & languages" },
-];
-
-const WORKBENCH_TABS: ReadonlyArray<{
-  group: AudienceGroup;
-  label: string;
-  to: string;
-  section: NavSection;
-}> = [
-  { group: "showcase", label: "Guided Tour", to: "/", section: "build" },
-  { group: "researcher", label: "Lakehouse & Flows", to: "/researcher", section: "build" },
-  { group: "provenance", label: "Provenance", to: "/provenance", section: "build" },
-  { group: "education", label: "Education (8 Isles)", to: "/education", section: "learn" },
-  { group: "student", label: "NI+ROI Student", to: "/student", section: "learn" },
-  { group: "ipad_exams", label: "iPad Exams", to: "/ipad-exams", section: "learn" },
-  { group: "mmo", label: "Túatha MMO", to: "/mmo", section: "learn" },
-  { group: "ops", label: "Two-Node Ops", to: "/ops", section: "operate" },
-  { group: "admin", label: "Self-Hosted UIs", to: "/admin", section: "operate" },
-  { group: "hitl", label: "HITL Studio", to: "/hitl", section: "operate" },
-  { group: "media", label: "Media Studio", to: "/media", section: "operate" },
-  { group: "cianchosaint", label: "Cianchosaint (OSINT)", to: "/cianchosaint", section: "research" },
-  { group: "ciandlithe", label: "Ciandlithe (Law)", to: "/ciandlithe", section: "research" },
-  { group: "ciancheiltis", label: "Ciancheiltis (Languages)", to: "/ciancheiltis", section: "research" },
-];
 
 const GITHUB_REPO_URL = "https://github.com/cianfhoghlaim/cianfhoghlaim";
 
-const CHAIN: ReadonlyArray<{ layer: "repo" | "data" | "infra" | "web"; label: string }> = [
-  { layer: "repo", label: "Repo" },
-  { layer: "data", label: "Data" },
-  { layer: "infra", label: "Infra" },
-  { layer: "web", label: "Web" },
+const PRIMARY_NAV: ReadonlyArray<{ group: AudienceGroup; label: string; to: string }> = [
+  { group: "showcase", label: "Home", to: "/" },
+  { group: "repo", label: "Repo", to: "/repo" },
+  { group: "demo", label: "Demo", to: "/demo" },
 ];
 
-/** Open and scroll to the current page's LineageStrip (if the route mounted one). */
-function revealLineage(): void {
-  const el = document.querySelector<HTMLElement>("[data-lineage-route]");
-  if (!el) return;
-  const toggle = el.querySelector<HTMLButtonElement>("button[aria-expanded]");
-  if (toggle && toggle.getAttribute("aria-expanded") === "false") toggle.click();
-  el.scrollIntoView({ behavior: "smooth", block: "start" });
-}
+/** Local/Pangolin-only workbenches (hidden on the public demo). */
+const LOCAL_WORKBENCHES: ReadonlyArray<{ group: AudienceGroup; label: string; to: string }> = [
+  { group: "education", label: "Education", to: "/education" },
+  { group: "student", label: "Student", to: "/student" },
+  { group: "ipad_exams", label: "iPad Exams", to: "/ipad-exams" },
+  { group: "mmo", label: "Túatha MMO", to: "/mmo" },
+  { group: "ops", label: "Two-Node Ops", to: "/ops" },
+  { group: "admin", label: "Self-Hosted UIs", to: "/admin" },
+  { group: "researcher", label: "Lakehouse & Flows", to: "/researcher" },
+  { group: "provenance", label: "Provenance", to: "/provenance" },
+  { group: "hitl", label: "HITL Studio", to: "/hitl" },
+  { group: "media", label: "Media Studio", to: "/media" },
+  { group: "cianchosaint", label: "Cianchosaint", to: "/cianchosaint" },
+  { group: "ciandlithe", label: "Ciandlithe", to: "/ciandlithe" },
+  { group: "ciancheiltis", label: "Ciancheiltis", to: "/ciancheiltis" },
+];
 
-function inferAudienceFromPathname(pathname: string): AudienceGroup {
+function inferAudienceFromPathname(pathname: string): AudienceGroup | null {
   if (pathname === "/") return "showcase";
+  if (pathname.startsWith("/repo")) return "repo";
+  if (pathname.startsWith("/demo")) return "demo";
   if (pathname.startsWith("/education")) return "education";
   if (pathname.startsWith("/student") || pathname.startsWith("/lc/")) return "student";
   if (pathname.startsWith("/provenance")) return "provenance";
@@ -118,7 +98,7 @@ function inferAudienceFromPathname(pathname: string): AudienceGroup {
   if (pathname.startsWith("/mmo") || pathname.startsWith("/tuatha")) return "mmo";
   if (pathname.startsWith("/educator")) return "educator";
   if (pathname.startsWith("/author")) return "author";
-  return "showcase";
+  return null;
 }
 
 interface PulseResponse {
@@ -158,7 +138,7 @@ export function CianfhoghlaimOS({
     const isVaultRoute = pathname.startsWith("/cianchosaint");
     updateState({
       route: pathname,
-      activeDomain: resolvedActive,
+      activeDomain: resolvedActive ?? "unknown",
       ...(isVaultRoute
         ? {
             privacyTier: "vault_zero_egress",
@@ -172,6 +152,7 @@ export function CianfhoghlaimOS({
     queryKey: ["bonneagar", "pulse"],
     queryFn: fetchPulse,
     staleTime: 30_000,
+    enabled: !IS_PUBLIC_DEMO_MODE,
   });
 
   const showEducationStageBar =
@@ -184,6 +165,7 @@ export function CianfhoghlaimOS({
     pathname.startsWith("/cianchosaint-workbench") ||
     pathname.startsWith("/cianchosaint-elections") ||
     pathname.startsWith("/ciandlithe-workbench") ||
+    pathname.startsWith("/ciandlithe/workbench") ||
     pathname.startsWith("/tuatha-atlas")
   ) {
     return (
@@ -193,9 +175,9 @@ export function CianfhoghlaimOS({
     );
   }
 
-  const visibleTabs = WORKBENCH_TABS.filter(
-    (t) => !(IS_PUBLIC_DEMO_MODE && LOCAL_ONLY_GROUPS.has(t.group)),
-  );
+  const linkClass = (active: boolean): string =>
+    "inline-block rounded-md px-3 py-1.5 text-sm transition " +
+    (active ? "bg-white font-bold text-slate-900" : "text-slate-200 hover:bg-white/10 hover:text-white");
 
   return (
     <div className="flex min-h-screen flex-col" style={{ background: "var(--cf-bg)", color: "var(--cf-text)" }}>
@@ -204,124 +186,75 @@ export function CianfhoghlaimOS({
       </a>
 
       <header
-        className="sticky top-0 z-40 border-b px-4 py-2.5 text-white shadow-sm sm:px-6"
+        className="sticky top-0 z-40 border-b px-4 py-2 text-white sm:px-6"
         style={{ background: "var(--color-ink-900)", borderColor: "var(--color-ink-700)" }}
       >
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <div className="flex items-center gap-3">
-            <Link to="/" className="cf-display text-lg font-bold tracking-tight text-white">
-              cianfhoghlaim<span style={{ color: "var(--color-gold-300)" }}>·nua</span>
-            </Link>
-            <span
-              className="hidden rounded px-2 py-0.5 text-[11px] font-semibold sm:inline"
-              style={{ background: "rgb(20 184 166 / 0.18)", color: "var(--color-turquoise-300)" }}
-            >
-              {IS_PUBLIC_DEMO_MODE ? "Public demo · sanitized snapshots" : "Self-hosted workbench"}
-            </span>
-          </div>
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2">
+          <Link to="/" className="cf-display text-lg font-bold tracking-tight text-white">
+            cianfhoghlaim<span style={{ color: "var(--color-gold-300)" }}>·nua</span>
+          </Link>
 
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            {pulse ? (
+          <nav aria-label="Primary" className="flex flex-wrap items-center gap-1">
+            {PRIMARY_NAV.map((item) => (
               <Link
-                to="/admin"
-                className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] text-slate-200 hover:bg-white/10"
-                style={{ background: "var(--color-ink-800)" }}
+                key={item.group}
+                to={item.to as never}
+                aria-current={item.group === resolvedActive ? "page" : undefined}
+                className={linkClass(item.group === resolvedActive)}
               >
-                <span
-                  aria-hidden="true"
-                  className={"h-2 w-2 rounded-full " + (pulse.up_count > 0 ? "bg-emerald-400" : "bg-amber-400")}
-                />
-                <span>
-                  Bonneagar {pulse.up_count}/{pulse.total} up
-                </span>
+                {item.label}
               </Link>
-            ) : null}
-            <button
-              type="button"
-              onClick={revealLineage}
-              className="rounded-md border border-white/25 px-2.5 py-1 text-xs font-semibold text-white hover:bg-white/10"
-            >
-              How this page is built
-            </button>
-            <button
-              type="button"
-              onClick={toggleDock}
-              className="rounded-md px-2.5 py-1 text-xs font-bold"
-              style={{ background: "var(--color-gold-300)", color: "var(--color-ink-950)" }}
-            >
-              Copilot (⌘K)
-            </button>
-          </div>
-        </div>
-
-        <nav aria-label="Primary" className="mx-auto mt-2 max-w-7xl">
-          <ul className="flex flex-wrap items-start gap-x-6 gap-y-2">
-            {NAV_SECTIONS.map((section) => {
-              const tabs = visibleTabs.filter((t) => t.section === section.id);
-              if (tabs.length === 0) return null;
-              return (
-                <li key={section.id} className="min-w-0">
-                  <div
-                    className="text-[10px] font-bold uppercase tracking-widest"
-                    style={{ color: "var(--color-turquoise-300)" }}
-                    title={section.hint}
+            ))}
+            <Link to={"/demo#notebooks" as never} className={linkClass(false)}>
+              Notebooks
+            </Link>
+            <a href={GITHUB_REPO_URL} target="_blank" rel="noreferrer" className={linkClass(false)}>
+              GitHub ↗
+            </a>
+            {!IS_PUBLIC_DEMO_MODE ? (
+              <>
+                <details className="relative">
+                  <summary className={linkClass(false) + " cursor-pointer list-none"}>Local workbenches ▾</summary>
+                  <ul
+                    className="absolute right-0 z-50 mt-1 grid w-64 gap-0.5 rounded-lg border p-1.5 shadow-lg"
+                    style={{ background: "var(--color-ink-800)", borderColor: "var(--color-ink-700)" }}
                   >
-                    {section.label}
-                  </div>
-                  <ul className="mt-0.5 flex flex-wrap gap-1">
-                    {tabs.map((tab) => {
-                      const isActive = tab.group === resolvedActive;
-                      return (
-                        <li key={tab.group}>
-                          <Link
-                            to={tab.to as never}
-                            onClick={onSelectRouteGroup ? () => onSelectRouteGroup(tab.group) : undefined}
-                            aria-current={isActive ? "page" : undefined}
-                            className={
-                              "inline-block rounded-md px-2.5 py-1 text-xs transition " +
-                              (isActive
-                                ? "bg-white font-bold text-slate-900"
-                                : "text-slate-200 hover:bg-white/10 hover:text-white")
-                            }
-                          >
-                            {tab.label}
-                          </Link>
-                        </li>
-                      );
-                    })}
+                    {LOCAL_WORKBENCHES.map((tab) => (
+                      <li key={tab.group}>
+                        <Link
+                          to={tab.to as never}
+                          onClick={onSelectRouteGroup ? () => onSelectRouteGroup(tab.group) : undefined}
+                          aria-current={tab.group === resolvedActive ? "page" : undefined}
+                          className={linkClass(tab.group === resolvedActive) + " w-full text-xs"}
+                        >
+                          {tab.label}
+                        </Link>
+                      </li>
+                    ))}
                   </ul>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+                </details>
+                {pulse ? (
+                  <Link to="/admin" className="ml-1 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] text-slate-200 hover:bg-white/10">
+                    <span
+                      aria-hidden="true"
+                      className={"h-2 w-2 rounded-full " + (pulse.up_count > 0 ? "bg-emerald-400" : "bg-amber-400")}
+                    />
+                    {pulse.up_count}/{pulse.total} up
+                  </Link>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={toggleDock}
+                  className="ml-1 rounded-md px-2.5 py-1 text-xs font-bold"
+                  style={{ background: "var(--color-gold-300)", color: "var(--color-ink-950)" }}
+                >
+                  Copilot (⌘K)
+                </button>
+              </>
+            ) : null}
+          </nav>
+        </div>
       </header>
-
-      <div className="border-b px-4 py-1.5 sm:px-6" style={{ background: "var(--cf-surface-2)", borderColor: "var(--cf-border)" }}>
-        <ol
-          aria-label="Lineage breadcrumb"
-          className="mx-auto flex max-w-7xl flex-wrap items-center gap-1.5 text-[11px]"
-        >
-          {CHAIN.map((c, i) => (
-            <li key={c.layer} className="flex items-center gap-1.5">
-              {i > 0 ? (
-                <span aria-hidden="true" className="cf-muted">
-                  →
-                </span>
-              ) : null}
-              <span className={`cf-layer-${c.layer}`}>{c.label}</span>
-            </li>
-          ))}
-          <li className="flex items-center gap-1.5">
-            <span aria-hidden="true" className="cf-muted">
-              →
-            </span>
-            <span className="cf-chip" aria-current="page">
-              Demo · {pathname === "/" ? "tour" : pathname.replace(/^\//, "")}
-            </span>
-          </li>
-        </ol>
-      </div>
 
       <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
         {showEducationStageBar ? (
@@ -341,19 +274,18 @@ export function CianfhoghlaimOS({
         style={{ background: "var(--cf-surface)", borderColor: "var(--cf-border)", color: "var(--cf-text-muted)" }}
       >
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
-          <span>Cianfhoghlaim v6 · A2UI v{catalog.version} · sanitized, read-only public snapshots</span>
-          <span className="flex flex-wrap items-center gap-3">
+          <span>Cianfhoghlaim · sanitized, read-only public snapshots · A2UI v{catalog.version}</span>
+          <span className="flex flex-wrap items-center gap-4">
+            <Link to="/repo" className="cf-link">Repo explorer</Link>
+            <Link to="/demo" className="cf-link">Demo</Link>
             <a href={`${GITHUB_REPO_URL}#readme`} target="_blank" rel="noreferrer" className="cf-link font-semibold">
               README on GitHub ↗
-            </a>
-            <a href={GITHUB_REPO_URL} target="_blank" rel="noreferrer" className="cf-link">
-              Source ↗
             </a>
           </span>
         </div>
       </footer>
 
-      <CianfhoghlaimCopilotDock />
+      {!IS_PUBLIC_DEMO_MODE ? <CianfhoghlaimCopilotDock /> : null}
     </div>
   );
 }

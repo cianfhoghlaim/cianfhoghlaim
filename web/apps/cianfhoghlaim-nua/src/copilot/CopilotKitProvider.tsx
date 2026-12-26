@@ -65,6 +65,8 @@ export interface CopilotKitProviderProps {
   runtimeUrl?: string;
   agent?: string;
   catalog?: A2UICatalog;
+  /** Set false in public demo mode so CopilotKit does not fetch /api/copilotkit/info. */
+  enableRuntime?: boolean;
 }
 
 export function CopilotKitProvider({
@@ -72,6 +74,7 @@ export function CopilotKitProvider({
   runtimeUrl = "/api/copilotkit",
   agent = "meta_workbench",
   catalog,
+  enableRuntime = true,
 }: CopilotKitProviderProps): React.ReactElement {
   const resolvedCatalog = React.useMemo(
     () => catalog ?? createCatalog(),
@@ -105,13 +108,21 @@ export function CopilotKitProvider({
     [state, updateState, setDockOpen, toggleDock],
   );
 
+  const inner = (
+    <A2UICatalogContext.Provider value={resolvedCatalog}>
+      <WorkbenchStateContext.Provider value={workbenchValue}>
+        {children}
+      </WorkbenchStateContext.Provider>
+    </A2UICatalogContext.Provider>
+  );
+
+  if (!enableRuntime) {
+    return inner;
+  }
+
   return (
     <CopilotKit runtimeUrl={runtimeUrl} agent={agent}>
-      <A2UICatalogContext.Provider value={resolvedCatalog}>
-        <WorkbenchStateContext.Provider value={workbenchValue}>
-          {children}
-        </WorkbenchStateContext.Provider>
-      </A2UICatalogContext.Provider>
+      {inner}
     </CopilotKit>
   );
 }

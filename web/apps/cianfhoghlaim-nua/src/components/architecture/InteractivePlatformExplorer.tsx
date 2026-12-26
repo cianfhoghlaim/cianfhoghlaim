@@ -9,6 +9,7 @@ import { Link } from "@tanstack/react-router";
 import * as React from "react";
 
 import { getApiBaseUrl } from "../../copilot/agui-bridge";
+import { IS_PUBLIC_DEMO_MODE } from "../CianfhoghlaimOS";
 
 interface TwoNodePayload {
   tunnel_active?: boolean;
@@ -313,6 +314,7 @@ export function InteractivePlatformExplorer(): React.ReactElement {
 
   const twoNodeQ = useQuery<TwoNodePayload>({
     queryKey: ["bonneagar", "two-node"],
+    enabled: !IS_PUBLIC_DEMO_MODE,
     queryFn: async () => {
       const res = await fetch(`${getApiBaseUrl()}/api/bonneagar/two-node`, { credentials: "include" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -322,6 +324,7 @@ export function InteractivePlatformExplorer(): React.ReactElement {
 
   const servicesQ = useQuery<ServicesPayload>({
     queryKey: ["bonneagar", "services"],
+    enabled: !IS_PUBLIC_DEMO_MODE,
     queryFn: async () => {
       const res = await fetch(`${getApiBaseUrl()}/api/bonneagar/services`, { credentials: "include" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);

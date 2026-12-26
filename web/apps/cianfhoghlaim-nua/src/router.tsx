@@ -16,6 +16,7 @@ import {
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import {
   Link,
+  Navigate,
   Outlet,
   createRootRoute,
   createRoute,
@@ -27,12 +28,11 @@ import * as React from "react";
 
 import { AuthorLandingPage } from "./routes/(author)/index";
 import { CianchosaintHubPage } from "./routes/(researcher)/cianchosaint";
-import { CiandlitheHubPage } from "./routes/(researcher)/ciandlithe";
+import { CiandlitheHubPage } from "./routes/(researcher)/ciandlithe/index";
 import { ResearcherLandingPage } from "./routes/(researcher)/index";
-import { CianfhoghlaimOS } from "./components/CianfhoghlaimOS";
+import { CianfhoghlaimOS, IS_PUBLIC_DEMO_MODE } from "./components/CianfhoghlaimOS";
 import { CopilotKitProvider } from "./copilot/CopilotKitProvider";
 import { useStudyPlan } from "./hooks/useStudyPlan";
-import { ShowcasePage } from "./routes/showcase";
 
 const lazyPage = (loader: () => Promise<{ default: React.ComponentType<Record<string, never>> }>) => {
   const LazyComp = React.lazy(loader);
@@ -78,6 +78,42 @@ const CianchosaintWorkbenchPage = lazyPage(() =>
 const CiandlitheWorkbenchPage = lazyPage(() =>
   import("./routes/ciandlithe-workbench").then((m) => ({ default: m.CiandlitheWorkbenchPage })),
 );
+const CiandlitheWorkbenchStudioPage = lazyPage(() =>
+  import("./routes/(researcher)/ciandlithe/workbench").then((m) => ({
+    default: m.CiandlitheWorkbenchStudioPage,
+  })),
+);
+const CiandlitheSelfRepPage = lazyPage(() =>
+  import("./routes/(researcher)/ciandlithe/self-rep").then((m) => ({
+    default: m.CiandlitheSelfRepPage,
+  })),
+);
+const CiandlitheWrcPage = lazyPage(() =>
+  import("./routes/(researcher)/ciandlithe/wrc").then((m) => ({ default: m.CiandlitheWrcPage })),
+);
+const CiandlitheHealthComplainPage = lazyPage(() =>
+  import("./routes/(researcher)/ciandlithe/health-complain").then((m) => ({
+    default: m.CiandlitheHealthComplainPage,
+  })),
+);
+const CiandlithePiabPage = lazyPage(() =>
+  import("./routes/(researcher)/ciandlithe/piab").then((m) => ({ default: m.CiandlithePiabPage })),
+);
+const CiandlitheCoronerPage = lazyPage(() =>
+  import("./routes/(researcher)/ciandlithe/coroner").then((m) => ({
+    default: m.CiandlitheCoronerPage,
+  })),
+);
+const CiandlitheInquestPage = lazyPage(() =>
+  import("./routes/(researcher)/ciandlithe/inquest").then((m) => ({
+    default: m.CiandlitheInquestPage,
+  })),
+);
+const CiandlitheLegalAidPage = lazyPage(() =>
+  import("./routes/(researcher)/ciandlithe/legal-aid").then((m) => ({
+    default: m.CiandlitheLegalAidPage,
+  })),
+);
 const HitlStudioPage = lazyPage(() =>
   import("./routes/hitl").then((m) => ({ default: m.HitlStudioPage })),
 );
@@ -93,6 +129,53 @@ const SyllabusProvenancePage = lazyPage(() =>
 const TuathaAtlasPage = lazyPage(() =>
   import("./routes/tuatha-atlas").then((m) => ({ default: m.TuathaAtlasPage })),
 );
+
+const HomePage = lazyPage(() => import("./routes/home").then((m) => ({ default: m.HomePage })));
+const RepoExplorerPage = lazyPage(() =>
+  import("./routes/repo").then((m) => ({ default: m.RepoExplorerPage })),
+);
+const InteractiveDemoPage = lazyPage(() =>
+  import("./routes/demo").then((m) => ({ default: m.InteractiveDemoPage })),
+);
+
+type RedirectTarget =
+  | { to: "/demo"; hash: "pipeline" | "infra" | "education" | "research" | "catalog" | "notebooks" | "atlas" | "cianchosaint" }
+  | { to: "/repo"; path: string };
+
+/**
+ * Public demo: legacy workbench routes redirect to the matching /demo section or /repo directory.
+ * Local / Pangolin mode keeps the full workbench.
+ */
+function publicRedirect(
+  Component: () => React.ReactElement | null,
+  target: RedirectTarget,
+): () => React.ReactElement {
+  return function PublicRedirectRoute(): React.ReactElement {
+    if (IS_PUBLIC_DEMO_MODE) {
+      return target.to === "/demo" ? (
+        <Navigate to="/demo" hash={target.hash} replace />
+      ) : (
+        <Navigate to="/repo" search={{ path: target.path } as never} replace />
+      );
+    }
+    return <Component />;
+  };
+}
+
+function NotFoundPage(): React.ReactElement {
+  return (
+    <div className="cf-card mx-auto max-w-xl space-y-3 text-center">
+      <p className="cf-eyebrow">404</p>
+      <h1 className="text-2xl font-bold">Page not found</h1>
+      <p className="cf-muted text-sm">That address doesn&apos;t exist in this demo.</p>
+      <div className="flex justify-center gap-2">
+        <Link to="/" className="cf-btn">Home</Link>
+        <Link to="/repo" className="cf-btn cf-btn-quiet">Repo explorer</Link>
+        <Link to="/demo" className="cf-btn cf-btn-quiet">Demo</Link>
+      </div>
+    </div>
+  );
+}
 
 interface LakehouseSummary {
   status: string;
@@ -156,9 +239,10 @@ const queryClient = new QueryClient({
 });
 
 const rootRoute = createRootRoute({
+  notFoundComponent: NotFoundPage,
   component: () => (
     <QueryClientProvider client={queryClient}>
-      <CopilotKitProvider>
+      <CopilotKitProvider enableRuntime={!IS_PUBLIC_DEMO_MODE}>
         <CianfhoghlaimOS>
           <Outlet />
         </CianfhoghlaimOS>
@@ -780,55 +864,105 @@ function AdminControlPanelPage(): React.ReactElement {
   );
 }
 
-const showcaseRoute = createRoute({ getParentRoute: () => rootRoute, path: "/", component: ShowcasePage });
-const educationRoute = createRoute({ getParentRoute: () => rootRoute, path: "/education", component: BritishIslesEducationPage });
-const ciancheiltisRoute = createRoute({ getParentRoute: () => rootRoute, path: "/ciancheiltis", component: CiancheiltisWorkbenchPage });
-const studentRoute = createRoute({ getParentRoute: () => rootRoute, path: "/student", component: StudentDashboard });
+const showcaseRedirectRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/showcase",
+  component: () => <Navigate to="/" replace />,
+});
+const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: "/", component: HomePage });
+const repoRoute = createRoute({ getParentRoute: () => rootRoute, path: "/repo", component: RepoExplorerPage });
+const demoRoute = createRoute({ getParentRoute: () => rootRoute, path: "/demo", component: InteractiveDemoPage });
+const educationRoute = createRoute({ getParentRoute: () => rootRoute, path: "/education", component: publicRedirect(BritishIslesEducationPage, { to: "/demo", hash: "education" }) });
+const ciancheiltisRoute = createRoute({ getParentRoute: () => rootRoute, path: "/ciancheiltis", component: publicRedirect(CiancheiltisWorkbenchPage, { to: "/demo", hash: "education" }) });
+const studentRoute = createRoute({ getParentRoute: () => rootRoute, path: "/student", component: publicRedirect(StudentDashboard, { to: "/demo", hash: "education" }) });
 const studyPlanRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/lc/$subject/study-plan",
-  component: SubjectStudyPlanPage,
+  component: publicRedirect(SubjectStudyPlanPage, { to: "/demo", hash: "education" }),
 });
-const educatorRoute = createRoute({ getParentRoute: () => rootRoute, path: "/educator", component: EducatorEquivalencyPage });
-const educatorsAliasRoute = createRoute({ getParentRoute: () => rootRoute, path: "/educators", component: EducatorEquivalencyPage });
-const researcherRoute = createRoute({ getParentRoute: () => rootRoute, path: "/researcher", component: ResearcherLandingPage });
-const researchersAliasRoute = createRoute({ getParentRoute: () => rootRoute, path: "/researchers", component: ResearcherLandingPage });
-const ciandlitheRoute = createRoute({ getParentRoute: () => rootRoute, path: "/ciandlithe", component: CiandlitheHubPage });
+const educatorRoute = createRoute({ getParentRoute: () => rootRoute, path: "/educator", component: publicRedirect(EducatorEquivalencyPage, { to: "/demo", hash: "education" }) });
+const educatorsAliasRoute = createRoute({ getParentRoute: () => rootRoute, path: "/educators", component: publicRedirect(EducatorEquivalencyPage, { to: "/demo", hash: "education" }) });
+const researcherRoute = createRoute({ getParentRoute: () => rootRoute, path: "/researcher", component: publicRedirect(ResearcherLandingPage, { to: "/demo", hash: "research" }) });
+const researchersAliasRoute = createRoute({ getParentRoute: () => rootRoute, path: "/researchers", component: publicRedirect(ResearcherLandingPage, { to: "/demo", hash: "research" }) });
+const ciandlitheRoute = createRoute({ getParentRoute: () => rootRoute, path: "/ciandlithe", component: publicRedirect(CiandlitheHubPage, { to: "/repo", path: "sruth/ciandlithe" }) });
+const ciandlitheWorkbenchStudioRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/ciandlithe/workbench",
+  component: publicRedirect(CiandlitheWorkbenchStudioPage, { to: "/repo", path: "sruth/ciandlithe" }),
+});
+const ciandlitheSelfRepRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/ciandlithe/self-rep",
+  component: publicRedirect(CiandlitheSelfRepPage, { to: "/repo", path: "sruth/ciandlithe" }),
+});
+const ciandlitheWrcRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/ciandlithe/wrc",
+  component: publicRedirect(CiandlitheWrcPage, { to: "/repo", path: "sruth/ciandlithe" }),
+});
+const ciandlitheHealthComplainRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/ciandlithe/health-complain",
+  component: publicRedirect(CiandlitheHealthComplainPage, { to: "/repo", path: "sruth/ciandlithe" }),
+});
+const ciandlithePiabRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/ciandlithe/piab",
+  component: publicRedirect(CiandlithePiabPage, { to: "/repo", path: "sruth/ciandlithe" }),
+});
+const ciandlitheCoronerRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/ciandlithe/coroner",
+  component: publicRedirect(CiandlitheCoronerPage, { to: "/repo", path: "sruth/ciandlithe" }),
+});
+const ciandlitheInquestRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/ciandlithe/inquest",
+  component: publicRedirect(CiandlitheInquestPage, { to: "/repo", path: "sruth/ciandlithe" }),
+});
+const ciandlitheLegalAidRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/ciandlithe/legal-aid",
+  component: publicRedirect(CiandlitheLegalAidPage, { to: "/repo", path: "sruth/ciandlithe" }),
+});
 const ciandlitheWorkbenchRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/ciandlithe-workbench",
-  component: CiandlitheWorkbenchPage,
+  component: publicRedirect(CiandlitheWorkbenchPage, { to: "/repo", path: "sruth/ciandlithe" }),
 });
-const cianchosaintRoute = createRoute({ getParentRoute: () => rootRoute, path: "/cianchosaint", component: CianchosaintHubPage });
-const crypteolasRoute = createRoute({ getParentRoute: () => rootRoute, path: "/crypteolas", component: CrypteolasHubPage });
-const portfolioRoute = createRoute({ getParentRoute: () => rootRoute, path: "/portfolio", component: CroilarPortfolioHubPage });
+const cianchosaintRoute = createRoute({ getParentRoute: () => rootRoute, path: "/cianchosaint", component: publicRedirect(CianchosaintHubPage, { to: "/demo", hash: "cianchosaint" }) });
+const crypteolasRoute = createRoute({ getParentRoute: () => rootRoute, path: "/crypteolas", component: publicRedirect(CrypteolasHubPage, { to: "/demo", hash: "cianchosaint" }) });
+const portfolioRoute = createRoute({ getParentRoute: () => rootRoute, path: "/portfolio", component: publicRedirect(CroilarPortfolioHubPage, { to: "/repo", path: "sruth" }) });
 const cianchosaintWorkbenchRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/cianchosaint-workbench",
-  component: CianchosaintWorkbenchPage,
+  component: publicRedirect(CianchosaintWorkbenchPage, { to: "/demo", hash: "cianchosaint" }),
 });
 const cianchosaintElectionsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/cianchosaint-elections",
-  component: CianchosaintElectionsPage,
+  component: publicRedirect(CianchosaintElectionsPage, { to: "/demo", hash: "cianchosaint" }),
 });
 const tuathaAtlasRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/tuatha-atlas",
-  component: TuathaAtlasPage,
+  component: publicRedirect(TuathaAtlasPage, { to: "/demo", hash: "atlas" }),
 });
-const authorRoute = createRoute({ getParentRoute: () => rootRoute, path: "/author", component: AuthorLandingPage });
-const mmoRoute = createRoute({ getParentRoute: () => rootRoute, path: "/mmo", component: MmoPortalPage });
-const adminRoute = createRoute({ getParentRoute: () => rootRoute, path: "/admin", component: AdminLandingPage });
-const mediaRoute = createRoute({ getParentRoute: () => rootRoute, path: "/media", component: MediaTaggingStudioPage });
-const provenanceRoute = createRoute({ getParentRoute: () => rootRoute, path: "/provenance", component: SyllabusProvenancePage });
-const hitlRoute = createRoute({ getParentRoute: () => rootRoute, path: "/hitl", component: HitlStudioPage });
-const ipadExamsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/ipad-exams", component: IpadExamsStudioPage });
-const opsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/ops", component: PlatformOpsPage });
-const controlPanelRoute = createRoute({ getParentRoute: () => rootRoute, path: "/control-panel", component: PlatformOpsPage });
+const authorRoute = createRoute({ getParentRoute: () => rootRoute, path: "/author", component: publicRedirect(AuthorLandingPage, { to: "/repo", path: "baml_src" }) });
+const mmoRoute = createRoute({ getParentRoute: () => rootRoute, path: "/mmo", component: publicRedirect(MmoPortalPage, { to: "/demo", hash: "atlas" }) });
+const adminRoute = createRoute({ getParentRoute: () => rootRoute, path: "/admin", component: publicRedirect(AdminLandingPage, { to: "/demo", hash: "infra" }) });
+const mediaRoute = createRoute({ getParentRoute: () => rootRoute, path: "/media", component: publicRedirect(MediaTaggingStudioPage, { to: "/repo", path: "meaisinfhoghlaim" }) });
+const provenanceRoute = createRoute({ getParentRoute: () => rootRoute, path: "/provenance", component: publicRedirect(SyllabusProvenancePage, { to: "/demo", hash: "research" }) });
+const hitlRoute = createRoute({ getParentRoute: () => rootRoute, path: "/hitl", component: publicRedirect(HitlStudioPage, { to: "/repo", path: "meaisinfhoghlaim" }) });
+const ipadExamsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/ipad-exams", component: publicRedirect(IpadExamsStudioPage, { to: "/demo", hash: "education" }) });
+const opsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/ops", component: publicRedirect(PlatformOpsPage, { to: "/demo", hash: "infra" }) });
+const controlPanelRoute = createRoute({ getParentRoute: () => rootRoute, path: "/control-panel", component: publicRedirect(PlatformOpsPage, { to: "/demo", hash: "infra" }) });
 
 const routeTree = rootRoute.addChildren([
-  showcaseRoute,
+  homeRoute,
+  showcaseRedirectRoute,
+  repoRoute,
+  demoRoute,
   educationRoute,
   ciancheiltisRoute,
   studentRoute,
@@ -838,6 +972,14 @@ const routeTree = rootRoute.addChildren([
   researcherRoute,
   researchersAliasRoute,
   ciandlitheRoute,
+  ciandlitheWorkbenchStudioRoute,
+  ciandlitheSelfRepRoute,
+  ciandlitheWrcRoute,
+  ciandlitheHealthComplainRoute,
+  ciandlithePiabRoute,
+  ciandlitheCoronerRoute,
+  ciandlitheInquestRoute,
+  ciandlitheLegalAidRoute,
   ciandlitheWorkbenchRoute,
   cianchosaintRoute,
   crypteolasRoute,

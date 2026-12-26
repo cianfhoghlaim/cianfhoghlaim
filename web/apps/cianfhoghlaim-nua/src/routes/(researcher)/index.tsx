@@ -8,7 +8,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import * as React from "react";
 
-import { LineageStrip } from "../../components/lineage";
 import { getApiBaseUrl } from "../../copilot/agui-bridge";
 
 export const Route = createFileRoute("/researcher/" as never)({
@@ -141,7 +140,6 @@ export function ResearcherLandingPage(): React.ReactElement {
         </div>
       </header>
 
-      <LineageStrip routeId="researcher" />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatusCard

@@ -9,7 +9,6 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
 
-import { LineageStrip } from "../components/lineage";
 import { getApiBaseUrl } from "../copilot/agui-bridge";
 
 interface SubnationItem {
@@ -90,7 +89,6 @@ export function BritishIslesEducationPage(): React.ReactElement {
         </div>
       </header>
 
-      <LineageStrip routeId="education" />
 
       {/* KPI Strip */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">

@@ -69,13 +69,16 @@ function EmbeddingMap({ points }: { points: Pt[] }) {
   );
 }
 
+import { IS_PUBLIC_DEMO_MODE } from "../CianfhoghlaimOS";
+
 export function Track1Sample() {
   const [t1, setT1] = React.useState<Track1 | null>(null);
   const [err, setErr] = React.useState<string | null>(null);
   const [active, setActive] = React.useState(0);
 
   React.useEffect(() => {
-    fetch("/api/edge/showcase")
+    const url = IS_PUBLIC_DEMO_MODE ? "/edge-snapshots/showcase.v1.json" : "/api/edge/showcase";
+    fetch(url)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then((j) => setT1((j.track1_education ?? null) as Track1 | null))
       .catch((e) => setErr(String(e)));

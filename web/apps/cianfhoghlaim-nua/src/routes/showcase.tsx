@@ -18,7 +18,6 @@ import * as React from "react";
 import { InteractivePlatformExplorer } from "../components/architecture/InteractivePlatformExplorer";
 import { Track1Sample } from "../components/education/Track1Sample";
 import { Track2Preview } from "../components/education/Track2Preview";
-import { LineageStrip } from "../components/lineage";
 import { LeabharlannCatalogExplorer } from "../components/showcase/LeabharlannCatalogExplorer";
 
 const GITHUB_REPO = "https://github.com/cianfhoghlaim/cianfhoghlaim";
@@ -498,7 +497,6 @@ export function ShowcasePage(): React.ReactElement {
         </ol>
       </section>
 
-      <LineageStrip routeId="showcase" />
 
       {/* 3. Reuse What Fits Your Specialty (Consolidated Demo + GitHub Entrypoints) */}
       <section className="space-y-3">

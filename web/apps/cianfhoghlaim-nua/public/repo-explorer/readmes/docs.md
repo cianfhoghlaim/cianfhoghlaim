@@ -1,0 +1,69 @@
+# Cianfhoghlaim Documentation Hub (`docs/`)
+
+> **Consolidated master index of `/docs/` (Dec 2026).**
+> Monorepo overview: [`../README.md`](../README.md) · Agent instructions: [`../AGENTS.md`](../AGENTS.md) · Workspace rules: [`../GEMINI.md`](../GEMINI.md) · Skills catalog (110 skills): [`.agents/skills/`](../.agents/skills/INDEXING_AND_COGNITION.md)
+
+All authored prose guides in `docs/` are consolidated into **11 root handbooks**, backed by **4 specialized subdirectories** (`assets/`, `examples/`, `research/`, `stacks/`).
+
+---
+
+## The 11 Canonical Root Handbooks
+
+| # | Handbook | Audience | Scope & Consolidated Topics |
+|:-:|:--|:--|:--|
+| 1 | [`ONBOARDING-AND-CHEATSHEET.md`](ONBOARDING-AND-CHEATSHEET.md) | New operators, daily devs & team users | 5-minute local setup, `stedding/` & `leabharlann/` boundaries, `mise run` task cheatsheet, 3-tier model env vars, OpenSpec v2.3, and team SSO productivity apps |
+| 2 | [`MONOREPO-AND-SRUTH.md`](MONOREPO-AND-SRUTH.md) | Architects, forkers & vertical devs | Root-vs-`sruth` v7 architecture ADR, keep-vs-prune fork matrix (`CHOP_AND_CHANGE`), bounded `sruth/*` developer workflows, port registry, and pipeline debugging |
+| 3 | [`ANTIGRAVITY-AND-ECOSYSTEM.md`](ANTIGRAVITY-AND-ECOSYSTEM.md) | Agentic engineers & orchestrators | Google Antigravity IDE/CLI playbook (`/swarm`, `/run-workflow`, `/teamwork`), AI Ultra 3-tier orchestration, Deep Research → GDrive sync, and Antigravity / DeepMind / Gemini ecosystem catalogs |
+| 4 | [`MODELS-BAML-AND-OCR.md`](MODELS-BAML-AND-OCR.md) | ML, extraction & OCR engineers | `MODEL_REGISTRY` (Gemini 4 Carbon/Neon/Hydrogen + native Metal Unsloth Gemma 4 on `:8888`), BAML `0.226.3` client canon (`baml_src/`), and `meaisinfhoghlaim` v3 7-package OCR/VLM workbench |
+| 5 | [`DATA-LAKEHOUSE-AND-PIPELINES.md`](DATA-LAKEHOUSE-AND-PIPELINES.md) | Data & platform engineers | DuckLake + Lakekeeper + Garage S3 + LanceDB + MotherDuck storage map, Dagster `dg` asset graph & group naming, `dlthub run` vs `serve`, Deep Research → Códeolas pipeline, Crawl4AI `0.9.6` primary & upstream monitors, and OrbStack recovery |
+| 6 | [`CURRICULUM-AND-BIEP.md`](CURRICULUM-AND-BIEP.md) | Curriculum & DLT engineers | British Isles Education Platform (8 subnations, 7 vernaculars), 5-step per-subject BAML → DLT → Dagster → CocoIndex → ADK/Marimo pattern, 5-tile syllabus provenance pipeline, schedules, and cross-nation endpoint/content audits |
+| 7 | [`INFRASTRUCTURE-AND-DEPLOYMENT.md`](INFRASTRUCTURE-AND-DEPLOYMENT.md) | Infrastructure & SRE operators | Two-tier `arm1-oci` + `bunchloch` topology, 114-stack 6-file `GOLD_STANDARD` overview, Komodo Core `v2.4.0` GitOps bringup, self-hosted 4-tier Pulumi state backends, `bunchloch` M4 Max bootstrap, and `$0/month` OCI Always-Free + Cloudflare public stack |
+| 8 | [`SECURITY-SECRETS-AND-EDGE.md`](SECURITY-SECRETS-AND-EDGE.md) | Security & ingress admins | Pangolin EE `1.28.3` + Newt `1.22.2` + Pocket ID OIDC (`PKCE S256`), Infisical `v0.167.8` + `locket-shim:infisical-0.2.2` `tmpfs` contract, post-IaC namespace secrets mapping, Mailcow `imapsync` setup, and 4-gate zero-`502`/site-`404` troubleshooting |
+| 9 | [`OBSERVABILITY.md`](OBSERVABILITY.md) | Platform & ML observability devs | Langfuse v4 + MLflow `3.18.0` + Logfire OpenTelemetry fan-out, 62-variable runtime env-var contract, fail-closed Zone-B air-gap telemetry guard, and multimodal dataset provenance/RAGAS evaluation |
+| 10 | [`DESIGN-AND-THESES.md`](DESIGN-AND-THESES.md) | Product, UI/UX & game designers | Product & Tuatha MMO UI/game-design inspiration catalogue (referencing [`assets/ui-inspiration/`](assets/README.md)), AI-assisted UI/UX & IaC paper, and long-form architectural theses (`deplatforming_thesis`) |
+| 11 | [`HISTORY-AND-AUDITS.md`](HISTORY-AND-AUDITS.md) | Maintainers & auditors | Chronological infrastructure & lakehouse milestones (June–Dec 2026), completed consolidation plans (BAML, Dagster components, OCR audit, `cianfhoghlaim-nua`), and legacy path/archive mapping tables |
+
+---
+
+## Retained `docs/` Subdirectories
+
+| Subdirectory | Index | Purpose |
+|:--|:--|:--|
+| [`stacks/`](stacks/README.md) | [`stacks/README.md`](stacks/README.md) | Per-stack reference docs mirroring [`../bonneagar/stacks/`](../bonneagar/stacks/) and the 6-file [`GOLD_STANDARD.md`](../bonneagar/stacks/GOLD_STANDARD.md) contract |
+| [`examples/`](examples/README.md) | [`examples/README.md`](examples/README.md) | Ready-to-run Google Antigravity prompt templates, `/run-workflow` Python scripts (`examples/antigravity/`), and local upstream ADK/CocoIndex mirrors |
+| [`research/`](research/README.md) | [`research/README.md`](research/README.md) | Sanitized `leabharlann_briefs/`, engineering `patterns/`, `context/` packs, and read-only scraped/cloned upstream vendor snapshots |
+| [`assets/`](assets/README.md) | [`assets/README.md`](assets/README.md) | Non-prose binary PDFs, UI inspiration reference PNGs (`assets/ui-inspiration/`), and optional upstream package monitor YAMLs (`assets/monitors/`) |
+
+---
+
+## Authored vs. Vendored / Untracked Boundaries
+
+Keep edits inside **authored** documentation and never treat vendored snapshots as canonical project specs:
+
+| Path | Status | Policy |
+|:--|:--|:--|
+| `docs/*.md` (11 handbooks + `README.md`), `docs/assets/`, `docs/stacks/`, `docs/examples/antigravity/` | **Authored (tracked)** | Edit directly; verify zero broken relative links via `python3 scripts/lint_readmes.py` |
+| `docs/BitCraftPublic/` | **Vendored (untracked)** | Upstream reference snapshot — do not edit or link as authored spec |
+| `docs/research/clones/` | **Cloned upstream repos (gitignored)** | Local third-party clones — read-only reference, never commit |
+| `docs/research/{cocoindex,marimo,web,dagster,lakefs,lance,...}/` | **Vendored / scraped snapshots** | Reference snapshots — do not edit upstream READMEs (index lives at [`research/README.md`](research/README.md)) |
+| `[local-path]` | **Separate read-only repo** | External digital library & research corpus — **NEVER mutate or delete** |
+| `./stedding` (`-> [local-path]`) | **Gitignored local state** | GGUF weights, DuckLake/Lance caches, reports & private vaults (`dlithe_vault`, `chosaint_vault`, `identity`) — **NEVER commit or send to cloud APIs** |
+
+---
+
+## Monorepo Canonical Entry Points
+
+| Layer | README / Index |
+|:--|:--|
+| Infrastructure & Docker Compose stacks | [`../bonneagar/README.md`](../bonneagar/README.md) · [`../bonneagar/AGENTS.md`](../bonneagar/AGENTS.md) |
+| Shared Python workspace packages (10) | [`../packages/README.md`](../packages/README.md) |
+| File processing, OCR/HTR & `MODEL_REGISTRY` | [`../meaisinfhoghlaim/README.md`](../meaisinfhoghlaim/README.md) |
+| Ingestion (`dlt`), BAML, CocoIndex, Dagster | [`../dlt_sources/README.md`](../dlt_sources/README.md) · [`../baml_src/README.md`](../baml_src/README.md) · [`../cocoindex_flows/README.md`](../cocoindex_flows/README.md) · [`../orchestration/README.md`](../orchestration/README.md) |
+| Analytics & Notebooks | [`../motherduck/README.md`](../motherduck/README.md) · [`../notebooks/README.md`](../notebooks/README.md) |
+| Agent Fleet (`agents/`) | [`../agents/README.md`](../agents/README.md) |
+| Web Apps, Packages & Hono API | [`../web/README.md`](../web/README.md) |
+| Bounded Verticals (`sruth/*`) | [`../sruth/README.md`](../sruth/README.md) · [`ciancheiltis`](../sruth/ciancheiltis/README.md) · [`cianchosaint`](../sruth/cianchosaint/README.md) · [`ciandlithe`](../sruth/ciandlithe/README.md) · [`crypteolas`](../sruth/crypteolas/README.md) · [`tuatha`](../sruth/tuatha/README.md) · [`gemini_hackathon`](../sruth/gemini_hackathon/README.md) |
+| OpenSpec v2.3 (specs & active roadmap) | [`../openspec/README.md`](../openspec/README.md) · [`../openspec/ACTIVE_ROADMAP.md`](../openspec/ACTIVE_ROADMAP.md) · [`../openspec/AGENTS.md`](../openspec/AGENTS.md) |
+| Verification & Maintenance Scripts | [`../scripts/README.md`](../scripts/README.md) · [`../tests/README.md`](../tests/README.md) |
+| Quarantined international trees | [`../_dormant_international/README.md`](../_dormant_international/README.md) |
+| License | [`../LICENSE.md`](../LICENSE.md) |
