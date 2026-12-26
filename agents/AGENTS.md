@@ -66,7 +66,6 @@ uv run adk web agents/adk/apps --port 8020
 - [`STATUS.md`](STATUS.md) — Fleet wiring status table
 - [`WEB_INTEGRATION.md`](WEB_INTEGRATION.md) — `web_integration` bindings to `web/`
 - [`adk/AGENTS.md`](adk/AGENTS.md) — Google ADK subpackages
-- [`agno/AGENTS.md`](agno/AGENTS.md) — Agno multi-agent teams
 - [`api/AGENTS.md`](api/AGENTS.md) — Unified FastAPI + AG-UI 1.0 API
 - [`tools/AGENTS.md`](tools/AGENTS.md) — Unified Lakehouse tools
 - [`tuatha/AGENTS.md`](tuatha/AGENTS.md) — 8 NCCA subject specialists

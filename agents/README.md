@@ -32,7 +32,6 @@ tuatha_mmo,media,operator}    stage_teams                educational/ (3 special
 | [`agents/core/`](core/__init__.py) | `AGENT_REGISTRY`, `AgentFleetWiring`, `MemoryLayer` cascade, 5-layer observability hooks, `ROUTING_KEYWORDS`, async workflow dispatchers, Letta archival client, Pydantic models, and exceptions. |
 | [`agents/services/`](services/__init__.py) | 3-tier LLM gateway, HITL validation, Celtic translation, vision/OCR, image generation (`ImageGenerationService`), and BAML extraction pipeline. |
 | [`agents/adk/`](adk/AGENTS.md) | Google ADK 2.16+ agents organized into `orchestrators/`, `curriculum/`, `domain/`, `research/`, `stages/`, `subjects/`, `tuatha_mmo/`, `media/`, `operator/`, and `apps/`. |
-| [`agents/agno/`](agno/AGENTS.md) | Agno multi-agent research & stage teams (`education_team.py`, `stage_teams/`). |
 | [`agents/tools/`](tools/AGENTS.md) | Deduplicated Lakehouse tools (`curriculum.py`, `corpus.py`, `geospatial.py`, `statistics.py`, `translation.py`). |
 | [`agents/tuatha/`](tuatha/AGENTS.md) | 8 NCCA Leaving Certificate subject specialists (`gael`, `math`, `appm`, `chem`, `comp`, `engl`, `geog`, `hist`). |
 | [`agents/meaisinfhoghlaim/`](meaisinfhoghlaim/AGENTS.md) | 3 educational agents, OSS-first Crawl4AI `0.9.6` MCP client (`oss_browser_mcp/`), and memory router. |

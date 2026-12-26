@@ -10,8 +10,7 @@
 
 | Skill | When to load |
 |:--|:--|
-| [`motherduck`](../../.agents/skills/motherduck/SKILL.md) | The master routing skill — load this first for any MotherDuck work (architecture + connections + data-modeling + analytics + create-dive + create-flight) |
-| [`motherduck-create-dive`](../../.agents/skills/motherduck-create-dive/SKILL.md) | The Dive authoring recipe (the `DiveSpec` dataclass + `to_dict()` + `save_dive` MCP tool) |
+| [`motherduck`](../.agents/skills/motherduck/SKILL.md) | The master routing skill — load this first for any MotherDuck work (architecture + connections + data-modeling + analytics) |
 
 ### Priority commands
 
@@ -39,7 +38,7 @@ MOTHERDUCK_TOKEN=$MOTHERDUCK_TOKEN python -c "from motherduck import save_all; p
 
 | Spec | One-liner |
 |:--|:--|
-| [`british-isles-education-pipeline-v3`](../../openspec/specs/british-isles-education-pipeline-v3/spec.md) | The BIEP v3 spec — 14 MotherDuck Dives + 12 MotherDuck Flights across 5 jurisdictions |
+| [`british-isles-education-pipeline-v3`](../openspec/specs/british-isles-education-pipeline-v3/spec.md) | The BIEP v3 spec — 14 MotherDuck Dives + 12 MotherDuck Flights across 5 jurisdictions |
 
 ### Priority mise tasks
 
@@ -211,9 +210,8 @@ call — useful for CI / pre-deployment validation.
 - [`../openspec/AGENTS.md`](../openspec/AGENTS.md) — openspec workflow
 - [`../openspec/specs/british-isles-education-pipeline-v3/spec.md`](../openspec/specs/british-isles-education-pipeline-v3/spec.md) — BIEP v3 spec
 - [`../.agents/skills/motherduck/SKILL.md`](../.agents/skills/motherduck/SKILL.md) — MotherDuck master skill
-- [`../.agents/skills/motherduck-create-dive/SKILL.md`](../.agents/skills/motherduck-create-dive/SKILL.md) — Dive authoring recipe
-- [`../.agents/skills/motherduck-create-flight/SKILL.md`](../.agents/skills/motherduck-create-flight/SKILL.md) — Flight authoring recipe
 - [`../dlt_sources/AGENTS.md`](../dlt_sources/AGENTS.md) — the DLT ingestion layer
-- [`../cocoindex/AGENTS.md`](../cocoindex/AGENTS.md) — the CocoIndex embedding layer
+- [`../cocoindex_flows/AGENTS.md`](../cocoindex_flows/AGENTS.md) — the CocoIndex embedding layer
+- [`../docs/DATA-LAKEHOUSE-AND-PIPELINES.md`](../docs/DATA-LAKEHOUSE-AND-PIPELINES.md) — consolidated lakehouse handbook
 - [`../orchestration/README.md`](../orchestration/README.md) — the Dagster orchestration layer
 - [`../bonneagar/stacks/motherduck/](../bonneagar/stacks/motherduck/) — the IaC stack provider

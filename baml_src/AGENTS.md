@@ -48,10 +48,9 @@ Canonical domain prompt templates live under [`_shared/templates/`](_shared/temp
 | [`_shared/dltq_naming.py`](_shared/dltq_naming.py) | Unified `<quadrant>_<table>` DuckLake / LanceDB / Cognee naming helper (+ `dltq_naming_legacy.py` shim) |
 | [`_shared/clients.py`](_shared/clients.py) | Python-side 3-tier `MODEL_REGISTRY` client bindings (+ root [`clients_biep_v3.py`](clients_biep_v3.py) shim) |
 | [`british_isles/`](british_isles/) | 8 British Isles subnations (`republic_of_ireland/`, `england/`, `scotland/`, `wales/`, `northern_ireland/`, `isle_of_man/`, `jersey/`, `guernsey/`) + `uk_ncce/` + `_cross/` + `_shared/` |
-| [`celtic/`](celtic/) | Irish & Celtic-language extraction schemas (`curriculum/`, `gaois/`, `grammar_patterns.baml`, `morphology.baml`, `sources.baml`, `standardize.baml`) |
-| [`media/`](media/) | Multimodal & reference-corpus schemas grouped into `descriptors/`, `power_anam/`, `diagrams_patterns/`, and `broadcast/` |
-| [`processing/`](processing/) | Domain-transferable extraction primitives grouped into `_shared/`, `ocr_documents/`, `research_corpus/`, `careers_profiles/`, `communications_web/`, `creative_assets/`, `culture_linguistics/`, and `interactive_learning/` |
+| [`processing/`](processing/) | Domain-transferable extraction primitives grouped into `_shared/`, `ocr_documents/`, `research_corpus/` (incl. `deep_research_prompt_spec.baml`), `careers_profiles/`, `communications_web/`, `creative_assets/`, `culture_linguistics/`, and `interactive_learning/` |
 | [`sruth/`](sruth/) | Bounded vertical schemas (`cianchosaint/`, `ciandlithe/`, `gemini_hackathon/`, `_shared_sruth_types.baml`) |
+| [`docs/MODELS-BAML-AND-OCR.md`](../docs/MODELS-BAML-AND-OCR.md) | Consolidated BAML, models & OCR/VLM handbook |
 
 ## DO NOT
 

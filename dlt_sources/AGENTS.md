@@ -107,10 +107,7 @@ To preserve backwards compatibility for external callers and historical tests wh
 | Task | Canonical Location |
 |:--|:--|
 | Add or extend a British Isles jurisdiction pipeline | Subclass `JurisdictionPipelineBase` in [`british_isles/_cross/jurisdiction_pipeline_base.py`](british_isles/_cross/jurisdiction_pipeline_base.py) |
-| Add a Celtic lexical / vernacular corpus | [`lexicographic/`](lexicographic/) or [`lexicographic/vernaculars/`](lexicographic/vernaculars/) |
-| Add a folklore / monument heritage source | [`cultural_heritage/`](cultural_heritage/) |
-| Add a treebank / NLP training corpus | [`language_models/`](language_models/) |
-| Add a local PDF / archive / removable-drive source | [`raw_files/`](raw_files/) (`external_drives.py`, `local_archive/`) |
+| Add a local PDF / archive / deep-research source | [`local/`](local/) (zero-egress default via [`common/lakehouse_mode.py`](common/lakehouse_mode.py)) |
 | Configure DuckLake / MotherDuck / LanceDB / rclone / Garage destinations | [`common/destinations/`](common/destinations/) (`blob_router.py`, `ducklake.py`, `gdrive_rclone.py`) |
 | Register a curated CLI pipeline | [`common/cli.py`](common/cli.py) (`DLT_SOURCE_REGISTRY`) |
 

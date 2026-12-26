@@ -8,7 +8,7 @@
 [![Docs Hub](https://img.shields.io/badge/docs-Documentation_Hub-blue)](docs/README.md)
 [![Antigravity Playbook](https://img.shields.io/badge/Antigravity-Playbook-blueviolet)](docs/ANTIGRAVITY-AND-ECOSYSTEM.md)
 
-**Quick Navigation:** [`docs/README.md`](docs/README.md) · [`ONBOARDING-AND-CHEATSHEET.md`](docs/ONBOARDING-AND-CHEATSHEET.md) · [`INFRASTRUCTURE-AND-DEPLOYMENT.md`](docs/INFRASTRUCTURE-AND-DEPLOYMENT.md) · [`MONOREPO-AND-SRUTH.md`](docs/MONOREPO-AND-SRUTH.md) · [`ANTIGRAVITY-AND-ECOSYSTEM.md`](docs/ANTIGRAVITY-AND-ECOSYSTEM.md) · [`AGENTS.md`](AGENTS.md) · [`GEMINI.md`](GEMINI.md)
+**Quick Navigation:** [`docs/README.md`](docs/README.md) · [`STACKS-CATALOG.md`](docs/STACKS-CATALOG.md) · [`EXAMPLES-AND-WORKFLOWS.md`](docs/EXAMPLES-AND-WORKFLOWS.md) · [`ONBOARDING-AND-CHEATSHEET.md`](docs/ONBOARDING-AND-CHEATSHEET.md) · [`INFRASTRUCTURE-AND-DEPLOYMENT.md`](docs/INFRASTRUCTURE-AND-DEPLOYMENT.md) · [`MONOREPO-AND-SRUTH.md`](docs/MONOREPO-AND-SRUTH.md) · [`ANTIGRAVITY-AND-ECOSYSTEM.md`](docs/ANTIGRAVITY-AND-ECOSYSTEM.md) · [`AGENTS.md`](AGENTS.md) · [`GEMINI.md`](GEMINI.md)
 
 > [!WARNING]
 > **Living Research & Systems Workbench (Active WIP through 2027 MSc in AI) — Expect Frequent Change**
@@ -25,7 +25,7 @@
 | **Local-First / ARM64 Data Engineering & Lakehouse** | [`bonneagar/stacks/lakehouse/`](bonneagar/stacks/lakehouse/README.md) · [`dlt_sources/`](dlt_sources/README.md) · [`cocoindex_flows/`](cocoindex_flows/README.md) · [`packages/codeolas/`](packages/codeolas/README.md) | ClickHouse-free 24/7 Lakehouse (DuckLake + DuckDB `1.5.5` + Garage S3 + Lakekeeper Iceberg + LanceDB `EmbeddingGemma-2` + FalkorDB/Memgraph + Cognee/Graphiti), cache-first `@dlt.source` pipelines, CocoIndex `1.4` incremental flows, and Códeolas upstream change tracker |
 | **Typed Multimodal PDF/OCR & LLM Extraction** | [`baml_src/`](baml_src/README.md) · [`meaisinfhoghlaim/`](meaisinfhoghlaim/README.md) | `LazyPDFFactory` (Docling + VLM ensemble), **240** `.baml` schemas generating Python Pydantic + TypeScript Zod/Convex types, and RAGAS faithfulness `@asset_check` gates |
 | **Agentic Web Frontends & Property-Based UI Testing** | [`web/apps/cianfhoghlaim-nua/`](web/apps/cianfhoghlaim-nua/README.md) · `web/packages/a2ui/` · `tests/bombadil/` | React 19 + TanStack Start `1.0` + Hono/oRPC + CopilotKit + AG-UI `1.0` + A2UI bounded catalogs, zero-fallthrough Cloudflare Edge Workers, and **Antithesis Bombadil** LTL headless Chromium fuzzing |
-| **Google Antigravity, Gemini 4 & Local Gemma 4** | [`docs/ANTIGRAVITY-AND-ECOSYSTEM.md`](docs/ANTIGRAVITY-AND-ECOSYSTEM.md) · [`docs/examples/antigravity/`](docs/examples/antigravity/README.md) · `.agents/skills/` | **110** progressive-disclosure agent skills (`SKILL.md`), `/run-workflow` parallel Python scripts, `/teamwork` benchmark briefs, Paseo (`agy acp`), and strict 3-tier routing (Gemini 4 → Vertex → local Gemma 4 `:8888`) |
+| **Google Antigravity, Gemini 4 & Local Gemma 4** | [`docs/ANTIGRAVITY-AND-ECOSYSTEM.md`](docs/ANTIGRAVITY-AND-ECOSYSTEM.md) · [`docs/EXAMPLES-AND-WORKFLOWS.md`](docs/EXAMPLES-AND-WORKFLOWS.md) · [`.agents/skills/mcp-stack/SKILL.md`](.agents/skills/mcp-stack/SKILL.md) | **111** progressive-disclosure agent skills (`SKILL.md`), `/run-workflow` parallel Python scripts, `/teamwork` benchmark briefs, Deep Research IaC (`research:prompts:*`), Paseo (`agy acp`), and strict 3-tier routing (Gemini 4 → Vertex → local Gemma 4 `:8888`) |
 | **Celtic / Low-Resource NLP, Palaeography & Speech** | [`sruth/ciancheiltis/`](sruth/ciancheiltis/README.md) | British Isles & Celtic vernaculars (`ga`, `gd`, `cy`, `gv`, `kw`, `sco`, `nrf`, `br`), Gaois/Dúchas Seanchló HTR → Caighdeán alignment, CLARIN-UK UD pipelines, and Pipecat/MMS-TTS/Chatterbox dialect routing |
 | **British Isles Education, Law, OSINT & Rust MMO** | [`sruth/ciandlithe/`](sruth/ciandlithe/README.md) · [`sruth/cianchosaint/`](sruth/cianchosaint/README.md) · [`sruth/tuatha/`](sruth/tuatha/README.md) · [`sruth/crypteolas/`](sruth/crypteolas/README.md) | 8-subnation British Isles curriculum crosswalks (NCCA/CCEA/NCCE/SQA/WJEC), `ROI/NI/ENG` comparative statutory matrices, Two-Zone OSINT & PR-STV/FPTP electoral simulator, `crypteolas` vertical, and Rust SpacetimeDB + PixiJS/Babylon formative MMO |
 
@@ -74,14 +74,14 @@ flowchart TD
 - **Public Demo ([`demo.cianfhoghlaim.ie`](https://demo.cianfhoghlaim.ie) · [`workers.dev`](https://cianfhoghlaim-nua.cianmacliathain.workers.dev))** — `$0` Cloudflare Free-Tier Workers serving sanitized, zero-vault read-only JSON snapshots & interactive architecture visualisations (`cianlyons.co.uk`, `ciandeacy.co.uk`, and `cianfhoghlaim.ie` all 301-redirect here).
 - **24/7 Control Plane & Unified Lakehouse (`arm1-oci`)** — Pangolin EE `1.28.3`, Newt `1.22.2`, Gerbil, Pocket ID, TinyAuth, Komodo Core `v2.4.0` + Periphery, Infisical (`infisical.cianfhoghlaim.ie`), Forgejo (`git.cianfhoghlaim.ie`), Paseo (`paseo.cianfhoghlaim.ie`), and the ClickHouse-free Lakehouse (Garage S3 `:3900`, Postgres 16 pgvector `:5433`, Lakekeeper `:8181-8182`, LanceDB Namespace & Viewer, FalkorDB, Memgraph).
 - **Local Apple Silicon Compute (`bunchloch` M4 Max)** — Native macOS Unsloth Studio Gemma 4 (`:8888`), LiteLLM (`:4000`), `llama-swap`, Docling-Serve, Crawl4AI `0.9.6`, Marimo, local Infisical fallback (`:8081`), and air-gapped private vaults. Connects to `arm1-oci` Lakehouse via `mise run data:lakehouse:connect start`.
-- **Workspace Isolation Rules** — `../leabharlann` is a **read-only** external digital library (never write/delete). `./stedding` (`-> /Users/cianmacandeisigh/dev/stedding`) holds gitignored local state, GGUF weights, caches, and private vaults (`dlithe_vault`, `chosaint_vault`, `identity` — **zero external cloud egress**, local Tier-3 Gemma 4 `:8888` only). Code inside `sruth/<flow_A>/` must **never** import directly from `sruth/<flow_B>/`.
+- **Workspace Isolation Rules** — `../leabharlann` is a **read-only** external digital library (never write/delete). `./stedding` (`-> /Users/cianmacandeisigh/dev/stedding`) holds gitignored local state, GGUF weights, caches, relocated vendored mirrors (`stedding/reference_examples/`, `1.17 GB`), and private vaults (`dlithe_vault`, `chosaint_vault`, `identity` — **zero external cloud egress**, local Tier-3 Gemma 4 `:8888` only). Lakehouse mode resolution enforces this via [`dlt_sources/common/lakehouse_mode.py`](dlt_sources/common/lakehouse_mode.py) (`CIANFHOGHLAIM_LAKEHOUSE_MODE`), and OTEL cloud export drops private/vault spans via `filter/drop_private_vault` (health check moved `:8888 → :13133`). Code inside `sruth/<flow_A>/` must **never** import directly from `sruth/<flow_B>/`.
 
 ---
 
 ## Pillar 1 — Self-Hosted Zero-Trust Infrastructure (`bonneagar/`)
 
 - **115 Stack Directories (112 with `compose.yaml`):** Standardized around the 6-file [`GOLD_STANDARD`](bonneagar/stacks/GOLD_STANDARD.md) contract (`compose.yaml`, `sidecar.yaml`, `secrets.env`, `pangolin.yaml`, `blueprint.yaml`, `.env.example`), validated via `scripts/stack-doctor.sh` (`mise run devops:validate-stacks`).
-- **Komodo v2.4.0 Ed25519 PKI GitOps:** Declarative stack, server, procedure, and resource-sync TOMLs in [`bonneagar/komodo/`](bonneagar/komodo/README.md).
+- **Komodo v2.4.0 Ed25519 PKI GitOps & CI/CD:** Declarative stack, server, procedure, and resource-sync TOMLs in [`bonneagar/komodo/`](bonneagar/komodo/README.md), including [`deploy-dagster-oci.toml`](bonneagar/komodo/procedures/deploy-dagster-oci.toml) (parameterized `DAGSTER_OCI_IMAGE` rollout, health check, and `reloadWorkspace`), paired with [`.github/workflows/data-pipeline-ci.yaml`](.github/workflows/data-pipeline-ci.yaml) and the v7-migrated Dagger module (`bonneagar/dagger/cianfhoghlaim_dagger/__init__.py`, `#218`).
 - **Zero-Disk Secrets (`Infisical` + `Locket`):** Secrets live in Infisical (`infisical://dev-baile/...` in `.infisical.env`) and are hydrated into ephemeral `tmpfs` mounts (`/run/secrets/locket/secrets.env`) by `locket-shim` sidecars. Never hand-edit production `.env` files.
 - **4-Gate `arm1-oci` Pangolin Deploy Invariant (Zero-`502`):** Always run `bun run preflight:arm-oci` before `arm1-oci` mutations, attach routed stacks to `newt_default` via `compose.oci.yaml` (no Docker socket mount on `newt`), reconcile with `mise run devops:pangolin:reconcile-private` / `bonneagar/pangolin/apply-blueprint.sh`, and verify live upstreams via `mise run devops:pangolin:verify-upstreams -- --core-only`.
 - **Self-Hosted Pulumi State Policy (Never Pulumi Cloud):** 4-tier layout across `bonneagar`, `web`, and data-engineering: local `file://` (dev) → Garage S3 `s3://pulumi-state` (shared CI/multi-machine) → encrypted Google Drive Plane 3 DR archive → PlanetScale PostgreSQL metadata catalog. See [`docs/INFRASTRUCTURE-AND-DEPLOYMENT.md`](docs/INFRASTRUCTURE-AND-DEPLOYMENT.md).
@@ -105,7 +105,7 @@ The domain-agnostic core implements a **5-stage Dagster `dg` (`1.13+`) pipeline*
 
 - **10 Shared Python Workspace Packages ([`packages/`](packages/README.md)):** `agui-bridge`, `civic-resolver`, `codeolas`, `dlt-common`, `fleet`, `model-registry`, `observability`, `oss-browser`, `theming`, `web3-credentials`.
 - **Transferable [`DocumentSource`](meaisinfhoghlaim/document_factory/base.py) Enum:** Supports education (`NCCA`, `SEC`, `CCEA`, `DENI`, `CIRCULAR`, `TEXTBOOK`, `RESOURCE`, `ACADEMIC_ARCHIVE`), legal (`STATUTE`, `COURT_JUDGMENT`, `CIVIL_PLEADING`, `REGULATORY_FILING`), and defence/media (`POLICE_OSINT`, `CYBER_ADVISORY`, `MEDIA_CAPTURE`, `GENERIC`).
-- **Contract-First & Telemetry:** `mise run baml:generate` regenerates Python + TS clients; `mise run core:cocoindex:scan` enforces R1–R6 indexing hygiene; [`observability/`](observability/README.md) fans out to Langfuse v4, Logfire, MLflow `3.18.0`, and `structlog`.
+- **Contract-First, Deep Research IaC & Telemetry:** `mise run baml:generate` regenerates Python + TS clients (incl. [`deep_research_prompt_spec.baml`](baml_src/processing/research_corpus/deep_research_prompt_spec.baml), gated by [`prompt_gate.py`](scripts/deep_research/prompt_gate.py), [`dispatch_registry.py`](scripts/deep_research/dispatch_registry.py), [`iac_queue.py`](scripts/deep_research/iac_queue.py), and Dagster [`governance.py`](orchestration/defs/1_ingestion/deep_research/governance.py) via `mise run research:prompts:*`); `mise run core:cocoindex:scan` enforces R1–R6 indexing hygiene; [`observability/`](observability/README.md) and [`lineage_hook.py`](orchestration/defs/0_foundation/lineage_hook.py) fan out to Langfuse v4, Logfire (`filter/drop_private_vault` blocking `stedding/` cloud egress), MLflow `3.18.0` (`otlphttp/mlflow`), and `structlog`.
 - **Quarantine:** Non-British-Isles international trees stay isolated in [`_dormant_international/`](_dormant_international/README.md).
 
 ---
@@ -136,8 +136,8 @@ All LLM, VLM, and BAML callers route through `cianfhoghlaim.model_registry.MODEL
 | **Tier 2 (Fallback)** | Vertex AI Gemini | `GOOGLE_CLOUD_PROJECT` + ADC (alias `gemini-3.5-flash`) — enterprise cloud fallback |
 | **Tier 3 (Local / Private)** | Unsloth Studio Metal GPU (`:8888`) | `unsloth/gemma-4-26B-A4B-it-GGUF:UD-Q4_K_XL`, `E4B`, & `local/ocr/gemma-4-26B-A4B-vision` — zero-egress private `stedding/` vaults & offline OCR |
 
-- **Antigravity & Skills:** Rules load from [`GEMINI.md`](GEMINI.md) and [`AGENTS.md`](AGENTS.md) (`< 24 KB` cap checked via `python3 scripts/_antigravity_validate.py`), backed by **110** skills in `.agents/skills/*/SKILL.md`, custom domain subagents in `.agents/agents/`, and parallel `/run-workflow` scripts (see [`docs/ANTIGRAVITY-AND-ECOSYSTEM.md`](docs/ANTIGRAVITY-AND-ECOSYSTEM.md) and [`docs/examples/README.md`](docs/examples/README.md)).
-- **Search & MCP Surface:** Local semantic code search via CocoIndex Code (`bun run ccc:search`), upstream change tracking via `codeolas mcp`, docs knowledge graph via `cognee`, and live web extraction via **self-hosted Crawl4AI `0.9.6`** (`/mcp/sse`; Firecrawl optional/legacy via `USE_FIRECRAWL_FALLBACK=1`). Sync configs with `mise run sync:mcp-config`.
+- **Antigravity & Skills:** Rules load from [`GEMINI.md`](GEMINI.md) and [`AGENTS.md`](AGENTS.md) (`< 24 KB` cap checked via `python3 scripts/_antigravity_validate.py`), backed by **111** skills in `.agents/skills/*/SKILL.md` (incl. [`mcp-stack`](.agents/skills/mcp-stack/SKILL.md)), custom domain subagents in `.agents/agents/`, and parallel `/run-workflow` scripts (see [`docs/ANTIGRAVITY-AND-ECOSYSTEM.md`](docs/ANTIGRAVITY-AND-ECOSYSTEM.md) and [`docs/EXAMPLES-AND-WORKFLOWS.md`](docs/EXAMPLES-AND-WORKFLOWS.md)).
+- **Search, Fresh-Context & MCP Surface:** Local semantic code search via CocoIndex Code (`bun run ccc:search`), upstream change tracking via `codeolas mcp` + `mise run context:fresh`, docs knowledge graph via `cognee`, and live web extraction via **self-hosted Crawl4AI `0.9.6`** (Streamable HTTP `/mcp`, `allow_domains` guard in `oss-browser`; Firecrawl optional/legacy via `USE_FIRECRAWL_FALLBACK=1`). Smoke-check core MCPs with `mise run mcp:smoke:core` and sync configs with `mise run sync:mcp-config`.
 - **Paseo, ADK Web Studio & OpenSpec v2.3:** Self-hosted **Paseo** (`:6767`, `https://paseo.cianfhoghlaim.ie`, [`agents/antigravity_sdk/`](agents/antigravity_sdk/__init__.py)) drives `agy acp` across isolated Git worktrees; **DeepMind ADK Web Studio** (`:8020`, `https://adk.cianfhoghlaim.ie`, `google-adk >= 2.16`) debugs agent graphs; and **OpenSpec v2.3** ([`openspec/README.md`](openspec/README.md)) governs **217** `specs/` and **16** active `changes/` dirs (`589` archived) alongside `epic-01`..`epic-10` in [`openspec/ACTIVE_ROADMAP.md`](openspec/ACTIVE_ROADMAP.md).
 
 ---
@@ -208,8 +208,11 @@ mise run core:verify                     # Omnibus verification (indexing + data
 
 ```bash
 bun run ccc:search "DocumentSource"      # Semantic code search via CocoIndex Code
+mise run mcp:smoke:core                  # Verify core MCP servers (incl. Crawl4AI /mcp)
+mise run context:fresh                   # Run Códeolas + upstream fresh-context sync
+mise run research:prompts:verify         # Verify Deep Research IaC prompts (zero Zone-B egress)
 mise run core:index:health               # CocoIndex 1.4 codebase_indexing + ccc freshness
-mise run core:lint:skills                # Validate all 110 .agents/skills/*/SKILL.md
+mise run core:lint:skills                # Validate all 111 .agents/skills/*/SKILL.md
 mise run core:lint:readmes               # Validate README coverage & zero broken relative links
 mise run core:cocoindex:scan             # R1–R6 CocoIndex hygiene gate
 mise run openspec:validate-all           # Strict OpenSpec v2.3 validation (217 specs + active changes)
@@ -253,7 +256,7 @@ mise run core:ci                         # Full canonical CI gate
 | [`cocoindex_flows/`](cocoindex_flows/README.md) | CocoIndex `1.4` indexing flows (`google/embeddinggemma-2` 768-d `bfloat16` + LanceDB/FalkorDB) |
 | `data/` | Local development DuckDB/LanceDB fixtures & BIEP outputs |
 | [`dlt_sources/`](dlt_sources/README.md) | `dlt` `1.33+` ingestion sources, destinations & cache-first HTTP helpers |
-| [`docs/`](docs/README.md) | Master documentation hub (11 root handbooks + `assets/`, `examples/`, `research/`, `stacks/`) |
+| [`docs/`](docs/README.md) | Master documentation hub (**18** root `UPPER-KEBAB.md` handbooks + `assets/`, `examples/`, `research/`, `stacks/`) |
 | [`meaisinfhoghlaim/`](meaisinfhoghlaim/README.md) | Transferable `LazyPDFFactory` (`DocumentSource`), 4-path OCR/VLM ensemble, `MODEL_REGISTRY`, alignment & Unsloth training |
 | `mise-tasks/` | Modular file-based `mise` task runners across `core`, `data`, `devops`, `ml`, `web`, and `bonneagar` |
 | [`motherduck/`](motherduck/README.md) | MotherDuck analytical SQL Dives & scheduled Flights |
@@ -264,7 +267,7 @@ mise run core:ci                         # Full canonical CI gate
 | [`packages/`](packages/README.md) | **10** shared Python `uv` workspace packages (incl. [`codeolas`](packages/codeolas/README.md) source tracker) |
 | [`scripts/`](scripts/README.md) | Validation, linting, stack-doctor, secret hydration & lakehouse bootstrap scripts |
 | `sruth/` | **6** strictly isolated domain verticals (`ciancheiltis`, `cianchosaint`, `ciandlithe`, `crypteolas`, `gemini_hackathon`, `tuatha`) |
-| `stedding/` & `downloads/` | Gitignored symlinks to local lakehouse state, ingest queues, GGUF weights & private vaults |
+| `stedding/` & `downloads/` | Gitignored symlinks to local lakehouse state, `stedding/reference_examples/` (`1.17 GB` vendored mirrors), ingest queues, GGUF weights & private vaults |
 | `storage/` & `templates/` | Local runtime session state (`storage/sessions/`) and repository workflow templates |
 | `tests/` | `pytest` unit/integration suites & Bombadil PBT UI tests |
 | [`web/`](web/README.md) | Unified TanStack Start `1.0` app (`web/apps/cianfhoghlaim-nua/`), Hono+oRPC gateway (`web/hono-api/`), shared `web/packages/*` |
@@ -282,45 +285,32 @@ The maintainer's verified credentials live in [`cian_mac_an_déisigh_uí_liathá
 
 ---
 
-## Live Browser Case Study — Google AI Multi-Surface Architecture & British Isles Significance
+### Consolidated Root Handbooks (`docs/*.md`)
 
-> **Source:** [`instagram.com/p/DhN5YaOCGsh`](https://www.instagram.com/p/DhN5YaOCGsh/?img_index=1) (`@whistlingmilk`, December 21, 2026 · 3-slide carousel) · **Caption link:** [`share.gemini.google/IrBH0q62uAT8`](https://share.gemini.google/IrBH0q62uAT8)  
-> **Pipeline:** Ingested via live Chrome CDP browser inspection → gitignored local lakehouse scratch (`stedding/lakehouse/instagram_media/DhN5YaOCGsh/slide_{1..3}.jpg`, zero login/CAPTCHA bypass) → transcribed visually via multimodal `read_file`, aligned with [`dlt_sources/instagram_adfree_collector.py`](dlt_sources/instagram_adfree_collector.py) (`collector_tier="browser_use_cdp"`, `media_format="carousel_explainer"`) and [`dlt_sources/instagram_export.py`](dlt_sources/instagram_export.py).
+| Handbook | Scope |
+|:--|:--|
+| [`docs/STACKS-CATALOG.md`](docs/STACKS-CATALOG.md) | Thematic index of generated Docker Compose stack docs under `docs/stacks/` |
+| [`docs/EXAMPLES-AND-WORKFLOWS.md`](docs/EXAMPLES-AND-WORKFLOWS.md) | Consolidated index of runnable Antigravity prompts, workflows, and CocoIndex agent instructions |
+| [`docs/RESEARCH-AGENTS-AND-EXTRACTION.md`](docs/RESEARCH-AGENTS-AND-EXTRACTION.md) | BAML, Crawl4AI, CocoIndex, DLT, Dagster, Pydantic AI, Cognee, Graphiti, Memgraph, and agentic workflow research |
+| [`docs/RESEARCH-CELTIC-AND-EDUCATION.md`](docs/RESEARCH-CELTIC-AND-EDUCATION.md) | ML/LLM, British Isles education, Celtic language, geospatial, infrastructure, and `leabharlann` brief research |
+| [`docs/RESEARCH-LAKEHOUSE-AND-STORAGE.md`](docs/RESEARCH-LAKEHOUSE-AND-STORAGE.md) | DuckDB, DuckLake, MotherDuck, Iceberg, LakeFS, LanceDB, OLake, RisingWave, Ibis, and Feast research |
+| [`docs/RESEARCH-WEB-AND-GAME.md`](docs/RESEARCH-WEB-AND-GAME.md) | Frontend frameworks, Marimo reactive notebooks, Gradio/Evidence, TanStack, and Túatha game/media research |
 
-Google's subscription architecture consolidates conversational reasoning, local agentic filesystem execution, remote GPU virtual machines, and multi-terabyte cloud persistence into a single billing tier—allocating compute across four distinct execution environments simultaneously.
+---
 
-### 1. Tier Specifications & UK Student Economics
+## Live Browser Case Study — Google AI Multi-Surface Architecture
 
-| Resource / Environment | Google AI Plus | Google AI Pro | Google AI Ultra (5× / 20×) |
-|:--|:--|:--|:--|
-| **UK Standard Price** | £4.49 / mo | £18.99 / mo | £79.99 / mo (5×) or £189.99 / mo (20×) |
-| **UK Student Offer** | **£0 / mo for 12 months** (promotional window through 31 Dec 2026 via SheerID) | **Up to 70% off** (up to 4 yrs, incl. YouTube Premium bundle options) | Standard retail rate (no student discount) |
-| **Gemini Web & Context** | 2× Free limits; 128k context; Gemini Helium | 4× Free limits; **1M-token context** (~1,500 pages / 30k lines of code); Gemini Neon | **5×–20× Pro limits**; 1M+ context; **Gemini Carbon** & priority Deep Think |
-| **Google Antigravity** | Base access | Expanded agentic rate limits | **5× or 20× Pro quotas**; remote agents & third-party Vertex AI Model Garden access |
-| **Google Colab Compute** | 50 CCUs / mo | 200 CCUs / mo; higher-tier GPUs & longer runtimes | **1,000–2,000 CCUs / mo**; background VM execution & L4/A100/H100 GPUs |
-| **Cloud Storage & Extras** | 400 GB Drive/Gmail/Photos | **5 TB** storage; YouTube Premium Lite; Google Home Premium (Standard) | **20–30 TB** storage; YouTube Premium Family; Google Home Premium (Advanced); monthly GCP credits |
-
-### 2. Multi-Surface Compute Architecture (One Subscription, Four Environments)
-- **`gemini.google.com`, Long-Context Reasoning & Deep Research:** 1,000,000-token context window for full-repo or 1,500-page corpus ingestion, autonomous Deep Research fan-out, expanded NotebookLM limits (up to 600 sources on Ultra), and native Docs/Sheets/Gmail/Drive execution.
-- **Google Antigravity (Local Filesystem Automation Beyond CS):** Direct filesystem, terminal, and browser-verification tooling—equally useful for researchers, educators, legal analysts, and archivists auditing folders, enforcing naming conventions, deduplicating files, and extracting tabular PDF metadata.
-- **Google Colab as a Headless Remote GPU Computer:** Unused CCUs roll over up to 90 days; at late-2026 metering rates, 200 CCUs on AI Pro yield roughly ~187 hrs on T4, ~130 hrs on L4, ~38 hrs on 40 GB A100, or ~11 hrs on H100. Via `google-colab-cli` + `colab-mcp`, Colab runs as an on-demand remote Linux/GPU VM (with background execution on Ultra after closing the laptop lid).
-- **Persistent Multi-Terabyte Cloud Backing (Google Drive):** 5 TB (Pro) / 20–30 TB (Ultra) turns Google Drive into persistent object/checkpoint storage for model checkpoints, Parquet/DuckDB datasets, and media archives across ephemeral GPU sessions (shareable with up to five household accounts).
-
-### 3. Hardware–Software Convergence: Apple Silicon & Gemini-Powered Siri
-- Following the **January 2026 Apple–Google partnership**, Apple selected Gemini to power its rebuilt Siri architecture and next-generation Apple Intelligence foundation models.
-- Three architectural layers: (1) **Private Cloud Compute & weights isolation** on stateless Apple Silicon server clusters with cryptographic attestation and zero persistent request logging; (2) **Google custom TPU/fibre infrastructure scale**; and (3) **client–cloud division of labour** (local unified memory, voice dictation & UNIX terminal compatibility on Apple Silicon; CUDA training, batch inference, and TB-scale persistence offloaded to Colab + Google Drive).
-
-### 4. Strategic & National Security Significance in the British Isles
-- **Google DeepMind & UK National Cyber Resilience:** Under the **December 2025 MoU** between UK DSIT and Google DeepMind (aligned with the US–UK Tech Prosperity Deal), DeepMind collaborates with the **UK AI Security Institute (AISI)** on frontier safety evaluations, autonomous cyber defence (*Big Sleep* and *CodeMender*), UK Incubator for AI (*Extract*), scientific models (*AlphaFold*, *AlphaGenome*, *AlphaEvolve*), and educational AI trials in **Northern Ireland**.
-- **Apple UK Investment:** Over **£18 billion** over five years, doubling UK engineering headcount (~550,000 jobs supported) with London R&D focused on Apple Intelligence, Siri, and Private Cloud Compute.
-- **All-Island & UK–EU Regulatory Anchoring (Dublin–Cork–Belfast–London):** Google's EMEA HQ in **Dublin** and Apple's 45-year **Cork** campus (6,000+ staff) + Dublin office anchor EU data governance and supply-chain security alongside UK safety research.
+> **Source:** [`instagram.com/p/DhN5YaOCGsh`](https://www.instagram.com/p/DhN5YaOCGsh/?img_index=1) (`@whistlingmilk`, Dec 21, 2026) · **Pipeline:** Chrome CDP → gitignored `stedding/lakehouse/instagram_media/` → aligned with [`dlt_sources/instagram_adfree_collector.py`](dlt_sources/instagram_adfree_collector.py) and [`dlt_sources/instagram_export.py`](dlt_sources/instagram_export.py).
+>
+> Summary of Google AI Plus/Pro/Ultra multi-surface tiers (`gemini.google.com`, Antigravity, Colab CCUs, Drive persistence), Apple Silicon Private Cloud Compute alignment, and British Isles regulatory/cyber resilience significance. See [`docs/ANTIGRAVITY-AND-ECOSYSTEM.md`](docs/ANTIGRAVITY-AND-ECOSYSTEM.md) for the active platform playbook and 3-tier routing policy.
 
 ---
 
 ## Documentation & Licensing
 
-- **Documentation Hub:** [`docs/README.md`](docs/README.md) · **Onboarding & Cheatsheet:** [`docs/ONBOARDING-AND-CHEATSHEET.md`](docs/ONBOARDING-AND-CHEATSHEET.md) · **Infrastructure & Deployment:** [`docs/INFRASTRUCTURE-AND-DEPLOYMENT.md`](docs/INFRASTRUCTURE-AND-DEPLOYMENT.md)
-- **Forking & Monorepo Boundaries:** [`docs/MONOREPO-AND-SRUTH.md`](docs/MONOREPO-AND-SRUTH.md) · **Antigravity & AI Ultra Playbook:** [`docs/ANTIGRAVITY-AND-ECOSYSTEM.md`](docs/ANTIGRAVITY-AND-ECOSYSTEM.md) · **Security, Pangolin & Secrets:** [`docs/SECURITY-SECRETS-AND-EDGE.md`](docs/SECURITY-SECRETS-AND-EDGE.md)
+- **Documentation Hub:** [`docs/README.md`](docs/README.md) · **Onboarding & Cheatsheet:** [`docs/ONBOARDING-AND-CHEATSHEET.md`](docs/ONBOARDING-AND-CHEATSHEET.md) · **Infrastructure & Deployment:** [`docs/INFRASTRUCTURE-AND-DEPLOYMENT.md`](docs/INFRASTRUCTURE-AND-DEPLOYMENT.md) · **Stacks Catalog:** [`docs/STACKS-CATALOG.md`](docs/STACKS-CATALOG.md)
+- **Forking & Monorepo Boundaries:** [`docs/MONOREPO-AND-SRUTH.md`](docs/MONOREPO-AND-SRUTH.md) · **Antigravity & AI Ultra Playbook:** [`docs/ANTIGRAVITY-AND-ECOSYSTEM.md`](docs/ANTIGRAVITY-AND-ECOSYSTEM.md) · **Examples & Workflows:** [`docs/EXAMPLES-AND-WORKFLOWS.md`](docs/EXAMPLES-AND-WORKFLOWS.md) · **Security, Pangolin & Secrets:** [`docs/SECURITY-SECRETS-AND-EDGE.md`](docs/SECURITY-SECRETS-AND-EDGE.md)
+- **Consolidated Research:** [`Agents & Extraction`](docs/RESEARCH-AGENTS-AND-EXTRACTION.md) · [`Celtic & Education`](docs/RESEARCH-CELTIC-AND-EDUCATION.md) · [`Lakehouse & Storage`](docs/RESEARCH-LAKEHOUSE-AND-STORAGE.md) · [`Web & Game`](docs/RESEARCH-WEB-AND-GAME.md)
 - **Agent Rules:** [`AGENTS.md`](AGENTS.md) · [`GEMINI.md`](GEMINI.md) · [`openspec/ACTIVE_ROADMAP.md`](openspec/ACTIVE_ROADMAP.md)
 - **Curriculum Parallel Indexing:** [`docs/CURRICULUM-AND-BIEP.md`](docs/CURRICULUM-AND-BIEP.md)
 - **License:** Licensed under **Business Source License 1.1 (`BUSL-1.1`)** — non-commercial, cultural preservation, academic, and public-body research grants per [`LICENSE.md`](LICENSE.md) (Change License: `AGPL-3.0` after 4 years on explicitly tagged files).
