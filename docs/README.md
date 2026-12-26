@@ -46,6 +46,7 @@ Zero PDFs are copied into `cianfhoghlaim`. Generated read-only via `uv run pytho
 - [`research/LEABHARLANN-LAKEHOUSE-AND-AGENTIC-WIRING.md`](research/LEABHARLANN-LAKEHOUSE-AND-AGENTIC-WIRING.md) — end-to-end map: `leabharlann/` → DLT (`leabharlann_mirror.py`, `zotero.py`, `uog_personal_archive.py`) → CocoIndex → Dagster L1–L3 → DuckLake/LanceDB → ADK (`personal_archive_module_assistant.py`, `cross_archive_graph.py`)
 - [`research/LEABHARLANN-ZOTERO-MIRROR.md`](research/LEABHARLANN-ZOTERO-MIRROR.md) — 167 entries linked to `blob/leabharlann-main/zotero/...`
 - [`research/LEABHARLANN-UOG-MATA-MIRROR.md`](research/LEABHARLANN-UOG-MATA-MIRROR.md) — 523 `ollscoil_na_gaillimhe/mata/` module entries + 17 top-level `mata/` textbooks linked to `blob/leabharlann-main/...`
+- [`research/ACADEMIC-CONTEXT-SOURCE.md`](research/ACADEMIC-CONTEXT-SOURCE.md) — **reorganized academic context source** (575 resources from the 6 UoG `mata` modules + `zotero` mapped into 6 Cianfhoghlaim pillars via `dlt_sources/local/academic_context_source.py`, loaded locally into `stedding/lakehouse/academic_context.duckdb`)
 
 ---
 
