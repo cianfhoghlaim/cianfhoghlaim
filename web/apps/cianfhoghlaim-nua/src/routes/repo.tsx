@@ -166,26 +166,32 @@ export function RepoExplorerPage(): React.ReactElement {
 
           {/* Main content */}
           <div className="min-w-0 space-y-6">
-            {/* Directory stats */}
+            {/* Directory stats — uniform 4-card KPI strip */}
             <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="cf-card p-3.5">
+              <div className="cf-card flex h-full flex-col justify-between p-4">
                 <div className="cf-eyebrow">Files</div>
-                <div className="mt-1 text-xl font-bold">{formatCount(activeNode.fileCount)}</div>
+                <div className="cf-display mt-1 text-2xl font-bold text-[var(--cf-text)]">
+                  {formatCount(activeNode.fileCount)}
+                </div>
               </div>
-              <div className="cf-card p-3.5">
+              <div className="cf-card flex h-full flex-col justify-between p-4">
                 <div className="cf-eyebrow">Size</div>
-                <div className="mt-1 text-xl font-bold">{formatSize(activeNode.sizeKb)}</div>
+                <div className="cf-display mt-1 text-2xl font-bold text-[var(--cf-text)]">
+                  {formatSize(activeNode.sizeKb)}
+                </div>
               </div>
-              <div className="cf-card p-3.5">
+              <div className="cf-card flex h-full flex-col justify-between p-4">
                 <div className="cf-eyebrow">Child dirs</div>
-                <div className="mt-1 text-xl font-bold">{formatCount(children.length)}</div>
+                <div className="cf-display mt-1 text-2xl font-bold text-[var(--cf-text)]">
+                  {formatCount(children.length)}
+                </div>
               </div>
-              <div className="cf-card p-3.5">
+              <div className="cf-card flex h-full flex-col justify-between p-4">
                 <div className="cf-eyebrow">Demo feeds</div>
-                <div className="mt-1 flex flex-wrap gap-1">
+                <div className="mt-1.5 flex flex-wrap gap-1">
                   {(activeNode.feeds ?? []).length > 0 ? (
                     (activeNode.feeds ?? []).map((sec) => (
-                      <a key={sec} href={`/demo#${sec}`} className="cf-chip">
+                      <a key={sec} href={`/demo#${sec}`} className="cf-chip cf-chip-gold">
                         {DEMO_SECTION_LABELS[sec] ?? sec}
                       </a>
                     ))
@@ -240,7 +246,7 @@ export function RepoExplorerPage(): React.ReactElement {
                 {viewMode === "treemap" ? (
                   <RepoTreemap node={activeNode} />
                 ) : (
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     {children.map((child) => {
                       const tp = normalizePath(child.path);
                       return (
@@ -248,20 +254,25 @@ export function RepoExplorerPage(): React.ReactElement {
                           key={child.path}
                           to={"/repo" as never}
                           search={(tp ? { path: tp } : {}) as never}
-                          className="rounded-lg border border-[var(--cf-border)] p-3 text-xs transition hover:border-[var(--cf-accent)]"
+                          className="cf-card cf-card-interactive flex h-full flex-col p-4 text-xs"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="truncate font-mono font-semibold text-[var(--cf-text)]">
-                              {child.readme ? "📘 " : ""}
+                            <span className="truncate font-mono text-sm font-bold text-[var(--cf-text)]">
                               {child.name}/
                             </span>
-                            <span className="shrink-0 cf-muted">
+                            <span className="shrink-0 font-mono text-[10px] cf-muted">
                               {formatCount(child.fileCount)}
                             </span>
                           </div>
-                          {child.description ? (
-                            <p className="mt-1 line-clamp-2 cf-muted">{child.description}</p>
-                          ) : null}
+                          <p className="mt-1.5 line-clamp-2 leading-relaxed cf-muted">
+                            {child.description ?? `${formatSize(child.sizeKb)} indexed`}
+                          </p>
+                          <div className="mt-auto flex items-center justify-between gap-2 border-t border-[var(--cf-border)] pt-2.5 text-[11px]">
+                            <span className={child.readme ? "font-semibold text-[var(--cf-accent)]" : "cf-muted"}>
+                              {child.readme ? "Has README" : "Explore dir"}
+                            </span>
+                            <span className="cf-muted">→</span>
+                          </div>
                         </Link>
                       );
                     })}

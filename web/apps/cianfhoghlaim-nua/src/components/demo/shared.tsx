@@ -91,7 +91,7 @@ export function Card({
 
 export function Stat({ label, value, sub }: { label: string; value: React.ReactNode; sub?: string }): React.ReactElement {
   return (
-    <div className="rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface-2)] px-3 py-2.5">
+    <div className="flex h-full flex-col justify-between rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface-2)] px-3 py-2.5">
       <div className="cf-display text-xl font-bold text-[var(--cf-text)]">{value}</div>
       <div className="cf-eyebrow mt-0.5 text-[10px]">{label}</div>
       {sub ? <div className="text-[11px] text-[var(--cf-text-muted)]">{sub}</div> : null}

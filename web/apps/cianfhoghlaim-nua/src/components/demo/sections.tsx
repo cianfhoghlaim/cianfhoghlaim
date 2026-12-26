@@ -101,19 +101,19 @@ export function useShowcaseSnapshot(): ShowcaseState {
 /* -------------------------------- 1. pipeline ------------------------------- */
 
 const PIPELINE_STAGES = [
-  { stage: "1. Ingest", pkg: "dlt", path: "dlt_sources/", detail: "Cache-first portals, APIs and filesystem sources, written as idempotent merge tables." },
-  { stage: "2. Extract", pkg: "BAML", path: "baml_src/", detail: "Typed schemas turn PDFs and pages into validated structured records." },
-  { stage: "3. Index", pkg: "CocoIndex", path: "cocoindex_flows/", detail: "Incremental embeddings so only changed documents are re-processed." },
-  { stage: "4. Store", pkg: "DuckLake / LanceDB", path: "bonneagar/stacks/lakehouse/", detail: "DuckDB tables, Garage S3 objects, vector and graph stores." },
-  { stage: "5. Serve", pkg: "Dagster / TanStack", path: "orchestration/", detail: "Orchestration, notebooks, agents and this web app." },
+  { stage: "01 · Ingest", pkg: "dlt", path: "dlt_sources/", detail: "Cache-first portals, APIs and filesystem sources, written as idempotent merge tables." },
+  { stage: "02 · Extract", pkg: "BAML", path: "baml_src/", detail: "Typed schemas turn PDFs and pages into validated structured records." },
+  { stage: "03 · Index", pkg: "CocoIndex", path: "cocoindex_flows/", detail: "Incremental embeddings so only changed documents are re-processed." },
+  { stage: "04 · Store", pkg: "DuckLake / LanceDB", path: "bonneagar/stacks/lakehouse/", detail: "DuckDB tables, Garage S3 objects, vector and graph stores." },
+  { stage: "05 · Serve", pkg: "Dagster / TanStack", path: "orchestration/", detail: "Orchestration, notebooks, agents and this web app." },
 ] as const;
 
 const MODEL_TIERS = [
-  { tier: "1A", name: "Gemini 4 Carbon", role: "Architecture, legal and security reasoning" },
-  { tier: "1B", name: "Gemini 4 Neon", role: "Default multimodal, OCR and BAML extraction" },
-  { tier: "1C", name: "Gemini 4 Hydrogen", role: "High-fan-out sweeps, migrations, link checks" },
-  { tier: "2", name: "Vertex AI Gemini", role: "Enterprise cloud fallback" },
-  { tier: "3", name: "Local Gemma 4", role: "Zero-egress private work on the local machine" },
+  { tier: "1A", name: "Gemini 4 Carbon", role: "Architecture, legal and security reasoning", zone: "Cloud · Public" },
+  { tier: "1B", name: "Gemini 4 Neon", role: "Default multimodal, OCR and BAML extraction", zone: "Cloud · Public" },
+  { tier: "1C", name: "Gemini 4 Hydrogen", role: "High-fan-out sweeps, migrations, link checks", zone: "Cloud · Public" },
+  { tier: "2", name: "Vertex AI Gemini", role: "Enterprise cloud fallback", zone: "Cloud · Fallback" },
+  { tier: "3", name: "Local Gemma 4", role: "Zero-egress private work on the local machine", zone: "Local · :8888" },
 ] as const;
 
 export function PipelineSection({ state }: { state: ShowcaseState }): React.ReactElement {
@@ -125,20 +125,23 @@ export function PipelineSection({ state }: { state: ShowcaseState }): React.Reac
       lead="Five stages turn public documents into queryable data. Each stage lives in its own top-level directory; the counts below come from the repository snapshot taken at deploy time."
       repoPaths={["dlt_sources", "baml_src", "cocoindex_flows", "orchestration"]}
     >
-      <ol className="grid grid-cols-1 gap-3 md:grid-cols-5">
+      <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {PIPELINE_STAGES.map((s) => (
-          <li key={s.stage} className="cf-card p-3.5">
+          <li key={s.stage} className="cf-card flex h-full flex-col p-3.5">
             <div className="cf-eyebrow text-[11px] text-[var(--cf-accent)]">{s.stage}</div>
-            <div className="mt-0.5 text-sm font-semibold text-[var(--cf-text)]">{s.pkg}</div>
+            <div className="mt-1 text-sm font-semibold text-[var(--cf-text)]">{s.pkg}</div>
             <p className="mt-1 text-xs leading-relaxed text-[var(--cf-text-muted)]">{s.detail}</p>
-            <a href={repoHref(s.path)} className="cf-link mt-2 inline-block font-mono text-[11px] hover:underline">
-              {s.path}
+            <a
+              href={repoHref(s.path)}
+              className="cf-link mt-auto inline-block pt-2.5 font-mono text-[11px] hover:underline"
+            >
+              {s.path} →
             </a>
           </li>
         ))}
       </ol>
       {m ? (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           <Stat label="DLT source groups" value={fmt(m.dlt_source_groups)} />
           <Stat label="BAML schema dirs" value={fmt(m.baml_src_dirs)} />
           <Stat label="CocoIndex flow dirs" value={fmt(m.cocoindex_flow_dirs)} />
@@ -148,17 +151,22 @@ export function PipelineSection({ state }: { state: ShowcaseState }): React.Reac
         <Unavailable what="The repository metrics snapshot" />
       ) : null}
       <Card title="Three-tier model routing">
-        <ul className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2 lg:grid-cols-5">
+        <ul className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2 lg:grid-cols-5">
           {MODEL_TIERS.map((t) => (
-            <li key={t.tier} className="rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface-2)] p-2.5">
-              <div className="font-semibold text-[var(--cf-text)]">
-                <span className="text-[var(--cf-gold)]">Tier {t.tier}</span> · {t.name}
+            <li
+              key={t.tier}
+              className="flex h-full flex-col rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface-2)] p-3"
+            >
+              <div className="cf-eyebrow text-[10px] text-[var(--cf-gold)]">Tier {t.tier}</div>
+              <div className="mt-0.5 font-semibold text-[var(--cf-text)]">{t.name}</div>
+              <div className="mt-1 text-[var(--cf-text-muted)]">{t.role}</div>
+              <div className="mt-auto pt-2 font-mono text-[10px] text-[var(--cf-text-muted)]">
+                {t.zone}
               </div>
-              <div className="mt-0.5 text-[var(--cf-text-muted)]">{t.role}</div>
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-xs text-[var(--cf-text-muted)]">
+        <p className="mt-2.5 text-xs text-[var(--cf-text-muted)]">
           Private material never leaves the local machine; only public sources are sent to cloud models.
         </p>
       </Card>
@@ -366,17 +374,17 @@ export function ResearchSection({ state }: { state: ShowcaseState }): React.Reac
               Browse docs/academic/ →
             </a>
           </div>
-          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
             {(academic.pillars ?? []).map((p) => (
-              <li key={p.id}>
+              <li key={p.id} className="h-full">
                 <a
                   href={repoHref(`docs/academic/${p.id}`)}
-                  className="block rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface-2)] p-2.5 text-xs transition hover:border-[var(--cf-accent)]"
+                  className="flex h-full flex-col rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface-2)] p-3 text-xs transition hover:border-[var(--cf-accent)]"
                 >
                   <div className="truncate font-mono font-semibold text-[var(--cf-text)]">
                     {p.id}/
                   </div>
-                  <div className="mt-0.5 text-[11px] text-[var(--cf-text-muted)]">
+                  <div className="mt-auto pt-2 text-[11px] text-[var(--cf-text-muted)]">
                     {fmt(p.pdf_count)} PDFs · {fmt(p.file_count)} files · {p.size_mb} MB
                   </div>
                 </a>
@@ -457,15 +465,27 @@ export function NotebooksSection(): React.ReactElement {
     >
       {status === "unavailable" ? <Unavailable what="The notebook manifest" /> : null}
       {list.length > 0 ? (
-        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((nb) => (
-            <li key={nb.name} className="flex items-center justify-between gap-2 rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface)] px-3 py-2 text-xs">
-              <span className="truncate font-mono text-[var(--cf-text)]" title={nb.name}>{nb.name}</span>
-              <span className="flex shrink-0 gap-2">
-                <a href={`/notebooks/${nb.name}/wasm/`} target="_blank" rel="noreferrer" className="font-semibold text-[var(--cf-accent)] hover:underline">
-                  Open
+            <li key={nb.name} className="cf-card flex h-full flex-col p-3 text-xs">
+              <span className="truncate font-mono font-semibold text-[var(--cf-text)]" title={nb.name}>
+                {nb.name}
+              </span>
+              <span className="mt-auto flex items-center justify-between gap-2 pt-2.5">
+                <a
+                  href={`/notebooks/${nb.name}/wasm/`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-semibold text-[var(--cf-accent)] hover:underline"
+                >
+                  Open WASM →
                 </a>
-                <a href={`${GITHUB_REPO}/blob/main/notebooks/${nb.name}.py`} target="_blank" rel="noreferrer" className="text-[var(--cf-text-muted)] hover:underline">
+                <a
+                  href={`${GITHUB_REPO}/blob/main/notebooks/${nb.name}.py`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[var(--cf-text-muted)] hover:underline"
+                >
                   Source
                 </a>
               </span>
