@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-26T20:35:07.548Z",
-  "commit": "ea50e1ec9",
+  "generated_at": "2026-12-26T20:36:49.033Z",
+  "commit": "8538fdf29",
   "readme_count": 309,
   "truncated_readmes": [],
-  "skipped_dir_count": 740,
-  "skipped_file_count": 845,
+  "skipped_dir_count": 733,
+  "skipped_file_count": 569,
   "skipped_dirs": [
     {
       "path": "__pycache__",
@@ -981,34 +981,6 @@
     },
     {
       "path": "dlt_sources/tuatha/wheel_of_time/__pycache__",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "docs/examples/google_examples/adk-examples/adk-recipes/.git",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "docs/research/clones/dlt/small-data-sf-2025/.dlt",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "docs/research/clones/game/SpacetimeDB/crates/bindings-csharp/Runtime/build",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "docs/research/clones/infrastructure/dagger/dot.nix/dist",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "docs/research/clones/infrastructure/dagger/rawkode-academy/content/technologies/bank-vaults",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "docs/research/clones/infrastructure/dagger/rawkode-academy/projects/rawkode.academy/identity",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "docs/research/clones/marimo/marimo/youtube-material/.git",
       "reason": "excluded_rule"
     },
     {
@@ -2005,6 +1977,34 @@
     },
     {
       "path": "sruth/cianchosaint/dlt_sources/official_media_cianchosaint/ggy/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/official_media_cianchosaint/hmgcc/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/official_media_cianchosaint/iom/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/official_media_cianchosaint/jsy/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/official_media_cianchosaint/sct/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/official_media_cianchosaint/tests/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/official_media_cianchosaint/wls/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/road_safety/__pycache__",
       "reason": "excluded_rule"
     }
   ]

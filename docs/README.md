@@ -59,8 +59,8 @@ Keep edits inside **authored** documentation and never treat vendored snapshots 
 | Path | Status | Policy |
 |:--|:--|:--|
 | `docs/*.md` (12 handbooks + `README.md`), `docs/assets/`, `docs/stacks/`, `docs/examples/antigravity/` | **Authored (tracked)** | Edit directly; verify zero broken relative links via `python3 scripts/lint_readmes.py` |
-| `docs/examples/google_examples/` | **Vendored upstream mirror** | Read-only ADK recipe collection (3,971 files / 452 MB) — hydrate new mirrors into gitignored `stedding/reference_examples/` |
-| `docs/research/clones/` | **Cloned upstream repos (gitignored)** | Local third-party clones — read-only reference, never commit |
+| `stedding/reference_examples/google_examples_docs_migrated/` | **Upstream mirror (relocated, gitignored)** | Read-only ADK recipe collection (3,971 files / 452 MB), moved out of `docs/examples/google_examples/` |
+| `stedding/reference_examples/research_clones/` | **Cloned upstream repos (relocated, gitignored)** | Local third-party clones (23,556 files / 718 MB), moved out of `docs/research/clones/` |
 | `docs/research/{cocoindex,marimo,web,dagster,lakefs,lance,...}/` | **Vendored / scraped snapshots** | Reference snapshots — do not edit upstream READMEs (index lives at [`research/README.md`](research/README.md)) |
 | `../leabharlann` | **Separate read-only repo** | External digital library & research corpus — **NEVER mutate or delete** |
 | `./stedding` | **Gitignored local state** | GGUF weights, DuckLake/Lance caches, reports & private vaults (`dlithe_vault`, `chosaint_vault`, `identity`) — **NEVER commit or send to cloud APIs** |

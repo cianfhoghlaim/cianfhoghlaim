@@ -6,7 +6,7 @@ Reference library, scraped upstream documentation, authored synthesis briefs, an
 
 ← Back to [`docs/README.md`](../README.md)
 
-> **Do not edit vendored trees.** Subdirectories containing cloned upstream repos or scraped snapshots (`clones/`, `marimo/`, `web/`, `cocoindex/`, `dagster/`, `lakefs/`, `lance/`, etc.) are reference material. Author new project documentation in the appropriate canonical root handbook (`docs/*.md`) or `openspec/`.
+> **Do not edit vendored trees.** Subdirectories containing scraped snapshots (`marimo/`, `web/`, `cocoindex/`, `dagster/`, `lakefs/`, `lance/`, etc.) are reference material. Author new project documentation in the appropriate canonical root handbook (`docs/*.md`) or `openspec/`. Cloned upstream repos were relocated to gitignored `stedding/reference_examples/research_clones/`.
 
 ---
 
@@ -16,7 +16,7 @@ Reference library, scraped upstream documentation, authored synthesis briefs, an
 | --- | --- | --- |
 | **Authored briefs & patterns** | `leabharlann_briefs/`, `patterns/`, `all-things-agentic/`, `context/` | Maintained via scripts or curated synthesis |
 | **Domain research & scraped docs** | `agents/`, `baml/`, `crawl4ai/`, `dagster/`, `dlt/`, `ducklake/`, `game/`, `geospatial/`, `infrastructure/`, `lakefs/`, `lance/`, `machine_learning/`, `marimo/`, `web/`, `cocoindex/` | Reference snapshots — avoid editing upstream READMEs |
-| **Cloned upstream repos (gitignored)** | `clones/` (23,555 files on disk, 0 tracked) | Read-only local clones — never commit |
+| **Cloned upstream repos (relocated, gitignored)** | `stedding/reference_examples/research_clones/` (23,556 files / 718 MB, 0 tracked) | Read-only local clones — never commit |
 | **Loose top-level snapshots** | 88 files at `docs/research/*.md` (plus 1 PDF) | Historical scraped docs & early architecture notes |
 
 ---
@@ -56,9 +56,9 @@ Mix of scraped vendor documentation, example projects, and PDFs grouped by techn
 
 ---
 
-## 3. Gitignored Upstream Clones (`clones/`)
+## 3. Gitignored Upstream Clones (`stedding/reference_examples/research_clones/`)
 
-[`clones/`](clones/) holds local third-party repository clones excluded from Git by `/docs/research/clones/` in `.gitignore` (23,555 files on disk, 0 tracked):
+Previously at `docs/research/clones/`, relocated into gitignored `stedding/reference_examples/research_clones/` (23,556 files / 718 MB, 0 tracked):
 
 - `agents/`: `agno`, `browserbase`, `convex`, `durable`, `google-adk`, `pydantic_ai`, `smolagents`, `z_ai`
 - `baml/`: `2025-12-02-multimodal-evals`

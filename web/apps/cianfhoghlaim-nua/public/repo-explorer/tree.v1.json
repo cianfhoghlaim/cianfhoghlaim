@@ -1,30 +1,30 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-26T20:35:07.548Z",
-  "commit": "ea50e1ec9",
+  "generated_at": "2026-12-26T20:36:49.033Z",
+  "commit": "8538fdf29",
   "root": {
     "path": "",
     "name": "cianfhoghlaim",
     "kind": "dir",
-    "fileCount": 54812,
-    "sizeKb": 1686763.1,
+    "fileCount": 27700,
+    "sizeKb": 899585.8,
     "languages": {
-      "Python": 11284,
-      "BAML": 484,
-      "Markdown": 8233,
-      "YAML": 2335,
-      "JSON": 2101,
-      "Shell": 440,
-      "HTML": 110,
-      "TypeScript": 4296,
-      "TOML": 817,
-      "TSX": 2502,
-      "SQL": 195,
-      "JavaScript": 7065,
-      "CSS": 555,
-      "JSX": 59,
-      "MDX": 854,
-      "Rust": 2133
+      "Python": 6102,
+      "BAML": 480,
+      "Markdown": 6378,
+      "YAML": 1668,
+      "JSON": 508,
+      "Shell": 178,
+      "HTML": 40,
+      "TypeScript": 957,
+      "TOML": 373,
+      "TSX": 845,
+      "SQL": 105,
+      "JavaScript": 6670,
+      "CSS": 391,
+      "MDX": 128,
+      "JSX": 54,
+      "Rust": 62
     },
     "description": "Monorepo overview covering the sovereign two-node platform, ingestion pipelines, orchestration, and public demo.",
     "feeds": [
@@ -7983,7 +7983,7 @@
         "name": "bonneagar",
         "kind": "dir",
         "fileCount": 1331,
-        "sizeKb": 7397.9,
+        "sizeKb": 7398.3,
         "languages": {
           "Python": 101,
           "Markdown": 169,
@@ -8606,7 +8606,7 @@
             "name": "stacks",
             "kind": "dir",
             "fileCount": 910,
-            "sizeKb": 4957.4,
+            "sizeKb": 4957.8,
             "languages": {
               "YAML": 576,
               "Markdown": 139,
@@ -8832,7 +8832,7 @@
                 "name": "audiobookshelf",
                 "kind": "dir",
                 "fileCount": 27,
-                "sizeKb": 1751.5,
+                "sizeKb": 1751.9,
                 "languages": {
                   "YAML": 4,
                   "JavaScript": 15,
@@ -8863,7 +8863,7 @@
                     "name": "metadata",
                     "kind": "dir",
                     "fileCount": 6,
-                    "sizeKb": 1305.4,
+                    "sizeKb": 1305.8,
                     "languages": {}
                   },
                   {
@@ -13852,25 +13852,25 @@
         "path": "docs",
         "name": "docs",
         "kind": "dir",
-        "fileCount": 30712,
-        "sizeKb": 1034829.3,
+        "fileCount": 3600,
+        "sizeKb": 247651.6,
         "languages": {
-          "Markdown": 3099,
-          "YAML": 743,
-          "Python": 5619,
-          "JSON": 1770,
-          "TOML": 540,
-          "Shell": 268,
-          "SQL": 159,
-          "TypeScript": 3623,
-          "HTML": 83,
-          "TSX": 1987,
-          "CSS": 179,
-          "JavaScript": 418,
-          "BAML": 20,
-          "JSX": 9,
-          "MDX": 760,
-          "Rust": 2111
+          "Markdown": 1244,
+          "YAML": 76,
+          "Python": 437,
+          "BAML": 16,
+          "TypeScript": 284,
+          "JSON": 177,
+          "TSX": 330,
+          "TOML": 96,
+          "CSS": 15,
+          "MDX": 34,
+          "HTML": 13,
+          "JSX": 4,
+          "JavaScript": 23,
+          "Shell": 6,
+          "SQL": 69,
+          "Rust": 40
         },
         "description": "Architecture guides, design theses, research notes, and operational runbooks.",
         "feeds": [
@@ -13926,21 +13926,11 @@
             "path": "docs/examples",
             "name": "examples",
             "kind": "dir",
-            "fileCount": 3924,
-            "sizeKb": 121146.3,
+            "fileCount": 16,
+            "sizeKb": 55.6,
             "languages": {
-              "Markdown": 207,
-              "Python": 2174,
-              "JSON": 201,
-              "YAML": 126,
-              "TOML": 43,
-              "Shell": 17,
-              "SQL": 2,
-              "TypeScript": 497,
-              "HTML": 8,
-              "TSX": 191,
-              "CSS": 18,
-              "JavaScript": 13
+              "Markdown": 10,
+              "Python": 6
             },
             "readme": "/repo-explorer/readmes/docs__examples.md",
             "children": [
@@ -13999,50 +13989,6 @@
                 }
               },
               {
-                "path": "docs/examples/google_examples",
-                "name": "google_examples",
-                "kind": "dir",
-                "fileCount": 3908,
-                "sizeKb": 121090.7,
-                "languages": {
-                  "Markdown": 197,
-                  "Python": 2168,
-                  "JSON": 201,
-                  "YAML": 126,
-                  "TOML": 43,
-                  "Shell": 17,
-                  "SQL": 2,
-                  "TypeScript": 497,
-                  "HTML": 8,
-                  "TSX": 191,
-                  "CSS": 18,
-                  "JavaScript": 13
-                },
-                "children": [
-                  {
-                    "path": "docs/examples/google_examples/adk-examples",
-                    "name": "adk-examples",
-                    "kind": "dir",
-                    "fileCount": 3908,
-                    "sizeKb": 121090.7,
-                    "languages": {
-                      "Markdown": 197,
-                      "Python": 2168,
-                      "JSON": 201,
-                      "YAML": 126,
-                      "TOML": 43,
-                      "Shell": 17,
-                      "SQL": 2,
-                      "TypeScript": 497,
-                      "HTML": 8,
-                      "TSX": 191,
-                      "CSS": 18,
-                      "JavaScript": 13
-                    }
-                  }
-                ]
-              },
-              {
                 "path": "docs/examples/README.md",
                 "name": "README.md",
                 "kind": "file",
@@ -14058,25 +14004,25 @@
             "path": "docs/research",
             "name": "research",
             "kind": "dir",
-            "fileCount": 26658,
-            "sizeKb": 881390.6,
+            "fileCount": 3454,
+            "sizeKb": 215303.5,
             "languages": {
-              "Markdown": 2776,
-              "BAML": 20,
-              "TypeScript": 3126,
-              "JSON": 1569,
-              "YAML": 613,
-              "TSX": 1796,
-              "TOML": 497,
-              "Python": 3445,
-              "CSS": 161,
-              "Shell": 251,
-              "JavaScript": 405,
-              "HTML": 75,
-              "JSX": 9,
-              "SQL": 157,
-              "MDX": 760,
-              "Rust": 2111
+              "Markdown": 1118,
+              "BAML": 16,
+              "TypeScript": 284,
+              "JSON": 177,
+              "YAML": 72,
+              "TSX": 330,
+              "TOML": 96,
+              "Python": 431,
+              "CSS": 15,
+              "MDX": 34,
+              "HTML": 13,
+              "JSX": 4,
+              "JavaScript": 23,
+              "Shell": 6,
+              "SQL": 69,
+              "Rust": 40
             },
             "readme": "/repo-explorer/readmes/docs__research.md",
             "children": [
@@ -14228,289 +14174,6 @@
                         }
                       }
                     ]
-                  }
-                ]
-              },
-              {
-                "path": "docs/research/clones",
-                "name": "clones",
-                "kind": "dir",
-                "fileCount": 23204,
-                "sizeKb": 666087.2,
-                "languages": {
-                  "Python": 3014,
-                  "Markdown": 1658,
-                  "Shell": 245,
-                  "TOML": 401,
-                  "JavaScript": 382,
-                  "JSON": 1392,
-                  "TypeScript": 2842,
-                  "YAML": 541,
-                  "HTML": 62,
-                  "CSS": 146,
-                  "TSX": 1466,
-                  "JSX": 5,
-                  "SQL": 88,
-                  "MDX": 726,
-                  "BAML": 4,
-                  "Rust": 2071
-                },
-                "children": [
-                  {
-                    "path": "docs/research/clones/agents",
-                    "name": "agents",
-                    "kind": "dir",
-                    "fileCount": 844,
-                    "sizeKb": 41142.4,
-                    "languages": {
-                      "Python": 154,
-                      "Markdown": 67,
-                      "Shell": 14,
-                      "TOML": 17,
-                      "JavaScript": 11,
-                      "JSON": 74,
-                      "TypeScript": 132,
-                      "YAML": 20,
-                      "HTML": 9,
-                      "CSS": 8,
-                      "TSX": 59,
-                      "JSX": 2,
-                      "SQL": 1,
-                      "MDX": 91
-                    }
-                  },
-                  {
-                    "path": "docs/research/clones/baml",
-                    "name": "baml",
-                    "kind": "dir",
-                    "fileCount": 45,
-                    "sizeKb": 2140.4,
-                    "languages": {
-                      "Markdown": 3,
-                      "BAML": 4,
-                      "Python": 7,
-                      "TOML": 1,
-                      "JSON": 27
-                    }
-                  },
-                  {
-                    "path": "docs/research/clones/cocoindex",
-                    "name": "cocoindex",
-                    "kind": "dir",
-                    "fileCount": 414,
-                    "sizeKb": 25387.6,
-                    "languages": {
-                      "Markdown": 81,
-                      "Python": 188,
-                      "TOML": 23,
-                      "JSON": 15,
-                      "YAML": 7,
-                      "Rust": 2,
-                      "Shell": 20,
-                      "JavaScript": 2,
-                      "TypeScript": 1,
-                      "HTML": 1,
-                      "JSX": 2,
-                      "CSS": 1,
-                      "SQL": 1
-                    }
-                  },
-                  {
-                    "path": "docs/research/clones/dagster",
-                    "name": "dagster",
-                    "kind": "dir",
-                    "fileCount": 190,
-                    "sizeKb": 3914.5,
-                    "languages": {
-                      "Markdown": 15,
-                      "Python": 109,
-                      "TOML": 6,
-                      "YAML": 10,
-                      "Shell": 2,
-                      "JSON": 2,
-                      "TypeScript": 1,
-                      "SQL": 9
-                    }
-                  },
-                  {
-                    "path": "docs/research/clones/dlt",
-                    "name": "dlt",
-                    "kind": "dir",
-                    "fileCount": 28,
-                    "sizeKb": 8229.9,
-                    "languages": {
-                      "JSON": 3,
-                      "YAML": 5,
-                      "TOML": 2,
-                      "Python": 3,
-                      "Markdown": 3,
-                      "SQL": 3
-                    }
-                  },
-                  {
-                    "path": "docs/research/clones/ducklake",
-                    "name": "ducklake",
-                    "kind": "dir",
-                    "fileCount": 152,
-                    "sizeKb": 3952,
-                    "languages": {
-                      "YAML": 23,
-                      "Markdown": 2,
-                      "Python": 40,
-                      "Shell": 4,
-                      "TOML": 1,
-                      "SQL": 39
-                    }
-                  },
-                  {
-                    "path": "docs/research/clones/game",
-                    "name": "game",
-                    "kind": "dir",
-                    "fileCount": 9984,
-                    "sizeKb": 216135.2,
-                    "languages": {
-                      "JSON": 591,
-                      "YAML": 270,
-                      "Markdown": 490,
-                      "HTML": 30,
-                      "TOML": 318,
-                      "CSS": 52,
-                      "Shell": 112,
-                      "Python": 178,
-                      "JavaScript": 103,
-                      "TypeScript": 1088,
-                      "TSX": 560,
-                      "SQL": 9,
-                      "Rust": 2047,
-                      "MDX": 61
-                    }
-                  },
-                  {
-                    "path": "docs/research/clones/geospatial",
-                    "name": "geospatial",
-                    "kind": "dir",
-                    "fileCount": 210,
-                    "sizeKb": 3041.5,
-                    "languages": {
-                      "YAML": 14,
-                      "Markdown": 30,
-                      "HTML": 1,
-                      "Python": 52,
-                      "TOML": 1,
-                      "Shell": 1
-                    }
-                  },
-                  {
-                    "path": "docs/research/clones/infrastructure",
-                    "name": "infrastructure",
-                    "kind": "dir",
-                    "fileCount": 5825,
-                    "sizeKb": 144758.4,
-                    "languages": {
-                      "Markdown": 649,
-                      "YAML": 102,
-                      "JSON": 511,
-                      "Shell": 55,
-                      "SQL": 8,
-                      "Python": 656,
-                      "HTML": 5,
-                      "CSS": 8,
-                      "JavaScript": 29,
-                      "TOML": 22,
-                      "MDX": 565,
-                      "TypeScript": 454,
-                      "Rust": 8,
-                      "TSX": 33
-                    }
-                  },
-                  {
-                    "path": "docs/research/clones/lance",
-                    "name": "lance",
-                    "kind": "dir",
-                    "fileCount": 38,
-                    "sizeKb": 613.6,
-                    "languages": {
-                      "Markdown": 7,
-                      "TypeScript": 7,
-                      "JSON": 8,
-                      "JavaScript": 4,
-                      "Python": 3,
-                      "TOML": 1,
-                      "TSX": 4,
-                      "CSS": 1
-                    }
-                  },
-                  {
-                    "path": "docs/research/clones/marimo",
-                    "name": "marimo",
-                    "kind": "dir",
-                    "fileCount": 4020,
-                    "sizeKb": 184508.4,
-                    "languages": {
-                      "JSON": 70,
-                      "Markdown": 265,
-                      "Python": 1550,
-                      "YAML": 41,
-                      "TypeScript": 740,
-                      "TOML": 3,
-                      "JavaScript": 197,
-                      "HTML": 8,
-                      "CSS": 54,
-                      "TSX": 462,
-                      "Shell": 10,
-                      "MDX": 9
-                    }
-                  },
-                  {
-                    "path": "docs/research/clones/semantic_layer",
-                    "name": "semantic_layer",
-                    "kind": "dir",
-                    "fileCount": 306,
-                    "sizeKb": 3221.9,
-                    "languages": {
-                      "YAML": 26,
-                      "Python": 65,
-                      "Markdown": 11,
-                      "Shell": 25,
-                      "TOML": 4,
-                      "JSON": 4,
-                      "JavaScript": 22,
-                      "TypeScript": 6,
-                      "SQL": 2,
-                      "Rust": 14,
-                      "HTML": 2,
-                      "JSX": 1,
-                      "TSX": 1
-                    }
-                  },
-                  {
-                    "path": "docs/research/clones/sqlmesh-ibis",
-                    "name": "sqlmesh-ibis",
-                    "kind": "dir",
-                    "fileCount": 4,
-                    "sizeKb": 0,
-                    "languages": {}
-                  },
-                  {
-                    "path": "docs/research/clones/web",
-                    "name": "web",
-                    "kind": "dir",
-                    "fileCount": 1144,
-                    "sizeKb": 29041.4,
-                    "languages": {
-                      "Markdown": 35,
-                      "TypeScript": 413,
-                      "YAML": 23,
-                      "Python": 9,
-                      "JSON": 87,
-                      "TSX": 347,
-                      "TOML": 2,
-                      "JavaScript": 14,
-                      "CSS": 22,
-                      "SQL": 16,
-                      "Shell": 2,
-                      "HTML": 6
-                    }
                   }
                 ]
               },
@@ -17039,7 +16702,7 @@
                 "name": "README.md",
                 "kind": "file",
                 "fileCount": 1,
-                "sizeKb": 9.4,
+                "sizeKb": 9.5,
                 "languages": {
                   "Markdown": 1
                 }
@@ -17184,7 +16847,7 @@
             "name": "README.md",
             "kind": "file",
             "fileCount": 1,
-            "sizeKb": 10,
+            "sizeKb": 10.1,
             "languages": {
               "Markdown": 1
             }

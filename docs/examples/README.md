@@ -13,7 +13,7 @@
 |:--|:--|:--|
 | [`antigravity/`](antigravity/README.md) | Authored | Copy-paste prompt recipes (`prompts/`) and 6 `/run-workflow` Python scripts (`workflows/`) |
 | [`cocoindex/AGENTS.md`](cocoindex/AGENTS.md) | Upstream mirror | CocoIndex v1 examples guide (live monorepo pin: `cocoindex>=1.4.0,<2.0.0`; see [`.agents/skills/cocoindex/SKILL.md`](../../.agents/skills/cocoindex/SKILL.md)) |
-| `google_examples/adk-examples/adk-recipes/` | Upstream mirror (read-only) | Vendored Google ADK (`google-adk>=2.16.0,<3`) recipe collection (3,971 files / 452 MB); hydrate future upstream examples into gitignored `stedding/reference_examples/` instead |
+| `stedding/reference_examples/google_examples_docs_migrated/` | Upstream mirror (relocated, gitignored) | Read-only Google ADK (`google-adk>=2.16.0,<3`) recipe collection (3,971 files / 452 MB), moved out of `docs/examples/google_examples/` into gitignored `stedding/reference_examples/` |
 
 ---
 
