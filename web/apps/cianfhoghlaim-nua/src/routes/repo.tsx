@@ -118,7 +118,12 @@ export function RepoExplorerPage(): React.ReactElement {
 
         {current === null && requestedPath !== "" && root ? (
           <div
-            className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+            className="rounded-lg border px-3 py-2 text-xs"
+            style={{
+              borderColor: "var(--cf-warn-border)",
+              background: "var(--cf-warn-bg)",
+              color: "var(--cf-warn-text)",
+            }}
             role="alert"
           >
             Directory <code className="font-mono">{requestedPath}</code> is not in the public
@@ -134,12 +139,17 @@ export function RepoExplorerPage(): React.ReactElement {
         </div>
       ) : snapQ.isError || !root || !activeNode ? (
         <div
-          className="rounded-xl border border-amber-300 bg-amber-50 p-5 text-sm text-amber-950"
+          className="rounded-xl border p-5 text-sm"
+          style={{
+            borderColor: "var(--cf-warn-border)",
+            background: "var(--cf-warn-bg)",
+            color: "var(--cf-warn-text)",
+          }}
           role="alert"
         >
           <strong>Repository snapshot unavailable.</strong>{" "}
           {snapQ.error?.message ?? "Missing tree.v1.json."}{" "}
-          <a href={GITHUB_REPO} target="_blank" rel="noopener noreferrer" className="underline">
+          <a href={GITHUB_REPO} target="_blank" rel="noopener noreferrer" className="cf-link">
             Open repository on GitHub ↗
           </a>
         </div>

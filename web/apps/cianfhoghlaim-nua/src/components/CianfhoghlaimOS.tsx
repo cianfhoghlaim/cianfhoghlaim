@@ -130,6 +130,35 @@ export function CianfhoghlaimOS({
   const catalog = useA2UICatalog();
   const { updateState, toggleDock } = useWorkbenchState();
   const [selectedStage, setSelectedStage] = React.useState<string>("ie-lc");
+  const [themePref, setThemePref] = React.useState<"system" | "light" | "dark">(() => {
+    if (typeof window === "undefined") return "system";
+    const saved = window.localStorage.getItem("cf-theme");
+    return saved === "light" || saved === "dark" ? saved : "system";
+  });
+
+  React.useEffect(() => {
+    if (typeof document === "undefined") return;
+    const root = document.documentElement;
+    root.classList.remove("light", "dark");
+    if (themePref === "light" || themePref === "dark") {
+      root.classList.add(themePref);
+    }
+    try {
+      if (themePref === "system") {
+        window.localStorage.removeItem("cf-theme");
+      } else {
+        window.localStorage.setItem("cf-theme", themePref);
+      }
+    } catch {
+      // ignore storage restrictions
+    }
+  }, [themePref]);
+
+  const cycleTheme = React.useCallback(() => {
+    setThemePref((prev) =>
+      prev === "system" ? "light" : prev === "light" ? "dark" : "system",
+    );
+  }, []);
   const resolvedActive =
     activeRouteGroup ?? inferAudienceFromPathname(pathname);
 
@@ -237,6 +266,18 @@ export function CianfhoghlaimOS({
             <a href={GITHUB_REPO_URL} target="_blank" rel="noreferrer" className={linkClass(false)}>
               GitHub ↗
             </a>
+            <button
+              type="button"
+              onClick={cycleTheme}
+              aria-label={`Color theme: ${themePref}. Click to switch.`}
+              title={`Theme: ${themePref} (click to cycle System / Light / Dark)`}
+              className="ml-1 inline-flex items-center gap-1 rounded-md border border-white/20 bg-white/5 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-white/15 hover:text-white"
+            >
+              <span aria-hidden="true">
+                {themePref === "dark" ? "☾" : themePref === "light" ? "☀" : "◐"}
+              </span>
+              <span className="capitalize">{themePref}</span>
+            </button>
             {!IS_PUBLIC_DEMO_MODE ? (
               <>
                 <details className="relative">

@@ -29,18 +29,18 @@ const SUB_COLORS: Record<string, string> = {
   ie: "#059669", eng: "#2563eb", ni: "#d97706", sct: "#7c3aed",
   wls: "#dc2626", im: "#0891b2", je: "#db2777", gg: "#65a30d",
 };
-const NOT_SCRAPED = { label: "not yet scraped", cls: "bg-slate-200 text-slate-700" };
+const NOT_SCRAPED = { label: "not yet scraped", cls: "bg-[var(--cf-surface-2)] text-[var(--cf-text)]" };
 const STATUS_STYLE: Record<string, { label: string; cls: string }> = {
-  real_extraction: { label: "real extraction", cls: "bg-emerald-100 text-emerald-900" },
-  illustrative_fixture: { label: "illustrative fixture", cls: "bg-amber-100 text-amber-900" },
-  not_yet_scraped: { label: "not yet scraped", cls: "bg-slate-200 text-slate-700" },
+  real_extraction: { label: "real extraction", cls: "bg-[var(--cf-data-bg)] text-[var(--cf-data)]" },
+  illustrative_fixture: { label: "illustrative fixture", cls: "bg-[var(--cf-gold-bg)] text-[var(--cf-gold)]" },
+  not_yet_scraped: { label: "not yet scraped", cls: "bg-[var(--cf-surface-2)] text-[var(--cf-text)]" },
 };
 
 function Stat({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2">
-      <div className="text-lg font-bold tabular-nums text-slate-900">{value}</div>
-      <div className="text-[11px] uppercase tracking-wide text-slate-500">{label}</div>
+    <div className="rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface)] px-3 py-2">
+      <div className="text-lg font-bold tabular-nums text-[var(--cf-text)]">{value}</div>
+      <div className="text-[11px] uppercase tracking-wide text-[var(--cf-text-muted)]">{label}</div>
     </div>
   );
 }
@@ -49,7 +49,7 @@ function EmbeddingMap({ points }: { points: Pt[] }) {
   const [hover, setHover] = React.useState<Pt | null>(null);
   return (
     <div className="space-y-2">
-      <svg viewBox="-1.1 -1.1 2.2 2.2" className="h-72 w-full rounded-lg border border-slate-200 bg-slate-50" role="img"
+      <svg viewBox="-1.1 -1.1 2.2 2.2" className="h-72 w-full rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface-2)]" role="img"
         aria-label="2-D projection of public Track 1 chunk embeddings coloured by subnation">
         {points.map((p, i) => (
           <circle key={i} cx={p.x} cy={-p.y} r={p.f ? 0.03 : 0.022} fill={SUB_COLORS[p.s] ?? "#64748b"}
@@ -57,7 +57,7 @@ function EmbeddingMap({ points }: { points: Pt[] }) {
             onMouseEnter={() => setHover(p)} onMouseLeave={() => setHover(null)} />
         ))}
       </svg>
-      <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
+      <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--cf-text-muted)]">
         {Object.entries(SUB_COLORS).map(([k, c]) => (
           <span key={k} className="inline-flex items-center gap-1">
             <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: c }} />{k.toUpperCase()}
@@ -91,16 +91,16 @@ export function Track1Sample() {
   const search = t1.searches?.[active];
 
   return (
-    <section className="space-y-4 rounded-xl border border-emerald-200 bg-emerald-50/40 p-4" aria-labelledby="track1-h">
+    <section className="space-y-4 rounded-xl border border-[var(--cf-data)]/40 bg-[var(--cf-data-bg)] p-4" aria-labelledby="track1-h">
       <header className="space-y-1">
         <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-          <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-white">TRACK 1 · PILOT SAMPLE</span>
-          <span className="rounded-full bg-white px-2.5 py-0.5 text-slate-700 ring-1 ring-slate-300">
+          <span className="rounded-full bg-[var(--cf-accent)] px-2.5 py-0.5 text-white">TRACK 1 · PILOT SAMPLE</span>
+          <span className="rounded-full bg-[var(--cf-surface)] px-2.5 py-0.5 text-[var(--cf-text)] ring-1 ring-slate-300">
             {t1.model?.name} · {t1.model?.dim}-d · local only
           </span>
         </div>
         <h2 id="track1-h" className="text-xl font-bold tracking-tight">British Isles education pipeline — what was extracted</h2>
-        <p className="max-w-3xl text-xs text-slate-700">
+        <p className="max-w-3xl text-xs text-[var(--cf-text)]">
           {t1.pilot?.note} Excerpts are shown only from official public documents; private academic material is
           counted but never displayed.
         </p>
@@ -121,12 +121,12 @@ export function Track1Sample() {
           {t1.coverage?.map((cv) => {
             const st = STATUS_STYLE[cv.status] ?? NOT_SCRAPED;
             return (
-              <div key={cv.subnation} className="rounded-lg border border-slate-200 bg-white p-2 text-xs">
+              <div key={cv.subnation} className="rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface)] p-2 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="font-bold" style={{ color: SUB_COLORS[cv.subnation] }}>{cv.subnation.toUpperCase()}</span>
                   <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${st.cls}`}>{st.label}</span>
                 </div>
-                <div className="mt-1 text-slate-600">
+                <div className="mt-1 text-[var(--cf-text-muted)]">
                   {cv.docs_extracted} extracted · {cv.fixture_docs} fixture · {cv.pdfs_available_locally} PDFs on disk
                 </div>
               </div>
@@ -141,29 +141,29 @@ export function Track1Sample() {
           <div className="mb-2 flex flex-wrap gap-1.5">
             {t1.searches?.map((s, i) => (
               <button key={s.id} type="button" onClick={() => setActive(i)}
-                className={`rounded-full px-2.5 py-1 text-[11px] ring-1 ${i === active ? "bg-slate-900 text-white ring-slate-900" : "bg-white text-slate-700 ring-slate-300 hover:bg-slate-100"}`}>
+                className={`rounded-full px-2.5 py-1 text-[11px] ring-1 ${i === active ? "bg-[var(--cf-code-bg)] text-white ring-slate-900" : "bg-[var(--cf-surface)] text-[var(--cf-text)] ring-slate-300 hover:bg-[var(--cf-surface-2)]"}`}>
                 {s.query}
               </button>
             ))}
           </div>
           <ol className="space-y-1.5">
             {search?.hits.map((h, i) => (
-              <li key={i} className="rounded-lg border border-slate-200 bg-white p-2 text-xs">
+              <li key={i} className="rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface)] p-2 text-xs">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold">{h.subnation.toUpperCase()} · {h.subject} · {h.doc_kind}</span>
-                  <span className="tabular-nums text-slate-500">{h.score ?? "—"}{h.is_fixture ? " · fixture" : ""}</span>
+                  <span className="tabular-nums text-[var(--cf-text-muted)]">{h.score ?? "—"}{h.is_fixture ? " · fixture" : ""}</span>
                 </div>
-                <div className="text-slate-500">{h.title}</div>
-                <p className="mt-0.5 text-slate-700">{h.excerpt}</p>
+                <div className="text-[var(--cf-text-muted)]">{h.title}</div>
+                <p className="mt-0.5 text-[var(--cf-text)]">{h.excerpt}</p>
               </li>
             ))}
           </ol>
-          <p className="mt-1 text-[11px] text-slate-500">Live query embedding needs the model, which runs on the MacBook, so queries here are precomputed.</p>
+          <p className="mt-1 text-[11px] text-[var(--cf-text-muted)]">Live query embedding needs the model, which runs on the MacBook, so queries here are precomputed.</p>
         </div>
         <div>
           <h3 className="mb-1 text-sm font-semibold">Embedding map (public chunks)</h3>
           {t1.map && <EmbeddingMap points={t1.map.points} />}
-          <p className="mt-1 text-[11px] text-slate-500">
+          <p className="mt-1 text-[11px] text-[var(--cf-text-muted)]">
             {t1.map?.method}. {t1.map?.private_aggregate_points} private-corpus chunks are indexed but not plotted.
           </p>
         </div>
@@ -173,20 +173,20 @@ export function Track1Sample() {
         <h3 className="mb-1 text-sm font-semibold">Extraction samples</h3>
         <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-3">
           {t1.samples?.slice(0, 6).map((s, i) => (
-            <article key={i} className="rounded-lg border border-slate-200 bg-white p-2.5 text-xs">
+            <article key={i} className="rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface)] p-2.5 text-xs">
               <div className="mb-1 flex flex-wrap gap-1 text-[10px] font-semibold">
-                <span className="rounded bg-slate-900 px-1.5 py-0.5 text-white">{s.subnation.toUpperCase()}</span>
-                <span className="rounded bg-slate-100 px-1.5 py-0.5">{s.subject}</span>
-                <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-indigo-900">{s.ocr_backend} · {s.capability}</span>
+                <span className="rounded bg-[var(--cf-code-bg)] px-1.5 py-0.5 text-white">{s.subnation.toUpperCase()}</span>
+                <span className="rounded bg-[var(--cf-surface-2)] px-1.5 py-0.5">{s.subject}</span>
+                <span className="rounded bg-[var(--cf-accent-soft)] px-1.5 py-0.5 text-[var(--cf-accent-strong)]">{s.ocr_backend} · {s.capability}</span>
               </div>
-              <div className="font-medium text-slate-800">{s.title}</div>
-              <p className="mt-0.5 text-slate-600">{s.excerpt}</p>
+              <div className="font-medium text-[var(--cf-text)]">{s.title}</div>
+              <p className="mt-0.5 text-[var(--cf-text-muted)]">{s.excerpt}</p>
             </article>
           ))}
         </div>
       </div>
 
-      <footer className="text-[11px] text-slate-500">
+      <footer className="text-[11px] text-[var(--cf-text-muted)]">
         Generated {t1.generated_at?.slice(0, 16).replace("T", " ")} UTC · marking schemes are heuristic extractions
         ({(c as unknown as { marking_schemes_extraction_mode?: string[] }).marking_schemes_extraction_mode?.join(", ") ?? "see snapshot"}).
       </footer>

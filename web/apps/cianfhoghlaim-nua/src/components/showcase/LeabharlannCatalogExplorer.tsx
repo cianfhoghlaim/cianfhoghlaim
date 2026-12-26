@@ -248,29 +248,29 @@ export function LeabharlannCatalogExplorer(): React.ReactElement {
   return (
     <div
       id="leabharlann-catalog"
-      className="rounded-xl border border-indigo-200 bg-gradient-to-b from-indigo-50/40 via-white to-white p-4 shadow-xs space-y-4"
+      className="rounded-xl border border-[var(--cf-accent)]/40 bg-gradient-to-b from-indigo-50/40 via-white to-white p-4 shadow-xs space-y-4"
     >
       {/* Header + Direct GitHub Tree Links */}
-      <div className="flex flex-col gap-3 border-b border-slate-200 pb-3 lg:flex-row lg:items-start lg:justify-between">
+      <div className="flex flex-col gap-3 border-b border-[var(--cf-border)] pb-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-block rounded-full bg-indigo-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-indigo-900">
+            <span className="inline-block rounded-full bg-[var(--cf-accent-soft)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[var(--cf-accent-strong)]">
               Complete File &amp; Subdirectory Summary Catalog
             </span>
             {catalog ? (
-              <span className="font-mono text-[11px] font-semibold text-slate-600">
+              <span className="font-mono text-[11px] font-semibold text-[var(--cf-text-muted)]">
                 {catalog.totals.files.toLocaleString()} files ·{" "}
                 {catalog.totals.subdirectories.toLocaleString()} subdirectories ·{" "}
                 {catalog.totals.totalSizeHuman}
               </span>
             ) : null}
           </div>
-          <h3 className="text-base font-bold text-slate-900">
+          <h3 className="text-base font-bold text-[var(--cf-text)]">
             Leabharlann Explorer —{" "}
-            <code className="text-indigo-800">gemini_deep_research/</code> &amp;{" "}
-            <code className="text-emerald-800">ollscoil_na_gaillimhe/</code>
+            <code className="text-[var(--cf-accent)]">gemini_deep_research/</code> &amp;{" "}
+            <code className="text-[var(--cf-data)]">ollscoil_na_gaillimhe/</code>
           </h3>
-          <p className="text-xs leading-relaxed text-slate-600">
+          <p className="text-xs leading-relaxed text-[var(--cf-text-muted)]">
             Deterministic content summaries for every tracked file and subdirectory in{" "}
             <code>cianfhoghlaim/leabharlann</code>—extracted offline via PyMuPDF, Office/GeoGebra
             XML, and notebook/code AST parsers with direct links to GitHub.
@@ -282,7 +282,7 @@ export function LeabharlannCatalogExplorer(): React.ReactElement {
             href="https://github.com/cianfhoghlaim/leabharlann/tree/main/gemini_deep_research"
             target="_blank"
             rel="noreferrer"
-            className="rounded-lg bg-indigo-700 px-3 py-1.5 font-mono text-[11px] font-semibold text-white shadow-2xs transition hover:bg-indigo-800"
+            className="rounded-lg bg-[var(--cf-accent)] px-3 py-1.5 font-mono text-[11px] font-semibold text-white shadow-2xs transition hover:bg-[var(--cf-accent-strong)]"
           >
             gemini_deep_research/ ↗
           </a>
@@ -290,7 +290,7 @@ export function LeabharlannCatalogExplorer(): React.ReactElement {
             href="https://github.com/cianfhoghlaim/leabharlann/tree/main/ollscoil_na_gaillimhe"
             target="_blank"
             rel="noreferrer"
-            className="rounded-lg bg-slate-900 px-3 py-1.5 font-mono text-[11px] font-semibold text-white shadow-2xs transition hover:bg-emerald-800"
+            className="rounded-lg bg-[var(--cf-code-bg)] px-3 py-1.5 font-mono text-[11px] font-semibold text-white shadow-2xs transition hover:bg-[var(--cf-accent-strong)]"
           >
             ollscoil_na_gaillimhe/ ↗
           </a>
@@ -298,11 +298,11 @@ export function LeabharlannCatalogExplorer(): React.ReactElement {
       </div>
 
       {loading ? (
-        <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-6 text-center text-xs text-slate-600">
+        <div className="rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface-2)] px-4 py-6 text-center text-xs text-[var(--cf-text-muted)]">
           Loading Leabharlann catalog (<code>/edge-snapshots/leabharlann-catalog.v1.json</code>)…
         </div>
       ) : error || !catalog ? (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
+        <div className="rounded-lg border border-[var(--cf-rowan)]/40 bg-[var(--cf-rowan-bg)] px-4 py-3 text-xs text-[var(--cf-rowan)]">
           Unable to load Leabharlann catalog snapshot: {error ?? "Unknown error"}
         </div>
       ) : (
@@ -315,8 +315,8 @@ export function LeabharlannCatalogExplorer(): React.ReactElement {
               className={
                 "rounded-xl border p-3 text-left transition " +
                 (rootFilter === "all"
-                  ? "border-slate-900 bg-slate-900 text-white shadow-xs"
-                  : "border-slate-200 bg-white text-slate-900 hover:border-indigo-300")
+                  ? "border-[var(--cf-accent)] bg-[var(--cf-code-bg)] text-white shadow-xs"
+                  : "border-[var(--cf-border)] bg-[var(--cf-surface)] text-[var(--cf-text)] hover:border-[var(--cf-accent)]/50")
               }
             >
               <div className="flex items-center justify-between gap-2">
@@ -326,7 +326,7 @@ export function LeabharlannCatalogExplorer(): React.ReactElement {
                     "rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold " +
                     (rootFilter === "all"
                       ? "bg-white/15 text-white"
-                      : "bg-slate-100 text-slate-700")
+                      : "bg-[var(--cf-surface-2)] text-[var(--cf-text)]")
                   }
                 >
                   {catalog.totals.files.toLocaleString()} files
@@ -335,7 +335,7 @@ export function LeabharlannCatalogExplorer(): React.ReactElement {
               <p
                 className={
                   "mt-1 text-[11px] leading-snug " +
-                  (rootFilter === "all" ? "text-slate-300" : "text-slate-600")
+                  (rootFilter === "all" ? "text-[var(--cf-text-muted)]" : "text-[var(--cf-text-muted)]")
                 }
               >
                 Browse all {catalog.totals.subdirectories.toLocaleString()} subdirectories (
@@ -351,8 +351,8 @@ export function LeabharlannCatalogExplorer(): React.ReactElement {
                   className={
                     "rounded-xl border p-3 text-left transition " +
                     (active
-                      ? "border-indigo-700 bg-indigo-950 text-white shadow-xs"
-                      : "border-slate-200 bg-white text-slate-900 hover:border-indigo-300")
+                      ? "border-[var(--cf-accent)] bg-[var(--cf-code-bg)] text-white shadow-xs"
+                      : "border-[var(--cf-border)] bg-[var(--cf-surface)] text-[var(--cf-text)] hover:border-[var(--cf-accent)]/50")
                   }
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -370,8 +370,8 @@ export function LeabharlannCatalogExplorer(): React.ReactElement {
                       className={
                         "rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold underline-offset-2 hover:underline " +
                         (active
-                          ? "bg-white/15 text-indigo-100"
-                          : "bg-indigo-50 text-indigo-800")
+                          ? "bg-white/15 text-[var(--cf-code-text)]"
+                          : "bg-[var(--cf-accent-soft)] text-[var(--cf-accent)]")
                       }
                     >
                       {r.fileCount.toLocaleString()} files · GitHub ↗
@@ -382,7 +382,7 @@ export function LeabharlannCatalogExplorer(): React.ReactElement {
                     onClick={() => handleRootChange(r.id)}
                     className={
                       "mt-1 block w-full text-left text-[11px] leading-snug " +
-                      (active ? "text-slate-200" : "text-slate-600")
+                      (active ? "text-[var(--cf-text-muted)]" : "text-[var(--cf-text-muted)]")
                     }
                   >
                     {r.subdirCount} subdirs ({r.totalSizeHuman}) — {r.summary}
@@ -393,7 +393,7 @@ export function LeabharlannCatalogExplorer(): React.ReactElement {
           </div>
 
           {/* Search, Subdirectory Selector, Format Filter & Expand Controls */}
-          <div className="flex flex-col gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <div className="flex flex-col gap-2.5 rounded-xl border border-[var(--cf-border)] bg-[var(--cf-surface-2)] p-3">
             <div className="grid grid-cols-1 gap-2 md:grid-cols-12">
               <div className="md:col-span-5">
                 <label htmlFor="leabharlann-search" className="sr-only">
@@ -405,7 +405,7 @@ export function LeabharlannCatalogExplorer(): React.ReactElement {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search 2,127 file titles, summaries, module codes (e.g. cs402, ga114, copyright, hmgcc)…"
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface)] px-3 py-1.5 text-xs text-[var(--cf-text)] placeholder:text-[var(--cf-text-muted)] focus:border-[var(--cf-accent)] focus:outline-none"
                 />
               </div>
 
@@ -417,7 +417,7 @@ export function LeabharlannCatalogExplorer(): React.ReactElement {
                   id="leabharlann-subdir"
                   value={subdirFilter}
                   onChange={(e) => setSubdirFilter(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-[11px] text-slate-800 focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface)] px-2.5 py-1.5 font-mono text-[11px] text-[var(--cf-text)] focus:border-[var(--cf-accent)] focus:outline-none"
                 >
                   <option value="all">
                     All subdirectories ({availableSubdirs.length})
@@ -438,7 +438,7 @@ export function LeabharlannCatalogExplorer(): React.ReactElement {
                   id="leabharlann-format"
                   value={formatFilter}
                   onChange={(e) => setFormatFilter(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface)] px-2.5 py-1.5 text-xs text-[var(--cf-text)] focus:border-[var(--cf-accent)] focus:outline-none"
                 >
                   <option value="all">All file formats</option>
                   <option value=".pdf">PDF documents (.pdf)</option>
@@ -461,8 +461,8 @@ export function LeabharlannCatalogExplorer(): React.ReactElement {
                   className={
                     "rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition " +
                     (categoryFilter === "all"
-                      ? "bg-slate-900 text-white"
-                      : "border border-slate-200 bg-white text-slate-700 hover:border-indigo-300")
+                      ? "bg-[var(--cf-code-bg)] text-white"
+                      : "border border-[var(--cf-border)] bg-[var(--cf-surface)] text-[var(--cf-text)] hover:border-[var(--cf-accent)]/50")
                   }
                 >
                   All domains
@@ -478,8 +478,8 @@ export function LeabharlannCatalogExplorer(): React.ReactElement {
                     className={
                       "rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold transition " +
                       (categoryFilter === cat.key
-                        ? "bg-indigo-700 text-white"
-                        : "border border-slate-200 bg-white text-slate-700 hover:border-indigo-300")
+                        ? "bg-[var(--cf-accent)] text-white"
+                        : "border border-[var(--cf-border)] bg-[var(--cf-surface)] text-[var(--cf-text)] hover:border-[var(--cf-accent)]/50")
                     }
                   >
                     {cat.label}/ ({cat.count})
@@ -488,12 +488,12 @@ export function LeabharlannCatalogExplorer(): React.ReactElement {
               </div>
 
               <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                <label className="inline-flex cursor-pointer items-center gap-1.5 text-slate-600">
+                <label className="inline-flex cursor-pointer items-center gap-1.5 text-[var(--cf-text-muted)]">
                   <input
                     type="checkbox"
                     checked={includeContainerDirs}
                     onChange={(e) => setIncludeContainerDirs(e.target.checked)}
-                    className="rounded border-slate-300"
+                    className="rounded border-[var(--cf-border)]"
                   />
                   <span>Show parent summary folders</span>
                 </label>
@@ -506,7 +506,7 @@ export function LeabharlannCatalogExplorer(): React.ReactElement {
                       setOpenGroups({});
                     }
                   }}
-                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-semibold text-slate-800 hover:border-indigo-400 hover:text-indigo-700"
+                  className="rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface)] px-2.5 py-1 font-semibold text-[var(--cf-text)] hover:border-[var(--cf-accent)] hover:text-[var(--cf-accent)]"
                 >
                   {expandAllGroups ? "Collapse All Subdirectories" : "Expand All Subdirectories"}
                 </button>
@@ -520,7 +520,7 @@ export function LeabharlannCatalogExplorer(): React.ReactElement {
                       setSubdirFilter("all");
                       setFormatFilter("all");
                     }}
-                    className="rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 font-semibold text-amber-900 hover:bg-amber-100"
+                    className="rounded-lg border border-[var(--cf-gold-border)] bg-[var(--cf-gold-bg)] px-2.5 py-1 font-semibold text-[var(--cf-gold)] hover:bg-[var(--cf-gold-bg)]"
                   >
                     Reset filters
                   </button>
@@ -528,7 +528,7 @@ export function LeabharlannCatalogExplorer(): React.ReactElement {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--cf-text-muted)]">
               <span>
                 Showing <strong>{filteredFiles.length.toLocaleString()}</strong> matching files across{" "}
                 <strong>{visibleSubdirectories.length.toLocaleString()}</strong> subdirectories
@@ -537,7 +537,7 @@ export function LeabharlannCatalogExplorer(): React.ReactElement {
                 <button
                   type="button"
                   onClick={() => setShowAllGroups(true)}
-                  className="font-semibold text-indigo-700 hover:underline"
+                  className="font-semibold text-[var(--cf-accent)] hover:underline"
                 >
                   Show all {visibleSubdirectories.length.toLocaleString()} subdirectories (currently{" "}
                   {displayedGroups.length}) →
@@ -564,30 +564,30 @@ export function LeabharlannCatalogExplorer(): React.ReactElement {
               return (
                 <div
                   key={dir.path}
-                  className="rounded-xl border border-slate-200 bg-white shadow-2xs overflow-hidden"
+                  className="rounded-xl border border-[var(--cf-border)] bg-[var(--cf-surface)] shadow-2xs overflow-hidden"
                 >
                   {/* Subdirectory Summary Header */}
-                  <div className="flex flex-col gap-2 bg-slate-50/80 px-3.5 py-2.5 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="flex flex-col gap-2 bg-[var(--cf-surface-2)]/80 px-3.5 py-2.5 sm:flex-row sm:items-start sm:justify-between">
                     <div className="space-y-1 min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
                         {directFiles.length > 0 ? (
                           <button
                             type="button"
                             onClick={() => toggleGroup(dir.path)}
-                            className="inline-flex items-center gap-1.5 text-left font-mono text-xs font-bold text-slate-900 hover:text-indigo-700 break-all"
+                            className="inline-flex items-center gap-1.5 text-left font-mono text-xs font-bold text-[var(--cf-text)] hover:text-[var(--cf-accent)] break-all"
                           >
-                            <span className="inline-block w-3.5 text-indigo-700">
+                            <span className="inline-block w-3.5 text-[var(--cf-accent)]">
                               {isOpen ? "▾" : "▸"}
                             </span>
                             <span>{dir.path}/</span>
                           </button>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-slate-800 break-all">
-                            <span className="inline-block w-3.5 text-slate-400">▪</span>
+                          <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[var(--cf-text)] break-all">
+                            <span className="inline-block w-3.5 text-[var(--cf-text-muted)]">▪</span>
                             <span>{dir.path}/</span>
                           </span>
                         )}
-                        <span className="rounded-full bg-slate-200/80 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-700">
+                        <span className="rounded-full bg-[var(--cf-surface-2)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--cf-text)]">
                           {dir.directFileCount > 0
                             ? `${directFiles.length} direct${dir.totalFileCount > dir.directFileCount ? ` · ${dir.totalFileCount} total` : ""}`
                             : `${dir.totalFileCount} in subfolders`}{" "}
@@ -596,13 +596,13 @@ export function LeabharlannCatalogExplorer(): React.ReactElement {
                         {dir.topFormats.slice(0, 3).map((fmt) => (
                           <span
                             key={fmt}
-                            className="rounded-md border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-600"
+                            className="rounded-md border border-[var(--cf-border)] bg-[var(--cf-surface)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--cf-text-muted)]"
                           >
                             {fmt}
                           </span>
                         ))}
                       </div>
-                      <p className="text-[11px] leading-relaxed text-slate-600">{dir.summary}</p>
+                      <p className="text-[11px] leading-relaxed text-[var(--cf-text-muted)]">{dir.summary}</p>
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">
@@ -610,7 +610,7 @@ export function LeabharlannCatalogExplorer(): React.ReactElement {
                         <button
                           type="button"
                           onClick={() => toggleGroup(dir.path)}
-                          className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-indigo-300 hover:text-indigo-700"
+                          className="rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--cf-text)] hover:border-[var(--cf-accent)]/50 hover:text-[var(--cf-accent)]"
                         >
                           {isOpen ? "Hide files" : `View ${directFiles.length} files`}
                         </button>
@@ -618,7 +618,7 @@ export function LeabharlannCatalogExplorer(): React.ReactElement {
                         <button
                           type="button"
                           onClick={() => setSubdirFilter(dir.path)}
-                          className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-indigo-300 hover:text-indigo-700"
+                          className="rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--cf-text)] hover:border-[var(--cf-accent)]/50 hover:text-[var(--cf-accent)]"
                         >
                           Drill into folder →
                         </button>
@@ -627,7 +627,7 @@ export function LeabharlannCatalogExplorer(): React.ReactElement {
                         href={dir.githubUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="rounded-lg bg-slate-900 px-2.5 py-1 font-mono text-[10px] font-semibold text-white hover:bg-indigo-700"
+                        className="rounded-lg bg-[var(--cf-code-bg)] px-2.5 py-1 font-mono text-[10px] font-semibold text-white hover:bg-[var(--cf-accent)]"
                       >
                         GitHub Folder ↗
                       </a>
@@ -636,11 +636,11 @@ export function LeabharlannCatalogExplorer(): React.ReactElement {
 
                   {/* Expanded File Summaries List */}
                   {isOpen && directFiles.length > 0 ? (
-                    <div className="divide-y divide-slate-100 border-t border-slate-200">
+                    <div className="divide-y divide-slate-100 border-t border-[var(--cf-border)]">
                       {renderedFiles.map((file) => (
                         <div
                           key={file.path}
-                          className="flex flex-col gap-1.5 px-4 py-2.5 hover:bg-indigo-50/20 sm:flex-row sm:items-start sm:justify-between"
+                          className="flex flex-col gap-1.5 px-4 py-2.5 hover:bg-[var(--cf-accent-soft)] sm:flex-row sm:items-start sm:justify-between"
                         >
                           <div className="space-y-0.5 min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-1.5">
@@ -648,22 +648,22 @@ export function LeabharlannCatalogExplorer(): React.ReactElement {
                                 href={file.githubUrl}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="text-xs font-bold text-slate-900 hover:text-indigo-700 hover:underline break-words"
+                                className="text-xs font-bold text-[var(--cf-text)] hover:text-[var(--cf-accent)] hover:underline break-words"
                               >
                                 {file.title}
                               </a>
-                              <span className="rounded bg-indigo-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-indigo-800">
+                              <span className="rounded bg-[var(--cf-accent-soft)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--cf-accent)]">
                                 {file.ext}
                               </span>
-                              <span className="font-mono text-[10px] text-slate-500">
+                              <span className="font-mono text-[10px] text-[var(--cf-text-muted)]">
                                 {file.sizeHuman}
                                 {file.badge ? ` · ${file.badge}` : ""}
                               </span>
                             </div>
-                            <div className="font-mono text-[10px] text-slate-500 break-all">
+                            <div className="font-mono text-[10px] text-[var(--cf-text-muted)] break-all">
                               {file.name}
                             </div>
-                            <p className="text-[11px] leading-relaxed text-slate-700">
+                            <p className="text-[11px] leading-relaxed text-[var(--cf-text)]">
                               {file.summary}
                             </p>
                           </div>
@@ -673,7 +673,7 @@ export function LeabharlannCatalogExplorer(): React.ReactElement {
                               href={file.githubUrl}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-[10px] font-semibold text-indigo-700 transition hover:border-indigo-300 hover:bg-indigo-50"
+                              className="inline-flex items-center rounded-md border border-[var(--cf-border)] bg-[var(--cf-surface-2)] px-2.5 py-1 font-mono text-[10px] font-semibold text-[var(--cf-accent)] transition hover:border-[var(--cf-accent)]/50 hover:bg-[var(--cf-accent-soft)]"
                             >
                               View on GitHub ↗
                             </a>
@@ -682,13 +682,13 @@ export function LeabharlannCatalogExplorer(): React.ReactElement {
                       ))}
 
                       {directFiles.length > renderedFiles.length ? (
-                        <div className="bg-slate-50/60 px-4 py-2 text-center">
+                        <div className="bg-[var(--cf-surface-2)]/60 px-4 py-2 text-center">
                           <button
                             type="button"
                             onClick={() =>
                               setShowAllFilesInGroup((prev) => ({ ...prev, [dir.path]: true }))
                             }
-                            className="text-xs font-semibold text-indigo-700 hover:underline"
+                            className="text-xs font-semibold text-[var(--cf-accent)] hover:underline"
                           >
                             Show all {directFiles.length} files in <code>{dir.path}/</code> (
                             {directFiles.length - renderedFiles.length} more) →
@@ -707,7 +707,7 @@ export function LeabharlannCatalogExplorer(): React.ReactElement {
               <button
                 type="button"
                 onClick={() => setShowAllGroups(true)}
-                className="rounded-lg border border-indigo-300 bg-indigo-50 px-4 py-2 text-xs font-bold text-indigo-900 transition hover:bg-indigo-100"
+                className="rounded-lg border border-[var(--cf-accent)]/50 bg-[var(--cf-accent-soft)] px-4 py-2 text-xs font-bold text-[var(--cf-accent-strong)] transition hover:bg-[var(--cf-accent-soft)]"
               >
                 Show all {visibleSubdirectories.length.toLocaleString()} subdirectories (
                 {(visibleSubdirectories.length - displayedGroups.length).toLocaleString()} more) →

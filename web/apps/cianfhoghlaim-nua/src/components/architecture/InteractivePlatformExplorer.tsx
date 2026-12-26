@@ -351,88 +351,88 @@ export function InteractivePlatformExplorer(): React.ReactElement {
     <div className="space-y-6">
       {/* 1. Live Two-Node + Edge Architecture Strip */}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="rounded-xl border border-emerald-200 bg-white p-4 shadow-xs space-y-2">
+        <div className="rounded-xl border border-[var(--cf-data)]/40 bg-[var(--cf-surface)] p-4 shadow-xs space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+            <span className="text-xs font-bold uppercase tracking-wider text-[var(--cf-data)]">
               arm1-oci · 24/7 Control &amp; Lakehouse
             </span>
-            <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
+            <span className="rounded-full bg-[var(--cf-data-bg)] px-2 py-0.5 text-[11px] font-semibold text-[var(--cf-data)]">
               {arm1?.komodo_state ?? "Ok (v2.4.0 PQ-PKI)"}
             </span>
           </div>
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-[var(--cf-text-muted)]">
             {arm1?.role ?? "11-Service ClickHouse-Free Lakehouse + Komodo Core + Pangolin + Infisical + Paseo"}
           </p>
           <div className="grid grid-cols-2 gap-2 pt-1 text-xs">
-            <div className="rounded-lg bg-slate-50 p-2">
-              <div className="text-[11px] text-slate-500">RAM Headroom</div>
-              <div className="font-mono font-bold text-slate-900">
+            <div className="rounded-lg bg-[var(--cf-surface-2)] p-2">
+              <div className="text-[11px] text-[var(--cf-text-muted)]">RAM Headroom</div>
+              <div className="font-mono font-bold text-[var(--cf-text)]">
                 {arm1?.ram_used_gb ?? 4.9} / {arm1?.ram_total_gb ?? 23.4} GiB
               </div>
             </div>
-            <div className="rounded-lg bg-slate-50 p-2">
-              <div className="text-[11px] text-slate-500">SSD &amp; /srv/stedding</div>
-              <div className="font-mono font-bold text-slate-900">
+            <div className="rounded-lg bg-[var(--cf-surface-2)] p-2">
+              <div className="text-[11px] text-[var(--cf-text-muted)]">SSD &amp; /srv/stedding</div>
+              <div className="font-mono font-bold text-[var(--cf-text)]">
                 {arm1?.disk_used_gb ?? 141}/{arm1?.disk_total_gb ?? 194} GB ({arm1?.stedding_synced_gb ?? 21.31}G)
               </div>
             </div>
           </div>
-          <div className="text-[11px] font-medium text-emerald-700">
+          <div className="text-[11px] font-medium text-[var(--cf-data)]">
             Pangolin Gate: {arm1?.pangolin_gate ?? "14/14 OK_UPSTREAM (0 HTTP 502s)"}
           </div>
         </div>
 
-        <div className="rounded-xl border border-indigo-200 bg-white p-4 shadow-xs space-y-2">
+        <div className="rounded-xl border border-[var(--cf-accent)]/40 bg-[var(--cf-surface)] p-4 shadow-xs space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-indigo-700">
+            <span className="text-xs font-bold uppercase tracking-wider text-[var(--cf-accent)]">
               bunchloch · MacBook M4 Max Compute
             </span>
-            <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-semibold text-indigo-800">
+            <span className="rounded-full bg-[var(--cf-accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--cf-accent)]">
               {mac?.komodo_state ?? "Ok (Outbound PQ-PKI)"}
             </span>
           </div>
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-[var(--cf-text-muted)]">
             {mac?.role ?? "Apple Silicon GPU/LLM (Unsloth Gemma 4 :8888, LiteLLM :4000) + Air-Gapped Zone-B Vaults"}
           </p>
           <div className="grid grid-cols-2 gap-2 pt-1 text-xs">
-            <div className="rounded-lg bg-slate-50 p-2">
-              <div className="text-[11px] text-slate-500">ClickHouse Reclaimed</div>
-              <div className="font-mono font-bold text-emerald-700">
+            <div className="rounded-lg bg-[var(--cf-surface-2)] p-2">
+              <div className="text-[11px] text-[var(--cf-text-muted)]">ClickHouse Reclaimed</div>
+              <div className="font-mono font-bold text-[var(--cf-data)]">
                 -{mac?.clickhouse_reclaimed_gb ?? 18.5} GB disk
               </div>
             </div>
-            <div className="rounded-lg bg-slate-50 p-2">
-              <div className="text-[11px] text-slate-500">Off-Cloud OCI Backup</div>
-              <div className="font-mono font-bold text-slate-900">
+            <div className="rounded-lg bg-[var(--cf-surface-2)] p-2">
+              <div className="text-[11px] text-[var(--cf-text-muted)]">Off-Cloud OCI Backup</div>
+              <div className="font-mono font-bold text-[var(--cf-text)]">
                 {mac?.latest_offcloud_backup ?? "179 MB (0600)"}
               </div>
             </div>
           </div>
-          <div className="text-[11px] font-medium text-indigo-700">
+          <div className="text-[11px] font-medium text-[var(--cf-accent)]">
             SSH Bridge: :15432 PG · :13900 S3 · :18181 Iceberg · :9120 Komodo
           </div>
         </div>
 
-        <div className="rounded-xl border border-amber-200 bg-white p-4 shadow-xs space-y-2">
+        <div className="rounded-xl border border-[var(--cf-gold-border)] bg-[var(--cf-surface)] p-4 shadow-xs space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-800">
+            <span className="text-xs font-bold uppercase tracking-wider text-[var(--cf-gold)]">
               Cloudflare Edge &amp; Active Bottlenecks
             </span>
-            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900">
+            <span className="rounded-full bg-[var(--cf-gold-bg)] px-2 py-0.5 text-[11px] font-semibold text-[var(--cf-gold)]">
               {bottlenecks.length || 3} Tracked
             </span>
           </div>
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-[var(--cf-text-muted)]">
             $0 Free-Tier Workers SPA + Read-Only JSON Snapshot Router (Zero HTML fallthrough, Zero vault egress).
           </p>
-          <ul className="space-y-1 text-xs text-slate-700">
+          <ul className="space-y-1 text-xs text-[var(--cf-text)]">
             {(bottlenecks.length ? bottlenecks : [
               { id: "cf", severity: "medium", title: "Rotate .env CLOUDFLARE_API_TOKEN for CI/Pulumi", remediation: "mise run devops:infisical:init-vault" },
               { id: "d1", severity: "low", title: "Optional D1/R2/KV edge bindings hydration", remediation: "mise run data:cloudflare:sync-edge" },
             ]).slice(0, 2).map((b) => (
-              <li key={b.id} className="rounded bg-amber-50/70 px-2 py-1 text-[11px]">
-                <span className="font-semibold text-slate-900">{b.title}</span>
-                <div className="font-mono text-[10px] text-slate-600">{b.remediation}</div>
+              <li key={b.id} className="rounded bg-[var(--cf-gold-bg)] px-2 py-1 text-[11px]">
+                <span className="font-semibold text-[var(--cf-text)]">{b.title}</span>
+                <div className="font-mono text-[10px] text-[var(--cf-text-muted)]">{b.remediation}</div>
               </li>
             ))}
           </ul>
@@ -440,13 +440,13 @@ export function InteractivePlatformExplorer(): React.ReactElement {
       </section>
 
       {/* 2. Interactive Step-by-Step Architecture & Agentic Flow Simulator */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+      <section className="rounded-xl border border-[var(--cf-border)] bg-[var(--cf-surface)] p-5 shadow-xs space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
+            <div className="text-xs font-semibold uppercase tracking-wider text-[var(--cf-accent)]">
               Interactive System Explainer · Click Any Hop or Step Through
             </div>
-            <h3 className="text-lg font-bold text-slate-900">
+            <h3 className="text-lg font-bold text-[var(--cf-text)]">
               How Infrastructure, Data Engineering &amp; 12-Agent Orchestration Connect
             </h3>
           </div>
@@ -458,7 +458,7 @@ export function InteractivePlatformExplorer(): React.ReactElement {
                 setTraceIdx(Number(e.target.value));
                 setStepIdx(0);
               }}
-              className="w-full min-w-0 max-w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 sm:w-auto"
+              className="w-full min-w-0 max-w-full rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface)] px-3 py-1.5 text-xs font-medium text-[var(--cf-text)] sm:w-auto"
             >
               {INTERACTIVE_TRACES.map((t, idx) => (
                 <option key={t.id} value={idx}>
@@ -469,7 +469,7 @@ export function InteractivePlatformExplorer(): React.ReactElement {
             <button
               type="button"
               onClick={() => setStepIdx((prev) => (prev + 1) % trace.steps.length)}
-              className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+              className="rounded-lg bg-[var(--cf-accent)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--cf-accent)]"
             >
               Next Hop →
             </button>
@@ -487,28 +487,28 @@ export function InteractivePlatformExplorer(): React.ReactElement {
                 className={
                   "rounded-lg border p-3 text-left transition " +
                   (active
-                    ? "border-indigo-500 bg-indigo-50/70 ring-1 ring-indigo-300"
-                    : "border-slate-200 bg-slate-50/60 hover:border-slate-300 hover:bg-white")
+                    ? "border-[var(--cf-accent)] bg-[var(--cf-accent-soft)] ring-1 ring-indigo-300"
+                    : "border-[var(--cf-border)] bg-[var(--cf-surface-2)]/60 hover:border-[var(--cf-border)] hover:bg-[var(--cf-surface)]")
                 }
               >
-                <div className="font-mono text-[10px] font-semibold uppercase text-slate-500">
+                <div className="font-mono text-[10px] font-semibold uppercase text-[var(--cf-text-muted)]">
                   Hop {idx + 1}/{trace.steps.length} · {s.node}
                 </div>
-                <div className="mt-1 text-xs font-bold text-slate-900">{s.title}</div>
+                <div className="mt-1 text-xs font-bold text-[var(--cf-text)]">{s.title}</div>
               </button>
             );
           })}
         </div>
 
-        <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-4 space-y-1.5">
+        <div className="rounded-xl border border-[var(--cf-accent)]/40 bg-[var(--cf-accent-soft)] p-4 space-y-1.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-sm font-bold text-slate-900">{step.title}</span>
-            <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-800">
+            <span className="text-sm font-bold text-[var(--cf-text)]">{step.title}</span>
+            <span className="rounded-full bg-[var(--cf-accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--cf-accent)]">
               {trace.badge} · {step.node}
             </span>
           </div>
-          <p className="text-xs leading-relaxed text-slate-700">{step.summary}</p>
-          <div className="pt-1 font-mono text-[11px] text-indigo-900">
+          <p className="text-xs leading-relaxed text-[var(--cf-text)]">{step.summary}</p>
+          <div className="pt-1 font-mono text-[11px] text-[var(--cf-accent-strong)]">
             Code / Runtime Surface: {step.surface}
           </div>
         </div>
@@ -516,14 +516,14 @@ export function InteractivePlatformExplorer(): React.ReactElement {
 
       {/* 3. Completed & Active Two-Node Transfers Ledger */}
       {transfers.length > 0 && (
-        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
+        <section className="rounded-xl border border-[var(--cf-border)] bg-[var(--cf-surface)] p-5 shadow-xs space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-base font-bold text-slate-900">
+            <h3 className="text-base font-bold text-[var(--cf-text)]">
               Two-Node Migration &amp; Backup Ledger (<code>arm1-oci</code> ↔ <code>bunchloch</code>)
             </h3>
             <Link
               to="/ops"
-              className="text-xs font-semibold text-indigo-600 hover:text-indigo-800"
+              className="text-xs font-semibold text-[var(--cf-accent)] hover:text-[var(--cf-accent)]"
             >
               Open Full Platform Ops &amp; 11-Service Matrix →
             </Link>
@@ -532,16 +532,16 @@ export function InteractivePlatformExplorer(): React.ReactElement {
             {transfers.map((t) => (
               <div
                 key={t.id}
-                className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs space-y-1"
+                className="rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface-2)] p-3 text-xs space-y-1"
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] uppercase text-emerald-700 font-bold">
+                  <span className="font-mono text-[10px] uppercase text-[var(--cf-data)] font-bold">
                     ✓ {t.status}
                   </span>
-                  <span className="font-mono font-semibold text-slate-900">{t.size}</span>
+                  <span className="font-mono font-semibold text-[var(--cf-text)]">{t.size}</span>
                 </div>
-                <div className="font-semibold text-slate-900">{t.label}</div>
-                <div className="text-[11px] text-slate-500">{t.direction}</div>
+                <div className="font-semibold text-[var(--cf-text)]">{t.label}</div>
+                <div className="text-[11px] text-[var(--cf-text-muted)]">{t.direction}</div>
               </div>
             ))}
           </div>
@@ -549,13 +549,13 @@ export function InteractivePlatformExplorer(): React.ReactElement {
       )}
 
       {/* 4. Central Self-Hosted Control Pane & Lakehouse UI Launchpad */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+      <section className="rounded-xl border border-[var(--cf-border)] bg-[var(--cf-surface)] p-5 shadow-xs space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-base font-bold text-slate-900">
+            <h3 className="text-base font-bold text-[var(--cf-text)]">
               Central Self-Hosted Control Pane &amp; Critical Lakehouse UIs
             </h3>
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-[var(--cf-text-muted)]">
               Direct launchpad across 24/7 <code>arm1-oci</code> services (Pangolin SSO), <code>bunchloch</code> Apple Silicon compute, and Cloudflare Edge.
             </p>
           </div>
@@ -568,8 +568,8 @@ export function InteractivePlatformExplorer(): React.ReactElement {
                 className={
                   "rounded-md border px-2.5 py-1 text-xs font-medium " +
                   (nodeFilter === f
-                    ? "border-slate-900 bg-slate-900 text-white"
-                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50")
+                    ? "border-[var(--cf-accent)] bg-[var(--cf-code-bg)] text-white"
+                    : "border-[var(--cf-border)] bg-[var(--cf-surface)] text-[var(--cf-text)] hover:bg-[var(--cf-surface-2)]")
                 }
               >
                 {f === "all" ? "All Nodes" : f}
@@ -579,7 +579,7 @@ export function InteractivePlatformExplorer(): React.ReactElement {
         </div>
 
         {usingFallbackServices && (
-          <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-2 text-[11px] text-slate-600">
+          <div className="rounded-lg border border-dashed border-[var(--cf-border)] bg-[var(--cf-surface-2)] px-3 py-2 text-[11px] text-[var(--cf-text-muted)]">
             Showing canonical service directory snapshot (live <code>/api/bonneagar/services</code> probe unavailable or empty).
           </div>
         )}
@@ -588,25 +588,25 @@ export function InteractivePlatformExplorer(): React.ReactElement {
           {services.slice(0, 12).map((svc) => (
             <div
               key={svc.id}
-              className="flex flex-col justify-between rounded-lg border border-slate-200 bg-slate-50/70 p-3 text-xs space-y-2"
+              className="flex flex-col justify-between rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface-2)]/70 p-3 text-xs space-y-2"
             >
               <div className="space-y-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-bold text-slate-900">{svc.name}</span>
+                  <span className="font-bold text-[var(--cf-text)]">{svc.name}</span>
                   <span
                     className={
                       "rounded-full px-2 py-0.5 text-[10px] font-semibold " +
                       (svc.node === "arm1-oci"
-                        ? "bg-emerald-100 text-emerald-800"
+                        ? "bg-[var(--cf-data-bg)] text-[var(--cf-data)]"
                         : svc.node === "cloudflare-edge"
-                          ? "bg-amber-100 text-amber-900"
-                          : "bg-indigo-100 text-indigo-800")
+                          ? "bg-[var(--cf-gold-bg)] text-[var(--cf-gold)]"
+                          : "bg-[var(--cf-accent-soft)] text-[var(--cf-accent)]")
                     }
                   >
                     {svc.node ?? "local"}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-600 line-clamp-2">{svc.description}</p>
+                <p className="text-[11px] text-[var(--cf-text-muted)] line-clamp-2">{svc.description}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 {svc.publicUrl ? (
@@ -614,7 +614,7 @@ export function InteractivePlatformExplorer(): React.ReactElement {
                     href={svc.publicUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="font-semibold text-indigo-700 hover:underline"
+                    className="font-semibold text-[var(--cf-accent)] hover:underline"
                   >
                     Pangolin UI ↗
                   </a>
@@ -623,7 +623,7 @@ export function InteractivePlatformExplorer(): React.ReactElement {
                   href={svc.localUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-slate-600 hover:text-slate-900 hover:underline"
+                  className="text-[var(--cf-text-muted)] hover:text-[var(--cf-text)] hover:underline"
                 >
                   Local / Tunnel ↗
                 </a>

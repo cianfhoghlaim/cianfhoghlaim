@@ -34,7 +34,8 @@
   --color-rowan-700: #9e3a2d;
 }
 
-:root {
+:root,
+:root.light {
   color-scheme: light;
   --cf-bg: #faf8f3;
   --cf-surface: #ffffff;
@@ -50,6 +51,18 @@
   --cf-gold-border: #e6d09c;
   --cf-rowan: #9e3a2d; /* Restrained rowan terracotta */
   --cf-rowan-bg: #faece9;
+  --cf-info-bg: #e7f1f6;
+  --cf-info-text: #17445a;
+  --cf-info-border: #b6d3e1;
+  --cf-warn-bg: #fbf4e1;
+  --cf-warn-text: #7a520c;
+  --cf-warn-border: #e6d09c;
+  --cf-ok-bg: #e4f3ef;
+  --cf-ok-text: #0c5347;
+  --cf-ok-border: #a8d5cb;
+  --cf-danger-bg: #faece9;
+  --cf-danger-text: #8c2d22;
+  --cf-danger-border: #e6bdb7;
   --cf-focus: #0c5d56;
   --cf-code-bg: #0b1117;
   --cf-code-text: #e6edf0;
@@ -88,6 +101,18 @@
     --cf-gold-border: #59461a;
     --cf-rowan: #f87171;
     --cf-rowan-bg: #2f1717;
+    --cf-info-bg: #112433;
+    --cf-info-text: #9bd0ee;
+    --cf-info-border: #234660;
+    --cf-warn-bg: #261f0d;
+    --cf-warn-text: #f2cf66;
+    --cf-warn-border: #59461a;
+    --cf-ok-bg: #102a28;
+    --cf-ok-text: #6ee7d8;
+    --cf-ok-border: #1e4d47;
+    --cf-danger-bg: #2f1717;
+    --cf-danger-text: #fca5a5;
+    --cf-danger-border: #612b2b;
     --cf-focus: #2dd4bf;
     --cf-code-bg: #080d12;
     --cf-code-text: #e6edf0;
@@ -108,6 +133,7 @@
   }
 }
 
+:root.dark,
 .dark {
   color-scheme: dark;
   --cf-bg: #0b1117;
@@ -124,6 +150,18 @@
   --cf-gold-border: #59461a;
   --cf-rowan: #f87171;
   --cf-rowan-bg: #2f1717;
+  --cf-info-bg: #112433;
+  --cf-info-text: #9bd0ee;
+  --cf-info-border: #234660;
+  --cf-warn-bg: #261f0d;
+  --cf-warn-text: #f2cf66;
+  --cf-warn-border: #59461a;
+  --cf-ok-bg: #102a28;
+  --cf-ok-text: #6ee7d8;
+  --cf-ok-border: #1e4d47;
+  --cf-danger-bg: #2f1717;
+  --cf-danger-text: #fca5a5;
+  --cf-danger-border: #612b2b;
   --cf-focus: #2dd4bf;
   --cf-code-bg: #080d12;
   --cf-code-text: #e6edf0;
@@ -343,11 +381,22 @@ body {
 /* ---- Editorial Markdown prose ---- */
 .cf-markdown {
   line-height: 1.72;
+  color: var(--cf-text);
 }
 .cf-markdown h2,
 .cf-markdown h3 {
   font-family: var(--font-display);
   letter-spacing: -0.015em;
+  color: var(--cf-text);
+}
+.cf-markdown code {
+  color: var(--cf-text);
+}
+.cf-markdown pre code {
+  color: var(--cf-code-text);
+}
+.cf-markdown table thead th {
+  color: var(--cf-text);
 }
 .cf-markdown table tbody tr:nth-child(even) {
   background: var(--cf-surface-2);

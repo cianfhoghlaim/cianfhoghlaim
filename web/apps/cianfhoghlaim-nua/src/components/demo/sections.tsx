@@ -178,8 +178,8 @@ export function InfraSection({ state }: { state: ShowcaseState }): React.ReactEl
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           {Object.entries(nodes).map(([key, n]) => (
             <Card key={key} title={n.name ?? key}>
-              <p className="text-xs text-slate-600">{n.role}</p>
-              <dl className="mt-2 grid grid-cols-2 gap-1 text-[11px] text-slate-600">
+              <p className="text-xs text-[var(--cf-text-muted)]">{n.role}</p>
+              <dl className="mt-2 grid grid-cols-2 gap-1 text-[11px] text-[var(--cf-text-muted)]">
                 {n.cpu ? (<><dt className="font-semibold">CPU</dt><dd>{n.cpu}</dd></>) : null}
                 {n.ram_total_gb ? (<><dt className="font-semibold">RAM</dt><dd>{n.ram_used_gb} / {n.ram_total_gb} GB</dd></>) : null}
                 {n.disk_total_gb ? (<><dt className="font-semibold">Disk</dt><dd>{n.disk_used_gb} / {n.disk_total_gb} GB</dd></>) : null}
@@ -193,8 +193,8 @@ export function InfraSection({ state }: { state: ShowcaseState }): React.ReactEl
           <ul className="divide-y divide-slate-100 text-xs">
             {transfers.map((t) => (
               <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 py-1.5">
-                <span className="font-medium text-slate-800">{t.label}</span>
-                <span className="text-slate-500">{t.direction} · {t.size} · {t.status}</span>
+                <span className="font-medium text-[var(--cf-text)]">{t.label}</span>
+                <span className="text-[var(--cf-text-muted)]">{t.direction} · {t.size} · {t.status}</span>
               </li>
             ))}
           </ul>
@@ -211,7 +211,7 @@ export function InfraSection({ state }: { state: ShowcaseState }): React.ReactEl
                 aria-selected={category === c}
                 onClick={() => setCategory(c)}
                 className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
-                  category === c ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300"
+                  category === c ? "border-[var(--cf-accent)] bg-[var(--cf-code-bg)] text-white" : "border-[var(--cf-border)] bg-[var(--cf-surface)] text-[var(--cf-text)] hover:border-[var(--cf-accent)]/50"
                 }`}
               >
                 {c}
@@ -220,10 +220,10 @@ export function InfraSection({ state }: { state: ShowcaseState }): React.ReactEl
           </div>
           <ul className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2 lg:grid-cols-3">
             {shown.map((s) => (
-              <li key={s.id} className="rounded-lg border border-slate-100 bg-slate-50 p-2">
-                <div className="font-semibold text-slate-900">{s.name}</div>
-                <div className="text-[11px] text-slate-500">{s.node} · {s.category}</div>
-                {s.description ? <p className="mt-0.5 text-slate-600">{s.description}</p> : null}
+              <li key={s.id} className="rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface-2)] p-2">
+                <div className="font-semibold text-[var(--cf-text)]">{s.name}</div>
+                <div className="text-[11px] text-[var(--cf-text-muted)]">{s.node} · {s.category}</div>
+                {s.description ? <p className="mt-0.5 text-[var(--cf-text-muted)]">{s.description}</p> : null}
               </li>
             ))}
           </ul>
@@ -267,7 +267,7 @@ export function EducationSection({ state }: { state: ShowcaseState }): React.Rea
                       aria-selected={current?.code === s.code}
                       onClick={() => setActive(s.code)}
                       className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs ${
-                        current?.code === s.code ? "bg-slate-900 text-white" : "bg-slate-50 text-slate-800 hover:bg-indigo-50"
+                        current?.code === s.code ? "bg-[var(--cf-code-bg)] text-white" : "bg-[var(--cf-surface-2)] text-[var(--cf-text)] hover:bg-[var(--cf-accent-soft)]"
                       }`}
                     >
                       <span>{s.name}</span>
@@ -279,7 +279,7 @@ export function EducationSection({ state }: { state: ShowcaseState }): React.Rea
             </Card>
             {current ? (
               <Card title={`${current.name} (${current.code})`} className="lg:col-span-2">
-                <dl className="space-y-2 text-xs text-slate-700">
+                <dl className="space-y-2 text-xs text-[var(--cf-text)]">
                   <div><dt className="font-semibold">Authorities</dt><dd>{current.authorities ?? "—"}</dd></div>
                   <div><dt className="font-semibold">Flagship qualifications</dt><dd>{current.flagship_qualifications ?? "—"}</dd></div>
                   <div><dt className="font-semibold">Hydrated documents</dt><dd>{fmt(current.hydrated_pdfs)}</dd></div>
@@ -318,23 +318,23 @@ export function ResearchSection({ state }: { state: ShowcaseState }): React.Reac
         {politics ? <Stat label="Parties in master table" value={fmt(politics.political_parties_master)} /> : null}
       </div>
       {dr?.medallion_layers ? (
-        <p className="text-xs text-slate-600">
-          Medallion layers: {dr.medallion_layers.map((l) => (<code key={l} className="mx-0.5 rounded bg-slate-100 px-1.5 py-0.5">{l}</code>))}
+        <p className="text-xs text-[var(--cf-text-muted)]">
+          Medallion layers: {dr.medallion_layers.map((l) => (<code key={l} className="mx-0.5 rounded bg-[var(--cf-surface-2)] px-1.5 py-0.5">{l}</code>))}
         </p>
       ) : null}
       {ig?.accounts && ig.accounts.length > 0 ? (
         <Card title={`Official-account case study · snapshot ${ig.snapshot_date ?? ""}`}>
-          <p className="mb-2 text-xs text-slate-600">
+          <p className="mb-2 text-xs text-[var(--cf-text-muted)]">
             {fmt(ig.verified_accounts)} verified accounts and {fmt(ig.observed_posts)} observed posts. The Welsh
             Government executive account is kept separate from political parties.
           </p>
           <ul className="grid grid-cols-1 gap-2 md:grid-cols-3">
             {ig.accounts.map((a) => (
-              <li key={a.handle} className="rounded-lg border border-slate-100 bg-slate-50 p-2.5 text-xs">
-                <div className="font-bold text-slate-900">{a.handle}</div>
-                <div className="text-slate-700">{a.entity}</div>
-                <div className="text-[11px] text-slate-500">{a.kind}</div>
-                <div className="mt-1 font-mono text-[10px] text-slate-500">{a.followers} followers · {fmt(a.posts_observed)} posts</div>
+              <li key={a.handle} className="rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface-2)] p-2.5 text-xs">
+                <div className="font-bold text-[var(--cf-text)]">{a.handle}</div>
+                <div className="text-[var(--cf-text)]">{a.entity}</div>
+                <div className="text-[11px] text-[var(--cf-text-muted)]">{a.kind}</div>
+                <div className="mt-1 font-mono text-[10px] text-[var(--cf-text-muted)]">{a.followers} followers · {fmt(a.posts_observed)} posts</div>
               </li>
             ))}
           </ul>
@@ -380,13 +380,13 @@ export function NotebooksSection(): React.ReactElement {
       {list.length > 0 ? (
         <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((nb) => (
-            <li key={nb.name} className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs">
-              <span className="truncate font-mono text-slate-800" title={nb.name}>{nb.name}</span>
+            <li key={nb.name} className="flex items-center justify-between gap-2 rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface)] px-3 py-2 text-xs">
+              <span className="truncate font-mono text-[var(--cf-text)]" title={nb.name}>{nb.name}</span>
               <span className="flex shrink-0 gap-2">
-                <a href={`/notebooks/${nb.name}/wasm/`} target="_blank" rel="noreferrer" className="font-semibold text-indigo-700 hover:underline">
+                <a href={`/notebooks/${nb.name}/wasm/`} target="_blank" rel="noreferrer" className="font-semibold text-[var(--cf-accent)] hover:underline">
                   Open
                 </a>
-                <a href={`${GITHUB_REPO}/blob/main/notebooks/${nb.name}.py`} target="_blank" rel="noreferrer" className="text-slate-500 hover:underline">
+                <a href={`${GITHUB_REPO}/blob/main/notebooks/${nb.name}.py`} target="_blank" rel="noreferrer" className="text-[var(--cf-text-muted)] hover:underline">
                   Source
                 </a>
               </span>
@@ -394,9 +394,9 @@ export function NotebooksSection(): React.ReactElement {
           ))}
         </ul>
       ) : null}
-      <p className="text-xs text-slate-600">
+      <p className="text-xs text-[var(--cf-text-muted)]">
         A lightweight static preview is also available:{" "}
-        <a className="font-semibold text-indigo-700 hover:underline" href="/notebooks/deep-research-ducklake.html" target="_blank" rel="noreferrer">
+        <a className="font-semibold text-[var(--cf-accent)] hover:underline" href="/notebooks/deep-research-ducklake.html" target="_blank" rel="noreferrer">
           deep-research-ducklake.html
         </a>
         .
@@ -431,9 +431,9 @@ export function AtlasSection(): React.ReactElement {
     >
       {status === "unavailable" ? <Unavailable what="The atlas snapshot" /> : null}
       {eras.length > 0 ? (
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <div className="overflow-x-auto rounded-xl border border-[var(--cf-border)] bg-[var(--cf-surface)]">
           <table className="w-full min-w-[32rem] text-left text-xs">
-            <thead className="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
+            <thead className="bg-[var(--cf-surface-2)] text-[11px] uppercase tracking-wide text-[var(--cf-text-muted)]">
               <tr>
                 <th className="px-3 py-2">Era</th>
                 <th className="px-3 py-2 text-right">Polities</th>
@@ -445,7 +445,7 @@ export function AtlasSection(): React.ReactElement {
             <tbody className="divide-y divide-slate-100">
               {eras.map(([id, e]) => (
                 <tr key={id}>
-                  <td className="px-3 py-2 font-mono text-[11px] text-slate-800">{id.replace(/^era_\d+_/, "").replace(/_/g, " ")}</td>
+                  <td className="px-3 py-2 font-mono text-[11px] text-[var(--cf-text)]">{id.replace(/^era_\d+_/, "").replace(/_/g, " ")}</td>
                   <td className="px-3 py-2 text-right">{fmt(e.polity_count)}</td>
                   <td className="px-3 py-2 text-right">{fmt(e.royal_seat_count)}</td>
                   <td className="px-3 py-2 text-right">{fmt(e.vector_count)}</td>
@@ -472,17 +472,17 @@ export function CianchosaintSection(): React.ReactElement {
     >
       <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
         <Card title="1. Use at least three channels">
-          <p className="text-xs text-slate-600">Official website, public Instagram profile and public Deep Research. Pair related and contrasting parties, and keep the source URL, observation time and attribution note with every quote.</p>
+          <p className="text-xs text-[var(--cf-text-muted)]">Official website, public Instagram profile and public Deep Research. Pair related and contrasting parties, and keep the source URL, observation time and attribution note with every quote.</p>
         </Card>
         <Card title="2. Measure sample balance">
-          <p className="text-xs text-slate-600">Shannon entropy over channels shows whether your sample leans on a single source. It describes your corpus, never a party.</p>
+          <p className="text-xs text-[var(--cf-text-muted)]">Shannon entropy over channels shows whether your sample leans on a single source. It describes your corpus, never a party.</p>
         </Card>
         <Card title="3. Compare side by side">
-          <p className="text-xs text-slate-600">Jaccard term overlap and shared-term counts sit next to verbatim excerpts so you read the words, not a summary score.</p>
+          <p className="text-xs text-[var(--cf-text-muted)]">Jaccard term overlap and shared-term counts sit next to verbatim excerpts so you read the words, not a summary score.</p>
         </Card>
       </div>
       <p className="text-xs">
-        <a className="font-semibold text-indigo-700 hover:underline" target="_blank" rel="noreferrer" href={`${GITHUB_REPO}/blob/main/sruth/cianchosaint/docs/SELF_DIRECTED_POLITICAL_RESEARCH.md`}>
+        <a className="font-semibold text-[var(--cf-accent)] hover:underline" target="_blank" rel="noreferrer" href={`${GITHUB_REPO}/blob/main/sruth/cianchosaint/docs/SELF_DIRECTED_POLITICAL_RESEARCH.md`}>
           Read the full guide on GitHub ↗
         </a>
       </p>

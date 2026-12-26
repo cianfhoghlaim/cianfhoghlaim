@@ -57,7 +57,12 @@ export function ReadmeViewer({
         </div>
       ) : readmeQ.isError ? (
         <div
-          className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900"
+          className="rounded-lg border p-4 text-xs"
+          style={{
+            borderColor: "var(--cf-warn-border)",
+            background: "var(--cf-warn-bg)",
+            color: "var(--cf-warn-text)",
+          }}
           role="alert"
         >
           Could not load <code>{sourcePath}</code> ({readmeQ.error.message}).{" "}
@@ -65,13 +70,15 @@ export function ReadmeViewer({
             href={githubBlobUrl(sourcePath)}
             target="_blank"
             rel="noopener noreferrer"
-            className="underline"
+            className="cf-link"
           >
             Read it on GitHub ↗
           </a>
         </div>
       ) : (
-        <MarkdownView source={readmeQ.data} baseDir={normDir} knownDirs={knownDirs} />
+        <div className="max-w-[82ch]">
+          <MarkdownView source={readmeQ.data} baseDir={normDir} knownDirs={knownDirs} />
+        </div>
       )}
     </section>
   );
