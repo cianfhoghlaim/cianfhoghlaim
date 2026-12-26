@@ -1,5 +1,7 @@
 # `orchestration/` — Cianfhoghlaim Dagster Layer
 
+> **Consolidated Handbooks & New Hooks**: See [`docs/DATA-LAKEHOUSE-AND-PIPELINES.md`](../docs/DATA-LAKEHOUSE-AND-PIPELINES.md) and [`docs/INFRASTRUCTURE-AND-DEPLOYMENT.md`](../docs/INFRASTRUCTURE-AND-DEPLOYMENT.md). Key invariants: `dg.toml` overrides `[tool.dg]` in `pyproject.toml`; Locket `/run/secrets/locket/secrets.env` is authoritative in Docker (`definitions.py`); correlated lineage helper lives at [`defs/0_foundation/lineage_hook.py`](defs/0_foundation/lineage_hook.py); Deep Research budget/quality/trigger defs live at [`defs/1_ingestion/deep_research/governance.py`](defs/1_ingestion/deep_research/governance.py).
+>
 > **The 5-layer Dagster Component Architecture for Cianfhoghlaim.** Houses `definitions.py` (the consolidated code-location) + the `defs/` tree (5 layers: Ingestion / Materials / Model Lifecycle / Asset Generation / Agent Operations) + the **`pipelines/`** tree (per-pipeline Components; canonical `dagster_dlt.DltLoadCollectionComponent` + `StateBackedComponent` per Wave 2 of the 2026-08-24 master refactor) + `automation/` (schedules + sensors) + the canonical `sync_health` asset.
 
 ## Routing
