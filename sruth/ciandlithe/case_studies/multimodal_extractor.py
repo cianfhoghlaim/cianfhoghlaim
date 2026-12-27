@@ -584,7 +584,31 @@ def extract_image_multimodal_spans(
         )
 
     now_iso = _utc_now()
-    image = _open_image_normalized(path)
+    try:
+        image = _open_image_normalized(path)
+    except (OSError, ValueError, RuntimeError):
+        return [
+            MultimodalSpan(
+                span_id=_make_span_id(artifact_id, "image_ocr", 1, 0, "unreadable_image"),
+                artifact_id=artifact_id,
+                case_id=case_id,
+                sha256=sha256,
+                modality="image_ocr",
+                page_number=1,
+                start_ms=None,
+                end_ms=None,
+                speaker_label=None,
+                bbox_x0=0.0,
+                bbox_y0=0.0,
+                bbox_x1=1.0,
+                bbox_y1=1.0,
+                text_content="",
+                extraction_backend="unreadable_image",
+                confidence=0.0,
+                is_ocr_required=False,
+                extracted_at_utc=now_iso,
+            )
+        ]
     width, height = image.size
     png_bytes = _encode_image_png_bytes(image)
 
