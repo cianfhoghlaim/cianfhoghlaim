@@ -30,10 +30,400 @@
     "bytes": 484
   },
   {
+    "path": ".agents/skills/agentic-frontend-frameworks/references/agent-frameworks/README.md",
+    "slug": ".agents__skills__agentic-frontend-frameworks__references__agent-frameworks",
+    "title": "Agent Documentation — Canonical Index",
+    "bytes": 3862
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/agents-sdk/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__agents-sdk",
+    "title": "Cloudflare Agents SDK",
+    "bytes": 2778
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/ai-gateway/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__ai-gateway",
+    "title": "Cloudflare AI Gateway",
+    "bytes": 6308
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/ai-search/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__ai-search",
+    "title": "Cloudflare AI Search Reference",
+    "bytes": 4521
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/analytics-engine/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__analytics-engine",
+    "title": "Cloudflare Workers Analytics Engine Reference",
+    "bytes": 3418
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/api-shield/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__api-shield",
+    "title": "Cloudflare API Shield Reference",
+    "bytes": 1796
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/api/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__api",
+    "title": "Cloudflare API Integration",
+    "bytes": 2497
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/argo-smart-routing/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__argo-smart-routing",
+    "title": "Cloudflare Argo Smart Routing Skill Reference",
+    "bytes": 4060
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/artifacts/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__artifacts",
+    "title": "Cloudflare Artifacts",
+    "bytes": 3772
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/bindings/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__bindings",
+    "title": "Cloudflare Bindings Skill Reference",
+    "bytes": 4042
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/bot-management/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__bot-management",
+    "title": "Cloudflare Bot Management",
+    "bytes": 3762
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/browser-rendering/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__browser-rendering",
+    "title": "Cloudflare Browser Rendering Skill Reference",
+    "bytes": 3092
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/c3/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__c3",
+    "title": "C3 (create-cloudflare)",
+    "bytes": 3352
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/cache-reserve/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__cache-reserve",
+    "title": "Cloudflare Cache Reserve",
+    "bytes": 5609
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/containers/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__containers",
+    "title": "Cloudflare Containers Skill Reference",
+    "bytes": 3531
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/cron-triggers/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__cron-triggers",
+    "title": "Cloudflare Cron Triggers",
+    "bytes": 2994
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/d1/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__d1",
+    "title": "Cloudflare D1 Database",
+    "bytes": 4756
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/ddos/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__ddos",
+    "title": "Cloudflare DDoS Protection",
+    "bytes": 2054
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/do-storage/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__do-storage",
+    "title": "Cloudflare Durable Objects Storage",
+    "bytes": 2765
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/durable-objects/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__durable-objects",
+    "title": "Cloudflare Durable Objects",
+    "bytes": 6609
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/email-routing/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__email-routing",
+    "title": "Cloudflare Email Routing Skill Reference",
+    "bytes": 3431
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/email-workers/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__email-workers",
+    "title": "Cloudflare Email Workers",
+    "bytes": 5389
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/flagship/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__flagship",
+    "title": "Cloudflare Flagship",
+    "bytes": 3663
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/graphql-api/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__graphql-api",
+    "title": "Cloudflare GraphQL Analytics API",
+    "bytes": 7769
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/hyperdrive/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__hyperdrive",
+    "title": "Hyperdrive",
+    "bytes": 2918
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/images/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__images",
+    "title": "Cloudflare Images Skill Reference",
+    "bytes": 2900
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/kv/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__kv",
+    "title": "Cloudflare Workers KV",
+    "bytes": 2883
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/miniflare/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__miniflare",
+    "title": "Miniflare",
+    "bytes": 2976
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/network-interconnect/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__network-interconnect",
+    "title": "Cloudflare Network Interconnect (CNI)",
+    "bytes": 3230
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/observability/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__observability",
+    "title": "Cloudflare Observability Skill Reference",
+    "bytes": 4016
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/pages-functions/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__pages-functions",
+    "title": "Cloudflare Pages Functions",
+    "bytes": 3322
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/pages/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__pages",
+    "title": "Cloudflare Pages",
+    "bytes": 2834
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/pipelines/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__pipelines",
+    "title": "Cloudflare Pipelines",
+    "bytes": 4257
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/pulumi/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__pulumi",
+    "title": "Cloudflare Pulumi Provider",
+    "bytes": 3231
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/queues/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__queues",
+    "title": "Cloudflare Queues",
+    "bytes": 3058
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/r2-data-catalog/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__r2-data-catalog",
+    "title": "Cloudflare R2 Data Catalog",
+    "bytes": 3980
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/r2-sql/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__r2-sql",
+    "title": "Cloudflare R2 SQL",
+    "bytes": 3260
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/r2/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__r2",
+    "title": "Cloudflare R2 Object Storage",
+    "bytes": 2825
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/realtime-sfu/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__realtime-sfu",
+    "title": "Cloudflare Realtime SFU Reference",
+    "bytes": 3078
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/realtimekit/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__realtimekit",
+    "title": "Cloudflare RealtimeKit",
+    "bytes": 4047
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/sandbox/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__sandbox",
+    "title": "Cloudflare Sandbox SDK",
+    "bytes": 3118
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/secrets-store/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__secrets-store",
+    "title": "Cloudflare Secrets Store",
+    "bytes": 2215
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/smart-placement/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__smart-placement",
+    "title": "Cloudflare Workers Smart Placement",
+    "bytes": 5024
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/snippets/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__snippets",
+    "title": "Cloudflare Snippets Skill Reference",
+    "bytes": 3132
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/spectrum/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__spectrum",
+    "title": "Cloudflare Spectrum Skill Reference",
+    "bytes": 2355
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/static-assets/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__static-assets",
+    "title": "Cloudflare Static Assets Skill Reference",
+    "bytes": 2197
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/stream/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__stream",
+    "title": "Cloudflare Stream",
+    "bytes": 3864
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/tail-workers/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__tail-workers",
+    "title": "Cloudflare Tail Workers",
+    "bytes": 3020
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/terraform/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__terraform",
+    "title": "Cloudflare Terraform Provider",
+    "bytes": 3680
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/tunnel/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__tunnel",
+    "title": "Cloudflare Tunnel",
+    "bytes": 3738
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/turn/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__turn",
+    "title": "Cloudflare TURN Service",
+    "bytes": 3693
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/turnstile/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__turnstile",
+    "title": "Cloudflare Turnstile Implementation Skill Reference",
+    "bytes": 3539
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/vectorize/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__vectorize",
+    "title": "Cloudflare Vectorize",
+    "bytes": 4288
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/waf/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__waf",
+    "title": "Cloudflare WAF Expert Skill Reference",
+    "bytes": 3455
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/web-analytics/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__web-analytics",
+    "title": "Cloudflare Web Analytics",
+    "bytes": 5368
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/workerd/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__workerd",
+    "title": "Workerd Runtime",
+    "bytes": 2789
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/workers-ai/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__workers-ai",
+    "title": "Cloudflare Workers AI",
+    "bytes": 6042
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/workers-for-platforms/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__workers-for-platforms",
+    "title": "Cloudflare Workers for Platforms",
+    "bytes": 3913
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/workers-playground/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__workers-playground",
+    "title": "Cloudflare Workers Playground Skill Reference",
+    "bytes": 4033
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/workers-vpc/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__workers-vpc",
+    "title": "Workers VPC Connectivity",
+    "bytes": 5484
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/workers/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__workers",
+    "title": "Cloudflare Workers",
+    "bytes": 3451
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/workflows/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__workflows",
+    "title": "Cloudflare Workflows",
+    "bytes": 2871
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/wrangler/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__wrangler",
+    "title": "Cloudflare Wrangler",
+    "bytes": 4460
+  },
+  {
+    "path": ".agents/skills/cloudflare/cloudflare/references/zaraz/README.md",
+    "slug": ".agents__skills__cloudflare__cloudflare__references__zaraz",
+    "title": "Cloudflare Zaraz",
+    "bytes": 3909
+  },
+  {
     "path": ".agents/skills/cloudflare/turnstile-spin/README.md",
     "slug": ".agents__skills__cloudflare__turnstile-spin",
     "title": "turnstile-spin (skill)",
     "bytes": 2772
+  },
+  {
+    "path": ".agents/skills/cloudflare/turnstile-spin/templates/worker/README.md",
+    "slug": ".agents__skills__cloudflare__turnstile-spin__templates__worker",
+    "title": "turnstile-siteverify (Worker template)",
+    "bytes": 9085
   },
   {
     "path": ".agents/skills/crawl4ai/tests/README.md",
@@ -42,10 +432,28 @@
     "bytes": 1400
   },
   {
+    "path": ".agents/skills/dagster/docs/code-review/README.md",
+    "slug": ".agents__skills__dagster__docs__code-review",
+    "title": "Code Review Guidance",
+    "bytes": 1425
+  },
+  {
+    "path": ".agents/skills/dagster/docs/kit-registry/README.md",
+    "slug": ".agents__skills__dagster__docs__kit-registry",
+    "title": "Kit Documentation Registry",
+    "bytes": 4885
+  },
+  {
     "path": ".agents/skills/dignified-python/references/README.md",
     "slug": ".agents__skills__dignified-python__references",
     "title": "Dignified Python Reference Documentation",
     "bytes": 8887
+  },
+  {
+    "path": ".agents/skills/motherduck/motherduck-build-data-pipeline/references/dlt-dbt-motherduck-project/README.md",
+    "slug": ".agents__skills__motherduck__motherduck-build-data-pipeline__references__dlt-dbt-motherduck-project",
+    "title": "dlt + dbt + MotherDuck Reference Project",
+    "bytes": 3555
   },
   {
     "path": "agents/adk/apps/political_analyst/README.md",
@@ -88,6 +496,12 @@
     "slug": "baml_src__british_isles__england__education",
     "title": "England BAML Extraction Schemas (BIEP v3)",
     "bytes": 1798
+  },
+  {
+    "path": "baml_src/british_isles/republic_of_ireland/education/junior_cycle/README.md",
+    "slug": "baml_src__british_isles__republic_of_ireland__education__junior_cycle",
+    "title": "Junior Cycle BAML extraction schemas (BIEP v2)",
+    "bytes": 1104
   },
   {
     "path": "baml_src/README.md",
@@ -516,6 +930,12 @@
     "bytes": 2880
   },
   {
+    "path": "bonneagar/stacks/lakehouse/examples/ducklake/README.md",
+    "slug": "bonneagar__stacks__lakehouse__examples__ducklake",
+    "title": "DuckLake Project",
+    "bytes": 2304
+  },
+  {
     "path": "bonneagar/stacks/lakehouse/notebooks/README.md",
     "slug": "bonneagar__stacks__lakehouse__notebooks",
     "title": "Lakehouse Notebooks",
@@ -852,6 +1272,12 @@
     "bytes": 3044
   },
   {
+    "path": "bonneagar/stacks/unstract/scripts/db-setup/README.md",
+    "slug": "bonneagar__stacks__unstract__scripts__db-setup",
+    "title": "Unstract DB Setup Script",
+    "bytes": 391
+  },
+  {
     "path": "bonneagar/stacks/vikunja/README.md",
     "slug": "bonneagar__stacks__vikunja",
     "title": "Vikunja — Team Task Management",
@@ -942,6 +1368,30 @@
     "bytes": 978
   },
   {
+    "path": "dlt_sources/british_isles/crown_dependencies/isle_of_man/README.md",
+    "slug": "dlt_sources__british_isles__crown_dependencies__isle_of_man",
+    "title": "`dlt_sources/british_isles/crown_dependencies/isle_of_man/`",
+    "bytes": 2009
+  },
+  {
+    "path": "dlt_sources/british_isles/republic_of_ireland/education/subjects/README.md",
+    "slug": "dlt_sources__british_isles__republic_of_ireland__education__subjects",
+    "title": "ROI Leaving Certificate Subjects (`dlt_sources/british_isles/republic_of_ireland/education/subjects/`)",
+    "bytes": 889
+  },
+  {
+    "path": "dlt_sources/british_isles/republic_of_ireland/README.md",
+    "slug": "dlt_sources__british_isles__republic_of_ireland",
+    "title": "`dlt_sources/british_isles/republic_of_ireland/`",
+    "bytes": 3074
+  },
+  {
+    "path": "dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/README.md",
+    "slug": "dlt_sources__british_isles__united_kingdom_of_great_britain_and_northern_ireland",
+    "title": "`dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/`",
+    "bytes": 2812
+  },
+  {
     "path": "dlt_sources/common/README.md",
     "slug": "dlt_sources__common",
     "title": "`dlt_sources/common/` — Shared DLT Ingestion Helpers",
@@ -964,6 +1414,12 @@
     "slug": "docs__assets",
     "title": "Documentation Assets (`docs/assets/`)",
     "bytes": 1676
+  },
+  {
+    "path": "docs/examples/antigravity/prompts/deep_research/README.md",
+    "slug": "docs__examples__antigravity__prompts__deep_research",
+    "title": "Deep Research IaC Prompts (`docs/examples/antigravity/prompts/deep_research/`)",
+    "bytes": 1840
   },
   {
     "path": "docs/examples/antigravity/README.md",
@@ -1030,6 +1486,12 @@
     "slug": "docs__research__cocoindex__bigquery_target",
     "title": "BigQuery Target Example",
     "bytes": 3802
+  },
+  {
+    "path": "docs/research/cocoindex/cocoindex_agents/flows/README.md",
+    "slug": "docs__research__cocoindex__cocoindex_agents__flows",
+    "title": "Sample flows",
+    "bytes": 23273
   },
   {
     "path": "docs/research/cocoindex/cocoindex_agents/README.md",
@@ -1188,6 +1650,12 @@
     "bytes": 8672
   },
   {
+    "path": "docs/research/cocoindex/patient_intake_extraction_dspy/data/README.md",
+    "slug": "docs__research__cocoindex__patient_intake_extraction_dspy__data",
+    "title": "docs/research/cocoindex/patient_intake_extraction_dspy/data",
+    "bytes": 148
+  },
+  {
     "path": "docs/research/cocoindex/patient_intake_extraction_dspy/README.md",
     "slug": "docs__research__cocoindex__patient_intake_extraction_dspy",
     "title": "Patient_Intake_Form_David_Artificial.json",
@@ -1230,6 +1698,228 @@
     "bytes": 3943
   },
   {
+    "path": "docs/research/cocoindex/rust/amazon_s3_embedding/README.md",
+    "slug": "docs__research__cocoindex__rust__amazon_s3_embedding",
+    "title": "Amazon S3 Text Embedding (Rust)",
+    "bytes": 2187
+  },
+  {
+    "path": "docs/research/cocoindex/rust/audio_to_text/README.md",
+    "slug": "docs__research__cocoindex__rust__audio_to_text",
+    "title": "Audio to Text (Rust)",
+    "bytes": 1537
+  },
+  {
+    "path": "docs/research/cocoindex/rust/azure_blob_embedding/README.md",
+    "slug": "docs__research__cocoindex__rust__azure_blob_embedding",
+    "title": "Azure Blob Storage Text Embedding (Rust)",
+    "bytes": 3197
+  },
+  {
+    "path": "docs/research/cocoindex/rust/bigquery_target/README.md",
+    "slug": "docs__research__cocoindex__rust__bigquery_target",
+    "title": "BigQuery Target (Rust)",
+    "bytes": 2106
+  },
+  {
+    "path": "docs/research/cocoindex/rust/code_embedding_lancedb/README.md",
+    "slug": "docs__research__cocoindex__rust__code_embedding_lancedb",
+    "title": "Code Embedding with LanceDB (Rust)",
+    "bytes": 2015
+  },
+  {
+    "path": "docs/research/cocoindex/rust/code_embedding/README.md",
+    "slug": "docs__research__cocoindex__rust__code_embedding",
+    "title": "Code Embedding (Rust)",
+    "bytes": 2257
+  },
+  {
+    "path": "docs/research/cocoindex/rust/conversation_to_knowledge/README.md",
+    "slug": "docs__research__cocoindex__rust__conversation_to_knowledge",
+    "title": "Conversation to Knowledge (Rust)",
+    "bytes": 3972
+  },
+  {
+    "path": "docs/research/cocoindex/rust/csv_to_iggy/README.md",
+    "slug": "docs__research__cocoindex__rust__csv_to_iggy",
+    "title": "CSV to Iggy (Rust)",
+    "bytes": 2364
+  },
+  {
+    "path": "docs/research/cocoindex/rust/csv_to_kafka/README.md",
+    "slug": "docs__research__cocoindex__rust__csv_to_kafka",
+    "title": "CSV to Kafka (Rust)",
+    "bytes": 2421
+  },
+  {
+    "path": "docs/research/cocoindex/rust/docs_to_knowledge_graph/README.md",
+    "slug": "docs__research__cocoindex__rust__docs_to_knowledge_graph",
+    "title": "Knowledge Graph for Docs — Neo4j (Rust)",
+    "bytes": 4448
+  },
+  {
+    "path": "docs/research/cocoindex/rust/entire_session_search/README.md",
+    "slug": "docs__research__cocoindex__rust__entire_session_search",
+    "title": "Entire Session Search (Rust)",
+    "bytes": 4032
+  },
+  {
+    "path": "docs/research/cocoindex/rust/files_to_sqlite/README.md",
+    "slug": "docs__research__cocoindex__rust__files_to_sqlite",
+    "title": "Files → SQLite (Rust)",
+    "bytes": 1253
+  },
+  {
+    "path": "docs/research/cocoindex/rust/files_transform/README.md",
+    "slug": "docs__research__cocoindex__rust__files_transform",
+    "title": "Files Transform",
+    "bytes": 1280
+  },
+  {
+    "path": "docs/research/cocoindex/rust/gdrive_text_embedding/README.md",
+    "slug": "docs__research__cocoindex__rust__gdrive_text_embedding",
+    "title": "Google Drive Text Embedding (Rust)",
+    "bytes": 911
+  },
+  {
+    "path": "docs/research/cocoindex/rust/hn_trending_topics/README.md",
+    "slug": "docs__research__cocoindex__rust__hn_trending_topics",
+    "title": "HackerNews Trending Topics (Rust)",
+    "bytes": 1955
+  },
+  {
+    "path": "docs/research/cocoindex/rust/image_search_colpali/img/README.md",
+    "slug": "docs__research__cocoindex__rust__image_search_colpali__img",
+    "title": "Drop images here to index with ColPali.",
+    "bytes": 42
+  },
+  {
+    "path": "docs/research/cocoindex/rust/image_search_colpali/README.md",
+    "slug": "docs__research__cocoindex__rust__image_search_colpali",
+    "title": "ColPali multi-vector image search (Qdrant, Rust)",
+    "bytes": 2614
+  },
+  {
+    "path": "docs/research/cocoindex/rust/image_search/img/README.md",
+    "slug": "docs__research__cocoindex__rust__image_search__img",
+    "title": "Drop images here (.jpg/.jpeg/.png/.webp/.gif/.bmp) to index.",
+    "bytes": 63
+  },
+  {
+    "path": "docs/research/cocoindex/rust/image_search/README.md",
+    "slug": "docs__research__cocoindex__rust__image_search",
+    "title": "Image search (CLIP + Qdrant, Rust)",
+    "bytes": 1333
+  },
+  {
+    "path": "docs/research/cocoindex/rust/kafka_consume/README.md",
+    "slug": "docs__research__cocoindex__rust__kafka_consume",
+    "title": "Kafka consume (Rust)",
+    "bytes": 1134
+  },
+  {
+    "path": "docs/research/cocoindex/rust/kafka_to_lancedb/README.md",
+    "slug": "docs__research__cocoindex__rust__kafka_to_lancedb",
+    "title": "Kafka → LanceDB (Rust)",
+    "bytes": 3890
+  },
+  {
+    "path": "docs/research/cocoindex/rust/meeting_notes_graph_falkordb/README.md",
+    "slug": "docs__research__cocoindex__rust__meeting_notes_graph_falkordb",
+    "title": "Meeting Notes Graph — FalkorDB (Rust)",
+    "bytes": 1046
+  },
+  {
+    "path": "docs/research/cocoindex/rust/meeting_notes_graph_neo4j/README.md",
+    "slug": "docs__research__cocoindex__rust__meeting_notes_graph_neo4j",
+    "title": "Meeting Notes Graph — Neo4j (Rust)",
+    "bytes": 1103
+  },
+  {
+    "path": "docs/research/cocoindex/rust/meeting_notes_graph_surrealdb/README.md",
+    "slug": "docs__research__cocoindex__rust__meeting_notes_graph_surrealdb",
+    "title": "Meeting Notes Graph — SurrealDB (Rust)",
+    "bytes": 5278
+  },
+  {
+    "path": "docs/research/cocoindex/rust/multi_codebase_summarization/README.md",
+    "slug": "docs__research__cocoindex__rust__multi_codebase_summarization",
+    "title": "Multi-Codebase Summarization 📝",
+    "bytes": 2337
+  },
+  {
+    "path": "docs/research/cocoindex/rust/oci_object_storage_embedding/README.md",
+    "slug": "docs__research__cocoindex__rust__oci_object_storage_embedding",
+    "title": "OCI Object Storage Text Embedding (Rust)",
+    "bytes": 3110
+  },
+  {
+    "path": "docs/research/cocoindex/rust/paper_metadata/README.md",
+    "slug": "docs__research__cocoindex__rust__paper_metadata",
+    "title": "Paper Metadata (Rust)",
+    "bytes": 2536
+  },
+  {
+    "path": "docs/research/cocoindex/rust/pdf_embedding/README.md",
+    "slug": "docs__research__cocoindex__rust__pdf_embedding",
+    "title": "PDF Embedding (Rust)",
+    "bytes": 2118
+  },
+  {
+    "path": "docs/research/cocoindex/rust/pdf_to_markdown/README.md",
+    "slug": "docs__research__cocoindex__rust__pdf_to_markdown",
+    "title": "PDF to Markdown (Rust)",
+    "bytes": 1549
+  },
+  {
+    "path": "docs/research/cocoindex/rust/postgres_source/README.md",
+    "slug": "docs__research__cocoindex__rust__postgres_source",
+    "title": "Postgres Source (Rust)",
+    "bytes": 2205
+  },
+  {
+    "path": "docs/research/cocoindex/rust/product_recommendation/README.md",
+    "slug": "docs__research__cocoindex__rust__product_recommendation",
+    "title": "Product Recommendation Graph — Neo4j (Rust)",
+    "bytes": 4425
+  },
+  {
+    "path": "docs/research/cocoindex/rust/sec_edgar_analytics/README.md",
+    "slug": "docs__research__cocoindex__rust__sec_edgar_analytics",
+    "title": "SEC EDGAR Analytics — Apache Doris (Rust)",
+    "bytes": 4374
+  },
+  {
+    "path": "docs/research/cocoindex/rust/snowflake_target/README.md",
+    "slug": "docs__research__cocoindex__rust__snowflake_target",
+    "title": "Snowflake Target (Rust)",
+    "bytes": 1989
+  },
+  {
+    "path": "docs/research/cocoindex/rust/text_embedding_lancedb/README.md",
+    "slug": "docs__research__cocoindex__rust__text_embedding_lancedb",
+    "title": "Text Embedding with LanceDB (Rust)",
+    "bytes": 2424
+  },
+  {
+    "path": "docs/research/cocoindex/rust/text_embedding_qdrant/README.md",
+    "slug": "docs__research__cocoindex__rust__text_embedding_qdrant",
+    "title": "Text Embedding with Qdrant (Rust)",
+    "bytes": 2216
+  },
+  {
+    "path": "docs/research/cocoindex/rust/text_embedding_turbopuffer/README.md",
+    "slug": "docs__research__cocoindex__rust__text_embedding_turbopuffer",
+    "title": "Text Embedding with Turbopuffer (Rust)",
+    "bytes": 2048
+  },
+  {
+    "path": "docs/research/cocoindex/rust/text_embedding/README.md",
+    "slug": "docs__research__cocoindex__rust__text_embedding",
+    "title": "Text Embedding (Rust)",
+    "bytes": 2974
+  },
+  {
     "path": "docs/research/cocoindex/sec_edgar_analytics/README.md",
     "slug": "docs__research__cocoindex__sec_edgar_analytics",
     "title": "PII is redacted *before* chunking, so it never enters the index. Both source",
@@ -1246,6 +1936,30 @@
     "slug": "docs__research__cocoindex__snowflake_target",
     "title": "Snowflake Target Example",
     "bytes": 4932
+  },
+  {
+    "path": "docs/research/cocoindex/structured_extraction/baml/data/README.md",
+    "slug": "docs__research__cocoindex__structured_extraction__baml__data",
+    "title": "docs/research/cocoindex/structured_extraction/baml/data",
+    "bytes": 148
+  },
+  {
+    "path": "docs/research/cocoindex/structured_extraction/baml/README.md",
+    "slug": "docs__research__cocoindex__structured_extraction__baml",
+    "title": "Extract structured data from patient intake forms with BAML",
+    "bytes": 1736
+  },
+  {
+    "path": "docs/research/cocoindex/structured_extraction/dspy/data/README.md",
+    "slug": "docs__research__cocoindex__structured_extraction__dspy__data",
+    "title": "docs/research/cocoindex/structured_extraction/dspy/data",
+    "bytes": 148
+  },
+  {
+    "path": "docs/research/cocoindex/structured_extraction/dspy/README.md",
+    "slug": "docs__research__cocoindex__structured_extraction__dspy",
+    "title": "Extract structured data from patient intake forms with DSPy",
+    "bytes": 3086
   },
   {
     "path": "docs/research/cocoindex/text_embedding_lancedb/README.md",
@@ -1302,6 +2016,42 @@
     "bytes": 8748
   },
   {
+    "path": "docs/research/game/agui_kotlin/examples/chatapp-java/README.md",
+    "slug": "docs__research__game__agui_kotlin__examples__chatapp-java",
+    "title": "AG-UI Android (Views) Sample",
+    "bytes": 4663
+  },
+  {
+    "path": "docs/research/game/agui_kotlin/examples/chatapp-shared/README.md",
+    "slug": "docs__research__game__agui_kotlin__examples__chatapp-shared",
+    "title": "ChatApp Shared Core",
+    "bytes": 1196
+  },
+  {
+    "path": "docs/research/game/agui_kotlin/examples/chatapp-swiftui/README.md",
+    "slug": "docs__research__game__agui_kotlin__examples__chatapp-swiftui",
+    "title": "AG-UI Kotlin SDK SwiftUI Sample Client",
+    "bytes": 3363
+  },
+  {
+    "path": "docs/research/game/agui_kotlin/examples/chatapp-wearos/README.md",
+    "slug": "docs__research__game__agui_kotlin__examples__chatapp-wearos",
+    "title": "ChatApp Wear OS Sample",
+    "bytes": 2191
+  },
+  {
+    "path": "docs/research/game/agui_kotlin/examples/chatapp/README.md",
+    "slug": "docs__research__game__agui_kotlin__examples__chatapp",
+    "title": "AG-UI Kotlin SDK Compose Multiplatform Client",
+    "bytes": 4911
+  },
+  {
+    "path": "docs/research/game/agui_kotlin/library/README.md",
+    "slug": "docs__research__game__agui_kotlin__library",
+    "title": "AG-UI Kotlin SDK",
+    "bytes": 7221
+  },
+  {
     "path": "docs/research/game/agui_kotlin/README.md",
     "slug": "docs__research__game__agui_kotlin",
     "title": "AG-UI Kotlin SDK",
@@ -1344,10 +2094,46 @@
     "bytes": 1465
   },
   {
+    "path": "docs/research/lakefs/iceberg/spark-basic/README.md",
+    "slug": "docs__research__lakefs__iceberg__spark-basic",
+    "title": "Integration of lakeFS with Spark and Python",
+    "bytes": 875
+  },
+  {
+    "path": "docs/research/lakefs/iceberg/spark-medallion/README.md",
+    "slug": "docs__research__lakefs__iceberg__spark-medallion",
+    "title": "Iceberg Medallion Architecture with lakeFS",
+    "bytes": 1529
+  },
+  {
+    "path": "docs/research/lakefs/iceberg/trino/README.md",
+    "slug": "docs__research__lakefs__iceberg__trino",
+    "title": "Integration of lakeFS Iceberg REST Catalog with Trino client",
+    "bytes": 1298
+  },
+  {
+    "path": "docs/research/lakefs/iceberg/write-audit-publish/README.md",
+    "slug": "docs__research__lakefs__iceberg__write-audit-publish",
+    "title": "Write-Audit-Publish (WAP) Pattern with lakeFS",
+    "bytes": 1619
+  },
+  {
     "path": "docs/research/lakefs/lakefs-mount-demo/README.md",
     "slug": "docs__research__lakefs__lakefs-mount-demo",
     "title": "Fast Data Loading and Reproducibility for Deep Learning Workloads with lakeFS Mount",
-    "bytes": 3210
+    "bytes": 3204
+  },
+  {
+    "path": "docs/research/lakefs/ml/image-segmentation/README.md",
+    "slug": "docs__research__lakefs__ml__image-segmentation",
+    "title": "Image Segmentation Demo - Run Locally",
+    "bytes": 2499
+  },
+  {
+    "path": "docs/research/lakefs/ml/llm-langchain/README.md",
+    "slug": "docs__research__lakefs__ml__llm-langchain",
+    "title": "Reproducibility and Building an AI Agent by using lakeFS, LangChain and LLM/OpenAI Models",
+    "bytes": 1829
   },
   {
     "path": "docs/research/lakefs/ml/README.md",
@@ -1359,7 +2145,7 @@
     "path": "docs/research/lakefs/README.md",
     "slug": "docs__research__lakefs",
     "title": "lakeFS Examples",
-    "bytes": 2711
+    "bytes": 2705
   },
   {
     "path": "docs/research/lance/Advance_RAG_LOTR/README.md",
@@ -1422,10 +2208,28 @@
     "bytes": 11062
   },
   {
+    "path": "docs/research/marimo/ai/chat/README.md",
+    "slug": "docs__research__marimo__ai__chat",
+    "title": "Chat 💬",
+    "bytes": 3410
+  },
+  {
     "path": "docs/research/marimo/ai/README.md",
     "slug": "docs__research__marimo__ai",
     "title": "AI 🤖",
     "bytes": 1355
+  },
+  {
+    "path": "docs/research/marimo/ai/tools/README.md",
+    "slug": "docs__research__marimo__ai__tools",
+    "title": "AI tool use 🛠",
+    "bytes": 950
+  },
+  {
+    "path": "docs/research/marimo/cloud/modal/README.md",
+    "slug": "docs__research__marimo__cloud__modal",
+    "title": "Running marimo on Modal",
+    "bytes": 812
   },
   {
     "path": "docs/research/marimo/cloud/README.md",
@@ -1438,6 +2242,36 @@
     "slug": "docs__research__marimo__control_flow",
     "title": "Control Flow",
     "bytes": 1087
+  },
+  {
+    "path": "docs/research/marimo/frameworks/fastapi-endpoint/README.md",
+    "slug": "docs__research__marimo__frameworks__fastapi-endpoint",
+    "title": "FastAPI + marimo, as an API endpoint",
+    "bytes": 534
+  },
+  {
+    "path": "docs/research/marimo/frameworks/fastapi-github/README.md",
+    "slug": "docs__research__marimo__frameworks__fastapi-github",
+    "title": "Server marimo notebooks from a GitHub repository",
+    "bytes": 475
+  },
+  {
+    "path": "docs/research/marimo/frameworks/fastapi/README.md",
+    "slug": "docs__research__marimo__frameworks__fastapi",
+    "title": "FastAPI + marimo",
+    "bytes": 550
+  },
+  {
+    "path": "docs/research/marimo/frameworks/fasthtml/README.md",
+    "slug": "docs__research__marimo__frameworks__fasthtml",
+    "title": "FastHTML + marimo",
+    "bytes": 361
+  },
+  {
+    "path": "docs/research/marimo/frameworks/flask/README.md",
+    "slug": "docs__research__marimo__frameworks__flask",
+    "title": "Flask + marimo",
+    "bytes": 591
   },
   {
     "path": "docs/research/marimo/frameworks/README.md",
@@ -1470,6 +2304,12 @@
     "bytes": 2444
   },
   {
+    "path": "docs/research/marimo/sql/misc/README.md",
+    "slug": "docs__research__marimo__sql__misc",
+    "title": "Misc. SQL examples 🛢️",
+    "bytes": 948
+  },
+  {
     "path": "docs/research/marimo/sql/README.md",
     "slug": "docs__research__marimo__sql",
     "title": "SQL 🛢️",
@@ -1482,10 +2322,28 @@
     "bytes": 188
   },
   {
+    "path": "docs/research/marimo/third_party/huggingface/README.md",
+    "slug": "docs__research__marimo__third_party__huggingface",
+    "title": "HuggingFace 📦",
+    "bytes": 1501
+  },
+  {
+    "path": "docs/research/marimo/third_party/motherduck/embeddings/README.md",
+    "slug": "docs__research__marimo__third_party__motherduck__embeddings",
+    "title": "Explore embeddings with MotherDuck",
+    "bytes": 106
+  },
+  {
     "path": "docs/research/marimo/third_party/README.md",
     "slug": "docs__research__marimo__third_party",
     "title": "Third-party 📦",
     "bytes": 993
+  },
+  {
+    "path": "docs/research/marimo/third_party/sage/README.md",
+    "slug": "docs__research__marimo__third_party__sage",
+    "title": "Sage: chat with any codebase 🤖💬",
+    "bytes": 1975
   },
   {
     "path": "docs/research/marimo/ui/README.md",
@@ -1498,6 +2356,90 @@
     "slug": "docs__research",
     "title": "Research Index (`docs/research/`)",
     "bytes": 10010
+  },
+  {
+    "path": "docs/research/web/cloudflare/better-auth-cloudflare/cli/README.md",
+    "slug": "docs__research__web__cloudflare__better-auth-cloudflare__cli",
+    "title": "@better-auth-cloudflare/cli",
+    "bytes": 8120
+  },
+  {
+    "path": "docs/research/web/cloudflare/better-auth-cloudflare/README.md",
+    "slug": "docs__research__web__cloudflare__better-auth-cloudflare",
+    "title": "better-auth-cloudflare",
+    "bytes": 19218
+  },
+  {
+    "path": "docs/research/web/cloudflare/cloudflare-data-ops/README.md",
+    "slug": "docs__research__web__cloudflare__cloudflare-data-ops",
+    "title": "cf-services-the-course-playground",
+    "bytes": 36
+  },
+  {
+    "path": "docs/research/web/cloudflare/tanstack-start-on-cloudflare/README.md",
+    "slug": "docs__research__web__cloudflare__tanstack-start-on-cloudflare",
+    "title": "TanStack Start on Cloudflare",
+    "bytes": 9335
+  },
+  {
+    "path": "docs/research/web/convex/better-auth-convex/docs/README.md",
+    "slug": "docs__research__web__convex__better-auth-convex__docs",
+    "title": "convex-better-auth-docs",
+    "bytes": 609
+  },
+  {
+    "path": "docs/research/web/convex/better-auth-convex/examples/README.md",
+    "slug": "docs__research__web__convex__better-auth-convex__examples",
+    "title": "docs/research/web/convex/better-auth-convex/examples",
+    "bytes": 745
+  },
+  {
+    "path": "docs/research/web/convex/better-auth-convex/README.md",
+    "slug": "docs__research__web__convex__better-auth-convex",
+    "title": "Convex + Better Auth",
+    "bytes": 338
+  },
+  {
+    "path": "docs/research/web/convex/convex-cloudflare-workers-solid-tanstack-spa-betterauth-D1-KV/convex/README.md",
+    "slug": "docs__research__web__convex__convex-cloudflare-workers-solid-tanstack-spa-betterauth-D1-KV__convex",
+    "title": "General Convex Backend Development Guidelines",
+    "bytes": 5777
+  },
+  {
+    "path": "docs/research/web/convex/convex-cloudflare-workers-solid-tanstack-spa-betterauth-D1-KV/README.md",
+    "slug": "docs__research__web__convex__convex-cloudflare-workers-solid-tanstack-spa-betterauth-D1-KV",
+    "title": "Generative AI Canvas",
+    "bytes": 5970
+  },
+  {
+    "path": "docs/research/web/hono/cloudflare-auth-worker/README.md",
+    "slug": "docs__research__web__hono__cloudflare-auth-worker",
+    "title": "Cloudflare Auth Worker",
+    "bytes": 1830
+  },
+  {
+    "path": "docs/research/web/hono/duckdb-api/README.md",
+    "slug": "docs__research__web__hono__duckdb-api",
+    "title": "duckdb-api",
+    "bytes": 2559
+  },
+  {
+    "path": "docs/research/web/hono/hn-summary/README.md",
+    "slug": "docs__research__web__hono__hn-summary",
+    "title": "Hacker News Summary",
+    "bytes": 802
+  },
+  {
+    "path": "docs/research/web/orpc/orpc_query/README.md",
+    "slug": "docs__research__web__orpc__orpc_query",
+    "title": "app-mono-skaffold",
+    "bytes": 6160
+  },
+  {
+    "path": "docs/research/web/orpc/orpc-multiservice-monorepo-playground/README.md",
+    "slug": "docs__research__web__orpc__orpc-multiservice-monorepo-playground",
+    "title": "oRPC Multiservice Monorepo Playground",
+    "bytes": 3349
   },
   {
     "path": "docs/stacks/README.md",
@@ -1614,6 +2556,12 @@
     "bytes": 114
   },
   {
+    "path": "openspec/changes/archive/2026-12-06-consolidated-into-sruth-epics/cianfhoghlaim__2026-08-23-uog-personal-archive-tertiary-modules-v1/README.md",
+    "slug": "openspec__changes__archive__2026-12-06-consolidated-into-sruth-epics__cianfhoghlaim__2026-08-23-uog-personal-archive-tertiary-modules-v1",
+    "title": "2026-08-23-uog-personal-archive-tertiary-modules-v1",
+    "bytes": 6356
+  },
+  {
     "path": "openspec/changes/archive/cianfhoghlaim-website-rewrite/README.md",
     "slug": "openspec__changes__archive__cianfhoghlaim-website-rewrite",
     "title": "cianfhoghlaim-website-rewrite",
@@ -1716,16 +2664,82 @@
     "bytes": 4851
   },
   {
+    "path": "sruth/cianchosaint/meaisinfhoghlaim/models/ci/README.md",
+    "slug": "sruth__cianchosaint__meaisinfhoghlaim__models__ci",
+    "title": "cianfhoghlaim/ci — Code-only utilities for the cianfhoghlaim CI surface",
+    "bytes": 1946
+  },
+  {
     "path": "sruth/cianchosaint/README.md",
     "slug": "sruth__cianchosaint",
     "title": "CIANCHOSAINT — the British Isles defence / policing / intel-oversight OSINT platform",
     "bytes": 86482
   },
   {
+    "path": "sruth/cianchosaint/web/apps/ciafagent-api/README.md",
+    "slug": "sruth__cianchosaint__web__apps__ciafagent-api",
+    "title": "ciafagent-api",
+    "bytes": 2766
+  },
+  {
+    "path": "sruth/cianchosaint/web/apps/ciafagent-cyberchef/README.md",
+    "slug": "sruth__cianchosaint__web__apps__ciafagent-cyberchef",
+    "title": "ciafagent-cyberchef",
+    "bytes": 1285
+  },
+  {
+    "path": "sruth/cianchosaint/web/apps/ciafagent-ga-internal/README.md",
+    "slug": "sruth__cianchosaint__web__apps__ciafagent-ga-internal",
+    "title": "ciafagent-ga-internal",
+    "bytes": 1405
+  },
+  {
+    "path": "sruth/cianchosaint/web/apps/ciafagent-ga-public/README.md",
+    "slug": "sruth__cianchosaint__web__apps__ciafagent-ga-public",
+    "title": "ciafagent-ga-public",
+    "bytes": 1826
+  },
+  {
+    "path": "sruth/cianchosaint/web/apps/ciafagent-met-internal/README.md",
+    "slug": "sruth__cianchosaint__web__apps__ciafagent-met-internal",
+    "title": "ciafagent-met-internal",
+    "bytes": 813
+  },
+  {
+    "path": "sruth/cianchosaint/web/apps/ciafagent-met-public/README.md",
+    "slug": "sruth__cianchosaint__web__apps__ciafagent-met-public",
+    "title": "ciafagent-met-public",
+    "bytes": 951
+  },
+  {
+    "path": "sruth/cianchosaint/web/apps/ciafagent-psni-internal/README.md",
+    "slug": "sruth__cianchosaint__web__apps__ciafagent-psni-internal",
+    "title": "ciafagent-psni-internal",
+    "bytes": 687
+  },
+  {
+    "path": "sruth/cianchosaint/web/apps/ciafagent-psni-public/README.md",
+    "slug": "sruth__cianchosaint__web__apps__ciafagent-psni-public",
+    "title": "ciafagent-psni-public",
+    "bytes": 759
+  },
+  {
+    "path": "sruth/cianchosaint/web/apps/ciafagent-self-host/README.md",
+    "slug": "sruth__cianchosaint__web__apps__ciafagent-self-host",
+    "title": "ciafagent-self-host",
+    "bytes": 1284
+  },
+  {
     "path": "sruth/ciandlithe/ci/README.md",
     "slug": "sruth__ciandlithe__ci",
     "title": "ci/ — CI conventions for ciandlithe",
     "bytes": 3051
+  },
+  {
+    "path": "sruth/ciandlithe/docs/case-studies/sodium-valproate/README.md",
+    "slug": "sruth__ciandlithe__docs__case-studies__sodium-valproate",
+    "title": "sruth/ciandlithe/docs/case-studies/sodium-valproate",
+    "bytes": 116
   },
   {
     "path": "sruth/ciandlithe/README.md",
@@ -1740,10 +2754,154 @@
     "bytes": 1417
   },
   {
+    "path": "sruth/gemini_hackathon/docs/cocoindex_examples/amazon_s3_embedding/README.md",
+    "slug": "sruth__gemini_hackathon__docs__cocoindex_examples__amazon_s3_embedding",
+    "title": "sruth/gemini_hackathon/docs/cocoindex_examples/amazon_s3_embedding",
+    "bytes": 7868
+  },
+  {
+    "path": "sruth/gemini_hackathon/docs/cocoindex_examples/bigquery_target/README.md",
+    "slug": "sruth__gemini_hackathon__docs__cocoindex_examples__bigquery_target",
+    "title": "BigQuery Target Example",
+    "bytes": 3802
+  },
+  {
+    "path": "sruth/gemini_hackathon/docs/cocoindex_examples/code_embedding_lancedb/README.md",
+    "slug": "sruth__gemini_hackathon__docs__cocoindex_examples__code_embedding_lancedb",
+    "title": "sruth/gemini_hackathon/docs/cocoindex_examples/code_embedding_lancedb",
+    "bytes": 8954
+  },
+  {
+    "path": "sruth/gemini_hackathon/docs/cocoindex_examples/code_embedding/README.md",
+    "slug": "sruth__gemini_hackathon__docs__cocoindex_examples__code_embedding",
+    "title": "sruth/gemini_hackathon/docs/cocoindex_examples/code_embedding",
+    "bytes": 8490
+  },
+  {
+    "path": "sruth/gemini_hackathon/docs/cocoindex_examples/conversation_to_knowledge/README.md",
+    "slug": "sruth__gemini_hackathon__docs__cocoindex_examples__conversation_to_knowledge",
+    "title": "Phase 1 — one memoized component per episode: transcribe, extract, declare nodes + edges",
+    "bytes": 9282
+  },
+  {
+    "path": "sruth/gemini_hackathon/docs/cocoindex_examples/docs_to_knowledge_graph/README.md",
+    "slug": "sruth__gemini_hackathon__docs__cocoindex_examples__docs_to_knowledge_graph",
+    "title": "sruth/gemini_hackathon/docs/cocoindex_examples/docs_to_knowledge_graph",
+    "bytes": 9414
+  },
+  {
+    "path": "sruth/gemini_hackathon/docs/cocoindex_examples/files_transform/README.md",
+    "slug": "sruth__gemini_hackathon__docs__cocoindex_examples__files_transform",
+    "title": "sruth/gemini_hackathon/docs/cocoindex_examples/files_transform",
+    "bytes": 7719
+  },
+  {
+    "path": "sruth/gemini_hackathon/docs/cocoindex_examples/gdrive_text_embedding/README.md",
+    "slug": "sruth__gemini_hackathon__docs__cocoindex_examples__gdrive_text_embedding",
+    "title": "sruth/gemini_hackathon/docs/cocoindex_examples/gdrive_text_embedding",
+    "bytes": 8397
+  },
+  {
+    "path": "sruth/gemini_hackathon/docs/cocoindex_examples/image_search_colpali/README.md",
+    "slug": "sruth__gemini_hackathon__docs__cocoindex_examples__image_search_colpali",
+    "title": "the collection itself carries the multi-vector setup:",
+    "bytes": 8985
+  },
+  {
+    "path": "sruth/gemini_hackathon/docs/cocoindex_examples/image_search/README.md",
+    "slug": "sruth__gemini_hackathon__docs__cocoindex_examples__image_search",
+    "title": "sruth/gemini_hackathon/docs/cocoindex_examples/image_search",
+    "bytes": 8517
+  },
+  {
+    "path": "sruth/gemini_hackathon/docs/cocoindex_examples/manuals_llm_extraction/README.md",
+    "slug": "sruth__gemini_hackathon__docs__cocoindex_examples__manuals_llm_extraction",
+    "title": "sruth/gemini_hackathon/docs/cocoindex_examples/manuals_llm_extraction",
+    "bytes": 9055
+  },
+  {
+    "path": "sruth/gemini_hackathon/docs/cocoindex_examples/meeting_notes_graph_falkordb/README.md",
+    "slug": "sruth__gemini_hackathon__docs__cocoindex_examples__meeting_notes_graph_falkordb",
+    "title": "sruth/gemini_hackathon/docs/cocoindex_examples/meeting_notes_graph_falkordb",
+    "bytes": 10851
+  },
+  {
+    "path": "sruth/gemini_hackathon/docs/cocoindex_examples/meeting_notes_graph_neo4j/README.md",
+    "slug": "sruth__gemini_hackathon__docs__cocoindex_examples__meeting_notes_graph_neo4j",
+    "title": "sruth/gemini_hackathon/docs/cocoindex_examples/meeting_notes_graph_neo4j",
+    "bytes": 10042
+  },
+  {
+    "path": "sruth/gemini_hackathon/docs/cocoindex_examples/meeting_notes_graph_surrealdb/README.md",
+    "slug": "sruth__gemini_hackathon__docs__cocoindex_examples__meeting_notes_graph_surrealdb",
+    "title": "sruth/gemini_hackathon/docs/cocoindex_examples/meeting_notes_graph_surrealdb",
+    "bytes": 10130
+  },
+  {
+    "path": "sruth/gemini_hackathon/docs/cocoindex_examples/multi_format_indexing/README.md",
+    "slug": "sruth__gemini_hackathon__docs__cocoindex_examples__multi_format_indexing",
+    "title": "sruth/gemini_hackathon/docs/cocoindex_examples/multi_format_indexing",
+    "bytes": 8871
+  },
+  {
+    "path": "sruth/gemini_hackathon/docs/cocoindex_examples/oci_object_storage_embedding/README.md",
+    "slug": "sruth__gemini_hackathon__docs__cocoindex_examples__oci_object_storage_embedding",
+    "title": "sruth/gemini_hackathon/docs/cocoindex_examples/oci_object_storage_embedding",
+    "bytes": 9256
+  },
+  {
+    "path": "sruth/gemini_hackathon/docs/cocoindex_examples/paper_metadata/README.md",
+    "slug": "sruth__gemini_hackathon__docs__cocoindex_examples__paper_metadata",
+    "title": "sruth/gemini_hackathon/docs/cocoindex_examples/paper_metadata",
+    "bytes": 9371
+  },
+  {
+    "path": "sruth/gemini_hackathon/docs/cocoindex_examples/patient_intake_extraction_baml/README.md",
+    "slug": "sruth__gemini_hackathon__docs__cocoindex_examples__patient_intake_extraction_baml",
+    "title": "Patient_Intake_Form_David_Artificial.json",
+    "bytes": 8672
+  },
+  {
+    "path": "sruth/gemini_hackathon/docs/cocoindex_examples/pdf_embedding/README.md",
+    "slug": "sruth__gemini_hackathon__docs__cocoindex_examples__pdf_embedding",
+    "title": "sruth/gemini_hackathon/docs/cocoindex_examples/pdf_embedding",
+    "bytes": 7952
+  },
+  {
+    "path": "sruth/gemini_hackathon/docs/cocoindex_examples/pdf_to_markdown/README.md",
+    "slug": "sruth__gemini_hackathon__docs__cocoindex_examples__pdf_to_markdown",
+    "title": "sruth/gemini_hackathon/docs/cocoindex_examples/pdf_to_markdown",
+    "bytes": 7382
+  },
+  {
+    "path": "sruth/gemini_hackathon/docs/cocoindex_examples/postgres_source/README.md",
+    "slug": "sruth__gemini_hackathon__docs__cocoindex_examples__postgres_source",
+    "title": "sruth/gemini_hackathon/docs/cocoindex_examples/postgres_source",
+    "bytes": 8519
+  },
+  {
+    "path": "sruth/gemini_hackathon/docs/cocoindex_examples/text_embedding_lancedb/README.md",
+    "slug": "sruth__gemini_hackathon__docs__cocoindex_examples__text_embedding_lancedb",
+    "title": "sruth/gemini_hackathon/docs/cocoindex_examples/text_embedding_lancedb",
+    "bytes": 8089
+  },
+  {
+    "path": "sruth/gemini_hackathon/docs/cocoindex_examples/text_embedding/README.md",
+    "slug": "sruth__gemini_hackathon__docs__cocoindex_examples__text_embedding",
+    "title": "sruth/gemini_hackathon/docs/cocoindex_examples/text_embedding",
+    "bytes": 8694
+  },
+  {
     "path": "sruth/gemini_hackathon/gemini_hackathon_backend/README.md",
     "slug": "sruth__gemini_hackathon__gemini_hackathon_backend",
     "title": "`gemini_hackathon_backend/` — the ADK 2 + AG-UI + A2UI bridge",
     "bytes": 3165
+  },
+  {
+    "path": "sruth/gemini_hackathon/gemini_hackathon/journey/level_0_pick_subnation/README.md",
+    "slug": "sruth__gemini_hackathon__gemini_hackathon__journey__level_0_pick_subnation",
+    "title": "Level 0 — Pick your subnation",
+    "bytes": 3965
   },
   {
     "path": "sruth/gemini_hackathon/hf_spaces/gemini_hackathon_aistear/README.md",
@@ -1818,6 +2976,12 @@
     "bytes": 11908
   },
   {
+    "path": "sruth/tuatha/tuatha/capture/macos/README.md",
+    "slug": "sruth__tuatha__tuatha__capture__macos",
+    "title": "tuatha-capture — Mac-native game capture for the Tuatha MMO pipeline",
+    "bytes": 2616
+  },
+  {
     "path": "tests/README.md",
     "slug": "tests",
     "title": "`tests/` — Verification & Test Suite",
@@ -1834,6 +2998,12 @@
     "slug": "web__hono-api",
     "title": "`@cianfhoghlaim/hono-api` — Canonical Hono API Gateway (Dec 2026)",
     "bytes": 3141
+  },
+  {
+    "path": "web/packages/a2ui/src/rescued/README.md",
+    "slug": "web__packages__a2ui__src__rescued",
+    "title": "`web/packages/a2ui/src/rescued/` — Historical Reference (Read-Only)",
+    "bytes": 1121
   },
   {
     "path": "web/packages/api-client/README.md",

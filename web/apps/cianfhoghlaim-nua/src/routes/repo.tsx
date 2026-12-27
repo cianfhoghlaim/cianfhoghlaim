@@ -8,6 +8,7 @@ import * as React from "react";
 
 import {
   buildBreadcrumbs,
+  CodePreviewPanel,
   collectDirPaths,
   DEMO_SECTION_LABELS,
   dirChildren,
@@ -69,7 +70,7 @@ export function RepoExplorerPage(): React.ReactElement {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
             <div className="cf-eyebrow">Repository Explorer</div>
-            <h1 className="font-mono text-2xl font-bold tracking-tight">
+            <h1 className="break-words font-mono text-2xl font-bold tracking-tight [overflow-wrap:anywhere]">
               /{activePath}
             </h1>
             {activeNode?.description ? (
@@ -280,6 +281,9 @@ export function RepoExplorerPage(): React.ReactElement {
                 )}
               </section>
             ) : null}
+
+            {/* Pipeline explanation & inline code preview */}
+            <CodePreviewPanel previewUrl={activeNode.previewUrl} dirPath={activePath} />
 
             {/* Embedded README */}
             <ReadmeViewer

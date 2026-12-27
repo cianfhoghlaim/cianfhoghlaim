@@ -55,7 +55,7 @@ This demo includes a Jupyter Notebook which you can run on your local machine.
 ## URLs and login details
 
 * JupyterLab UI http://localhost:8892/
-* lakeFS Enterprise (if provisioned) http://localhost:8084/ (`AKIAIOSFOLKFSSAMPLES` / `wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY`)
+* lakeFS Enterprise (if provisioned) http://localhost:8084/ (`[redacted-key]` / `wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY`)
 * MinIO (if provisioned) http://localhost:9005/ (`minioadmin`/`minioadmin`)
 
 ## Demo Instructions

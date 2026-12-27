@@ -53,7 +53,7 @@ This directory contains examples demonstrating lakeFS integration for data versi
 
 | Service | Username | Password |
 |---------|----------|----------|
-| lakeFS | AKIAIOSFOLKFSSAMPLES | wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY |
+| lakeFS | [redacted-key] | wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY |
 | MinIO | minioadmin | minioadmin |
 
 ## Shared Assets

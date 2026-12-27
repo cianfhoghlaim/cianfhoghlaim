@@ -31,9 +31,39 @@ const OUT_DIR = join(
   "web/apps/cianfhoghlaim-nua/public/repo-explorer",
 );
 const READMES_DIR = join(OUT_DIR, "readmes");
+const PREVIEWS_DIR = join(OUT_DIR, "previews");
 
-const MAX_DEPTH = 4;
+const MAX_DEPTH = 6;
 const MAX_README_BYTES = 200 * 1024; // 200 KB
+
+const PREVIEW_ROOTS = [
+  "dlt_sources",
+  "orchestration",
+  "cocoindex_flows",
+  "baml_src",
+  "agents",
+  "notebooks",
+  "packages",
+  "motherduck",
+  "sruth",
+];
+const PREVIEW_EXTS = new Set([
+  ".py",
+  ".ts",
+  ".tsx",
+  ".baml",
+  ".yaml",
+  ".yml",
+  ".sql",
+  ".toml",
+  ".sh",
+]);
+const MAX_PREVIEW_BUNDLES = 500;
+const MAX_FILES_PER_BUNDLE = 15;
+const MAX_PREVIEW_LINES = 75;
+const MAX_PREVIEW_BYTES = 3584; // 3.5 KB
+const GITHUB_BLOB_BASE =
+  "https://github.com/cianfhoghlaim/cianfhoghlaim/blob/main/";
 
 const EXCLUDED_DIR_NAMES = new Set([
   ".git",
@@ -201,7 +231,208 @@ function dirToSlug(relDir) {
 function redactText(text) {
   return text
     .replaceAll(/\/Users\/[^\s`'")\]>]+/g, "[local-path]")
-    .replaceAll(/whistlingmilk/gi, "[redacted-handle]");
+    .replaceAll(/whistlingmilk/gi, "[redacted-handle]")
+    .replaceAll(/\bsk-[A-Za-z0-9_-]{12,}/g, "[redacted-key]")
+    .replaceAll(/\bghp_[A-Za-z0-9]{12,}/g, "[redacted-token]")
+    .replaceAll(/\bAIza[A-Za-z0-9_-]{12,}/g, "[redacted-key]")
+    .replaceAll(/\bAKIA[0-9A-Z]{12,}/g, "[redacted-key]");
+}
+
+function getPreviewPriority(relDir) {
+  if (!relDir) return -1;
+  const top = relDir.split("/")[0];
+  return PREVIEW_ROOTS.indexOf(top);
+}
+
+function extractFileSummary(text, ext) {
+  const cleaned = redactText(text);
+  if (ext === ".py") {
+    const doc = cleaned.match(/^\s*(?:"""([\s\S]*?)"""|'''([\s\S]*?)''')/);
+    if (doc) {
+      const firstLine = (doc[1] ?? doc[2] ?? "")
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .find((l) => l.length > 0);
+      if (firstLine) return firstLine.slice(0, 240);
+    }
+  }
+  const commentLines = [];
+  for (const rawLine of cleaned.split(/\r?\n/).slice(0, 12)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith("#!")) continue;
+    if (line.startsWith("#") || line.startsWith("//")) {
+      const stripped = line.replace(/^(?:#+|\/\/+)\s*/, "").trim();
+      if (stripped && !/^[-=]{3,}$/.test(stripped)) {
+        commentLines.push(stripped);
+      }
+      if (commentLines.join(" ").length >= 160) break;
+    } else if (commentLines.length > 0) {
+      break;
+    } else {
+      break;
+    }
+  }
+  return commentLines.join(" ").slice(0, 240);
+}
+
+function extractSymbolsFromText(text, ext, bucket) {
+  if (ext === ".py") {
+    for (const m of text.matchAll(/@(?:dlt\.)?source(?:\([^)]*\))?\s*\ndef\s+([A-Za-z_][A-Za-z0-9_]*)/g)) {
+      bucket.dlt_sources.add(m[1]);
+    }
+    for (const m of text.matchAll(/@(?:dlt\.)?resource(?:\([^)]*\))?\s*\ndef\s+([A-Za-z_][A-Za-z0-9_]*)/g)) {
+      bucket.dlt_resources.add(m[1]);
+    }
+    for (const m of text.matchAll(/@(?:dg\.)?asset(?:\([^)]*\))?\s*\ndef\s+([A-Za-z_][A-Za-z0-9_]*)/g)) {
+      bucket.assets.add(m[1]);
+    }
+    for (const m of text.matchAll(/@coco\.fn\b[^\n]*\n(?:async\s+)?def\s+([A-Za-z_][A-Za-z0-9_]*)/g)) {
+      bucket.coco_flows.add(m[1]);
+    }
+  } else if (ext === ".baml") {
+    for (const m of text.matchAll(/^\s*(?:function|class|enum)\s+([A-Za-z_][A-Za-z0-9_]*)/gm)) {
+      bucket.baml_defs.add(m[1]);
+    }
+  }
+}
+
+function firstReadmeParagraph(readmePath) {
+  try {
+    const raw = redactText(readFileSync(readmePath, "utf8"));
+    for (const line of raw.split(/\r?\n/)) {
+      const t = line.trim();
+      if (
+        !t ||
+        t.startsWith("#") ||
+        t.startsWith("|") ||
+        t.startsWith("```") ||
+        t.startsWith("<!--") ||
+        t.startsWith("![") ||
+        t === "---"
+      ) {
+        continue;
+      }
+      const clean = t.replace(/^[>\-*]\s*/, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").trim();
+      if (clean.length >= 24) return clean.slice(0, 260);
+    }
+  } catch {
+    return "";
+  }
+  return "";
+}
+
+function buildPreviewBundle(absDir, relDir) {
+  let entries;
+  try {
+    entries = readdirSync(absDir, { withFileTypes: true }).sort((a, b) =>
+      a.name.localeCompare(b.name),
+    );
+  } catch {
+    return null;
+  }
+
+  const candidateFiles = [];
+  for (const entry of entries) {
+    if (!entry.isFile() || entry.isSymbolicLink()) continue;
+    if (isExcludedName(entry.name, false)) continue;
+    const ext = extname(entry.name).toLowerCase();
+    if (!PREVIEW_EXTS.has(ext)) continue;
+    candidateFiles.push({
+      name: entry.name,
+      abs: join(absDir, entry.name),
+      relPath: `${relDir}/${entry.name}`,
+      ext,
+    });
+  }
+  if (candidateFiles.length === 0) return null;
+
+  const symbols = {
+    dlt_sources: new Set(),
+    dlt_resources: new Set(),
+    assets: new Set(),
+    baml_defs: new Set(),
+    coco_flows: new Set(),
+  };
+
+  let initSummary = "";
+  const files = [];
+  for (const item of candidateFiles.slice(0, MAX_FILES_PER_BUNDLE)) {
+    let raw;
+    let st;
+    try {
+      st = statSync(item.abs);
+      if (st.size > 512 * 1024) continue;
+      raw = readFileSync(item.abs, "utf8");
+    } catch {
+      continue;
+    }
+    extractSymbolsFromText(raw, item.ext, symbols);
+    const summary = extractFileSummary(raw, item.ext);
+    if (item.name === "__init__.py" && summary && !initSummary) {
+      initSummary = summary;
+    }
+    const allLines = raw.split(/\r?\n/);
+    let snippet = redactText(allLines.slice(0, MAX_PREVIEW_LINES).join("\n"));
+    const buf = Buffer.from(snippet, "utf8");
+    if (buf.byteLength > MAX_PREVIEW_BYTES) {
+      snippet = `${buf.subarray(0, MAX_PREVIEW_BYTES).toString("utf8")}\n... [truncated]`;
+    }
+    files.push({
+      name: item.name,
+      relPath: item.relPath,
+      ext: item.ext.replace(/^\./, ""),
+      sizeKb: roundKb(st.size),
+      lines: allLines.length,
+      summary,
+      preview: snippet,
+      githubUrl: `${GITHUB_BLOB_BASE}${item.relPath
+        .split("/")
+        .map((s) => encodeURIComponent(s))
+        .join("/")}`,
+    });
+  }
+  if (files.length === 0) return null;
+
+  const symbolObj = {
+    dlt_sources: [...symbols.dlt_sources].sort().slice(0, 12),
+    dlt_resources: [...symbols.dlt_resources].sort().slice(0, 12),
+    assets: [...symbols.assets].sort().slice(0, 12),
+    baml_defs: [...symbols.baml_defs].sort().slice(0, 12),
+    coco_flows: [...symbols.coco_flows].sort().slice(0, 12),
+  };
+
+  let explanation = initSummary || firstReadmeParagraph(join(absDir, "README.md"));
+  if (explanation) {
+    explanation = explanation
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+      .replace(/`([^`]+)`/g, "$1")
+      .replace(/\*\*([^*]+)\*\*/g, "$1")
+      .replace(/\*([^*]+)\*/g, "$1")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+  if (!explanation) {
+    const parts = [];
+    if (symbolObj.dlt_sources.length) parts.push(`${symbolObj.dlt_sources.length} DLT source(s)`);
+    if (symbolObj.dlt_resources.length) parts.push(`${symbolObj.dlt_resources.length} DLT resource(s)`);
+    if (symbolObj.assets.length) parts.push(`${symbolObj.assets.length} Dagster asset(s)`);
+    if (symbolObj.baml_defs.length) parts.push(`${symbolObj.baml_defs.length} BAML def(s)`);
+    if (symbolObj.coco_flows.length) parts.push(`${symbolObj.coco_flows.length} CocoIndex flow(s)`);
+    explanation = parts.length
+      ? `Directory \`${relDir}\` contains ${candidateFiles.length} code file(s) defining ${parts.join(", ")}.`
+      : `Directory \`${relDir}\` contains ${candidateFiles.length} code/config file(s) (${files
+          .slice(0, 3)
+          .map((f) => f.name)
+          .join(", ")}).`;
+  }
+
+  return {
+    path: relDir,
+    explanation,
+    symbols: symbolObj,
+    fileCount: candidateFiles.length,
+    files,
+  };
 }
 
 function extractTitle(markdown, fallback) {
@@ -238,11 +469,13 @@ function main() {
   // Clean previous snapshot output so deleted READMEs never linger.
   rmSync(OUT_DIR, { recursive: true, force: true });
   mkdirSync(READMES_DIR, { recursive: true });
+  mkdirSync(PREVIEWS_DIR, { recursive: true });
 
   const readmeIndex = [];
   const skippedDirs = [];
   const skippedFiles = [];
   const truncatedReadmes = [];
+  const previewCandidates = [];
 
   function saveReadme(relDir, fullFilePath) {
     const slug = dirToSlug(relDir);
@@ -385,6 +618,10 @@ function main() {
     if (children.length > 0) {
       node.children = children;
     }
+    const prio = getPreviewPriority(relDir);
+    if (prio >= 0) {
+      previewCandidates.push({ prio, absDir, relDir, node });
+    }
     return node;
   }
 
@@ -433,6 +670,23 @@ function main() {
   const rootNode = walkDir(REPO_ROOT, "", 0);
   readmeIndex.sort((a, b) => a.path.localeCompare(b.path));
 
+  // Emit up to MAX_PREVIEW_BUNDLES code preview JSONs in root priority order.
+  previewCandidates.sort((a, b) => a.prio - b.prio || a.relDir.localeCompare(b.relDir));
+  let previewCount = 0;
+  let totalPreviewBytes = 0;
+  for (const cand of previewCandidates) {
+    if (previewCount >= MAX_PREVIEW_BUNDLES) break;
+    const bundle = buildPreviewBundle(cand.absDir, cand.relDir);
+    if (!bundle) continue;
+    const slug = dirToSlug(cand.relDir);
+    const outPath = join(PREVIEWS_DIR, `${slug}.json`);
+    const payload = JSON.stringify(bundle);
+    writeFileSync(outPath, payload);
+    cand.node.previewUrl = `/repo-explorer/previews/${slug}.json`;
+    previewCount += 1;
+    totalPreviewBytes += Buffer.byteLength(payload, "utf8");
+  }
+
   const generatedAt = new Date().toISOString();
   const commit = getCommitSha();
 
@@ -477,6 +731,7 @@ function main() {
       `  files indexed: ${rootNode.fileCount} (${rootNode.sizeKb} KB total)`,
       `  tree.v1.json:  ${roundKb(treeBytes)} KB`,
       `  index.v1.json: ${roundKb(indexBytes)} KB (${readmeIndex.length} READMEs, ${roundKb(totalReadmeBytes)} KB total)`,
+      `  previews:      ${previewCount} bundles (${roundKb(totalPreviewBytes)} KB total, cap=${MAX_PREVIEW_BUNDLES})`,
       `  truncated:     ${truncatedReadmes.length}`,
       `  skipped dirs:  ${skippedDirs.length} | skipped files: ${skippedFiles.length}`,
     ].join("\n"),

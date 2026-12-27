@@ -17,9 +17,37 @@ export interface RepoNode {
   sizeKb: number;
   languages: Record<string, number>;
   readme?: string;
+  previewUrl?: string;
   description?: string;
   feeds?: string[];
   children?: RepoNode[];
+}
+
+export interface CodePreviewSymbols {
+  dlt_sources?: string[];
+  dlt_resources?: string[];
+  assets?: string[];
+  baml_defs?: string[];
+  coco_flows?: string[];
+}
+
+export interface CodePreviewFile {
+  name: string;
+  relPath: string;
+  ext: string;
+  sizeKb: number;
+  lines: number;
+  summary: string;
+  preview: string;
+  githubUrl: string;
+}
+
+export interface CodePreviewBundle {
+  path: string;
+  explanation: string;
+  symbols?: CodePreviewSymbols;
+  fileCount: number;
+  files: CodePreviewFile[];
 }
 
 export interface RepoTreeSnapshot {

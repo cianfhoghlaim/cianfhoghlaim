@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-26T21:23:26.421Z",
-  "commit": "d8a944116",
-  "readme_count": 312,
+  "generated_at": "2026-12-27T03:20:51.341Z",
+  "commit": "9a896552a",
+  "readme_count": 507,
   "truncated_readmes": [],
-  "skipped_dir_count": 733,
-  "skipped_file_count": 568,
+  "skipped_dir_count": 734,
+  "skipped_file_count": 567,
   "skipped_dirs": [
     {
       "path": "__pycache__",
