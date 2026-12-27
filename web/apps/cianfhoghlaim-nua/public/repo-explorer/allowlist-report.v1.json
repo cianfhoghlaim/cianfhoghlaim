@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-27T03:20:51.341Z",
-  "commit": "9a896552a",
-  "readme_count": 507,
+  "generated_at": "2026-12-27T07:14:13.669Z",
+  "commit": "57f4c3cc0",
+  "readme_count": 508,
   "truncated_readmes": [],
-  "skipped_dir_count": 734,
-  "skipped_file_count": 567,
+  "skipped_dir_count": 737,
+  "skipped_file_count": 569,
   "skipped_dirs": [
     {
       "path": "__pycache__",
@@ -1816,6 +1816,10 @@
       "reason": "excluded_rule"
     },
     {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/crypto_forensics/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
       "path": "sruth/cianchosaint/dlt_sources/cianchosaint/elections_2027/__pycache__",
       "reason": "excluded_rule"
     },
@@ -2001,10 +2005,6 @@
     },
     {
       "path": "sruth/cianchosaint/dlt_sources/official_media_cianchosaint/wls/__pycache__",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "sruth/cianchosaint/dlt_sources/road_safety/__pycache__",
       "reason": "excluded_rule"
     }
   ]

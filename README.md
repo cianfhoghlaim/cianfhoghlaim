@@ -117,10 +117,10 @@ flowchart TD
 |:--|:--|:--|
 | **Education (Root)** | `dlt_sources/`, `baml_src/`, `cocoindex_flows/`, `orchestration/` | **BIEP v3** across 8 British Isles subnations (`IE`, `EN`, `NI`, `SCT`, `WLS`, `IM`, `JE`, `GG`), NCCA/SEC/NCCE K-12 syllabi & past papers, tertiary archives |
 | **Celtic Vernaculars** | [`sruth/ciancheiltis/`](sruth/ciancheiltis/README.md) | 7 Celtic & insular vernaculars (`ga`, `gd`, `cy`, `gv`, `kw`, `br`, `uls`), TG4 Foghlaim, CLARIN, Gaois/Dúchas/Crúbadán NLP, and HTR |
-| **Defence, Cyber & Policing** | [`sruth/cianchosaint/`](sruth/cianchosaint/README.md) | Clearance-scoped ADK OSINT agents, multi-source neutral political research, and British Isles electoral atlas |
+| **Defence, Cyber & Policing** | [`sruth/cianchosaint/`](sruth/cianchosaint/README.md) | Clearance-scoped ADK OSINT agents, multi-source neutral political research, British Isles electoral atlas, sovereign RFC 8949 CBOR/Ed25519 custody & `IE`/`EN`/`NI` crypto-forensics |
 | **Courts, Statutory Law & Civil Suits** | [`sruth/ciandlithe/`](sruth/ciandlithe/README.md) | British Isles Law Intelligence Graph (**BLIG v1**), statutory & tribunal OSINT, RAGAS legal evals |
 | **Crypteolas** | [`sruth/crypteolas/`](sruth/crypteolas/README.md) | Isolated `crypteolas` vertical with matching `dlt_sources/crypteolas/` and `cocoindex_flows/crypteolas/` |
-| **Formative Assessment MMO** | [`sruth/tuatha/`](sruth/tuatha/README.md) | Evidence-anchored MMO (2.5D PixiJS + Babylon.js 3D + SpacetimeDB/`wgpu` Rust crates), FIBO asset generation, description-only `media_intel` |
+| **Formative Assessment MMO** | [`sruth/tuatha/`](sruth/tuatha/README.md) | Evidence-anchored MMO (2.5D PixiJS + Babylon.js 3D + SpacetimeDB/`wgpu` Rust crates), canonical CBOR + EIP-712 `FormativeAttestationVault`, FIBO asset generation, description-only `media_intel` |
 | **Public NCCE & Equivalency Studios** | [`sruth/gemini_hackathon/`](sruth/gemini_hackathon/README.md) | Public-ready Gradio studios, HuggingFace Spaces, Pedagogy Overlay, and Cross-Jurisdiction Equivalency Graph |
 
 ### Pillar 4 — 3-Tier Model Routing & Antigravity

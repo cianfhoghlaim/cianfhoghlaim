@@ -1352,6 +1352,22 @@ For the canonical sub-projects, see the [hmgcc sub-directory](hmgcc/).
 
 ---
 
+## Cryptography, Cross-Border Custody & `IE` · `EN` · `NI` Crypto-Forensics
+
+OpenSpec change: [`2026-12-27-cianchosaint-crypto-cyber-forensics-v1`](../../openspec/changes/2026-12-27-cianchosaint-crypto-cyber-forensics-v1/proposal.md). Strictly non-financial (no economic tokens or public blockchain writes) and enforces the BUSL-1.1 OSINT ceiling + zero-egress local Tier-3 Gemma 4 (`:8888`) for `INTERNAL`/`RESTRICTED` tiers.
+
+- **Pillar A — Sovereign Cryptographic Custody (`meaisinfhoghlaim/crypto_custody/`)**: Zero-dependency RFC 8949 Core Deterministic CBOR with bounded decoding (`canonical_cbor.py`), sorted-leaf Merkle proofs, algorithm-agile `Ed25519` / `ECDSA-P256` (+ reserved `ml-dsa-65` PQC hint) `CustodyAttestation` with replay protection (`nonce`, used-signature registry, `<= 1h` expiry), fail-closed context-scoped `HMAC-SHA256` commitments, append-only versioned `CustodyLedger` (`cap = 50`, paginated reads), and `CollaborationWorkspaceManager` time-bounded revocable `canAccess` grants + hash-chained **GCHQ Stroom** JSONL audit export. See [`meaisinfhoghlaim/crypto_custody/README.md`](meaisinfhoghlaim/crypto_custody/README.md).
+- **Pillar B — Tri-Jurisdictional (`IE` · `EN` · `NI`) Regulatory OSINT & Forensics Tools**:
+  - BAML extractors: [`baml_src/sruth/cianchosaint/processing/crypto_cyber_forensics_extraction.baml`](../../baml_src/sruth/cianchosaint/processing/crypto_cyber_forensics_extraction.baml)
+  - Allowlisted regulators (`centralbank.ie`, `fca.org.uk`, `nationalcrimeagency.gov.uk`, `electoralcommission.org.uk`, `octf.gov.uk`) in `dlt_sources/cianchosaint/common/osint_allowlist.yaml` + offline-first DLT source `dlt_sources/cianchosaint/crypto_forensics/tri_jurisdiction_crypto_osint.py`
+  - Forensic tools (`agents/cianchosaint/tools/crypto_cyber_forensics.py`) wired into `ga_root_agent` (`IE`), `psni_root_agent` (`NI`), `met_root_agent` (`EN`), and `intel_root_agent` (`NI` Palace Barracks / UKIC oversight)
+- **Three Reproducible Open-Source Case Studies**:
+  1. [`crypto-vasp-arbitrage-and-seizure-chain-ie-en-ni.md`](docs/case-study/crypto-vasp-arbitrage-and-seizure-chain-ie-en-ni.md) — `IE`/`EN`/`NI` VASP pooling, signal-group predation, DeFi Health Factor fragility & lawful seizure chain
+  2. [`commercial-dlt-cryptography-to-sovereign-cyber-defence.md`](docs/case-study/commercial-dlt-cryptography-to-sovereign-cyber-defence.md) — translating commercial DLT cryptography & 7 audited vulnerability classes into sovereign air-gapped defence
+  3. [`cork-summit-palace-barracks-attested-osint-sharing.md`](docs/case-study/cork-summit-palace-barracks-attested-osint-sharing.md) — post-March 2026 Cork UK–Ireland Summit multi-agency OSINT dossier sharing (`IE` Garda ↔ `NI` PSNI / Palace Barracks ecosystem ↔ `EN` Met / NCA)
+
+---
+
 ## Cross-references
 
 - [`LICENSE.md`](LICENSE.md) — the load-bearing legal document (BUSL-1.1)

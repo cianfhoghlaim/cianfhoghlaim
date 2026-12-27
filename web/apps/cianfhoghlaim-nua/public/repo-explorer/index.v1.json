@@ -2601,7 +2601,7 @@
     "path": "README.md",
     "slug": "ROOT",
     "title": "Cianfhoghlaim",
-    "bytes": 21883
+    "bytes": 22008
   },
   {
     "path": "scripts/graph_storage/README.md",
@@ -2664,6 +2664,12 @@
     "bytes": 4851
   },
   {
+    "path": "sruth/cianchosaint/meaisinfhoghlaim/crypto_custody/README.md",
+    "slug": "sruth__cianchosaint__meaisinfhoghlaim__crypto_custody",
+    "title": "`crypto_custody` — Sovereign Cryptographic Custody for `sruth/cianchosaint`",
+    "bytes": 2023
+  },
+  {
     "path": "sruth/cianchosaint/meaisinfhoghlaim/models/ci/README.md",
     "slug": "sruth__cianchosaint__meaisinfhoghlaim__models__ci",
     "title": "cianfhoghlaim/ci — Code-only utilities for the cianfhoghlaim CI surface",
@@ -2673,7 +2679,7 @@
     "path": "sruth/cianchosaint/README.md",
     "slug": "sruth__cianchosaint",
     "title": "CIANCHOSAINT — the British Isles defence / policing / intel-oversight OSINT platform",
-    "bytes": 86482
+    "bytes": 89283
   },
   {
     "path": "sruth/cianchosaint/web/apps/ciafagent-api/README.md",
@@ -2973,7 +2979,7 @@
     "path": "sruth/tuatha/README.md",
     "slug": "sruth__tuatha",
     "title": "tuatha — the British Isles Formative Assessment MMO",
-    "bytes": 11908
+    "bytes": 13724
   },
   {
     "path": "sruth/tuatha/tuatha/capture/macos/README.md",
@@ -2991,7 +2997,7 @@
     "path": "web/apps/cianfhoghlaim-nua/README.md",
     "slug": "web__apps__cianfhoghlaim-nua",
     "title": "`@cianfhoghlaim/cianfhoghlaim-nua`",
-    "bytes": 3176
+    "bytes": 3258
   },
   {
     "path": "web/hono-api/README.md",

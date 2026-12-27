@@ -46,11 +46,12 @@ try:
 except Exception:
     FunctionTool = None  # type: ignore[assignment]
 
+import hashlib
 import logging
 import os
 import threading
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime, timezone
 from typing import Any, Literal
 
 logger = logging.getLogger(__name__)
@@ -107,6 +108,27 @@ class WorkspaceDossier:
     source: str  # The BIPP v2 DLT source URL
     added_at: str
     added_by: str  # The email of the analyst who added it
+    custody_sha256: str | None = None
+    version: int = 1
+    previous_version_sha256: str = "0" * 64
+    jurisdiction: str = "cross_border_cta"
+    clearance_scope: str = "internal"
+
+
+@dataclass
+class DossierAccessGrant:
+    """Time-bounded, revocable cross-border `canAccess` grant (Havona-adapted ACL)."""
+
+    workspace_id: str
+    dossier_id: str
+    target_org: str  # e.g. "psni", "ga", "met", "nca", "mi5_palace_barracks"
+    statutory_basis: str  # e.g. "March 2026 Cork UK-IE Summit MoU"
+    granted_by: str
+    granted_at: str
+    expires_at: str  # ISO-8601 UTC timestamp
+    revoked: bool = False
+    revoked_at: str | None = None
+    revoked_by: str | None = None
 
 
 @dataclass
@@ -123,13 +145,15 @@ class WorkspaceInvitation:
 
 @dataclass
 class WorkspaceAuditEntry:
-    """An audit log entry (every action is logged)."""
+    """An audit log entry (every action is logged + hash-chained)."""
 
     workspace_id: str
-    action: str  # "member_added" / "dossier_added" / "invitation_sent" / etc.
+    action: str  # "member_added" / "dossier_added" / "access_granted" / etc.
     actor: str  # The email of the actor
     timestamp: str
     details: dict[str, Any] = field(default_factory=dict)
+    prev_entry_sha256: str = "0" * 64
+    entry_sha256: str = ""
 
 
 @dataclass
@@ -143,6 +167,7 @@ class CollaborationWorkspace:
     members: list[WorkspaceMember] = field(default_factory=list)
     dossiers: list[WorkspaceDossier] = field(default_factory=list)
     invitations: list[WorkspaceInvitation] = field(default_factory=list)
+    access_grants: list[DossierAccessGrant] = field(default_factory=list)
     audit_log: list[WorkspaceAuditEntry] = field(default_factory=list)
 
 
@@ -231,8 +256,14 @@ class CollaborationWorkspaceManager:
         cohort: str,
         source: str,
         added_by: str,
+        *,
+        custody_sha256: str | None = None,
+        version: int = 1,
+        previous_version_sha256: str = "0" * 64,
+        jurisdiction: str = "cross_border_cta",
+        clearance_scope: str = "internal",
     ) -> WorkspaceDossier:
-        """Share a dossier in the workspace."""
+        """Share a dossier in the workspace with optional cryptographic custody sealing."""
         with self._lock:
             workspace = self._get_workspace(workspace_id)
             dossier = WorkspaceDossier(
@@ -242,15 +273,169 @@ class CollaborationWorkspaceManager:
                 source=source,
                 added_at=datetime.now(timezone.utc).isoformat(),
                 added_by=added_by,
+                custody_sha256=custody_sha256,
+                version=version,
+                previous_version_sha256=previous_version_sha256,
+                jurisdiction=jurisdiction,
+                clearance_scope=clearance_scope,
             )
             workspace.dossiers.append(dossier)
             self._log_audit(
                 workspace,
                 action="dossier_added",
                 actor=added_by,
-                details={"dossier_id": dossier_id, "cohort": cohort, "source": source},
+                details={
+                    "dossier_id": dossier_id,
+                    "cohort": cohort,
+                    "source": source,
+                    "custody_sha256": custody_sha256,
+                    "version": version,
+                    "jurisdiction": jurisdiction,
+                    "clearance_scope": clearance_scope,
+                },
             )
             return dossier
+
+    def grant_dossier_access(
+        self,
+        workspace_id: str,
+        dossier_id: str,
+        target_org: str,
+        statutory_basis: str,
+        granted_by: str,
+        expires_at: str,
+    ) -> DossierAccessGrant:
+        """Grant time-bounded, revocable cross-border read access (`canAccess` ACL)."""
+        if not target_org.strip():
+            raise ValueError("target_org must not be empty")
+        if not statutory_basis.strip():
+            raise ValueError("statutory_basis must not be empty")
+        # Validate ISO-8601 expiry timestamp
+        parsed_exp = datetime.fromisoformat(expires_at.replace("Z", "+00:00"))
+        if parsed_exp.tzinfo is None:
+            parsed_exp = parsed_exp.replace(tzinfo=UTC)
+        with self._lock:
+            workspace = self._get_workspace(workspace_id)
+            if not any(d.dossier_id == dossier_id for d in workspace.dossiers):
+                raise KeyError(f"dossier_id {dossier_id!r} not found in {workspace_id!r}")
+            grant = DossierAccessGrant(
+                workspace_id=workspace_id,
+                dossier_id=dossier_id,
+                target_org=target_org.strip(),
+                statutory_basis=statutory_basis.strip(),
+                granted_by=granted_by,
+                granted_at=datetime.now(UTC).isoformat(),
+                expires_at=parsed_exp.isoformat(),
+            )
+            workspace.access_grants.append(grant)
+            self._log_audit(
+                workspace,
+                action="access_granted",
+                actor=granted_by,
+                details={
+                    "dossier_id": dossier_id,
+                    "target_org": grant.target_org,
+                    "statutory_basis": grant.statutory_basis,
+                    "expires_at": grant.expires_at,
+                },
+            )
+            return grant
+
+    def revoke_dossier_access(
+        self,
+        workspace_id: str,
+        dossier_id: str,
+        target_org: str,
+        revoked_by: str,
+    ) -> int:
+        """Revoke all active `canAccess` grants for `(dossier_id, target_org)`."""
+        with self._lock:
+            workspace = self._get_workspace(workspace_id)
+            count = 0
+            now_iso = datetime.now(UTC).isoformat()
+            for grant in workspace.access_grants:
+                if (
+                    grant.dossier_id == dossier_id
+                    and grant.target_org == target_org.strip()
+                    and not grant.revoked
+                ):
+                    grant.revoked = True
+                    grant.revoked_at = now_iso
+                    grant.revoked_by = revoked_by
+                    count += 1
+            self._log_audit(
+                workspace,
+                action="access_revoked",
+                actor=revoked_by,
+                details={
+                    "dossier_id": dossier_id,
+                    "target_org": target_org.strip(),
+                    "revoked_count": count,
+                },
+            )
+            return count
+
+    def verify_dossier_access(
+        self,
+        workspace_id: str,
+        dossier_id: str,
+        target_org: str,
+        *,
+        now_dt: datetime | None = None,
+    ) -> WorkspaceDossier:
+        """Verify an active, non-expired, non-revoked cross-border `canAccess` grant."""
+        current = datetime.now(UTC) if now_dt is None else now_dt
+        with self._lock:
+            workspace = self._get_workspace(workspace_id)
+            dossier = next((d for d in workspace.dossiers if d.dossier_id == dossier_id), None)
+            if dossier is None:
+                raise KeyError(f"dossier_id {dossier_id!r} not found in {workspace_id!r}")
+            for grant in workspace.access_grants:
+                if (
+                    grant.dossier_id == dossier_id
+                    and grant.target_org == target_org.strip()
+                    and not grant.revoked
+                ):
+                    exp = datetime.fromisoformat(grant.expires_at.replace("Z", "+00:00"))
+                    if exp.tzinfo is None:
+                        exp = exp.replace(tzinfo=UTC)
+                    if current <= exp:
+                        return dossier
+            raise PermissionError(
+                f"No active cross-border canAccess grant for org={target_org!r} "
+                f"on dossier={dossier_id!r} in workspace={workspace_id!r}"
+            )
+
+    def get_audit_log(self, workspace_id: str) -> list[WorkspaceAuditEntry]:
+        """Return the hash-chained audit log for `workspace_id`."""
+        with self._lock:
+            return list(self._get_workspace(workspace_id).audit_log)
+
+    def export_stroom_audit_jsonl(self, workspace_id: str) -> str:
+        """Export the hash-chained workspace audit log as GCHQ Stroom event-logging JSONL."""
+        import json as _json
+
+        with self._lock:
+            ws = self._get_workspace(workspace_id)
+            lines: list[str] = []
+            for entry in ws.audit_log:
+                event = {
+                    "EventTime": entry.timestamp,
+                    "EventSource": {
+                        "System": "cianchosaint-collaboration-workspace",
+                        "WorkspaceId": ws.workspace_id,
+                    },
+                    "EventDetail": {
+                        "TypeId": entry.action,
+                        "Actor": entry.actor,
+                        "Classification": "OFFICIAL",
+                        "PrevEntrySha256": entry.prev_entry_sha256,
+                        "EntrySha256": entry.entry_sha256,
+                        "Details": entry.details,
+                    },
+                }
+                lines.append(_json.dumps(event, sort_keys=True))
+            return "\n".join(lines)
 
     def list_dossiers(
         self,
@@ -286,14 +471,33 @@ class CollaborationWorkspaceManager:
         actor: str,
         details: dict[str, Any] | None = None,
     ) -> None:
-        """Log an audit entry (every action is logged per the warrant-to-enforce)."""
+        """Log a hash-chained audit entry (every action is logged per warrant-to-enforce)."""
+        import json as _json
+
+        ts = datetime.now(timezone.utc).isoformat()
+        payload_details = details or {}
+        prev_sha = workspace.audit_log[-1].entry_sha256 if workspace.audit_log else "0" * 64
+        chain_material = _json.dumps(
+            {
+                "action": action,
+                "actor": actor,
+                "details": payload_details,
+                "prev_entry_sha256": prev_sha,
+                "timestamp": ts,
+                "workspace_id": workspace.workspace_id,
+            },
+            sort_keys=True,
+        ).encode("utf-8")
+        entry_sha = hashlib.sha256(chain_material).hexdigest()
         workspace.audit_log.append(
             WorkspaceAuditEntry(
                 workspace_id=workspace.workspace_id,
                 action=action,
                 actor=actor,
-                timestamp=datetime.now(timezone.utc).isoformat(),
-                details=details or {},
+                timestamp=ts,
+                details=payload_details,
+                prev_entry_sha256=prev_sha,
+                entry_sha256=entry_sha,
             )
         )
 
@@ -302,6 +506,7 @@ __all__ = [
     "CANONICAL_WORSPACE_HOSTS",
     "CollaborationWorkspace",
     "CollaborationWorkspaceManager",
+    "DossierAccessGrant",
     "WorkspaceAuditEntry",
     "WorkspaceDossier",
     "WorkspaceInvitation",

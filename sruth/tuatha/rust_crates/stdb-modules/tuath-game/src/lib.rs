@@ -1331,15 +1331,30 @@ pub fn is_native_celtic_vernacular(language_used: &str) -> bool {
     NATIVE_CELTIC_VERNACULARS.contains(&code)
 }
 
-/// Validate Evidence Ladder Gate G7: `provenance_sha256` must never be empty.
+/// Validate Evidence Ladder Gate G7: `provenance_sha256` must be a strict 64-char hex digest.
 pub fn validate_provenance_sha256(provenance_sha256: &str) -> Result<String, String> {
     let trimmed = provenance_sha256.trim();
-    if trimmed.is_empty() {
-        return Err(
-            "Evidence Ladder G7 violation: provenance_sha256 must not be empty".to_string(),
-        );
+    let hex = trimmed.strip_prefix("0x").or_else(|| trimmed.strip_prefix("0X")).unwrap_or(trimmed);
+    if hex.len() != 64 || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Err(format!(
+            "Evidence Ladder G7 violation: provenance_sha256 must be 64 hex chars (got length {})",
+            hex.len()
+        ));
     }
-    Ok(trimmed.to_string())
+    Ok(hex.to_ascii_lowercase())
+}
+
+/// Bounded retry cap for `PendingMint.attempts` (matching unified facilitator backoff).
+pub const MAX_PENDING_MINT_ATTEMPTS: u32 = 5;
+
+/// Compute whether a `PendingMint` row should retry or dead-letter.
+pub fn next_pending_mint_attempt(current_attempts: u32) -> Result<u32, String> {
+    if current_attempts >= MAX_PENDING_MINT_ATTEMPTS {
+        return Err(format!(
+            "PendingMint max attempts ({MAX_PENDING_MINT_ATTEMPTS}) exceeded"
+        ));
+    }
+    Ok(current_attempts.saturating_add(1))
 }
 
 /// Compute ANAM Spirit award with the 1.5x Native Celtic Vernacular Multiplier.
@@ -1531,11 +1546,23 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_evidence_ladder_g7_rejects_empty_provenance() {
+    fn test_evidence_ladder_g7_requires_strict_64_hex_provenance() {
         assert!(validate_provenance_sha256("").is_err());
         assert!(validate_provenance_sha256("   ").is_err());
-        let ok = validate_provenance_sha256("a3f5c9e1").unwrap();
-        assert_eq!(ok, "a3f5c9e1");
+        assert!(validate_provenance_sha256("a3f5c9e1").is_err());
+        assert!(validate_provenance_sha256(&"z".repeat(64)).is_err());
+        let sample = "A3F5C9E1".repeat(8);
+        let ok = validate_provenance_sha256(&sample).unwrap();
+        assert_eq!(ok, sample.to_ascii_lowercase());
+        let prefixed = format!("0x{sample}");
+        assert_eq!(validate_provenance_sha256(&prefixed).unwrap(), sample.to_ascii_lowercase());
+    }
+
+    #[test]
+    fn test_pending_mint_retry_cap() {
+        assert_eq!(next_pending_mint_attempt(0).unwrap(), 1);
+        assert_eq!(next_pending_mint_attempt(4).unwrap(), 5);
+        assert!(next_pending_mint_attempt(5).is_err());
     }
 
     #[test]

@@ -180,6 +180,18 @@ PDF metadata (rung 2).
   OSINT/legal flows whose RAGAS evaluation and Langfuse prompt-management
   patterns align with root `packages/observability/` and `packages/fleet/`.
 
+## Formative Assessment Cryptography (Phases 1–4 — Non-Financial)
+
+Hashes-only, zero-PII cryptographic integrity layer for formative assessment (keeping `ANAM` Spirit non-financial and `AchievementToken.sol` strictly soulbound):
+
+- **Phase 1 (`tuatha/badges/`)**: Zero-dependency RFC 8949 canonical CBOR + strict 64-char hex Evidence Ladder Gate G7 validator (`canonical_cbor.py`), fail-closed context-scoped `HMAC-SHA256` pseudonymous student commitments (`identity.py`), `MerkleAnchorService` (`anchor_merkle.py`, replacing `AnchorMerkleStub`), and canonical hashing in `ledger.py`.
+- **Phase 2 (`tuatha/contracts/`, standalone Solidity `^0.8.20`)**:
+  - `FormativeAttestationVault.sol` — EIP-712 gasless delegated attestations (`celticBonusBp`, `attesterKind`, `languageCode`), Gate G7 check, EIP-2 low-`s` ECDSA check, replay protection (`nonces` + `usedSignatures` + `<= 1h` expiry), auto-versioned attempt history (`MAX_VERSIONS_PER_KEY = 50`), time-bounded `canAccess` ACL (`MAX_BATCH_SIZE = 50`), paginated reads, role separation, pause circuit-breaker, and reentrancy lock.
+  - `CurriculumRegistry.sol` — 3-tier `Jurisdiction -> Subject -> LearningOutcome` attribute hash registry with IDSov `licenseHash`.
+  - `test/FormativeAttestationVault.t.sol` — Foundry test suite.
+- **Phase 3 (SpacetimeDB + Facilitator)**: Strict 64-char hex `validate_provenance_sha256` + `MAX_PENDING_MINT_ATTEMPTS = 5` retry guard in `rust_crates/stdb-modules/tuath-game/src/lib.rs`, plus unified `x402`-pattern gas-sponsoring facilitator bridge (`tuatha/badges/attestation_client.py`).
+- **Phase 4 (UI)**: Optional `attemptRevisions` (**Attempt Revision Chain**) and `shareGrants` / `onRevokeGrant` (**Selective Share Grants**) surfaced in `tuatha/web/apps/tuatha-ui/src/components/ProvenanceSafeguardingDrawer.tsx`.
+
 ## Licence
 
 This repository is licensed under the **Business Source License

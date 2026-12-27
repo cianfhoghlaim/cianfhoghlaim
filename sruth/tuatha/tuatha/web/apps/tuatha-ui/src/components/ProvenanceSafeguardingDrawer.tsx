@@ -14,11 +14,31 @@ import type {
   JurisdictionLanguageOption,
 } from "../lib/formative_chambers";
 
+export interface AttemptRevisionItem {
+  readonly version: number;
+  readonly masteryBp: number;
+  readonly languageCode: string;
+  readonly celticBonusBp: number;
+  readonly attesterKind: "AI_AGENT" | "TEACHER_ORACLE" | "PEER_TUTOR";
+  readonly provenanceSha256: string;
+  readonly recordedAt: string;
+}
+
+export interface SelectiveShareGrant {
+  readonly verifierId: string;
+  readonly verifierLabel: string;
+  readonly expiresAt: string;
+  readonly active: boolean;
+}
+
 export interface ProvenanceSafeguardingDrawerProps {
   readonly open: boolean;
   readonly onClose: () => void;
   readonly challenge: FormativeChamberChallenge;
   readonly jurisdictionOption: JurisdictionLanguageOption;
+  readonly attemptRevisions?: readonly AttemptRevisionItem[];
+  readonly shareGrants?: readonly SelectiveShareGrant[];
+  readonly onRevokeGrant?: (verifierId: string) => void;
 }
 
 export function ProvenanceSafeguardingDrawer({
@@ -26,6 +46,9 @@ export function ProvenanceSafeguardingDrawer({
   onClose,
   challenge,
   jurisdictionOption,
+  attemptRevisions = [],
+  shareGrants = [],
+  onRevokeGrant,
 }: ProvenanceSafeguardingDrawerProps) {
   if (!open) return null;
 
@@ -134,6 +157,70 @@ export function ProvenanceSafeguardingDrawer({
           </p>
         </li>
       </ol>
+
+      {attemptRevisions.length > 0 && (
+        <section
+          data-testid="attempt-revision-chain"
+          className="mt-4 rounded-lg border border-slate-800 bg-slate-950/70 p-3"
+        >
+          <span className="font-mono text-xs uppercase text-amber-300">
+            Attempt Revision Chain (Cap 50 · Hashes-Only)
+          </span>
+          <ol className="mt-2 space-y-2 text-xs">
+            {attemptRevisions.map((rev) => (
+              <li
+                key={rev.version}
+                className="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-800 bg-slate-900/70 px-2.5 py-1.5"
+              >
+                <span className="font-mono text-slate-200">
+                  v{rev.version} · {(rev.masteryBp / 100).toFixed(0)}% · {rev.languageCode}
+                  {rev.celticBonusBp >= 15000 ? " · 1.5× ANAM" : ""}
+                </span>
+                <span className="font-mono text-slate-400">
+                  {rev.attesterKind} · {rev.provenanceSha256.slice(0, 12)}…
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {shareGrants.length > 0 && (
+        <section
+          data-testid="selective-share-grants"
+          className="mt-4 rounded-lg border border-slate-800 bg-slate-950/70 p-3"
+        >
+          <span className="font-mono text-xs uppercase text-sky-300">
+            Selective Share Grants (Time-Bounded canAccess ACL)
+          </span>
+          <ul className="mt-2 space-y-2 text-xs">
+            {shareGrants.map((grant) => (
+              <li
+                key={grant.verifierId}
+                className="flex items-center justify-between gap-2 rounded border border-slate-800 bg-slate-900/70 px-2.5 py-1.5"
+              >
+                <span className="text-slate-200">
+                  {grant.verifierLabel} · expires {grant.expiresAt}
+                </span>
+                {grant.active && onRevokeGrant ? (
+                  <button
+                    type="button"
+                    data-testid={`revoke-grant-${grant.verifierId}`}
+                    onClick={() => onRevokeGrant(grant.verifierId)}
+                    className="rounded border border-rose-500/50 bg-rose-950/60 px-2 py-0.5 text-rose-200 hover:bg-rose-900/70"
+                  >
+                    Revoke
+                  </button>
+                ) : (
+                  <span className="font-mono text-slate-500">
+                    {grant.active ? "Active" : "Revoked"}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </aside>
   );
 }

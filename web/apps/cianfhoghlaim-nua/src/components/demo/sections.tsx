@@ -580,6 +580,16 @@ export function CianchosaintSection(): React.ReactElement {
           <p className="text-xs text-[var(--cf-text-muted)]">Jaccard term overlap and shared-term counts sit next to verbatim excerpts so you read the words, not a summary score.</p>
         </Card>
       </div>
+      <div className="rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface-2)] p-3 text-xs text-[var(--cf-text-muted)]">
+        <span className="font-semibold text-[var(--cf-text)]">New · Sovereign Crypto Custody &amp; IE / EN / NI Forensics:</span>{" "}
+        RFC 8949 canonical CBOR, Ed25519/ECDSA-P256 (+ PQC-ready) attestations, time-bounded cross-border{" "}
+        <code className="font-mono text-[11px]">canAccess</code> ACLs, and hash-chained GCHQ Stroom audit export —
+        plus three open-source case studies anchored to the March 2026 Cork UK–Ireland Summit and MI5 Palace Barracks /
+        Belfast Cyber-AI Hub.{" "}
+        <a className="font-semibold text-[var(--cf-accent)] hover:underline" href={repoHref("sruth/cianchosaint/meaisinfhoghlaim/crypto_custody")}>
+          Explore crypto_custody/ →
+        </a>
+      </div>
       <p className="text-xs">
         <a className="font-semibold text-[var(--cf-accent)] hover:underline" target="_blank" rel="noreferrer" href={`${GITHUB_REPO}/blob/main/sruth/cianchosaint/docs/SELF_DIRECTED_POLITICAL_RESEARCH.md`}>
           Read the full guide on GitHub ↗

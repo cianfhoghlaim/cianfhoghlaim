@@ -802,3 +802,39 @@ entries:
   jurisdiction: "eu_ireland_cross_border"
   cohort: "road_safety"
   note: "EU Regulation 2023/1543 applicable to Ireland (ROI) cross-border electronic evidence production orders."
+
+# === TRI-JURISDICTIONAL (IE / EN / NI) CRYPTO REGULATORY & FORENSICS OSINT ===
+- url: "https://www.centralbank.ie/regulation/anti-money-laundering-and-countering-the-financing-of-terrorism/virtual-asset-service-providers"
+  category: financial_regulator
+  body: "Central Bank of Ireland — VASP / MiCA CASP Register & Warnings"
+  jurisdiction: "ireland"
+  cohort: "crypto_cyber_forensics"
+  note: "Official ROI AML/CFT, VASP, and EU MiCA (Reg 2023/1114) supervisory portal."
+
+- url: "https://www.fca.org.uk/consumers/cryptoassets"
+  category: financial_regulator
+  body: "UK Financial Conduct Authority (FCA) — Cryptoassets Register & Warnings"
+  jurisdiction: "uk"
+  cohort: "crypto_cyber_forensics"
+  note: "Official UK FSMA / MLR 2017 cryptoasset supervision and consumer warning portal."
+
+- url: "https://www.nationalcrimeagency.gov.uk/what-we-do/crime-threats/cyber-crime"
+  category: law_enforcement_agency
+  body: "National Crime Agency (NCA) — Cyber Crime & Crypto Threat Assessments"
+  jurisdiction: "uk"
+  cohort: "crypto_cyber_forensics"
+  note: "Official UK NCA cyber-crime and illicit-finance public guidance."
+
+- url: "https://www.electoralcommission.org.uk/"
+  category: oversight_body
+  body: "UK Electoral Commission — Political Finance & Crypto Donation Guidance"
+  jurisdiction: "uk"
+  cohort: "crypto_cyber_forensics"
+  note: "Official UK electoral finance oversight portal (post-Rycroft Review 2026)."
+
+- url: "https://www.octf.gov.uk/"
+  category: law_enforcement_agency
+  body: "Northern Ireland Organised Crime Task Force (OCTF)"
+  jurisdiction: "ni"
+  cohort: "crypto_cyber_forensics"
+  note: "Official NI multi-agency organised crime, cross-border fraud, and cyber threat forum."

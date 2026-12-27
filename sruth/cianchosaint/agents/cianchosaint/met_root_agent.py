@@ -46,6 +46,18 @@ from .tools.cross_jurisdiction_query import (
     cross_jurisdiction_query,
     cross_jurisdiction_query_tool,
 )
+from .tools.crypto_cyber_forensics import (
+    audit_smart_contract_patterns,
+    audit_smart_contract_patterns_tool,
+    build_cyberchef_crypto_recipe,
+    build_cyberchef_crypto_recipe_tool,
+    evaluate_defi_liquidation_fragility,
+    evaluate_defi_liquidation_fragility_tool,
+    export_gaffer_crypto_cluster_elements,
+    export_gaffer_crypto_cluster_elements_tool,
+    lookup_tri_jurisdiction_crypto_statutes,
+    lookup_tri_jurisdiction_crypto_statutes_tool,
+)
 from .tools.cyberchef_execute import cyberchef_execute, cyberchef_execute_tool
 from .tools.foia_request import foia_request, foia_request_tool
 from .tools.force_lookup import force_lookup, force_lookup_tool
@@ -61,11 +73,16 @@ _MET_PUBLIC_ADK_TOOLS = [
     force_lookup_tool,
     statute_lookup_tool,
     cross_jurisdiction_query_tool,
+    lookup_tri_jurisdiction_crypto_statutes_tool,
+    evaluate_defi_liquidation_fragility_tool,
 ]
 _MET_INTERNAL_ADK_TOOLS = [
     cyberchef_execute_tool,
     pdf_reference_search_tool,
     collaboration_workspace_tool,
+    audit_smart_contract_patterns_tool,
+    build_cyberchef_crypto_recipe_tool,
+    export_gaffer_crypto_cluster_elements_tool,
 ]
 _MET_RESTRICTED_ADK_TOOLS = [stroom_query_tool]
 
@@ -75,12 +92,17 @@ _MET_PUBLIC_AGNO_TOOLS = [
     force_lookup,
     statute_lookup,
     cross_jurisdiction_query,
+    lookup_tri_jurisdiction_crypto_statutes,
+    evaluate_defi_liquidation_fragility,
 ]
 _MET_INTERNAL_AGNO_TOOLS = [
     cyberchef_execute,
     pdf_reference_search,
     collaboration_workspace_action,
     ingest_force_watchlist_observation,
+    audit_smart_contract_patterns,
+    build_cyberchef_crypto_recipe,
+    export_gaffer_crypto_cluster_elements,
 ]
 _MET_RESTRICTED_AGNO_TOOLS = [stroom_query]
 

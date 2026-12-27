@@ -13,9 +13,9 @@ The application runs as a fast Vite SPA (`index.html` → `src/main.tsx` → exp
 | **Showcase / Home** | `/` | Rough-UI disclaimer, README-aligned 4-pillar hub, specialty entrypoints, Instagram case study & Dagster/OCI cards |
 | **Education** | `/education`, `/student`, `/lc/$subject/study-plan`, `/educator`, `/educators`, `/provenance`, `/ipad-exams` | All 8 British Isles subnations, NI/ROI study plans, equivalency graph, provenance & handwritten exam review |
 | **Ciancheiltis** | `/ciancheiltis` | 8 British Isles & Celtic vernaculars, HTR & dialect TTS |
-| **Cianchosaint** | `/cianchosaint`, `/cianchosaint-elections`, `/cianchosaint-workbench` | Tri-jurisdiction OSINT, 2027–2029 elections atlas & Zone-B workbench (local/Pangolin only for spatial layers) |
+| **Cianchosaint** | `/cianchosaint`, `/cianchosaint-elections`, `/cianchosaint-workbench` | Tri-jurisdiction OSINT, 2027–2029 elections atlas, Zone-B workbench & sovereign `crypto_custody/` + `IE`/`EN`/`NI` crypto-forensics case studies |
 | **Ciandlithe** | `/ciandlithe`, `/ciandlithe-workbench` | BLIG v1 statutory cross-walk, Deep Research & Zone-B case vault |
-| **Túatha MMO** | `/mmo`, `/tuatha-atlas` | 2.5D formative assessment realms & dual-world historical Éire atlas |
+| **Túatha MMO** | `/mmo`, `/tuatha-atlas` | 2.5D formative assessment realms, dual-world historical Éire atlas & `FormativeAttestationVault` provenance drawer |
 | **Research & Ops** | `/researcher`, `/researchers`, `/author`, `/media`, `/hitl`, `/ops`, `/control-panel`, `/admin` | DuckLake/LanceDB search, extraction/media/HITL studios, two-node Ops & Bonneagar fleet |
 
 ## Development & Verification

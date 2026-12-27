@@ -29,6 +29,18 @@ from .tools.collaboration_workspace import (
     collaboration_workspace_action,
     collaboration_workspace_tool,
 )
+from .tools.crypto_cyber_forensics import (
+    audit_smart_contract_patterns,
+    audit_smart_contract_patterns_tool,
+    build_cyberchef_crypto_recipe,
+    build_cyberchef_crypto_recipe_tool,
+    evaluate_defi_liquidation_fragility,
+    evaluate_defi_liquidation_fragility_tool,
+    export_gaffer_crypto_cluster_elements,
+    export_gaffer_crypto_cluster_elements_tool,
+    lookup_tri_jurisdiction_crypto_statutes,
+    lookup_tri_jurisdiction_crypto_statutes_tool,
+)
 from .tools.cyberchef_execute import cyberchef_execute, cyberchef_execute_tool
 from .tools.foia_request import foia_request, foia_request_tool
 from .tools.ncsc_device_security_status import (
@@ -45,11 +57,16 @@ _INTEL_BASE_ADK_TOOLS = [
     statute_lookup_tool,
     ncsc_device_security_status_tool,
     reform_uk_pilot_tool,
+    lookup_tri_jurisdiction_crypto_statutes_tool,
+    evaluate_defi_liquidation_fragility_tool,
 ]
 _INTEL_INTERNAL_ADK_TOOLS = [
     cyberchef_execute_tool,
     pdf_reference_search_tool,
     collaboration_workspace_tool,
+    audit_smart_contract_patterns_tool,
+    build_cyberchef_crypto_recipe_tool,
+    export_gaffer_crypto_cluster_elements_tool,
 ]
 _INTEL_RESTRICTED_ADK_TOOLS = [stroom_query_tool]
 
@@ -58,11 +75,16 @@ _INTEL_BASE_AGNO_TOOLS = [
     statute_lookup,
     ncsc_device_security_status,
     reform_uk_pilot,
+    lookup_tri_jurisdiction_crypto_statutes,
+    evaluate_defi_liquidation_fragility,
 ]
 _INTEL_INTERNAL_AGNO_TOOLS = [
     cyberchef_execute,
     pdf_reference_search,
     collaboration_workspace_action,
+    audit_smart_contract_patterns,
+    build_cyberchef_crypto_recipe,
+    export_gaffer_crypto_cluster_elements,
 ]
 _INTEL_RESTRICTED_AGNO_TOOLS = [stroom_query]
 

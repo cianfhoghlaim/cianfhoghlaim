@@ -67,13 +67,23 @@ async def issue_badge(
     from .graph import upsert_badge_node
     from .vector import index_badge_embedding
 
-    # 1. Build the canonical evidence hash (used as the Merkle leaf)
-    evidence_hash = hashlib.sha256(
-        f"{student_id}|{competency_code}|{evidence.score_pct}|{evidence.response}".encode()
-    ).hexdigest()
+    # 1. Build the canonical RFC 8949 CBOR evidence hash (used as the Merkle leaf)
+    from .canonical_cbor import encode_canonical_cbor, evidence_sha256
 
-    # 2. Sign with the agent's wallet (placeholder; production uses eth_account)
-    signature = os.environ.get("MATH_AGENT_SIGNATURE_KEY", "dev-placeholder-signature")
+    canonical_payload = {
+        "competency_code": competency_code,
+        "evidence_item_id": evidence.item_id,
+        "framework": framework,
+        "level": level,
+        "response_sha256": hashlib.sha256(evidence.response.encode("utf-8")).hexdigest(),
+        "score_pct": float(evidence.score_pct),
+        "student_id": student_id,
+        "subject": subject,
+    }
+    evidence_hash = evidence_sha256(encode_canonical_cbor(canonical_payload))
+
+    # 2. Sign with configured attester key (fail-soft to clearly tagged dev_unsigned)
+    signature = os.environ.get("MATH_AGENT_SIGNATURE_KEY", "dev_unsigned")
 
     badge = SkillTreeBadge(
         id=str(uuid.uuid4()),
