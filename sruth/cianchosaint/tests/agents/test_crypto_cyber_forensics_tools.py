@@ -53,7 +53,7 @@ def test_defi_liquidation_fragility_math() -> None:
     assert res["collateral_drop_to_liquidation_pct"] == pytest.approx(10.71, abs=0.05)
 
 
-def test_smart_contract_auditor_flags_havona_classes_and_enforces_clearance() -> None:
+def test_smart_contract_auditor_flags_cianchosaint_classes_and_enforces_clearance() -> None:
     vuln_solidity = """
     contract Demo {
         uint256 privateKey = 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80;

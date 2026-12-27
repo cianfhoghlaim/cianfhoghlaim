@@ -117,7 +117,7 @@ class WorkspaceDossier:
 
 @dataclass
 class DossierAccessGrant:
-    """Time-bounded, revocable cross-border `canAccess` grant (Havona-adapted ACL)."""
+    """Time-bounded, revocable cross-border `canAccess` grant (Cianchosaint custody ACL)."""
 
     workspace_id: str
     dossier_id: str

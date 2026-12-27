@@ -1,6 +1,6 @@
 # CIANCHOSAINT — Algorithm-Agile Structured Custody Attestations & Versioned Ledger.
 #
-# Adapts Havona's EIP-712 `setSignedBlob` delegated attestation model and
+# Adapts Cianchosaint's EIP-712 `setSignedBlob` delegated attestation model and
 # `blobVersions` auto-versioning into pure Python (`cryptography` library, zero
 # external blockchain dependency) with PQC agility headers (`ml-dsa-65` reserved),
 # replay protection (`nonce` + used-digest registry + bounded expiry), and
@@ -30,8 +30,8 @@ from .canonical_cbor import compute_custody_sha256, encode_canonical_cbor
 ALLOWED_ALGORITHMS: frozenset[str] = frozenset({"ed25519", "ecdsa-p256"})
 RESERVED_PQC_ALGORITHMS: frozenset[str] = frozenset({"ml-dsa-65", "ml-dsa-87"})
 DEFAULT_EXPIRY_SECONDS: int = 900  # 15 minutes
-MAX_EXPIRY_SECONDS: int = 3600  # 1 hour hard cap (matches HavonaPersistor)
-MAX_VERSIONS_PER_RECORD: int = 50  # Tighter anti-spam cap than Havona's 100
+MAX_EXPIRY_SECONDS: int = 3600  # 1 hour hard cap
+MAX_VERSIONS_PER_RECORD: int = 50  # Anti-spam revision cap
 DOMAIN_SEPARATOR: bytes = b"cianchosaint-custody-v1\x00"
 
 
@@ -61,7 +61,7 @@ def derive_context_commitment(
 ) -> str:
     """Derive a non-reversible, context-scoped `HMAC-SHA256` pseudonymous commitment.
 
-    Unlike Havona's `SHA256(hardcoded_seed:member_id)`, this function:
+    Unlike naive `SHA256(static_seed:member_id)` derivation, this function:
     1. Uses `HMAC-SHA256` with domain + agency-context separation (preventing
        cross-agency / cross-jurisdiction identifier correlation).
     2. Fails closed if `CIANCHOSAINT_CUSTODY_HMAC_KEY` is absent unless

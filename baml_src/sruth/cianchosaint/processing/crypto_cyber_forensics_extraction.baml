@@ -7,7 +7,7 @@
 // Anchored to:
 //   - March 2026 Cork UK–Ireland Summit MoU & PSNI–Garda Cross-Border Strategy
 //   - MI5 Palace Barracks / NICSC / QUB CSIT Cyber-AI Hub
-//   - 7 vulnerability classes distilled from Havona's SECURITY_ANALYSIS.md
+//   - 7 smart-contract vulnerability classes used in Cianchosaint security audits
 //   - EU MiCA (Reg 2023/1114), TFR (Reg 2023/1113), ECCTA 2023, POCA 2002,
 //     Irish CJA (ML/TF) Acts 2010–2021, Proceeds of Crime Acts 1996–2016
 //

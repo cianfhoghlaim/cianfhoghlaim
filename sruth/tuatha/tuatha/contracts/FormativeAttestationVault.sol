@@ -4,9 +4,8 @@ pragma solidity ^0.8.20;
 /**
  * @title FormativeAttestationVault
  * @notice Non-financial, hashes-only Base L2 vault for Tuatha formative assessment attestations.
- * @dev Translates Havona's strongest defensive patterns (EIP-712 delegated gasless signing,
- *      auto-versioning, per-record canAccess ACL) while fixing every flaw flagged in Havona's
- *      SECURITY_ANALYSIS.md:
+ * @dev Implements defensive cryptographic patterns (EIP-712 delegated gasless signing,
+ *      auto-versioning, per-record canAccess ACL) hardened against common DLT audit flaws:
  *        - Role separation (admin / relayer / attester / guardian) instead of single owner
  *        - Replay protection (per-signer nonce + usedSignatures + expiry <= 1 hour)
  *        - Low-s ECDSA malleability protection (EIP-2) — no unchecked assembly recovery

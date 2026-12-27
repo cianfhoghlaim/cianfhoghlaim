@@ -1,7 +1,7 @@
 # CIANCHOSAINT — Zero-dependency RFC 8949 Core Deterministic CBOR & Merkle Proofs.
 #
-# Remediates Havona SECURITY_ANALYSIS.md §4.1 (unvalidated CBOR decode) and
-# §3.1 (unbounded batch loops) by enforcing strict size, depth, canonical-key,
+# Remediates common DLT audit findings (unvalidated CBOR decode and unbounded
+# batch loops) by enforcing strict size, depth, canonical-key,
 # and batch-count limits fail-closed before materializing decoded objects.
 #
 # Licence: BUSL-1.1 (CIANCHOSAINT edition, per LICENSE.md)

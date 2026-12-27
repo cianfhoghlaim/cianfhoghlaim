@@ -4,7 +4,7 @@
 
 The `sruth/cianchosaint` vertical already provides open-source data engineering, file processing, HMGCC/GCHQ integrations (Bailo, Gaffer, Stroom, CyberChef, NCSC Device Security), and zero-egress local Gemma 4 (`:8888`) inference for British Isles policing, defence, and intelligence-oversight bodies. However, it has no dedicated **cryptographic custody** or **cryptocurrency-forensics** capability.
 
-Drawing defensive cryptographic patterns (RFC 8949 canonical CBOR, typed replay-proof attestations, auto-versioned audit chains, per-record `canAccess` selective disclosure ACLs, and 7 audited smart-contract vulnerability classes) from the donated `havona` reference repository—and grounding them in workspace deep research on the **March 2026 Cork UK–Ireland Summit**, **MI5 Palace Barracks / Belfast Cyber-AI Hub (CSIT/NICSC)**, **sovereign control planes / PQC agility**, and **cryptocurrency VASP arbitrage / signal-network / DeFi forensics**—lowers the barrier of entry and eliminates duplicated foundational engineering for lean `IE`, `EN`, and `NI` public-sector teams.
+Drawing defensive cryptographic patterns (RFC 8949 canonical CBOR, typed replay-proof attestations, auto-versioned audit chains, per-record `canAccess` selective disclosure ACLs, and 7 audited smart-contract vulnerability classes) into `sruth/cianchosaint`—and grounding them in workspace deep research on the **March 2026 Cork UK–Ireland Summit**, **MI5 Palace Barracks / Belfast Cyber-AI Hub (CSIT/NICSC)**, **sovereign control planes / PQC agility**, and **cryptocurrency VASP arbitrage / signal-network / DeFi forensics**—lowers the barrier of entry and eliminates duplicated foundational engineering for lean `IE`, `EN`, and `NI` public-sector teams.
 
 ## What Changes
 
@@ -15,7 +15,7 @@ Drawing defensive cryptographic patterns (RFC 8949 canonical CBOR, typed replay-
 - **Pillar B — Tri-Jurisdictional (`IE` · `EN` · `NI`) Regulatory OSINT & Forensics Tools**:
   - New BAML extraction schemas (`baml_src/sruth/cianchosaint/processing/crypto_cyber_forensics_extraction.baml`) with `osint_ceiling_enforced = true`, `licence_posture = "BUSL-1.1 (British-Isles-only)"`, and `analyst_review_required = true`.
   - Allowlisted public-sector regulatory URLs (`centralbank.ie`, `fca.org.uk`, `nationalcrimeagency.gov.uk`, `electoralcommission.org.uk`, `octf.gov.uk`) added to `osint_allowlist.yaml` and an offline-first DLT source (`tri_jurisdiction_crypto_osint.py`).
-  - Deterministic zero-egress forensic tools (`crypto_cyber_forensics.py`): static smart-contract vulnerability auditor (7 Havona-derived classes), offline GCHQ CyberChef recipe builder, DeFi liquidation Health Factor calculator, GCHQ Gaffer v2 cluster element exporter + Bailo Data Card, and tri-jurisdictional (`IE`/`EN`/`NI`) statutory gateway lookup.
+  - Deterministic zero-egress forensic tools (`crypto_cyber_forensics.py`): static smart-contract vulnerability auditor (7 Cianchosaint defensive audit classes), offline GCHQ CyberChef recipe builder, DeFi liquidation Health Factor calculator, GCHQ Gaffer v2 cluster element exporter + Bailo Data Card, and tri-jurisdictional (`IE`/`EN`/`NI`) statutory gateway lookup.
   - Wired into `ga_root_agent` (`IE`), `psni_root_agent` (`NI`), `met_root_agent` (`EN`), and `intel_root_agent` (`NI` Palace Barracks / UKIC oversight) enforcing `ClearanceScope` and ADK 2.16 HITL confirmation.
 - **Three Reproducible Open-Source Case Studies (`sruth/cianchosaint/docs/case-study/`)**:
   1. `crypto-vasp-arbitrage-and-seizure-chain-ie-en-ni.md`

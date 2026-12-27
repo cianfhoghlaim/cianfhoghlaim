@@ -1,18 +1,18 @@
 # Case Study 2: Extracting Defensive Cryptography & Vulnerability Lessons from Commercial Blockchain Stacks
 
-> **Purpose**: Demonstrates how `sruth/cianchosaint/` adopts **defensive cryptographic primitives** from commercial distributed-ledger engineering (illustrated by the donated `havona` reference repository) **without** adopting commercial tokens, economic incentives, or public blockchain writes.
+> **Purpose**: Demonstrates how `sruth/cianchosaint/` adopts **defensive cryptographic primitives** from commercial distributed-ledger engineering **without** adopting commercial tokens, economic incentives, or public blockchain writes.
 
 ---
 
 ## 1. Clean-Room Architectural Translation
 
-| Commercial Blockchain Pattern (`havona`) | Flaw Identified in Audit (`SECURITY_ANALYSIS.md`) | Sovereign `sruth/cianchosaint/` Replacement |
+| Commercial Blockchain Pattern | Common Audited Flaw | Sovereign `sruth/cianchosaint/` Replacement |
 | :--- | :--- | :--- |
-| `CBOREncoding.sol` / `CBORDecoding.sol` | Unvalidated CBOR decode (§4.1) | Pure-Python **RFC 8949 Core Deterministic CBOR** with bounded `MAX_CBOR_BYTES`, `MAX_CBOR_DEPTH`, and canonical key-order checks (`canonical_cbor.py`). |
-| `HavonaPersistor.setSignedBlob` (EIP-712) | Replay without nonce/expiry (§2.1) | Pure-Python algorithm-agile **`CustodyAttestation`** (`ed25519` / `ecdsa-p256` / reserved `ml-dsa-65` PQC slot) with nonce, `<= 1h` expiry, and used-signature rejection. |
-| `HavonaPersistor.blobVersions` | Unbounded `getAllKeys()` loop (§3.1) | Append-only **`CustodyLedger`** capped at `MAX_VERSIONS_PER_RECORD = 50` with strictly paginated `get_history_paginated(offset, limit)`. |
-| `HavonaPersistor.canAccess` (TEE logs) | External control-plane / TEE trust assumptions | Time-bounded, revocable cross-border **`DossierAccessGrant`** inside `CollaborationWorkspaceManager` + hash-chained **GCHQ Stroom** JSONL logs + local Gemma 4 (`:8888`) zero-egress execution. |
-| `HavonaMemberManager.splitSignature` | Raw assembly `ecrecover` malleability (§5.1) | Standard `cryptography` library verification only; zero custom assembly. |
+| On-chain `CBOREncoding` / `CBORDecoding` | Unvalidated CBOR decode (§4.1) | Pure-Python **RFC 8949 Core Deterministic CBOR** with bounded `MAX_CBOR_BYTES`, `MAX_CBOR_DEPTH`, and canonical key-order checks (`canonical_cbor.py`). |
+| Delegated `setSignedBlob` (EIP-712) | Replay without nonce/expiry (§2.1) | Pure-Python algorithm-agile **`CustodyAttestation`** (`ed25519` / `ecdsa-p256` / reserved `ml-dsa-65` PQC slot) with nonce, `<= 1h` expiry, and used-signature rejection. |
+| Auto-versioned `blobVersions` | Unbounded `getAllKeys()` loop (§3.1) | Append-only **`CustodyLedger`** capped at `MAX_VERSIONS_PER_RECORD = 50` with strictly paginated `get_history_paginated(offset, limit)`. |
+| Per-record `canAccess` (TEE logs) | External control-plane / TEE trust assumptions | Time-bounded, revocable cross-border **`DossierAccessGrant`** inside `CollaborationWorkspaceManager` + hash-chained **GCHQ Stroom** JSONL logs + local Gemma 4 (`:8888`) zero-egress execution. |
+| Custom `splitSignature` assembly | Raw assembly `ecrecover` malleability (§5.1) | Standard `cryptography` library verification only; zero custom assembly. |
 | `member_blockchain.py` (`SHA256(seed:id)`) | Hardcoded default seed & cross-context correlation | Context-scoped **`HMAC-SHA256(infisical_secret, domain_sep \|\| agency_context \|\| ref_id)`** that fails closed outside explicit dev/test mode. |
 
 ---

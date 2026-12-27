@@ -2,7 +2,7 @@
 
 Combines:
   - x402 `go/facilitator` lifecycle: `verify` -> `on_before_settle` hook -> `settle`
-  - Havona `HavonaPersistor.setSignedBlob` EIP-712 gasless delegated submission
+  - Cianchosaint EIP-712 delegated gasless submission pattern
   - Tuatha invariants: strict 64-hex Gate G7, non-financial, zero student gas/wallets
 
 When `CIANFHOGHLAIM_ATTESTATION_VAULT_ADDRESS` is unset (dev/offline/test mode),

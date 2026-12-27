@@ -1,6 +1,6 @@
 """tuatha.badges.identity — Context-scoped HMAC-SHA256 pseudonymous student commitments.
 
-Upgrades Havona's `SHA256(hardcoded_seed:member_id)` pattern to fail-closed
+Upgrades naive `SHA256(static_seed:member_id)` derivation to fail-closed
 `HMAC-SHA256(infisical_secret, domain_sep || context_id || student_id)` so
 on-chain commitments cannot be correlated across schools or apps (per ERC-4361
 §Security Considerations "Identifier Reuse" and GDPR under-18 safeguarding).

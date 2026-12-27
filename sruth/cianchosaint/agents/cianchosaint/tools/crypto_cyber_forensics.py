@@ -1,7 +1,7 @@
 # CIANCHOSAINT — Cryptocurrency, Smart-Contract & Cross-Border Cyber Forensics Tools.
 #
 # Purely defensive, OSINT-only, zero-cloud-egress forensic helpers integrating:
-#   - 7 smart-contract vulnerability classes distilled from Havona's SECURITY_ANALYSIS.md
+#   - 7 smart-contract vulnerability classes tracked in Cianchosaint defensive audits
 #   - Offline GCHQ CyberChef recipe specs (CBOR, EIP-712, checksum, entropy)
 #   - Deterministic DeFi liquidation Health Factor & depeg sensitivity math
 #   - Native GCHQ Gaffer v2 cluster Entity/Edge JSON + Bailo v2 Data Card export
@@ -170,7 +170,7 @@ def evaluate_defi_liquidation_fragility(
 
 
 # ---------------------------------------------------------------------------
-# 3. Static Smart-Contract Vulnerability Auditor (7 Havona-derived classes)
+# 3. Static Smart-Contract Vulnerability Auditor (7 Cianchosaint audit classes)
 # ---------------------------------------------------------------------------
 
 _HARDCODED_PRIVKEY_RE = re.compile(r"0x[a-fA-F0-9]{64}")
@@ -180,7 +180,7 @@ _HARDCODED_PRIVKEY_RE = re.compile(r"0x[a-fA-F0-9]{64}")
 @require_hitl_confirmation(
     action_label="Run Static Smart-Contract Security Audit",
     reason=(
-        "Audits Solidity/contract source offline for the 7 Havona-derived vulnerability classes. "
+        "Audits Solidity/contract source offline for the 7 Cianchosaint defensive vulnerability classes. "
         "Requires INTERNAL clearance and ADK 2.16 operator confirmation."
     ),
 )
@@ -188,7 +188,7 @@ def audit_smart_contract_patterns(
     solidity_source: str,
     contract_name: str = "UnknownContract",
 ) -> dict[str, Any]:
-    """Static heuristic scanner detecting the 7 Havona SECURITY_ANALYSIS.md classes."""
+    """Static heuristic scanner detecting the 7 Cianchosaint defensive audit classes."""
     findings: list[dict[str, str]] = []
     lower = solidity_source.lower()
 

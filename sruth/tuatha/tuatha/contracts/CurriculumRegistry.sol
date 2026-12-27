@@ -4,7 +4,7 @@ pragma solidity ^0.8.20;
 /**
  * @title CurriculumRegistry
  * @notice 3-tier flattened curriculum hierarchy (Jurisdiction -> Subject/Chamber -> LearningOutcome)
- *         adapted from Havona's ParentChild.sol pattern.
+ *         following Cianchosaint's flattened attribute-hash hierarchy pattern.
  * @dev Stores only minimal existence links and bytes32 attribute hashes (e.g. syllabus_sha256,
  *      rubric_hash, celtic_multiplier_bp, licenseHash for IDSov / Tuath Community License).
  */
