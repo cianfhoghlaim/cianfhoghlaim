@@ -41,7 +41,9 @@ cp .env.example .env
 
 # 5. Verify workspace health
 python3 scripts/_antigravity_validate.py
+python3 scripts/lint_locket_version.py
 mise run core:lint:skills
+mise run mcp:smoke:core
 mise run core:lint:readmes
 mise run core:index:health
 ```
@@ -55,7 +57,7 @@ If every check exits `0`, your local environment is ready.
 | Requirement | Purpose | Notes |
 |:--|:--|:--|
 | **macOS (Apple Silicon recommended) or Linux** | Compute host (`bunchloch`) or 24/7 control plane (`arm1-oci`) | Unsloth Studio Gemma 4 Metal GPU acceleration runs natively on Apple Silicon |
-| **mise ≥ 2026.8.10** (2026.12.5+ recommended) | Pinned polyglot tool & task runner (`mise.toml`) | Installs `python 3.13`, `uv`, `bun 1.4`, `node 22`, `dagger`, `duckdb`, `pulumi`, `infisical` |
+| **mise ≥ 2026.8.10** (2026.12.5+ recommended) | Pinned polyglot tool & task runner (`mise.toml`) | Installs `python 3.13`, `uv`, `bun 1.4`, `node 22`, `dagger`, `duckdb`, `infisical` |
 | **OpenSpec CLI (`2.3.0`)** | Spec-driven change validation | `bun add -g @fission-ai/openspec@latest` |
 | **OrbStack / Docker ≥ 24** | Container runtime for `bonneagar/stacks/*` | Needed for local AI compute / fallback DevOps stacks |
 | **Google Antigravity IDE** | Primary agentic IDE & `agy` CLI (`agy acp`) | Auto-loads `GEMINI.md`, `AGENTS.md`, and `.agents/skills/*` |
@@ -81,14 +83,16 @@ If every check exits `0`, your local environment is ready.
    ```bash
    python3 scripts/_antigravity_validate.py
    ```
-2. **Skills Surface (110 active skills):** Domain workflows live under `.agents/skills/*/SKILL.md`:
+2. **Skills Surface (111 active skills):** Domain workflows live under `.agents/skills/*/SKILL.md` (see [`.agents/skills/mcp-stack/SKILL.md`](../.agents/skills/mcp-stack/SKILL.md) for MCP routing):
    ```bash
    mise run core:lint:skills
    ```
-3. **MCP Servers:** Hydrate `.gemini/mcp_config.template.json` into `~/.gemini/config/mcp_config.json`:
+3. **MCP Servers & Fresh Context:** Hydrate `.gemini/mcp_config.template.json` into `~/.gemini/config/mcp_config.json`:
    ```bash
    mise run sync:mcp-config
+   mise run mcp:smoke:core
    mise run mcp:doctor
+   mise run context:fresh   # refresh Códeolas software_stack upstream docs
    ```
 
 ---
@@ -116,8 +120,9 @@ All BAML schemas (`baml_src/clients.baml` `Primary`) and Python agents (`cianfho
 Never hand-edit production `.env` files. Secrets are declared in `.infisical.env` using `infisical://dev-baile/...` references and hydrated via:
 
 ```bash
-bun run secrets:env      # Generate .env from .infisical.env template
-bun run secrets:init     # Sync Infisical dev-baile vault refs
+mise run devops:infisical:bootstrap-local  # Zero-UI local Infisical (:8081) -> dev-baile + bons-iac + .env
+bun run secrets:env                        # Generate .env from .infisical.env template
+bun run secrets:init                       # Sync Infisical dev-baile vault refs
 ```
 
 See [`SECURITY-SECRETS-AND-EDGE.md`](SECURITY-SECRETS-AND-EDGE.md) for the Locket `tmpfs` sidecar contract.

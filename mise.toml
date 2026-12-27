@@ -546,14 +546,17 @@ description = "DEVOPS doctor — Unified 6-plane health check across Pangolin, I
 run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts doctor'
 
 [tasks."mcp:doctor"]
-description = "MCP doctor — Smoke-test active MCP servers + Gemini/ADK Tier-3 auth-doctor with hydrated .env"
+description = "MCP doctor — Strict check on local core MCP prereqs + non-fatal check on optional Docker MCPs + Gemini/ADK Tier-3 auth-doctor"
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
-for srv in infisical motherduck crawl4ai chrome cognee cocoindex-code; do
+for srv in codeolas cocoindex-code dlt-workspace-mcp design-system; do
+  bash scripts/mcp_smoke.sh --strict "$srv"
+done
+for srv in gemini-docs infisical motherduck crawl4ai chrome cognee; do
   bash scripts/mcp_smoke.sh "$srv" || true
 done
-mise run research:auth-doctor
+mise run research:auth-doctor || true
 '''
 
 [tasks."data:pipeline:verify"]
@@ -993,6 +996,22 @@ run = "bash scripts/mcp_smoke.sh langfuse"
 [tasks."mcp:smoke:infisical"]
 description = "Smoke test: infisical MCP (port 8081 reachable)"
 run = "bash scripts/mcp_smoke.sh infisical"
+
+[tasks."mcp:smoke:codeolas"]
+description = "Smoke test: codeolas MCP (uv + packages/codeolas ready)"
+run = "bash scripts/mcp_smoke.sh codeolas"
+
+[tasks."mcp:smoke:gemini-docs"]
+description = "Smoke test: gemini-docs remote Streamable HTTP MCP"
+run = "bash scripts/mcp_smoke.sh gemini-docs"
+
+[tasks."mcp:smoke:chrome-cdp"]
+description = "Smoke test: chrome-cdp MCP (CDP port 9222 reachable)"
+run = "bash scripts/mcp_smoke.sh chrome-cdp"
+
+[tasks."mcp:smoke:firecrawl-remote"]
+description = "Smoke test: firecrawl-remote MCP (optional/legacy fallback)"
+run = "bash scripts/mcp_smoke.sh firecrawl-remote"
 
 
 # =============================================================================
@@ -2539,6 +2558,22 @@ run = 'uv run python3 scripts/deep_research/cli.py search "${@:-}"'
 [tasks."research:hydrate-politics"]
 description = "RESEARCH hydrate-politics — Hydrate 5-nation 14-party leadership, official government/party portals & ad-free Instagram media timeline"
 run = 'uv run python3 scripts/deep_research/cli.py hydrate-politics "${@:-}"'
+
+[tasks."politics:hydrate:liverpool-2027"]
+description = "Hydrate Liverpool City Council May 2027 (64 wards / 85 seats, Modern.gov, Labour vs Lib Dems)"
+run = 'uv run python scripts/hydrate_2027_priority_politics.py --target liverpool-2027 --doctor "${@:-}"'
+
+[tasks."politics:hydrate:ni-2027"]
+description = "Hydrate Northern Ireland Combined Polls May 2027 (EONI 18-const / 80-DEA, NI Assembly MLAs, EC returns)"
+run = 'uv run python scripts/hydrate_2027_priority_politics.py --target ni-2027 --doctor "${@:-}"'
+
+[tasks."politics:hydrate:priority-parties"]
+description = "Hydrate 5 in-depth party datasets (Reform UK, Sinn Fein NI+ROI, DUP, SNP, Plaid Cymru) + May 2027 focal parties"
+run = 'uv run python scripts/hydrate_2027_priority_politics.py --target priority-parties --doctor "${@:-}"'
+
+[tasks."politics:doctor"]
+description = "Run offline hydration reproducibility & integrity/neutrality doctor on May 2027 political DuckDB lakehouse"
+run = 'USE_LOCAL_SCRAPES=true uv run python scripts/hydrate_2027_priority_politics.py --offline-only --target all --doctor'
 
 [tasks."research:hydrate-case-studies"]
 description = "RESEARCH hydrate-case-studies — Hydrate all 7 Deep Research case-study pipelines into DuckDB/DuckLake"

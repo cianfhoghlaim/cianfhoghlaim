@@ -1,7 +1,7 @@
 # Locket Infisical sidecar for Forgejo (`git.cianfhoghlaim.ie`)
 services:
   locket:
-    image: ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.1
+    image: ${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2}
     container_name: forgejo-locket
     restart: unless-stopped
     user: "65532:65532"

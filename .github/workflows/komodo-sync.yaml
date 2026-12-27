@@ -52,6 +52,9 @@ jobs:
         working-directory: bonneagar
         run: bun run iac/cli.ts gitops:verify --dry-run
 
+      - name: Verify Locket Infisical sidecar versions (>= 0.18.0 or shim >= 0.2.2)
+        run: python3 scripts/lint_locket_version.py
+
       - name: Optional RunSync nudge (skips cleanly when unreachable)
         if: github.event_name != 'pull_request'
         working-directory: bonneagar
