@@ -136,6 +136,239 @@ def cmd_classify_offence(args: argparse.Namespace) -> int:
         return 0
 
 
+def cmd_ciandlithe_artifacts(args: argparse.Namespace) -> int:
+    import duckdb
+    from sruth.ciandlithe.case_studies import DEFAULT_PRIVATE_CASES_DB
+
+    params = json.loads(args.params_json or "{}")
+    case_id = str(params.get("case_id") or "").strip()
+    if not case_id:
+        print(json.dumps({"ok": False, "error": "case_id_required"}))
+        return 0
+
+    cursor = str(params.get("cursor") or "").strip()
+    raw_limit = int(params.get("limit") or 50)
+    limit = min(max(raw_limit, 1), 200)
+    modality = str(params.get("modality") or "").strip() or None
+    sub_folder = str(params.get("sub_folder") or "").strip() or None
+    search = str(params.get("search") or "").strip() or None
+
+    db_path = Path(params.get("db_path") or DEFAULT_PRIVATE_CASES_DB)
+    if not db_path.exists():
+        print(
+            json.dumps(
+                {
+                    "ok": False,
+                    "error": "vault_db_unavailable",
+                    "privacy_tier": "vault_zero_egress",
+                    "case_id": case_id,
+                    "message": "Ciandlithe private vault DuckDB is not initialized locally.",
+                }
+            )
+        )
+        return 0
+
+    where_clauses = ["case_id = ?"]
+    where_params: list[Any] = [case_id]
+    if modality:
+        where_clauses.append("modality = ?")
+        where_params.append(modality)
+    if sub_folder:
+        where_clauses.append("sub_folder = ?")
+        where_params.append(sub_folder)
+    if search:
+        like_pat = f"%{search}%"
+        where_clauses.append(
+            "(file_name ILIKE ? OR source_path ILIKE ? OR legacy_label ILIKE ? OR artifact_id ILIKE ?)"
+        )
+        where_params.extend([like_pat, like_pat, like_pat, like_pat])
+
+    base_where = " AND ".join(where_clauses)
+    page_clauses = list(where_clauses)
+    page_params = list(where_params)
+    if cursor:
+        page_clauses.append("artifact_id > ?")
+        page_params.append(cursor)
+    page_where = " AND ".join(page_clauses)
+
+    conn = duckdb.connect(str(db_path), read_only=True)
+    try:
+        total_row = conn.execute(
+            f"SELECT COUNT(*) FROM ciandlithe_private.case_evidence_artifacts WHERE {base_where}",
+            where_params,
+        ).fetchone()
+        total_count = int(total_row[0]) if total_row else 0
+
+        cur = conn.execute(
+            f"""
+            SELECT artifact_id, case_id, sub_folder, file_name, source_path,
+                   sha256, modality, file_ext, file_size_bytes, page_count,
+                   case_references_json, procedural_tags_json, legacy_label, indexed_at_utc
+            FROM ciandlithe_private.case_evidence_artifacts
+            WHERE {page_where}
+            ORDER BY artifact_id ASC
+            LIMIT ?
+            """,
+            [*page_params, limit + 1],
+        )
+        cols = [d[0] for d in cur.description]
+        fetched = cur.fetchall()
+    finally:
+        conn.close()
+
+    has_more = len(fetched) > limit
+    page_rows = fetched[:limit]
+    items: list[dict[str, Any]] = []
+    for row in page_rows:
+        rec: dict[str, Any] = {}
+        for col, val in zip(cols, row, strict=False):
+            rec[col] = val if isinstance(val, (str, int, float, bool)) or val is None else str(val)
+        items.append(rec)
+
+    next_cursor = str(items[-1]["artifact_id"]) if has_more and items else None
+    print(
+        json.dumps(
+            {
+                "ok": True,
+                "privacy_tier": "vault_zero_egress",
+                "case_id": case_id,
+                "items": items,
+                "next_cursor": next_cursor,
+                "has_more": has_more,
+                "limit": limit,
+                "total_count": total_count,
+            },
+            default=str,
+        )
+    )
+    return 0
+
+
+def cmd_ciandlithe_export_order24(args: argparse.Namespace) -> int:
+    from dataclasses import asdict
+
+    import duckdb
+    from sruth.ciandlithe.case_studies import DEFAULT_PRIVATE_CASES_DB
+    from sruth.ciandlithe.case_studies.bundle_exporters import export_ni_order24_bundle
+
+    payload = json.loads(args.payload_json or "{}")
+    case_id = str(payload.get("case_id") or "").strip()
+    if not case_id:
+        print(json.dumps({"ok": False, "error": "case_id_required"}))
+        return 0
+
+    db_path = Path(payload.get("db_path") or DEFAULT_PRIVATE_CASES_DB)
+    if not db_path.exists():
+        print(
+            json.dumps(
+                {
+                    "ok": False,
+                    "error": "vault_db_unavailable",
+                    "privacy_tier": "vault_zero_egress",
+                    "case_id": case_id,
+                    "message": "Ciandlithe private vault DuckDB is not initialized locally.",
+                }
+            )
+        )
+        return 0
+
+    bates_prefix = str(payload.get("bates_prefix") or "CL-NI-")
+    include_part2 = bool(
+        payload.get(
+            "include_part2_descriptions",
+            payload.get("include_part_ii_privileged", True),
+        )
+    )
+    out_dir = Path(payload.get("out_dir") or (db_path.parent / "exports" / case_id / "order24"))
+
+    conn = duckdb.connect(str(db_path), read_only=True)
+    try:
+        receipt = export_ni_order24_bundle(
+            conn,
+            case_id,
+            out_dir,
+            bates_prefix=bates_prefix,
+            include_part2_descriptions=include_part2,
+        )
+    finally:
+        conn.close()
+
+    print(
+        json.dumps(
+            {
+                **asdict(receipt),
+                "privacy_tier": "vault_zero_egress",
+                "bundle_type": "rcj_ni_1980_order_24",
+                "automated_submission_allowed": False,
+                "track_isolation": "CRIMINAL_HOLD_BLOCKED_FROM_PART_I",
+            },
+            default=str,
+        )
+    )
+    return 0
+
+
+def cmd_ciandlithe_export_criminal_pack(args: argparse.Namespace) -> int:
+    from dataclasses import asdict
+
+    import duckdb
+    from sruth.ciandlithe.case_studies import DEFAULT_PRIVATE_CASES_DB
+    from sruth.ciandlithe.case_studies.bundle_exporters import (
+        export_sealed_criminal_referral_pack,
+    )
+
+    payload = json.loads(args.payload_json or "{}")
+    case_id = str(payload.get("case_id") or "").strip()
+    if not case_id:
+        print(json.dumps({"ok": False, "error": "case_id_required"}))
+        return 0
+
+    db_path = Path(payload.get("db_path") or DEFAULT_PRIVATE_CASES_DB)
+    if not db_path.exists():
+        print(
+            json.dumps(
+                {
+                    "ok": False,
+                    "error": "vault_db_unavailable",
+                    "privacy_tier": "vault_zero_egress",
+                    "case_id": case_id,
+                    "message": "Ciandlithe private vault DuckDB is not initialized locally.",
+                }
+            )
+        )
+        return 0
+
+    target_agency = str(payload.get("target_agency") or "PSNI/PPS NI")
+    out_dir = Path(
+        payload.get("out_dir") or (db_path.parent / "exports" / case_id / "criminal_referral")
+    )
+
+    conn = duckdb.connect(str(db_path), read_only=True)
+    try:
+        receipt = export_sealed_criminal_referral_pack(
+            conn,
+            case_id,
+            out_dir,
+            target_agency=target_agency,
+        )
+    finally:
+        conn.close()
+
+    print(
+        json.dumps(
+            {
+                **asdict(receipt),
+                "privacy_tier": "vault_zero_egress",
+                "bundle_type": "sealed_criminal_referral_pack",
+                "automated_submission_allowed": False,
+                "track_isolation": "OPPONENT_DISCOVERY_BLOCKED_FROM_CRIMINAL_PACK",
+            },
+            default=str,
+        )
+    )
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Sruth workbench bridge")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -173,6 +406,12 @@ def main() -> int:
     p_cl.add_argument("--payload-json", required=True)
     p_ce = sub.add_parser("ciandlithe-export-schedule")
     p_ce.add_argument("--payload-json", required=True)
+    p_cart = sub.add_parser("ciandlithe-artifacts")
+    p_cart.add_argument("--params-json", default="{}")
+    p_co24 = sub.add_parser("ciandlithe-export-order24")
+    p_co24.add_argument("--payload-json", required=True)
+    p_ccrim = sub.add_parser("ciandlithe-export-criminal-pack")
+    p_ccrim.add_argument("--payload-json", required=True)
 
     args = parser.parse_args()
     if args.command == "cianchosaint-overview":
@@ -435,6 +674,12 @@ def main() -> int:
             )
         )
         return 0
+    if args.command == "ciandlithe-artifacts":
+        return cmd_ciandlithe_artifacts(args)
+    if args.command == "ciandlithe-export-order24":
+        return cmd_ciandlithe_export_order24(args)
+    if args.command == "ciandlithe-export-criminal-pack":
+        return cmd_ciandlithe_export_criminal_pack(args)
     if args.command == "classify-offence":
         return cmd_classify_offence(args)
     return 1

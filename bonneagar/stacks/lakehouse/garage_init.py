@@ -125,29 +125,29 @@ def _s3_client() -> boto3.client:
 
 
 def _ensure_layout(s3: boto3.client) -> None:
-    """Configure the Garage layout (single-node, replication_factor=1)."""
-    # Get the node ID from /v1/status
+    """Configure the Garage layout (single-node, replication_factor=1) via Admin API v2."""
+    # Get the node ID from /v2/GetClusterStatus
     import urllib3
     import json
 
     http = urllib3.PoolManager()
     resp = http.request(
         "GET",
-        f"{GARAGE_ADMIN_URL}/v1/status",
+        f"{GARAGE_ADMIN_URL}/v2/GetClusterStatus",
         headers={"Authorization": f"Bearer {GARAGE_ADMIN_TOKEN}"},
         timeout=10,
     )
     status = json.loads(resp.data.decode("utf-8"))
     node_id = status.get("node", "")
     if not node_id:
-        raise RuntimeError(f"Failed to get node ID from /v1/status: {status}")
+        raise RuntimeError(f"Failed to get node ID from /v2/GetClusterStatus: {status}")
 
     logger.info("Garage node ID: %s", node_id)
 
     # Check if layout is already configured
     resp = http.request(
         "GET",
-        f"{GARAGE_ADMIN_URL}/v1/layout",
+        f"{GARAGE_ADMIN_URL}/v2/GetClusterLayout",
         headers={"Authorization": f"Bearer {GARAGE_ADMIN_TOKEN}"},
         timeout=10,
     )
@@ -163,13 +163,22 @@ def _ensure_layout(s3: boto3.client) -> None:
     # Stage the layout (single-node, dc1)
     http.request(
         "POST",
-        f"{GARAGE_ADMIN_URL}/v1/layout",
+        f"{GARAGE_ADMIN_URL}/v2/UpdateClusterLayout",
         headers={
             "Authorization": f"Bearer {GARAGE_ADMIN_TOKEN}",
             "Content-Type": "application/json",
         },
         body=json.dumps(
-            [{"id": node_id, "zone": "dc1", "capacity": 100000000000, "tags": []}]
+            {
+                "roles": [
+                    {
+                        "id": node_id,
+                        "zone": "dc1",
+                        "capacity": 100000000000,
+                        "tags": [],
+                    }
+                ]
+            }
         ),
         timeout=10,
     )
@@ -177,7 +186,7 @@ def _ensure_layout(s3: boto3.client) -> None:
     # Apply the layout
     http.request(
         "POST",
-        f"{GARAGE_ADMIN_URL}/v1/layout/apply",
+        f"{GARAGE_ADMIN_URL}/v2/ApplyClusterLayout",
         headers={
             "Authorization": f"Bearer {GARAGE_ADMIN_TOKEN}",
             "Content-Type": "application/json",
@@ -203,7 +212,7 @@ def _ensure_access_key(key_name: Optional[str] = None, dry_run: bool = False) ->
     # Check if key already exists first for clean idempotency
     resp = http.request(
         "GET",
-        f"{GARAGE_ADMIN_URL}/v1/key?search={target_name}",
+        f"{GARAGE_ADMIN_URL}/v2/ListKeys",
         headers={"Authorization": f"Bearer {GARAGE_ADMIN_TOKEN}"},
         timeout=10,
     )
@@ -211,7 +220,7 @@ def _ensure_access_key(key_name: Optional[str] = None, dry_run: bool = False) ->
         keys = json.loads(resp.data.decode("utf-8"))
         for entry in keys or []:
             if entry.get("name") == target_name:
-                access_key_id = entry.get("accessKeyId", "")
+                access_key_id = entry.get("accessKeyId") or entry.get("id", "")
                 logger.info(
                     "Access key %s already exists (accessKeyId=%s)",
                     target_name,
@@ -226,7 +235,7 @@ def _ensure_access_key(key_name: Optional[str] = None, dry_run: bool = False) ->
     # Create the key
     resp = http.request(
         "POST",
-        f"{GARAGE_ADMIN_URL}/v1/key",
+        f"{GARAGE_ADMIN_URL}/v2/CreateKey",
         headers={
             "Authorization": f"Bearer {GARAGE_ADMIN_TOKEN}",
             "Content-Type": "application/json",
@@ -267,7 +276,7 @@ def _grant_bucket_access(
 
     resp = http.request(
         "GET",
-        f"{GARAGE_ADMIN_URL}/v1/bucket?globalAlias={bucket_name}",
+        f"{GARAGE_ADMIN_URL}/v2/GetBucketInfo?globalAlias={bucket_name}",
         headers={"Authorization": f"Bearer {GARAGE_ADMIN_TOKEN}"},
         timeout=10,
     )
@@ -282,7 +291,7 @@ def _grant_bucket_access(
 
     http.request(
         "POST",
-        f"{GARAGE_ADMIN_URL}/v1/bucket/allow",
+        f"{GARAGE_ADMIN_URL}/v2/AllowBucketKey",
         headers={
             "Authorization": f"Bearer {GARAGE_ADMIN_TOKEN}",
             "Content-Type": "application/json",

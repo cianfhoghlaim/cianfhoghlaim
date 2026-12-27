@@ -387,6 +387,10 @@ run = [
 # 14. ciandlithe:vault:* — Zero-egress Marimo audit notebooks
 # ---------------------------------------------------------------------------
 
+[tasks."ciandlithe:vault:pipeline"]
+description = "Run the unified zero-egress PRIVATE_VAULT pipeline CLI (intake, emails, ocr, asr, label, export-order24, export-criminal)"
+run = "python3 case_studies/vault_cli.py"
+
 [tasks."ciandlithe:vault:audit"]
 description = "Syntax-check all 3 zero-egress CIANDLITHE Marimo vault audit notebooks and run the zero-egress BAML lint"
 run = [

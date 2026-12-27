@@ -164,14 +164,18 @@ export function CianfhoghlaimOS({
 
   // Keep Meta-Workbench Copilot state synchronized with active route & zero-egress lock
   React.useEffect(() => {
-    const isVaultRoute = pathname.startsWith("/cianchosaint");
+    const isCianchosaintVault = pathname.startsWith("/cianchosaint");
+    const isCiandlitheVault = pathname.startsWith("/ciandlithe");
+    const isVaultRoute = isCianchosaintVault || isCiandlitheVault;
     updateState({
       route: pathname,
       activeDomain: resolvedActive ?? "unknown",
       ...(isVaultRoute
         ? {
             privacyTier: "vault_zero_egress",
-            activeAgent: "cianchosaint_analyst",
+            activeAgent: isCiandlitheVault
+              ? "ciandlithe_analyst"
+              : "cianchosaint_analyst",
           }
         : {}),
     });

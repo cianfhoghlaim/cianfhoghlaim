@@ -527,49 +527,37 @@ export const sruthRouter = new Hono()
     requireAdminInProduction,
     async (c) => {
       const q = c.req.query();
-      const case_id = q.case_id || "uog_dean_of_students_and_mgo";
-      const cursor = q.cursor || "";
+      const case_id = (q.case_id || "").trim();
+      if (!case_id) {
+        return c.json({ ok: false, error: "case_id is required" }, 400);
+      }
+      const cursor = (q.cursor || "").trim();
       const rawLimit = Number.parseInt(q.limit || "50", 10);
       const limit = Number.isFinite(rawLimit)
         ? Math.min(Math.max(rawLimit, 1), 200)
         : 50;
       try {
-        const detail = (await runSruthBridge([
-          "ciandlithe-case-detail",
+        const data = (await runSruthBridge([
+          "ciandlithe-artifacts",
           "--params-json",
           JSON.stringify({
             case_id,
+            cursor: cursor || undefined,
+            limit,
             modality: q.modality || undefined,
             sub_folder: q.sub_folder || undefined,
             search: q.search || undefined,
           }),
-        ])) as { artifacts?: Array<{ artifact_id?: string } & Record<string, unknown>> };
+        ])) as { ok?: boolean; error?: string } & Record<string, unknown>;
 
-        const sorted = [...(detail.artifacts ?? [])].sort((a, b) =>
-          String(a.artifact_id ?? "").localeCompare(String(b.artifact_id ?? "")),
-        );
-        const afterCursor = cursor
-          ? sorted.filter((a) => String(a.artifact_id ?? "") > cursor)
-          : sorted;
-        const page = afterCursor.slice(0, limit);
-        const hasMore = afterCursor.length > limit;
-        const nextCursor =
-          hasMore && page.length > 0
-            ? String(page[page.length - 1]?.artifact_id ?? "")
-            : null;
-
-        return c.json({
-          ok: true,
-          case_id,
-          items: page,
-          next_cursor: nextCursor,
-          has_more: hasMore,
-          limit,
-          total_count: sorted.length,
-        });
+        if (data.ok === false) {
+          const status = data.error === "vault_db_unavailable" ? 503 : 400;
+          return c.json(data, status);
+        }
+        return c.json(data);
       } catch (err) {
         return c.json(
-          { error: err instanceof Error ? err.message : String(err) },
+          { ok: false, error: err instanceof Error ? err.message : String(err) },
           500,
         );
       }
@@ -584,24 +572,32 @@ export const sruthRouter = new Hono()
       const body = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
       const case_id = typeof body.case_id === "string" ? body.case_id.trim() : "";
       if (!case_id) {
-        return c.json({ error: "case_id is required" }, 400);
+        return c.json({ ok: false, error: "case_id is required" }, 400);
       }
-      return c.json(
-        {
-          ok: true,
-          case_id,
-          bundle_type: "rcj_ni_1980_order_24",
-          status: "draft_prepared_for_review",
-          analyst_review_required: true,
-          automated_submission_allowed: false,
-          include_part_ii_privileged: Boolean(body.include_part_ii_privileged ?? true),
-          bates_prefix: String(body.bates_prefix ?? "DLITHE"),
-          track_isolation: "CRIMINAL_HOLD_BLOCKED_FROM_PART_I",
-          message:
-            "Order 24 List of Documents draft envelope prepared locally. No automated court submission is performed.",
-        },
-        202,
-      );
+      try {
+        const data = (await runSruthBridge([
+          "ciandlithe-export-order24",
+          "--payload-json",
+          JSON.stringify({
+            case_id,
+            bates_prefix: body.bates_prefix,
+            include_part2_descriptions:
+              body.include_part2_descriptions ?? body.include_part_ii_privileged,
+            out_dir: body.out_dir,
+          }),
+        ])) as { ok?: boolean; error?: string } & Record<string, unknown>;
+
+        if (data.ok === false) {
+          const status = data.error === "vault_db_unavailable" ? 503 : 400;
+          return c.json(data, status);
+        }
+        return c.json(data, 200);
+      } catch (err) {
+        return c.json(
+          { ok: false, error: err instanceof Error ? err.message : String(err) },
+          500,
+        );
+      }
     },
   )
 
@@ -613,23 +609,30 @@ export const sruthRouter = new Hono()
       const body = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
       const case_id = typeof body.case_id === "string" ? body.case_id.trim() : "";
       if (!case_id) {
-        return c.json({ error: "case_id is required" }, 400);
+        return c.json({ ok: false, error: "case_id is required" }, 400);
       }
-      return c.json(
-        {
-          ok: true,
-          case_id,
-          bundle_type: "sealed_criminal_referral_pack",
-          status: "draft_prepared_for_review",
-          analyst_review_required: true,
-          automated_submission_allowed: false,
-          target_agency: String(body.target_agency ?? "PSNI/PPS_or_Garda"),
-          track_isolation: "OPPONENT_DISCOVERY_BLOCKED_FROM_CRIMINAL_PACK",
-          message:
-            "One-way sealed criminal-referral pack draft envelope prepared locally. No automated agency submission is performed.",
-        },
-        202,
-      );
+      try {
+        const data = (await runSruthBridge([
+          "ciandlithe-export-criminal-pack",
+          "--payload-json",
+          JSON.stringify({
+            case_id,
+            target_agency: body.target_agency,
+            out_dir: body.out_dir,
+          }),
+        ])) as { ok?: boolean; error?: string } & Record<string, unknown>;
+
+        if (data.ok === false) {
+          const status = data.error === "vault_db_unavailable" ? 503 : 400;
+          return c.json(data, status);
+        }
+        return c.json(data, 200);
+      } catch (err) {
+        return c.json(
+          { ok: false, error: err instanceof Error ? err.message : String(err) },
+          500,
+        );
+      }
     },
   )
 

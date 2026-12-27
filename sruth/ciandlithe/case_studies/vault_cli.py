@@ -1,0 +1,695 @@
+"""Unified Zero-Egress Private Vault Pipeline CLI (`sruth/ciandlithe`).
+
+Orchestrates the local `PRIVATE_VAULT` pipeline end-to-end across:
+  - Stage `intake`:          Custody ledger, SHA-256 dedup & stale reconciliation (`private_case_engine.py`)
+  - Stage `emails`:          HTML/EML/MBOX correspondence parsing (`dlt_sources/local/email_correspondence.py`)
+  - Stage `ocr`:             PDF & image multimodal span extraction (`multimodal_extractor.py`)
+  - Stage `asr`:             Local audio/video ASR & diarization (`meaisinfhoghlaim/speech/local_vault_asr.py`)
+  - Stage `label`:           Zero-egress Tier-3 BAML exhibit labeling (`vault_labeler.py`)
+  - Stage `export-order24`:  NI RCJ 1980 Order 24 bundle exporter (`bundle_exporters.py`)
+  - Stage `export-criminal`: One-way sealed criminal-referral pack exporter (`bundle_exporters.py`)
+
+Hard Security & Privacy Invariants:
+  1. Enforces `enforce_private_vault_destination_firewall()` (loaded via `importlib` from
+     `sruth/ciandlithe/dlt_sources/common/named_destinations.py` to avoid `REPO_ROOT` vs
+     `CIANDLITHE_ROOT` `dlt_sources` namespace collisions).
+  2. Strips cloud credential environment variables (`MOTHERDUCK_TOKEN`,
+     `PLANETSCALE_DATABASE_URL`, `CLOUDFLARE_API_TOKEN`) before executing any stage.
+  3. `--dry-run` returns a structured JSON summary without modifying any database,
+     creating output directories, writing files, or calling any network service.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import importlib.util
+import json
+import os
+import sys
+from collections.abc import Sequence
+from dataclasses import asdict
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+CIANDLITHE_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[3]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+
+def _load_named_destinations_firewall() -> Any:
+    """Load `sruth/ciandlithe/dlt_sources/common/named_destinations.py` safely via importlib."""
+    target = CIANDLITHE_ROOT / "dlt_sources" / "common" / "named_destinations.py"
+    spec = importlib.util.spec_from_file_location("ciandlithe_named_destinations", target)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Unable to load named_destinations firewall module from {target}")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+_FIREWALL_MOD = _load_named_destinations_firewall()
+enforce_private_vault_destination_firewall = _FIREWALL_MOD.enforce_private_vault_destination_firewall
+ZeroEgressViolationError = _FIREWALL_MOD.ZeroEgressViolationError
+
+from dlt_sources.local.email_correspondence import (  # noqa: E402
+    parse_email_date_to_iso,
+    parse_eml_file,
+    parse_html_email_capture,
+    parse_mbox_file,
+)
+from meaisinfhoghlaim.speech.local_vault_asr import (  # noqa: E402
+    SUPPORTED_AUDIO_VIDEO_EXTS,
+    segments_to_multimodal_spans,
+    transcribe_vault_media,
+)
+from sruth.ciandlithe.case_studies.bundle_exporters import (  # noqa: E402
+    export_ni_order24_bundle,
+    export_sealed_criminal_referral_pack,
+)
+from sruth.ciandlithe.case_studies.multimodal_extractor import (  # noqa: E402
+    SUPPORTED_IMAGE_EXTS,
+    extract_image_multimodal_spans,
+    extract_pdf_multimodal_spans,
+)
+from sruth.ciandlithe.case_studies.private_case_engine import (  # noqa: E402
+    DEFAULT_DLITHE_VAULT_ROOT,
+    DEFAULT_PRIVATE_CASES_DB,
+    PRUNED_DIR_NAMES,
+    _init_schema,
+    hydrate_private_case_studies,
+    upsert_multimodal_spans,
+)
+from sruth.ciandlithe.case_studies.vault_labeler import (  # noqa: E402
+    BAML_VAULT_CLIENT_NAME,
+    label_vault_exhibits_batch,
+)
+
+STAGES: tuple[str, ...] = (
+    "intake",
+    "emails",
+    "ocr",
+    "asr",
+    "label",
+    "export-order24",
+    "export-criminal",
+)
+EMAIL_CAPTURE_EXTS: frozenset[str] = frozenset({".html", ".eml", ".mbox"})
+PDF_EXTS: frozenset[str] = frozenset({".pdf"})
+_SKIP_DIRS: frozenset[str] = PRUNED_DIR_NAMES | frozenset({"website_backup_showing_allowed_applicants", "case_pipeline"})
+
+
+def _scan_vault_files(vault_root: Path) -> list[Path]:
+    """Read-only filesystem scan under `vault_root` pruning dev/legacy dirs."""
+    if not vault_root.is_dir():
+        return []
+    found: list[Path] = []
+    for dirpath, dirnames, filenames in os.walk(vault_root):
+        dirnames[:] = sorted(d for d in dirnames if d not in _SKIP_DIRS)
+        cur = Path(dirpath)
+        for fname in sorted(filenames):
+            if fname.startswith("."):
+                continue
+            found.append(cur / fname)
+    return found
+
+
+def _apply_limit(items: list[Any], limit: int | None) -> list[Any]:
+    if limit is None or limit < 0:
+        return items
+    return items[:limit]
+
+
+def _compute_sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _fetch_artifact_rows(
+    con: Any,
+    *,
+    case_id: str | None = None,
+    exts: frozenset[str] | None = None,
+) -> list[tuple[str, str, str, str, str]]:
+    """Return `(artifact_id, case_id, sub_folder, source_path, sha256)` rows from DuckDB."""
+    where: list[str] = []
+    params: list[Any] = []
+    if case_id:
+        where.append("case_id = ?")
+        params.append(case_id)
+    if exts:
+        placeholders = ", ".join("?" for _ in exts)
+        where.append(f"lower(file_ext) IN ({placeholders})")
+        params.extend(sorted(exts))
+    where_sql = f"WHERE {' AND '.join(where)}" if where else ""
+    rows = con.execute(
+        f"""
+        SELECT artifact_id, case_id, sub_folder, source_path, sha256
+        FROM ciandlithe_private.case_evidence_artifacts
+        {where_sql}
+        ORDER BY case_id, sub_folder, source_path
+        """,
+        params,
+    ).fetchall()
+    return [(str(r[0]), str(r[1]), str(r[2]), str(r[3]), str(r[4])) for r in rows]
+
+
+def _resolve_case_ids(con: Any | None, requested_case_id: str | None) -> list[str]:
+    if requested_case_id:
+        return [requested_case_id]
+    if con is None:
+        return []
+    try:
+        rows = con.execute(
+            "SELECT case_id FROM ciandlithe_private.case_studies_catalog ORDER BY case_id"
+        ).fetchall()
+        return [str(r[0]) for r in rows]
+    except Exception:
+        return []
+
+
+def _run_intake(
+    *,
+    vault_root: Path,
+    db_path: Path,
+    dry_run: bool,
+    scanned_files: list[Path],
+) -> dict[str, Any]:
+    if dry_run:
+        return {
+            "stage": "intake",
+            "status": "dry_run",
+            "vault_root_exists": vault_root.is_dir(),
+            "candidate_files": len(scanned_files),
+            "db_path": str(db_path),
+            "db_exists": db_path.is_file(),
+            "would_modify_db": False,
+        }
+    return {
+        "stage": "intake",
+        "status": "ok",
+        **hydrate_private_case_studies(vault_root=vault_root, db_path=db_path),
+    }
+
+
+def _run_emails(
+    *,
+    vault_root: Path,
+    db_path: Path,
+    case_id: str | None,
+    limit: int | None,
+    dry_run: bool,
+    scanned_files: list[Path],
+) -> dict[str, Any]:
+    if dry_run:
+        candidates = [p for p in scanned_files if p.suffix.lower() in EMAIL_CAPTURE_EXTS]
+        selected = _apply_limit(candidates, limit)
+        return {
+            "stage": "emails",
+            "status": "dry_run",
+            "candidate_email_files": len(candidates),
+            "selected_email_files": len(selected),
+            "html_count": sum(1 for p in selected if p.suffix.lower() == ".html"),
+            "eml_count": sum(1 for p in selected if p.suffix.lower() == ".eml"),
+            "mbox_count": sum(1 for p in selected if p.suffix.lower() == ".mbox"),
+            "sample_files": [p.name for p in selected[:10]],
+        }
+
+    import duckdb
+
+    if not db_path.is_file():
+        return {"stage": "emails", "status": "skipped_no_db", "turns_upserted": 0}
+
+    con = duckdb.connect(str(db_path))
+    try:
+        _init_schema(con)
+        rows = _apply_limit(
+            _fetch_artifact_rows(con, case_id=case_id, exts=EMAIL_CAPTURE_EXTS),
+            limit,
+        )
+        files_parsed = 0
+        turns_upserted = 0
+        for artifact_id, row_case_id, sub_folder, source_path, _sha in rows:
+            path = Path(source_path)
+            if not path.is_file():
+                continue
+            ext = path.suffix.lower()
+            if ext == ".html":
+                turns = parse_html_email_capture(path, default_source_path=str(path))
+            elif ext == ".eml":
+                turns = parse_eml_file(path)
+            elif ext == ".mbox":
+                turns = parse_mbox_file(path, limit=200)
+            else:
+                continue
+            files_parsed += 1
+            for t in turns:
+                sent_iso = t.sent_at_iso or parse_email_date_to_iso(t.sent_at_raw)
+                con.execute(
+                    """
+                    INSERT OR REPLACE INTO ciandlithe_private.case_email_chronology
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    [
+                        f"{row_case_id}::{t.turn_id}",
+                        row_case_id,
+                        artifact_id,
+                        sub_folder,
+                        t.source_path,
+                        t.source_file_name,
+                        t.source_format,
+                        int(t.turn_index),
+                        t.thread_subject_norm,
+                        t.raw_subject,
+                        t.sender,
+                        t.sender_domain,
+                        json.dumps(t.recipients),
+                        t.sent_at_raw,
+                        sent_iso,
+                        t.body_excerpt,
+                        int(t.full_body_chars),
+                        json.dumps(t.case_references),
+                        json.dumps(t.procedural_tags),
+                        bool(t.is_institutional),
+                    ],
+                )
+                turns_upserted += 1
+        return {
+            "stage": "emails",
+            "status": "ok",
+            "files_considered": len(rows),
+            "files_parsed": files_parsed,
+            "turns_upserted": turns_upserted,
+        }
+    finally:
+        con.close()
+
+
+def _run_ocr(
+    *,
+    db_path: Path,
+    case_id: str | None,
+    limit: int | None,
+    max_pdfs: int | None,
+    dry_run: bool,
+    scanned_files: list[Path],
+) -> dict[str, Any]:
+    if dry_run:
+        pdfs = [p for p in scanned_files if p.suffix.lower() in PDF_EXTS]
+        images = [p for p in scanned_files if p.suffix.lower() in SUPPORTED_IMAGE_EXTS]
+        selected_pdfs = _apply_limit(pdfs, max_pdfs)
+        selected_combined = _apply_limit([*selected_pdfs, *images], limit)
+        return {
+            "stage": "ocr",
+            "status": "dry_run",
+            "candidate_pdfs": len(pdfs),
+            "selected_pdfs": len(selected_pdfs),
+            "candidate_images": len(images),
+            "selected_total": len(selected_combined),
+        }
+
+    import duckdb
+
+    if not db_path.is_file():
+        return {"stage": "ocr", "status": "skipped_no_db", "spans_upserted": 0}
+
+    con = duckdb.connect(str(db_path))
+    try:
+        _init_schema(con)
+        pdf_rows = _apply_limit(
+            _fetch_artifact_rows(con, case_id=case_id, exts=PDF_EXTS),
+            max_pdfs,
+        )
+        img_rows = _fetch_artifact_rows(con, case_id=case_id, exts=SUPPORTED_IMAGE_EXTS)
+        rows = _apply_limit([*pdf_rows, *img_rows], limit)
+
+        pdfs_processed = 0
+        images_processed = 0
+        spans_upserted = 0
+        for artifact_id, row_case_id, _sub_folder, source_path, sha in rows:
+            path = Path(source_path)
+            if not path.is_file():
+                continue
+            resolved_sha = sha or _compute_sha256_file(path)
+            ext = path.suffix.lower()
+            if ext in PDF_EXTS:
+                spans = extract_pdf_multimodal_spans(path, artifact_id, row_case_id, resolved_sha)
+                pdfs_processed += 1
+            elif ext in SUPPORTED_IMAGE_EXTS:
+                spans = extract_image_multimodal_spans(path, artifact_id, row_case_id, resolved_sha)
+                images_processed += 1
+            else:
+                continue
+            spans_upserted += upsert_multimodal_spans(con, spans)
+
+        return {
+            "stage": "ocr",
+            "status": "ok",
+            "pdfs_processed": pdfs_processed,
+            "images_processed": images_processed,
+            "spans_upserted": spans_upserted,
+        }
+    finally:
+        con.close()
+
+
+def _run_asr(
+    *,
+    db_path: Path,
+    case_id: str | None,
+    limit: int | None,
+    no_diarization: bool,
+    dry_run: bool,
+    scanned_files: list[Path],
+) -> dict[str, Any]:
+    enable_diarization = not no_diarization
+    if dry_run:
+        media = [p for p in scanned_files if p.suffix.lower() in SUPPORTED_AUDIO_VIDEO_EXTS]
+        selected = _apply_limit(media, limit)
+        return {
+            "stage": "asr",
+            "status": "dry_run",
+            "candidate_media_files": len(media),
+            "selected_media_files": len(selected),
+            "diarization_enabled": enable_diarization,
+            "sample_files": [p.name for p in selected[:10]],
+        }
+
+    import duckdb
+
+    if not db_path.is_file():
+        return {"stage": "asr", "status": "skipped_no_db", "spans_upserted": 0}
+
+    con = duckdb.connect(str(db_path))
+    try:
+        _init_schema(con)
+        rows = _apply_limit(
+            _fetch_artifact_rows(con, case_id=case_id, exts=SUPPORTED_AUDIO_VIDEO_EXTS),
+            limit,
+        )
+        media_processed = 0
+        offline_deferred = 0
+        spans_upserted = 0
+        for artifact_id, row_case_id, _sub_folder, source_path, sha in rows:
+            path = Path(source_path)
+            if not path.is_file():
+                continue
+            res = transcribe_vault_media(
+                path,
+                sha256=sha,
+                enable_diarization=enable_diarization,
+            )
+            media_processed += 1
+            if res.backend_status == "offline_deferred":
+                offline_deferred += 1
+            spans = segments_to_multimodal_spans(res, artifact_id=artifact_id, case_id=row_case_id)
+            spans_upserted += upsert_multimodal_spans(con, spans)
+
+        return {
+            "stage": "asr",
+            "status": "ok",
+            "media_processed": media_processed,
+            "offline_deferred": offline_deferred,
+            "diarization_enabled": enable_diarization,
+            "spans_upserted": spans_upserted,
+        }
+    finally:
+        con.close()
+
+
+def _run_label(
+    *,
+    db_path: Path,
+    case_id: str | None,
+    limit: int | None,
+    dry_run: bool,
+    scanned_files: list[Path],
+) -> dict[str, Any]:
+    if dry_run:
+        return {
+            "stage": "label",
+            "status": "dry_run",
+            "client_name": BAML_VAULT_CLIENT_NAME,
+            "zero_egress": True,
+            "candidate_files": len(_apply_limit(scanned_files, limit)),
+            "case_id_filter": case_id,
+            "would_modify_db": False,
+        }
+
+    import duckdb
+
+    if not db_path.is_file():
+        return {"stage": "label", "status": "skipped_no_db", "total": 0}
+
+    con = duckdb.connect(str(db_path))
+    try:
+        _init_schema(con)
+        rows = _apply_limit(
+            _fetch_artifact_rows(con, case_id=case_id),
+            limit,
+        )
+        exhibits: list[dict[str, Any]] = []
+        for artifact_id, row_case_id, sub_folder, source_path, sha in rows:
+            span_rows = con.execute(
+                """
+                SELECT text_content
+                FROM ciandlithe_private.case_multimodal_spans
+                WHERE artifact_id = ?
+                ORDER BY COALESCE(page_number, 0), COALESCE(start_ms, 0), span_id
+                LIMIT 50
+                """,
+                [artifact_id],
+            ).fetchall()
+            joined_text = "\n".join(str(sr[0] or "") for sr in span_rows if sr[0]).strip()
+            exhibits.append(
+                {
+                    "artifact_id": artifact_id,
+                    "case_id": row_case_id,
+                    "sub_folder": sub_folder,
+                    "file_name": Path(source_path).name,
+                    "sha256": sha,
+                    "extracted_spans_text": joined_text,
+                    "metadata_json": json.dumps({"sub_folder": sub_folder, "file_name": Path(source_path).name}),
+                }
+            )
+        summary = label_vault_exhibits_batch(con, exhibits, write_to_db=True)
+        summary.pop("results", None)
+        return {
+            "stage": "label",
+            "status": "ok",
+            **summary,
+        }
+    finally:
+        con.close()
+
+
+def _run_export(
+    *,
+    export_kind: str,
+    db_path: Path,
+    case_id: str | None,
+    out_dir: Path,
+    dry_run: bool,
+) -> dict[str, Any]:
+    bundle_subdir = "order24" if export_kind == "export-order24" else "criminal_referral"
+    if dry_run:
+        target_label = str(out_dir / bundle_subdir / (case_id or "<each_case_id>"))
+        return {
+            "stage": export_kind,
+            "status": "dry_run",
+            "case_id_filter": case_id,
+            "planned_out_dir": target_label,
+            "auto_submitted": False,
+            "analyst_review_required": True,
+            "would_write_files": False,
+        }
+
+    import duckdb
+
+    if not db_path.is_file():
+        return {"stage": export_kind, "status": "skipped_no_db", "receipts": []}
+
+    con = duckdb.connect(str(db_path), read_only=True)
+    try:
+        case_ids = _resolve_case_ids(con, case_id)
+        receipts: list[dict[str, Any]] = []
+        for cid in case_ids:
+            target_dir = out_dir / bundle_subdir / cid
+            if export_kind == "export-order24":
+                receipt = export_ni_order24_bundle(con, cid, target_dir)
+            else:
+                receipt = export_sealed_criminal_referral_pack(con, cid, target_dir)
+            receipts.append(asdict(receipt))
+        return {
+            "stage": export_kind,
+            "status": "ok",
+            "cases_exported": len(receipts),
+            "receipts": receipts,
+        }
+    finally:
+        con.close()
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="vault_cli",
+        description="Unified Zero-Egress Private Vault Pipeline CLI (sruth/ciandlithe).",
+    )
+    parser.add_argument(
+        "--stage",
+        choices=("all", *STAGES),
+        default="all",
+        help="Pipeline stage to execute (default: all).",
+    )
+    parser.add_argument(
+        "--vault-root",
+        type=Path,
+        default=DEFAULT_DLITHE_VAULT_ROOT,
+        help="Root directory of the local PRIVATE_VAULT evidence tree.",
+    )
+    parser.add_argument(
+        "--db-path",
+        type=Path,
+        default=DEFAULT_PRIVATE_CASES_DB,
+        help="Path to the local DuckDB vault database.",
+    )
+    parser.add_argument(
+        "--case-id",
+        default=None,
+        help="Optional case_id filter (default: all cases).",
+    )
+    parser.add_argument(
+        "--out-dir",
+        type=Path,
+        default=None,
+        help="Output directory for exported bundles (default: <db-dir>/bundles).",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Return a structured JSON plan without modifying any DB, writing files, or calling network services.",
+    )
+    parser.add_argument(
+        "--limit",
+        type=int,
+        default=None,
+        help="Optional maximum number of items to process per stage.",
+    )
+    parser.add_argument(
+        "--max-pdfs",
+        type=int,
+        default=None,
+        help="Optional maximum number of PDFs to process in the OCR stage.",
+    )
+    parser.add_argument(
+        "--no-diarization",
+        action="store_true",
+        help="Disable speaker diarization during the local ASR stage.",
+    )
+    return parser
+
+
+def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
+    """Execute the requested pipeline stage(s) with zero-egress firewall enforcement."""
+    fw_receipt = enforce_private_vault_destination_firewall(str(args.db_path), strip_env=True)
+    vault_root: Path = Path(args.vault_root)
+    db_path: Path = Path(args.db_path)
+    out_dir: Path = Path(args.out_dir) if args.out_dir is not None else (db_path.parent / "bundles")
+    selected_stages = STAGES if args.stage == "all" else (args.stage,)
+
+    scanned_files = _scan_vault_files(vault_root) if args.dry_run else []
+    stage_results: dict[str, dict[str, Any]] = {}
+
+    for stage in selected_stages:
+        if stage == "intake":
+            stage_results[stage] = _run_intake(
+                vault_root=vault_root,
+                db_path=db_path,
+                dry_run=args.dry_run,
+                scanned_files=scanned_files,
+            )
+        elif stage == "emails":
+            stage_results[stage] = _run_emails(
+                vault_root=vault_root,
+                db_path=db_path,
+                case_id=args.case_id,
+                limit=args.limit,
+                dry_run=args.dry_run,
+                scanned_files=scanned_files,
+            )
+        elif stage == "ocr":
+            stage_results[stage] = _run_ocr(
+                db_path=db_path,
+                case_id=args.case_id,
+                limit=args.limit,
+                max_pdfs=args.max_pdfs,
+                dry_run=args.dry_run,
+                scanned_files=scanned_files,
+            )
+        elif stage == "asr":
+            stage_results[stage] = _run_asr(
+                db_path=db_path,
+                case_id=args.case_id,
+                limit=args.limit,
+                no_diarization=args.no_diarization,
+                dry_run=args.dry_run,
+                scanned_files=scanned_files,
+            )
+        elif stage == "label":
+            stage_results[stage] = _run_label(
+                db_path=db_path,
+                case_id=args.case_id,
+                limit=args.limit,
+                dry_run=args.dry_run,
+                scanned_files=scanned_files,
+            )
+        elif stage in {"export-order24", "export-criminal"}:
+            stage_results[stage] = _run_export(
+                export_kind=stage,
+                db_path=db_path,
+                case_id=args.case_id,
+                out_dir=out_dir,
+                dry_run=args.dry_run,
+            )
+
+    return {
+        "ok": True,
+        "clearance_zone": "PRIVATE_VAULT",
+        "zero_egress_firewall_active": True,
+        "stripped_cloud_env_keys": fw_receipt["stripped_keys"],
+        "dry_run": bool(args.dry_run),
+        "requested_stage": args.stage,
+        "stages_executed": list(selected_stages),
+        "vault_root": str(vault_root),
+        "db_path": str(db_path),
+        "out_dir": str(out_dir),
+        "case_id": args.case_id,
+        "generated_at_utc": datetime.now(UTC).isoformat(),
+        "results": stage_results,
+    }
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    summary = run_pipeline(args)
+    print(json.dumps(summary, indent=2, sort_keys=True))
+    return 0
+
+
+__all__ = [
+    "STAGES",
+    "ZeroEgressViolationError",
+    "build_parser",
+    "enforce_private_vault_destination_firewall",
+    "main",
+    "run_pipeline",
+]
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

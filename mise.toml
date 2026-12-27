@@ -916,6 +916,11 @@ run = ".venv/bin/python3 scripts/lint_baml_stub_prompts.py"
 description = "Verify every enabled MCP entry in .gemini/mcp_config.template.json has a corresponding mcp:smoke:<name> task (data domain)"
 run = "bash scripts/lint_mcp_runtime.sh"
 
+[tasks."lint:license"]
+description = "Audit ciandlithe OSINT source URLs against the British Isles allowlist"
+depends = ["sync"]
+run = ".venv/bin/python3 sruth/ciandlithe/scripts/lint_license.py"
+
 # =============================================================================
 # MCP SMOKE TASKS — one per enabled MCP server
 # Per openspec/changes/2026-08-21-fix-wired-but-unloaded-mcps-v1
