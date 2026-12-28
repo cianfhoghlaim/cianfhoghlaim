@@ -150,6 +150,7 @@ def _load_status_json() -> dict[str, Any]:
 # -----------------------------------------------------------------------------
 async def ncsc_device_security_status(
     re_run_preflight: bool = False,
+    apple_mobile_report_json: str | None = None,
 ) -> dict[str, Any]:
     """Verify the citizen's host device is configured per the official
     UK government NCSC device-security standards.
@@ -158,6 +159,9 @@ async def ncsc_device_security_status(
         re_run_preflight: If True, re-run the pre-flight script before
             reading the status. Default is False (read the cached
             JSON status emitted by the previous run).
+        apple_mobile_report_json: Optional JSON payload describing a supervised
+            iOS / iPadOS police field device snapshot. When provided, evaluates
+            the mobile posture via `evaluate_apple_police_device_posture`.
 
     Returns:
         A typed `NCSCConfigStatus` dict with the 9 canonical fields:
@@ -175,8 +179,23 @@ async def ncsc_device_security_status(
     """
     logger.info(
         "ncsc_device_security_status",
-        extra={"re_run_preflight": re_run_preflight},
+        extra={
+            "re_run_preflight": re_run_preflight,
+            "has_apple_mobile_report": bool(apple_mobile_report_json),
+        },
     )
+
+    if apple_mobile_report_json:
+        try:
+            from ....meaisinfhoghlaim.apple_field_devices.mdm_and_edge_llm import (
+                evaluate_apple_police_device_posture,
+            )
+        except ImportError:  # pragma: no cover - when sruth/cianchosaint is top-level on sys.path
+            from sruth.cianchosaint.meaisinfhoghlaim.apple_field_devices.mdm_and_edge_llm import (
+                evaluate_apple_police_device_posture,
+            )
+        report = json.loads(apple_mobile_report_json)
+        return evaluate_apple_police_device_posture(report)
 
     if re_run_preflight:
         _run_setup_script_if_needed(force=True)

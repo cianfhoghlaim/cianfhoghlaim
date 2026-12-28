@@ -838,3 +838,32 @@ entries:
   jurisdiction: "ni"
   cohort: "crypto_cyber_forensics"
   note: "Official NI multi-agency organised crime, cross-border fraud, and cyber threat forum."
+
+# === INTRANATIONAL BRITISH ISLES CYBER RESILIENCE & POST-INCIDENT LESSONS ===
+- url: "https://www.ncsc.gov.ie/"
+  category: intelligence_cybersecurity
+  body: "National Cyber Security Centre Ireland (NCSC-IE)"
+  jurisdiction: "ireland"
+  cohort: "british_isles_cyber_defence"
+  note: "Official ROI national cyber security centre (NIS2, HSE Conti lessons, critical infrastructure)."
+
+- url: "https://www.finance-ni.gov.uk/topics/northern-ireland-cyber-security-centre"
+  category: intelligence_cybersecurity
+  body: "Northern Ireland Cyber Security Centre (NICSC)"
+  jurisdiction: "ni"
+  cohort: "british_isles_cyber_defence"
+  note: "Official NI devolved cyber security coordination centre alongside PSNI and Belfast Cyber Corridor."
+
+- url: "https://www.ico.org.uk/"
+  category: oversight_body
+  body: "UK Information Commissioner's Office (ICO)"
+  jurisdiction: "uk"
+  cohort: "british_isles_cyber_defence"
+  note: "Official UK data-protection enforcement notices including PSNI 2023 FOI spreadsheet breach."
+
+- url: "https://www.gov.scot/"
+  category: government
+  body: "Scottish Government — Cyber Resilience"
+  jurisdiction: "scotland"
+  cohort: "british_isles_cyber_defence"
+  note: "Official Scottish public-sector cyber resilience and SC3 coordination portal."

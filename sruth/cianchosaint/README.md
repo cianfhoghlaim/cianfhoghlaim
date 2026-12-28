@@ -1368,6 +1368,31 @@ OpenSpec change: [`2026-12-27-cianchosaint-crypto-cyber-forensics-v1`](../../ope
 
 ---
 
+## OpenMined-Inspired Federated Datasites, Cross-Agency `FedRAG` & DP Training
+
+OpenSpec change: [`2026-12-27-cianchosaint-openmined-federated-datasite-v1`](../../openspec/changes/2026-12-27-cianchosaint-openmined-federated-datasite-v1/proposal.md). Clean-room, zero-external-daemon Python rewrites of OpenMined (`PySyft`, `SyftBox`, `syft-crypto`, `syft-event`, `syft-flwr`, `FedRAG`) tailored for cross-national (`IE` ↔ `NI` ↔ `EN`) and cross-departmental (`ga`, `psni`, `met`, `mi5_palace_barracks`, `mod`, `idf`) collaboration.
+
+- **Sovereign Datasites (`meaisinfhoghlaim/datasite/`)**: Declarative `DatasitePolicy` (`syft.pub.yaml` analogue) + non-overridable `DatasiteIgnoreFilter` (hard-blocking `stedding/**` and keys), ephemeral `X25519` + static `X25519` + `Ed25519` + `AES-256-GCM` envelopes over canonical CBOR (`crypto_channel.py`), schema-parity Mock/Private `TwinAsset` isolation (`twin.py`), AST-verified Remote Data Science approval queue with `k >= 5` cohort floor and single-use tokens (`rds_governance.py`), 3-way SHA-256 hash sync (`node.py`), and async inbox/outbox RPC (`event_rpc.py`).
+- **Federated RAG & Training (`meaisinfhoghlaim/federated/`)**: Clearance-locked `CrossAgencyFedRAGCoordinator` (`fedrag.py`, automatically elevating to local Tier-3 Unsloth Gemma 4 `:8888` with `allow_cloud_egress = False` whenever any `INTERNAL`/`RESTRICTED` peer participates) + offline `NumpyFederatedCoordinator` (`fl_coordinator.py`, `fedavg` / `trimmed_mean` / `multi_krum` Byzantine-robust aggregation, L2 clipping + Gaussian DP `PrivacyBudgetAccountant`, and GCHQ Bailo v2 Model Card + Stroom JSONL export).
+- **Tools, BAML & Case Study**:
+  - Upgraded `collaboration_workspace.py` (singleton manager + Datasite/Twin/RDS methods) and `cross_jurisdiction_query.py` (live `FedRAG` routing)
+  - New `federated_datasite_tools.py` wired into all 6 root agents (`ga`, `psni`, `met`, `intel`, `mod`, `idf`)
+  - BAML schema: [`baml_src/sruth/cianchosaint/processing/federated_datasite_governance.baml`](../../baml_src/sruth/cianchosaint/processing/federated_datasite_governance.baml)
+  - Case study: [`tri-national-openmined-federated-datasite.md`](docs/case-study/tri-national-openmined-federated-datasite.md)
+
+---
+
+## Intranational British Isles Cyber Defence, Apple Field Devices & Multimodal Verification
+
+OpenSpec change: [`2026-12-28-cianchosaint-british-isles-cyber-multimodal-apple-v1`](../../openspec/changes/2026-12-28-cianchosaint-british-isles-cyber-multimodal-apple-v1/proposal.md). Strictly intranational across all 8 British Isles subnations under `BUSL-1.1`.
+
+- **Cyber Incident Lessons & Leak Scrubber (`dlt_sources/cianchosaint/cyber_defence/`)**: Allowlisted `british_isles_cyber_incidents.py` + deterministic `.xlsx`/CSV hidden-worksheet & personnel-column PII scrubber (`audit_spreadsheet_or_csv_for_hidden_pii`) preventing PSNI-2023-style breaches.
+- **Apple Police Devices (`meaisinfhoghlaim/apple_field_devices/`)**: NCSC-aligned iOS/iPadOS Supervised MDM posture evaluator & `.mobileconfig` generator (`mdm_and_edge_llm.py`, `gemma-4-e2b` iPhone / `gemma-4-e4b` iPad edge manifests) + offline X.509 cert, Wi-Fi Evil-Twin, BLE, and MAC/OUI spoofing analyzer (`nearby_cert_rf_analyzer.py`).
+- **Multimodal Verification & Regulated Sharing (`meaisinfhoghlaim/multimodal_forensics/`)**: C2PA JUMBF + Secure Enclave `ECDSA P-256` provenance, image 2D-FFT/ELA & WAV STFT vocoder triage (`synthetic_media_verifier.py`), and 64 KiB chunked Merkle manifests sealed inside statutory-gated `X25519`/`AES-256-GCM` envelopes (`regulated_multimodal_share.py`).
+- **Case Study**: [`british-isles-apple-field-cyber-and-multimodal-verification.md`](docs/case-study/british-isles-apple-field-cyber-and-multimodal-verification.md).
+
+---
+
 ## Cross-references
 
 - [`LICENSE.md`](LICENSE.md) — the load-bearing legal document (BUSL-1.1)

@@ -80,6 +80,10 @@ CANONICAL_WORSPACE_HOSTS = {
     "law_soc_ni": "Law Society of Northern Ireland",
     "law_soc_eng_wales": "Law Society of England & Wales",
     "law_soc_scotland": "Law Society of Scotland",
+    "ncsc_ie": "National Cyber Security Centre (Ireland)",
+    "nicsc": "Northern Ireland Cyber Security Centre",
+    "mi5_palace_barracks": "MI5 Palace Barracks / UKIC Oversight Node",
+    "idf": "Irish Defence Forces",
 }
 
 
@@ -168,6 +172,7 @@ class CollaborationWorkspace:
     dossiers: list[WorkspaceDossier] = field(default_factory=list)
     invitations: list[WorkspaceInvitation] = field(default_factory=list)
     access_grants: list[DossierAccessGrant] = field(default_factory=list)
+    datasites: dict[str, Any] = field(default_factory=dict)
     audit_log: list[WorkspaceAuditEntry] = field(default_factory=list)
 
 
@@ -454,6 +459,138 @@ class CollaborationWorkspaceManager:
         with self._lock:
             return self._get_workspace(workspace_id)
 
+    def register_datasite_node(
+        self,
+        workspace_id: str,
+        node: Any,
+        *,
+        actor: str,
+    ) -> dict[str, Any]:
+        """Attach a sovereign `SovereignDatasiteNode` to a multi-agency workspace."""
+        with self._lock:
+            workspace = self._get_workspace(workspace_id)
+            workspace.datasites[node.org_id] = node
+            bundle = node.public_bundle()
+            self._log_audit(
+                workspace,
+                action="datasite_registered",
+                actor=actor,
+                details={
+                    "org_id": node.org_id,
+                    "jurisdiction": node.jurisdiction,
+                    "clearance_scope": node.clearance_scope,
+                },
+            )
+            return {
+                "workspace_id": workspace_id,
+                "org_id": node.org_id,
+                "ed25519_public_b64": bundle.ed25519_public_b64,
+            }
+
+    def publish_twin_asset(
+        self,
+        workspace_id: str,
+        org_id: str,
+        twin: Any,
+        *,
+        actor: str,
+    ) -> dict[str, Any]:
+        """Register a `TwinAsset` (Mock + Private Twin) on an enrolled workspace Datasite."""
+        with self._lock:
+            workspace = self._get_workspace(workspace_id)
+            node = workspace.datasites.get(org_id.strip().lower())
+            if node is None:
+                raise KeyError(f"Datasite {org_id!r} not registered in workspace {workspace_id!r}")
+            node.register_twin(twin)
+            meta = twin.metadata()
+            self._log_audit(
+                workspace,
+                action="twin_asset_published",
+                actor=actor,
+                details={
+                    "org_id": node.org_id,
+                    "asset_id": twin.asset_id,
+                    "mock_sha256": meta["mock_sha256"],
+                    "private_sha256": meta["private_sha256"],
+                    "clearance_scope": meta["clearance_scope"],
+                },
+            )
+            return meta
+
+    def submit_rds_proposal(
+        self,
+        workspace_id: str,
+        *,
+        owner_org: str,
+        asset_id: str,
+        requester_org: str,
+        statutory_basis: str,
+        operation: str,
+        target_field: str | None = None,
+        actor: str,
+    ) -> Any:
+        """Queue a static-verified Remote Data Science proposal on a workspace TwinAsset."""
+        with self._lock:
+            workspace = self._get_workspace(workspace_id)
+            node = workspace.datasites.get(owner_org.strip().lower())
+            if node is None:
+                raise KeyError(f"Datasite {owner_org!r} not registered in workspace {workspace_id!r}")
+            twin = node.get_twin(asset_id)
+            proposal = node.rds_queue.submit_proposal(
+                twin=twin,
+                requester_org=requester_org,
+                statutory_basis=statutory_basis,
+                operation=operation,
+                target_field=target_field,
+            )
+            self._log_audit(
+                workspace,
+                action="rds_proposal_submitted",
+                actor=actor,
+                details={
+                    "proposal_id": proposal.proposal_id,
+                    "owner_org": owner_org,
+                    "requester_org": requester_org,
+                    "asset_id": asset_id,
+                    "operation": operation,
+                    "proposal_sha256": proposal.proposal_sha256,
+                },
+            )
+            return proposal
+
+    def approve_rds_proposal(
+        self,
+        workspace_id: str,
+        *,
+        owner_org: str,
+        proposal_id: str,
+        reviewer_actor: str,
+        reason: str = "Approved under statutory basis",
+    ) -> str:
+        """Approve a queued RDS proposal and emit a hash-chained audit entry."""
+        with self._lock:
+            workspace = self._get_workspace(workspace_id)
+            node = workspace.datasites.get(owner_org.strip().lower())
+            if node is None:
+                raise KeyError(f"Datasite {owner_org!r} not registered in workspace {workspace_id!r}")
+            token = node.rds_queue.approve_proposal(
+                proposal_id,
+                owner_org=owner_org,
+                reviewer_actor=reviewer_actor,
+                reason=reason,
+            )
+            self._log_audit(
+                workspace,
+                action="rds_proposal_approved",
+                actor=reviewer_actor,
+                details={
+                    "proposal_id": proposal_id,
+                    "owner_org": owner_org,
+                    "reason": reason,
+                },
+            )
+            return token
+
     def list_workspaces(self) -> list[CollaborationWorkspace]:
         """List all workspaces."""
         with self._lock:
@@ -502,6 +639,20 @@ class CollaborationWorkspaceManager:
         )
 
 
+_DEFAULT_WORKSPACE_MANAGER: CollaborationWorkspaceManager | None = None
+_DEFAULT_MANAGER_LOCK = threading.Lock()
+
+
+def get_default_workspace_manager() -> CollaborationWorkspaceManager:
+    """Return the process-wide thread-safe `CollaborationWorkspaceManager` singleton."""
+    global _DEFAULT_WORKSPACE_MANAGER
+    if _DEFAULT_WORKSPACE_MANAGER is None:
+        with _DEFAULT_MANAGER_LOCK:
+            if _DEFAULT_WORKSPACE_MANAGER is None:
+                _DEFAULT_WORKSPACE_MANAGER = CollaborationWorkspaceManager()
+    return _DEFAULT_WORKSPACE_MANAGER
+
+
 __all__ = [
     "CANONICAL_WORSPACE_HOSTS",
     "CollaborationWorkspace",
@@ -513,6 +664,7 @@ __all__ = [
     "WorkspaceMember",
     "WorkspaceRole",
     "collaboration_workspace_tool",
+    "get_default_workspace_manager",
 ]
 
 
@@ -560,11 +712,7 @@ def collaboration_workspace_action(
       - list_dossiers(workspace_id, email)
       - get_audit_log(workspace_id)
     """
-    import json as _json
-
-    from google.adk.tools import FunctionTool as _FunctionTool
-
-    mgr = CollaborationWorkspaceManager()
+    mgr = get_default_workspace_manager()
     if action == "create_workspace":
         ws = mgr.create_workspace(
             workspace_id=workspace_id,

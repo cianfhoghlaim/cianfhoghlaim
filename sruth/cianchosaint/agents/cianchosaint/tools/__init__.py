@@ -17,7 +17,19 @@ from .adjacent_context_resolver import (
 )
 from .collaboration_workspace import collaboration_workspace_tool
 from .cross_jurisdiction_query import cross_jurisdiction_query_tool
+from .cyber_multimodal_field_tools import (
+    analyze_nearby_device_certs_and_rf_tool,
+    query_british_isles_cyber_lessons_tool,
+    scrub_release_spreadsheet_tool,
+    verify_multimodal_media_authenticity_tool,
+)
 from .cyberchef_execute import cyberchef_execute_tool
+from .federated_datasite_tools import (
+    approve_cross_agency_rds_job_tool,
+    inspect_datasite_mock_twin_tool,
+    propose_cross_agency_rds_job_tool,
+    run_federated_cross_agency_training_tool,
+)
 from .foia_request import foia_request_tool
 from .long_running import (
     LongRunningFunctionTool,
@@ -56,6 +68,8 @@ __all__ = [
     "PoliticalGraphStore",
     "adjacent_context_resolver",
     "adjacent_context_resolver_tool",
+    "analyze_nearby_device_certs_and_rf_tool",
+    "approve_cross_agency_rds_job_tool",
     "collaboration_workspace_tool",
     "cross_jurisdiction_query_tool",
     "cyberchef_execute_tool",
@@ -64,6 +78,7 @@ __all__ = [
     "funder_network_graph",
     "funder_network_graph_tool",
     "garda_form_fill_tool",
+    "inspect_datasite_mock_twin_tool",
     "LongRunningFunctionTool",
     "LongRunningStore",
     "met_form_fill_tool",
@@ -71,11 +86,16 @@ __all__ = [
     "pdf_reference_search_tool",
     "politician_account_resolver",
     "politician_account_resolver_tool",
+    "propose_cross_agency_rds_job_tool",
     "psni_form_fill_tool",
+    "query_british_isles_cyber_lessons_tool",
     "reform_uk_pilot_tool",
+    "run_federated_cross_agency_training_tool",
+    "scrub_release_spreadsheet_tool",
     "staleness_before_tool_callback",
     "statute_lookup_tool",
     "stroom_query_tool",
+    "verify_multimodal_media_authenticity_tool",
     "wikipedia_bridge",
     "wikipedia_bridge_tool",
 ]

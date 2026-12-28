@@ -18,8 +18,13 @@ export function useStaticJson<T>(url: string): SnapshotState<T> {
   const [state, setState] = React.useState<SnapshotState<T>>({ data: null, status: "loading" });
   React.useEffect(() => {
     const controller = new AbortController();
-    fetch(url, { signal: controller.signal })
-      .then((res) => (res.ok ? (res.json() as Promise<T>) : Promise.reject(new Error(String(res.status)))))
+    fetch(url, { signal: controller.signal, headers: { Accept: "application/json" } })
+      .then((res) => {
+        if (!res.ok) return Promise.reject(new Error(String(res.status)));
+        const ct = res.headers.get("content-type") ?? "";
+        if (ct.includes("text/html")) return Promise.reject(new Error("SPA fallback HTML"));
+        return res.json() as Promise<T>;
+      })
       .then((data) => setState({ data, status: "ready" }))
       .catch((err: unknown) => {
         if (err instanceof DOMException && err.name === "AbortError") return;
@@ -28,6 +33,54 @@ export function useStaticJson<T>(url: string): SnapshotState<T> {
     return () => controller.abort();
   }, [url]);
   return state;
+}
+
+interface ErrorBoundaryProps {
+  title: string;
+  children: React.ReactNode;
+}
+
+interface ErrorBoundaryState {
+  hasError: boolean;
+  message: string;
+}
+
+/** Isolates unexpected runtime errors to a single demo section. */
+export class SectionErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundaryState> {
+  constructor(props: ErrorBoundaryProps) {
+    super(props);
+    this.state = { hasError: false, message: "" };
+  }
+
+  static getDerivedStateFromError(error: unknown): ErrorBoundaryState {
+    return {
+      hasError: true,
+      message: error instanceof Error ? error.message : String(error),
+    };
+  }
+
+  override render(): React.ReactNode {
+    if (this.state.hasError) {
+      return (
+        <section className="rounded-xl border border-dashed border-[var(--cf-gold)] bg-[var(--cf-surface-2)] p-4 text-xs">
+          <div className="font-semibold text-[var(--cf-text)]">
+            {this.props.title} could not render in this browser
+          </div>
+          <p className="mt-1 text-[var(--cf-text-muted)]">
+            {this.state.message || "Unexpected rendering error."}
+          </p>
+          <button
+            type="button"
+            onClick={() => this.setState({ hasError: false, message: "" })}
+            className="mt-2 rounded-md border border-[var(--cf-border)] bg-[var(--cf-surface)] px-2.5 py-1 font-semibold text-[var(--cf-text)] hover:border-[var(--cf-accent)]"
+          >
+            Retry section
+          </button>
+        </section>
+      );
+    }
+    return this.props.children;
+  }
 }
 
 export function repoHref(path: string): string {

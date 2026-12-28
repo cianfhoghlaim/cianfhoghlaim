@@ -33,7 +33,27 @@ from .tools.cross_jurisdiction_query import (
     cross_jurisdiction_query,
     cross_jurisdiction_query_tool,
 )
+from .tools.cyber_multimodal_field_tools import (
+    analyze_nearby_device_certs_and_rf,
+    analyze_nearby_device_certs_and_rf_tool,
+    query_british_isles_cyber_lessons,
+    query_british_isles_cyber_lessons_tool,
+    scrub_release_spreadsheet,
+    scrub_release_spreadsheet_tool,
+    verify_multimodal_media_authenticity,
+    verify_multimodal_media_authenticity_tool,
+)
 from .tools.cyberchef_execute import cyberchef_execute, cyberchef_execute_tool
+from .tools.federated_datasite_tools import (
+    approve_cross_agency_rds_job,
+    approve_cross_agency_rds_job_tool,
+    inspect_datasite_mock_twin,
+    inspect_datasite_mock_twin_tool,
+    propose_cross_agency_rds_job,
+    propose_cross_agency_rds_job_tool,
+    run_federated_cross_agency_training,
+    run_federated_cross_agency_training_tool,
+)
 from .tools.foia_request import foia_request, foia_request_tool
 from .tools.pdf_reference_search import pdf_reference_search, pdf_reference_search_tool
 from .tools.statute_lookup import statute_lookup, statute_lookup_tool
@@ -43,11 +63,19 @@ _IDF_BASE_ADK_TOOLS = [
     foia_request_tool,
     statute_lookup_tool,
     cross_jurisdiction_query_tool,
+    inspect_datasite_mock_twin_tool,
+    query_british_isles_cyber_lessons_tool,
 ]
 _IDF_INTERNAL_ADK_TOOLS = [
     pdf_reference_search_tool,
     collaboration_workspace_tool,
     cyberchef_execute_tool,
+    propose_cross_agency_rds_job_tool,
+    approve_cross_agency_rds_job_tool,
+    run_federated_cross_agency_training_tool,
+    scrub_release_spreadsheet_tool,
+    analyze_nearby_device_certs_and_rf_tool,
+    verify_multimodal_media_authenticity_tool,
 ]
 _IDF_RESTRICTED_ADK_TOOLS = [stroom_query_tool]
 
@@ -55,11 +83,19 @@ _IDF_BASE_AGNO_TOOLS = [
     foia_request,
     statute_lookup,
     cross_jurisdiction_query,
+    inspect_datasite_mock_twin,
+    query_british_isles_cyber_lessons,
 ]
 _IDF_INTERNAL_AGNO_TOOLS = [
     pdf_reference_search,
     collaboration_workspace_action,
     cyberchef_execute,
+    propose_cross_agency_rds_job,
+    approve_cross_agency_rds_job,
+    run_federated_cross_agency_training,
+    scrub_release_spreadsheet,
+    analyze_nearby_device_certs_and_rf,
+    verify_multimodal_media_authenticity,
 ]
 _IDF_RESTRICTED_AGNO_TOOLS = [stroom_query]
 

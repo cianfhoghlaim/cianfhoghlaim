@@ -17,6 +17,7 @@ import {
   ResearchSection,
   useShowcaseSnapshot,
 } from "../components/demo/sections";
+import { SectionErrorBoundary } from "../components/demo/shared";
 
 export const DEMO_SECTIONS = [
   { id: "pipeline", label: "Pipeline" },
@@ -90,7 +91,7 @@ export function InteractiveDemoPage(): React.ReactElement {
 
       <nav
         aria-label="Demo sections"
-        className="sticky top-0 z-20 min-w-0 max-w-full overflow-x-auto border-b border-[var(--cf-border)] bg-[var(--cf-surface)]/95 py-2 backdrop-blur"
+        className="sticky top-[88px] z-20 -mx-3 min-w-0 max-w-[100vw] overflow-x-auto border-b border-[var(--cf-border)] bg-[var(--cf-surface)]/95 px-3 py-2 backdrop-blur sm:top-[56px] sm:mx-0 sm:px-0"
       >
         <ul className="flex w-max flex-nowrap gap-1.5 px-1">
           {DEMO_SECTIONS.map((s) => (
@@ -111,14 +112,30 @@ export function InteractiveDemoPage(): React.ReactElement {
         </ul>
       </nav>
 
-      <PipelineSection state={state} />
-      <InfraSection state={state} />
-      <EducationSection state={state} />
-      <ResearchSection state={state} />
-      <CatalogSection />
-      <NotebooksSection />
-      <AtlasSection />
-      <CianchosaintSection />
+      <SectionErrorBoundary title="Pipeline section">
+        <PipelineSection state={state} />
+      </SectionErrorBoundary>
+      <SectionErrorBoundary title="Infrastructure section">
+        <InfraSection state={state} />
+      </SectionErrorBoundary>
+      <SectionErrorBoundary title="Education section">
+        <EducationSection state={state} />
+      </SectionErrorBoundary>
+      <SectionErrorBoundary title="Research section">
+        <ResearchSection state={state} />
+      </SectionErrorBoundary>
+      <SectionErrorBoundary title="Catalog section">
+        <CatalogSection />
+      </SectionErrorBoundary>
+      <SectionErrorBoundary title="Notebooks section">
+        <NotebooksSection />
+      </SectionErrorBoundary>
+      <SectionErrorBoundary title="Atlas section">
+        <AtlasSection />
+      </SectionErrorBoundary>
+      <SectionErrorBoundary title="Elections & political research section">
+        <CianchosaintSection />
+      </SectionErrorBoundary>
     </div>
   );
 }

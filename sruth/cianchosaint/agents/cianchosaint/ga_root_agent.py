@@ -60,7 +60,27 @@ from .tools.crypto_cyber_forensics import (
     lookup_tri_jurisdiction_crypto_statutes,
     lookup_tri_jurisdiction_crypto_statutes_tool,
 )
+from .tools.cyber_multimodal_field_tools import (
+    analyze_nearby_device_certs_and_rf,
+    analyze_nearby_device_certs_and_rf_tool,
+    query_british_isles_cyber_lessons,
+    query_british_isles_cyber_lessons_tool,
+    scrub_release_spreadsheet,
+    scrub_release_spreadsheet_tool,
+    verify_multimodal_media_authenticity,
+    verify_multimodal_media_authenticity_tool,
+)
 from .tools.cyberchef_execute import cyberchef_execute, cyberchef_execute_tool
+from .tools.federated_datasite_tools import (
+    approve_cross_agency_rds_job,
+    approve_cross_agency_rds_job_tool,
+    inspect_datasite_mock_twin,
+    inspect_datasite_mock_twin_tool,
+    propose_cross_agency_rds_job,
+    propose_cross_agency_rds_job_tool,
+    run_federated_cross_agency_training,
+    run_federated_cross_agency_training_tool,
+)
 from .tools.foia_request import foia_request, foia_request_tool
 from .tools.garda_form_fill import garda_form_fill, garda_form_fill_tool
 from .tools.pdf_reference_search import pdf_reference_search, pdf_reference_search_tool
@@ -75,6 +95,8 @@ _GA_PUBLIC_ADK_TOOLS = [
     cross_jurisdiction_query_tool,
     lookup_tri_jurisdiction_crypto_statutes_tool,
     evaluate_defi_liquidation_fragility_tool,
+    inspect_datasite_mock_twin_tool,
+    query_british_isles_cyber_lessons_tool,
 ]
 _GA_INTERNAL_ADK_TOOLS = [
     cyberchef_execute_tool,
@@ -83,6 +105,12 @@ _GA_INTERNAL_ADK_TOOLS = [
     audit_smart_contract_patterns_tool,
     build_cyberchef_crypto_recipe_tool,
     export_gaffer_crypto_cluster_elements_tool,
+    propose_cross_agency_rds_job_tool,
+    approve_cross_agency_rds_job_tool,
+    run_federated_cross_agency_training_tool,
+    scrub_release_spreadsheet_tool,
+    analyze_nearby_device_certs_and_rf_tool,
+    verify_multimodal_media_authenticity_tool,
 ]
 _GA_RESTRICTED_ADK_TOOLS = [stroom_query_tool]
 
@@ -93,6 +121,8 @@ _GA_PUBLIC_AGNO_TOOLS = [
     cross_jurisdiction_query,
     lookup_tri_jurisdiction_crypto_statutes,
     evaluate_defi_liquidation_fragility,
+    inspect_datasite_mock_twin,
+    query_british_isles_cyber_lessons,
 ]
 _GA_INTERNAL_AGNO_TOOLS = [
     cyberchef_execute,
@@ -102,6 +132,12 @@ _GA_INTERNAL_AGNO_TOOLS = [
     audit_smart_contract_patterns,
     build_cyberchef_crypto_recipe,
     export_gaffer_crypto_cluster_elements,
+    propose_cross_agency_rds_job,
+    approve_cross_agency_rds_job,
+    run_federated_cross_agency_training,
+    scrub_release_spreadsheet,
+    analyze_nearby_device_certs_and_rf,
+    verify_multimodal_media_authenticity,
 ]
 _GA_RESTRICTED_AGNO_TOOLS = [stroom_query]
 
