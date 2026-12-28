@@ -1,5 +1,10 @@
 """Apple police field devices: NCSC MDM, Gemma 4 edge manifests & cert/RF spoofing detection."""
 
+from .apple_dec2026_cve_and_sovereign_roi import (
+    PATCHED_FLOORS_BY_BRANCH,
+    audit_apple_dec2026_cve_exposure,
+    compute_public_sector_sovereign_roi,
+)
 from .mdm_and_edge_llm import (
     ApplePoliceMDMPolicy,
     build_apple_gemma4_edge_manifest,
@@ -18,9 +23,12 @@ from .nearby_cert_rf_analyzer import (
 __all__ = [
     "ApplePoliceMDMPolicy",
     "KNOWN_FLEET_OUIS",
+    "PATCHED_FLOORS_BY_BRANCH",
     "SUSPICIOUS_PROTOTYPE_OUIS",
     "analyze_peer_x509_certificate",
+    "audit_apple_dec2026_cve_exposure",
     "build_apple_gemma4_edge_manifest",
+    "compute_public_sector_sovereign_roi",
     "detect_ble_and_mac_anomalies",
     "detect_wifi_spoofing",
     "evaluate_apple_police_device_posture",

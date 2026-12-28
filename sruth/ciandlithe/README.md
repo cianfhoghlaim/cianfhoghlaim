@@ -14,6 +14,23 @@ Two reasons.
 
 **Second — open-source SOTA is good enough.** The platform is a case study that proves the unified Antigravity + open-weights SOTA stack (Google AI Ultra Gemini → Vertex AI Gemini → local Unsloth Studio Gemma 4 `gemma-4-26b-a4b` / `gemma-4-e4b`, HuggingFace for OCR/VLM/embedding, BAML for typed extraction, RAGAS + MLflow 3 for legal evaluation, CocoIndex v1 for embeddings, LanceDB + DuckLake + MotherDuck for storage, Dagster for orchestration, and the unified `web/apps/cianfhoghlaim-nua` TanStack Start + Convex + AG-UI + CopilotKit surface) is sufficient for British-Isles civil-litigation preparation. Without this stack, self-rep claimants and small legal-aid clinics fall behind well-funded commercial law firms that can afford proprietary AI; with this stack, they have parity.
 
+### Why Google DeepMind + Apple Silicon Hardware Security Matter for Litigants
+
+> **Full Strategic Dossier:** [`../../docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md`](../../docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md)
+
+| Benefit | How the Hybrid Stack Delivers It |
+| :--- | :--- |
+| **£30k+/yr Legal SaaS Displacement** | Upstream 1M-token `Gemini 4 Carbon` + **FACTS Grounding** synthesizes public statutes/judgments once; downstream self-rep claimants, clinics & fixed-income developers (ROI Budget 2027 €264/wk DA / €175/wk disregard; UK UC+PIP £427–£710 Work Allowance) run clones at **$0 marginal licence cost**. |
+| **Zero-Egress Private Case Vaults** | Sensitive medical/employment bundles stay inside gitignored `stedding/dlithe_vault/` on **Apple Silicon (`M4 Max 128 GB` / `M4 Air 16 GB`)** protected by the **Secure Enclave Processor (SEP L4 microkernel)**, FileVault, EMTE, and local `:8888` Gemma 4 — never sent to external cloud APIs. |
+| **UK/EU Statutory Accountability** | DeepMind London HQ (Dec 2025 UK DSIT/AISI MoUs) + Google Ireland Dublin (direct **Irish DPC** GDPR oversight) + Apple Cork/UK hardware backports (Dec 21, 2026 `27.3.1` / `18.7.13` / `17.7.12` patching **CVE-2026-114015** & **CVE-2026-145459**). |
+
+**Linked Key Snippets:** [`dlt_sources/ciandlithe/common/osint_allowlist.yaml`](dlt_sources/ciandlithe/common/osint_allowlist.yaml) · [`scripts/run_leabharlann_corpus_extract.py`](scripts/run_leabharlann_corpus_extract.py) · [`../../docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md`](../../docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md)
+
+```bash
+# Dry-run local legal corpus extraction (enforces BUSL-1.1 OSINT ceiling + zero cloud egress for vaults)
+.venv/bin/python sruth/ciandlithe/scripts/run_leabharlann_corpus_extract.py --dry-run --limit 10
+```
+
 ## The composite pilot (the canonical case study)
 
 The ciandlithe composite pilot exercises **all 7 cohorts × 4 jurisdictions** via 7 leabharlann PDFs (one per pilot party), drawn from the existing case-study material in `leabharlann/gemini_deep_research/law/` + `leabharlann/gemini_deep_research/medical/`:
@@ -130,9 +147,9 @@ openspec archive <change-id> --yes      # after deploy
 
 - [`LICENSE.md`](LICENSE.md) — the load-bearing legal document (BUSL-1.1 v2 CIANDLITHE edition)
 - [`AGENTS.md`](AGENTS.md) — the canonical agent routing
-- [`openspec/AGENTS.md`](openspec/AGENTS.md) — the openspec workflow
-- [`openspec/changes/ciandlithe-repo-foundation-v1/`](openspec/changes/ciandlithe-repo-foundation-v1/) — the first openspec change
-- [`openspec/specs/ciandlithe-pipeline/spec.md`](openspec/specs/ciandlithe-pipeline/spec.md) — the umbrella capability spec
+- [`openspec/AGENTS.md`](../../openspec/AGENTS.md) — the openspec workflow
+- [`openspec/changes/archive/2026-12-26-ciandlithe-ni-roi-lakehouse-fullstack-v1/`](../../openspec/changes/archive/2026-12-26-ciandlithe-ni-roi-lakehouse-fullstack-v1/) — archived NI+ROI lakehouse fullstack change
+- [`openspec/specs/ciandlithe-pipeline/spec.md`](../../openspec/specs/ciandlithe-pipeline/spec.md) — the umbrella capability spec
 - [`docs/case-study/composite-pilot.md`](docs/case-study/composite-pilot.md) — the canonical pilot narrative
 - [`docs/USAGE-GUIDELINES.md`](docs/USAGE-GUIDELINES.md) — the OSINT ceiling + no-auto-submit constraint in operational terms
 - [`docs/HOW-BRITISH-ISLES-LITIGATION-ENTITIES-USE-CIANDLITHE.md`](docs/HOW-BRITISH-ISLES-LITIGATION-ENTITIES-USE-CIANDLITHE.md) — the audience-targeted use guide

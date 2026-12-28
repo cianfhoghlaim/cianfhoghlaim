@@ -2,6 +2,26 @@
 
 Bounded vertical inside the `cianfhoghlaim` monorepo dedicated to pure Irish-language datasets, non-educational Celtic corpora, bilingual alignment, and Handwritten Text Recognition (HTR) across the British Isles and Celtic world.
 
+## Why Google Cloud TPU v7 + Apple M4 Max Solves Minority-Language Market Failure
+
+> **Full Strategic Dossier:** [`../../docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md`](../../docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md#3-hardware-synergy-cloud-tpu-v7-ironwood--apple-silicon-m4-max)
+
+Commercial AI labs allocate pretraining compute by enterprise seat revenue, leaving all seven British Isles & Breton vernaculars (**Joshi et al. 2020**; **European Language Equality / ELE**) with weak or fragmented language technology — and web scrapes like *CulturaX* amplify "translationese", broken initial mutations, and dialect drift (explicitly flagged on **p. 24** of Ireland's Dec 10, 2026 *Guidance on AI in Schools v2* for *Gaelscoileanna*).
+
+`sruth/ciancheiltis` closes that gap with a **4-step neuro-symbolic foundry**:
+1. **Archival Discovery & Multimodal OCR (Cloud TPU v7 / Gemini 4 Carbon):** 1M-token vision-language transcription over historical Gaelic, Breton, Cornish, Manx, and Ulster Scots scans where legacy OCR drops faded diacritics.
+2. **Rule-Constrained Linguistic Filtering (Google Antigravity):** Deterministic validation harnesses against **Apertium**, *Grammatch* UD treebanks, and *Intergaelic* / Brittonic lexicons discard synthetic candidates violating mutation or VSO syntax.
+3. **Zero-Egress Cross-Lingual Fine-Tuning (Colab + Local M4 Max `128 GB` MLX):** Exploits shared Q-Celtic (`ga`/`gd`/`gv`) and P-Celtic (`cy`/`kw`/`br`) structure on public corpora (Colab 1,000–2,000 CUs) and keeps sovereign community audio/text **100% local on Apple Silicon Unified Memory** (`546 GB/s`).
+4. **Offline 4-Bit GGUF / MLX Distribution:** Schools, *Gaelscoileanna*, and families clone and run validated vernacular models privately at **$0 recurring cost**.
+
+**Linked Key Snippets:** [`dlt_sources/common/teanga_loader.py`](dlt_sources/common/teanga_loader.py) · [`dlt_sources/cultural_heritage/duchas.py`](dlt_sources/cultural_heritage/duchas.py) · [`dlt_sources/lexicographic/universal_dependencies.py`](dlt_sources/lexicographic/universal_dependencies.py)
+
+```bash
+# Quick smoke check of local Celtic DLT source imports (offline-first)
+mise run ciancheiltis:smoke-all
+# See ../../docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md §7 for ELE & CLARIN-UK references
+```
+
 ## 1. Seven Celtic & Insular Vernaculars
 
 | Language | ISO / Code | Primary Corpus & NLP Coverage |

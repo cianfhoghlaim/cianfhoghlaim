@@ -23,6 +23,7 @@ All authored prose guides in `docs/` are consolidated into **12 root handbooks**
 | 10 | [`DESIGN-AND-THESES.md`](DESIGN-AND-THESES.md) | Product, UI/UX & game designers | Product & Tuatha MMO UI/game-design inspiration catalogue (referencing [`assets/ui-inspiration/`](assets/README.md)), AI-assisted UI/UX & IaC paper, and long-form architectural theses (`deplatforming_thesis`) |
 | 11 | [`HISTORY-AND-AUDITS.md`](HISTORY-AND-AUDITS.md) | Maintainers & auditors | Chronological infrastructure & lakehouse milestones (June–Dec 2026), completed consolidation plans (BAML, Dagster components, OCR audit, `cianfhoghlaim-nua`), and legacy path/archive mapping tables |
 | 12 | [`SCRAPING-AND-BROWSER-MIGRATION.md`](SCRAPING-AND-BROWSER-MIGRATION.md) | Scraping & browser-automation devs | Migration notes to self-hosted Crawl4AI `0.9.6` primary, OssBrowserRouter, Patchright/CDP patterns, and upstream change monitors |
+| 13 | [`GEMINI-APPLE-SOVEREIGN-FOUNDATION.md`](GEMINI-APPLE-SOVEREIGN-FOUNDATION.md) | Policy, educators, researchers & devs | GBP/EUR AI Ultra economics, TPU v7 + M4 Max `128 GB` synergy, 7-language ELE pipeline, UK DSIT/AISI & Irish DPC/tax provenance, Dec 2026 Apple CVEs (`27.3.1`), and IE/NI/EN ROI profiles |
 
 ---
 

@@ -13,6 +13,7 @@ It ships a permissive-internal BUSL-1.1 grant covering every governmental body o
 ## Table of contents
 
 - [Why read this README](#why-read-this-readme)
+- [Why Google DeepMind + Apple Silicon Anchor CIANCHOSAINT](#why-google-deepmind--apple-silicon-anchor-cianchosaint)
 - [The 10 user types — find your journey](#the-10-user-types--find-your-journey)
   - [1. Active Garda detective (CIANCHOSAINT-GA)](#1-active-garda-detective-cianchosaint-ga)
   - [2. Active PSNI officer (CIANCHOSAINT-PSNI)](#2-active-psni-officer-cianchosaint-psni)
@@ -49,6 +50,31 @@ This README is structured by user type. **Skip to the section that matches you.*
 - **Where to go from here** (the tangents you can pursue)
 
 The 10 user types are based on the 8 per-persona web surfaces + 2 new ones (parliamentary researcher + journalist + academic researcher + citizen). Each is mapped to a specific `CIANCHOSAINT-<TAG>` identifier (e.g. `CIANCHOSAINT-GA` for the Garda persona) that appears as the canonical route tag on every per-persona web app.
+
+---
+
+## Why Google DeepMind + Apple Silicon Anchor CIANCHOSAINT
+
+> **Full Handbooks:** [`docs/GEMINI-APPLE-SOVEREIGN-DEFENCE-JUSTIFICATION.md`](docs/GEMINI-APPLE-SOVEREIGN-DEFENCE-JUSTIFICATION.md) · [`../../docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md`](../../docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md)
+
+| Pillar | Why It Matters for `GA`, `PSNI`, `MET`, `NICSC`, `Palace Barracks`, `MoD`, `IDF` & Citizens |
+| :--- | :--- |
+| **British & Irish Sovereign Provenance** | **Google DeepMind** (London HQ, £1,743M FY25 R&D, **Dec 11, 2025 UK DSIT/AISI MoUs**, **CodeMender** 72 OSS fixes, **G-Cloud `364167089078064`**), **Google Dublin** (6,000+ staff, GSEC, €1.04B Irish cash tax, DPC oversight), and **Apple Cork/UK** ($17.1B Irish tax, £304M UK tax) — self-funded balance sheets avoiding the summer-2026 third-party cyber-eval containment breaches. |
+| **Apple Police Hardware & Dec 2026 CVE Gates** | Dedicated **SEP L4 microkernel**, EMTE, XNU Exclaves, and multi-generation Dec 21, 2026 emergency patches (**`27.3.1`** + legacy **`18.7.13` / `17.7.12`** backports) remediating **`CVE-2026-114015`** (0-click AirDrop PDF / BoringSSL TLS MITM + 30-day cached peer tokens) & **`CVE-2026-145459`** (MobileBackup 0-day). |
+| **Zero-Egress Field Intelligence** | Local **`gemma-4-e2b` (iPhone) / `gemma-4-e4b` (iPad)** & **M4 Max `:8888`** run X.509/BLE/MAC/Wi-Fi spoofing triage, C2PA + 2D-FFT/ELA/STFT AI-media checks, PSNI-2023 hidden-sheet PII scrubbing, and OpenMined-inspired E2EE Datasites with **zero cloud egress**. |
+
+**Linked Key Snippets:** [`apple_dec2026_cve_and_sovereign_roi.py`](meaisinfhoghlaim/apple_field_devices/apple_dec2026_cve_and_sovereign_roi.py) · [`nearby_cert_rf_analyzer.py`](meaisinfhoghlaim/apple_field_devices/nearby_cert_rf_analyzer.py) · [`synthetic_media_verifier.py`](meaisinfhoghlaim/multimodal_forensics/synthetic_media_verifier.py) · [`fedrag.py`](meaisinfhoghlaim/federated/fedrag.py)
+
+```python
+from sruth.cianchosaint.meaisinfhoghlaim.apple_field_devices import (
+    audit_apple_dec2026_cve_exposure,
+    compute_public_sector_sovereign_roi,
+)
+
+posture = audit_apple_dec2026_cve_exposure({"platform": "ios", "os_version": "27.3.1"})
+roi = compute_public_sector_sovereign_roi(currency="GBP", hours_saved_per_week=10, hourly_rate=30)
+print(posture["status"], roi["total_net_foundry_monthly"], roi["roi_vs_total_net_foundry_x"])
+```
 
 ---
 
@@ -1397,8 +1423,8 @@ OpenSpec change: [`2026-12-28-cianchosaint-british-isles-cyber-multimodal-apple-
 
 - [`LICENSE.md`](LICENSE.md) — the load-bearing legal document (BUSL-1.1)
 - [`AGENTS.md`](AGENTS.md) — the canonical agent routing
-- [`openspec/AGENTS.md`](openspec/AGENTS.md) — the openspec workflow
-- [`openspec/specs/cianchosaint-pipeline/spec.md`](openspec/specs/cianchosaint-pipeline/spec.md) — the umbrella capability spec
+- [`openspec/AGENTS.md`](../../openspec/AGENTS.md) — the openspec workflow
+- [`openspec/specs/cianchosaint-pipeline/spec.md`](../../openspec/specs/cianchosaint-pipeline/spec.md) — the umbrella capability spec
 - [`hmgcc/`](hmgcc/) — the 7 GCHQ + HMGCC + NCSC + UKRI + Imperial College open-source projects wholesale-copied
 - [`tests/`](tests/) — 14 smoke test suites for the Tier 1-4 refactor
 - [cianfhoghlaim](https://github.com/cianfhoghlaim/cianfhoghlaim) — the sibling repo (education platform)

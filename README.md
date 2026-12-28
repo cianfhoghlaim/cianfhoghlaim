@@ -9,7 +9,7 @@
 [![Academic Library](https://img.shields.io/badge/docs-Academic_Library-9a6b16)](docs/academic/README.md)
 [![Antigravity Playbook](https://img.shields.io/badge/Antigravity-Playbook-blueviolet)](docs/ANTIGRAVITY-AND-ECOSYSTEM.md)
 
-**Live Repo-First Demo (`demo.cianfhoghlaim.ie`):** [**`/` Home**](https://demo.cianfhoghlaim.ie/) (root README + architecture treemap) · [**`/repo` Explorer**](https://demo.cianfhoghlaim.ie/repo) (interactive tree/treemap + 309+ embedded subdirectory READMEs) · [**`/demo` Interactive Demo**](https://demo.cianfhoghlaim.ie/demo) (8-section showcase: pipeline, infra, education, research, catalog, notebooks, atlas, public political research)
+**Live Repo-First Demo (`demo.cianfhoghlaim.ie`):** [**`/` Home**](https://demo.cianfhoghlaim.ie/) (root README + architecture treemap) · [**`/repo` Explorer**](https://demo.cianfhoghlaim.ie/repo) (interactive tree/treemap + 309+ embedded subdirectory READMEs) · [**`/demo` Interactive Demo**](https://demo.cianfhoghlaim.ie/demo) (8-section showcase) · [**`/elections` May 2027 Electoral Studio**](https://demo.cianfhoghlaim.ie/elections) (Liverpool 2027 · NI May 2027 · 12-Party 4-Channel Evidence)
 
 **Quick Navigation:** [`docs/README.md`](docs/README.md) · [`docs/academic/README.md`](docs/academic/README.md) · [`STACKS-CATALOG.md`](docs/STACKS-CATALOG.md) · [`EXAMPLES-AND-WORKFLOWS.md`](docs/EXAMPLES-AND-WORKFLOWS.md) · [`ONBOARDING-AND-CHEATSHEET.md`](docs/ONBOARDING-AND-CHEATSHEET.md) · [`INFRASTRUCTURE-AND-DEPLOYMENT.md`](docs/INFRASTRUCTURE-AND-DEPLOYMENT.md) · [`MONOREPO-AND-SRUTH.md`](docs/MONOREPO-AND-SRUTH.md) · [`ANTIGRAVITY-AND-ECOSYSTEM.md`](docs/ANTIGRAVITY-AND-ECOSYSTEM.md) · [`AGENTS.md`](AGENTS.md) · [`GEMINI.md`](GEMINI.md)
 
@@ -17,6 +17,36 @@
 > **Living Research & Systems Workbench (Active WIP through 2027 MSc in AI)**
 >
 > This repository is an evolving research, infrastructure, and multi-domain engineering laboratory rather than a frozen SaaS product. Almost every subsystem is designed as a standalone, documented pattern — **take the directory or skill that matches your specialty or tangent**.
+
+---
+
+## Live Featured Demo — May 2027 Electoral & 12-Party Evidence Studio
+
+**Try it live:** [**`demo.cianfhoghlaim.ie/elections`**](https://demo.cianfhoghlaim.ie/elections) (full-screen studio) · [**`demo.cianfhoghlaim.ie/demo#cianchosaint`**](https://demo.cianfhoghlaim.ie/demo#cianchosaint) (inline preview)
+
+Interactive, strictly non-partisan electoral cartography and multi-source political discourse workbench powered by **Cloudflare Workers V8 Isolates** (`0–8 ms` edge simulations), **official OGL v3.0 ONS / OSNI / LGBCE boundaries**, and **`dlt` + `DuckDB` lakehouse pipelines**:
+
+- **Liverpool City Council (May 2027):** All **64 post-2023 LGBCE wards / 85 seats** (FPTP choropleth + Equal-Seat Cartogram, Labour vs Liberal Democrats target-ward pendulum, IMD decile vs turnout scatterplot).
+- **Northern Ireland Combined Polls (May 2027):** **18 Assembly constituencies / 90 MLAs** (PR-STV Droop quota `16.67%` simulator + live `aims.niassembly.gov.uk` MLA links) and **11 Local Councils / 80 DEAs / 462 seats**.
+- **12-Party 4-Channel Evidence Matrix:** Neutral, source-attributed comparison across official websites, public Instagram captures (`@liverpool.labour`, `@liverlibdems`, `@duponline`, `@sinnfeinbelfast`, `@uklabour`, `@thesnp`, `@plaidcymruwales`), UK Electoral Commission donations, and MP/MLA rosters (`Reform UK`, `Sinn Féin NI + ROI`, `DUP`, `SNP`, `Plaid Cymru`, `Liverpool Labour`, `Liverpool Lib Dems`, `Alliance`, `UUP`, `SDLP`, `TUV`).
+
+| Liverpool 2027 (64 Wards / 85 Seats) | Northern Ireland 2027 (18 Const / 90 MLAs) | 12-Party 4-Channel Evidence |
+| :---: | :---: | :---: |
+| ![Liverpool 2027 Official 64-Ward Boundary Choropleth](docs/assets/elections-2027/liverpool-2027-map.png) | ![Northern Ireland 2027 Assembly Map and Sitting MLAs](docs/assets/elections-2027/ni-2027-assembly.png) | ![12-Party 4-Channel Evidence Matrix and Side-by-Side Comparator](docs/assets/elections-2027/12-party-evidence.png) |
+
+> [!NOTE]
+> **Temporary Preview Disclaimer:** This demo is an early, read-only public snapshot (`PUBLIC` OGL v3.0 sources only — zero private data, zero partisan scores or rankings). Known temporary rough edges while in active development:
+> - **Liverpool boundary refinement:** Two neighboring-authority duplicate ward names (`Church` `E05000936` in Sefton and one outer-east polygon) currently pass the bounding-box filter in [`scripts/fetch_official_electoral_boundaries.py`](scripts/fetch_official_electoral_boundaries.py); strict ONS `LAD24CD = 'E08000012'` lookup filtering is queued next.
+> - **Edge bindings:** Live simulations currently run in Cloudflare Workers V8 Isolates over bundled static snapshots (`elections-2027.v1.json`, `party-evidence.v1.json`); `elections_2027_d1.sql` (`22.2 KB`) is generated and ready to bind to live Cloudflare D1/KV.
+> - **Static sample limits:** Some party websites are WAF-protected and return `403` to automated clients (left strictly un-bypassed); those parties are currently represented via official Electoral Commission, Parliament API, and public Instagram records.
+
+### Goals of Future Implementation
+
+- [ ] **Strict ONS/OSNI Contiguous Geometries:** Filter Liverpool wards strictly by ONS `LAD24CD = 'E08000012'` lookup table and add individual **80 NI DEA polygons** plus optional **HTTP-206 PMTiles** vector tile streaming (`/edge-geo/*.pmtiles`).
+- [ ] **Live Cloudflare Free-Tier `D1` & `KV` Binding:** Provision `PUBLIC_CATALOG_D1` (`cianfhoghlaim-public-catalog`) and `SNAPSHOT_KV` in [`wrangler.toml`](web/apps/cianfhoghlaim-nua/wrangler.toml) for parameterized edge SQLite queries and shareable simulation scenario permalinks.
+- [ ] **Full Official Election Result Archives:** Hydrate complete candidate-level **EONI 2022/2023 PR-STV transfer counts** and **Liverpool Modern.gov 2023–2026 ward/by-election returns** directly into DuckLake + D1.
+- [ ] **Expanded Multi-Channel Party Coverage:** Add missing public party web feeds, complete councillor rosters for Liverpool Labour & Liberal Democrats, and extend verified public Instagram manifests (keeping executive/civil-service accounts strictly separate from party accounts).
+- [ ] **Horizon General Elections (Post-May 2027):** Activate full constituent-level pipelines for **Republic of Ireland (`roi_ge`, 43 constituencies / 174 TDs)** and **England / UK Westminster (`england_ge`, 543 English seats)** once the May 2027 priority local & Assembly polls are finalized.
 
 ---
 
@@ -43,6 +73,32 @@
 | **Google Antigravity, Gemini 4 & Local Gemma 4** | [`docs/ANTIGRAVITY-AND-ECOSYSTEM.md`](docs/ANTIGRAVITY-AND-ECOSYSTEM.md) · [`docs/EXAMPLES-AND-WORKFLOWS.md`](docs/EXAMPLES-AND-WORKFLOWS.md) · [`.agents/skills/mcp-stack/SKILL.md`](.agents/skills/mcp-stack/SKILL.md) | **111** progressive-disclosure agent skills (`SKILL.md`), `/run-workflow` parallel Python scripts, Deep Research IaC, Paseo (`agy acp`), and strict 3-tier routing (Gemini 4 → Vertex → local Gemma 4 `:8888`) |
 | **Celtic / Low-Resource NLP, Palaeography & Speech** | [`sruth/ciancheiltis/`](sruth/ciancheiltis/README.md) | British Isles & Celtic vernaculars (`ga`, `gd`, `cy`, `gv`, `kw`, `sco`, `nrf`, `br`), Gaois/Dúchas Seanchló HTR → Caighdeán alignment, CLARIN-UK UD pipelines, and Pipecat/MMS-TTS/Chatterbox dialect routing |
 | **British Isles Education, Law, OSINT & Rust MMO** | [`sruth/ciandlithe/`](sruth/ciandlithe/README.md) · [`sruth/cianchosaint/`](sruth/cianchosaint/README.md) · [`sruth/tuatha/`](sruth/tuatha/README.md) · [`sruth/crypteolas/`](sruth/crypteolas/README.md) | 8-subnation British Isles curriculum crosswalks (NCCA/CCEA/NCCE/SQA/WJEC), `ROI/NI/ENG` comparative statutory matrices, neutral multi-source OSINT & PR-STV/FPTP electoral simulator, `crypteolas`, and Rust SpacetimeDB + PixiJS/Babylon formative MMO |
+
+---
+
+## Why Google AI Ultra + Apple Silicon + Open-Source Monorepo?
+
+> **Full Strategic Dossier:** [`docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md`](docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md) — covers Dec 2026 GBP/EUR tier economics, TPU v7 Ironwood vs M4 Max `128 GB` (`546 GB/s`), 7-language ELE minority-language pipelines, UK DSIT/AISI & Irish DPC/tax provenance, summer-2026 cyber-eval containment audits, Apple Dec 2026 `27.3.1` CVEs, and ROI/NI/England microeconomics.
+
+This monorepo follows **Asymmetric Compute-Artifact Decoupling**: an upstream commercial foundry (**Google AI Ultra** `Gemini 4 Carbon` / `Deep Research` / `Antigravity` + **Apple Silicon M4 Max `128 GB`**) absorbs build-time complexity, while downstream users run `git clone` **privately, offline, and at $0 marginal runtime cost**.
+
+| User Group | Why It Matters & Concrete `IE` / `NI` / `EN` Benefit |
+| :--- | :--- |
+| **Classroom Teachers** | **NI EA C2k Pilot (100 teachers, DE Circular 2026/02):** **10 hrs/wk (£1,299/mo)** saved → **68.4× Pro / 16.2× Ultra ROI**. **ROI DoE Guidance v2 (Dec 2026):** minimal-risk prep + p. 24 *Gaelscoil* audit → **29.9× / 6.6× ROI**. **England (NEU/Oak):** **4 hrs/wk (£520/mo)** → **27.4× / 6.5× ROI**. |
+| **Families & Students** | Displaces **€31–€50/hr Leaving Cert grinds** & **£25–£55/hr UK tuition**, consolidates 20 TB backup + YouTube Family, adds **iOS/macOS 27 *Ask to Browse* & on-device *Communication Safety***, and extends 2018 legacy hardware via Apple's Dec 21, 2026 `18.7.13` / `17.7.12` backports. |
+| **Solo & Fixed-Income Devs** | **ROI Budget 2027:** €264/wk DA + **€175/wk untapered disregard** (3–4 hrs/wk contracting covers Ultra **7.6×**). **NI/EN UC+PIP:** £427–£710/mo Work Allowance; net Ultra (£48.73 / €62.62 after $40 Cloud credits) + M4 Max refurb (£45.56/€54.99 net 60-mo amortization). |
+| **British Isles Verticals** | Zero-egress local execution across [`sruth/ciancheiltis/`](sruth/ciancheiltis/README.md) (7 minority languages), [`sruth/ciandlithe/`](sruth/ciandlithe/README.md) (civil-litigation parity), and [`sruth/cianchosaint/`](sruth/cianchosaint/README.md) (policing, defence & oversight). |
+
+**Linked Key Snippets:** [`meaisinfhoghlaim/models/model_registry.py`](meaisinfhoghlaim/models/model_registry.py) · [`baml_src/clients.baml`](baml_src/clients.baml) · [`sruth/cianchosaint/meaisinfhoghlaim/apple_field_devices/apple_dec2026_cve_and_sovereign_roi.py`](sruth/cianchosaint/meaisinfhoghlaim/apple_field_devices/apple_dec2026_cve_and_sovereign_roi.py)
+
+```bash
+# Clone & run locally with zero cloud runtime dependency (Tier 3 Gemma 4 on :8888)
+git clone https://github.com/cianfhoghlaim/cianfhoghlaim.git && cd cianfhoghlaim
+uv run --no-sync python3 -c "
+from sruth.cianchosaint.meaisinfhoghlaim.apple_field_devices import compute_public_sector_sovereign_roi
+print(compute_public_sector_sovereign_roi(currency='GBP', hours_saved_per_week=10, hourly_rate=30))
+"
+```
 
 ---
 
