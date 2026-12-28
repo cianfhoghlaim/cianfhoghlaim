@@ -418,6 +418,8 @@ def main() -> int:
     p_cschema.add_argument("--params-json", default="{}")
     p_cproj = sub.add_parser("ciandlithe-case-projections")
     p_cproj.add_argument("--payload-json", required=True)
+    p_cedisc = sub.add_parser("ciandlithe-email-discovery-stats")
+    p_cedisc.add_argument("--params-json", default="{}")
 
     args = parser.parse_args()
     if args.command == "cianchosaint-overview":
@@ -692,6 +694,8 @@ def main() -> int:
         return cmd_ciandlithe_schema_overview(args)
     if args.command == "ciandlithe-case-projections":
         return cmd_ciandlithe_case_projections(args)
+    if args.command == "ciandlithe-email-discovery-stats":
+        return cmd_ciandlithe_email_discovery_stats(args)
     if args.command == "classify-offence":
         return cmd_classify_offence(args)
     return 1
@@ -1086,6 +1090,104 @@ def cmd_ciandlithe_case_projections(args: argparse.Namespace) -> int:
             default=str,
         )
     )
+    return 0
+
+
+def cmd_ciandlithe_email_discovery_stats(args: argparse.Namespace) -> int:
+    import duckdb
+    from sruth.ciandlithe.case_studies import DEFAULT_PRIVATE_CASES_DB
+
+    params = json.loads(args.params_json or "{}")
+    case_id = str(params.get("case_id") or "").strip() or None
+    db_path = Path(params.get("db_path") or DEFAULT_PRIVATE_CASES_DB)
+    out: dict[str, Any] = {
+        "ok": True,
+        "privacy_tier": "vault_zero_egress",
+        "reference_only": True,
+        "analyst_review_required": True,
+        "automated_submission_allowed": False,
+        "db_exists": db_path.exists(),
+        "queries": [],
+        "hits": [],
+        "estimates": [],
+    }
+    if not db_path.exists():
+        print(json.dumps(out))
+        return 0
+
+    conn = duckdb.connect(str(db_path), read_only=True)
+    try:
+        tbls = {
+            str(r[0])
+            for r in conn.execute(
+                "SELECT table_name FROM information_schema.tables WHERE table_schema = 'ciandlithe_private'"
+            ).fetchall()
+        }
+        where = "WHERE case_id = ?" if case_id else ""
+        qparams = [case_id] if case_id else []
+        if "case_email_search_queries" in tbls:
+            out["queries"] = [
+                {
+                    "query_id": r[0],
+                    "case_id": r[1],
+                    "dialect": r[2],
+                    "query_text": r[3],
+                    "entity_count": int(r[4]),
+                    "includes_criminal_hold_terms": bool(r[5]),
+                }
+                for r in conn.execute(
+                    f"SELECT query_id, case_id, dialect, query_text, entity_count, includes_criminal_hold_terms FROM ciandlithe_private.case_email_search_queries {where} ORDER BY case_id, dialect LIMIT 120",
+                    qparams,
+                ).fetchall()
+            ]
+        if "email_discovery_hits" in tbls:
+            out["hits"] = [
+                {
+                    "hit_id": r[0],
+                    "pass_number": int(r[1]),
+                    "case_id": r[2],
+                    "account_slug": r[3],
+                    "sent_at_iso": r[4],
+                    "from_addr": r[5],
+                    "raw_subject": r[6],
+                    "relevance_score": float(r[7]),
+                    "incapacity_window_unseen_flag": bool(r[8]),
+                    "review_status": r[9],
+                    "track_isolation": r[10],
+                    "safety_hold": bool(r[11]),
+                }
+                for r in conn.execute(
+                    f"SELECT hit_id, pass_number, case_id, account_slug, sent_at_iso, from_addr, raw_subject, relevance_score, incapacity_window_unseen_flag, review_status, track_isolation, safety_hold FROM ciandlithe_private.email_discovery_hits {where} ORDER BY relevance_score DESC LIMIT 200",
+                    qparams,
+                ).fetchall()
+            ]
+        if "case_statistical_estimates" in tbls:
+            out["estimates"] = [
+                {
+                    "case_id": r[0],
+                    "jurisdiction": r[1],
+                    "currency": r[2],
+                    "track_id": r[3],
+                    "corroboration_index": float(r[4]),
+                    "discovered_email_hits": int(r[5]),
+                    "unseen_incapacity_hits": int(r[6]),
+                    "contradiction_count": int(r[7]),
+                    "timeline_p10_months": float(r[8]),
+                    "timeline_p50_months": float(r[9]),
+                    "timeline_p90_months": float(r[10]),
+                    "quantum_p10": float(r[11]),
+                    "quantum_p50": float(r[12]),
+                    "quantum_p90": float(r[13]),
+                    "nipso_non_stay_warning": bool(r[14]),
+                }
+                for r in conn.execute(
+                    f"SELECT case_id, jurisdiction, currency, track_id, corroboration_index, discovered_email_hits, unseen_incapacity_hits, contradiction_count, timeline_p10_months, timeline_p50_months, timeline_p90_months, quantum_p10, quantum_p50, quantum_p90, nipso_non_stay_warning FROM ciandlithe_private.case_statistical_estimates {where} ORDER BY case_id",
+                    qparams,
+                ).fetchall()
+            ]
+    finally:
+        conn.close()
+    print(json.dumps(out, default=str))
     return 0
 
 

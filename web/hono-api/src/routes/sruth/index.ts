@@ -708,6 +708,28 @@ export const sruthRouter = new Hono()
     },
   )
 
+  .get(
+    "/ciandlithe/email-discovery-stats",
+    blockInPublicReadonlyMode,
+    requireAdminInProduction,
+    async (c) => {
+      const case_id = c.req.query("case_id") || "";
+      try {
+        const data = (await runSruthBridge([
+          "ciandlithe-email-discovery-stats",
+          "--params-json",
+          JSON.stringify({ case_id }),
+        ])) as { ok?: boolean } & Record<string, unknown>;
+        return c.json(data);
+      } catch (err) {
+        return c.json(
+          { ok: false, error: err instanceof Error ? err.message : String(err) },
+          500,
+        );
+      }
+    },
+  )
+
   // Túatha (PUBLIC CC-BY-SA-4.0): Dual-World Modern Syllabus <-> Historical Éire Atlas
   .get("/tuatha/historical-atlas", async (c) => {
     const era_id = c.req.query("era") || "era_2_early_medieval_tuatha";

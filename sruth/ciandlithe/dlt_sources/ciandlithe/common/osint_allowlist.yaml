@@ -263,6 +263,21 @@ sources:
     body: Northern Ireland Public Services Ombudsman (NIPSO)
     cohort: civil_litigation_forms
     source_family: nipso_ni
+  - url: https://www.tdsnorthernireland.com/
+    jurisdiction: NI
+    body: Tenancy Deposit Scheme Northern Ireland (TDS NI)
+    cohort: civil_litigation_forms
+    source_family: ni_tenancy_deposit
+  - url: https://www.nihe.gov.uk/
+    jurisdiction: NI
+    body: Northern Ireland Housing Executive (NIHE)
+    cohort: civil_litigation_forms
+    source_family: ni_tenancy_deposit
+  - url: https://www.belfastcity.gov.uk/
+    jurisdiction: NI
+    body: Belfast City Council (Private Tenancy Enforcement)
+    cohort: civil_litigation_forms
+    source_family: ni_tenancy_deposit
 
 
   # ---------------------------------------------------------------------------

@@ -72,3 +72,42 @@ function AssessDisabilityAndProceduralFairness(
     Supporting research: {{ deep_research_titles }}
   "#
 }
+
+class SearchEntityCandidate {
+  entity_kind "CONTACT_EMAIL" | "SENDER_DOMAIN" | "SUSPECT_OR_COUNTERPARTY" | "CRIMINAL_ASSOCIATE_HOLD" | "INSTITUTIONAL_BODY" | "REFERENCE_NUMBER" | "ADDRESS_OR_POSTCODE" | "CLAIMANT_ALIAS" | "VERNACULAR_PHRASE" | "INCAPACITY_DATE_WINDOW"
+  value string
+  track_isolation "CIVIL_PRIMARY" | "CRIMINAL_HOLD" | "SHARED_FACT"
+  safety_hold bool
+  rationale string
+}
+
+class CaseSearchIntelligence {
+  case_id string
+  entities SearchEntityCandidate[]
+  gmail_queries string[]
+  outlook_m365_kql_queries string[]
+  osint_ceiling_enforced bool
+  analyst_review_required bool
+}
+
+function ExtractCaseSearchIntelligence(
+  case_id: string,
+  evidence_text: string
+) -> CaseSearchIntelligence {
+  client UnslothVaultOnly
+  prompt #"
+    {{ _.role("user") }}
+    Extract high-specificity search entities from this air-gapped legal case evidence
+    to discover overlooked emails across Hotmail/Outlook, Gmail, iCloud, and M365.
+    Tag any dangerous criminal associates or threat-to-life suspects as
+    CRIMINAL_ASSOCIATE_HOLD with track_isolation = CRIMINAL_HOLD and safety_hold = true.
+    Preserve exact reference IDs, postcodes, street addresses, bilingual name aliases,
+    and medical-incapacity date windows. Never invent facts.
+
+    {{ ctx.output_format }}
+
+    Case ID: {{ case_id }}
+    Evidence text:
+    {{ evidence_text }}
+  "#
+}

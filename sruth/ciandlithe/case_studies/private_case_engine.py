@@ -102,8 +102,134 @@ def _classify_artifact_modality(path: Path, *, text_sample: str = "") -> str:
         return ArtifactModality.VISUAL_AV_EXHIBIT.value
     return detect_modality(path, text_sample=text_sample).value
 
-# Primary curated case-study profiles with statutory frameworks and Deep Research link keywords
+# Primary curated case-study profiles covering all 15 `private_case_evidence` vault roots
 CURATED_CASE_PROFILES: dict[str, dict[str, Any]] = {
+    "belfast_earlscourt_deposit_lockout_psni": {
+        "title": "56 Earlscourt Street (BT12 7AS) — Deposit Protection NI31001306, RVH TBI, Key Refusal & PSNI Threat",
+        "jurisdiction": "UK-NIR",
+        "umbrella_group": "belfast_ni_umbrella",
+        "institution": "Private Landlord · TDS Northern Ireland · Royal Victoria Hospital (RVH) · PSNI · Belfast City Council",
+        "statutes": [
+            "Tenancy Deposit Schemes Regulations (NI) 2012",
+            "Private Tenancies (NI) Order 2006 (as amended by Private Tenancies Act (NI) 2022)",
+            "Rent (NI) Order 1978, Art. 54 (Unlawful Eviction & Harassment of Occupier)",
+            "Housing (NI) Order 1988 (Homelessness & Intimidation / Threat-to-Life Duty)",
+            "Limitation (NI) Order 1989 (Art. 7 Date of Knowledge & Arts. 48-50 Incapacity Review)",
+        ],
+        "rel_roots": ["private_case_evidence/belfast/earlscourt_street"],
+        "dr_keywords": (
+            "earlscourt",
+            "deposit",
+            "eviction",
+            "tenancy",
+            "psni",
+            "northern_ireland_legal",
+            "brain_damage",
+            "tbi",
+            "rvh",
+        ),
+        "summary": (
+            "56 Earlscourt Street, Belfast BT12 7AS: TDS NI deposit account NI31001306 unilateral expiry notice (16 March 2025), "
+            "pre-existing landlord dispute, September 2024 assault and RVH West Belfast TBI recovery, refusal to return/hand keys "
+            "to hospital staff, and PSNI threat-to-life notification."
+        ),
+    },
+    "qub_equality_act_nipso": {
+        "title": "QUB Disability Advisor, Whistleblower Handling, RVH & NIPSO",
+        "jurisdiction": "UK-NIR",
+        "umbrella_group": "belfast_ni_umbrella",
+        "institution": "Queen's University Belfast (QUB) · Royal Victoria Hospital (RVH) · NIPSO",
+        "statutes": [
+            "Disability Discrimination Act 1995 (NI as amended)",
+            "Special Educational Needs and Disability (NI) Order 2005 (SENDO)",
+            "Public Interest Disclosure (NI) Order 1998",
+            "Public Services Ombudsman Act (NI) 2016 (non-stay of parallel private landlord claims)",
+        ],
+        "rel_roots": ["private_case_evidence/belfast/qub_disability_advisor_equality_act_breach"],
+        "dr_keywords": ("qub", "northern_ireland_legal", "whistleblower", "medical_malpractice", "brain_damage"),
+        "summary": "Cross-border Northern Ireland higher-education disability, whistleblower, RVH clinical, and NIPSO review chronology.",
+    },
+    "belfast_nihe_homelessness_intimidation": {
+        "title": "NIHE Homelessness, Intimidation & Threat-to-Life Housing Duty (NI)",
+        "jurisdiction": "UK-NIR",
+        "umbrella_group": "belfast_ni_umbrella",
+        "institution": "Northern Ireland Housing Executive (NIHE) · PSNI",
+        "statutes": [
+            "Housing (NI) Order 1988 (Part II Homelessness & Intimidation)",
+            "Public Services Ombudsman Act (NI) 2016",
+            "Disability Discrimination Act 1995 (NI as amended)",
+        ],
+        "rel_roots": ["private_case_evidence/nihe.pdf"],
+        "dr_keywords": ("nihe", "housing", "homeless", "intimidation", "northern_ireland_legal"),
+        "summary": "NIHE housing/homelessness assessment documentation and intimidation / threat-to-life supporting records.",
+    },
+    "belfast_dufferin_avenue": {
+        "title": "Dufferin Avenue (Belfast) — Tenancy & Incident Records",
+        "jurisdiction": "UK-NIR",
+        "umbrella_group": "belfast_ni_umbrella",
+        "institution": "Private Landlord / Letting Agent · Belfast City Council",
+        "statutes": [
+            "Private Tenancies (NI) Order 2006 / Act (NI) 2022",
+            "Tenancy Deposit Schemes Regulations (NI) 2012",
+            "Rent (NI) Order 1978, Art. 54",
+        ],
+        "rel_roots": ["private_case_evidence/belfast/dufferin_avenue"],
+        "dr_keywords": ("dufferin", "belfast", "tenancy", "deposit", "landlord"),
+        "summary": "Belfast Dufferin Avenue housing, tenancy, and correspondence evidence.",
+    },
+    "belfast_castle_park": {
+        "title": "Castle Park (Belfast) — Housing & Tenancy Correspondence",
+        "jurisdiction": "UK-NIR",
+        "umbrella_group": "belfast_ni_umbrella",
+        "institution": "Private Landlord / Housing Body · Belfast City Council",
+        "statutes": [
+            "Private Tenancies (NI) Order 2006 / Act (NI) 2022",
+            "Rent (NI) Order 1978, Art. 54",
+        ],
+        "rel_roots": ["private_case_evidence/belfast/castle_park"],
+        "dr_keywords": ("castle", "belfast", "tenancy", "housing", "landlord"),
+        "summary": "Belfast Castle Park tenancy and incident records.",
+    },
+    "belfast_bangor_repo_tracked": {
+        "title": "Bangor (Ards & North Down) — Tracked Housing & Local Authority Records",
+        "jurisdiction": "UK-NIR",
+        "umbrella_group": "belfast_ni_umbrella",
+        "institution": "Ards and North Down Borough Council · Private Landlord / Agent",
+        "statutes": [
+            "Private Tenancies (NI) Order 2006 / Act (NI) 2022",
+            "Tenancy Deposit Schemes Regulations (NI) 2012",
+        ],
+        "rel_roots": ["private_case_evidence/belfast/bangor_repo_tracked"],
+        "dr_keywords": ("bangor", "ards", "tenancy", "northern_ireland_legal"),
+        "summary": "Bangor repository-tracked tenancy and local authority evidence.",
+    },
+    "eric_employer_breach": {
+        "title": "Eric Case — Employment, Disability Harm & Cross-Border NI/ROI Claims",
+        "jurisdiction": "CROSS_BORDER_NI_ROI",
+        "institution": "Former Employer · Former CEO (Personal Respondent) · OITFET / WRC",
+        "statutes": [
+            "Disability Discrimination Act 1995 (NI as amended, ss.57-58 personal liability)",
+            "Protection from Harassment (NI) Order 1997",
+            "Employment Equality Acts 1998-2015 (ROI cross-border comparator)",
+            "Limitation (NI) Order 1989",
+        ],
+        "rel_roots": ["private_case_evidence/eric_case"],
+        "dr_keywords": ("eric", "employer", "harassment", "dismissal", "disability", "tbi"),
+        "summary": "Cross-border NI/ROI employment breach, harassment, and disability-exacerbation case evidence.",
+    },
+    "little_collins_case": {
+        "title": "Little Collins — Correspondence & Regulatory Evidence",
+        "jurisdiction": "IE",
+        "institution": "Little Collins / Related Entities",
+        "statutes": [
+            "Equal Status Acts 2000-2018",
+            "GDPR / Data Protection Act 2018",
+            "Consumer / Civil Liability Review (ROI)",
+        ],
+        "rel_roots": ["private_case_evidence/little_collins"],
+        "dr_keywords": ("collins", "galway", "gdpr", "consumer"),
+        "summary": "Local vault evidence folder for the Little Collins matter.",
+    },
     "uog_dean_of_students_and_mgo": {
         "title": "University of Galway — Dean of Students Email Chronology, PSA & MGO Refusal",
         "jurisdiction": "IE",
@@ -133,6 +259,66 @@ CURATED_CASE_PROFILES: dict[str, dict[str, Any]] = {
             "(44 PDFs + 1 DOCX), PSA INT:2025:0305, misdirected disciplinary proceedings, School of Education MGO "
             "refusals, Ombudsman OMB-152443-V2W8R5, and linked personal disability/neurological medical context."
         ),
+    },
+    "ombudsman_ireland_standalone": {
+        "title": "Office of the Ombudsman (Ireland) — Administrative Review Archive",
+        "jurisdiction": "IE",
+        "institution": "Office of the Ombudsman (Ireland)",
+        "statutes": [
+            "Ombudsman Act 1980-2012",
+            "Freedom of Information Act 2014",
+            "GDPR / Data Protection Act 2018",
+        ],
+        "rel_roots": ["private_case_evidence/ombudsman_ireland"],
+        "dr_keywords": ("ombudsman", "maladministration", "university", "disability"),
+        "summary": "Standalone Office of the Ombudsman (Ireland) correspondence and determination archive.",
+    },
+    "ucl_dbs_statutory_deadlines": {
+        "title": "UCL & DBS Department — Statutory Deadlines & Higher Education Compliance",
+        "jurisdiction": "UK-ENG",
+        "institution": "University College London (UCL) · Disclosure and Barring Service (DBS)",
+        "statutes": ["Equality Act 2010 (UK)", "Police Act 1997 (Part V)", "UK GDPR / Data Protection Act 2018"],
+        "rel_roots": ["private_case_evidence/ucl_dbs_department_statutory_deadlines_breach"],
+        "dr_keywords": ("uk_security_job", "russell_group", "english_noise", "dual_citizenship"),
+        "summary": "UCL and DBS statutory processing deadline correspondence and compliance timeline.",
+    },
+    "willow_park_case": {
+        "title": "Willow Park — Residential Tenancy & Occupancy Evidence",
+        "jurisdiction": "IE",
+        "institution": "Landlord / Management / Residential Tenancies Board (RTB)",
+        "statutes": [
+            "Residential Tenancies Acts 2004-2024 (ROI)",
+            "Equal Status Acts 2000-2018",
+        ],
+        "rel_roots": ["private_case_evidence/willow_park"],
+        "dr_keywords": ("willow", "tenancy", "rtb", "deposit", "housing"),
+        "summary": "Willow Park residential tenancy and correspondence archive.",
+    },
+    "fleetops_portershed_discriminatory_dismissal": {
+        "title": "FleetOps / PorterShed — Discriminatory Dismissal (University-Affiliated)",
+        "jurisdiction": "IE",
+        "institution": "FleetOps · PorterShed · Workplace Relations Commission (WRC)",
+        "statutes": [
+            "Employment Equality Acts 1998-2015",
+            "Unfair Dismissals Acts 1977-2015",
+            "Disability Act 2005",
+        ],
+        "rel_roots": ["private_case_evidence/fleetops_discriminatory_dismissal_uni_affiliated_portershed_combined.pdf"],
+        "dr_keywords": ("fleetops", "portershed", "dismissal", "disability", "wrc"),
+        "summary": "Combined documentary record regarding FleetOps / PorterShed university-affiliated dismissal.",
+    },
+    "bakersfield_met_police": {
+        "title": "Bakersfield / Metropolitan Police — Oversight & Criminal-Hold Records",
+        "jurisdiction": "UK-ENG",
+        "institution": "Metropolitan Police Service · IOPC",
+        "statutes": [
+            "Police Reform Act 2002 (IOPC)",
+            "Human Rights Act 1998",
+            "UK GDPR / Data Protection Act 2018",
+        ],
+        "rel_roots": ["private_case_evidence/bakersfield_met_police"],
+        "dr_keywords": ("met_police", "bakersfield", "police", "threat", "iopc"),
+        "summary": "Metropolitan Police / Bakersfield correspondence quarantined under dual-track criminal-hold review where applicable.",
     },
     "personal_disability_medical_dossier": {
         "title": "Personal Disability, Neurological/TBI, T1D, C-PTSD & DA/PIP Evidence Dossier",
@@ -173,24 +359,6 @@ CURATED_CASE_PROFILES: dict[str, dict[str, Any]] = {
         "rel_roots": ["private_case_evidence/dkit_disability_advisor_equal_status_act_breach"],
         "dr_keywords": ("university", "ombudsman", "disability", "data_request_for_university"),
         "summary": "Disability reasonable-accommodation correspondence, avoidable exam deferral evidence, and Ombudsman references.",
-    },
-    "qub_equality_act_nipso": {
-        "title": "QUB Disability Advisor, Whistleblower Handling, RVH & NIPSO",
-        "jurisdiction": "UK-NIR",
-        "institution": "Queen's University Belfast (QUB) · Royal Victoria Hospital (RVH) · NIPSO",
-        "statutes": ["Disability Discrimination Act 1995 (NI)", "Public Interest Disclosure (NI) Order 1998", "Public Services Ombudsman Act (NI) 2016"],
-        "rel_roots": ["private_case_evidence/qub_disability_advisor_equality_act_breach"],
-        "dr_keywords": ("qub", "northern_ireland_legal", "whistleblower", "medical_malpractice", "brain_damage"),
-        "summary": "Cross-border Northern Ireland higher-education disability, whistleblower, and RVH clinical chronology.",
-    },
-    "ucl_dbs_statutory_deadlines": {
-        "title": "UCL & DBS Department — Statutory Deadlines & Higher Education Compliance",
-        "jurisdiction": "UK-ENG",
-        "institution": "University College London (UCL) · Disclosure and Barring Service (DBS)",
-        "statutes": ["Equality Act 2010 (UK)", "Police Act 1997 (Part V)", "UK GDPR / Data Protection Act 2018"],
-        "rel_roots": ["private_case_evidence/ucl_dbs_department_statutory_deadlines_breach"],
-        "dr_keywords": ("uk_security_job", "russell_group", "english_noise", "dual_citizenship"),
-        "summary": "UCL and DBS statutory processing deadline correspondence and compliance timeline.",
     },
 }
 

@@ -384,11 +384,38 @@ else:
     app = None
 
 
+EMAILS_TABLE_NAME = "ciandlithe_private_emails"
+
+
+def build_vault_emails_flow_spec(
+    config: VaultFlowConfig | None = None,
+) -> dict[str, Any]:
+    """Return the local-only CocoIndex v1.4 + LanceDB hybrid RRF spec for private vault emails."""
+    base = config or VaultFlowConfig()
+    email_cfg = VaultFlowConfig(
+        flow_name="dlithe_vault_emails_flow",
+        table_name=EMAILS_TABLE_NAME,
+        embed_model=base.embed_model,
+        embed_dim=base.embed_dim,
+        embed_dtype=base.embed_dtype,
+        lance_dir=base.lance_dir,
+        loopback_endpoint=base.loopback_endpoint,
+        fts_column="body_text",
+        vector_column=base.vector_column,
+        hybrid_rrf=True,
+        rrf_k=base.rrf_k,
+        clearance_zone="PRIVATE_VAULT",
+        zero_egress_enforced=True,
+    )
+    return build_vault_exhibits_flow_spec(email_cfg)
+
+
 __all__ = [
     "COCOINDEX_AVAILABLE",
     "DEFAULT_EMBED_DTYPE",
     "DEFAULT_LOOPBACK_ENDPOINT",
     "DEFAULT_VAULT_LANCE_DIR",
+    "EMAILS_TABLE_NAME",
     "EMBED_DIM",
     "EMBED_MODEL",
     "FLOW_NAME",
@@ -400,6 +427,7 @@ __all__ = [
     "app",
     "assert_local_only_path",
     "assert_loopback_endpoint",
+    "build_vault_emails_flow_spec",
     "build_vault_exhibits_flow_spec",
     "chunk_exhibit_text",
     "hybrid_search_config",

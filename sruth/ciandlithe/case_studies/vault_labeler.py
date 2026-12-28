@@ -309,13 +309,18 @@ def compute_limitation_deadlines(
     cause_type: str = "personal_injury",
     date_of_knowledge_iso: str | None = None,
     as_of_date_iso: str | None = None,
+    incapacity_window_start_iso: str | None = None,
+    incapacity_window_end_iso: str | None = None,
+    nipso_review_active: bool = False,
 ) -> dict[str, Any]:
     """Compute indicative NI or ROI limitation deadline from event/knowledge ISO dates.
 
     NI (`Limitation (NI) Order 1989`):
       - `personal_injury`: 3 years from later of event date or Art. 7 date of knowledge.
       - `defamation`: 1 year (Art. 6).
-      - `tort` / `contract` / `general`: 6 years.
+      - `tort` / `contract` / `general` / `unlawful_eviction` / `tenancy_deposit`: 6 years.
+      - Supports indicative `Arts. 48-50` medical-incapacity tolling review notes and
+        explicit `NIPSO` non-stay warning for overlapping private landlord claims.
 
     ROI:
       - `personal_injury`: 2 years from later of event date or date of knowledge
@@ -331,6 +336,8 @@ def compute_limitation_deadlines(
 
     base_date = event_date
     stop_clock_note: str | None = None
+    incapacity_tolling_note: str | None = None
+    nipso_non_stay_warning = False
 
     if norm == "NI":
         if cause == "personal_injury":
@@ -341,12 +348,40 @@ def compute_limitation_deadlines(
         elif cause == "defamation":
             years = 1
             statute = "Limitation (NI) Order 1989, Art. 6 (1-yr defamation)"
+        elif cause in {"tenancy_deposit", "unlawful_eviction"}:
+            years = 6
+            if knowledge_date and knowledge_date > event_date:
+                stop_clock_note = (
+                    "Primary 6-year civil contract/tort clock shown from event date; solicitor to verify "
+                    "separate Private Tenancies (NI) Order 2006 / 2022 summary-offence limits & Art. 7 DoK "
+                    f"({knowledge_date.isoformat()}) for any unseen deposit-expiry notice."
+                )
+            statute = (
+                "Limitation (NI) Order 1989 (6-yr civil tort/contract) · "
+                "Tenancy Deposit Schemes Regs (NI) 2012 · Rent (NI) Order 1978 Art. 54"
+            )
         elif cause in {"tort", "contract", "general", "breach_of_contract"}:
             years = 6
             statute = "Limitation (NI) Order 1989 (6-yr tort/contract)"
         else:
             years = 6
             statute = f"Limitation (NI) Order 1989 (default 6-yr review for {cause})"
+
+        if incapacity_window_start_iso and incapacity_window_end_iso:
+            incapacity_tolling_note = (
+                "Indicative medical-incapacity review window "
+                f"{incapacity_window_start_iso[:10]}..{incapacity_window_end_iso[:10]}: "
+                "solicitor to assess Limitation (NI) Order 1989 Arts. 48-50 (disability/discretion) "
+                "and Art. 7 Date of Knowledge; do NOT rely on unverified tolling."
+            )
+        if nipso_review_active:
+            nipso_non_stay_warning = True
+            non_stay_msg = (
+                "NIPSO NON-STAY WARNING: A Public Services Ombudsman investigation (e.g. QUB/NIHE/HSC) "
+                "does NOT pause or stay statutory limitation clocks against private landlords or other "
+                "civil defendants."
+            )
+            stop_clock_note = f"{stop_clock_note} {non_stay_msg}".strip() if stop_clock_note else non_stay_msg
     elif norm == "ROI":
         if cause == "personal_injury":
             years = 2
@@ -392,6 +427,8 @@ def compute_limitation_deadlines(
         "limitation_expiry_iso": expiry_date.isoformat(),
         "statute_authority": statute,
         "stop_clock_note": stop_clock_note,
+        "incapacity_tolling_note": incapacity_tolling_note,
+        "nipso_non_stay_warning": nipso_non_stay_warning,
         "is_expired": is_expired,
         "days_remaining": days_remaining,
         "alert_level": alert_level,

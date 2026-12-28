@@ -68,6 +68,15 @@ from sruth.ciandlithe.case_studies.bundle_exporters import (  # noqa: E402
     export_ni_order24_bundle,
     export_sealed_criminal_referral_pack,
 )
+from sruth.ciandlithe.case_studies.case_statistical_planner import (  # noqa: E402
+    compute_case_statistical_estimates,
+)
+from sruth.ciandlithe.case_studies.email_evidence_loop import (  # noqa: E402
+    run_email_evidence_discovery_loop,
+)
+from sruth.ciandlithe.case_studies.evidence_nlp_lexicon import (  # noqa: E402
+    build_case_search_lexicon,
+)
 from sruth.ciandlithe.case_studies.multimodal_extractor import (  # noqa: E402
     SUPPORTED_IMAGE_EXTS,
     extract_image_multimodal_spans,
@@ -88,9 +97,13 @@ from sruth.ciandlithe.case_studies.vault_labeler import (  # noqa: E402
 
 STAGES: tuple[str, ...] = (
     "intake",
+    "email-sync",
     "emails",
     "ocr",
     "asr",
+    "extract-lexicon",
+    "discover-emails",
+    "case-stats",
     "label",
     "export-order24",
     "export-criminal",
@@ -612,6 +625,71 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
                 dry_run=args.dry_run,
                 scanned_files=scanned_files,
             )
+        elif stage == "email-sync":
+            if args.dry_run:
+                stage_results[stage] = {
+                    "stage": "email-sync",
+                    "status": "dry_run",
+                    "exports_root": str(vault_root / "email_exports"),
+                    "exports_root_exists": (vault_root / "email_exports").is_dir(),
+                    "would_modify_db": False,
+                }
+            else:
+                from sruth.ciandlithe.dlt_sources.ciandlithe.email.vault_email_accounts_source import (
+                    run_vault_email_pipeline,
+                )
+
+                stage_results[stage] = {
+                    "stage": "email-sync",
+                    **run_vault_email_pipeline(
+                        db_path=db_path,
+                        exports_root=vault_root / "email_exports",
+                        attachments_dir=vault_root / "email_attachments",
+                    ),
+                }
+        elif stage == "extract-lexicon":
+            if args.dry_run:
+                stage_results[stage] = {
+                    "stage": "extract-lexicon",
+                    "status": "dry_run",
+                    "db_path": str(db_path),
+                    "case_id": args.case_id,
+                    "would_modify_db": False,
+                }
+            else:
+                stage_results[stage] = {
+                    "stage": "extract-lexicon",
+                    **build_case_search_lexicon(db_path, case_id=args.case_id),
+                }
+        elif stage == "discover-emails":
+            if args.dry_run:
+                stage_results[stage] = {
+                    "stage": "discover-emails",
+                    "status": "dry_run",
+                    "db_path": str(db_path),
+                    "case_id": args.case_id,
+                    "max_passes": 3,
+                    "would_modify_db": False,
+                }
+            else:
+                stage_results[stage] = {
+                    "stage": "discover-emails",
+                    **run_email_evidence_discovery_loop(db_path, case_id=args.case_id, max_passes=3),
+                }
+        elif stage == "case-stats":
+            if args.dry_run:
+                stage_results[stage] = {
+                    "stage": "case-stats",
+                    "status": "dry_run",
+                    "db_path": str(db_path),
+                    "case_id": args.case_id,
+                    "would_modify_db": False,
+                }
+            else:
+                stage_results[stage] = {
+                    "stage": "case-stats",
+                    **compute_case_statistical_estimates(db_path, case_id=args.case_id),
+                }
         elif stage == "emails":
             stage_results[stage] = _run_emails(
                 vault_root=vault_root,

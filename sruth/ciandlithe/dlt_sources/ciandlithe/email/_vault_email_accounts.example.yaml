@@ -1,0 +1,127 @@
+# CIANDLITHE Zero-Egress Multi-Provider Email Account Registry Template
+#
+# Copy to `stedding/dlithe_vault/email_accounts.yaml` (gitignored).
+# NEVER store plaintext passwords, OAuth tokens, or client secrets in this file.
+# Only Infisical URI references (`infisical://dev-baile/ciandlithe/email/...`)
+# or env-var names are permitted.
+#
+# Supported providers:
+#   - hotmail_outlook_com  (Outlook.com Privacy Export .mbox/.pst/.eml, HTML, XOAUTH2 IMAP)
+#   - gmail                (Google Takeout .mbox preserving X-GM-THRID/Labels, .eml, IMAP)
+#   - icloud_mail          (Local macOS Apple Mail .emlx, .mbox, App-Password IMAP)
+#   - microsoft_365        (Outlook .olm/.pst/.msg, SAR PDF/EML bundles, webmail HTML, XOAUTH2)
+
+default_owner_aliases:
+  - "Cian Mac Liatháin"
+  - "Cian Mac Liatháin (Lyons)"
+  - "Cian Lyons"
+  - "Cian Mac an Déisigh"
+  - "Cian Deacy"
+
+accounts:
+  - account_slug: hotmail_personal
+    provider: hotmail_outlook_com
+    acquisition_mode: export_or_browser
+    imap_host: outlook.office365.com
+    imap_port: 993
+    export_subdir: hotmail_personal
+    infisical_user_ref: infisical://dev-baile/ciandlithe/email/hotmail/username
+    infisical_secret_ref: infisical://dev-baile/ciandlithe/email/hotmail/oauth-refresh-token
+    user_env_var: CIANDLITHE_EMAIL_HOTMAIL_USER
+    secret_env_var: CIANDLITHE_EMAIL_HOTMAIL_OAUTH_REFRESH_TOKEN
+    owner_aliases:
+      - "Cian Mac Liatháin (Lyons)"
+      - "Cian Lyons"
+    default_clearance_zone: PRIVATE_VAULT
+    enabled: true
+
+  - account_slug: gmail_personal
+    provider: gmail
+    acquisition_mode: takeout_or_imap
+    imap_host: imap.gmail.com
+    imap_port: 993
+    export_subdir: gmail_personal
+    infisical_user_ref: infisical://dev-baile/ciandlithe/email/gmail-personal/username
+    infisical_secret_ref: infisical://dev-baile/ciandlithe/email/gmail-personal/app-password
+    user_env_var: CIANDLITHE_EMAIL_GMAIL_PERSONAL_USER
+    secret_env_var: CIANDLITHE_EMAIL_GMAIL_PERSONAL_APP_PASSWORD
+    default_clearance_zone: PRIVATE_VAULT
+    enabled: true
+
+  - account_slug: gmail_academic
+    provider: gmail
+    acquisition_mode: takeout_or_imap
+    imap_host: imap.gmail.com
+    imap_port: 993
+    export_subdir: gmail_academic
+    infisical_user_ref: infisical://dev-baile/ciandlithe/email/gmail-academic/username
+    infisical_secret_ref: infisical://dev-baile/ciandlithe/email/gmail-academic/app-password
+    user_env_var: CIANDLITHE_EMAIL_GMAIL_ACADEMIC_USER
+    secret_env_var: CIANDLITHE_EMAIL_GMAIL_ACADEMIC_APP_PASSWORD
+    default_clearance_zone: PRIVATE_VAULT
+    enabled: true
+
+  - account_slug: icloud_personal
+    provider: icloud_mail
+    acquisition_mode: apple_mail_or_imap
+    imap_host: imap.mail.me.com
+    imap_port: 993
+    export_subdir: icloud_personal
+    infisical_user_ref: infisical://dev-baile/ciandlithe/email/icloud/username
+    infisical_secret_ref: infisical://dev-baile/ciandlithe/email/icloud/app-password
+    user_env_var: CIANDLITHE_EMAIL_ICLOUD_USER
+    secret_env_var: CIANDLITHE_EMAIL_ICLOUD_APP_PASSWORD
+    default_clearance_zone: PRIVATE_VAULT
+    enabled: true
+
+  - account_slug: m365_qub
+    provider: microsoft_365
+    acquisition_mode: export_or_browser
+    imap_host: outlook.office365.com
+    imap_port: 993
+    export_subdir: m365_qub
+    infisical_user_ref: infisical://dev-baile/ciandlithe/email/m365-qub/username
+    infisical_secret_ref: infisical://dev-baile/ciandlithe/email/m365-qub/oauth-refresh-token
+    user_env_var: CIANDLITHE_EMAIL_M365_QUB_USER
+    secret_env_var: CIANDLITHE_EMAIL_M365_QUB_OAUTH_REFRESH_TOKEN
+    default_clearance_zone: PRIVATE_VAULT
+    enabled: true
+
+  - account_slug: m365_uog
+    provider: microsoft_365
+    acquisition_mode: export_or_browser
+    imap_host: outlook.office365.com
+    imap_port: 993
+    export_subdir: m365_uog
+    infisical_user_ref: infisical://dev-baile/ciandlithe/email/m365-uog/username
+    infisical_secret_ref: infisical://dev-baile/ciandlithe/email/m365-uog/oauth-refresh-token
+    user_env_var: CIANDLITHE_EMAIL_M365_UOG_USER
+    secret_env_var: CIANDLITHE_EMAIL_M365_UOG_OAUTH_REFRESH_TOKEN
+    default_clearance_zone: PRIVATE_VAULT
+    enabled: true
+
+  - account_slug: m365_dkit
+    provider: microsoft_365
+    acquisition_mode: export_or_browser
+    imap_host: outlook.office365.com
+    imap_port: 993
+    export_subdir: m365_dkit
+    infisical_user_ref: infisical://dev-baile/ciandlithe/email/m365-dkit/username
+    infisical_secret_ref: infisical://dev-baile/ciandlithe/email/m365-dkit/oauth-refresh-token
+    user_env_var: CIANDLITHE_EMAIL_M365_DKIT_USER
+    secret_env_var: CIANDLITHE_EMAIL_M365_DKIT_OAUTH_REFRESH_TOKEN
+    default_clearance_zone: PRIVATE_VAULT
+    enabled: true
+
+  - account_slug: m365_ucl
+    provider: microsoft_365
+    acquisition_mode: export_or_browser
+    imap_host: outlook.office365.com
+    imap_port: 993
+    export_subdir: m365_ucl
+    infisical_user_ref: infisical://dev-baile/ciandlithe/email/m365-ucl/username
+    infisical_secret_ref: infisical://dev-baile/ciandlithe/email/m365-ucl/oauth-refresh-token
+    user_env_var: CIANDLITHE_EMAIL_M365_UCL_USER
+    secret_env_var: CIANDLITHE_EMAIL_M365_UCL_OAUTH_REFRESH_TOKEN
+    default_clearance_zone: PRIVATE_VAULT
+    enabled: true

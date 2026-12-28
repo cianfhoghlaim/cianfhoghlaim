@@ -52,12 +52,27 @@ INSTITUTIONAL_LEGAL_DOMAINS: tuple[str, ...] = (
     "ico.org.uk",
     "psni.police.uk",
     "garda.ie",
+    "tdsnorthernireland.com",
+    "mydepositsni.co.uk",
+    "lpsni.gov.uk",
+    "nihe.gov.uk",
+    "housingrights.org.uk",
+    "belfastcity.gov.uk",
+    "belfasttrust.hscni.net",
+    "rtb.ie",
+    "threshold.ie",
+    "met.police.uk",
+    "policeconduct.gov.uk",
 )
 
 CASE_REF_REGEX = re.compile(
     r"\b(?:OMB-\d{4,}-[A-Z0-9]+|INT:\d{4}:\d+|QA\d{3}|"
     r"FOI[-/\s]?\d{4}[-/\s]?\d+|SAR[-/\s]?\d{4}[-/\s]?\d+|"
-    r"NIPSO[-/\s]?\d{4}[-/\s]?\d+)\b",
+    r"NIPSO[-/\s]?\d{4}[-/\s]?\d+|"
+    r"NI\d{7,10}|"
+    r"BT\d{1,2}\s?\d[A-Z]{2}|"
+    r"[ACDEFHKNPRTVWXY]\d{2}\s?[0-9ACDEFHKNPRTVWXY]{4}|"
+    r"PSNI[-/\s]?(?:REF|INC|SERIAL)?[-/\s]?\d{3,10})\b",
     re.IGNORECASE,
 )
 
@@ -72,6 +87,10 @@ STATUTORY_AND_PROCEDURAL_PATTERNS: tuple[tuple[str, str], ...] = (
     (r"\bOmbudsman\b|\bNIPSO\b", "Ombudsman / NIPSO Administrative Review"),
     (r"\bsuspension\b|\bdisciplinary\b|\bcode of conduct\b|natural justice", "Student Disciplinary / Procedural Fairness"),
     (r"\bTeaching Council\b|\bPME\b|\bMGO\b", "Teaching Council / PME Admissions Criteria"),
+    (r"deposit protection|no longer protected|tenancy deposit|TDS Northern Ireland|mydeposits", "NI Tenancy Deposit Scheme Protection / Expiry"),
+    (r"unlawful eviction|refused to give.{0,20}keys|withhold.{0,20}keys|lockout|Rent \(NI\) Order", "Rent (NI) Order 1978 Art. 54 Unlawful Eviction / Lockout"),
+    (r"threat to life|life is in (?:severe|imminent|immediate) (?:risk|danger)|Osman", "PSNI Threat-to-Life / Osman Duty Notice"),
+    (r"Royal Victoria Hospital|\bRVH\b|head injury|brain injury|\bTBI\b|concussion|hospitalised|hospitalized", "Medical Incapacity / RVH TBI Recovery Window"),
 )
 
 # Outlook / Exchange / Gmail / Apple Mail PDF header boundary pattern

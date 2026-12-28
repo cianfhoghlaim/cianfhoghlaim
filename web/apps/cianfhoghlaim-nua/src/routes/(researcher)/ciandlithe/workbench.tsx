@@ -23,6 +23,7 @@ import {
   ConvictionsAndRewardsPanel,
   type CriminalConvictionRow,
 } from "./components/ConvictionsAndRewardsPanel";
+import { EmailDiscoveryAndStatsPanel } from "./components/EmailDiscoveryAndStatsPanel";
 import {
   type CianchosaintOverview,
   PortfolioOverviewPanel,
@@ -49,7 +50,8 @@ type WorkspaceTab =
   | "application_steps"
   | "convictions_rewards"
   | "schema_map"
-  | "dual_bundle_exporter";
+  | "dual_bundle_exporter"
+  | "email_discovery_stats";
 
 interface CaseSummary {
   case_id: string;
@@ -151,6 +153,7 @@ const WORKSPACES: Array<{ id: WorkspaceTab; label: string; subtitle: string }> =
   { id: "convictions_rewards", label: "5. Convictions & Rewards", subtitle: "Max penalties + damages" },
   { id: "schema_map", label: "6. DuckDB / DuckLake", subtitle: "Live ER map + 3 planes" },
   { id: "dual_bundle_exporter", label: "7. Dual-Bundle Exporter", subtitle: "Order 24 + Criminal Pack" },
+  { id: "email_discovery_stats", label: "8. Email Loop & Stats", subtitle: "Queries + hits + quantum" },
 ];
 
 const BREACH_TAG_PRESETS = [
@@ -1035,6 +1038,10 @@ export function CiandlitheWorkbenchStudioPage(): React.ReactElement {
           loading={schemaQ.isLoading}
           error={schemaQ.error ? (schemaQ.error as Error).message : null}
         />
+      ) : null}
+
+      {workspace === "email_discovery_stats" ? (
+        <EmailDiscoveryAndStatsPanel caseId={caseId} />
       ) : null}
 
       {/* WORKSPACE 7: Dual-Bundle Exporter */}
