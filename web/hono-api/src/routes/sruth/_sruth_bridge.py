@@ -412,6 +412,12 @@ def main() -> int:
     p_co24.add_argument("--payload-json", required=True)
     p_ccrim = sub.add_parser("ciandlithe-export-criminal-pack")
     p_ccrim.add_argument("--payload-json", required=True)
+    p_cport = sub.add_parser("ciandlithe-portfolio")
+    p_cport.add_argument("--params-json", default="{}")
+    p_cschema = sub.add_parser("ciandlithe-schema-overview")
+    p_cschema.add_argument("--params-json", default="{}")
+    p_cproj = sub.add_parser("ciandlithe-case-projections")
+    p_cproj.add_argument("--payload-json", required=True)
 
     args = parser.parse_args()
     if args.command == "cianchosaint-overview":
@@ -680,9 +686,407 @@ def main() -> int:
         return cmd_ciandlithe_export_order24(args)
     if args.command == "ciandlithe-export-criminal-pack":
         return cmd_ciandlithe_export_criminal_pack(args)
+    if args.command == "ciandlithe-portfolio":
+        return cmd_ciandlithe_portfolio(args)
+    if args.command == "ciandlithe-schema-overview":
+        return cmd_ciandlithe_schema_overview(args)
+    if args.command == "ciandlithe-case-projections":
+        return cmd_ciandlithe_case_projections(args)
     if args.command == "classify-offence":
         return cmd_classify_offence(args)
     return 1
+
+
+_CIANDLITHE_FK_EDGES: list[dict[str, str]] = [
+    {"from": "case_evidence_artifacts", "from_col": "case_id", "to": "case_studies_catalog", "to_col": "case_id", "kind": "fk"},
+    {"from": "case_custody_ledger", "from_col": "artifact_id", "to": "case_evidence_artifacts", "to_col": "artifact_id", "kind": "chain"},
+    {"from": "case_artifact_sightings", "from_col": "artifact_id", "to": "case_evidence_artifacts", "to_col": "artifact_id", "kind": "fk"},
+    {"from": "case_multimodal_spans", "from_col": "artifact_id", "to": "case_evidence_artifacts", "to_col": "artifact_id", "kind": "fk"},
+    {"from": "case_email_chronology", "from_col": "artifact_id", "to": "case_evidence_artifacts", "to_col": "artifact_id", "kind": "fk"},
+    {"from": "case_deep_research_links", "from_col": "case_id", "to": "case_studies_catalog", "to_col": "case_id", "kind": "fk"},
+    {"from": "case_hitl_annotations", "from_col": "artifact_id", "to": "case_evidence_artifacts", "to_col": "artifact_id", "kind": "fk"},
+    {"from": "case_local_llm_analyses", "from_col": "artifact_id", "to": "case_evidence_artifacts", "to_col": "artifact_id", "kind": "fk"},
+    {"from": "case_entities_and_actors", "from_col": "analysis_id", "to": "case_local_llm_analyses", "to_col": "analysis_id", "kind": "fk"},
+    {"from": "case_claim_elements", "from_col": "analysis_id", "to": "case_local_llm_analyses", "to_col": "analysis_id", "kind": "fk"},
+    {"from": "case_disability_harm_ledger", "from_col": "analysis_id", "to": "case_local_llm_analyses", "to_col": "analysis_id", "kind": "fk"},
+    {"from": "case_damages_ledger", "from_col": "analysis_id", "to": "case_local_llm_analyses", "to_col": "analysis_id", "kind": "fk"},
+    {"from": "case_deadlines_and_bundles", "from_col": "case_id", "to": "case_studies_catalog", "to_col": "case_id", "kind": "fk"},
+]
+
+_CIANDLITHE_SWIMLANES: dict[str, str] = {
+    "case_studies_catalog": "catalog_custody",
+    "case_custody_ledger": "catalog_custody",
+    "case_artifact_sightings": "catalog_custody",
+    "case_evidence_artifacts": "evidence_extracted",
+    "case_multimodal_spans": "evidence_extracted",
+    "case_email_chronology": "evidence_extracted",
+    "case_deep_research_links": "evidence_extracted",
+    "case_local_llm_analyses": "litigation_ledgers",
+    "case_entities_and_actors": "litigation_ledgers",
+    "case_claim_elements": "litigation_ledgers",
+    "case_disability_harm_ledger": "litigation_ledgers",
+    "case_damages_ledger": "litigation_ledgers",
+    "case_deadlines_and_bundles": "litigation_ledgers",
+    "case_hitl_annotations": "human_review",
+}
+
+
+def _probe_loopback_port(port: int, timeout_s: float = 0.25) -> bool:
+    import socket
+
+    s = socket.socket()
+    s.settimeout(timeout_s)
+    try:
+        return s.connect_ex(("127.0.0.1", port)) == 0
+    except Exception:
+        return False
+    finally:
+        s.close()
+
+
+def _table_exists(conn: Any, schema: str, table: str) -> bool:
+    row = conn.execute(
+        "SELECT 1 FROM information_schema.tables WHERE table_schema = ? AND table_name = ?",
+        [schema, table],
+    ).fetchone()
+    return row is not None
+
+
+def cmd_ciandlithe_portfolio(args: argparse.Namespace) -> int:
+    import duckdb
+    from sruth.ciandlithe.case_studies import DEFAULT_PRIVATE_CASES_DB
+
+    params = json.loads(args.params_json or "{}")
+    db_path = Path(params.get("db_path") or DEFAULT_PRIVATE_CASES_DB)
+    if not db_path.exists():
+        print(
+            json.dumps(
+                {
+                    "ok": False,
+                    "error": "vault_db_unavailable",
+                    "privacy_tier": "vault_zero_egress",
+                    "cases": [],
+                    "totals": {},
+                }
+            )
+        )
+        return 0
+
+    conn = duckdb.connect(str(db_path), read_only=True)
+    try:
+        has_spans = _table_exists(conn, "ciandlithe_private", "case_multimodal_spans")
+        has_emails = _table_exists(conn, "ciandlithe_private", "case_email_chronology")
+        has_hitl = _table_exists(conn, "ciandlithe_private", "case_hitl_annotations")
+        has_llm = _table_exists(conn, "ciandlithe_private", "case_local_llm_analyses")
+        has_custody = _table_exists(conn, "ciandlithe_private", "case_custody_ledger")
+        has_sightings = _table_exists(conn, "ciandlithe_private", "case_artifact_sightings")
+        has_artifacts = _table_exists(conn, "ciandlithe_private", "case_evidence_artifacts")
+
+        cur = conn.execute(
+            """
+            SELECT case_id, title, jurisdiction, institution, summary, statutes_json,
+                   artifact_count, email_turn_count, deep_research_link_count,
+                   disability_link_count, legacy_labels_imported, clearance_zone, updated_at_utc
+            FROM ciandlithe_private.case_studies_catalog
+            ORDER BY artifact_count DESC, case_id ASC
+            """
+        )
+        cols = [d[0] for d in cur.description]
+        raw_cases = [dict(zip(cols, row, strict=False)) for row in cur.fetchall()]
+
+        span_map: dict[str, dict[str, int]] = {}
+        if has_spans:
+            for cid, backend, cnt in conn.execute(
+                "SELECT case_id, extraction_backend, COUNT(*) FROM ciandlithe_private.case_multimodal_spans GROUP BY 1, 2"
+            ).fetchall():
+                entry = span_map.setdefault(str(cid), {"total": 0, "pymupdf": 0, "offline_deferred": 0, "unreadable": 0})
+                c = int(cnt)
+                entry["total"] += c
+                b = str(backend or "")
+                if "pymupdf" in b:
+                    entry["pymupdf"] += c
+                elif "offline_deferred" in b:
+                    entry["offline_deferred"] += c
+                elif "unreadable" in b:
+                    entry["unreadable"] += c
+
+        email_map: dict[str, dict[str, int]] = {}
+        if has_emails:
+            for cid, tot, iso_ok in conn.execute(
+                """
+                SELECT case_id, COUNT(*),
+                       COUNT(NULLIF(TRIM(COALESCE(sent_at_iso, '')), ''))
+                FROM ciandlithe_private.case_email_chronology
+                GROUP BY 1
+                """
+            ).fetchall():
+                email_map[str(cid)] = {"total": int(tot), "iso_ok": int(iso_ok)}
+
+        hitl_map: dict[str, int] = {}
+        if has_hitl:
+            for cid, cnt in conn.execute(
+                "SELECT case_id, COUNT(*) FROM ciandlithe_private.case_hitl_annotations GROUP BY 1"
+            ).fetchall():
+                hitl_map[str(cid)] = int(cnt)
+
+        llm_map: dict[str, int] = {}
+        track_counts: dict[str, int] = {}
+        if has_llm:
+            for cid, cnt in conn.execute(
+                "SELECT case_id, COUNT(*) FROM ciandlithe_private.case_local_llm_analyses GROUP BY 1"
+            ).fetchall():
+                llm_map[str(cid)] = int(cnt)
+            for trk, cnt in conn.execute(
+                "SELECT COALESCE(track_isolation, 'UNSET'), COUNT(*) FROM ciandlithe_private.case_local_llm_analyses GROUP BY 1"
+            ).fetchall():
+                track_counts[str(trk)] = int(cnt)
+
+        custody_total = (
+            int(conn.execute("SELECT COUNT(*) FROM ciandlithe_private.case_custody_ledger").fetchone()[0])
+            if has_custody
+            else 0
+        )
+        sightings_dups = (
+            int(
+                conn.execute(
+                    "SELECT COUNT(*) FROM ciandlithe_private.case_artifact_sightings WHERE is_duplicate_content = TRUE"
+                ).fetchone()[0]
+            )
+            if has_sightings
+            else 0
+        )
+        artifacts_live = (
+            int(conn.execute("SELECT COUNT(*) FROM ciandlithe_private.case_evidence_artifacts").fetchone()[0])
+            if has_artifacts
+            else 0
+        )
+
+        jurisdiction_counts: dict[str, int] = {}
+        cases: list[dict[str, Any]] = []
+        tot_spans = 0
+        tot_deferred = 0
+        tot_emails = 0
+        tot_email_iso = 0
+        tot_hitl = 0
+        tot_llm = 0
+
+        for rec in raw_cases:
+            cid = str(rec["case_id"])
+            jur = str(rec["jurisdiction"] or "UNKNOWN")
+            jurisdiction_counts[jur] = jurisdiction_counts.get(jur, 0) + 1
+            try:
+                statutes = json.loads(rec.get("statutes_json") or "[]")
+            except Exception:
+                statutes = []
+            sp = span_map.get(cid, {"total": 0, "pymupdf": 0, "offline_deferred": 0, "unreadable": 0})
+            em = email_map.get(cid, {"total": 0, "iso_ok": 0})
+            hc = hitl_map.get(cid, 0)
+            lc = llm_map.get(cid, 0)
+            tot_spans += sp["total"]
+            tot_deferred += sp["offline_deferred"]
+            tot_emails += em["total"]
+            tot_email_iso += em["iso_ok"]
+            tot_hitl += hc
+            tot_llm += lc
+            cases.append(
+                {
+                    "case_id": cid,
+                    "title": str(rec["title"]),
+                    "jurisdiction": jur,
+                    "institution": str(rec["institution"]),
+                    "summary": str(rec["summary"]),
+                    "statutes": statutes,
+                    "artifact_count": int(rec["artifact_count"]),
+                    "email_turn_count": int(rec["email_turn_count"]),
+                    "deep_research_link_count": int(rec["deep_research_link_count"]),
+                    "disability_link_count": int(rec["disability_link_count"]),
+                    "legacy_labels_imported": int(rec["legacy_labels_imported"]),
+                    "clearance_zone": str(rec["clearance_zone"]),
+                    "updated_at_utc": str(rec["updated_at_utc"]),
+                    "span_count": sp["total"],
+                    "pymupdf_spans": sp["pymupdf"],
+                    "offline_deferred_spans": sp["offline_deferred"],
+                    "unreadable_spans": sp["unreadable"],
+                    "email_iso_ok": em["iso_ok"],
+                    "email_iso_fill_pct": round((100.0 * em["iso_ok"] / em["total"]), 1) if em["total"] else 0.0,
+                    "hitl_annotation_count": hc,
+                    "llm_analysis_count": lc,
+                }
+            )
+    finally:
+        conn.close()
+
+    print(
+        json.dumps(
+            {
+                "ok": True,
+                "privacy_tier": "vault_zero_egress",
+                "cases": cases,
+                "jurisdiction_counts": jurisdiction_counts,
+                "track_isolation_counts": track_counts,
+                "totals": {
+                    "case_count": len(cases),
+                    "artifacts_live": artifacts_live,
+                    "custody_ledger_rows": custody_total,
+                    "duplicate_sightings": sightings_dups,
+                    "total_spans": tot_spans,
+                    "offline_deferred_spans": tot_deferred,
+                    "total_emails": tot_emails,
+                    "email_iso_ok": tot_email_iso,
+                    "email_iso_fill_pct": round((100.0 * tot_email_iso / tot_emails), 1) if tot_emails else 0.0,
+                    "total_hitl_annotations": tot_hitl,
+                    "total_llm_analyses": tot_llm,
+                },
+            },
+            default=str,
+        )
+    )
+    return 0
+
+
+def cmd_ciandlithe_schema_overview(args: argparse.Namespace) -> int:
+    import duckdb
+    from sruth.ciandlithe.case_studies import DEFAULT_PRIVATE_CASES_DB
+
+    params = json.loads(args.params_json or "{}")
+    db_path = Path(params.get("db_path") or DEFAULT_PRIVATE_CASES_DB)
+    skip_probe = bool(params.get("skip_probe", False))
+
+    tables_out: list[dict[str, Any]] = []
+    if db_path.exists():
+        conn = duckdb.connect(str(db_path), read_only=True)
+        try:
+            rows = conn.execute(
+                """
+                SELECT table_schema, table_name
+                FROM information_schema.tables
+                WHERE table_schema = 'ciandlithe_private'
+                ORDER BY table_name
+                """
+            ).fetchall()
+            for schema_name, tbl_name in rows:
+                cnt = int(conn.execute(f"SELECT COUNT(*) FROM {schema_name}.{tbl_name}").fetchone()[0])
+                col_rows = conn.execute(f"DESCRIBE {schema_name}.{tbl_name}").fetchall()
+                columns = [
+                    {
+                        "name": str(r[0]),
+                        "type": str(r[1]),
+                        "nullable": str(r[2]) == "YES",
+                        "is_pk": str(r[3] or "") == "PRI",
+                    }
+                    for r in col_rows
+                ]
+                tables_out.append(
+                    {
+                        "schema": str(schema_name),
+                        "name": str(tbl_name),
+                        "fqn": f"{schema_name}.{tbl_name}",
+                        "swimlane": _CIANDLITHE_SWIMLANES.get(str(tbl_name), "other"),
+                        "row_count": cnt,
+                        "column_count": len(columns),
+                        "columns": columns,
+                    }
+                )
+        finally:
+            conn.close()
+
+    services = (
+        []
+        if skip_probe
+        else [
+            {"plane": "Plane 1 (Local Tier-3)", "name": "unsloth-gemma4", "port": 8888, "up": _probe_loopback_port(8888)},
+            {"plane": "Plane 1 (Local Tier-3)", "name": "paddleocr", "port": 8891, "up": _probe_loopback_port(8891)},
+            {"plane": "Plane 1 (Local Tier-3)", "name": "system1-kev", "port": 8892, "up": _probe_loopback_port(8892)},
+            {"plane": "Plane 1 (Local Tier-3)", "name": "docling-serve", "port": 5001, "up": _probe_loopback_port(5001)},
+            {"plane": "Plane 2 (Lakehouse)", "name": "garage-s3", "port": 3900, "up": _probe_loopback_port(3900)},
+            {"plane": "Plane 2 (Lakehouse)", "name": "lakehouse-postgres", "port": 5433, "up": _probe_loopback_port(5433)},
+            {"plane": "Plane 2 (Lakehouse)", "name": "lakekeeper-iceberg", "port": 8181, "up": _probe_loopback_port(8181)},
+        ]
+    )
+
+    print(
+        json.dumps(
+            {
+                "ok": True,
+                "privacy_tier": "vault_zero_egress",
+                "db_exists": db_path.exists(),
+                "schema_name": "ciandlithe_private",
+                "table_count": len(tables_out),
+                "total_rows": sum(t["row_count"] for t in tables_out),
+                "populated_tables": sum(1 for t in tables_out if t["row_count"] > 0),
+                "empty_tables": sum(1 for t in tables_out if t["row_count"] == 0),
+                "tables": tables_out,
+                "edges": _CIANDLITHE_FK_EDGES,
+                "planes": {
+                    "plane_1_local_duckdb": db_path.exists(),
+                    "plane_2_garage_buckets": ["ciandlithe-private-vault", "ciandlithe-osint-ni-roi"],
+                    "plane_2_postgres_dbs": ["ducklake_ciandlithe_private", "ducklake_ciandlithe_osint"],
+                    "plane_3_rclone_crypt_remote": "dlithe-crypt:",
+                },
+                "services": services,
+                "zero_row_contents_exposed": True,
+            },
+            default=str,
+        )
+    )
+    return 0
+
+
+def cmd_ciandlithe_case_projections(args: argparse.Namespace) -> int:
+    from sruth.ciandlithe.case_studies.litigation_reference_models import (
+        compute_civil_reward_summary,
+        generate_draft_application_plan,
+        get_criminal_conviction_matrix,
+        list_application_tracks,
+    )
+
+    payload = json.loads(args.payload_json or "{}")
+    case_id = str(payload.get("case_id") or "")
+    jurisdiction = str(payload.get("jurisdiction") or "NI")
+    track_type = str(payload.get("track_type") or "ni_high_court_kbd")
+    event_date_iso = str(payload.get("event_date_iso") or "").strip() or None
+    date_of_knowledge_iso = str(payload.get("date_of_knowledge_iso") or "").strip() or None
+    selected_heads = payload.get("selected_heads")
+    if isinstance(selected_heads, list):
+        selected_heads = [str(x) for x in selected_heads]
+    else:
+        selected_heads = None
+    special_damages_total = float(payload.get("special_damages_total") or 0.0)
+    aggravated_uplift_pct = float(payload.get("aggravated_uplift_pct") or 0.0)
+    conviction_jur = payload.get("conviction_jurisdiction")
+    offence_filter = payload.get("offence_filter")
+
+    print(
+        json.dumps(
+            {
+                "ok": True,
+                "privacy_tier": "vault_zero_egress",
+                "reference_only": True,
+                "analyst_review_required": True,
+                "automated_submission_allowed": False,
+                "available_tracks": list_application_tracks(),
+                "application_plan": generate_draft_application_plan(
+                    jurisdiction=jurisdiction,
+                    track_type=track_type,
+                    case_id=case_id,
+                    event_date_iso=event_date_iso,
+                    date_of_knowledge_iso=date_of_knowledge_iso,
+                ),
+                "civil_rewards": compute_civil_reward_summary(
+                    jurisdiction=jurisdiction,
+                    selected_heads=selected_heads,
+                    special_damages_total=special_damages_total,
+                    aggravated_uplift_pct=aggravated_uplift_pct,
+                ),
+                "criminal_convictions": get_criminal_conviction_matrix(
+                    jurisdiction=str(conviction_jur) if conviction_jur else None,
+                    offence_filter=str(offence_filter) if offence_filter else None,
+                ),
+            },
+            default=str,
+        )
+    )
+    return 0
 
 
 if __name__ == "__main__":

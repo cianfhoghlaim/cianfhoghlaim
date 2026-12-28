@@ -636,6 +636,78 @@ export const sruthRouter = new Hono()
     },
   )
 
+  .get(
+    "/ciandlithe/portfolio",
+    blockInPublicReadonlyMode,
+    requireAdminInProduction,
+    async (c) => {
+      try {
+        const data = (await runSruthBridge([
+          "ciandlithe-portfolio",
+          "--params-json",
+          JSON.stringify({}),
+        ])) as { ok?: boolean; error?: string } & Record<string, unknown>;
+        if (data.ok === false) {
+          const status = data.error === "vault_db_unavailable" ? 503 : 400;
+          return c.json(data, status);
+        }
+        return c.json(data);
+      } catch (err) {
+        return c.json(
+          { ok: false, error: err instanceof Error ? err.message : String(err) },
+          500,
+        );
+      }
+    },
+  )
+
+  .get(
+    "/ciandlithe/schema-overview",
+    blockInPublicReadonlyMode,
+    requireAdminInProduction,
+    async (c) => {
+      const skipProbe =
+        c.req.query("probe") === "false" ||
+        process.env.NODE_ENV === "test" ||
+        process.env.BUN_ENV === "test";
+      try {
+        const data = (await runSruthBridge([
+          "ciandlithe-schema-overview",
+          "--params-json",
+          JSON.stringify({ skip_probe: skipProbe }),
+        ])) as { ok?: boolean } & Record<string, unknown>;
+        return c.json(data);
+      } catch (err) {
+        return c.json(
+          { ok: false, error: err instanceof Error ? err.message : String(err) },
+          500,
+        );
+      }
+    },
+  )
+
+  .post(
+    "/ciandlithe/case-projections",
+    blockInPublicReadonlyMode,
+    requireAdminInProduction,
+    async (c) => {
+      const body = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
+      try {
+        const data = (await runSruthBridge([
+          "ciandlithe-case-projections",
+          "--payload-json",
+          JSON.stringify(body),
+        ])) as { ok?: boolean } & Record<string, unknown>;
+        return c.json(data);
+      } catch (err) {
+        return c.json(
+          { ok: false, error: err instanceof Error ? err.message : String(err) },
+          500,
+        );
+      }
+    },
+  )
+
   // Túatha (PUBLIC CC-BY-SA-4.0): Dual-World Modern Syllabus <-> Historical Éire Atlas
   .get("/tuatha/historical-atlas", async (c) => {
     const era_id = c.req.query("era") || "era_2_early_medieval_tuatha";

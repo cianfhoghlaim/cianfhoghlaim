@@ -13,6 +13,25 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import * as React from "react";
 
 import { getApiBaseUrl } from "../../../copilot/agui-bridge";
+import {
+  type ApplicationPlan,
+  ApplicationStepsTimelinePanel,
+  type TrackSummary,
+} from "./components/ApplicationStepsTimelinePanel";
+import {
+  type CivilRewardsSummary,
+  ConvictionsAndRewardsPanel,
+  type CriminalConvictionRow,
+} from "./components/ConvictionsAndRewardsPanel";
+import {
+  type CianchosaintOverview,
+  PortfolioOverviewPanel,
+  type PortfolioResponse,
+} from "./components/PortfolioOverviewPanel";
+import {
+  type SchemaOverviewResponse,
+  SchemaVisualizerPanel,
+} from "./components/SchemaVisualizerPanel";
 
 export const Route = createFileRoute("/ciandlithe/workbench" as never)({
   component: CiandlitheWorkbenchStudioPage,
@@ -23,10 +42,13 @@ const IS_PUBLIC_DEMO =
     ?.VITE_PUBLIC_DEMO_MODE === "true";
 
 type WorkspaceTab =
+  | "portfolio"
   | "exhibit_tagger"
   | "master_chronology"
   | "claim_matrix"
-  | "damages_ledger"
+  | "application_steps"
+  | "convictions_rewards"
+  | "schema_map"
   | "dual_bundle_exporter";
 
 interface CaseSummary {
@@ -121,11 +143,14 @@ interface BundleExportResponse {
 }
 
 const WORKSPACES: Array<{ id: WorkspaceTab; label: string; subtitle: string }> = [
+  { id: "portfolio", label: "0. All-Cases Portfolio", subtitle: "All civil + criminal vault" },
   { id: "exhibit_tagger", label: "1. Exhibit Tagger", subtitle: "Keyset vault + HITL + :8888" },
   { id: "master_chronology", label: "2. Master Chronology", subtitle: "Multi-turn email timeline" },
   { id: "claim_matrix", label: "3. NI/ROI Claim Matrix", subtitle: "DDA 1995 vs Equal Status" },
-  { id: "damages_ledger", label: "4. Damages Ledger", subtitle: "Green Book / JC Guidelines" },
-  { id: "dual_bundle_exporter", label: "5. Dual-Bundle Exporter", subtitle: "Order 24 + Criminal Pack" },
+  { id: "application_steps", label: "4. Draft Steps & Time", subtitle: "Gantt + limitation clocks" },
+  { id: "convictions_rewards", label: "5. Convictions & Rewards", subtitle: "Max penalties + damages" },
+  { id: "schema_map", label: "6. DuckDB / DuckLake", subtitle: "Live ER map + 3 planes" },
+  { id: "dual_bundle_exporter", label: "7. Dual-Bundle Exporter", subtitle: "Order 24 + Criminal Pack" },
 ];
 
 const BREACH_TAG_PRESETS = [
@@ -177,27 +202,6 @@ const CLAIM_ELEMENT_MATRIX = [
   },
 ];
 
-const DAMAGES_BRACKET_ROWS = [
-  {
-    category: "Minor to Moderate Psychiatric / Adjustment Harm",
-    niGreenBook: "NI Green Book 6th Ed. — £3,000 to £18,000 (guide bracket)",
-    roiGuidelines: "ROI JC PI Guidelines — €500 to €40,000 (guide bracket)",
-    evidenceNeeded: "GP/Consultant psychiatric report, functional impact statement",
-  },
-  {
-    category: "Vento / Injury to Feelings (Lower–Middle–Upper)",
-    niGreenBook: "NI Tribunal Vento-equivalent guidance (fact-sensitive)",
-    roiGuidelines: "WRC/Equal Status redress caps per statutory forum",
-    evidenceNeeded: "Contemporaneous email chronology, comparator notes",
-  },
-  {
-    category: "Special Damages (Out-of-Pocket & Care)",
-    niGreenBook: "Quantified net loss: medical, travel, assistive tech, lost earnings",
-    roiGuidelines: "Vouched receipts + actuarial loss-of-earnings schedule",
-    evidenceNeeded: "Invoices, receipts, bank statements (Zone B local only)",
-  },
-];
-
 async function apiJson<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${getApiBaseUrl()}${path}`, {
     credentials: "include",
@@ -211,8 +215,18 @@ async function apiJson<T>(path: string, init?: RequestInit): Promise<T> {
 
 export function CiandlitheWorkbenchStudioPage(): React.ReactElement {
   const queryClient = useQueryClient();
-  const [workspace, setWorkspace] = React.useState<WorkspaceTab>("exhibit_tagger");
+  const [workspace, setWorkspace] = React.useState<WorkspaceTab>("portfolio");
   const [caseId, setCaseId] = React.useState<string>("uog_dean_of_students_and_mgo");
+  // Application steps & projections state
+  const [selectedTrackId, setSelectedTrackId] = React.useState<string>("ni_high_court_kbd");
+  const [projJurisdiction, setProjJurisdiction] = React.useState<string>("NI");
+  const [eventDateIso, setEventDateIso] = React.useState<string>("");
+  const [dokDateIso, setDokDateIso] = React.useState<string>("");
+  const [selectedHeads, setSelectedHeads] = React.useState<string[]>([]);
+  const [specialDamages, setSpecialDamages] = React.useState<number>(0);
+  const [aggravatedUpliftPct, setAggravatedUpliftPct] = React.useState<number>(0);
+  const [convictionFilter, setConvictionFilter] = React.useState<string>("ALL");
+  const [offenceSearch, setOffenceSearch] = React.useState<string>("");
   const [modality, setModality] = React.useState<string>("all");
   const [subFolder, setSubFolder] = React.useState<string>("all");
   const [search, setSearch] = React.useState<string>("");
@@ -242,6 +256,85 @@ export function CiandlitheWorkbenchStudioPage(): React.ReactElement {
     enabled: !IS_PUBLIC_DEMO,
     queryFn: () => apiJson<{ ok: boolean; cases: CaseSummary[] }>("/api/sruth/ciandlithe/cases"),
   });
+
+  const portfolioQ = useQuery<PortfolioResponse>({
+    queryKey: ["ciandlithe-portfolio"],
+    enabled: !IS_PUBLIC_DEMO,
+    queryFn: () => apiJson<PortfolioResponse>("/api/sruth/ciandlithe/portfolio"),
+  });
+
+  const policingQ = useQuery<CianchosaintOverview>({
+    queryKey: ["cianchosaint-overview-isolated"],
+    enabled: !IS_PUBLIC_DEMO,
+    retry: false,
+    queryFn: () => apiJson<CianchosaintOverview>("/api/sruth/cianchosaint/overview"),
+  });
+
+  const schemaQ = useQuery<SchemaOverviewResponse>({
+    queryKey: ["ciandlithe-schema-overview"],
+    enabled: !IS_PUBLIC_DEMO && workspace === "schema_map",
+    queryFn: () =>
+      apiJson<SchemaOverviewResponse>("/api/sruth/ciandlithe/schema-overview"),
+  });
+
+  interface CaseProjectionsResponse {
+    ok: boolean;
+    available_tracks: TrackSummary[];
+    application_plan: ApplicationPlan;
+    civil_rewards: CivilRewardsSummary;
+    criminal_convictions: { items: CriminalConvictionRow[] };
+  }
+
+  const projectionsQ = useQuery<CaseProjectionsResponse>({
+    queryKey: [
+      "ciandlithe-case-projections",
+      caseId,
+      projJurisdiction,
+      selectedTrackId,
+      eventDateIso,
+      dokDateIso,
+      selectedHeads,
+      specialDamages,
+      aggravatedUpliftPct,
+      convictionFilter,
+      offenceSearch,
+    ],
+    enabled:
+      !IS_PUBLIC_DEMO &&
+      (workspace === "application_steps" || workspace === "convictions_rewards"),
+    queryFn: () =>
+      apiJson<CaseProjectionsResponse>("/api/sruth/ciandlithe/case-projections", {
+        method: "POST",
+        body: JSON.stringify({
+          case_id: caseId,
+          jurisdiction: projJurisdiction,
+          track_type: selectedTrackId,
+          event_date_iso: eventDateIso || undefined,
+          date_of_knowledge_iso: dokDateIso || undefined,
+          selected_heads: selectedHeads.length > 0 ? selectedHeads : undefined,
+          special_damages_total: specialDamages,
+          aggravated_uplift_pct: aggravatedUpliftPct,
+          conviction_jurisdiction: convictionFilter,
+          offence_filter: offenceSearch || undefined,
+        }),
+      }),
+  });
+
+  const toggleHead = React.useCallback((headKey: string) => {
+    setSelectedHeads((prev) =>
+      prev.includes(headKey) ? prev.filter((k) => k !== headKey) : [...prev, headKey],
+    );
+  }, []);
+
+  const handleSelectPortfolioCase = React.useCallback(
+    (nextCaseId: string, targetTab?: string) => {
+      setCaseId(nextCaseId);
+      if (targetTab) {
+        setWorkspace(targetTab as WorkspaceTab);
+      }
+    },
+    [],
+  );
 
   const detailQ = useQuery<CaseDetailResponse>({
     queryKey: ["ciandlithe-case-detail", caseId, modality, subFolder, search],
@@ -465,7 +558,7 @@ export function CiandlitheWorkbenchStudioPage(): React.ReactElement {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-sm font-bold text-white">
-                Ciandlithe 5-Workspace Legal Studio
+                Ciandlithe 8-Workspace Legal &amp; Case Portfolio Studio
               </h1>
               <span className="rounded bg-rose-500/20 px-2 py-0.5 text-[10px] font-semibold text-rose-200 ring-1 ring-rose-500/40">
                 ZONE B · AIR-GAPPED · GEMMA 4 :8888
@@ -533,6 +626,18 @@ export function CiandlitheWorkbenchStudioPage(): React.ReactElement {
         <div className="border-b border-indigo-800 bg-indigo-950/80 px-4 py-1.5 text-xs text-indigo-200">
           {statusBanner}
         </div>
+      ) : null}
+
+      {/* WORKSPACE 0: All-Cases Civil & Criminal Portfolio */}
+      {workspace === "portfolio" ? (
+        <PortfolioOverviewPanel
+          portfolio={portfolioQ.data ?? null}
+          portfolioLoading={portfolioQ.isLoading}
+          portfolioError={portfolioQ.error ? (portfolioQ.error as Error).message : null}
+          policingOverview={policingQ.data ?? null}
+          activeCaseId={caseId}
+          onSelectCase={handleSelectPortfolioCase}
+        />
       ) : null}
 
       {/* WORKSPACE 1: Exhibit Tagger */}
@@ -884,39 +989,55 @@ export function CiandlitheWorkbenchStudioPage(): React.ReactElement {
         </main>
       ) : null}
 
-      {/* WORKSPACE 4: Damages Ledger */}
-      {workspace === "damages_ledger" ? (
-        <main className="flex-1 overflow-y-auto p-5 space-y-4">
-          <div className="rounded-lg border border-amber-500/40 bg-amber-950/30 p-3 text-xs text-amber-200">
-            <strong>Non-Valuation Notice:</strong> Indicative reference brackets from the NI Green
-            Book (6th Ed.) and ROI Judicial Council Personal Injuries Guidelines only. Not legal
-            advice or a binding assessment (<code>analyst_review_required</code>).
-          </div>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            {DAMAGES_BRACKET_ROWS.map((row) => (
-              <div
-                key={row.category}
-                className="rounded-lg border border-slate-800 bg-slate-900 p-4 space-y-2 text-xs"
-              >
-                <div className="font-bold text-white text-sm">{row.category}</div>
-                <div className="rounded bg-indigo-950/60 p-2 text-indigo-200">
-                  <div className="text-[10px] font-bold uppercase text-indigo-400">NI</div>
-                  {row.niGreenBook}
-                </div>
-                <div className="rounded bg-emerald-950/60 p-2 text-emerald-200">
-                  <div className="text-[10px] font-bold uppercase text-emerald-400">ROI</div>
-                  {row.roiGuidelines}
-                </div>
-                <div className="text-slate-400">
-                  <strong>Corroboration:</strong> {row.evidenceNeeded}
-                </div>
-              </div>
-            ))}
-          </div>
-        </main>
+      {/* WORKSPACE 4: Draft Application Processing Steps & Estimatory Timeline */}
+      {workspace === "application_steps" ? (
+        <ApplicationStepsTimelinePanel
+          caseId={caseId}
+          availableTracks={projectionsQ.data?.available_tracks ?? []}
+          selectedTrackId={selectedTrackId}
+          onTrackChange={(nextTrack) => setSelectedTrackId(nextTrack)}
+          eventDateIso={eventDateIso}
+          onEventDateChange={setEventDateIso}
+          dokDateIso={dokDateIso}
+          onDokDateChange={setDokDateIso}
+          plan={projectionsQ.data?.application_plan ?? null}
+          loading={projectionsQ.isLoading}
+        />
       ) : null}
 
-      {/* WORKSPACE 5: Dual-Bundle Exporter */}
+      {/* WORKSPACE 5: Maximum Criminal Convictions & Maximum Civil Rewards */}
+      {workspace === "convictions_rewards" ? (
+        <ConvictionsAndRewardsPanel
+          jurisdiction={projJurisdiction}
+          onJurisdictionChange={(nextJur) => {
+            setProjJurisdiction(nextJur);
+            setSelectedHeads([]);
+          }}
+          selectedHeads={selectedHeads}
+          onToggleHead={toggleHead}
+          specialDamages={specialDamages}
+          onSpecialDamagesChange={setSpecialDamages}
+          aggravatedUpliftPct={aggravatedUpliftPct}
+          onAggravatedUpliftChange={setAggravatedUpliftPct}
+          civilRewards={projectionsQ.data?.civil_rewards ?? null}
+          criminalMatrix={projectionsQ.data?.criminal_convictions?.items ?? []}
+          convictionFilter={convictionFilter}
+          onConvictionFilterChange={setConvictionFilter}
+          offenceSearch={offenceSearch}
+          onOffenceSearchChange={setOffenceSearch}
+        />
+      ) : null}
+
+      {/* WORKSPACE 6: Centralized DuckDB / DuckLake Schema Map */}
+      {workspace === "schema_map" ? (
+        <SchemaVisualizerPanel
+          data={schemaQ.data ?? null}
+          loading={schemaQ.isLoading}
+          error={schemaQ.error ? (schemaQ.error as Error).message : null}
+        />
+      ) : null}
+
+      {/* WORKSPACE 7: Dual-Bundle Exporter */}
       {workspace === "dual_bundle_exporter" ? (
         <main className="flex-1 overflow-y-auto p-5 space-y-5">
           <div className="rounded-lg border border-rose-500/40 bg-rose-950/30 p-3 text-xs text-rose-200">
