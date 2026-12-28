@@ -24,7 +24,7 @@ Domain = Literal[
 ]
 
 NETWORK_KINDS: frozenset[str] = frozenset(
-    {"github_repo", "docs_site", "blog_feed", "wikipedia_page", "youtube_channel"}
+    {"github_repo", "docs_site", "blog_feed", "wikipedia_page", "youtube_channel", "youtube_video"}
 )
 LOCAL_KINDS: frozenset[str] = frozenset({"local_path", "media_dir"})
 
@@ -35,6 +35,7 @@ class SourceKind(StrEnum):
     BLOG_FEED = "blog_feed"
     WIKIPEDIA_PAGE = "wikipedia_page"
     YOUTUBE_CHANNEL = "youtube_channel"
+    YOUTUBE_VIDEO = "youtube_video"
     LOCAL_PATH = "local_path"
     MEDIA_DIR = "media_dir"
 
@@ -64,6 +65,8 @@ class Source(BaseModel):
     """blog_feed only: maximum number of recent articles fetched per sync."""
     url_prefix: str | None = None
     """blog_feed only: optional URL substring/prefix filter for sitemap or HTML link discovery."""
+    transcript_url: str | None = None
+    """youtube_video only: optional companion official transcript page URL (e.g. Cloudflare Connect)."""
     sruth_vertical: str | None = None
     """Optional consumer vertical (e.g. cianfhoghlaim, sruth/ciancheiltis, sruth/cianchosaint, sruth/ciandlithe)."""
     notes: str | None = None
@@ -88,6 +91,16 @@ class Source(BaseModel):
             self.locator.startswith("UC") or self.locator.startswith("https://")
         ):
             raise ValueError(f"{self.id}: youtube_channel locator must be a 'UC...' channel ID or https URL")
+        if self.kind == SourceKind.YOUTUBE_VIDEO and not (
+            self.locator.startswith("https://www.youtube.com/watch?v=")
+            or self.locator.startswith("https://youtu.be/")
+            or (len(self.locator) == 11 and self.locator.replace("-", "").replace("_", "").isalnum())
+        ):
+            raise ValueError(
+                f"{self.id}: youtube_video locator must be a watch/youtu.be URL or 11-char video ID"
+            )
+        if self.transcript_url is not None and not self.transcript_url.startswith("https://"):
+            raise ValueError(f"{self.id}: transcript_url must be an https URL")
         if self.private and self.kind.value in NETWORK_KINDS:
             raise ValueError(f"{self.id}: private=true is only valid for local_path/media_dir")
         if self.clipping is not None and self.kind != SourceKind.WIKIPEDIA_PAGE:

@@ -10,8 +10,12 @@
 - {id: github.dlt-hub.dlt, kind: github_repo, domain: software_stack, title: dlt, locator: dlt-hub/dlt, clone: true, tags: [ingestion]}
 - {id: docs.dlthub.llms, kind: docs_site, domain: software_stack, title: dlt docs llms.txt, locator: "https://dlthub.com/docs/llms.txt", tags: [ingestion]}
 - {id: github.duckdb.duckdb, kind: github_repo, domain: software_stack, title: DuckDB, locator: duckdb/duckdb, tags: [sql]}
+- {id: github.duckdb.duckdb-wasm, kind: github_repo, domain: software_stack, title: DuckDB-Wasm (Browser Analytics), locator: duckdb/duckdb-wasm, tags: [sql, wasm, browser]}
 - {id: github.duckdb.ducklake, kind: github_repo, domain: software_stack, title: DuckLake, locator: duckdb/ducklake, tags: [lakehouse]}
+- {id: docs.ducklake.spec, kind: docs_site, domain: software_stack, title: DuckLake 1.0 Specification & Docs, locator: "https://ducklake.select/docs/stable/specification/introduction", tags: [lakehouse, duckdb]}
+- {id: github.motherduckdb.mcp-server-motherduck, kind: github_repo, domain: software_stack, title: MotherDuck Official MCP Server, locator: motherduckdb/mcp-server-motherduck, tags: [sql, cloud, mcp]}
 - {id: docs.motherduck.release-notes, kind: docs_site, domain: software_stack, title: MotherDuck release notes, locator: "https://motherduck.com/docs/about-motherduck/release-notes/", tags: [sql, cloud]}
+- {id: docs.motherduck.dives, kind: docs_site, domain: software_stack, title: MotherDuck Dives & Dive Apps Docs, locator: "https://motherduck.com/docs/key-tasks/ai-and-motherduck/dives/", tags: [sql, cloud, dives]}
 - {id: github.cocoindex-io.cocoindex, kind: github_repo, domain: software_stack, title: CocoIndex, locator: cocoindex-io/cocoindex, clone: true, tags: [indexing]}
 - {id: docs.cocoindex.llms-full, kind: docs_site, domain: software_stack, title: CocoIndex llms-full.txt, locator: "https://cocoindex.io/llms-full.txt", tags: [indexing]}
 - {id: github.lancedb.lancedb, kind: github_repo, domain: software_stack, title: LanceDB, locator: lancedb/lancedb, tags: [vector]}
@@ -52,7 +56,26 @@
 - {id: github.get-convex.convex-backend, kind: github_repo, domain: software_stack, title: Convex, locator: get-convex/convex-backend, tags: [web]}
 - {id: github.honojs.hono, kind: github_repo, domain: software_stack, title: Hono, locator: honojs/hono, tags: [web]}
 - {id: docs.hono.llms, kind: docs_site, domain: software_stack, title: Hono llms.txt, locator: "https://hono.dev/llms.txt", tags: [web]}
-- {id: github.tanstack.router, kind: github_repo, domain: software_stack, title: TanStack Router / Start, locator: TanStack/router, tags: [web]}
+- {id: github.tanstack.router, kind: github_repo, domain: software_stack, title: TanStack Router / Start, locator: TanStack/router, clone: true, tags: [web, tanstack, tanstack-start, routing]}
+# --- TanStack Full Ecosystem (Dec 2026 re-prioritisation) -------------------
+- {id: youtube.video.tanstack-connect-2026, kind: youtube_video, domain: software_stack, sruth_vertical: cianfhoghlaim, title: "TanStack Start, and the rest of the TanStack ecosystem (Tanner Linsley, Connect 2026)", locator: "https://www.youtube.com/watch?v=8nPhhhzd_pA", transcript_url: "https://www.cloudflare.com/connect/2026/session/tanstack-start-and-the-rest-of-the-tanstack-ecosystem", tags: [youtube, web, tanstack, tanstack-start, tanstack-intent, agents, cloudflare]}
+- {id: docs.tanstack.llms, kind: docs_site, domain: software_stack, title: TanStack Ecosystem llms.txt, locator: "https://tanstack.com/llms.txt", tags: [web, tanstack]}
+- {id: docs.cloudflare.workers-tanstack-start, kind: docs_site, domain: software_stack, title: Cloudflare Workers TanStack Start Guide, locator: "https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start/index.md", tags: [web, tanstack, tanstack-start, cloudflare]}
+- {id: blog.tanstack, kind: blog_feed, domain: software_stack, sruth_vertical: cianfhoghlaim, title: TanStack Official Blog, locator: "https://tanstack.com/rss.xml", max_posts: 15, tags: [web, tanstack, blog]}
+- {id: github.tanstack.query, kind: github_repo, domain: software_stack, title: TanStack Query, locator: TanStack/query, tags: [web, tanstack, async-state]}
+- {id: github.tanstack.db, kind: github_repo, domain: software_stack, title: TanStack DB, locator: TanStack/db, clone: true, tags: [web, tanstack, local-first, reactive-db]}
+- {id: github.tanstack.ai, kind: github_repo, domain: software_stack, title: TanStack AI, locator: TanStack/ai, clone: true, tags: [web, tanstack, agents, ai]}
+- {id: github.tanstack.table, kind: github_repo, domain: software_stack, title: TanStack Table, locator: TanStack/table, tags: [web, tanstack, datagrid]}
+- {id: github.tanstack.form, kind: github_repo, domain: software_stack, title: TanStack Form, locator: TanStack/form, tags: [web, tanstack, forms]}
+- {id: github.tanstack.virtual, kind: github_repo, domain: software_stack, title: TanStack Virtual, locator: TanStack/virtual, tags: [web, tanstack, virtualization]}
+- {id: github.tanstack.store, kind: github_repo, domain: software_stack, title: TanStack Store, locator: TanStack/store, tags: [web, tanstack, state]}
+- {id: github.tanstack.pacer, kind: github_repo, domain: software_stack, title: TanStack Pacer, locator: TanStack/pacer, tags: [web, tanstack, pacing, debounce, queue]}
+- {id: github.tanstack.hotkeys, kind: github_repo, domain: software_stack, title: TanStack Hotkeys, locator: TanStack/hotkeys, tags: [web, tanstack, keyboard, a11y]}
+- {id: github.tanstack.ranger, kind: github_repo, domain: software_stack, title: TanStack Ranger, locator: TanStack/ranger, tags: [web, tanstack, range-slider]}
+- {id: github.tanstack.devtools, kind: github_repo, domain: software_stack, title: TanStack Devtools, locator: TanStack/devtools, tags: [web, tanstack, devtools]}
+- {id: github.tanstack.config, kind: github_repo, domain: software_stack, title: TanStack Config, locator: TanStack/config, tags: [web, tanstack, build-tooling]}
+- {id: github.tanstack.intent, kind: github_repo, domain: software_stack, title: TanStack Intent (Agent Skills for npm Packages), locator: TanStack/intent, clone: true, tags: [web, tanstack, agent-skills, intent]}
+- {id: github.google-labs-code.stitch-skills, kind: github_repo, domain: software_stack, title: Google Stitch Skills (DESIGN.md & MCP UI workflows), locator: google-labs-code/stitch-skills, tags: [web, ui, design, stitch, agent-skills, mcp]}
 
 # --- Infrastructure & tooling -----------------------------------------------
 - {id: github.fosrl.pangolin, kind: github_repo, domain: software_stack, title: Pangolin, locator: fosrl/pangolin, tags: [infra]}

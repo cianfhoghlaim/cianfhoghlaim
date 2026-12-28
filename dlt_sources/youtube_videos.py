@@ -331,13 +331,22 @@ def youtube_videos_source(
     @dlt.resource(name="youtube_videos", write_disposition="merge", primary_key="video_id")
     def youtube_videos() -> Iterator[YouTubeVideoRow]:
         for entry in watchlist:
-            channel_id = entry.get("channel_id")
-            if not channel_id:
-                continue
-            max_v = max_videos_per_channel or entry.get("max_videos") or 5
             label = entry.get("label")
+            explicit_url = entry.get("video_url") or (
+                f"https://www.youtube.com/watch?v={entry['video_id']}"
+                if entry.get("video_id")
+                else None
+            )
+            if explicit_url:
+                urls: Iterator[str] = iter([str(explicit_url)])
+            else:
+                channel_id = entry.get("channel_id")
+                if not channel_id:
+                    continue
+                max_v = max_videos_per_channel or entry.get("max_videos") or 5
+                urls = _channel_video_urls(channel_id, max_v)
 
-            for url in _channel_video_urls(channel_id, max_v):
+            for url in urls:
                 try:
                     info = _yt_dlp_dump_json(url)
                 except RuntimeError:

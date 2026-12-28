@@ -13,5 +13,41 @@
         ]
       }
     ]
+  },
+  "cianfhoghlaim-formative-pedagogy": {
+    "enabled": true,
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 ../scripts/hooks/antigravity_context_inject.py",
+        "timeout": 3
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python3 ../scripts/hooks/antigravity_context_inject.py",
+        "timeout": 3
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ../scripts/hooks/antigravity_formative_capture.py",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 ../scripts/hooks/antigravity_formative_capture.py",
+        "timeout": 5
+      }
+    ]
   }
 }

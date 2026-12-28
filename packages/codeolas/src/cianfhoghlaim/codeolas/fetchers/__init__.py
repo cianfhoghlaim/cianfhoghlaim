@@ -33,6 +33,7 @@ def fetch(source: Source, client: httpx.Client) -> Snapshot:
         SourceKind.BLOG_FEED: blog.fetch,
         SourceKind.WIKIPEDIA_PAGE: wikipedia.fetch,
         SourceKind.YOUTUBE_CHANNEL: youtube.fetch,
+        SourceKind.YOUTUBE_VIDEO: youtube.fetch_video,
         SourceKind.LOCAL_PATH: local.fetch,
         SourceKind.MEDIA_DIR: media.fetch,
     }

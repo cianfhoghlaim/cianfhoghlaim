@@ -18,6 +18,7 @@ import {
   useShowcaseSnapshot,
 } from "../components/demo/sections";
 import { SectionErrorBoundary } from "../components/demo/shared";
+import { TanStackEcosystemSection } from "../components/demo/TanStackEcosystemSection";
 
 export const DEMO_SECTIONS = [
   { id: "pipeline", label: "Pipeline" },
@@ -28,6 +29,7 @@ export const DEMO_SECTIONS = [
   { id: "notebooks", label: "Notebooks" },
   { id: "atlas", label: "Atlas" },
   { id: "cianchosaint", label: "Political research" },
+  { id: "tanstack", label: "TanStack & Pedagogy" },
 ] as const;
 
 function currentHashId(): string {
@@ -72,8 +74,13 @@ export function InteractiveDemoPage(): React.ReactElement {
 
   return (
     <div className="min-w-0 max-w-full space-y-10">
-      <header className="space-y-2.5 border-b border-[var(--cf-border)] pb-5">
-        <div className="cf-eyebrow">Live Snapshot · Read-Only</div>
+      <header className="space-y-3 border-b border-[var(--cf-border)] pb-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="cf-eyebrow">Live Snapshot · Read-Only</span>
+          <span className="cf-chip font-mono text-[10px] tabular-nums">
+            {DEMO_SECTIONS.length} sections
+          </span>
+        </div>
         <h1 className="cf-display text-3xl font-bold tracking-tight text-[var(--cf-text)]">
           Interactive demo
         </h1>
@@ -83,9 +90,10 @@ export function InteractiveDemoPage(): React.ReactElement {
           section names the directories that produce it and links to them in the{" "}
           <a href="/repo" className="cf-link font-semibold hover:underline">repository explorer</a>.
         </p>
-        <p className="max-w-3xl rounded-lg border border-[var(--cf-gold)]/40 bg-[var(--cf-surface-2)] px-3 py-2 text-xs text-[var(--cf-text)]">
-          <span className="font-semibold text-[var(--cf-gold)]">Rough preview:</span>{" "}
-          this interface is a working sketch shared to explain the project, not a final design.
+        <p className="max-w-3xl rounded-lg border border-[var(--cf-gold-border)] bg-[var(--cf-gold-bg)] px-3 py-2 text-xs text-[var(--cf-warn-text)]">
+          <span className="font-semibold">Honest edge preview:</span>{" "}
+          static snapshots and Pyodide WASM notebooks load directly from Cloudflare edge assets;
+          live Hono control-plane mutations and Zone-B vaults remain strictly behind Pangolin VPN.
         </p>
       </header>
 
@@ -135,6 +143,9 @@ export function InteractiveDemoPage(): React.ReactElement {
       </SectionErrorBoundary>
       <SectionErrorBoundary title="Elections & political research section">
         <CianchosaintSection />
+      </SectionErrorBoundary>
+      <SectionErrorBoundary title="TanStack ecosystem & recursive pedagogy section">
+        <TanStackEcosystemSection />
       </SectionErrorBoundary>
     </div>
   );

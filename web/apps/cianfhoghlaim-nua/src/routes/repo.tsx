@@ -26,6 +26,7 @@ import {
   topLanguages,
   useRepoSnapshot,
 } from "../components/repo";
+import { RepoPedagogyPanel } from "../components/repo/RepoPedagogyPanel";
 
 export function RepoExplorerPage(): React.ReactElement {
   const searchStr = useRouterState({ select: (s) => s.location.searchStr });
@@ -284,6 +285,9 @@ export function RepoExplorerPage(): React.ReactElement {
 
             {/* Pipeline explanation & inline code preview */}
             <CodePreviewPanel previewUrl={activeNode.previewUrl} dirPath={activePath} />
+
+            {/* Recursive formative pedagogy lessons for this directory */}
+            <RepoPedagogyPanel dirPath={activePath} />
 
             {/* Embedded README */}
             <ReadmeViewer

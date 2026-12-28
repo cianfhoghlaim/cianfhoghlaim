@@ -23,7 +23,10 @@
       "!**/downloads",
       "!**/dlthub",
       "!**/.cocoindex_code",
-      "!**/ic-web-components"
+      "!**/ic-web-components",
+      "!**/public/notebooks/**/wasm",
+      "!**/public/assets",
+      "!**/public/repo-explorer"
     ]
   },
   "formatter": {

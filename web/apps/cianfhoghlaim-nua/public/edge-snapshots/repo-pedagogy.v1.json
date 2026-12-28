@@ -1,0 +1,91 @@
+{
+  "schema_version": "repo-pedagogy.v1",
+  "generated_at": "2026-12-28T18:22:20Z",
+  "privacy_posture": "zero_egress_sanitized",
+  "summary": {
+    "total_episodes": 0,
+    "total_plan_revisions": 0,
+    "total_verification_runs": 0,
+    "total_learning_outcomes": 5,
+    "evidence_rungs": {
+      "RUNG_4_PROPERTY_AND_CONFORMANCE_VERIFIED": 4,
+      "RUNG_5_GITOPS_PRODUCTION_ATTESTED": 1
+    },
+    "primm_stages": {
+      "MAKE": 5
+    }
+  },
+  "outcomes": [
+    {
+      "outcome_id": "seed-tanstack-start",
+      "directory_scope": "web/apps/cianfhoghlaim-nua",
+      "primm_stage": "MAKE",
+      "evidence_rung": "RUNG_4_PROPERTY_AND_CONFORMANCE_VERIFIED",
+      "competencies": [
+        "BEING_CREATIVE",
+        "COMMUNICATING",
+        "THINKING_AND_SOLVING_PROBLEMS"
+      ],
+      "pitfall_observed": "Installing @tanstack/* packages without wiring plugins/hooks leaves apps on imperative SPA routing and manual URLSearchParams.",
+      "corrective_pattern": "Wire Zod-validated search params, Query options, TanStack DB live collections, Virtualized Table, Pacer, Hotkeys, Ranger, Form, Store, AI, Devtools, and Intent together.",
+      "evidence_commit_sha": "dec-2026",
+      "recorded_at": "2026-12-28T18:22:20.045236+00:00"
+    },
+    {
+      "outcome_id": "seed-codeolas-youtube",
+      "directory_scope": "packages/codeolas",
+      "primm_stage": "MAKE",
+      "evidence_rung": "RUNG_4_PROPERTY_AND_CONFORMANCE_VERIFIED",
+      "competencies": [
+        "MANAGING_LEARNING_AND_SELF",
+        "THINKING_AND_SOLVING_PROBLEMS"
+      ],
+      "pitfall_observed": "Channel-only Atom feeds miss landmark single conference talks and fail when yt-dlp is absent in CI.",
+      "corrective_pattern": "Use kind: youtube_video with 3-stage pure-HTTP transcript cascade (companion transcript_url -> watch-page captions XML -> optional yt-dlp VTT).",
+      "evidence_commit_sha": "dec-2026",
+      "recorded_at": "2026-12-28T18:22:20.045236+00:00"
+    },
+    {
+      "outcome_id": "seed-cocoindex-14",
+      "directory_scope": "cocoindex_flows/local",
+      "primm_stage": "MAKE",
+      "evidence_rung": "RUNG_4_PROPERTY_AND_CONFORMANCE_VERIFIED",
+      "competencies": [
+        "THINKING_AND_SOLVING_PROBLEMS",
+        "MANAGING_LEARNING_AND_SELF"
+      ],
+      "pitfall_observed": "Legacy walk_dir(refresh_interval=...) fails CocoIndex 1.4 R6 API scan.",
+      "corrective_pattern": "Use _shared/live.py live_walk(), __coco_memo_type_id__, and App.update(component_selector=...) for targeted incremental updates.",
+      "evidence_commit_sha": "dec-2026",
+      "recorded_at": "2026-12-28T18:22:20.045236+00:00"
+    },
+    {
+      "outcome_id": "seed-hooks-zero-egress",
+      "directory_scope": ".agents/hooks",
+      "primm_stage": "MAKE",
+      "evidence_rung": "RUNG_4_PROPERTY_AND_CONFORMANCE_VERIFIED",
+      "competencies": [
+        "PARTICIPATING_IN_SOCIETY",
+        "MANAGING_LEARNING_AND_SELF"
+      ],
+      "pitfall_observed": "Running LLMs or embeddings synchronously inside Antigravity hooks stalls tool loops and risks egressing stedding/ context.",
+      "corrective_pattern": "Keep hooks O(1) (<150 ms), fail-open, raw telemetry air-gapped in stedding/dev_telemetry/, and BAML synthesis pinned to Tier-3 local Gemma 4 (:8888).",
+      "evidence_commit_sha": "dec-2026",
+      "recorded_at": "2026-12-28T18:22:20.045236+00:00"
+    },
+    {
+      "outcome_id": "seed-pangolin-4gate",
+      "directory_scope": "bonneagar/pangolin",
+      "primm_stage": "MAKE",
+      "evidence_rung": "RUNG_5_GITOPS_PRODUCTION_ATTESTED",
+      "competencies": [
+        "PARTICIPATING_IN_SOCIETY",
+        "WORKING_WITH_OTHERS"
+      ],
+      "pitfall_observed": "docker compose up alone on arm1-oci produces 404/502 because newt mounts no Docker socket.",
+      "corrective_pattern": "Always enforce the 4-gate Pangolin deploy invariant: preflight, newt_default healthy, flat placeholder apply-blueprint.sh, and live HTTPS non-404/502 probe.",
+      "evidence_commit_sha": "dec-2026",
+      "recorded_at": "2026-12-28T18:22:20.045236+00:00"
+    }
+  ]
+}

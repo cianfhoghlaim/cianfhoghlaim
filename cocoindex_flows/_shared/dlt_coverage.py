@@ -37,6 +37,21 @@ class DltDomainCoverage:
 
 
 DLT_TO_COCOINDEX_COVERAGE: tuple[DltDomainCoverage, ...] = (
+    DltDomainCoverage(
+        domain="local/dev_pedagogy",
+        dlt_path="dlt_sources/local/dev_pedagogy_source.py",
+        coco_module="cocoindex_flows.local.dev_formative_indexing",
+        ducklake_tables=(
+            "cianfhoghlaim.dev_analytics.dev_episodes",
+            "cianfhoghlaim.dev_analytics.plan_revisions",
+            "cianfhoghlaim.dev_analytics.verification_runs",
+            "cianfhoghlaim.dev_analytics.formative_learning_outcomes",
+        ),
+        lancedb_table="dev_formative_chunks",
+        sensitivity_tier="internal",
+        status="covered",
+        notes="Zero-egress local telemetry; sanitized ledger exported to docs/SELF-REFERENTIAL-ENGINEERING-LEDGER.md.",
+    ),
     # --- British Isles ---
     DltDomainCoverage(
         domain="british_isles/republic_of_ireland/education",
