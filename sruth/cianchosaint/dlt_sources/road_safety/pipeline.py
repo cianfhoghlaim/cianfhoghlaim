@@ -340,6 +340,9 @@ def _discover_local_gemma4_model(base_url: str, api_key: str) -> str:
     return fallback
 
 
+_DEFAULT_GEMINI_API_ORIGIN = "https://generativelanguage.googleapis.com"
+
+
 def _try_vlm_endpoint_extract(
     jpeg_bytes: bytes,
     *,
@@ -358,7 +361,11 @@ def _try_vlm_endpoint_extract(
     else:
         gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
         if gemini_key:
-            target_url = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+            gemini_base = os.getenv(
+                "GEMINI_OPENAI_BASE_URL",
+                f"{_DEFAULT_GEMINI_API_ORIGIN}/v1beta/openai",
+            ).rstrip("/")
+            target_url = f"{gemini_base}/chat/completions"
             api_key = gemini_key
             model_id = MODEL_REGISTRY.resolve("text_llm", "default")
         else:

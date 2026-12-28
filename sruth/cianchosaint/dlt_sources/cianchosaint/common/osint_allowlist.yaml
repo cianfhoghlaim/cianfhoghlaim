@@ -877,3 +877,18 @@ entries:
   jurisdiction: "scotland"
   cohort: "british_isles_cyber_defence"
   note: "Official Scottish public-sector cyber resilience and SC3 coordination portal."
+
+# === BRITISH ISLES POLITICAL PARTY LOCAL BRANCHES ===
+- url: "https://www.liverlibdems.org.uk/"
+  category: politician_party_profile
+  body: "Liverpool Liberal Democrats (local branch)"
+  jurisdiction: "england"
+  cohort: "political_accountability"
+  note: "Public-facing Liverpool Liberal Democrats local branch portal (May 2027 local priority)."
+
+- url: "https://www.liverlibdems.org.uk/news"
+  category: politician_party_profile
+  body: "Liverpool Liberal Democrats — News (local branch)"
+  jurisdiction: "england"
+  cohort: "political_accountability"
+  note: "Public-facing Liverpool Liberal Democrats local branch news feed (May 2027 local priority)."

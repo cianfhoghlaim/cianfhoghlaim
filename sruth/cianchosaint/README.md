@@ -15,6 +15,9 @@ It ships a permissive-internal BUSL-1.1 grant covering every governmental body o
 - [Why read this README](#why-read-this-readme)
 - [Why Google DeepMind + Apple Silicon Anchor CIANCHOSAINT](#why-google-deepmind--apple-silicon-anchor-cianchosaint)
 - [Secure Intranet Private-Clone & Agency Tangents](docs/SECURE-INTRANET-CLONE-AND-TANGENTS-PLAYBOOK.md) — air-gap bootstrap (`scripts/intranet_airgap_bootstrap.py`), private `intranet_sources_overlay.yaml`, Bailo v2 / Gaffer Sub-Judice / 5x5x5 NIM SQLite governance, investigator-side IPA/COPO/EU e-Evidence workbench, and self-directed tangent scaffolder
+  - [Architecture Diagrams & Pipelines](docs/ARCHITECTURE-DIAGRAMS-AND-PIPELINES.md) — modularity boundaries, 7 core pipelines, Gemini vs local Gemma 4 routing, and data-diode clone flows
+  - [UK / ROI / NI / England Cyber & Gemini Contrast · Compare · Converge](docs/UK-ROI-NI-ENGLAND-CYBER-GEMINI-CONTRAST-CONVERGE.md) — institutional, statutory, AI/hardware sovereignty, and convergence analysis
+  - [Modularity & Tri-Jurisdiction Intranet Case Studies](docs/case-study/modularity-and-tri-jurisdiction-intranet-case-studies.md) — 4 end-to-end worked Python & CLI case studies (`IE`, `NI`, `EN`/`WL`, and shared air-gapped enclave)
 - [The 10 user types — find your journey](#the-10-user-types--find-your-journey)
   - [1. Active Garda detective (CIANCHOSAINT-GA)](#1-active-garda-detective-cianchosaint-ga)
   - [2. Active PSNI officer (CIANCHOSAINT-PSNI)](#2-active-psni-officer-cianchosaint-psni)
