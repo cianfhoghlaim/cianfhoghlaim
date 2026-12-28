@@ -620,7 +620,17 @@ For each crime type, the workflow is the same:
 
 ### §9.1 — Canonical docs (read these first)
 
-- README.md · AGENTS.md · LICENSE.md · docs/USAGE-GUIDELINES.md · docs/HOW-BRITISH-ISLES-INTELLIGENCE-DEFENCE-POLICING-ENTITIES-USE-CIANCHOSAINT.md · docs/DEPLOYMENT.md · docs/DEMO-PATHS.md · docs/LIVE-DEPLOYMENT-PLAN.md · docs/DEPLOYMENT-SCREENSHOTS.md · docs/configuration-surface.md
+- README.md · AGENTS.md · LICENSE.md · docs/USAGE-GUIDELINES.md · docs/HOW-BRITISH-ISLES-INTELLIGENCE-DEFENCE-POLICING-ENTITIES-USE-CIANCHOSAINT.md · docs/SECURE-INTRANET-CLONE-AND-TANGENTS-PLAYBOOK.md · docs/DEPLOYMENT.md · docs/DEMO-PATHS.md · docs/LIVE-DEPLOYMENT-PLAN.md · docs/DEPLOYMENT-SCREENSHOTS.md · docs/configuration-surface.md
+
+### §9.1b — Automated Air-Gapped Intranet Tangent Scaffolder
+
+For British-Isles agencies cloning privately onto a zero-egress intranet, skip manual file copying and run:
+
+```bash
+python3 sruth/cianchosaint/scripts/intranet_airgap_bootstrap.py scaffold-tangent \
+  --agency psni --tangent-name spo_multilocus_triage --jurisdiction NI \
+  --clearance RESTRICTED --output-dir ./tangents/psni_spo_multilocus_triage
+```
 
 ### §9.2 — Per-topic docs
 

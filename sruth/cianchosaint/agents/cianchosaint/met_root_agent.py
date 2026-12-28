@@ -81,6 +81,22 @@ from .tools.federated_datasite_tools import (
 )
 from .tools.foia_request import foia_request, foia_request_tool
 from .tools.force_lookup import force_lookup, force_lookup_tool
+from .tools.intranet_investigator_tools import (
+    build_spo_readiness_dossier,
+    build_spo_readiness_dossier_tool,
+    check_bailo_and_sub_judice_gate,
+    check_bailo_and_sub_judice_gate_tool,
+    draft_platform_production_order,
+    draft_platform_production_order_tool,
+    query_oversight_and_devolved_sources,
+    query_oversight_and_devolved_sources_tool,
+    sanitize_chat_export,
+    sanitize_chat_export_tool,
+    stratify_group_topology,
+    stratify_group_topology_tool,
+    triage_suspected_counterfeit_device,
+    triage_suspected_counterfeit_device_tool,
+)
 from .tools.met_form_fill import met_form_fill, met_form_fill_tool
 from .tools.pdf_reference_search import pdf_reference_search, pdf_reference_search_tool
 from .tools.road_traffic_report_tools import ingest_force_watchlist_observation
@@ -97,6 +113,8 @@ _MET_PUBLIC_ADK_TOOLS = [
     evaluate_defi_liquidation_fragility_tool,
     inspect_datasite_mock_twin_tool,
     query_british_isles_cyber_lessons_tool,
+    query_oversight_and_devolved_sources_tool,
+    check_bailo_and_sub_judice_gate_tool,
 ]
 _MET_INTERNAL_ADK_TOOLS = [
     cyberchef_execute_tool,
@@ -111,8 +129,15 @@ _MET_INTERNAL_ADK_TOOLS = [
     scrub_release_spreadsheet_tool,
     analyze_nearby_device_certs_and_rf_tool,
     verify_multimodal_media_authenticity_tool,
+    stratify_group_topology_tool,
+    sanitize_chat_export_tool,
+    triage_suspected_counterfeit_device_tool,
 ]
-_MET_RESTRICTED_ADK_TOOLS = [stroom_query_tool]
+_MET_RESTRICTED_ADK_TOOLS = [
+    stroom_query_tool,
+    draft_platform_production_order_tool,
+    build_spo_readiness_dossier_tool,
+]
 
 _MET_PUBLIC_AGNO_TOOLS = [
     met_form_fill,
@@ -124,6 +149,8 @@ _MET_PUBLIC_AGNO_TOOLS = [
     evaluate_defi_liquidation_fragility,
     inspect_datasite_mock_twin,
     query_british_isles_cyber_lessons,
+    query_oversight_and_devolved_sources,
+    check_bailo_and_sub_judice_gate,
 ]
 _MET_INTERNAL_AGNO_TOOLS = [
     cyberchef_execute,
@@ -139,8 +166,15 @@ _MET_INTERNAL_AGNO_TOOLS = [
     scrub_release_spreadsheet,
     analyze_nearby_device_certs_and_rf,
     verify_multimodal_media_authenticity,
+    stratify_group_topology,
+    sanitize_chat_export,
+    triage_suspected_counterfeit_device,
 ]
-_MET_RESTRICTED_AGNO_TOOLS = [stroom_query]
+_MET_RESTRICTED_AGNO_TOOLS = [
+    stroom_query,
+    draft_platform_production_order,
+    build_spo_readiness_dossier,
+]
 
 
 def build_met_root_agent(

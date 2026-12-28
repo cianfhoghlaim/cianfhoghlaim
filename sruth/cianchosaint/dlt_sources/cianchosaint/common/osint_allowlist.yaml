@@ -20,6 +20,16 @@ category: cianchosaint_osint_allowlist
 description: Canonical OSINT allowlist for cianchosaint. Every DLT source URL must appear here or scripts/lint_license.py
   exits 1. Every entry MUST reference a British Isles public-sector body per LICENSE.md.
 entries:
+- category: police_oversight
+  body: Fiosrú (Office of the Police Ombudsman, ROI)
+  jurisdiction: ie
+  note: Independent statutory oversight of An Garda Síochána; public-facing OSINT only
+  source_url: https://www.fiosru.ie/
+- category: police_oversight
+  body: Police Ombudsman for Northern Ireland (PONI)
+  jurisdiction: ni
+  note: Independent statutory oversight of PSNI; public-facing OSINT only
+  source_url: https://www.policeombudsman.org/
 - category: intelligence_agency
   body: MI5 (Security Service)
   jurisdiction: uk

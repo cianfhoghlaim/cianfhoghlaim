@@ -60,6 +60,12 @@ If you're already comfortable with Docker + Git + YAML + Python, the entire setu
 - **Components:** `mise run core` + CCC indexing + opencode + openspec
 - **Live deployment:** `git clone` → `mise install` → `mise run core` → `openspec list` → `bun run ccc:init`
 
+### §3.4 — Secure intranet air-gapped agency footprint (zero egress)
+- **Who:** An Garda Síochána (GNCCB/SDU), PSNI (Centralized Digital Intelligence Team), Met Police, Police Scotland, MoD Police (`MDP`), MI5 (incl. Palace Barracks NI), GCHQ, NCA, HMGCC, JIO, and Irish Defence Forces (`J2`/CIS)
+- **Components:** `git bundle` mirror + offline wheelhouse + **Sovereign Gemma 4** (`26B-A4B`, `E4B`, `E2B`, `embeddinggemma-2`) + `DurableIntranetCaseStore` (SQLite WAL 5x5x5 NIM + Stroom sink) + Bailo v2 + Gaffer `BUSL-1.1`/Sub-Judice Firewall + `intranet_sources_overlay.yaml`
+- **Cloud dependencies:** **NONE** (drops SaaS `motherduck`, external `github`, and external cloud LLM APIs when `INTRANET_AIRGAP_MODE=1`)
+- **Playbook & CLI:** [`SECURE-INTRANET-CLONE-AND-TANGENTS-PLAYBOOK.md`](SECURE-INTRANET-CLONE-AND-TANGENTS-PLAYBOOK.md) · [`../scripts/intranet_airgap_bootstrap.py`](../scripts/intranet_airgap_bootstrap.py)
+
 ## §4 — The 13 stacks
 
 The 13 stacks deploy in order (per DEPLOYMENT.md §2):
@@ -234,30 +240,16 @@ Examples:
 
 At https://github.com/cianfhoghlaim/cianchosaint/issues
 
-## §10 — The 4-tier provider chain (config overview)
+## §10 — The sovereign model chain (December 2026 Bailo v2 posture)
 
-Per USAGE-GUIDELINES.md §2, every LLM call routes through this priority chain:
+Retired third-party/cloud entries (`minimax-m3`, `gemini-2.5-pro`) have been removed from `dlt_sources/cianchosaint/uk/bailo/model_registry.py`. Every model call now resolves through the Bailo v2 state machine (`BailoApprovalWorkflow`):
 
-| Tier | Provider | When to use | Cost |
+| Tier | Model ID | When to use | Egress |
 |---|---|---|---|
-| 1 (PRIMARY) | **Unsloth Studio** (local API at http://unsloth-serve:8889/api/v1) | Local inference (self-hosted + sovereign) | $0/month |
-| 2 | **LiteLLM Proxy** (litellm.cianfhoghlaim.ie) | Cloud proxy (the 76-entry MODEL_REGISTRY) | Variable |
-| 3 | **MiniMax Token Plan** (direct API at api.minimax.io/v1) | Direct API for MiniMax coding plan users | Variable |
-| 4 (LAST RESORT) | **Gemini API** (generativelanguage.googleapis.com) | Last resort only | Variable |
-
-Per-deployment overrides via deployment-choice.yaml:
-
-```yaml
-provider_chain:
-  - unsloth_studio
-  - litellm
-  - minimax_token_plan
-  - gemini_api
-
-per_force_overrides:
-  psni:
-    provider_chain: [litellm]
-```
+| **High-Side Local (`INTRANET_APPROVED`)** | `unsloth_studio/gemma-4-26b-a4b-it-gguf` | `INTERNAL` / `RESTRICTED` analysis & air-gapped intranets | **Local only** |
+| **Apple Silicon Edge (`INTRANET_APPROVED`)** | `apple_mlx/gemma-4-e4b-it-4bit` · `apple_coreml/gemma-4-e2b-it-4bit` | iPadOS / iOS field policing RF, cert & multimodal triage | **Local only** |
+| **Local Embedder (`INTRANET_APPROVED`)** | `cocoindex/embeddinggemma-2-768d` | Embedded LanceDB / CocoIndex v1.4 retrieval | **Local only** |
+| **Zone-A Public OSINT (`PUBLIC_OSINT_ONLY`)** | `google_ai_ultra/gemini-4-{carbon,neon,hydrogen}-aistudio` | Public-only OSINT (`ClearanceScope.PUBLIC`; **blocked** when `INTRANET_AIRGAP_MODE=1`) | External cloud |
 
 ## §11 — The OSINT ceiling + the British-Isles-only posture + the warrant-to-enforce
 

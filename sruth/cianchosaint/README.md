@@ -14,6 +14,7 @@ It ships a permissive-internal BUSL-1.1 grant covering every governmental body o
 
 - [Why read this README](#why-read-this-readme)
 - [Why Google DeepMind + Apple Silicon Anchor CIANCHOSAINT](#why-google-deepmind--apple-silicon-anchor-cianchosaint)
+- [Secure Intranet Private-Clone & Agency Tangents](docs/SECURE-INTRANET-CLONE-AND-TANGENTS-PLAYBOOK.md) — air-gap bootstrap (`scripts/intranet_airgap_bootstrap.py`), private `intranet_sources_overlay.yaml`, Bailo v2 / Gaffer Sub-Judice / 5x5x5 NIM SQLite governance, investigator-side IPA/COPO/EU e-Evidence workbench, and self-directed tangent scaffolder
 - [The 10 user types — find your journey](#the-10-user-types--find-your-journey)
   - [1. Active Garda detective (CIANCHOSAINT-GA)](#1-active-garda-detective-cianchosaint-ga)
   - [2. Active PSNI officer (CIANCHOSAINT-PSNI)](#2-active-psni-officer-cianchosaint-psni)

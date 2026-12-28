@@ -43,46 +43,18 @@ from dlt.common.typing import TDataItems
 logger = logging.getLogger(__name__)
 
 
-# The 4 tier-chain models registered in Bailo. Mirrors the
-# baml_src/_shared/provider_router.py:212-251 chain order.
-BAILO_TIER_CHAIN_MODELS: list[dict[str, str]] = [
-    {
-        "model_id": "unsloth_studio/minimax-m3",
-        "tier": "1_primary",
-        "provider": "unsloth_studio",
-        "model_name": "minimax-m3",
-        "provenance_repo": "https://github.com/unslothai/unsloth",
-        "provenance_image": "ghcr.io/cianfhoghlaim/unsloth-serve:minimax-m3",
-        "licence": "Apache-2.0",
-    },
-    {
-        "model_id": "litellm/minimax-m3",
-        "tier": "2",
-        "provider": "litellm",
-        "model_name": "minimax-m3",
-        "provenance_repo": "https://github.com/BerriAI/litellm",
-        "provenance_image": "ghcr.io/cianfhoghlaim/litellm:minimax-m3",
-        "licence": "BUSL-1.1",
-    },
-    {
-        "model_id": "minimax_token_plan/minimax-m3",
-        "tier": "3",
-        "provider": "minimax_token_plan",
-        "model_name": "minimax-m3",
-        "provenance_repo": "https://api.minimax.io/v1",
-        "provenance_image": "api://api.minimax.io/v1/models/minimax-m3",
-        "licence": "Commercial",
-    },
-    {
-        "model_id": "gemini_api/gemini-2.5-pro",
-        "tier": "4_last_resort",
-        "provider": "gemini_api",
-        "model_name": "gemini-2.5-pro",
-        "provenance_repo": "https://generativelanguage.googleapis.com",
-        "provenance_image": "api://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro",
-        "licence": "Commercial",
-    },
-]
+# The canonical Sovereign December 2026 tier-chain models registered in Bailo
+# (replaces retired foreign/cloud minimax-m3 and gemini-2.5-pro entries).
+try:
+    from ....meaisinfhoghlaim.intranet_governance.bailo_gaffer_intranet_gates import (
+        SOVEREIGN_BAILO_MODELS,
+    )
+except ImportError:  # pragma: no cover - when sruth/cianchosaint is top-level on sys.path
+    from sruth.cianchosaint.meaisinfhoghlaim.intranet_governance.bailo_gaffer_intranet_gates import (
+        SOVEREIGN_BAILO_MODELS,
+    )
+
+BAILO_TIER_CHAIN_MODELS: list[dict[str, str]] = list(SOVEREIGN_BAILO_MODELS)
 
 
 @dataclass

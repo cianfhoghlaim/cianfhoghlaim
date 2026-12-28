@@ -63,6 +63,22 @@ from .tools.federated_datasite_tools import (
     run_federated_cross_agency_training_tool,
 )
 from .tools.foia_request import foia_request, foia_request_tool
+from .tools.intranet_investigator_tools import (
+    build_spo_readiness_dossier,
+    build_spo_readiness_dossier_tool,
+    check_bailo_and_sub_judice_gate,
+    check_bailo_and_sub_judice_gate_tool,
+    draft_platform_production_order,
+    draft_platform_production_order_tool,
+    query_oversight_and_devolved_sources,
+    query_oversight_and_devolved_sources_tool,
+    sanitize_chat_export,
+    sanitize_chat_export_tool,
+    stratify_group_topology,
+    stratify_group_topology_tool,
+    triage_suspected_counterfeit_device,
+    triage_suspected_counterfeit_device_tool,
+)
 from .tools.ncsc_device_security_status import (
     ncsc_device_security_status,
     ncsc_device_security_status_tool,
@@ -81,6 +97,8 @@ _INTEL_BASE_ADK_TOOLS = [
     evaluate_defi_liquidation_fragility_tool,
     inspect_datasite_mock_twin_tool,
     query_british_isles_cyber_lessons_tool,
+    query_oversight_and_devolved_sources_tool,
+    check_bailo_and_sub_judice_gate_tool,
 ]
 _INTEL_INTERNAL_ADK_TOOLS = [
     cyberchef_execute_tool,
@@ -95,8 +113,15 @@ _INTEL_INTERNAL_ADK_TOOLS = [
     scrub_release_spreadsheet_tool,
     analyze_nearby_device_certs_and_rf_tool,
     verify_multimodal_media_authenticity_tool,
+    stratify_group_topology_tool,
+    sanitize_chat_export_tool,
+    triage_suspected_counterfeit_device_tool,
 ]
-_INTEL_RESTRICTED_ADK_TOOLS = [stroom_query_tool]
+_INTEL_RESTRICTED_ADK_TOOLS = [
+    stroom_query_tool,
+    draft_platform_production_order_tool,
+    build_spo_readiness_dossier_tool,
+]
 
 _INTEL_BASE_AGNO_TOOLS = [
     foia_request,
@@ -107,6 +132,8 @@ _INTEL_BASE_AGNO_TOOLS = [
     evaluate_defi_liquidation_fragility,
     inspect_datasite_mock_twin,
     query_british_isles_cyber_lessons,
+    query_oversight_and_devolved_sources,
+    check_bailo_and_sub_judice_gate,
 ]
 _INTEL_INTERNAL_AGNO_TOOLS = [
     cyberchef_execute,
@@ -121,8 +148,15 @@ _INTEL_INTERNAL_AGNO_TOOLS = [
     scrub_release_spreadsheet,
     analyze_nearby_device_certs_and_rf,
     verify_multimodal_media_authenticity,
+    stratify_group_topology,
+    sanitize_chat_export,
+    triage_suspected_counterfeit_device,
 ]
-_INTEL_RESTRICTED_AGNO_TOOLS = [stroom_query]
+_INTEL_RESTRICTED_AGNO_TOOLS = [
+    stroom_query,
+    draft_platform_production_order,
+    build_spo_readiness_dossier,
+]
 
 
 def build_intel_root_agent(
