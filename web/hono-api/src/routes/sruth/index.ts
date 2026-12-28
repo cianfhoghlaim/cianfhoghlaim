@@ -730,6 +730,95 @@ export const sruthRouter = new Hono()
     },
   )
 
+  .get(
+    "/ciandlithe/control-pane",
+    blockInPublicReadonlyMode,
+    requireAdminInProduction,
+    async (c) => {
+      const skip_probe = c.req.query("skip_probe") === "true";
+      try {
+        const data = (await runSruthBridge([
+          "ciandlithe-control-pane",
+          "--params-json",
+          JSON.stringify({ skip_probe }),
+        ])) as { ok?: boolean } & Record<string, unknown>;
+        return c.json(data);
+      } catch (err) {
+        return c.json(
+          { ok: false, error: err instanceof Error ? err.message : String(err) },
+          500,
+        );
+      }
+    },
+  )
+
+  .post(
+    "/ciandlithe/run-stage",
+    blockInPublicReadonlyMode,
+    requireAdminInProduction,
+    async (c) => {
+      const body = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
+      try {
+        const data = (await runSruthBridge([
+          "ciandlithe-run-stage",
+          "--payload-json",
+          JSON.stringify(body),
+        ])) as { ok?: boolean } & Record<string, unknown>;
+        return c.json(data);
+      } catch (err) {
+        return c.json(
+          { ok: false, error: err instanceof Error ? err.message : String(err) },
+          500,
+        );
+      }
+    },
+  )
+
+  .get(
+    "/ciandlithe/visualiser",
+    blockInPublicReadonlyMode,
+    requireAdminInProduction,
+    async (c) => {
+      const case_id = c.req.query("case_id") || "";
+      const umbrella_group = c.req.query("umbrella_group") || "";
+      try {
+        const data = (await runSruthBridge([
+          "ciandlithe-visualiser",
+          "--params-json",
+          JSON.stringify({ case_id, umbrella_group }),
+        ])) as { ok?: boolean } & Record<string, unknown>;
+        return c.json(data);
+      } catch (err) {
+        return c.json(
+          { ok: false, error: err instanceof Error ? err.message : String(err) },
+          500,
+        );
+      }
+    },
+  )
+
+  .post(
+    "/ciandlithe/duck-triad-query",
+    blockInPublicReadonlyMode,
+    requireAdminInProduction,
+    async (c) => {
+      const body = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
+      try {
+        const data = (await runSruthBridge([
+          "ciandlithe-duck-triad-query",
+          "--payload-json",
+          JSON.stringify(body),
+        ])) as { ok?: boolean } & Record<string, unknown>;
+        return c.json(data);
+      } catch (err) {
+        return c.json(
+          { ok: false, error: err instanceof Error ? err.message : String(err) },
+          500,
+        );
+      }
+    },
+  )
+
   // Túatha (PUBLIC CC-BY-SA-4.0): Dual-World Modern Syllabus <-> Historical Éire Atlas
   .get("/tuatha/historical-atlas", async (c) => {
     const era_id = c.req.query("era") || "era_2_early_medieval_tuatha";

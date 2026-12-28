@@ -420,6 +420,14 @@ def main() -> int:
     p_cproj.add_argument("--payload-json", required=True)
     p_cedisc = sub.add_parser("ciandlithe-email-discovery-stats")
     p_cedisc.add_argument("--params-json", default="{}")
+    p_ccpane = sub.add_parser("ciandlithe-control-pane")
+    p_ccpane.add_argument("--params-json", default="{}")
+    p_crstage = sub.add_parser("ciandlithe-run-stage")
+    p_crstage.add_argument("--payload-json", required=True)
+    p_cvis = sub.add_parser("ciandlithe-visualiser")
+    p_cvis.add_argument("--params-json", default="{}")
+    p_cdtq = sub.add_parser("ciandlithe-duck-triad-query")
+    p_cdtq.add_argument("--payload-json", required=True)
 
     args = parser.parse_args()
     if args.command == "cianchosaint-overview":
@@ -696,6 +704,14 @@ def main() -> int:
         return cmd_ciandlithe_case_projections(args)
     if args.command == "ciandlithe-email-discovery-stats":
         return cmd_ciandlithe_email_discovery_stats(args)
+    if args.command == "ciandlithe-control-pane":
+        return cmd_ciandlithe_control_pane(args)
+    if args.command == "ciandlithe-run-stage":
+        return cmd_ciandlithe_run_stage(args)
+    if args.command == "ciandlithe-visualiser":
+        return cmd_ciandlithe_visualiser(args)
+    if args.command == "ciandlithe-duck-triad-query":
+        return cmd_ciandlithe_duck_triad_query(args)
     if args.command == "classify-offence":
         return cmd_classify_offence(args)
     return 1
@@ -1188,6 +1204,102 @@ def cmd_ciandlithe_email_discovery_stats(args: argparse.Namespace) -> int:
     finally:
         conn.close()
     print(json.dumps(out, default=str))
+    return 0
+
+
+def cmd_ciandlithe_control_pane(args: argparse.Namespace) -> int:
+    from sruth.ciandlithe.case_studies.ciandlithe_duck_triad import (
+        ANALYSER_SQL_PRESETS,
+        get_control_pane_snapshot,
+    )
+
+    params = json.loads(args.params_json or "{}")
+    skip_probe = bool(params.get("skip_probe", False))
+    snap = get_control_pane_snapshot(skip_probe=skip_probe)
+    snap["sql_presets"] = list(ANALYSER_SQL_PRESETS)
+    print(json.dumps(snap, default=str))
+    return 0
+
+
+def cmd_ciandlithe_run_stage(args: argparse.Namespace) -> int:
+    from types import SimpleNamespace
+
+    from sruth.ciandlithe.case_studies.private_case_engine import (
+        DEFAULT_DLITHE_VAULT_ROOT,
+        DEFAULT_PRIVATE_CASES_DB,
+    )
+    from sruth.ciandlithe.case_studies.vault_cli import run_pipeline
+
+    allowed_stages = {
+        "intake",
+        "email-sync",
+        "extract-lexicon",
+        "discover-emails",
+        "case-stats",
+        "self-heal",
+    }
+    payload = json.loads(args.payload_json or "{}")
+    stage = str(payload.get("stage") or "").strip()
+    if stage not in allowed_stages:
+        print(json.dumps({"ok": False, "error": f"Disallowed stage: {stage!r}"}))
+        return 0
+
+    dry_run = bool(payload.get("dry_run", True))
+    case_id = str(payload.get("case_id") or "").strip() or None
+    limit_val = payload.get("limit")
+    limit = int(limit_val) if isinstance(limit_val, (int, float)) and int(limit_val) > 0 else None
+
+    ns = SimpleNamespace(
+        stage=stage,
+        vault_root=DEFAULT_DLITHE_VAULT_ROOT,
+        db_path=DEFAULT_PRIVATE_CASES_DB,
+        case_id=case_id,
+        out_dir=None,
+        dry_run=dry_run,
+        limit=limit,
+        max_pdfs=None,
+        no_diarization=True,
+    )
+    res = run_pipeline(ns)
+    print(json.dumps(res, default=str))
+    return 0
+
+
+def cmd_ciandlithe_visualiser(args: argparse.Namespace) -> int:
+    from sruth.ciandlithe.case_studies.ciandlithe_duck_triad import (
+        build_case_visualiser_payload,
+    )
+
+    params = json.loads(args.params_json or "{}")
+    case_id = str(params.get("case_id") or "").strip() or None
+    umbrella_group = str(params.get("umbrella_group") or "").strip() or None
+    payload = build_case_visualiser_payload(case_id=case_id, umbrella_group=umbrella_group)
+    print(json.dumps(payload, default=str))
+    return 0
+
+
+def cmd_ciandlithe_duck_triad_query(args: argparse.Namespace) -> int:
+    from sruth.ciandlithe.case_studies.ciandlithe_duck_triad import (
+        ANALYSER_SQL_PRESETS,
+        GuardedSqlError,
+        execute_guarded_vault_sql,
+    )
+
+    payload = json.loads(args.payload_json or "{}")
+    preset_id = str(payload.get("preset_id") or "").strip()
+    sql = str(payload.get("sql") or "").strip()
+    max_rows = int(payload.get("max_rows") or 250)
+    if preset_id and not sql:
+        match = next((p for p in ANALYSER_SQL_PRESETS if p["id"] == preset_id), None)
+        if not match:
+            print(json.dumps({"ok": False, "error": f"Unknown preset_id: {preset_id!r}"}))
+            return 0
+        sql = match["sql"]
+    try:
+        res = execute_guarded_vault_sql(sql=sql, max_rows=max_rows)
+        print(json.dumps(res, default=str))
+    except GuardedSqlError as exc:
+        print(json.dumps({"ok": False, "error": str(exc), "guarded_rejection": True}))
     return 0
 
 

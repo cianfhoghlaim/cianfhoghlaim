@@ -18,11 +18,14 @@ import {
   ApplicationStepsTimelinePanel,
   type TrackSummary,
 } from "./components/ApplicationStepsTimelinePanel";
+import { CaseVisualiserPanel } from "./components/CaseVisualiserPanel";
+import { ControlPanePanel } from "./components/ControlPanePanel";
 import {
   type CivilRewardsSummary,
   ConvictionsAndRewardsPanel,
   type CriminalConvictionRow,
 } from "./components/ConvictionsAndRewardsPanel";
+import { DuckTriadAnalyserPanel } from "./components/DuckTriadAnalyserPanel";
 import { EmailDiscoveryAndStatsPanel } from "./components/EmailDiscoveryAndStatsPanel";
 import {
   type CianchosaintOverview,
@@ -51,7 +54,10 @@ type WorkspaceTab =
   | "convictions_rewards"
   | "schema_map"
   | "dual_bundle_exporter"
-  | "email_discovery_stats";
+  | "email_discovery_stats"
+  | "control_pane"
+  | "visualiser"
+  | "analyser";
 
 interface CaseSummary {
   case_id: string;
@@ -145,9 +151,12 @@ interface BundleExportResponse {
 }
 
 const WORKSPACES: Array<{ id: WorkspaceTab; label: string; subtitle: string }> = [
+  { id: "control_pane", label: "★ Control Pane", subtitle: "12-gate flight + 8 email" },
   { id: "portfolio", label: "0. All-Cases Portfolio", subtitle: "All civil + criminal vault" },
   { id: "exhibit_tagger", label: "1. Exhibit Tagger", subtitle: "Keyset vault + HITL + :8888" },
   { id: "master_chronology", label: "2. Master Chronology", subtitle: "Multi-turn email timeline" },
+  { id: "visualiser", label: "★ Visualiser", subtitle: "Swimlane + graph + heatmap" },
+  { id: "analyser", label: "★ Analyser & NB", subtitle: "Duck Triad SQL + Marimo" },
   { id: "claim_matrix", label: "3. NI/ROI Claim Matrix", subtitle: "DDA 1995 vs Equal Status" },
   { id: "application_steps", label: "4. Draft Steps & Time", subtitle: "Gantt + limitation clocks" },
   { id: "convictions_rewards", label: "5. Convictions & Rewards", subtitle: "Max penalties + damages" },
@@ -547,41 +556,96 @@ export function CiandlitheWorkbenchStudioPage(): React.ReactElement {
     );
   });
 
+  const [themeMode, setThemeMode] = React.useState<"dark" | "light">("dark");
+
+  const cpMetaQ = useQuery<{
+    sql_presets?: Array<{ id: string; label: string; description: string; sql: string }>;
+    marimo_notebooks?: Array<{ id: string; title: string; rel_path: string; role: string; port: string }>;
+  }>({
+    queryKey: ["ciandlithe-control-pane-meta"],
+    queryFn: async () => {
+      const res = await fetch(`${getApiBaseUrl()}/api/sruth/ciandlithe/control-pane?skip_probe=true`);
+      if (!res.ok) return {};
+      return res.json();
+    },
+    staleTime: 60_000,
+  });
+
+  React.useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const inInput = target?.tagName === "INPUT" || target?.tagName === "TEXTAREA" || target?.tagName === "SELECT";
+      if (!e.shiftKey || inInput) return;
+      const k = e.key.toLowerCase();
+      if (k === "c") setWorkspace("control_pane");
+      else if (k === "v") setWorkspace("visualiser");
+      else if (k === "a") setWorkspace("analyser");
+      else if (k === "n") setWorkspace("email_discovery_stats");
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   return (
-    <div className="flex h-screen flex-col bg-slate-950 text-slate-100">
+    <div
+      className={`flex h-screen flex-col ${themeMode === "light" ? "light" : "dark"}`}
+      style={{ backgroundColor: "var(--cf-bg)", color: "var(--cf-text)" }}
+    >
       {/* Top Bar */}
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-slate-900 px-4 py-2.5">
+      <header
+        className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-2.5"
+        style={{ borderColor: "var(--cf-border)", backgroundColor: "var(--cf-surface)" }}
+      >
         <div className="flex items-center gap-3">
           <Link
             to={"/ciandlithe" as never}
-            className="rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700"
+            className="cf-btn-quiet text-xs"
           >
             ← BLIG v1 Hub
           </Link>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-sm font-bold text-white">
-                Ciandlithe 8-Workspace Legal &amp; Case Portfolio Studio
+              <h1 className="cf-display text-sm font-bold" style={{ color: "var(--cf-text)" }}>
+                Ciandlithe Duck Triad Legal Workbench
               </h1>
-              <span className="rounded bg-rose-500/20 px-2 py-0.5 text-[10px] font-semibold text-rose-200 ring-1 ring-rose-500/40">
+              <span
+                className="rounded px-2 py-0.5 text-[10px] font-semibold"
+                style={{ backgroundColor: "var(--cf-danger-bg)", color: "var(--cf-danger-text)" }}
+              >
                 ZONE B · AIR-GAPPED · GEMMA 4 :8888
               </span>
-              <span className="rounded bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold text-amber-200 ring-1 ring-amber-500/40">
+              <span
+                className="rounded px-2 py-0.5 text-[10px] font-semibold"
+                style={{ backgroundColor: "var(--cf-warn-bg)", color: "var(--cf-warn-text)" }}
+              >
                 analyst_review_required · NO AUTO-SUBMIT
               </span>
             </div>
-            <p className="text-[11px] text-slate-400">
-              {detailQ.data?.case.institution ?? "Loading local stedding/dlithe_vault cases…"}
+            <p className="text-[11px]" style={{ color: "var(--cf-text-muted)" }}>
+              {detailQ.data?.case.institution ?? "Connecting local stedding/dlithe_vault cases…"} · Hotkeys: Shift+C/V/A/N
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setThemeMode((m) => (m === "dark" ? "light" : "dark"))}
+            className="cf-btn-quiet text-xs"
+            aria-label="Toggle light or dark theme"
+          >
+            {themeMode === "dark" ? "Light Parchment" : "Dark Sea-Ink"}
+          </button>
           <select
             aria-label="Select private case study"
             value={caseId}
             onChange={(e) => setCaseId(e.target.value)}
-            className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100"
+            className="rounded border px-2.5 py-1.5 text-xs"
+            style={{
+              borderColor: "var(--cf-border)",
+              backgroundColor: "var(--cf-surface-2)",
+              color: "var(--cf-text)",
+            }}
           >
             {(casesQ.data?.cases ?? []).map((c) => (
               <option key={c.case_id} value={c.case_id}>
@@ -593,15 +657,19 @@ export function CiandlitheWorkbenchStudioPage(): React.ReactElement {
             type="button"
             onClick={() => exportScheduleMut.mutate()}
             disabled={exportScheduleMut.isPending}
-            className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+            className="cf-btn text-xs disabled:opacity-50"
           >
             {exportScheduleMut.isPending ? "Exporting…" : "Export Schedule (.md)"}
           </button>
         </div>
       </header>
 
-      {/* 5-Workspace Switcher Bar */}
-      <nav className="flex flex-wrap items-center gap-1.5 border-b border-slate-800 bg-slate-900/70 px-4 py-2">
+      {/* Mobile-Safe Workspace Switcher Bar (`overflow-x-auto` at 375px) */}
+      <nav
+        aria-label="Workbench workspaces"
+        className="flex items-center gap-1.5 overflow-x-auto border-b px-4 py-2"
+        style={{ borderColor: "var(--cf-border)", backgroundColor: "var(--cf-surface-2)" }}
+      >
         {WORKSPACES.map((ws) => {
           const active = workspace === ws.id;
           return (
@@ -609,15 +677,26 @@ export function CiandlitheWorkbenchStudioPage(): React.ReactElement {
               key={ws.id}
               type="button"
               onClick={() => setWorkspace(ws.id)}
-              className={
-                "rounded-md border px-3 py-1.5 text-left text-xs transition " +
-                (active
-                  ? "border-indigo-400 bg-indigo-600 text-white"
-                  : "border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800")
+              className="shrink-0 min-h-[40px] rounded-md border px-3 py-1.5 text-left text-xs transition"
+              style={
+                active
+                  ? {
+                      borderColor: "var(--cf-accent)",
+                      backgroundColor: "var(--cf-accent)",
+                      color: "#ffffff",
+                    }
+                  : {
+                      borderColor: "var(--cf-border)",
+                      backgroundColor: "var(--cf-surface)",
+                      color: "var(--cf-text)",
+                    }
               }
             >
               <div className="font-semibold">{ws.label}</div>
-              <div className={active ? "text-[10px] text-indigo-100" : "text-[10px] text-slate-500"}>
+              <div
+                className="text-[10px]"
+                style={{ color: active ? "rgba(255,255,255,0.85)" : "var(--cf-text-muted)" }}
+              >
                 {ws.subtitle}
               </div>
             </button>
@@ -1037,6 +1116,21 @@ export function CiandlitheWorkbenchStudioPage(): React.ReactElement {
           data={schemaQ.data ?? null}
           loading={schemaQ.isLoading}
           error={schemaQ.error ? (schemaQ.error as Error).message : null}
+        />
+      ) : null}
+
+      {workspace === "control_pane" ? (
+        <ControlPanePanel activeCaseId={caseId} />
+      ) : null}
+
+      {workspace === "visualiser" ? (
+        <CaseVisualiserPanel activeCaseId={caseId} />
+      ) : null}
+
+      {workspace === "analyser" ? (
+        <DuckTriadAnalyserPanel
+          presets={cpMetaQ.data?.sql_presets ?? []}
+          notebooks={cpMetaQ.data?.marimo_notebooks ?? []}
         />
       ) : null}
 

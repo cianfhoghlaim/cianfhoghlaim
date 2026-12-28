@@ -44,7 +44,12 @@ def _setup():
     )
 
     db_env = os.environ.get("CIANDLITHE_VAULT_DUCKDB_PATH", "").strip()
-    db_path = Path(db_env).expanduser() if db_env else None
+    if db_env:
+        db_path = Path(db_env).expanduser()
+    else:
+        _default_db = Path(__file__).resolve().parents[4] / "stedding" / "dlithe_vault" / "ciandlithe_private_cases.duckdb"
+        db_path = _default_db if _default_db.is_file() else None
+        db_env = str(_default_db) if db_path else ""
     db_available = bool(db_path and db_path.is_file())
 
     def query_df(sql: str) -> pd.DataFrame:

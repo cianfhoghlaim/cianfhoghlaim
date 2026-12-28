@@ -71,6 +71,9 @@ from sruth.ciandlithe.case_studies.bundle_exporters import (  # noqa: E402
 from sruth.ciandlithe.case_studies.case_statistical_planner import (  # noqa: E402
     compute_case_statistical_estimates,
 )
+from sruth.ciandlithe.case_studies.ciandlithe_duck_triad import (  # noqa: E402
+    run_private_self_healing_flight,
+)
 from sruth.ciandlithe.case_studies.email_evidence_loop import (  # noqa: E402
     run_email_evidence_discovery_loop,
 )
@@ -104,6 +107,7 @@ STAGES: tuple[str, ...] = (
     "extract-lexicon",
     "discover-emails",
     "case-stats",
+    "self-heal",
     "label",
     "export-order24",
     "export-criminal",
@@ -689,6 +693,20 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
                 stage_results[stage] = {
                     "stage": "case-stats",
                     **compute_case_statistical_estimates(db_path, case_id=args.case_id),
+                }
+        elif stage == "self-heal":
+            if args.dry_run:
+                stage_results[stage] = {
+                    "stage": "self-heal",
+                    "status": "dry_run",
+                    "db_path": str(db_path),
+                    "checks_planned": 12,
+                    "would_modify_db": False,
+                }
+            else:
+                stage_results[stage] = {
+                    "stage": "self-heal",
+                    **run_private_self_healing_flight(db_path, heal=True, export_private_snapshots=True),
                 }
         elif stage == "emails":
             stage_results[stage] = _run_emails(
