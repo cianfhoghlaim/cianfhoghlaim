@@ -20,6 +20,13 @@ from cianfhoghlaim.web3_credentials import (
     compute_merkle_root,
     verify_soulbound_credential,
 )
+from cianfhoghlaim.web3_credentials import (
+    BoundaryConstraint,
+    ContentDeclaration,
+    evaluate_peg_collateral_dynamics,
+    pchip_monotone_interp,
+    verify_semantic_coordination,
+)
 from mcp.server.mcpserver import MCPServer
 
 mcp = MCPServer(
@@ -146,6 +153,37 @@ def build_x402_challenge(
             }
         ],
     }
+
+
+@mcp.tool()
+def evaluate_peg_stability_and_slippage(
+    notional_knots: list[float],
+    slippage_bps_knots: list[float],
+    query_notionals: list[float],
+) -> dict[str, Any]:
+    """Compute monotone PCHIP liquidity slippage and 2D ODE peg-collateral equilibrium stability."""
+    vals = pchip_monotone_interp(notional_knots, slippage_bps_knots, query_notionals)
+    return {
+        "slippage_bps": [round(v, 4) for v in vals],
+        "peg_ode_stability": evaluate_peg_collateral_dynamics(),
+        "is_financial_advice": False,
+    }
+
+
+@mcp.tool()
+def verify_semantic_proof(
+    declaration_id: str,
+    source_json: str,
+    transformed_json: str,
+    required_fields: list[str] | None = None,
+) -> dict[str, Any]:
+    """Verify a 3-primitive SemanticVerificationProof over source and transformed JSON payloads."""
+    decl = ContentDeclaration.from_payload(declaration_id, json.loads(source_json))
+    constraint = BoundaryConstraint(
+        constraint_id=f"{declaration_id}:constraint",
+        required_fields=required_fields or [],
+    )
+    return verify_semantic_coordination(decl, json.loads(transformed_json), constraint).model_dump()
 
 
 def main() -> None:

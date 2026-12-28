@@ -18,6 +18,7 @@ It ships a permissive-internal BUSL-1.1 grant covering every governmental body o
   - [Architecture Diagrams & Pipelines](docs/ARCHITECTURE-DIAGRAMS-AND-PIPELINES.md) — modularity boundaries, 7 core pipelines, Gemini vs local Gemma 4 routing, and data-diode clone flows
   - [UK / ROI / NI / England Cyber & Gemini Contrast · Compare · Converge](docs/UK-ROI-NI-ENGLAND-CYBER-GEMINI-CONTRAST-CONVERGE.md) — institutional, statutory, AI/hardware sovereignty, and convergence analysis
   - [Modularity & Tri-Jurisdiction Intranet Case Studies](docs/case-study/modularity-and-tri-jurisdiction-intranet-case-studies.md) — 4 end-to-end worked Python & CLI case studies (`IE`, `NI`, `EN`/`WL`, and shared air-gapped enclave)
+  - [Mathematical Security Verification, Crypteolas & Gemini Titanium (`Fairwind Beacon`)](../../docs/MATHEMATICAL-SECURITY-CRYPTEOLAS-AND-TITANIUM.md) — `CS402`, `ST311/ST312`/`ISLP`, `MA378`, `MP491`/`MP307`, `CS4423` + Bailo v2 Fairwind Beacon / Gemma 4 dual-path routing
 - [The 10 user types — find your journey](#the-10-user-types--find-your-journey)
   - [1. Active Garda detective (CIANCHOSAINT-GA)](#1-active-garda-detective-cianchosaint-ga)
   - [2. Active PSNI officer (CIANCHOSAINT-PSNI)](#2-active-psni-officer-cianchosaint-psni)

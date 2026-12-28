@@ -23,6 +23,7 @@ class BailoApprovalState(StrEnum):
     DPIA_SIGNED = "dpia_signed"
     INTRANET_APPROVED = "intranet_approved"
     PUBLIC_OSINT_ONLY = "public_osint_only"
+    FAIRWIND_BEACON_VETTED = "fairwind_beacon_vetted"
     REVOKED = "revoked"
 
 
@@ -105,16 +106,33 @@ SOVEREIGN_BAILO_MODELS: list[dict[str, str]] = [
         "approval_state": BailoApprovalState.PUBLIC_OSINT_ONLY.value,
         "egress": "external_cloud",
     },
+    {
+        "model_id": "google_deepmind_fairwind/gemini-titanium",
+        "tier": "1_fairwind_beacon_cyber_defence",
+        "provider": "google_deepmind_fairwind",
+        "model_name": "gemini-titanium",
+        "provenance_repo": "https://deepmind.google/",
+        "provenance_image": "fairwind://beacon/gemini-titanium",
+        "licence": "Fairwind-Beacon-Vetted-Non-PII-Only",
+        "approval_state": BailoApprovalState.FAIRWIND_BEACON_VETTED.value,
+        "egress": "external_cloud",
+    },
 ]
 
 _ALLOWED_TRANSITIONS: dict[BailoApprovalState, frozenset[BailoApprovalState]] = {
     BailoApprovalState.DRAFT: frozenset({BailoApprovalState.SECURITY_REVIEW, BailoApprovalState.REVOKED}),
     BailoApprovalState.SECURITY_REVIEW: frozenset({BailoApprovalState.DPIA_SIGNED, BailoApprovalState.REVOKED}),
     BailoApprovalState.DPIA_SIGNED: frozenset(
-        {BailoApprovalState.INTRANET_APPROVED, BailoApprovalState.PUBLIC_OSINT_ONLY, BailoApprovalState.REVOKED}
+        {
+            BailoApprovalState.INTRANET_APPROVED,
+            BailoApprovalState.PUBLIC_OSINT_ONLY,
+            BailoApprovalState.FAIRWIND_BEACON_VETTED,
+            BailoApprovalState.REVOKED,
+        }
     ),
     BailoApprovalState.INTRANET_APPROVED: frozenset({BailoApprovalState.REVOKED}),
     BailoApprovalState.PUBLIC_OSINT_ONLY: frozenset({BailoApprovalState.REVOKED}),
+    BailoApprovalState.FAIRWIND_BEACON_VETTED: frozenset({BailoApprovalState.REVOKED}),
     BailoApprovalState.REVOKED: frozenset(),
 }
 

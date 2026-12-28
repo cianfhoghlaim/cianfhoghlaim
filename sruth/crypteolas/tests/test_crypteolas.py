@@ -93,11 +93,30 @@ def test_mcp_server_tools_execute() -> None:
 
 def test_adk_tools_bundle() -> None:
     tools = adk_tools.get_crypteolas_adk_tools()
-    assert len(tools) == 4
+    assert len(tools) == 7
     res = adk_tools.crypteolas_hash_evidence({"subject": "gaeilge", "level": "HL"})
     assert res["evidence_hash"].startswith("0x")
     abi = adk_tools.crypteolas_inspect_abi("CredAnchor")
     assert "publish" in abi["functions"]
+    risk = adk_tools.crypteolas_evaluate_protocol_risk_and_stability(
+        protocol_id="lending_core_v3",
+        collateral_usd=1_500_000.0,
+        debt_usd=900_000.0,
+        liquidation_threshold=0.82,
+    )
+    assert risk["is_financial_advice"] is False
+    assert risk["semantic_proof"]["valid"] is True
+    assert risk["peg_ode_stability"]["asymptotically_stable"] is True
+
+
+def test_offline_crypteolas_analytics_aggregator() -> None:
+    from dlt_sources.crypteolas.analytics_aggregator import crypteolas_unified_analytics_source
+
+    source = crypteolas_unified_analytics_source(use_local_scrapes=True)
+    assert len(source.selected_resources) == 4
+    for res in source.selected_resources.values():
+        rows = list(res)
+        assert len(rows) >= 3
 
 
 def test_marimo_notebook_has_pep723_and_valid_syntax() -> None:

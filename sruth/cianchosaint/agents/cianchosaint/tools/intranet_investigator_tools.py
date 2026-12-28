@@ -19,6 +19,10 @@ try:
         BailoApprovalWorkflow,
         GafferBuslAndSubJudiceGate,
     )
+    from ....meaisinfhoghlaim.intranet_governance.gemini_titanium_and_stat_security import (
+        resolve_cyber_defence_routing,
+        run_repository_statistical_security_audit,
+    )
     from ....meaisinfhoghlaim.investigator_workbench.chat_and_device_sanitizer import (
         sanitize_suspect_chat_export,
         triage_counterfeit_or_implanted_device,
@@ -37,6 +41,10 @@ except ImportError:  # pragma: no cover - when sruth/cianchosaint is top-level o
     from sruth.cianchosaint.meaisinfhoghlaim.intranet_governance.bailo_gaffer_intranet_gates import (
         BailoApprovalWorkflow,
         GafferBuslAndSubJudiceGate,
+    )
+    from sruth.cianchosaint.meaisinfhoghlaim.intranet_governance.gemini_titanium_and_stat_security import (
+        resolve_cyber_defence_routing,
+        run_repository_statistical_security_audit,
     )
     from sruth.cianchosaint.meaisinfhoghlaim.investigator_workbench.chat_and_device_sanitizer import (
         sanitize_suspect_chat_export,
@@ -179,6 +187,26 @@ def check_bailo_and_sub_judice_gate(
     return {"bailo": bailo, "gaffer_edge_gate": edge}
 
 
+def run_statistical_security_and_titanium_audit(
+    security_domain: str = "vulnerability_discovery",
+    contains_pii_or_casework: bool = False,
+    clearance_scope: str = "PUBLIC",
+    airgap_mode: bool | None = None,
+    fairwind_beacon_attested: bool | None = None,
+) -> dict[str, Any]:
+    """Run live statistical security verification and resolve Gemini Titanium vs Gemma 4 routing."""
+    return {
+        "routing": resolve_cyber_defence_routing(
+            security_domain=security_domain,
+            contains_pii_or_casework=contains_pii_or_casework,
+            clearance_scope=clearance_scope,
+            airgap_mode=airgap_mode,
+            fairwind_beacon_attested=fairwind_beacon_attested,
+        ),
+        "statistical_security_audit": run_repository_statistical_security_audit(),
+    }
+
+
 def _wrap_public(fn: Any) -> Any:
     try:
         from google.adk.tools import FunctionTool
@@ -197,6 +225,7 @@ def _wrap_scoped(fn: Any, scope: ClearanceScope) -> Any:
 
 query_oversight_and_devolved_sources_tool = _wrap_public(query_oversight_and_devolved_sources)
 check_bailo_and_sub_judice_gate_tool = _wrap_public(check_bailo_and_sub_judice_gate)
+run_statistical_security_and_titanium_audit_tool = _wrap_public(run_statistical_security_and_titanium_audit)
 draft_platform_production_order_tool = _wrap_scoped(draft_platform_production_order, ClearanceScope.RESTRICTED)
 build_spo_readiness_dossier_tool = _wrap_scoped(build_spo_readiness_dossier, ClearanceScope.RESTRICTED)
 stratify_group_topology_tool = _wrap_scoped(stratify_group_topology, ClearanceScope.INTERNAL)
@@ -212,6 +241,8 @@ __all__ = [
     "draft_platform_production_order_tool",
     "query_oversight_and_devolved_sources",
     "query_oversight_and_devolved_sources_tool",
+    "run_statistical_security_and_titanium_audit",
+    "run_statistical_security_and_titanium_audit_tool",
     "sanitize_chat_export",
     "sanitize_chat_export_tool",
     "stratify_group_topology",

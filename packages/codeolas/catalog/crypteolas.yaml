@@ -8,3 +8,8 @@
 - {id: github.wevm.viem, kind: github_repo, domain: software_stack, title: viem, locator: wevm/viem, tags: [web3, crypteolas]}
 - {id: github.wevm.wagmi, kind: github_repo, domain: software_stack, title: wagmi, locator: wevm/wagmi, tags: [web3, crypteolas]}
 - {id: github.openzeppelin.openzeppelin-contracts, kind: github_repo, domain: software_stack, title: OpenZeppelin Contracts, locator: OpenZeppelin/openzeppelin-contracts, tags: [web3, crypteolas]}
+- {id: github.openmined.pysyft, kind: github_repo, domain: software_stack, title: OpenMined PySyft, locator: OpenMined/PySyft, tags: [privacy, federated, crypteolas]}
+- {id: docs.defillama.api, kind: docs_site, domain: software_stack, title: DeFiLlama Public API Docs, locator: https://defillama.com/docs/api, tags: [defi, analytics, crypteolas]}
+- {id: docs.coingecko.api, kind: docs_site, domain: software_stack, title: CoinGecko API Docs, locator: https://docs.coingecko.com/reference/introduction, tags: [market_data, analytics, crypteolas]}
+- {id: docs.ethereum.eips, kind: docs_site, domain: software_stack, title: Ethereum Improvement Proposals (ERC-4361 / ERC-712), locator: https://eips.ethereum.org/all, tags: [eip, cryptography, crypteolas]}
+- {id: docs.nist.fips-pqc, kind: docs_site, domain: software_stack, title: NIST Cryptographic Standards & Guidelines, locator: https://csrc.nist.gov/projects/post-quantum-cryptography, tags: [fips, pqc, security, crypteolas]}

@@ -149,5 +149,28 @@ def _(ACHIEVEMENT_TOKEN_ABI, CRED_ANCHOR_ABI, REVOCATION_LIST_ABI, mo):
     )
 
 
+@app.cell
+def _(mo):
+    from cianfhoghlaim.web3_credentials import (
+        evaluate_peg_collateral_dynamics,
+        pchip_monotone_interp,
+    )
+
+    _knots_x = [1_000.0, 25_000.0, 100_000.0, 500_000.0, 2_000_000.0]
+    _knots_y = [0.8, 3.2, 8.5, 29.0, 94.0]
+    _eval_x = [10_000.0, 100_000.0, 1_000_000.0]
+    _slip = pchip_monotone_interp(_knots_x, _knots_y, _eval_x)
+    _ode = evaluate_peg_collateral_dynamics()
+    mo.md(
+        f"""
+        ### Mathematical Stability & Monotone Slippage Curve (PCHIP + 2D ODE)
+        - **Slippage at $10k / $100k / $1M:** `{_slip[0]:.2f}` / `{_slip[1]:.2f}` / `{_slip[2]:.2f}` bps
+        - **Equilibrium Classification:** `{_ode['classification']}`
+        - **Asymptotically Stable:** `{_ode['asymptotically_stable']}` (`max Re(lambda) = {_ode['max_real_part']}`)
+        - **Distance to Hopf Boundary:** `{_ode['distance_to_hopf_boundary']}`
+        """
+    )
+
+
 if __name__ == "__main__":
     app.run()

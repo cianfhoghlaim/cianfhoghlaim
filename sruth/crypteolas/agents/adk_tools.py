@@ -20,6 +20,62 @@ from cianfhoghlaim.web3_credentials import (
     compute_merkle_root,
     verify_soulbound_credential,
 )
+from cianfhoghlaim.web3_credentials import (
+    BoundaryConstraint,
+    ContentDeclaration,
+    verify_semantic_coordination,
+)
+
+
+def crypteolas_evaluate_protocol_risk_and_stability(
+    protocol_id: str,
+    collateral_usd: float,
+    debt_usd: float,
+    liquidation_threshold: float,
+    base_apy_pct: float = 4.2,
+    funding_carry_apy_pct: float = 1.8,
+    emission_reward_apy_pct: float = 0.5,
+    leverage_multiple: float = 1.0,
+) -> dict[str, Any]:
+    """Evaluate protocol Health Factor, yield attribution, bootstrap CI & ODE peg stability."""
+    from ..analytics.financial_decision_and_risk import evaluate_protocol_risk_and_stability
+
+    return evaluate_protocol_risk_and_stability(
+        protocol_id=protocol_id,
+        collateral_usd=collateral_usd,
+        debt_usd=debt_usd,
+        liquidation_threshold=liquidation_threshold,
+        base_apy_pct=base_apy_pct,
+        funding_carry_apy_pct=funding_carry_apy_pct,
+        emission_reward_apy_pct=emission_reward_apy_pct,
+        leverage_multiple=leverage_multiple,
+    )
+
+
+def crypteolas_interpolate_liquidity_curve_pchip(
+    notional_knots: list[float],
+    slippage_bps_knots: list[float],
+    query_notionals: list[float],
+) -> dict[str, Any]:
+    """Interpolate monotone Fritsch-Carlson PCHIP slippage across trade notionals."""
+    from ..analytics.financial_decision_and_risk import interpolate_liquidity_slippage_pchip
+
+    return interpolate_liquidity_slippage_pchip(notional_knots, slippage_bps_knots, query_notionals)
+
+
+def crypteolas_verify_semantic_coordination(
+    declaration_id: str,
+    source_payload: dict[str, Any],
+    transformed_payload: dict[str, Any],
+    required_fields: list[str] | None = None,
+) -> dict[str, Any]:
+    """Verify 3-primitive semantic coordination invariants across a transformation."""
+    decl = ContentDeclaration.from_payload(declaration_id, source_payload)
+    constraint = BoundaryConstraint(
+        constraint_id=f"{declaration_id}:constraint",
+        required_fields=required_fields or [],
+    )
+    return verify_semantic_coordination(decl, transformed_payload, constraint).model_dump()
 
 
 def crypteolas_hash_evidence(
@@ -144,13 +200,19 @@ def get_crypteolas_adk_tools() -> list[Callable[..., Any]]:
         crypteolas_verify_credential,
         crypteolas_build_anchor_batch,
         crypteolas_inspect_abi,
+        crypteolas_evaluate_protocol_risk_and_stability,
+        crypteolas_interpolate_liquidity_curve_pchip,
+        crypteolas_verify_semantic_coordination,
     ]
 
 
 __all__ = [
     "crypteolas_build_anchor_batch",
+    "crypteolas_evaluate_protocol_risk_and_stability",
     "crypteolas_hash_evidence",
     "crypteolas_inspect_abi",
+    "crypteolas_interpolate_liquidity_curve_pchip",
     "crypteolas_verify_credential",
+    "crypteolas_verify_semantic_coordination",
     "get_crypteolas_adk_tools",
 ]
