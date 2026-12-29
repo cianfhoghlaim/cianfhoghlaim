@@ -19,13 +19,19 @@ from .nearby_cert_rf_analyzer import (
     detect_wifi_spoofing,
     parse_mac_info,
 )
+from .terrestrial_5g_mast_and_jammer_analyzer import (
+    APPROVED_BRITISH_ISLES_MCCS,
+    analyze_terrestrial_5g_mast_and_jamming,
+)
 
 __all__ = [
+    "APPROVED_BRITISH_ISLES_MCCS",
     "ApplePoliceMDMPolicy",
     "KNOWN_FLEET_OUIS",
     "PATCHED_FLOORS_BY_BRANCH",
     "SUSPICIOUS_PROTOTYPE_OUIS",
     "analyze_peer_x509_certificate",
+    "analyze_terrestrial_5g_mast_and_jamming",
     "audit_apple_dec2026_cve_exposure",
     "build_apple_gemma4_edge_manifest",
     "compute_public_sector_sovereign_roi",

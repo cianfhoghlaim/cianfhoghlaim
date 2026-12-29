@@ -30,6 +30,41 @@ entries:
   jurisdiction: ni
   note: Independent statutory oversight of PSNI; public-facing OSINT only
   source_url: https://www.policeombudsman.org/
+- category: emergency_service
+  body: An Garda Síochána — Roads Policing & GoSafe Safety Camera Zones
+  jurisdiction: ie
+  note: Publicly published safety camera deterrence zones; zero PII
+  source_url: https://www.garda.ie/en/roads-policing/safety-cameras/
+- category: agency
+  body: Transport Infrastructure Ireland (TII) Open Data & Traffic Cameras
+  jurisdiction: ie
+  note: Open traffic counts, RWIS, HCL, and CCTV infrastructure metadata (CC BY 4.0)
+  source_url: https://data.tii.ie/
+- category: agency
+  body: DfI TrafficwatchNI Live Traffic Cameras & Roadworks
+  jurisdiction: ni
+  note: Public roadworks, winter salting, and arterial traffic camera metadata (OGL v3.0)
+  source_url: https://www.trafficwatchni.com/
+- category: agency
+  body: PSNI / Northern Ireland Road Safety Partnership Safety Cameras
+  jurisdiction: ni
+  note: Publicly published fixed, red-light, average-speed, and mobile safety camera sites
+  source_url: https://www.psni.police.uk/safety-and-support/roads-and-driving/safety-cameras
+- category: agency
+  body: Commission for Communications Regulation (ComReg Ireland)
+  jurisdiction: ie
+  note: Public radio-spectrum, 5G/telecoms regulation & NIS2 telecoms authority
+  source_url: https://www.comreg.ie/
+- category: agency
+  body: Ofcom (UK Communications & Spectrum Regulator)
+  jurisdiction: uk
+  note: Public Online Safety Act 2023, spectrum & telecoms security regulator
+  source_url: https://www.ofcom.org.uk/
+- category: agency
+  body: Commission for Regulation of Utilities (CRU Ireland)
+  jurisdiction: ie
+  note: Public energy (electricity/gas) and water (Uisce Éireann) NIS2 competent authority
+  source_url: https://www.cru.ie/
 - category: intelligence_agency
   body: MI5 (Security Service)
   jurisdiction: uk

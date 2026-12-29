@@ -83,12 +83,20 @@ from .tools.federated_datasite_tools import (
 )
 from .tools.foia_request import foia_request, foia_request_tool
 from .tools.intranet_investigator_tools import (
+    analyze_public_checkpoint_group_h3,
+    analyze_public_checkpoint_group_h3_tool,
     build_spo_readiness_dossier,
     build_spo_readiness_dossier_tool,
     check_bailo_and_sub_judice_gate,
     check_bailo_and_sub_judice_gate_tool,
     draft_platform_production_order,
     draft_platform_production_order_tool,
+    evaluate_checkpoint_safety_and_decay,
+    evaluate_checkpoint_safety_and_decay_tool,
+    intersect_cross_border_h3_trajectories,
+    intersect_cross_border_h3_trajectories_tool,
+    plan_cross_border_corridor_prevention,
+    plan_cross_border_corridor_prevention_tool,
     query_oversight_and_devolved_sources,
     query_oversight_and_devolved_sources_tool,
     sanitize_chat_export,
@@ -97,6 +105,8 @@ from .tools.intranet_investigator_tools import (
     stratify_group_topology_tool,
     triage_suspected_counterfeit_device,
     triage_suspected_counterfeit_device_tool,
+    verify_driver_phone_forensics,
+    verify_driver_phone_forensics_tool,
 )
 from .tools.pdf_reference_search import pdf_reference_search, pdf_reference_search_tool
 from .tools.psni_form_fill import psni_form_fill, psni_form_fill_tool
@@ -115,6 +125,9 @@ _PSNI_PUBLIC_ADK_TOOLS = [
     query_british_isles_cyber_lessons_tool,
     query_oversight_and_devolved_sources_tool,
     check_bailo_and_sub_judice_gate_tool,
+    evaluate_checkpoint_safety_and_decay_tool,
+    analyze_public_checkpoint_group_h3_tool,
+    plan_cross_border_corridor_prevention_tool,
 ]
 _PSNI_INTERNAL_ADK_TOOLS = [
     cyberchef_execute_tool,
@@ -137,6 +150,8 @@ _PSNI_RESTRICTED_ADK_TOOLS = [
     stroom_query_tool,
     draft_platform_production_order_tool,
     build_spo_readiness_dossier_tool,
+    verify_driver_phone_forensics_tool,
+    intersect_cross_border_h3_trajectories_tool,
 ]
 
 _PSNI_PUBLIC_AGNO_TOOLS = [
@@ -150,6 +165,9 @@ _PSNI_PUBLIC_AGNO_TOOLS = [
     query_british_isles_cyber_lessons,
     query_oversight_and_devolved_sources,
     check_bailo_and_sub_judice_gate,
+    evaluate_checkpoint_safety_and_decay,
+    analyze_public_checkpoint_group_h3,
+    plan_cross_border_corridor_prevention,
 ]
 _PSNI_INTERNAL_AGNO_TOOLS = [
     cyberchef_execute,
@@ -173,6 +191,8 @@ _PSNI_RESTRICTED_AGNO_TOOLS = [
     stroom_query,
     draft_platform_production_order,
     build_spo_readiness_dossier,
+    verify_driver_phone_forensics,
+    intersect_cross_border_h3_trajectories,
 ]
 
 

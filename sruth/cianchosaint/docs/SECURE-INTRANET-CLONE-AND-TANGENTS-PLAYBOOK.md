@@ -76,12 +76,14 @@ python3 sruth/cianchosaint/scripts/intranet_airgap_bootstrap.py scaffold-tangent
 
 This emits:
 1. `openspec/changes/<date>-<agency>-<tangent>-v1/` (`proposal.md`, `tasks.md`, `specs/<tangent>/spec.md`)
-2. `baml_src/<tangent>_extraction.baml` (pinned exclusively to local `UnslothGemma4`)
+2. `schemas_src/<tangent>_extraction.baml` (pinned exclusively to local `UnslothGemma4`)
 3. `dlt_sources/<agency>_<tangent>.py` (reads `intranet_sources_overlay.yaml`, never public allowlist)
 4. `tools/<agency>_<tangent>_tool.py` (`auto_submitted: False`, `human_review_required: True`, `allow_cloud_egress: False`)
 5. `tests/test_<agency>_<tangent>.py` + `intranet_sources_overlay.example.yaml`
 
 ### Four Ready-to-Build Agency Tangent Blueprints
+
+> **Zero-Code CNI Drop-In:** Staff without Python skills can drop plain CSV/YAML asset lists (ports, railways, electricity, water, gas, oil, 5G telecoms) directly into `build_protective_situational_atlas()` — see [`case-study/epicentre-cascade-5g-mast-and-cni-protective-atlas-case-studies.md`](case-study/epicentre-cascade-5g-mast-and-cni-protective-atlas-case-studies.md).
 
 | Agency | Tangent Idea | Core Existing Modules Reused |
 | :--- | :--- | :--- |

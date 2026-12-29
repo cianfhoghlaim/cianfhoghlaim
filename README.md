@@ -68,11 +68,26 @@ Interactive, strictly non-partisan electoral cartography and multi-source politi
 | :--- | :--- | :--- |
 | **Self-Hosted Zero-Trust DevOps & GitOps** | [`bonneagar/`](bonneagar/README.md) · [`GOLD_STANDARD.md`](bonneagar/stacks/GOLD_STANDARD.md) | **116** active stack directories following the 6-file contract, Pangolin EE `1.28.3`, Komodo Core `v2.4.0` Ed25519 PKI GitOps, Infisical Universal Auth + RAM-only `Locket` `tmpfs` sidecars, self-hosted 4-tier Pulumi, and headless Forgejo pull-mirror |
 | **Local-First / ARM64 Data Engineering & Lakehouse** | [`bonneagar/stacks/lakehouse/`](bonneagar/stacks/lakehouse/README.md) · [`dlt_sources/`](dlt_sources/README.md) · [`cocoindex_flows/`](cocoindex_flows/README.md) · [`packages/codeolas/`](packages/codeolas/README.md) | ClickHouse-free 24/7 Lakehouse (DuckLake + DuckDB `1.5.5` + Garage S3 + Lakekeeper Iceberg + LanceDB `EmbeddingGemma-2` + FalkorDB/Memgraph + Cognee/Graphiti), cache-first `@dlt.source` pipelines, CocoIndex `1.4` incremental flows, and Códeolas upstream change tracker |
-| **Typed Multimodal PDF/OCR & LLM Extraction** | [`baml_src/`](baml_src/README.md) · [`meaisinfhoghlaim/`](meaisinfhoghlaim/README.md) | `LazyPDFFactory` (Docling + VLM ensemble), **240** `.baml` schemas generating Python Pydantic + TypeScript Zod/Convex types, and RAGAS faithfulness `@asset_check` gates |
+| **Typed Multimodal PDF/OCR & LLM Extraction** | [`schemas_src/`](schemas_src/README.md) · [`meaisinfhoghlaim/`](meaisinfhoghlaim/README.md) | `LazyPDFFactory` (Docling + VLM ensemble), **240** `.baml` schemas generating Python Pydantic + TypeScript Zod/Convex types, and RAGAS faithfulness `@asset_check` gates |
 | **Agentic Web Frontends & Property-Based UI Testing** | [`web/apps/cianfhoghlaim-nua/`](web/apps/cianfhoghlaim-nua/README.md) · `web/packages/a2ui/` · `tests/bombadil/` | React 19 + TanStack Start `1.0` + Hono/oRPC + CopilotKit + AG-UI `1.0` + A2UI bounded catalogs, zero-fallthrough Cloudflare Edge Workers, and **Antithesis Bombadil** LTL headless Chromium fuzzing |
 | **Google Antigravity, Gemini 4 & Local Gemma 4** | [`docs/ANTIGRAVITY-AND-ECOSYSTEM.md`](docs/ANTIGRAVITY-AND-ECOSYSTEM.md) · [`docs/EXAMPLES-AND-WORKFLOWS.md`](docs/EXAMPLES-AND-WORKFLOWS.md) · [`.agents/skills/mcp-stack/SKILL.md`](.agents/skills/mcp-stack/SKILL.md) | **111** progressive-disclosure agent skills (`SKILL.md`), `/run-workflow` parallel Python scripts, Deep Research IaC, Paseo (`agy acp`), and strict 3-tier routing (Gemini 4 → Vertex → local Gemma 4 `:8888`) |
 | **Celtic / Low-Resource NLP, Palaeography & Speech** | [`sruth/ciancheiltis/`](sruth/ciancheiltis/README.md) | British Isles & Celtic vernaculars (`ga`, `gd`, `cy`, `gv`, `kw`, `sco`, `nrf`, `br`), Gaois/Dúchas Seanchló HTR → Caighdeán alignment, CLARIN-UK UD pipelines, and Pipecat/MMS-TTS/Chatterbox dialect routing |
 | **British Isles Education, Law, OSINT & Rust MMO** | [`sruth/ciandlithe/`](sruth/ciandlithe/README.md) · [`sruth/cianchosaint/`](sruth/cianchosaint/README.md) · [`sruth/tuatha/`](sruth/tuatha/README.md) · [`sruth/crypteolas/`](sruth/crypteolas/README.md) | 8-subnation British Isles curriculum crosswalks (NCCA/CCEA/NCCE/SQA/WJEC), `ROI/NI/ENG` comparative statutory matrices, neutral multi-source OSINT & PR-STV/FPTP electoral simulator, `crypteolas`, and Rust SpacetimeDB + PixiJS/Babylon formative MMO |
+
+---
+
+## For An Garda Síochána, PSNI & British-Isles Agencies: Launch Your Own Private Intranet Tangent Today (No CS Degree Required)
+
+> **Written for operational officers, roads-policing units, detectives, digital-forensics teams, and cyber/CNI analysts across `IE`, `NI`, `EN`, `WL`, `SC`, and the Crown Dependencies — not the repository author.**
+> Under [`LICENSE.md`](LICENSE.md) (`BUSL-1.1`), British and Irish public-sector bodies (`An Garda Síochána`, `PSNI`, UK territorial & specialist police, `NCA`, `MI5` / Palace Barracks, `GCHQ`, `HMGCC`, `NCSC-IE`, `NICSC`, `IDF`, `MoD`, and utility/sector regulators) can clone [`sruth/cianchosaint/`](sruth/cianchosaint/README.md) privately onto an air-gapped intranet (`INTRANET_AIRGAP_MODE=1`) and run or extend operational workflows **today** with zero external cloud egress and zero computer-science background required:
+
+- **Single-Address Collision & Spotter-Group Epicentre Cascade (`Garda` / `PSNI` Roads Policing):** Pass a plain-English collision or media-appeal address (`predict_epicentre_cascade()`) to map `0–6h` boreen bypasses (`R1`), `24–96h` publicity-inversion adrenaline corridors (`R2`), wet-44t-HGV braking sightline safety, and high-entropy rolling patrols that counter Telegram/WhatsApp spotter groups and evasion AI (`H3_HEXAGON`, zero PII).
+- **5-Question Statutory Location & 5G Mast Request Wizard (`PSNI SPOC/OCDA/COPO` · `Garda TLU/GNCCB`):** Plain-English guided wizard (`build_low_barrier_location_and_mast_request()`) navigating Dec 2026 Google Maps On-Device Timeline encryption, Apple iCloud ADP (`IE` Cork vs `UK/NI` IPA s.253 TCN), and MNO 5G Timing-Advance into human-reviewed statutory request packets (`auto_submitted: False`).
+- **Zero-Code CSV/YAML Critical National Infrastructure (`CNI`) Drop-In Atlas (`NCSC-IE` · `NICSC` · `CRU` · `ComReg` · `Ofcom`):** Drop a 5-column `assets.csv` (`asset_name,lat,lon,sector,jurisdiction`) of internal ports, railways, EirGrid/SONI electricity, Uisce Éireann/NI Water, gas/oil, or 5G telecoms sites into `build_protective_situational_atlas()` for instant cross-sector cascade & `24h`/`72h` NIS2 readiness mapping.
+- **Offline Phone, 5G `SMS Blaster` / Jammer & FOI Leak-Prevention Forensics:** Warrant-gated `[-15m, +5m]` seized driver phone software checks on local Gemma 4 (`:8888` / iPad `E4B`), car-boot `5G NR -> 2G GSM` SMS-blaster & GNSS-jammer detection, HTML chat-export XSS defanging, and PSNI-2023-style hidden Excel worksheet PII scrubbing.
+- **1-Command Air-Gapped Intranet Tangent Scaffolder:** Keep internal `.garda.intranet` / `.psni.local` / `.pnn.police.uk` / `.mod.uk` endpoints isolated in a gitignored `intranet_sources_overlay.yaml` and scaffold a new force-owned workflow in seconds via [`intranet_airgap_bootstrap.py`](sruth/cianchosaint/scripts/intranet_airgap_bootstrap.py).
+
+**Start here:** [**Cianchosaint Practitioner Start-Today Guide**](sruth/cianchosaint/README.md#for-an-garda-síochána-psni--british-isles-agencies-go-off-on-your-own-tangent-today-no-cs-degree-required) · [**Secure Intranet Clone & Tangents Playbook**](sruth/cianchosaint/docs/SECURE-INTRANET-CLONE-AND-TANGENTS-PLAYBOOK.md) · [**5 Garda & PSNI Geospatial / Phone / Checkpoint Case Studies**](sruth/cianchosaint/docs/case-study/garda-psni-geospatial-phone-and-checkpoint-5-case-studies.md) · [**Epicentre Cascade, Location Wizard, 5G RF & No-Code CNI Case Studies**](sruth/cianchosaint/docs/case-study/epicentre-cascade-5g-mast-and-cni-protective-atlas-case-studies.md)
 
 ---
 
@@ -89,7 +104,7 @@ This monorepo follows **Asymmetric Compute-Artifact Decoupling**: an upstream co
 | **Solo & Fixed-Income Devs** | **ROI Budget 2027:** €264/wk DA + **€175/wk untapered disregard** (3–4 hrs/wk contracting covers Ultra **7.6×**). **NI/EN UC+PIP:** £427–£710/mo Work Allowance; net Ultra (£48.73 / €62.62 after $40 Cloud credits) + M4 Max refurb (£45.56/€54.99 net 60-mo amortization). |
 | **British Isles Verticals** | Zero-egress local execution across [`sruth/ciancheiltis/`](sruth/ciancheiltis/README.md) (7 minority languages), [`sruth/ciandlithe/`](sruth/ciandlithe/README.md) (civil-litigation parity), and [`sruth/cianchosaint/`](sruth/cianchosaint/README.md) (policing, defence & oversight). |
 
-**Linked Key Snippets:** [`meaisinfhoghlaim/models/model_registry.py`](meaisinfhoghlaim/models/model_registry.py) · [`baml_src/clients.baml`](baml_src/clients.baml) · [`sruth/cianchosaint/meaisinfhoghlaim/apple_field_devices/apple_dec2026_cve_and_sovereign_roi.py`](sruth/cianchosaint/meaisinfhoghlaim/apple_field_devices/apple_dec2026_cve_and_sovereign_roi.py)
+**Linked Key Snippets:** [`meaisinfhoghlaim/models/model_registry.py`](meaisinfhoghlaim/models/model_registry.py) · [`packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py`](packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py) · [`sruth/cianchosaint/meaisinfhoghlaim/apple_field_devices/apple_dec2026_cve_and_sovereign_roi.py`](sruth/cianchosaint/meaisinfhoghlaim/apple_field_devices/apple_dec2026_cve_and_sovereign_roi.py)
 
 ```bash
 # Clone & run locally with zero cloud runtime dependency (Tier 3 Gemma 4 on :8888)
@@ -116,7 +131,7 @@ flowchart TD
 
     subgraph P2["Pillar 2: 5-Stage Data, Extraction & ML Core"]
         DLT["dlt 1.33+ (cache-first ingest & read-only mirrors)"]
-        EXT["meaisinfhoghlaim LazyPDFFactory + BAML 0.226.3 (240 .baml)"]
+        EXT["meaisinfhoghlaim LazyPDFFactory + Pydantic v2 + HF Transformers 0.226.3 (240 .baml)"]
         COCO["CocoIndex 1.4 (embeddinggemma-2 768-d)"]
         DAG["Dagster dg 1.13+ (1,159 asset specs, 145 defs.yaml)"]
         SURF["Marimo 0.26+ / Google ADK 2.16+ / TanStack Start 1.0 + Hono API"]
@@ -162,7 +177,7 @@ flowchart TD
 | Stage | Subsystem | Responsibility |
 |:--|:--|:--|
 | **1. Ingestion** | [`dlt_sources/`](dlt_sources/README.md) (`dlt 1.33+`) | Cache-first portal, API, official-media & read-only mirror pipelines (`USE_LOCAL_SCRAPES=true`) |
-| **2. Parse & Extract** | [`meaisinfhoghlaim/`](meaisinfhoghlaim/README.md) + [`baml_src/`](baml_src/README.md) | [`LazyPDFFactory`](meaisinfhoghlaim/document_factory/pdf_factory.py) (Docling, Marker, PyMuPDF4LLM, Gemma 4 Vision) + **240** `.baml` schemas generating `baml_client/` & `baml_client_ts/` |
+| **2. Parse & Extract** | [`meaisinfhoghlaim/`](meaisinfhoghlaim/README.md) + [`schemas_src/`](schemas_src/README.md) | [`LazyPDFFactory`](meaisinfhoghlaim/document_factory/pdf_factory.py) (Docling, Marker, PyMuPDF4LLM, Gemma 4 Vision) + **240** `.baml` schemas generating `schemas_src/` & `@cianfhoghlaim/contracts/` |
 | **3. Embed & Index** | [`cocoindex_flows/`](cocoindex_flows/README.md) (`CocoIndex 1.4`) | Incremental flows using **`google/embeddinggemma-2`** (`768-d` Matryoshka) |
 | **4. Lakehouse & Memory** | [`motherduck/`](motherduck/README.md) + `lakehouse` | DuckLake / DuckDB `1.5.5`, Garage S3, Lakekeeper Iceberg, **LanceDB** hybrid BM25 + dense RRF, **Cognee** + **Graphiti** + **FalkorDB** + **Memgraph** |
 | **5. Surfaces & Agents** | [`notebooks/`](notebooks/README.md) + [`agents/`](agents/README.md) + [`web/`](web/README.md) | Dual-mode **Marimo `0.26+`**, **Google ADK `2.16+`**, TanStack Start `1.0` (`:3087`) + CopilotKit + AG-UI `1.0` + Hono/oRPC API (`:4010`) |
@@ -171,7 +186,7 @@ flowchart TD
 
 | Domain | Location | Focus |
 |:--|:--|:--|
-| **Education (Root)** | `dlt_sources/`, `baml_src/`, `cocoindex_flows/`, `orchestration/` | **BIEP v3** across 8 British Isles subnations (`IE`, `EN`, `NI`, `SCT`, `WLS`, `IM`, `JE`, `GG`), NCCA/SEC/NCCE K-12 syllabi & past papers, tertiary archives |
+| **Education (Root)** | `dlt_sources/`, `schemas_src/`, `cocoindex_flows/`, `orchestration/` | **BIEP v3** across 8 British Isles subnations (`IE`, `EN`, `NI`, `SCT`, `WLS`, `IM`, `JE`, `GG`), NCCA/SEC/NCCE K-12 syllabi & past papers, tertiary archives |
 | **Celtic Vernaculars** | [`sruth/ciancheiltis/`](sruth/ciancheiltis/README.md) | 7 Celtic & insular vernaculars (`ga`, `gd`, `cy`, `gv`, `kw`, `br`, `uls`), TG4 Foghlaim, CLARIN, Gaois/Dúchas/Crúbadán NLP, and HTR |
 | **Defence, Cyber & Policing** | [`sruth/cianchosaint/`](sruth/cianchosaint/README.md) | Clearance-scoped ADK OSINT agents, multi-source neutral political research, British Isles electoral atlas, sovereign RFC 8949 CBOR/Ed25519 custody & `IE`/`EN`/`NI` crypto-forensics |
 | **Courts, Statutory Law & Civil Suits** | [`sruth/ciandlithe/`](sruth/ciandlithe/README.md) | British Isles Law Intelligence Graph (**BLIG v1**), statutory & tribunal OSINT, RAGAS legal evals |
@@ -184,7 +199,7 @@ flowchart TD
 | Tier | Provider / Runtime | Models & Purpose |
 |:--|:--|:--|
 | **Tier 1A (Carbon)** | Google AI Ultra / AI Studio | `gemini-4-carbon-aistudio` — architecture, OpenSpec v2.3, legal/security reasoning, workflow coordination |
-| **Tier 1B (Neon)** | Google AI Ultra / AI Studio | `gemini-4-neon-aistudio` — default multimodal, Vision/OCR, BAML extraction, feature coding |
+| **Tier 1B (Neon)** | Google AI Ultra / AI Studio | `gemini-4-neon-aistudio` — default multimodal, Vision/OCR, Pydantic v2 + HF Transformers extraction, feature coding |
 | **Tier 1C (Hydrogen)** | Google AI Ultra / AI Studio | `gemini-4-hydrogen-aistudio` — high-fan-out `run_workflow` sweeps, YAML/config migrations, link checks |
 | **Tier 2 (Fallback)** | Vertex AI Gemini | `GOOGLE_CLOUD_PROJECT` + ADC — enterprise cloud fallback |
 | **Tier 3 (Local / Private)** | Unsloth Studio Metal GPU (`:8888`) | `unsloth/gemma-4-26B-A4B-it-GGUF` & `E4B` — zero-egress private inference & offline OCR |
@@ -200,7 +215,7 @@ git clone https://github.com/cianfhoghlaim/cianfhoghlaim.git && cd cianfhoghlaim
 mise install && mise run core:dev:bootstrap
 cp .env.example .env                     # Set GEMINI_API_KEY, MODEL_PROFILE=ultra, USE_LOCAL_SCRAPES=true
 python3 scripts/_antigravity_validate.py # Validate GEMINI.md / AGENTS.md (<24 KB)
-mise run core:lint:baml                  # Validate BAML schemas & 3-tier clients
+mise run core:lint:baml                  # Validate Pydantic v2 schemas (`schemas_src/`) & 3-tier clients
 mise run data:dagster:up                 # Launch Dagster UI (orchestration.definitions)
 bun run dev:web                          # Start TanStack Start UI (:3087) + bun run dev:api (:4010)
 ```
@@ -239,9 +254,9 @@ mise run core:ci                         # Full canonical CI gate
 
 | Path | Role |
 |:--|:--|
-| [`_dormant_international/`](_dormant_international/README.md) | Quarantined non-British-Isles DLT/BAML/CocoIndex/Orchestration trees |
+| [`_dormant_international/`](_dormant_international/README.md) | Quarantined non-British-Isles DLT/Pydantic v2 + HF Transformers/CocoIndex/Orchestration trees |
 | [`agents/`](agents/README.md) | Google ADK `2.16+`, Antigravity SDK & Paseo client (`agents/antigravity_sdk/`), neutral party analytics tools |
-| [`baml_src/`](baml_src/README.md) | **240** `.baml` schemas & 3-tier clients (generates `baml_client/` & `baml_client_ts/`) |
+| [`schemas_src/`](schemas_src/README.md) | **240** `.baml` schemas & 3-tier clients (generates `schemas_src/` & `@cianfhoghlaim/contracts/`) |
 | [`bonneagar/`](bonneagar/README.md) | TypeScript IaC (`iac/`), **116** active stacks (`stacks/`), Komodo Core `v2.4.0` (`komodo/`), Pangolin EE `1.28.3` (`pangolin/`), `locket-shim/` |
 | [`cocoindex_flows/`](cocoindex_flows/README.md) | CocoIndex `1.4` indexing flows (`google/embeddinggemma-2` 768-d + LanceDB/FalkorDB) |
 | [`dlt_sources/`](dlt_sources/README.md) | `dlt` `1.33+` ingestion sources, British Isles party evidence, official-media case study & read-only mirrors |
@@ -263,7 +278,7 @@ mise run core:ci                         # Full canonical CI gate
 ## Documentation Hub & Digests
 
 - **Master Hub:** [`docs/README.md`](docs/README.md) · **Academic Library (7 Pillars):** [`docs/academic/README.md`](docs/academic/README.md)
-- **Authored Handbooks:** [`ONBOARDING-AND-CHEATSHEET.md`](docs/ONBOARDING-AND-CHEATSHEET.md) · [`INFRASTRUCTURE-AND-DEPLOYMENT.md`](docs/INFRASTRUCTURE-AND-DEPLOYMENT.md) · [`DATA-LAKEHOUSE-AND-PIPELINES.md`](docs/DATA-LAKEHOUSE-AND-PIPELINES.md) · [`CURRICULUM-AND-BIEP.md`](docs/CURRICULUM-AND-BIEP.md) · [`MODELS-BAML-AND-OCR.md`](docs/MODELS-BAML-AND-OCR.md) · [`MONOREPO-AND-SRUTH.md`](docs/MONOREPO-AND-SRUTH.md) · [`ANTIGRAVITY-AND-ECOSYSTEM.md`](docs/ANTIGRAVITY-AND-ECOSYSTEM.md) · [`SECURITY-SECRETS-AND-EDGE.md`](docs/SECURITY-SECRETS-AND-EDGE.md)
+- **Authored Handbooks:** [`ONBOARDING-AND-CHEATSHEET.md`](docs/ONBOARDING-AND-CHEATSHEET.md) · [`INFRASTRUCTURE-AND-DEPLOYMENT.md`](docs/INFRASTRUCTURE-AND-DEPLOYMENT.md) · [`DATA-LAKEHOUSE-AND-PIPELINES.md`](docs/DATA-LAKEHOUSE-AND-PIPELINES.md) · [`CURRICULUM-AND-BIEP.md`](docs/CURRICULUM-AND-BIEP.md) · [`MODELS-SCHEMAS-AND-OCR.md`](docs/MODELS-SCHEMAS-AND-OCR.md) · [`MONOREPO-AND-SRUTH.md`](docs/MONOREPO-AND-SRUTH.md) · [`ANTIGRAVITY-AND-ECOSYSTEM.md`](docs/ANTIGRAVITY-AND-ECOSYSTEM.md) · [`SECURITY-SECRETS-AND-EDGE.md`](docs/SECURITY-SECRETS-AND-EDGE.md)
 - **Consolidated Digests:** [`STACKS-CATALOG.md`](docs/STACKS-CATALOG.md) · [`EXAMPLES-AND-WORKFLOWS.md`](docs/EXAMPLES-AND-WORKFLOWS.md) · [`RESEARCH-AGENTS-AND-EXTRACTION.md`](docs/RESEARCH-AGENTS-AND-EXTRACTION.md) · [`RESEARCH-CELTIC-AND-EDUCATION.md`](docs/RESEARCH-CELTIC-AND-EDUCATION.md) · [`RESEARCH-LAKEHOUSE-AND-STORAGE.md`](docs/RESEARCH-LAKEHOUSE-AND-STORAGE.md) · [`RESEARCH-WEB-AND-GAME.md`](docs/RESEARCH-WEB-AND-GAME.md)
 - **Agent Rules & Governance:** [`AGENTS.md`](AGENTS.md) · [`GEMINI.md`](GEMINI.md) · [`openspec/ACTIVE_ROADMAP.md`](openspec/ACTIVE_ROADMAP.md)
 - **License:** Licensed under **Business Source License 1.1 (`BUSL-1.1`)** — non-commercial, cultural preservation, academic, and public-body research grants per [`LICENSE.md`](LICENSE.md) (Change License: `AGPL-3.0` after 4 years on explicitly tagged files).

@@ -128,6 +128,17 @@ entries:
       - trafficdata.tii.ie
       - cdn.tii.ie
 
+  - dataset_key: garda_gosafe_safety_cameras
+    name: An Garda Síochána Published GoSafe Mobile & Fixed Safety Camera Zones
+    jurisdiction: IE
+    status: approved
+    licence_spdx: PSI-IE-OPEN
+    attribution_required: "Contains An Garda Síochána public GoSafe safety-camera zone data (PSI Open Data)."
+    allowed_domains:
+      - www.garda.ie
+      - garda.ie
+      - data.gov.ie
+
   - dataset_key: epa_gsi_rivers
     name: EPA / GSI Rivers & Catchments
     jurisdiction: IE
@@ -217,6 +228,17 @@ entries:
       - www.data.gov.uk
       - www.psni.police.uk
       - www.nisra.gov.uk
+
+  - dataset_key: nirsp_safety_cameras_ni
+    name: Northern Ireland Road Safety Partnership (NIRSP / PSNI) Published Safety Camera Sites
+    jurisdiction: NI
+    status: approved
+    licence_spdx: OGL-UK-3.0
+    attribution_required: "Contains PSNI / Northern Ireland Road Safety Partnership public information (OGL v3.0)."
+    allowed_domains:
+      - www.psni.police.uk
+      - www.nidirect.gov.uk
+      - opendatani.gov.uk
 
   # ---------------------------------------------------------------------------
   # APPROVED — ENGLAND / UK (ENG)

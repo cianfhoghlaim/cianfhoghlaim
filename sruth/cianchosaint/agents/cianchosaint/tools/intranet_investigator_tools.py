@@ -32,6 +32,12 @@ try:
         draft_lawful_platform_production_dossier,
         stratify_group_topology_rings,
     )
+    from ....meaisinfhoghlaim.apple_field_devices.terrestrial_5g_mast_and_jammer_analyzer import (
+        analyze_terrestrial_5g_mast_and_jamming,
+    )
+    from ....meaisinfhoghlaim.investigator_workbench.serial_offender_location_wizard import (
+        build_low_barrier_location_and_mast_request,
+    )
 except ImportError:  # pragma: no cover - when sruth/cianchosaint is top-level on sys.path
     from sruth.cianchosaint.dlt_sources.cianchosaint.oversight_and_devolved.british_isles_oversight_and_devolved_sources import (
         DEVOLVED_AND_SPECIALIST_FORCES,
@@ -54,6 +60,12 @@ except ImportError:  # pragma: no cover - when sruth/cianchosaint is top-level o
         build_multi_locus_spo_dossier,
         draft_lawful_platform_production_dossier,
         stratify_group_topology_rings,
+    )
+    from sruth.cianchosaint.meaisinfhoghlaim.apple_field_devices.terrestrial_5g_mast_and_jammer_analyzer import (
+        analyze_terrestrial_5g_mast_and_jamming,
+    )
+    from sruth.cianchosaint.meaisinfhoghlaim.investigator_workbench.serial_offender_location_wizard import (
+        build_low_barrier_location_and_mast_request,
     )
 
 from ..security import (
@@ -207,6 +219,222 @@ def run_statistical_security_and_titanium_audit(
     }
 
 
+def evaluate_checkpoint_safety_and_decay(
+    lat: float,
+    lon: float,
+    jurisdiction: str,
+    timestamp_utc: str,
+    approach_speed_kmh: float,
+    available_sightline_m: float,
+    grade_pct: float = 0.0,
+    unmonitored_secondary_bypass_count: int = 2,
+) -> dict[str, Any]:
+    """Zero-PII H3 checkpoint wet-HGV sightline safety, solar glare, alert decay & bypass check."""
+    from sruth.cianchosaint.meaisinfhoghlaim.road_policing_forensics import (
+        evaluate_checkpoint_location_safety_and_decay,
+    )
+
+    return evaluate_checkpoint_location_safety_and_decay(
+        lat=lat,
+        lon=lon,
+        jurisdiction=jurisdiction,
+        timestamp_utc=timestamp_utc,
+        approach_speed_kmh=approach_speed_kmh,
+        available_sightline_m=available_sightline_m,
+        grade_pct=grade_pct,
+        unmonitored_secondary_bypass_count=unmonitored_secondary_bypass_count,
+    )
+
+
+def analyze_public_checkpoint_group_h3(
+    h3_alert_records: list[dict[str, Any]],
+    serious_indictable_offence_nexus: bool = False,
+) -> dict[str, Any]:
+    """Zero-PII NPCC Level-1 analysis of public traffic-cam & checkpoint-sharing broadcasts."""
+    from sruth.cianchosaint.meaisinfhoghlaim.road_policing_forensics import (
+        analyze_public_traffic_cam_sharing_channel,
+    )
+
+    return analyze_public_traffic_cam_sharing_channel(
+        h3_alert_records=h3_alert_records,
+        serious_indictable_offence_nexus=serious_indictable_offence_nexus,
+    )
+
+
+def plan_cross_border_corridor_prevention(
+    lat: float,
+    lon: float,
+    jurisdiction: str,
+    timestamp_utc: str,
+    upstream_speed_kmh: float,
+    downstream_speed_kmh: float,
+) -> dict[str, Any]:
+    """Zero-PII 15-min H3 road-harm prediction with PCHIP speed transition & cross-border trauma routing."""
+    from sruth.cianchosaint.meaisinfhoghlaim.road_policing_forensics import (
+        predict_cross_border_corridor_prevention_plan,
+    )
+
+    return predict_cross_border_corridor_prevention_plan(
+        lat=lat,
+        lon=lon,
+        jurisdiction=jurisdiction,
+        timestamp_utc=timestamp_utc,
+        upstream_speed_kmh=upstream_speed_kmh,
+        downstream_speed_kmh=downstream_speed_kmh,
+    )
+
+
+@require_clearance_scope(ClearanceScope.RESTRICTED)
+@require_hitl_confirmation(
+    action_label="Verify Warrant-Bounded Seized Driver Phone Software & Distraction",
+    reason=(
+        "Offline local Gemma 4 forensic check of app code-signatures and [-15m, +5m] active vs "
+        "passive distraction timeline under PACE+PCSC 2022 (NI) or CJ(MP)A 1997/Landeck (IE)."
+    ),
+)
+def verify_driver_phone_forensics(
+    case_ref: str,
+    jurisdiction: str,
+    warrant_or_seizure_ref: str,
+    statutory_authority_verified: bool,
+    offence_threshold: str,
+    incident_timestamp_utc: str,
+    installed_packages: list[dict[str, Any]],
+    system_events: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Warrant-gated offline verification of seized phone software and collision-window activity."""
+    from sruth.cianchosaint.meaisinfhoghlaim.road_policing_forensics import (
+        verify_seized_driver_phone_software_and_activity,
+    )
+
+    return verify_seized_driver_phone_software_and_activity(
+        case_ref=case_ref,
+        jurisdiction=jurisdiction,
+        warrant_or_seizure_ref=warrant_or_seizure_ref,
+        statutory_authority_verified=statutory_authority_verified,
+        offence_threshold=offence_threshold,
+        incident_timestamp_utc=incident_timestamp_utc,
+        installed_packages=installed_packages,
+        system_events=system_events,
+    )
+
+
+@require_clearance_scope(ClearanceScope.RESTRICTED)
+@require_hitl_confirmation(
+    action_label="Intersect Cross-Border H3 Trajectories (TCA Part III PSI)",
+    reason=(
+        "Computes keyed HMAC-SHA256 (H3, 15m_epoch) intersections between Garda and PSNI "
+        "without disclosing unmatched trajectory points."
+    ),
+)
+def intersect_cross_border_h3_trajectories(
+    cooperation_instrument_ref: str,
+    session_shared_key_hex: str,
+    garda_points: list[dict[str, Any]],
+    psni_points: list[dict[str, Any]],
+    h3_resolution: int = 8,
+) -> dict[str, Any]:
+    """Privacy-preserving cross-border H3 15-minute epoch trajectory PSI."""
+    from sruth.cianchosaint.meaisinfhoghlaim.road_policing_forensics import (
+        compute_cross_border_h3_trajectory_psi,
+    )
+
+    return compute_cross_border_h3_trajectory_psi(
+        cooperation_instrument_ref=cooperation_instrument_ref,
+        session_shared_key=bytes.fromhex(session_shared_key_hex),
+        garda_points=garda_points,
+        psni_points=psni_points,
+        h3_resolution=h3_resolution,
+    )
+
+
+def predict_epicentre_cascade(
+    address_query: str | None = None,
+    lat: float | None = None,
+    lon: float | None = None,
+    jurisdiction: str | None = None,
+    news_or_police_appeal_published: bool = True,
+    night_or_weekend_window: bool = True,
+) -> dict[str, Any]:
+    """Zero-PII 3-ring H3 seismic displacement forecast from a collision/appeal address."""
+    from sruth.cianchosaint.meaisinfhoghlaim.road_policing_forensics import (
+        predict_epicentre_cascade_and_adrenaline_displacement,
+    )
+
+    return predict_epicentre_cascade_and_adrenaline_displacement(
+        address_query=address_query,
+        lat=lat,
+        lon=lon,
+        jurisdiction=jurisdiction,
+        news_or_police_appeal_published=news_or_police_appeal_published,
+        night_or_weekend_window=night_or_weekend_window,
+    )
+
+
+def build_cni_protective_atlas(
+    dropin_text: str | None = None,
+    dropin_format: str = "csv",
+    active_road_epicentre_h3: list[str] | None = None,
+    active_5g_jamming_h3: list[str] | None = None,
+) -> dict[str, Any]:
+    """Zero-code CSV/YAML Critical National Infrastructure protective situational atlas."""
+    from sruth.cianchosaint.dlt_sources.cianchosaint.critical_infrastructure import (
+        build_protective_situational_atlas,
+    )
+
+    return build_protective_situational_atlas(
+        dropin_text=dropin_text,
+        dropin_format=dropin_format,
+        active_road_epicentre_h3=active_road_epicentre_h3 or (),
+        active_5g_jamming_h3=active_5g_jamming_h3 or (),
+    )
+
+
+@require_clearance_scope(ClearanceScope.INTERNAL)
+@require_hitl_confirmation(
+    action_label="Analyze Terrestrial 5G Mast / SMS Blaster & Jamming",
+    reason="Offline baseband/RF check for 5G->2G SUCI bidding-down, TAC/PCI spoofs & GNSS jamming.",
+)
+def analyze_5g_mast_interference(
+    observations: list[dict[str, Any]],
+    allowed_tacs: list[int] | None = None,
+) -> dict[str, Any]:
+    """Offline detection of car-boot SMS blasters, spoofed masts & wideband jammers."""
+    return analyze_terrestrial_5g_mast_and_jamming(
+        observations,
+        allowed_tacs=allowed_tacs or (),
+    )
+
+
+@require_clearance_scope(ClearanceScope.RESTRICTED)
+@require_hitl_confirmation(
+    action_label="Build Statutory Location & 5G Mast Request Packet",
+    reason=(
+        "Plain-English 2026 location wizard encoding Google On-Device Timeline, Apple ADP/TCN, "
+        "and MNO 5G Timing-Advance under PSNI SPOC/OCDA or Garda TLU/EU e-Evidence. Never auto-submits."
+    ),
+)
+def build_statutory_location_request_wizard(
+    case_ref: str,
+    force: str,
+    offence_summary: str,
+    serial_or_serious_threshold_met: bool,
+    urgency: str = "STANDARD",
+    known_identifiers: list[str] | None = None,
+    cross_border_ocg_or_natsec_nexus: bool = False,
+) -> dict[str, Any]:
+    """Build a zero-jargon statutory location & mast-data request dossier."""
+    return build_low_barrier_location_and_mast_request(
+        case_ref=case_ref,
+        force=force,
+        offence_summary=offence_summary,
+        serial_or_serious_threshold_met=serial_or_serious_threshold_met,
+        urgency=urgency,
+        known_identifiers=known_identifiers or ("msisdn_phone",),
+        cross_border_ocg_or_natsec_nexus=cross_border_ocg_or_natsec_nexus,
+    )
+
+
 def _wrap_public(fn: Any) -> Any:
     try:
         from google.adk.tools import FunctionTool
@@ -226,6 +454,15 @@ def _wrap_scoped(fn: Any, scope: ClearanceScope) -> Any:
 query_oversight_and_devolved_sources_tool = _wrap_public(query_oversight_and_devolved_sources)
 check_bailo_and_sub_judice_gate_tool = _wrap_public(check_bailo_and_sub_judice_gate)
 run_statistical_security_and_titanium_audit_tool = _wrap_public(run_statistical_security_and_titanium_audit)
+evaluate_checkpoint_safety_and_decay_tool = _wrap_public(evaluate_checkpoint_safety_and_decay)
+analyze_public_checkpoint_group_h3_tool = _wrap_public(analyze_public_checkpoint_group_h3)
+plan_cross_border_corridor_prevention_tool = _wrap_public(plan_cross_border_corridor_prevention)
+verify_driver_phone_forensics_tool = _wrap_scoped(verify_driver_phone_forensics, ClearanceScope.RESTRICTED)
+intersect_cross_border_h3_trajectories_tool = _wrap_scoped(intersect_cross_border_h3_trajectories, ClearanceScope.RESTRICTED)
+predict_epicentre_cascade_tool = _wrap_public(predict_epicentre_cascade)
+build_cni_protective_atlas_tool = _wrap_public(build_cni_protective_atlas)
+analyze_5g_mast_interference_tool = _wrap_scoped(analyze_5g_mast_interference, ClearanceScope.INTERNAL)
+build_statutory_location_request_wizard_tool = _wrap_scoped(build_statutory_location_request_wizard, ClearanceScope.RESTRICTED)
 draft_platform_production_order_tool = _wrap_scoped(draft_platform_production_order, ClearanceScope.RESTRICTED)
 build_spo_readiness_dossier_tool = _wrap_scoped(build_spo_readiness_dossier, ClearanceScope.RESTRICTED)
 stratify_group_topology_tool = _wrap_scoped(stratify_group_topology, ClearanceScope.INTERNAL)
@@ -233,12 +470,28 @@ sanitize_chat_export_tool = _wrap_scoped(sanitize_chat_export, ClearanceScope.IN
 triage_suspected_counterfeit_device_tool = _wrap_scoped(triage_suspected_counterfeit_device, ClearanceScope.INTERNAL)
 
 __all__ = [
+    "analyze_5g_mast_interference",
+    "analyze_5g_mast_interference_tool",
+    "analyze_public_checkpoint_group_h3",
+    "analyze_public_checkpoint_group_h3_tool",
+    "build_cni_protective_atlas",
+    "build_cni_protective_atlas_tool",
     "build_spo_readiness_dossier",
     "build_spo_readiness_dossier_tool",
+    "build_statutory_location_request_wizard",
+    "build_statutory_location_request_wizard_tool",
     "check_bailo_and_sub_judice_gate",
     "check_bailo_and_sub_judice_gate_tool",
     "draft_platform_production_order",
     "draft_platform_production_order_tool",
+    "evaluate_checkpoint_safety_and_decay",
+    "evaluate_checkpoint_safety_and_decay_tool",
+    "intersect_cross_border_h3_trajectories",
+    "intersect_cross_border_h3_trajectories_tool",
+    "plan_cross_border_corridor_prevention",
+    "plan_cross_border_corridor_prevention_tool",
+    "predict_epicentre_cascade",
+    "predict_epicentre_cascade_tool",
     "query_oversight_and_devolved_sources",
     "query_oversight_and_devolved_sources_tool",
     "run_statistical_security_and_titanium_audit",
@@ -249,4 +502,6 @@ __all__ = [
     "stratify_group_topology_tool",
     "triage_suspected_counterfeit_device",
     "triage_suspected_counterfeit_device_tool",
+    "verify_driver_phone_forensics",
+    "verify_driver_phone_forensics_tool",
 ]

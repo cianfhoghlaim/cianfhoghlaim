@@ -30,10 +30,12 @@ flowchart LR
 | `dlt_sources/road_safety/risk_scoring.py` | 5-factor 15-min Expected Road-Harm Score (geometric 5th-root scaling in `[0, 1]` across exposure, overrun, disruption, temporal cohort, and OSRM hospital isolation) + fail-closed `assert_h3_only_no_pii()` raising `PrivacyBoundaryError`. |
 | `dlt_sources/road_safety/open_feeds/` | Offline-first (`USE_LOCAL_SCRAPES=true`) normalized connectors (`connectors.py`, `fixtures.py`) for all 6 feed families, every fetch gated through `licence_gate.assert_dataset_allowed()`. |
 | `dlt_sources/road_safety/ducklake_schemas.py` | Defines `ROAD_SAFETY_NAMESPACES = ("ie", "ni", "eng", "bi_shared")` and `materialize_road_risk_duckdb()` outputting zero-PII `H3_HEXAGON` tables. |
-| `baml_src/sruth/cianchosaint/processing/road_forensics_ontology.baml` | Extends `RoadForensicsObservation` with optional `h3_res9_cell`, `native_crs_epsg`, `structural_mask_applied`, `signal_phasing_mode`, and `road_harm_risk_band`. |
+| `schemas_src/sruth/cianchosaint/processing/road_forensics_ontology.baml` | Extends `RoadForensicsObservation` with optional `h3_res9_cell`, `native_crs_epsg`, `structural_mask_applied`, `signal_phasing_mode`, and `road_harm_risk_band`. |
 | `bonneagar/stacks/risingwave/init.d/02_road_safety.sql` | Idempotent `road_safety` streaming schema: `dim_sensor_h3_map`, 3 watermarked raw tables (10-min watermark), and 3 cascading MVs (`mv_h3_res9_live_conditions`, `mv_h3_res9_road_harm_score`, `mv_h3_res9_alert_spikes`). |
 | `web/apps/cianfhoghlaim-nua/src/components/cianchosaint/RoadRiskHitlPanel.tsx` | Read-only / HITL-gated briefing panel showing `H3_HEXAGON` / `ZERO PII` badge, 5-factor breakdown, quarantine status, and explicit supervisor approval callback (no auto-submit). |
 | `meaisinfhoghlaim/models/model_registry.py` (`qwen3.6-35b-a3b`) | Opt-in local secondary reasoner (`backend="vllm_sglang"`, `available=False`, `:8889/v1`, zero cloud egress) alongside Zone B `gemma-4-*` (`:8888`). |
+| `dlt_sources/road_safety/all_island_traffic_cams_and_checkpoints.py` | Licence-gated `TII`, Garda `GoSafe`, `TrafficWatch NI`, and `NIRSP` camera/zone sites, cross-border acute trauma hospitals, and zero-PII `H3` public checkpoint-alert baselines. |
+| `meaisinfhoghlaim/road_policing_forensics/` | Warrant-bounded local Gemma 4 driver phone software/distraction verifier, cross-border `H3` 15-min epoch PSI, SI wet-HGV checkpoint sightline + alert-decay optimizer, and [5 Garda–PSNI Case Studies](case-study/garda-psni-geospatial-phone-and-checkpoint-5-case-studies.md). |
 
 ## Verification
 

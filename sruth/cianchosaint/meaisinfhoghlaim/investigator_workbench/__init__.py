@@ -13,8 +13,12 @@ from .platform_production_and_spo import (
     draft_lawful_platform_production_dossier,
     stratify_group_topology_rings,
 )
+from .serial_offender_location_wizard import (
+    build_low_barrier_location_and_mast_request,
+)
 
 __all__ = [
+    "build_low_barrier_location_and_mast_request",
     "build_multi_locus_spo_dossier",
     "draft_lawful_platform_production_dossier",
     "sanitize_suspect_chat_export",
