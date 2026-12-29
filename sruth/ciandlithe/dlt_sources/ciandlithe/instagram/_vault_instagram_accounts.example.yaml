@@ -1,0 +1,40 @@
+# CIANDLITHE Zero-Egress Instagram Export Accounts Template
+#
+# Copy to `stedding/dlithe_vault/instagram_accounts.yaml` (gitignored) and populate
+# your own account handles there. NEVER commit real personal handles, passwords,
+# session cookies, or 2FA secrets to Git.
+#
+# Export settings requested by `instagram_browser_exporter.py`:
+#   - Destination: Download to device
+#   - Categories:  Messages (DMs), Comments, Content/Media, Connections, Account info
+#   - Date range:  All time
+#   - Format:      JSON
+#   - Media:       High quality
+
+export_defaults:
+  format: json
+  date_range: all_time
+  media_quality: high
+  categories:
+    - messages
+    - comments
+    - content
+    - connections
+    - personal_information
+
+accounts:
+  - account_slug: account_1
+    ig_handle: "replace_with_handle_1"
+    export_subdir: account_1
+    default_clearance_zone: PRIVATE_VAULT
+    enabled: true
+  - account_slug: account_2
+    ig_handle: "replace_with_handle_2"
+    export_subdir: account_2
+    default_clearance_zone: PRIVATE_VAULT
+    enabled: true
+  - account_slug: account_3
+    ig_handle: "replace_with_handle_3"
+    export_subdir: account_3
+    default_clearance_zone: PRIVATE_VAULT
+    enabled: true
