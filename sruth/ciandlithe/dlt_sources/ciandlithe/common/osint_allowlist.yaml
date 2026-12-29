@@ -657,3 +657,136 @@ sources:
     body: Government of Ireland
     cohort: statutes_si_court_rules
     source_family: gov_ie
+  # ---------------------------------------------------------------------------
+  # Northern Ireland Primary Care, DDA 1995, NIPSO, UK GDPR & CTA Welfare (BLIP-NI-2026-014)
+  # ---------------------------------------------------------------------------
+  - url: https://www.legislation.gov.uk/nisr/2004/140/body/data.xml
+    jurisdiction: NI
+    body: Legislation.gov.uk (NI Statutory Rules — GMS Contracts Regs 2004)
+    cohort: hse_nhs_complaints
+    source_family: ni_primary_care_welfare
+  - url: https://www.legislation.gov.uk/nisr/2004/140/schedule/5/data.xml
+    jurisdiction: NI
+    body: Legislation.gov.uk (NI Statutory Rules — GMS Contracts Sch. 5)
+    cohort: hse_nhs_complaints
+    source_family: ni_primary_care_welfare
+  - url: https://www.legislation.gov.uk/nia/2022/3/data.xml
+    jurisdiction: NI
+    body: Legislation.gov.uk (HSC Act (NI) 2022)
+    cohort: hse_nhs_complaints
+    source_family: ni_primary_care_welfare
+  - url: https://www.legislation.gov.uk/nisr/2022/109/data.xml
+    jurisdiction: NI
+    body: Legislation.gov.uk (HSC Act (NI) 2022 Consequential Amendments)
+    cohort: hse_nhs_complaints
+    source_family: ni_primary_care_welfare
+  - url: https://www.legislation.gov.uk/nisr/2004/149/data.xml
+    jurisdiction: NI
+    body: Legislation.gov.uk (NI Performers Lists Regs 2004)
+    cohort: medical_malpractice
+    source_family: ni_primary_care_welfare
+  - url: https://www.legislation.gov.uk/nisr/2008/434/data.xml
+    jurisdiction: NI
+    body: Legislation.gov.uk (NI Performers Lists Amendment Regs 2008)
+    cohort: medical_malpractice
+    source_family: ni_primary_care_welfare
+  - url: https://www.legislation.gov.uk/nisr/2010/376/data.xml
+    jurisdiction: NI
+    body: Legislation.gov.uk (NI Performers Lists Amendment Regs 2010)
+    cohort: medical_malpractice
+    source_family: ni_primary_care_welfare
+  - url: https://www.legislation.gov.uk/nisr/2010/222/data.xml
+    jurisdiction: NI
+    body: Legislation.gov.uk (NI Responsible Officers Regs 2010)
+    cohort: medical_malpractice
+    source_family: ni_primary_care_welfare
+  - url: https://www.legislation.gov.uk/ukpga/1995/50/data.xml
+    jurisdiction: NI
+    body: Legislation.gov.uk (Disability Discrimination Act 1995 — NI extent)
+    cohort: statutes_si_court_rules
+    source_family: ni_primary_care_welfare
+  - url: https://www.legislation.gov.uk/nisi/2006/312/data.xml
+    jurisdiction: NI
+    body: Legislation.gov.uk (Disability Discrimination (NI) Order 2006)
+    cohort: statutes_si_court_rules
+    source_family: ni_primary_care_welfare
+  - url: https://www.legislation.gov.uk/nia/2016/4/data.xml
+    jurisdiction: NI
+    body: Legislation.gov.uk (Public Services Ombudsman Act (NI) 2016)
+    cohort: hse_nhs_complaints
+    source_family: ni_primary_care_welfare
+  - url: https://www.legislation.gov.uk/ukpga/2018/12/data.xml
+    jurisdiction: UK_WIDE
+    body: Legislation.gov.uk (Data Protection Act 2018)
+    cohort: statutes_si_court_rules
+    source_family: ni_primary_care_welfare
+  - url: https://www.legislation.gov.uk/uksi/2012/1916/regulation/225/data.xml
+    jurisdiction: UK_WIDE
+    body: Legislation.gov.uk (Human Medicines Regulations 2012 Reg. 225)
+    cohort: medical_malpractice
+    source_family: ni_primary_care_welfare
+  - url: https://www.legislation.gov.uk/nisr/2010/55/data.xml
+    jurisdiction: NI
+    body: Legislation.gov.uk (Social Security Medical Evidence Amendment (NI) 2010)
+    cohort: statutes_si_court_rules
+    source_family: ni_primary_care_welfare
+  - url: https://www.legislation.gov.uk/nisr/2016/216/data.xml
+    jurisdiction: NI
+    body: Legislation.gov.uk (Universal Credit Regs (NI) 2016)
+    cohort: statutes_si_court_rules
+    source_family: ni_primary_care_welfare
+  - url: https://www.legislation.gov.uk/nisr/2016/217/data.xml
+    jurisdiction: NI
+    body: Legislation.gov.uk (PIP Regs (NI) 2016)
+    cohort: statutes_si_court_rules
+    source_family: ni_primary_care_welfare
+  - url: https://www.legislation.gov.uk/nisr/2016/221/data.xml
+    jurisdiction: NI
+    body: Legislation.gov.uk (Decisions & Appeals Regs (NI) 2016)
+    cohort: statutes_si_court_rules
+    source_family: ni_primary_care_welfare
+  - url: https://www.legislation.gov.uk/nisr/2019/77/data.xml
+    jurisdiction: NI
+    body: Legislation.gov.uk (Social Security (Ireland) Order (NI) 2019)
+    cohort: statutes_si_court_rules
+    source_family: ni_primary_care_welfare
+  - url: https://www.legislation.gov.uk/nisi/1988/1990/part/II/data.xml
+    jurisdiction: NI
+    body: Legislation.gov.uk (Housing (NI) Order 1988 Part II)
+    cohort: statutes_si_court_rules
+    source_family: ni_primary_care_welfare
+  - url: https://bso.hscni.net/wp-content/uploads/2022/09/HSCR-1-ENGLISH.pdf
+    jurisdiction: NI
+    body: Business Services Organisation (BSO NI)
+    cohort: hse_nhs_complaints
+    source_family: bso_ni
+  - url: https://www.health-ni.gov.uk/publications/hsc-complaints-standards-and-guidelines
+    jurisdiction: NI
+    body: Department of Health (Northern Ireland)
+    cohort: hse_nhs_complaints
+    source_family: doh_ni
+  - url: https://online.hscni.net/fps-complaints/
+    jurisdiction: NI
+    body: DoH SPPG Family Practitioner Services
+    cohort: hse_nhs_complaints
+    source_family: sppg_ni
+  - url: https://www.equalityni.org/
+    jurisdiction: NI
+    body: Equality Commission for Northern Ireland (ECNI)
+    cohort: workplace_relations_wrc_et
+    source_family: ecni
+  - url: https://www.ardsandnorthdown.gov.uk/
+    jurisdiction: NI
+    body: Ards and North Down Borough Council
+    cohort: civil_litigation_forms
+    source_family: andbc
+  - url: https://www.judiciary.uk/wp-content/uploads/2026/03/Vento-bands-presidential-guidance-April-2026-addendum-1.pdf
+    jurisdiction: UK_WIDE
+    body: Judiciary UK (Persuasive Ninth Addendum Vento Bands April 2026)
+    cohort: court_judgments_tribunal_decisions
+    source_family: judiciary_uk
+  - url: https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/exemptions/a-guide-to-the-data-protection-exemptions/
+    jurisdiction: UK_WIDE
+    body: Information Commissioner's Office (ICO)
+    cohort: statutes_si_court_rules
+    source_family: ico_uk

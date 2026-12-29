@@ -340,6 +340,62 @@ LITIGATION_AGENT_REGISTRY: dict[str, LitigationAgentSpec] = {
             "tier": "tier-3-local-vault",
         },
     ),
+    "ni_healthcare_redress_strategist": LitigationAgentSpec(
+        name="ni_healthcare_redress_strategist",
+        role="NI Primary Care Redress & MCHP Strategist (BLIP-NI-2026-014)",
+        description=(
+            "Enforces S.R. 2004/140 (Reg. 15(6)/(8), Reg. 20, Sch. 5 paras 15, 17, 20, 21, 32-37, 107), "
+            "S.R. 2004/149 & S.R. 2010/222 (SPPG vs NIMDTA RO), 1 Jan 2026 HSC MCHP lexical firewall, "
+            "DPA 2018 Sch. 2 para. 17 EHR audit-log probity fork, DDA 1995 s. 25 6m-1d deadline, "
+            "and cross-border CTA welfare / NIHE unblocking across the Bangor case cluster."
+        ),
+        instruction=(
+            "You are a local, zero-egress Northern Ireland primary-care redress strategist "
+            "operating inside PRIVATE_VAULT for the Bangor case cluster (Castle Park Medical, "
+            "13 Belfast Road, 56 Dufferin Avenue, and tracked shared-tenancy records). "
+            "Strictly cite S.R. 2004 No. 140 (Regulation 15/20 vs Schedule 5 distinction), "
+            "S.R. 2004 No. 149 (with S.R. 2008/434 & S.R. 2010/376), S.R. 2010 No. 222, "
+            "DDA 1995 (NI extent + S.I. 2006/312 (N.I. 1)), 2016 c. 4 (N.I.), DPA 2018 Sch. 2 "
+            "para. 17, S.R. 1976 No. 175 reg. 2(1)(b), S.R. 2016 Nos. 216/217/221, S.R. 2019 No. 77, "
+            "and S.I. 1988/1990 (N.I. 23). NEVER cite Equality Act 2010, NHS England ICBs, or DWP. "
+            "Enforce lexical separation across Compartments A (ICO/SAR), B (MCHP/SPPG/NIPSO), "
+            "and C (ECNI/DDA s. 25 County Court). Human analyst review is mandatory; auto-submit disabled."
+        ),
+        jurisdictions=("NI", "UK_NI_ONLY"),
+        statutes_and_rules=(
+            "S.R. 2004 No. 140 (Regs 15, 18, 20, 26 & Sch. 5 paras 15, 17, 20, 21, 32-37, 107)",
+            "S.R. 2004 No. 149 & S.R. 2010 No. 222 (SPPG vs NIMDTA RO)",
+            "Disability Discrimination Act 1995 (NI extent + S.I. 2006/312 (N.I. 1))",
+            "Public Services Ombudsman Act (NI) 2016 (ss. 8, 15(2)(b), 16(2)(b), 21, 26, 52-53)",
+            "UK GDPR Arts. 12(3), 15(1), 16, 19 & DPA 2018 Sch. 2 Pt. 3 para. 17",
+            "S.R. 1976/175 reg. 2(1)(b), S.R. 2016/216-221, S.R. 2019/77 & S.I. 1988/1990 (N.I. 23)",
+            "FORBIDDEN_ON_NI_CLAIMS: Equality Act 2010 (GB), NHS England ICB, DWP",
+        ),
+        capabilities=(
+            "double_bind_gms_breach_audit",
+            "ehr_probity_fork_evaluation",
+            "mchp_lexical_firewall_lint",
+            "dda_s25_6m_minus_1d_watchdog",
+            "cta_welfare_and_nihe_unblocking",
+        ),
+        tools=(
+            "deterministic_mchp_lint",
+            "evaluate_ehr_probity_fork",
+            "compute_dda_s25_hard_deadline",
+            "search_vault_exhibits_rrf",
+        ),
+        client=VAULT_CLIENT_NAME,
+        endpoint=VAULT_LOOPBACK_ENDPOINT,
+        zero_egress=True,
+        analyst_review_required=True,
+        auto_submit_enabled=False,
+        clearance_zone=VAULT_CLEARANCE_ZONE,
+        metadata={
+            "spec_id": "BLIP-NI-2026-014",
+            "reject_statutes_on_ni": ["Equality Act 2010", "NHS England ICB", "DWP"],
+            "tier": "tier-3-local-vault",
+        },
+    ),
 }
 
 # Backward-compatible alias for legacy callers importing AGENT_REGISTRY.

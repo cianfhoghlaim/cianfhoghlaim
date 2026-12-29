@@ -6,7 +6,7 @@
 import { Store } from "@tanstack/store";
 
 export type WorkbenchTrackFilter = "ALL" | "CIVIL_PRIMARY" | "SHARED_FACT" | "CRIMINAL_HOLD";
-export type WorkbenchUmbrellaFilter = "ALL" | "belfast_ni_umbrella";
+export type WorkbenchUmbrellaFilter = "ALL" | "belfast_ni_umbrella" | "bangor_ni_umbrella";
 export type WorkbenchThemePref = "system" | "light" | "dark";
 
 export interface CiandlitheWorkbenchState {

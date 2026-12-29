@@ -74,6 +74,24 @@ from sruth.ciandlithe.case_studies.case_statistical_planner import (  # noqa: E4
 from sruth.ciandlithe.case_studies.ciandlithe_duck_triad import (  # noqa: E402
     run_private_self_healing_flight,
 )
+from sruth.ciandlithe.case_studies.crypto_threat_preservation import (  # noqa: E402
+    extract_crypto_threat_iocs,
+)
+from sruth.ciandlithe.case_studies.email_iso_backfill import (  # noqa: E402
+    backfill_email_iso_dates,
+)
+from sruth.ciandlithe.case_studies.gdocs_legal_merger import (  # noqa: E402
+    merge_gdocs_legal_documents,
+)
+from sruth.ciandlithe.case_studies.priority6_representation_builder import (  # noqa: E402
+    build_priority6_representation_packs,
+)
+from sruth.ciandlithe.case_studies.bangor_clinical_forensics import (  # noqa: E402
+    run_bangor_clinical_forensics,
+)
+from sruth.ciandlithe.case_studies.bangor_cluster_pipeline import (  # noqa: E402
+    build_bangor_cluster_representation_packs,
+)
 from sruth.ciandlithe.case_studies.email_evidence_loop import (  # noqa: E402
     run_email_evidence_discovery_loop,
 )
@@ -108,6 +126,16 @@ STAGES: tuple[str, ...] = (
     "discover-emails",
     "case-stats",
     "self-heal",
+    "ig-export-plan",
+    "ig-sync",
+    "merge-gdocs",
+    "backfill-email-iso",
+    "extract-crypto-iocs",
+    "build-priority6-packs",
+    "sync-gdoc",
+    "bangor-forensics",
+    "mchp-lint",
+    "build-bangor-packs",
     "label",
     "export-order24",
     "export-criminal",
@@ -607,6 +635,23 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Disable speaker diarization during the local ASR stage.",
     )
+    parser.add_argument(
+        "--gdoc-url",
+        action="append",
+        default=None,
+        help="Google Doc URL or ID to export via gdrive-cli in --stage sync-gdoc (repeatable).",
+    )
+    parser.add_argument(
+        "--draft-file",
+        type=Path,
+        default=None,
+        help="Path to outbound Compartment B draft file for --stage mchp-lint.",
+    )
+    parser.add_argument(
+        "--forum",
+        default="FORUM_PRACTICE_MCHP_STAGE1_2",
+        help="Target forum for --stage mchp-lint.",
+    )
     return parser
 
 
@@ -707,6 +752,154 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
                 stage_results[stage] = {
                     "stage": "self-heal",
                     **run_private_self_healing_flight(db_path, heal=True, export_private_snapshots=True),
+                }
+        elif stage == "ig-export-plan":
+            from sruth.ciandlithe.dlt_sources.ciandlithe.instagram.instagram_browser_exporter import (
+                build_instagram_export_plan,
+                scan_downloads_for_instagram_zips,
+            )
+
+            stage_results[stage] = {
+                "stage": "ig-export-plan",
+                **build_instagram_export_plan(exports_root=vault_root / "instagram_exports"),
+                "downloads_zips_found": scan_downloads_for_instagram_zips(),
+            }
+        elif stage == "ig-sync":
+            if args.dry_run:
+                stage_results[stage] = {
+                    "stage": "ig-sync",
+                    "status": "dry_run",
+                    "media_dir": str(vault_root / "instagram_output"),
+                    "exports_root": str(vault_root / "instagram_exports"),
+                    "would_modify_db": False,
+                }
+            else:
+                from sruth.ciandlithe.dlt_sources.ciandlithe.instagram.vault_instagram_export_source import (
+                    run_vault_instagram_pipeline,
+                )
+
+                stage_results[stage] = {
+                    "stage": "ig-sync",
+                    **run_vault_instagram_pipeline(
+                        db_path=db_path,
+                        media_dir=vault_root / "instagram_output",
+                        exports_root=vault_root / "instagram_exports",
+                    ),
+                }
+        elif stage == "merge-gdocs":
+            if args.dry_run:
+                stage_results[stage] = {
+                    "stage": "merge-gdocs",
+                    "status": "dry_run",
+                    "db_path": str(db_path),
+                    "would_modify_db": False,
+                }
+            else:
+                stage_results[stage] = {
+                    "stage": "merge-gdocs",
+                    **merge_gdocs_legal_documents(db_path=db_path),
+                }
+        elif stage == "sync-gdoc":
+            doc_urls = list(args.gdoc_url or ["1-NZ8PLdUXeZ3FgMrmrAWK6iKIl2IeQYd6SY4OKEULSg"])
+            if args.dry_run:
+                stage_results[stage] = {
+                    "stage": "sync-gdoc",
+                    "status": "dry_run",
+                    "doc_urls": doc_urls,
+                    "would_modify_db": False,
+                }
+            else:
+                from scripts.deep_research.gdrive_sync import sync_gdrive_deep_research
+
+                gdoc_out_dir = vault_root.parent / "deep_research" / "gdrive_exports"
+                sync_res = sync_gdrive_deep_research(
+                    output_dir=gdoc_out_dir,
+                    doc_urls=doc_urls,
+                    export_format="md",
+                    force=True,
+                )
+                stage_results[stage] = {"stage": "sync-gdoc", **sync_res.to_dict()}
+        elif stage == "bangor-forensics":
+            if args.dry_run:
+                stage_results[stage] = {
+                    "stage": "bangor-forensics",
+                    "status": "dry_run",
+                    "spec_id": "BLIP-NI-2026-014",
+                    "would_modify_db": False,
+                }
+            else:
+                stage_results[stage] = {
+                    "stage": "bangor-forensics",
+                    **run_bangor_clinical_forensics(db_path=db_path),
+                }
+        elif stage == "mchp-lint":
+            from sruth.ciandlithe.agents.verifiers.mchp_lexical_firewall import deterministic_mchp_lint
+
+            if args.draft_file and Path(args.draft_file).is_file():
+                draft_text = Path(args.draft_file).read_text(encoding="utf-8", errors="replace")
+            else:
+                draft_text = ""
+            hits = deterministic_mchp_lint(draft_text, str(args.forum))
+            stage_results[stage] = {
+                "stage": "mchp-lint",
+                "forum": str(args.forum),
+                "safe_to_dispatch": len(hits) == 0,
+                "forbidden_tokens": hits,
+            }
+        elif stage == "build-bangor-packs":
+            if args.dry_run:
+                stage_results[stage] = {
+                    "stage": "build-bangor-packs",
+                    "status": "dry_run",
+                    "umbrella_group": "bangor_ni_umbrella",
+                    "would_modify_db": False,
+                }
+            else:
+                stage_results[stage] = {
+                    "stage": "build-bangor-packs",
+                    **build_bangor_cluster_representation_packs(db_path=db_path),
+                }
+        elif stage == "backfill-email-iso":
+            if args.dry_run:
+                stage_results[stage] = {
+                    "stage": "backfill-email-iso",
+                    "status": "dry_run",
+                    "db_path": str(db_path),
+                    "would_modify_db": False,
+                }
+            else:
+                stage_results[stage] = {
+                    "stage": "backfill-email-iso",
+                    **backfill_email_iso_dates(db_path),
+                }
+        elif stage == "extract-crypto-iocs":
+            if args.dry_run:
+                stage_results[stage] = {
+                    "stage": "extract-crypto-iocs",
+                    "status": "dry_run",
+                    "db_path": str(db_path),
+                    "would_modify_db": False,
+                }
+            else:
+                stage_results[stage] = {
+                    "stage": "extract-crypto-iocs",
+                    **extract_crypto_threat_iocs(db_path),
+                }
+        elif stage == "build-priority6-packs":
+            if args.dry_run:
+                stage_results[stage] = {
+                    "stage": "build-priority6-packs",
+                    "status": "dry_run",
+                    "output_root": str(vault_root / "representation_packs"),
+                    "would_modify_db": False,
+                }
+            else:
+                stage_results[stage] = {
+                    "stage": "build-priority6-packs",
+                    **build_priority6_representation_packs(
+                        db_path=db_path,
+                        output_root=vault_root / "representation_packs",
+                    ),
                 }
         elif stage == "emails":
             stage_results[stage] = _run_emails(

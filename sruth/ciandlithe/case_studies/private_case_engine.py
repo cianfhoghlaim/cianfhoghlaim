@@ -89,6 +89,41 @@ _VISUAL_AV_EXTS = frozenset({".png", ".jpg", ".jpeg", ".heic", ".webp", ".gif", 
 _EMAIL_EXTS = frozenset({".eml", ".mbox"})
 
 
+LEGACY_CASE_ID_ALIASES: dict[str, str] = {
+    "belfast_castle_park": "bangor_castle_park_medical_redress",
+    "belfast_dufferin_avenue": "bangor_56_dufferin_avenue",
+    "belfast_bangor_repo_tracked": "bangor_shared_tenancy_and_council",
+}
+
+
+def resolve_case_id_alias(case_id: str) -> str:
+    """Resolve legacy pre-Phase-9 Belfast/Bangor case IDs to canonical Phase 9 IDs."""
+    return LEGACY_CASE_ID_ALIASES.get(case_id, case_id)
+
+
+def _is_extensionless_text_artifact(path: Path, *, max_bytes: int = 2 * 1024 * 1024) -> bool:
+    """Return True if `path` has no suffix and is a readable UTF-8 plain-text note."""
+    if path.suffix != "" or path.name.startswith("."):
+        return False
+    try:
+        st = path.stat()
+    except OSError:
+        return False
+    if st.st_size <= 0 or st.st_size > max_bytes:
+        return False
+    try:
+        sample = path.read_bytes()[:8192]
+    except OSError:
+        return False
+    if b"\x00" in sample:
+        return False
+    try:
+        decoded = sample.decode("utf-8")
+    except UnicodeDecodeError:
+        return False
+    return any(ch.isalpha() for ch in decoded)
+
+
 def _classify_artifact_modality(path: Path, *, text_sample: str = "") -> str:
     """Classify vault artifact modality cleanly across all supported extensions."""
     ext = path.suffix.lower()
@@ -100,6 +135,8 @@ def _classify_artifact_modality(path: Path, *, text_sample: str = "") -> str:
         return ArtifactModality.EMAIL_CORRESPONDENCE.value
     if ext in _VISUAL_AV_EXTS:
         return ArtifactModality.VISUAL_AV_EXHIBIT.value
+    if ext == "" and _is_extensionless_text_artifact(path):
+        return "text_note"
     return detect_modality(path, text_sample=text_sample).value
 
 # Primary curated case-study profiles covering all 15 `private_case_evidence` vault roots
@@ -163,45 +200,107 @@ CURATED_CASE_PROFILES: dict[str, dict[str, Any]] = {
         "dr_keywords": ("nihe", "housing", "homeless", "intimidation", "northern_ireland_legal"),
         "summary": "NIHE housing/homelessness assessment documentation and intimidation / threat-to-life supporting records.",
     },
-    "belfast_dufferin_avenue": {
-        "title": "Dufferin Avenue (Belfast) — Tenancy & Incident Records",
+    "bangor_castle_park_medical_redress": {
+        "title": "Castle Park Medical, Bangor — NI GMS Primary Care, Reflex Epilepsy Refusal, EHR Probity Fork & DDA 1995 Redress",
         "jurisdiction": "UK-NIR",
-        "umbrella_group": "belfast_ni_umbrella",
-        "institution": "Private Landlord / Letting Agent · Belfast City Council",
+        "umbrella_group": "bangor_ni_umbrella",
+        "institution": "Castle Park Medical (Bangor) · DoH SPPG · BSO Medical Registrations · SEHSCT · NIMDTA · NIPSO · ICO · ECNI",
         "statutes": [
+            "HPSS (General Medical Services Contracts) Regs (NI) 2004 (S.R. 2004/140 Regs 15(6)/(8), 18, 20, 26 & Sch. 5 paras 15, 17, 19-21, 32-37, 107)",
+            "Health and Social Care Act (NI) 2022 (2022 c. 3) & S.R. 2022 No. 109",
+            "HPSS (Primary Medical Services Performers Lists) Regs (NI) 2004 (S.R. 2004/149) & S.R. 2008/434, S.R. 2010/376",
+            "Medical Profession (Responsible Officers) Regs (NI) 2010 (S.R. 2010/222 — SPPG vs NIMDTA RO)",
+            "Disability Discrimination Act 1995 (NI extent + S.I. 2006/312 (N.I. 1) ss.19-21, 21B-21E, 25, 28, 55-58, Sch. 3 para. 6(1))",
+            "Public Services Ombudsman Act (NI) 2016 (2016 c. 4 ss.8, 15(2)(b), 16(2)(b), 21, 26, 52-53) & 1 Jan 2026 HSC MCHP",
+            "UK GDPR Arts. 12(3), 15(1), 16, 19 & Data Protection Act 2018 (ss.165, 167, 204-205, Sch. 2 Pt. 3 para. 17)",
+            "Human Medicines Regs 2012 (S.I. 2012/1916 Reg. 225 & Sch. 23 para. 4)",
+            "Social Security (Medical Evidence) Regs (NI) 1976 (S.R. 1976/175 reg. 2(1)(b)) & S.R. 2019 No. 77 CTA Convention",
+        ],
+        "rel_roots": ["private_case_evidence/belfast/castle_park"],
+        "dr_keywords": (
+            "castle_park",
+            "castle park",
+            "ni healthcare redress",
+            "mchp",
+            "sppg",
+            "nimdta",
+            "nipso",
+            "reflex epilepsy",
+            "emis",
+            "gms",
+            "bso",
+            "hsc",
+            "bangor",
+        ),
+        "summary": (
+            "BLIP-NI-2026-014 baseline case for Castle Park Medical, Bangor: Double-Bind GMS breach, "
+            "witnessed acute reflex-epilepsy refusal, UK GDPR/DPA 2018 Sch. 2 para. 17 EHR audit-log probity fork "
+            "(SPPG vs NIMDTA RO), 3-compartment MCHP firewall (1 Jan 2026), DDA 1995 s. 25 6m-1d watchdog, "
+            "and cross-border CTA welfare/NIHE unblocking."
+        ),
+    },
+    "bangor_13_belfast_road": {
+        "title": "13 Belfast Road, Bangor — Shared-Accommodation Disability & Speech Harassment & Food-Tampering Hold",
+        "jurisdiction": "UK-NIR",
+        "umbrella_group": "bangor_ni_umbrella",
+        "institution": "Private Landlord / Co-Occupant · Ards and North Down Borough Council · PSNI · Housing Rights NI",
+        "statutes": [
+            "Protection from Harassment (NI) Order 1997 (Arts. 3, 4, 5, 6)",
+            "Disability Discrimination Act 1995 (NI as amended — auxiliary aid speech/accessibility use)",
+            "Human Rights Act 1998 (Arts. 8 & 10)",
+            "Offences Against the Person Act 1861 (ss.24, 42, 47 — Track B CRIMINAL_HOLD food interference)",
+            "Private Tenancies (NI) Order 2006 / Act (NI) 2022",
+        ],
+        "rel_roots": ["private_case_evidence/belfast/belfast_road"],
+        "dr_keywords": ("belfast road", "belfast_road", "bangor", "harassment", "accessibility", "speech", "epilepsy"),
+        "summary": (
+            "13 Belfast Road, Bangor (extensionless plain-text incident note rescued into intake): "
+            "disability-targeted intimidation, bedroom speech/accessibility targeting, citizenship mocking, "
+            "DARVO tactics, and kitchen food-tampering incident (Track B CRIMINAL_HOLD), cross-linked to "
+            "Castle Park Medical clinical barriers."
+        ),
+    },
+    "bangor_56_dufferin_avenue": {
+        "title": "56 Dufferin Avenue, Bangor — Stalking, Acoustic/Noise Law, Hostility & Reflex Epilepsy Regression",
+        "jurisdiction": "UK-NIR",
+        "umbrella_group": "bangor_ni_umbrella",
+        "institution": "Private Landlord / Letting Agent · Ards and North Down Borough Council · PSNI",
+        "statutes": [
+            "Protection from Stalking Act (NI) 2022",
+            "Protection from Harassment (NI) Order 1997 (Arts. 4-6)",
+            "Noise Act 1996 (34 dBA night rule) & Clean Neighbourhoods and Environment Act (NI) 2011",
             "Private Tenancies (NI) Order 2006 / Act (NI) 2022",
             "Tenancy Deposit Schemes Regulations (NI) 2012",
             "Rent (NI) Order 1978, Art. 54",
         ],
         "rel_roots": ["private_case_evidence/belfast/dufferin_avenue"],
-        "dr_keywords": ("dufferin", "belfast", "tenancy", "deposit", "landlord"),
-        "summary": "Belfast Dufferin Avenue housing, tenancy, and correspondence evidence.",
+        "dr_keywords": ("dufferin", "bangor", "stalking", "noise", "hate crime", "epilepsy", "cognitive damage"),
+        "summary": (
+            "56 Dufferin Avenue, Bangor (7 documentary exhibits): NI stalking legal data architecture, "
+            "acoustic/noise threshold analysis, hostility and cognitive damage, hate-crime research, "
+            "and trauma/epilepsy exacerbation cross-linked to Castle Park Medical records."
+        ),
     },
-    "belfast_castle_park": {
-        "title": "Castle Park (Belfast) — Housing & Tenancy Correspondence",
+    "bangor_shared_tenancy_and_council": {
+        "title": "Bangor (Ards & North Down) — Shared Tenancy Harassment, Acoustic Law & LSANI Master Track",
         "jurisdiction": "UK-NIR",
-        "umbrella_group": "belfast_ni_umbrella",
-        "institution": "Private Landlord / Housing Body · Belfast City Council",
+        "umbrella_group": "bangor_ni_umbrella",
+        "institution": "Ards and North Down Borough Council · LSANI · NIHE · PSNI / PPS NI · Housing Rights NI",
         "statutes": [
-            "Private Tenancies (NI) Order 2006 / Act (NI) 2022",
-            "Rent (NI) Order 1978, Art. 54",
-        ],
-        "rel_roots": ["private_case_evidence/belfast/castle_park"],
-        "dr_keywords": ("castle", "belfast", "tenancy", "housing", "landlord"),
-        "summary": "Belfast Castle Park tenancy and incident records.",
-    },
-    "belfast_bangor_repo_tracked": {
-        "title": "Bangor (Ards & North Down) — Tracked Housing & Local Authority Records",
-        "jurisdiction": "UK-NIR",
-        "umbrella_group": "belfast_ni_umbrella",
-        "institution": "Ards and North Down Borough Council · Private Landlord / Agent",
-        "statutes": [
+            "Protection from Harassment (NI) Order 1997 (Arts. 4-6)",
+            "Noise Act 1996 & Clean Neighbourhoods and Environment Act (NI) 2011",
+            "Defamation Act (NI) 2022",
+            "Criminal Law Act (NI) 1967 s.5(3) (false police reporting — Track B CRIMINAL_HOLD)",
             "Private Tenancies (NI) Order 2006 / Act (NI) 2022",
             "Tenancy Deposit Schemes Regulations (NI) 2012",
         ],
         "rel_roots": ["private_case_evidence/belfast/bangor_repo_tracked"],
-        "dr_keywords": ("bangor", "ards", "tenancy", "northern_ireland_legal"),
-        "summary": "Bangor repository-tracked tenancy and local authority evidence.",
+        "dr_keywords": ("bangor", "ards", "southwark", "darvo", "lsani", "tenancy", "northern_ireland_legal"),
+        "summary": (
+            "Master Bangor shared-tenancy legal framework: Southwark LBC v Mills common-law domestic speech, "
+            "34 dBA night noise threshold, talem qualem C-PTSD/reflex-epilepsy causation, JSB NI Green Book (6th Ed.), "
+            "Pillar II PSNI/PPS NI criminal-hold track, and Pillar III LSANI Reg. 34 legal aid."
+        ),
     },
     "eric_employer_breach": {
         "title": "Eric Case — Employment, Disability Harm & Cross-Border NI/ROI Claims",
@@ -1022,7 +1121,9 @@ def _iter_case_files(roots: list[Path]) -> list[tuple[Path, str]]:
         if not root.exists():
             continue
         if root.is_file():
-            if not root.name.startswith(".") and root.suffix.lower() in _SUPPORTED_EXTS:
+            if not root.name.startswith(".") and (
+                root.suffix.lower() in _SUPPORTED_EXTS or _is_extensionless_text_artifact(root)
+            ):
                 found.append((root, root.parent.name))
             continue
         for dirpath, dirnames, filenames in os.walk(root):
@@ -1033,7 +1134,7 @@ def _iter_case_files(roots: list[Path]) -> list[tuple[Path, str]]:
                 if fname.startswith("."):
                     continue
                 p = current_dir / fname
-                if p.suffix.lower() not in _SUPPORTED_EXTS:
+                if p.suffix.lower() not in _SUPPORTED_EXTS and not _is_extensionless_text_artifact(p):
                     continue
                 try:
                     rel = p.relative_to(root)

@@ -242,6 +242,71 @@ ANALYSER_SQL_PRESETS: tuple[dict[str, str], ...] = (
             "GROUP BY event_type, actor_or_tool ORDER BY events DESC"
         ),
     },
+    {
+        "id": "ig_media_and_dm_overview",
+        "label": "13. Instagram Media & Export Jobs Overview",
+        "description": "Shows ingested Instagram media counts, duplicate flags, and account export job states.",
+        "sql": (
+            "SELECT account_slug, COUNT(*) AS media_files, "
+            "SUM(CASE WHEN duplicate_of_vault_artifact THEN 1 ELSE 0 END) AS vault_dupes, "
+            "ROUND(SUM(size_bytes) / 1048576.0, 2) AS size_mb "
+            "FROM ciandlithe_private_instagram.ig_media_inventory "
+            "GROUP BY account_slug ORDER BY media_files DESC"
+        ),
+    },
+    {
+        "id": "priority6_representation_readiness",
+        "label": "14. Priority-6 Representation Readiness",
+        "description": "Readiness rollup across QUB, NUIG/UoG, Bangor cluster, Earlscourt St, Willow Park, and Eric case.",
+        "sql": (
+            "SELECT c.case_id, c.jurisdiction, c.artifact_count, c.email_turn_count, "
+            "COALESCE(s.corroboration_index, 0.0) AS corrob_idx, "
+            "COALESCE(s.nipso_non_stay_warning, FALSE) AS nipso_warn "
+            "FROM ciandlithe_private.case_studies_catalog c "
+            "LEFT JOIN ciandlithe_private.case_statistical_estimates s USING (case_id) "
+            "WHERE c.case_id IN ('qub_equality_act_nipso','uog_dean_of_students_and_mgo','bangor_castle_park_medical_redress','bangor_13_belfast_road','bangor_56_dufferin_avenue','bangor_shared_tenancy_and_council','belfast_earlscourt_deposit_lockout_psni','willow_park_case','eric_employer_breach') "
+            "ORDER BY c.artifact_count DESC"
+        ),
+    },
+    {
+        "id": "bangor_cross_case_matrix",
+        "label": "15. Bangor NI Umbrella Cross-Case Evidence Matrix",
+        "description": "Rollup of all 4 Bangor cases (Castle Park Medical, 13 Belfast Rd, 56 Dufferin Ave, Master Track).",
+        "sql": (
+            "SELECT c.case_id, c.artifact_count, c.email_turn_count, c.deep_research_link_count, "
+            "COALESCE(s.track_id, 'pending') AS track_id, COALESCE(s.currency, 'GBP') AS currency, "
+            "COALESCE(s.quantum_p10, 0) AS q_p10, COALESCE(s.quantum_p90, 0) AS q_p90 "
+            "FROM ciandlithe_private.case_studies_catalog c "
+            "LEFT JOIN ciandlithe_private.case_statistical_estimates s USING (case_id) "
+            "WHERE c.case_id LIKE 'bangor_%' ORDER BY c.artifact_count DESC"
+        ),
+    },
+    {
+        "id": "bangor_gms_double_bind_watchdog",
+        "label": "16. GMS Double-Bind & DDA 1995 s.25 (6m-1d) Watchdog",
+        "description": "Forensic View A: Schedule 5 para. 21 violent-removal defeat & hard 6m-1d County Court deadline.",
+        "sql": "SELECT * FROM clinical_forensics.v_gms_double_bind_and_sch5_para21_defeat LIMIT 50",
+    },
+    {
+        "id": "bangor_ehr_probity_and_mchp_audit",
+        "label": "17. EHR Probity Fork & MCHP Compartment Firewall Audit",
+        "description": "Shows 1 Jan 2026 HSC MCHP lexical-firewall audits & evaluated EHR audit-log probity forks.",
+        "sql": (
+            "SELECT audit_id, case_id, compartment, target_forum, safe_to_dispatch, "
+            "forbidden_tokens_json, audited_at_utc "
+            "FROM clinical_forensics.mchp_compartment_audits ORDER BY audited_at_utc DESC LIMIT 50"
+        ),
+    },
+    {
+        "id": "bangor_cross_artifact_links",
+        "label": "18. Bangor GDocs <-> Vault Cross-Artifact Links",
+        "description": "Cross-links between merged Google Docs / Deep Research and Bangor vault exhibits.",
+        "sql": (
+            "SELECT source_case_id, source_id, target_artifact_id, link_basis, confidence "
+            "FROM ciandlithe_private.case_cross_artifact_links "
+            "WHERE source_case_id LIKE 'bangor_%' ORDER BY confidence DESC LIMIT 100"
+        ),
+    },
 )
 
 _ALLOWED_SQL_STARTS = frozenset({"select", "with", "describe", "summarize", "explain", "show"})
@@ -800,6 +865,8 @@ def build_case_visualiser_payload(
             params = [case_id]
         elif umbrella_group == "belfast_ni_umbrella":
             where_cases = "WHERE case_id LIKE 'belfast_%' OR case_id LIKE 'qub_%'"
+        elif umbrella_group == "bangor_ni_umbrella":
+            where_cases = "WHERE case_id LIKE 'bangor_%'"
 
         case_rows = con.execute(
             f"SELECT case_id, title, jurisdiction, artifact_count, email_turn_count "

@@ -78,7 +78,9 @@ export function CaseVisualiserPanel({ activeCaseId }: { activeCaseId: string }):
     queryKey: ["ciandlithe-visualiser", umbrella],
     queryFn: async () => {
       const qs = new URLSearchParams();
-      if (umbrella === "belfast_ni_umbrella") qs.set("umbrella_group", "belfast_ni_umbrella");
+      if (umbrella === "belfast_ni_umbrella" || umbrella === "bangor_ni_umbrella") {
+        qs.set("umbrella_group", umbrella);
+      }
       const res = await fetch(`${apiBase}/api/sruth/ciandlithe/visualiser?${qs.toString()}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return res.json() as Promise<VisualiserResponse>;
@@ -152,6 +154,13 @@ export function CaseVisualiserPanel({ activeCaseId }: { activeCaseId: string }):
             className={umbrella === "belfast_ni_umbrella" ? "cf-chip cf-chip-gold" : "cf-chip"}
           >
             Belfast NI Umbrella
+          </button>
+          <button
+            type="button"
+            onClick={() => updateWorkbenchState({ umbrellaFilter: "bangor_ni_umbrella" })}
+            className={umbrella === "bangor_ni_umbrella" ? "cf-chip cf-chip-gold" : "cf-chip"}
+          >
+            Bangor NI Umbrella (4 Cases)
           </button>
           <span className="mx-1 text-[var(--cf-border)]">|</span>
           {(["ALL", "CIVIL_PRIMARY", "SHARED_FACT", "CRIMINAL_HOLD"] as const).map((trk) => (

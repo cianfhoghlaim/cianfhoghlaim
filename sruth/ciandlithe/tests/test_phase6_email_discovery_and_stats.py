@@ -100,7 +100,10 @@ def test_curated_case_profiles_cover_all_15_roots_and_fix_qub_path() -> None:
         "bakersfield_met_police",
         "personal_disability_medical_dossier",
     }
-    assert required.issubset(CURATED_CASE_PROFILES.keys())
+    from sruth.ciandlithe.case_studies.private_case_engine import resolve_case_id_alias
+
+    resolved_required = {resolve_case_id_alias(cid) for cid in required}
+    assert resolved_required.issubset(CURATED_CASE_PROFILES.keys())
 
 
 def test_zero_egress_firewall_and_browser_allowlist(tmp_path: Path) -> None:

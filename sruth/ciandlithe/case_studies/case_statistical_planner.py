@@ -96,7 +96,11 @@ def _percentile(sorted_vals: list[float], pct: float) -> float | None:
 
 def _default_track_for_case(case_id: str, jurisdiction: str) -> str:
     cid = case_id.lower()
-    if any(k in cid for k in ("earlscourt", "dufferin", "castle_park", "bangor", "nihe")):
+    if "castle_park" in cid:
+        return "ni_gms_primary_care_mchp_sppg_nipso"
+    if any(k in cid for k in ("belfast_road", "dufferin", "bangor_shared")):
+        return "ni_shared_tenancy_stalking_acoustic_harassment"
+    if any(k in cid for k in ("earlscourt", "bangor", "nihe")):
         return "ni_tenancy_deposit_and_unlawful_eviction"
     if "qub" in cid:
         return "ni_nipso"
@@ -113,7 +117,11 @@ def _compute_quantum_bands(jurisdiction: str, track_id: str, corroboration_index
     norm = jurisdiction.upper()
     if norm in {"NI", "UK-NIR", "UK-ENG", "CROSS_BORDER_NI_ROI"}:
         currency = "GBP"
-        if track_id == "ni_tenancy_deposit_and_unlawful_eviction":
+        if track_id == "ni_gms_primary_care_mchp_sppg_nipso":
+            low, high = 12600.0, 62900.0  # Ninth Addendum April 2026 Vento middle-to-upper indicative
+        elif track_id == "ni_shared_tenancy_stalking_acoustic_harassment":
+            low, high = 15000.0, 150000.0  # JSB NI Green Book (6th Ed.) moderate-to-moderately-severe
+        elif track_id == "ni_tenancy_deposit_and_unlawful_eviction":
             low, high = 3500.0, 28000.0
         elif track_id == "ni_nipso":
             low, high = 500.0, 10000.0
