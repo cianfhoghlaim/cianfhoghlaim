@@ -1,1 +1,7 @@
-fatal: path 'checkpoints/2026-medical-sodium-valproate-case-study/ava-barry-precedent.md' exists on disk, but not in 'stash@{1}'
+# Ava Barry Ministerial Licence Precedent & `"Ava's Protocol"` (`2017–2026`)
+
+> **Sanitized Statutory Reference (`LICENSE.md §5.2`)**: Public statutory and coroner-inquest chronology. Cross-referenced with [`../cta-disability-vaporiser-neuropeptide-welfare/02-cta-certified-vaporiser-cbd-hemp-and-ava-barry-protocol.md`](../cta-disability-vaporiser-neuropeptide-welfare/02-cta-certified-vaporiser-cbd-hemp-and-ava-barry-protocol.md).
+
+- **November 2017 (`Misuse of Drugs Act 1977, s. 14`)**: Following Vera Twomey's public advocacy for her daughter Ava Barry (severe treatment-resistant Dravet syndrome), then-Minister for Health Simon Harris granted an individual `s. 14` Ministerial Licence for medicinal cannabis.
+- **June 2019 (`S.I. No. 262/2019`)**: Enactment of the *Misuse of Drugs (Prescription and Control of Supply of Cannabis for Medical Use) Regulations 2019* (`MCAP`), restricting routine programme access to only 3 conditions (Dravet/Lennox-Gastaut epilepsy, MS spasticity, chemotherapy nausea) and excluding Complex PTSD, TBI, Endometriosis, and chronic pain.
+- **May 2023 – 2026 (`"Ava's Protocol"`)**: Following Ava Barry's death at age 13 in May 2023, the Cork City Coroner's Court inquest highlighted that rigid Ministerial Licence terms left HSE hospital staff without a national clinical protocol to administer her licensed medication on the ward, prompting the jury's recommendation for **"Ava's Protocol"**.

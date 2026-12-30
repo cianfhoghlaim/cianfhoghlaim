@@ -19,10 +19,12 @@ from .composite_pilot import (
     garda_discrimination_tool,
     medical_malpractice_tool,
 )
+from .cta_disability_welfare_tool import cta_disability_welfare_tool
 
 __all__ = [
     "PILOT_PARTIES",
     "composite_pilot_tool",
+    "cta_disability_welfare_tool",
     "medical_malpractice_tool",
     "employer_breach_tool",
     "garda_discrimination_tool",

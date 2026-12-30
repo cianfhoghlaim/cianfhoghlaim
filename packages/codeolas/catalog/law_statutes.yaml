@@ -1,0 +1,90 @@
+# Códeolas catalog — British Isles Statutory, Courts & Tribunal Sources (sruth/ciandlithe BLIG v1).
+# Strictly Zone-A PUBLIC official-government legal portals (OSINT ceiling enforced; no auto-submit).
+
+- id: law.ie.irish-statute-book
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/ciandlithe
+  title: Irish Statute Book (electronic Irish Statute Book — eISB)
+  locator: "https://www.irishstatutebook.ie/"
+  tags: [law, ireland, statutes, blig]
+
+- id: law.ie.wrc
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/ciandlithe
+  title: Workplace Relations Commission (Ireland)
+  locator: "https://www.workplacerelations.ie/"
+  tags: [law, ireland, wrc, employment, blig]
+
+- id: law.ie.piab-irb
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/ciandlithe
+  title: Injuries Resolution Board (formerly PIAB, Ireland)
+  locator: "https://www.injuries.ie/"
+  tags: [law, ireland, piab, personal-injury, blig]
+
+- id: law.uk.legislation
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/ciandlithe
+  title: UK Legislation.gov.uk (NI / EN / WL / SC Acts & SIs)
+  locator: "https://www.legislation.gov.uk/"
+  tags: [law, uk, ni, statutes, blig]
+
+- id: law.ni.judiciaryni
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/ciandlithe
+  title: Judiciary of Northern Ireland (Judgments & Practice Directions)
+  locator: "https://www.judiciaryni.uk/"
+  tags: [law, northern-ireland, courts, blig]
+
+- id: law.uk.bailii
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/ciandlithe
+  title: BAILII — British and Irish Legal Information Institute
+  locator: "https://www.bailii.org/"
+  tags: [law, british-isles, case-law, blig]
+
+- id: law.ie.swao
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/ciandlithe
+  title: Social Welfare Appeals Office (Ireland — Disability Allowance Appeal Statistics)
+  locator: "https://www.swao.ie/"
+  tags: [law, ireland, welfare, disability-allowance, appeals, blig]
+
+- id: law.ie.hpra
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/ciandlithe
+  title: Health Products Regulatory Authority (HPRA — ROI Medicines & EMP / Traveller Rules)
+  locator: "https://www.hpra.ie/"
+  tags: [law, ireland, medicines, hpra, mcap, blig]
+
+- id: law.ni.dfc-communities
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/ciandlithe
+  title: Department for Communities NI (Jobs & Benefits Offices, PIP NI & Welfare Mitigations)
+  locator: "https://www.communities-ni.gov.uk/"
+  tags: [law, northern-ireland, welfare, pip, jobs-and-benefits, blig]
+
+- id: law.uk.mhra-guidance
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/ciandlithe
+  title: MHRA (Human Medicines Regulations 2012, Windsor Framework & Class IIa Medical Devices)
+  locator: "https://www.gov.uk/government/organisations/medicines-and-healthcare-products-regulatory-agency"
+  tags: [law, uk, ni, mhra, hmr-2012, medical-devices, blig]
+
+- id: law.eng.cqc-specialist-clinics
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/ciandlithe
+  title: Care Quality Commission (CQC — Regulated Specialist Medical Cannabis Clinic Directory)
+  locator: "https://www.cqc.org.uk/"
+  tags: [law, england, cqc, cbpm, medical-cannabis, blig]

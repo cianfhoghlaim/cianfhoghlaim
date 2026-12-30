@@ -146,14 +146,19 @@ def lint_dlt_source_file(source_file: Path) -> list[dict[str, Any]]:
 
 
 def osint_audit() -> int:
-    """Audit all DLT source files under dlt_sources/ciandlithe/.
+    """Audit all public Zone-A DLT source files under dlt_sources/ciandlithe/.
 
-    Returns 0 if every file passes; non-zero if any file has errors.
+    Excludes local Zone-B user-account takeout helpers (`email/`, `instagram/`)
+    which run strictly offline/loopback over personal archives rather than public OSINT crawl targets.
+    Returns 0 if every public Zone-A file passes; non-zero if any file has errors.
     """
-    import sys
     dlt_root = Path(__file__).parent.parent  # dlt_sources/ciandlithe/
+    private_takeout_dirs = {"email", "instagram"}
     errors: list[dict[str, Any]] = []
     for py in dlt_root.rglob("*.py"):
+        rel_parts = py.relative_to(dlt_root).parts
+        if rel_parts and rel_parts[0] in private_takeout_dirs:
+            continue
         file_errors = lint_dlt_source_file(py)
         errors.extend(file_errors)
     if errors:

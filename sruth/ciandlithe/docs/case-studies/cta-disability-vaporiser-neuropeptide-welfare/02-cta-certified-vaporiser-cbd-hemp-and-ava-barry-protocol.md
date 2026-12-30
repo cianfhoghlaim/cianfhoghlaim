@@ -1,0 +1,41 @@
+# 02 — Cross-Border CTA Certified Dry-Herb Vaporisers (`VENTY` / `Storz & Bickel Medic`), Lawful CBD Hemp vs UK CBPM Clinics & the Ava Barry / `"Ava's Protocol"` Precedent
+
+> **Statutory & Policing Reference (`LICENSE.md §5.2` & `§9`)**: Strict separation is maintained between **(1)** UK Schedule 2 Controlled-Drug CBPMs and **(2)** a prescription/medical-report-documented thermal vaporiser device used with compliant non-controlled EU/UK industrial hemp CBD. Never carry controlled Schedule 2 THC products across international borders without explicit host-state controlled-drug authorisation.
+
+## 1. The Statutory Asymmetry Across the Common Travel Area (`UK: GB & NI` vs `ROI`)
+
+### 1.1 United Kingdom (`Great Britain` & `Northern Ireland`): Specialist CBPM Clinics & Certified Vaporisers (`2018–2026`)
+- **Statutory Rescheduling (`November 2018`)**:
+  - **England, Wales & Scotland**: *Misuse of Drugs (Amendments) (Cannabis and Licence Fees) (England, Wales and Scotland) Regulations 2018* (`S.I. 2018/1055`), inserting Reg. 16A into the *Misuse of Drugs Regulations 2001*.
+  - **Northern Ireland**: *Misuse of Drugs (Amendment) Regulations (Northern Ireland) 2018* (`S.R. 2018 No. 183`), amending the *Misuse of Drugs Regulations (Northern Ireland) 2002*.
+- **Clinical Governance (`CQC` / `RQIA` / `GMC`)**: Specialist doctors on the **GMC Specialist Register** (operating within **Care Quality Commission (`CQC`)** or **Regulation and Quality Improvement Authority (`RQIA`)** regulated clinics with Multi-Disciplinary Team [`MDT`] peer sign-off and `NICE NG144` audit trails) may prescribe **Cannabis-Based Products for Medicinal Use (`CBPMs`)** across any chronic indication (including Complex PTSD, chronic neuropathic/Endometriosis pain, TBI sequelae, and treatment-resistant anxiety) where `>= 2` conventional licensed therapies proved inadequate or intolerable.
+- **Mandatory Non-Combustion Medical Devices**: Smoking prescribed botanical flower is prohibited under UK regulations; administration is directed via thermal-conduction/convection dry-herb vaporisers — canonically CE/UKCA Class IIa medical devices (`Storz & Bickel Volcano Medic 2` / `Mighty+ Medic`) or consumer-accessible precision thermal devices (`Storz & Bickel VENTY`) explicitly specified in a patient's medical/disability prescription or device box.
+
+### 1.2 Republic of Ireland: The Ava Barry Precedent, `S.I. No. 262/2019` MCAP Exclusions & `"Ava's Protocol"`
+- **November 2017 — The Ava Barry / Vera Twomey Breakthrough**: Ava Barry (a child from Co. Cork with severe refractory **Dravet syndrome**) required medicinal cannabis after standard anticonvulsants failed. Following her mother Vera Twomey's march to Leinster House, then-Minister for Health **Simon Harris** exercised executive discretion under **Section 14 of the *Misuse of Drugs Act 1977*** to grant an individual Ministerial Licence.
+- **June 2019 — `S.I. No. 262/2019` (`MCAP`) Exclusion Gap**: The *Misuse of Drugs (Prescription and Control of Supply of Cannabis for Medical Use) Regulations 2019* (`S.I. No. 262/2019`) restricted Ireland's **Medical Cannabis Access Programme (`MCAP`)** to just **three conditions** (Dravet/Lennox-Gastaut epilepsy, MS spasticity, chemotherapy nausea), leaving patients with **Complex PTSD, Endometriosis, chronic pain, TBI, anxiety, and depression** completely excluded from MCAP.
+- **May 2023 – 2026 — Cork City Coroner's Court Inquest & `"Ava's Protocol"`**: Following Ava Barry's death at age 13 in May 2023, her Cork City Coroner's Court inquest revealed a severe institutional failure: because her medicine was held under a rigid `s. 14` Ministerial Licence without a national HSE hospital administration protocol, hospital staff could not administer her licensed medication, forcing her mother to remain continuously on the ward. The coroner's jury recommended establishing a national hospital administration framework — **"Ava's Protocol"** — underscoring how fragmented Irish statutory administration harms severely disabled patients even after ministerial approval.
+
+## 2. How the Certified Medical Vaporiser (`VENTY` / `Medic`) + Non-Controlled EU/UK CBD Hemp Pathway Works
+
+For a dual citizen or CTA resident whose **accepted government disability/medical report explicitly specifies a certified dry-herb vaporiser (`VENTY` / `Storz & Bickel Medic`) in its prescription/device box**:
+
+1. **Strict Separation from Controlled THC (`Schedule 2 CBPMs`)**:
+   - UK-prescribed **THC-containing Schedule 2 CBPMs** are Controlled Drugs; carrying THC flower across the border into the Republic of Ireland without an Irish `s. 14` Ministerial Licence triggers `Misuse of Drugs Act 1977` controlled-drug import rules.
+   - By contrast, a dry-herb thermal vaporiser device itself is a **lawful consumer/medical hardware appliance**, and pairing a medical-report-documented vaporiser **exclusively with certified non-controlled EU/UK industrial hemp CBD (`<0.2%` THC, non-psychoactive, backed by third-party ISO Certificate of Analysis [`CoA`])** avoids controlled-drug possession in the UK while preserving inhalation-based autonomic/somatic symptom relief.
+2. **United Kingdom & Northern Ireland Position (`PSNI`)**:
+   - Where the vaporiser device is documented in an official disability/medical report prescription box and used strictly with lawful non-controlled CBD (or within the UK under a valid UK specialist prescription), `PSNI` officers operate under **`Disability Discrimination Act 1995 (NI as amended, ss. 21B–21E)`** public-function reasonable-adjustment duties and **`Northern Ireland Act 1998, s. 75`**. Presenting the official disability medical report + device specification + batch `CoA` provides transparent, verifiable disability provenance.
+3. **Republic of Ireland Position & Candid Garda Enforcement-Friction Warning**:
+   - Under EU single-market jurisprudence (**CJEU Case `C-663/18` *Kanavape***), CBD lawfully produced in an EU Member State from the entire *Cannabis sativa* plant is not a narcotic drug within the UN 1961 Single Convention.
+   - **Operational Reality in ROI**: Ireland's domestic *Misuse of Drugs Act 1977, s. 2* retains an archaic botanical definition of `"cannabis"` that does not cleanly carve out `<0.2%` THC raw hemp flower on the face of the statute, leading historically to disproportionate seizures or misattribution by frontline Gardaí/Customs unfamiliar with EU free-movement rulings or medical-device accommodations.
+   - **Practical Risk-Mitigation Protocol**:
+     - Keep the certified vaporiser (`VENTY` / `Medic`) explicitly documented in the official **Disability Allowance / GP-Specialist Medical Report prescription/device box**.
+     - Carry **(a)** a copy of the medical report page showing the disability code (`ICD-10 F43.12` / `TBI` / etc.) and device entry, **(b)** sealed EU hemp packaging with batch QR-linked **Certificate of Analysis (`CoA`)**, and **(c)** zero trace of controlled THC Schedule 2 material in the chamber or grinder when entering ROI.
+     - Where appropriate, proactive transparent engagement with local **An Garda Síochána** / **PSNI** community or equality liaison officers anchored in **`IHREC Act 2014, s. 42`** (ROI Public Sector Equality and Human Rights Duty) and **`DDA 1995 (NI) ss. 21B–21E`** prevents roadside misinterpretation before any encounter occurs.
+
+## 3. Verifying Regulated UK Specialist Clinics via Public OSINT Registers
+
+To satisfy [`LICENSE.md §5.1`](../../../LICENSE.md), claimants and advocates should verify any UK specialist clinic directly on official British-Isles regulator portals rather than relying on commercial marketing:
+1. **England**: Search the **Care Quality Commission (`https://www.cqc.org.uk/`)** public register for active registration under *Treatment of disease, disorder or injury* and inspect the latest *Safe / Effective / Well-led* rating.
+2. **Northern Ireland**: Check **RQIA (`https://www.rqia.org.uk/`)** and confirm GMC Specialist Register status (`https://www.gmc-uk.org/`) of the prescribing consultant.
+3. **Clinical & Device Standards**: Cross-check against **NICE Guideline `NG144`** (`https://www.nice.org.uk/guidance/ng144`) and **MHRA** medical-device guidance.

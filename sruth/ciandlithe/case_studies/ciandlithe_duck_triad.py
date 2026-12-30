@@ -106,6 +106,13 @@ CIANDLITHE_MARIMO_NOTEBOOKS: tuple[dict[str, str], ...] = (
         "role": "Interactive 5-domain command center: span search, AV forensics, 12/12 flight & 8-section plans",
         "port": "2718",
     },
+    {
+        "id": "nb_06_cta_disability_welfare",
+        "title": "06 · CTA Disability, Vaporiser / HMR 2012 & 5-Nation Welfare Audit",
+        "rel_path": "sruth/ciandlithe/notebooks/06_cta_disability_vaporiser_neuropeptide_and_welfare_stats.py",
+        "role": "Zero-PII 5-nation DA/PIP/ADP trauma mapper, VENTY/CBD & Cerebrolysin HMR 2012 rules & appeal stats",
+        "port": "2718",
+    },
 )
 
 ANALYSER_SQL_PRESETS: tuple[dict[str, str], ...] = (

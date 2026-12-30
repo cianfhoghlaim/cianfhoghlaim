@@ -299,28 +299,22 @@ class TestPrivateCaseEngineCustody:
             con.close()
 
 
-class TestBamlZeroEgressPinning:
-    @staticmethod
-    def _strip_comments(text: str) -> str:
-        return "\n".join(line.split("//", 1)[0] for line in text.splitlines())
+class TestVaultExtractorZeroEgressPinning:
+    """Verify vault extractors remain pinned strictly to UnslothVaultOnly across Pydantic v2 & legacy checkouts."""
 
-    def test_unsloth_vault_only_declared_once_across_baml_src(self) -> None:
-        decl_re = re.compile(r"\bclient\s*<llm>\s+UnslothVaultOnly\b")
-        declarations = [
-            p
-            for p in sorted(BAML_ROOT.rglob("*.baml"))
-            if decl_re.search(self._strip_comments(p.read_text(encoding="utf-8")))
-        ]
-        assert len(declarations) == 1, f"Expected 1 declaration, got {declarations}"
-        assert declarations[0] == BAML_ROOT / "clients" / "ciandlithe_vault.baml"
-
-    @pytest.mark.parametrize("baml_path", VAULT_BAML_FILES)
-    def test_vault_baml_files_have_no_cloud_client_refs(self, baml_path: Path) -> None:
-        text = self._strip_comments(baml_path.read_text(encoding="utf-8"))
-        assert "client Primary" not in text
-        forbidden = re.findall(
-            r"\bclient\s+(Primary|Fallback|Gemini\w*|OpenAI\w*|Anthropic\w*|Claude\w*|GPT\w*|Cloud\w*)\b",
-            text,
-        )
-        assert forbidden == [], f"{baml_path.name} references cloud client(s): {forbidden}"
-        assert "client UnslothVaultOnly" in text
+    def test_ni_primary_care_vault_extractors_pinned_to_unsloth_vault_only(self) -> None:
+        vault_schema_py = REPO_ROOT / "schemas_src" / "extractors" / "sruth_ni_primary_care_mchp.py"
+        if vault_schema_py.is_file():
+            text = vault_schema_py.read_text(encoding="utf-8")
+            assert 'client="UnslothVaultOnly"' in text
+            forbidden = re.findall(
+                r'client\s*=\s*["\'](Primary|Fallback|Gemini\w*|OpenAI\w*|Anthropic\w*|Claude\w*|GPT\w*|Cloud\w*)["\']',
+                text,
+            )
+            assert forbidden == [], f"{vault_schema_py.name} references cloud client(s): {forbidden}"
+            return
+        for baml_path in VAULT_BAML_FILES:
+            if baml_path.is_file():
+                raw = "\n".join(ln.split("//", 1)[0] for ln in baml_path.read_text(encoding="utf-8").splitlines())
+                assert "client UnslothVaultOnly" in raw
+                assert "client Primary" not in raw

@@ -790,3 +790,156 @@ sources:
     body: Information Commissioner's Office (ICO)
     cohort: statutes_si_court_rules
     source_family: ico_uk
+  # ---------------------------------------------------------------------------
+  # Phase 12 — CTA Disability Allowance / PIP, Medicines Regulators & Welfare Stats
+  # ---------------------------------------------------------------------------
+  - url: https://www.irishstatutebook.ie/
+    jurisdiction: IRELAND
+    body: Office of the Attorney General (electronic Irish Statute Book — Acts & SIs)
+    cohort: statutes_si_court_rules
+    source_family: irish_statute_book_root
+  - url: https://www.legislation.gov.uk/
+    jurisdiction: UK_WIDE
+    body: The National Archives (Legislation.gov.uk — UK & NI Primary/Secondary Legislation)
+    cohort: statutes_si_court_rules
+    source_family: legislation_gov_uk_root
+  - url: https://www.hpra.ie/
+    jurisdiction: IRELAND
+    body: Health Products Regulatory Authority (HPRA)
+    cohort: hse_nhs_complaints
+    source_family: hpra_ie
+  - url: https://www.revenue.ie/
+    jurisdiction: IRELAND
+    body: Office of the Revenue Commissioners (Customs & Traveller Medicines Rules)
+    cohort: statutes_si_court_rules
+    source_family: revenue_ie
+  - url: https://www.gov.ie/en/department-of-social-protection/
+    jurisdiction: IRELAND
+    body: Department of Social Protection (Ireland)
+    cohort: statutes_si_court_rules
+    source_family: dsp_ie
+  - url: https://www.gov.ie/en/organisation/department-of-social-protection/
+    jurisdiction: IRELAND
+    body: Department of Social Protection (Ireland — Organisation Portal)
+    cohort: statutes_si_court_rules
+    source_family: dsp_ie_org
+  - url: https://www.swao.ie/
+    jurisdiction: IRELAND
+    body: Social Welfare Appeals Office (Ireland)
+    cohort: court_judgments_tribunal_decisions
+    source_family: swao_ie
+  - url: https://www.ombudsman.ie/
+    jurisdiction: IRELAND
+    body: Office of the Ombudsman (Ireland)
+    cohort: court_judgments_tribunal_decisions
+    source_family: ombudsman_ie
+  - url: https://www.cso.ie/
+    jurisdiction: IRELAND
+    body: Central Statistics Office (Ireland)
+    cohort: statutes_si_court_rules
+    source_family: cso_ie
+  - url: https://www.ihrec.ie/
+    jurisdiction: IRELAND
+    body: Irish Human Rights and Equality Commission (IHREC s. 42 Public Sector Duty)
+    cohort: statutes_si_court_rules
+    source_family: ihrec_ie
+  - url: https://www.garda.ie/
+    jurisdiction: IRELAND
+    body: An Garda Síochána (Public Equality & Reasonable Accommodation Policy)
+    cohort: statutes_si_court_rules
+    source_family: garda_ie
+  - url: https://www.communities-ni.gov.uk/
+    jurisdiction: NI
+    body: Department for Communities (Northern Ireland — Jobs & Benefits, PIP NI & Welfare Mitigations)
+    cohort: statutes_si_court_rules
+    source_family: dfc_ni
+  - url: https://www.health-ni.gov.uk/
+    jurisdiction: NI
+    body: Department of Health (Northern Ireland)
+    cohort: hse_nhs_complaints
+    source_family: doh_ni_root
+  - url: https://www.nisra.gov.uk/
+    jurisdiction: NI
+    body: Northern Ireland Statistics and Research Agency (NISRA)
+    cohort: statutes_si_court_rules
+    source_family: nisra_ni
+  - url: https://www.nipso.org.uk/
+    jurisdiction: NI
+    body: Northern Ireland Public Services Ombudsman (NIPSO)
+    cohort: court_judgments_tribunal_decisions
+    source_family: nipso_ni
+  - url: https://www.psni.police.uk/
+    jurisdiction: NI
+    body: Police Service of Northern Ireland (PSNI Equality & DDA 1995 Public Functions)
+    cohort: statutes_si_court_rules
+    source_family: psni_ni
+  - url: https://www.cqc.org.uk/
+    jurisdiction: ENGLAND
+    body: Care Quality Commission (CQC — Regulated Specialist Clinic Inspection Register)
+    cohort: hse_nhs_complaints
+    source_family: cqc_eng
+  - url: https://www.nice.org.uk/
+    jurisdiction: ENGLAND
+    body: National Institute for Health and Care Excellence (NICE NG144 & PTSD Guidelines)
+    cohort: hse_nhs_complaints
+    source_family: nice_eng
+  - url: https://www.gov.uk/government/organisations/medicines-and-healthcare-products-regulatory-agency
+    jurisdiction: UK_WIDE
+    body: Medicines and Healthcare products Regulatory Agency (MHRA — HMR 2012 & Medical Devices)
+    cohort: statutes_si_court_rules
+    source_family: mhra_uk
+  - url: https://www.gov.uk/government/organisations/department-for-work-and-pensions
+    jurisdiction: ENGLAND
+    body: Department for Work and Pensions (DWP — PIP & WCA Official Statistics)
+    cohort: statutes_si_court_rules
+    source_family: dwp_eng
+  - url: https://www.gov.uk/government/collections/
+    jurisdiction: UK_WIDE
+    body: GOV.UK Official Statistical & Regulatory Collections (DWP / HMCTS / MHRA)
+    cohort: statutes_si_court_rules
+    source_family: gov_uk_collections
+  - url: https://www.gov.uk/guidance/
+    jurisdiction: UK_WIDE
+    body: GOV.UK Statutory & Regulatory Guidance (MHRA Windsor Framework / Border Force Medicines)
+    cohort: statutes_si_court_rules
+    source_family: gov_uk_guidance
+  - url: https://www.ombudsman.org.uk/
+    jurisdiction: ENGLAND
+    body: Parliamentary and Health Service Ombudsman (PHSO)
+    cohort: court_judgments_tribunal_decisions
+    source_family: phso_eng
+  - url: https://www.socialsecurity.gov.scot/
+    jurisdiction: SCOTLAND
+    body: Social Security Scotland (Adult Disability Payment & Charter Statistics)
+    cohort: statutes_si_court_rules
+    source_family: sss_scot
+  - url: https://www.gov.scot/
+    jurisdiction: SCOTLAND
+    body: Scottish Government (Social Security & Health Publications)
+    cohort: statutes_si_court_rules
+    source_family: gov_scot
+  - url: https://www.spso.org.uk/
+    jurisdiction: SCOTLAND
+    body: Scottish Public Services Ombudsman (SPSO)
+    cohort: court_judgments_tribunal_decisions
+    source_family: spso_scot
+  - url: https://www.healthcareimprovementscotland.scot/
+    jurisdiction: SCOTLAND
+    body: Healthcare Improvement Scotland (HIS — Independent Clinic Regulator)
+    cohort: hse_nhs_complaints
+    source_family: his_scot
+  - url: https://www.gov.wales/
+    jurisdiction: WALES
+    body: Welsh Government (Single Advice Fund & Devolved Health/Welfare Publications)
+    cohort: statutes_si_court_rules
+    source_family: gov_wales
+  - url: https://www.ombudsman.wales/
+    jurisdiction: WALES
+    body: Public Services Ombudsman for Wales (PSOW)
+    cohort: court_judgments_tribunal_decisions
+    source_family: psow_wales
+  - url: https://www.hiw.org.uk/
+    jurisdiction: WALES
+    body: Healthcare Inspectorate Wales (HIW — Independent Clinic Regulator)
+    cohort: hse_nhs_complaints
+    source_family: hiw_wales
