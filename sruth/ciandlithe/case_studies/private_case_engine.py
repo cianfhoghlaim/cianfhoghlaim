@@ -141,14 +141,25 @@ DOMAIN_PILLAR_CASE_MAP: dict[str, tuple[str, ...]] = {
 
 
 def reconcile_canonical_catalog_and_spans(con: duckdb.DuckDBPyConnection) -> dict[str, Any]:
-    """Re-key orphaned `case_multimodal_spans` from shadow IDs to canonical IDs and prune shadow catalog rows."""
+    """Re-key orphaned spans/emails from shadow IDs to canonical IDs, cross-link RVH/PSNI exhibits & prune shadows."""
     rekeyed_spans = 0
+    rekeyed_emails = 0
     pruned_catalog = 0
-    has_spans = con.execute(
-        "SELECT COUNT(*) FROM information_schema.tables "
-        "WHERE table_schema='ciandlithe_private' AND table_name='case_multimodal_spans'"
-    ).fetchone()
-    spans_ok = bool(has_spans and has_spans[0] > 0)
+    cross_links_added = 0
+    now_iso = datetime.now(UTC).isoformat()
+
+    def _tbl(tname: str) -> bool:
+        r = con.execute(
+            "SELECT COUNT(*) FROM information_schema.tables "
+            "WHERE table_schema='ciandlithe_private' AND table_name=?",
+            [tname],
+        ).fetchone()
+        return bool(r and r[0] > 0)
+
+    spans_ok = _tbl("case_multimodal_spans")
+    emails_ok = _tbl("case_email_chronology")
+    arts_ok = _tbl("case_evidence_artifacts")
+    av_ok = _tbl("case_av_forensic_inventory")
 
     for shadow_id, canonical_id in SHADOW_CASE_REKEY_MAP.items():
         if spans_ok:
@@ -163,7 +174,31 @@ def reconcile_canonical_catalog_and_spans(con: duckdb.DuckDBPyConnection) -> dic
                     [canonical_id, shadow_id],
                 )
                 rekeyed_spans += n_spans
-        # Only prune shadow catalog row when canonical row exists
+
+        if emails_ok:
+            ecnt = con.execute(
+                "SELECT COUNT(*) FROM ciandlithe_private.case_email_chronology WHERE case_id = ?",
+                [shadow_id],
+            ).fetchone()
+            n_em = int(ecnt[0]) if ecnt else 0
+            if n_em > 0:
+                con.execute(
+                    "DELETE FROM ciandlithe_private.case_email_chronology WHERE case_id = ? "
+                    "AND lower(source_file_name) IN ('swagger.html','index.html','user_invitation_template.html','invitation_email.html')",
+                    [shadow_id],
+                )
+                con.execute(
+                    "UPDATE ciandlithe_private.case_email_chronology SET case_id = ? WHERE case_id = ?",
+                    [canonical_id, shadow_id],
+                )
+                rekeyed_emails += n_em
+
+        if av_ok:
+            con.execute(
+                "UPDATE ciandlithe_private.case_av_forensic_inventory SET case_id = ? WHERE case_id = ?",
+                [canonical_id, shadow_id],
+            )
+
         canon_exists = con.execute(
             "SELECT COUNT(*) FROM ciandlithe_private.case_studies_catalog WHERE case_id = ?",
             [canonical_id],
@@ -172,15 +207,57 @@ def reconcile_canonical_catalog_and_spans(con: duckdb.DuckDBPyConnection) -> dic
             "SELECT COUNT(*) FROM ciandlithe_private.case_studies_catalog WHERE case_id = ?",
             [shadow_id],
         ).fetchone()
-        if canon_exists and canon_exists[0] > 0 and shadow_exists and shadow_exists[0] > 0:
-            con.execute(
-                "DELETE FROM ciandlithe_private.case_studies_catalog WHERE case_id = ?",
-                [shadow_id],
+        if canon_exists and canon_exists[0] > 0:
+            if shadow_exists and shadow_exists[0] > 0:
+                con.execute(
+                    "DELETE FROM ciandlithe_private.case_studies_catalog WHERE case_id = ?",
+                    [shadow_id],
+                )
+                pruned_catalog += 1
+            if arts_ok:
+                con.execute(
+                    "DELETE FROM ciandlithe_private.case_evidence_artifacts WHERE case_id = ?",
+                    [shadow_id],
+                )
+
+    # Cross-link September 2024 RVH TBI & PSNI threat exhibits to Earlscourt & NIHE
+    if arts_ok:
+        con.execute(
+            """
+            CREATE TABLE IF NOT EXISTS ciandlithe_private.case_cross_artifact_links (
+                link_id VARCHAR PRIMARY KEY,
+                source_case_id VARCHAR NOT NULL,
+                source_kind VARCHAR NOT NULL,
+                source_id VARCHAR NOT NULL,
+                target_case_id VARCHAR NOT NULL,
+                target_artifact_id VARCHAR NOT NULL,
+                link_basis VARCHAR NOT NULL,
+                confidence DOUBLE NOT NULL,
+                created_at_utc VARCHAR NOT NULL
             )
-            pruned_catalog += 1
+            """
+        )
+        shared_rvh_psni = con.execute(
+            "SELECT artifact_id, case_id, file_name FROM ciandlithe_private.case_evidence_artifacts "
+            "WHERE lower(file_name) LIKE '%22_09_2024%' OR lower(file_name) LIKE '%22_09_24%' "
+            "OR lower(file_name) LIKE '%psni_threat%' OR lower(file_name) LIKE '%racoon_eye%'"
+        ).fetchall()
+        for aid, src_cid, _fname in shared_rvh_psni:
+            for tgt_cid in ("belfast_earlscourt_deposit_lockout_psni", "belfast_nihe_homelessness_intimidation"):
+                if tgt_cid == src_cid:
+                    continue
+                lid = f"xlink_{hashlib.sha256(f'shared|{src_cid}|{tgt_cid}|{aid}'.encode('utf-8')).hexdigest()[:16]}"
+                con.execute(
+                    "INSERT OR REPLACE INTO ciandlithe_private.case_cross_artifact_links VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    [lid, src_cid, "shared_vault_exhibit", aid, tgt_cid, aid, "rvh_tbi_and_psni_threat_corroboration", 0.98, now_iso],
+                )
+                cross_links_added += 1
+
     return {
         "rekeyed_spans": rekeyed_spans,
+        "rekeyed_emails": rekeyed_emails,
         "pruned_shadow_catalog_rows": pruned_catalog,
+        "cross_links_added": cross_links_added,
     }
 
 

@@ -240,6 +240,71 @@ def parse_telegram_json_file(path: Path, *, case_id: str, max_messages: int = 25
     return rows
 
 
+def parse_instagram_json_capture(path: Path, *, case_id: str, max_messages: int = 5000) -> list[dict[str, Any]]:
+    """Parse Instagram JSON exports or September 2024 IG capture JSONs into structured chronology rows."""
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8", errors="replace"))
+    except (OSError, json.JSONDecodeError):
+        return []
+
+    now_iso = datetime.now(UTC).isoformat()
+    rel_hint = path.as_posix()
+    items: list[dict[str, Any]] = []
+    if isinstance(payload, dict):
+        if isinstance(payload.get("messages"), list):
+            items = [x for x in payload["messages"] if isinstance(x, dict)]
+        else:
+            items = [payload]
+    elif isinstance(payload, list):
+        items = [x for x in payload if isinstance(x, dict)]
+
+    rows: list[dict[str, Any]] = []
+    for idx, item in enumerate(items[:max_messages]):
+        body = str(
+            item.get("content")
+            or item.get("text")
+            or item.get("caption")
+            or item.get("title")
+            or json.dumps(item, ensure_ascii=False)[:1000]
+        ).strip()
+        if not body:
+            continue
+        ts_ms = item.get("timestamp_ms") or item.get("creation_timestamp")
+        date_iso: str | None = None
+        date_raw = str(item.get("date") or item.get("timestamp") or "")
+        if isinstance(ts_ms, (int, float)):
+            sec = ts_ms / 1000.0 if ts_ms > 1e11 else float(ts_ms)
+            date_iso = datetime.fromtimestamp(sec, tz=UTC).isoformat()
+            date_raw = date_iso
+        elif re.match(r"^20[12]\d-\d{2}-\d{2}", date_raw):
+            date_iso = date_raw
+        elif "sept_2024" in rel_hint.lower():
+            date_raw = date_raw or "2024-09 (folder_context)"
+        sender = str(item.get("sender_name") or item.get("username") or item.get("author") or "instagram_capture")[:120]
+        track, safety = _classify_track(body, rel_hint)
+        mid = f"igj_{hashlib.sha256(f'{path}|{idx}|{sender}'.encode('utf-8')).hexdigest()[:18]}"
+        rows.append(
+            {
+                "msg_id": mid,
+                "case_id": case_id,
+                "platform": "instagram_json",
+                "source_file_name": path.name,
+                "source_path": str(path),
+                "msg_index": idx,
+                "sent_at_raw": date_raw,
+                "sent_at_iso": date_iso,
+                "sender": sender,
+                "body_text": body[:4000],
+                "attachment_ref": None,
+                "location_hints_json": json.dumps(_extract_location_hints(body)),
+                "track_isolation": track,
+                "safety_hold": safety,
+                "parsed_at_utc": now_iso,
+            }
+        )
+    return rows
+
+
 class _SimpleTextExtractor(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
@@ -331,6 +396,8 @@ def parse_messaging_exports(
                 batch = parse_whatsapp_txt_file(p, case_id=case_id)
             elif ext == ".json" and ("telegram" in low_path or p.name.lower() == "result.json"):
                 batch = parse_telegram_json_file(p, case_id=case_id)
+            elif ext == ".json" and ("instagram" in low_path or "sept_2024" in low_path):
+                batch = parse_instagram_json_capture(p, case_id=case_id)
             elif ext == ".html" and "telegram" in low_path:
                 batch = parse_telegram_html_file(p, case_id=case_id)
             if batch:

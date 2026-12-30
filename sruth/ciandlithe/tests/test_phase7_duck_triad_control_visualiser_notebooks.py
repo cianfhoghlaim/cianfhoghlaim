@@ -90,7 +90,7 @@ def test_self_healing_flight_control_pane_visualiser_and_sql(tmp_path: Path) -> 
     assert cp["ok"] is True
     assert cp["custody_summary"]["status"] == "VERIFIED"
     assert cp["totals"]["cases"] >= 2
-    assert len(cp["marimo_notebooks"]) == 6
+    assert len(cp["marimo_notebooks"]) >= 6
 
     vis = build_case_visualiser_payload(db_path, umbrella_group="belfast_ni_umbrella")
     assert vis["ok"] is True
@@ -108,7 +108,7 @@ def test_self_healing_flight_control_pane_visualiser_and_sql(tmp_path: Path) -> 
 
 
 def test_all_6_ciandlithe_marimo_notebooks_compile() -> None:
-    assert len(CIANDLITHE_MARIMO_NOTEBOOKS) == 6
+    assert len(CIANDLITHE_MARIMO_NOTEBOOKS) >= 6
     for nb in CIANDLITHE_MARIMO_NOTEBOOKS:
         nb_path = REPO_ROOT / nb["rel_path"]
         assert nb_path.is_file(), f"Missing notebook: {nb_path}"

@@ -686,6 +686,32 @@ def extract_image_multimodal_spans(
             pass
 
     if not spans:
+        tess_txt = _call_local_tesseract_png(png_bytes)
+        if tess_txt:
+            spans.append(
+                MultimodalSpan(
+                    span_id=_make_span_id(artifact_id, "image_ocr", 1, 0, "tesseract_local"),
+                    artifact_id=artifact_id,
+                    case_id=case_id,
+                    sha256=sha256,
+                    modality="image_ocr",
+                    page_number=1,
+                    start_ms=None,
+                    end_ms=None,
+                    speaker_label=None,
+                    bbox_x0=0.0,
+                    bbox_y0=0.0,
+                    bbox_x1=1.0,
+                    bbox_y1=1.0,
+                    text_content=tess_txt[:4000],
+                    extraction_backend="tesseract_local",
+                    confidence=0.82,
+                    is_ocr_required=False,
+                    extracted_at_utc=now_iso,
+                )
+            )
+
+    if not spans:
         spans.append(
             MultimodalSpan(
                 span_id=_make_span_id(artifact_id, "image_ocr", 1, 0, "offline_deferred"),
@@ -848,6 +874,233 @@ def extract_text_note_multimodal_spans(
     return spans
 
 
+def _resolve_tesseract_bin() -> str | None:
+    import shutil
+
+    found = shutil.which("tesseract")
+    if found:
+        return found
+    hb = Path("/opt/homebrew/bin/tesseract")
+    return str(hb) if hb.is_file() else None
+
+
+def _call_local_tesseract_png(png_bytes: bytes, *, timeout_s: float = 15.0) -> str:
+    """Run offline local Tesseract OCR on PNG bytes with zero network activity."""
+    tess = _resolve_tesseract_bin()
+    if not tess or not png_bytes:
+        return ""
+    try:
+        with tempfile.TemporaryDirectory(prefix="ciandlithe_tess_") as tmpd:
+            img_p = Path(tmpd) / "page.png"
+            img_p.write_bytes(png_bytes)
+            proc = subprocess.run(
+                [tess, str(img_p), "stdout", "--psm", "6"],
+                capture_output=True,
+                text=True,
+                timeout=timeout_s,
+                check=False,
+            )
+            if proc.returncode == 0:
+                return (proc.stdout or "").strip()
+    except Exception:
+        return ""
+    return ""
+
+
+def extract_pdf_local_fast_spans(
+    pdf_path: Path | str,
+    *,
+    artifact_id: str,
+    case_id: str,
+    sha256: str,
+    max_pages: int = 80,
+    ocr_scanned_pages: bool = True,
+    max_ocr_pages: int = 8,
+) -> list[MultimodalSpan]:
+    """Fast zero-egress PDF text-layer extractor with offline local Tesseract fallback."""
+    path = Path(pdf_path)
+    now_iso = _utc_now()
+    spans: list[MultimodalSpan] = []
+    try:
+        doc = fitz.open(str(path))
+    except Exception:
+        return spans
+
+    ocr_used = 0
+    try:
+        for p_idx in range(min(len(doc), max_pages)):
+            page = doc[p_idx]
+            pno = p_idx + 1
+            txt = (page.get_text("text") or "").strip()
+            if len(txt) >= 20:
+                spans.append(
+                    MultimodalSpan(
+                        span_id=_make_span_id(artifact_id, "pdf_text", pno, 0, "pymupdf_local"),
+                        artifact_id=artifact_id,
+                        case_id=case_id,
+                        sha256=sha256,
+                        modality="pdf_text",
+                        page_number=pno,
+                        start_ms=None,
+                        end_ms=None,
+                        speaker_label=None,
+                        bbox_x0=0.0,
+                        bbox_y0=0.0,
+                        bbox_x1=1.0,
+                        bbox_y1=1.0,
+                        text_content=txt[:4000],
+                        extraction_backend="pymupdf_local",
+                        confidence=0.99,
+                        is_ocr_required=False,
+                        extracted_at_utc=now_iso,
+                    )
+                )
+            elif ocr_scanned_pages and ocr_used < max_ocr_pages:
+                ocr_used += 1
+                pix = page.get_pixmap(dpi=180)
+                ocr_txt = _call_local_tesseract_png(pix.tobytes("png"))
+                if ocr_txt:
+                    spans.append(
+                        MultimodalSpan(
+                            span_id=_make_span_id(artifact_id, "pdf_ocr", pno, 0, "tesseract_local"),
+                            artifact_id=artifact_id,
+                            case_id=case_id,
+                            sha256=sha256,
+                            modality="pdf_ocr",
+                            page_number=pno,
+                            start_ms=None,
+                            end_ms=None,
+                            speaker_label=None,
+                            bbox_x0=0.0,
+                            bbox_y0=0.0,
+                            bbox_x1=1.0,
+                            bbox_y1=1.0,
+                            text_content=ocr_txt[:4000],
+                            extraction_backend="tesseract_local",
+                            confidence=0.82,
+                            is_ocr_required=False,
+                            extracted_at_utc=now_iso,
+                        )
+                    )
+    finally:
+        doc.close()
+    return spans
+
+
+def _read_xlsx_text_stdlib(path: Path, max_cells: int = 1500) -> str:
+    """Extract cell text from `.xlsx` using Python stdlib `zipfile` + `ElementTree`."""
+    import xml.etree.ElementTree as ET
+    import zipfile
+
+    ns = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+    shared: list[str] = []
+    lines: list[str] = []
+    try:
+        with zipfile.ZipFile(path, "r") as zf:
+            if "xl/sharedStrings.xml" in zf.namelist():
+                root = ET.fromstring(zf.read("xl/sharedStrings.xml"))
+                for si in root.findall(f"{ns}si"):
+                    parts = [t.text or "" for t in si.iter(f"{ns}t")]
+                    shared.append("".join(parts))
+            sheet_names = sorted(n for n in zf.namelist() if n.startswith("xl/worksheets/sheet") and n.endswith(".xml"))
+            cells_read = 0
+            for sname in sheet_names[:6]:
+                sroot = ET.fromstring(zf.read(sname))
+                for row in sroot.iter(f"{ns}row"):
+                    vals: list[str] = []
+                    for c in row.findall(f"{ns}c"):
+                        if cells_read >= max_cells:
+                            break
+                        ctype = c.attrib.get("t", "")
+                        v_el = c.find(f"{ns}v")
+                        is_el = c.find(f"{ns}is")
+                        if ctype == "s" and v_el is not None and v_el.text and v_el.text.isdigit():
+                            idx = int(v_el.text)
+                            if 0 <= idx < len(shared):
+                                vals.append(shared[idx].strip())
+                        elif is_el is not None:
+                            vals.append("".join(t.text or "" for t in is_el.iter(f"{ns}t")).strip())
+                        elif v_el is not None and v_el.text:
+                            vals.append(v_el.text.strip())
+                        cells_read += 1
+                    row_txt = " | ".join(v for v in vals if v)
+                    if row_txt:
+                        lines.append(row_txt)
+    except Exception:
+        return ""
+    return "\n".join(lines)
+
+
+def extract_structured_file_spans(
+    file_path: Path | str,
+    *,
+    artifact_id: str,
+    case_id: str,
+    sha256: str,
+    chunk_chars: int = 2000,
+    max_spans: int = 60,
+) -> list[MultimodalSpan]:
+    """Extract readable text spans from `.json`, `.csv`, or `.xlsx` exhibits locally."""
+    import csv
+    import json
+
+    path = Path(file_path)
+    ext = path.suffix.lower()
+    now_iso = _utc_now()
+    text = ""
+    try:
+        if ext == ".json":
+            raw = path.read_text(encoding="utf-8", errors="replace")
+            try:
+                obj = json.loads(raw)
+                text = json.dumps(obj, indent=2, ensure_ascii=False)
+            except json.JSONDecodeError:
+                text = raw
+        elif ext == ".csv":
+            with path.open("r", encoding="utf-8", errors="replace", newline="") as fh:
+                reader = csv.reader(fh)
+                rows = [" | ".join(c.strip() for c in r if c.strip()) for _, r in zip(range(500), reader)]
+                text = "\n".join(r for r in rows if r)
+        elif ext == ".xlsx":
+            text = _read_xlsx_text_stdlib(path)
+    except Exception:
+        return []
+
+    text = text.strip()
+    if not text:
+        return []
+
+    spans: list[MultimodalSpan] = []
+    for idx in range(0, min(len(text), max_spans * chunk_chars), chunk_chars):
+        chunk = text[idx : idx + chunk_chars].strip()
+        if not chunk:
+            continue
+        pno = (idx // chunk_chars) + 1
+        spans.append(
+            MultimodalSpan(
+                span_id=_make_span_id(artifact_id, f"structured_{ext.lstrip('.')}", pno, pno, "structured_local"),
+                artifact_id=artifact_id,
+                case_id=case_id,
+                sha256=sha256,
+                modality="structured_data",
+                page_number=pno,
+                start_ms=None,
+                end_ms=None,
+                speaker_label=None,
+                bbox_x0=0.0,
+                bbox_y0=0.0,
+                bbox_x1=1.0,
+                bbox_y1=1.0,
+                text_content=chunk,
+                extraction_backend="structured_local",
+                confidence=0.99,
+                is_ocr_required=False,
+                extracted_at_utc=now_iso,
+            )
+        )
+    return spans
+
+
 __all__ = [
     "DEFAULT_DOCLING_URL",
     "DEFAULT_GEMMA4_URL",
@@ -860,6 +1113,8 @@ __all__ = [
     "detect_scanned_pdf",
     "extract_docx_multimodal_spans",
     "extract_image_multimodal_spans",
+    "extract_pdf_local_fast_spans",
     "extract_pdf_multimodal_spans",
+    "extract_structured_file_spans",
     "extract_text_note_multimodal_spans",
 ]

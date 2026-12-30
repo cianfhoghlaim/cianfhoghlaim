@@ -99,6 +99,13 @@ CIANDLITHE_MARIMO_NOTEBOOKS: tuple[dict[str, str], ...] = (
         "role": "Zone-A PUBLIC vs Zone-B PRIVATE_VAULT Deep Research crosswalk + discovery hits",
         "port": "2718",
     },
+    {
+        "id": "nb_05_five_domains",
+        "title": "05 · Five-Domain Priority Command & Proceeding Plans",
+        "rel_path": "sruth/ciandlithe/notebooks/05_five_domain_malpractice_bangor_nihe_eric_command.py",
+        "role": "Interactive 5-domain command center: span search, AV forensics, 12/12 flight & 8-section plans",
+        "port": "2718",
+    },
 )
 
 ANALYSER_SQL_PRESETS: tuple[dict[str, str], ...] = (
@@ -357,6 +364,17 @@ ANALYSER_SQL_PRESETS: tuple[dict[str, str], ...] = (
             "SELECT severity, domain_pillar, case_id, alert_code, message "
             "FROM ciandlithe_private.domain_safeguarding_and_limitation_alerts "
             "ORDER BY severity, domain_pillar, alert_code"
+        ),
+    },
+    {
+        "id": "av_voice_note_forensic_inventory",
+        "label": "24. Audio / Voice-Note & Video Forensic Custody Inventory",
+        "description": "ffprobe durations, codecs, inferred dates & CRIMINAL_HOLD tags across .opus/.mov/.mp4 exhibits.",
+        "sql": (
+            "SELECT case_id, sub_folder, file_name, duration_seconds, codec_name, "
+            "inferred_date_iso, track_isolation, LEFT(sha256, 12) AS sha12 "
+            "FROM ciandlithe_private.case_av_forensic_inventory "
+            "ORDER BY case_id, inferred_date_iso NULLS LAST, file_name LIMIT 150"
         ),
     },
 )
@@ -725,6 +743,10 @@ def run_private_self_healing_flight(
             ("ciandlithe_private", "case_email_search_queries"),
             ("ciandlithe_private", "email_discovery_hits"),
             ("ciandlithe_private", "case_statistical_estimates"),
+            ("ciandlithe_private", "case_messaging_chronology"),
+            ("ciandlithe_private", "case_av_forensic_inventory"),
+            ("ciandlithe_private", "domain_standing_and_claims"),
+            ("ciandlithe_private", "domain_safeguarding_and_limitation_alerts"),
         )
         if export_private_snapshots:
             snap_dir.mkdir(parents=True, exist_ok=True)

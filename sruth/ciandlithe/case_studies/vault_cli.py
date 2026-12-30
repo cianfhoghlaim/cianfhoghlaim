@@ -89,6 +89,9 @@ from sruth.ciandlithe.case_studies.priority6_representation_builder import (  # 
 from sruth.ciandlithe.case_studies.bangor_clinical_forensics import (  # noqa: E402
     run_bangor_clinical_forensics,
 )
+from sruth.ciandlithe.case_studies.av_forensic_prober import (  # noqa: E402
+    probe_vault_av_exhibits,
+)
 from sruth.ciandlithe.case_studies.bangor_cluster_pipeline import (  # noqa: E402
     build_bangor_cluster_representation_packs,
 )
@@ -111,7 +114,9 @@ from sruth.ciandlithe.case_studies.multimodal_extractor import (  # noqa: E402
     SUPPORTED_IMAGE_EXTS,
     extract_docx_multimodal_spans,
     extract_image_multimodal_spans,
+    extract_pdf_local_fast_spans,
     extract_pdf_multimodal_spans,
+    extract_structured_file_spans,
     extract_text_note_multimodal_spans,
 )
 from sruth.ciandlithe.case_studies.private_case_engine import (  # noqa: E402
@@ -148,6 +153,8 @@ STAGES: tuple[str, ...] = (
     "mchp-lint",
     "build-bangor-packs",
     "extract-docs",
+    "extract-pdfs-local",
+    "probe-av",
     "parse-chats",
     "domain-forensics",
     "build-domain-dossiers",
@@ -886,9 +893,9 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
                 try:
                     _init_schema(con)
                     q = (
-                        "SELECT artifact_id, case_id, source_path, sha256, file_ext "
+                        "SELECT artifact_id, case_id, source_path, sha256, lower(file_ext) "
                         "FROM ciandlithe_private.case_evidence_artifacts "
-                        "WHERE file_ext IN ('.docx', '.md', '.txt', '')"
+                        "WHERE lower(file_ext) IN ('.docx', '.md', '.txt', '', '.json', '.csv', '.xlsx')"
                     )
                     params: list[Any] = []
                     if args.case_id:
@@ -901,6 +908,8 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
                             continue
                         if fext == ".docx":
                             sp_rows = extract_docx_multimodal_spans(p, artifact_id=aid, case_id=cid, sha256=sha)
+                        elif fext in {".json", ".csv", ".xlsx"}:
+                            sp_rows = extract_structured_file_spans(p, artifact_id=aid, case_id=cid, sha256=sha)
                         else:
                             sp_rows = extract_text_note_multimodal_spans(p, artifact_id=aid, case_id=cid, sha256=sha)
                         if sp_rows:
@@ -915,6 +924,62 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
                     }
                 finally:
                     con.close()
+        elif stage == "extract-pdfs-local":
+            if args.dry_run:
+                stage_results[stage] = {"stage": "extract-pdfs-local", "status": "dry_run", "would_modify_db": False}
+            else:
+                import duckdb as _duckdb
+
+                con = _duckdb.connect(str(db_path))
+                pdfs_done = 0
+                spans_written = 0
+                try:
+                    _init_schema(con)
+                    q = (
+                        "SELECT a.artifact_id, a.case_id, a.source_path, a.sha256 "
+                        "FROM ciandlithe_private.case_evidence_artifacts a "
+                        "LEFT JOIN (SELECT DISTINCT artifact_id FROM ciandlithe_private.case_multimodal_spans "
+                        "           WHERE length(trim(text_content)) > 0) s USING (artifact_id) "
+                        "WHERE lower(a.file_ext) = '.pdf' AND s.artifact_id IS NULL"
+                    )
+                    params = []
+                    if args.case_id:
+                        q += " AND a.case_id = ?"
+                        params.append(args.case_id)
+                    rows = con.execute(q, params).fetchall()
+                    max_items = args.max_pdfs if args.max_pdfs is not None else args.limit
+                    for aid, cid, spath, sha in _apply_limit(rows, max_items):
+                        p = Path(spath)
+                        if not p.is_file():
+                            continue
+                        sp_rows = extract_pdf_local_fast_spans(
+                            p,
+                            artifact_id=aid,
+                            case_id=cid,
+                            sha256=sha,
+                            max_ocr_pages=4,
+                        )
+                        if sp_rows:
+                            upsert_multimodal_spans(con, sp_rows)
+                            spans_written += len(sp_rows)
+                            pdfs_done += 1
+                    stage_results[stage] = {
+                        "stage": "extract-pdfs-local",
+                        "ok": True,
+                        "missing_pdfs_candidates": len(rows),
+                        "pdfs_extracted": pdfs_done,
+                        "spans_written": spans_written,
+                    }
+                finally:
+                    con.close()
+        elif stage == "probe-av":
+            if args.dry_run:
+                stage_results[stage] = {"stage": "probe-av", "status": "dry_run", "would_modify_db": False}
+            else:
+                stage_results[stage] = {
+                    "stage": "probe-av",
+                    **probe_vault_av_exhibits(db_path=db_path, case_id=args.case_id),
+                }
         elif stage == "parse-chats":
             if args.dry_run:
                 stage_results[stage] = {"stage": "parse-chats", "status": "dry_run", "would_modify_db": False}
