@@ -1,0 +1,218 @@
+# Códeolas catalog — Official Public Policy, Privacy, E2EE Security & Law-Enforcement Guidelines
+# across Discord, Meta (Facebook), Instagram, Telegram, Signal, WhatsApp, and Apple iMessage.
+# Open Cianfhoghlaim backend (`sruth_vertical: cianfhoghlaim`) — usable by any researcher, educator,
+# Trust & Safety analyst, legal practitioner, or citizen.
+
+# --- 1. Discord (Discord Inc. & Discord Netherlands BV) ---
+- id: docs.discord.terms
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: Discord Terms of Service
+  locator: "https://discord.com/terms"
+  tags: [platform-policy, discord, terms, arbitration, age-minimum]
+  notes: Official Discord Terms of Service governing user accounts, server administration, and dispute resolution.
+
+- id: docs.discord.guidelines
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: Discord Community Guidelines (Harassment, Extremism & Financial Scams)
+  locator: "https://discord.com/guidelines"
+  tags: [platform-policy, discord, community-guidelines, extremism, market-manipulation, doxxing]
+  notes: Prohibitions on off-platform hate groups, violent extremism, doxxing, harassment, and coordinated financial fraud / pump-and-dump servers.
+
+- id: docs.discord.privacy
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: Discord Privacy Policy (EEA Controller Discord Netherlands BV & Retention)
+  locator: "https://discord.com/privacy"
+  tags: [platform-policy, discord, privacy, gdpr, retention]
+  notes: Persistent unencrypted text-channel message retention, voice-channel ephemeral streaming vs session metadata, and EEA controller disclosures.
+
+- id: docs.discord.law-enforcement-guidelines
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: Discord Law Enforcement Guidelines (Snowflake UIDs, 90-Day Preservation & NDO Policy)
+  locator: "https://discord.com/safety/law-enforcement-guidelines"
+  tags: [platform-policy, discord, law-enforcement, preservation, ndo, snowflake-uid]
+  notes: Immutable 17-19 digit Snowflake IDs, 90-day preservation requests, emergency life-safety threshold, and default user notification absent a valid Non-Disclosure Order.
+
+- id: docs.discord.transparency-reports
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: Discord Safety & Legal Transparency Reports
+  locator: "https://discord.com/safety-transparency-reports"
+  tags: [platform-policy, discord, transparency, dsa, osa]
+  notes: Quarterly enforcement metrics on violent extremism, financial scams, harassment, and government data requests.
+
+# --- 2. Meta / Facebook (Meta Platforms Ireland Ltd. & Meta Platforms, Inc.) ---
+- id: docs.meta.community-standards
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: Meta Community Standards (Bullying, Harassment, Coordinating Harm & Human Exploitation)
+  locator: "https://transparency.meta.com/policies/community-standards/"
+  tags: [platform-policy, meta, facebook, community-standards, harassment, vigilantism, hate-speech]
+  notes: Public policy baseline covering coordinating harm/outing/vigilantism, bullying & harassment, false accusations, conversion-therapy ad/harm rules, and hate organizations.
+
+- id: docs.meta.privacy-policy
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: Meta Privacy Policy (Meta Platforms Ireland Ltd. Controller & Data Retention)
+  locator: "https://www.facebook.com/privacy/policy/"
+  tags: [platform-policy, meta, facebook, privacy, gdpr, dublin-controller]
+  notes: Data categories collected across Facebook/Messenger/Instagram, Messenger default E2EE rollout vs Facebook Groups/Pages server-stored content.
+
+- id: docs.meta.law-enforcement-guidelines
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: Meta Safety — Information for Law Enforcement Authorities
+  locator: "https://www.facebook.com/safety/groups/law/guidelines/"
+  tags: [platform-policy, meta, facebook, law-enforcement, preservation, emergency-disclosure]
+  notes: Law Enforcement Online Request System (LEORS), immutable numeric FBID/IGID resolution, 90-day preservation holds, and user-notice policy absent judicial gag orders.
+
+- id: docs.meta.dsa-transparency
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: Meta EU Digital Services Act (DSA) & Notice-and-Action Regulatory Hub
+  locator: "https://transparency.meta.com/regulations/digital-services-act/"
+  tags: [platform-policy, meta, facebook, dsa, defamation, notice-and-action, coimisiun-na-mean]
+  notes: EU DSA Art. 16 illegal-content notice channels (including defamation and unlawful harassment) distinct from generic Community Standards in-app reporting.
+
+# --- 3. Instagram (Meta Platforms Ireland Ltd. & Meta Platforms, Inc.) ---
+- id: docs.instagram.community-guidelines
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: Instagram Community Guidelines & Teen Account Protections
+  locator: "https://help.instagram.com/477434105621119"
+  tags: [platform-policy, instagram, community-guidelines, teen-safety, harassment]
+  notes: Instagram rules on targeted harassment, non-consensual sharing, hate speech, and financial/investment fraud solicitation.
+
+- id: docs.instagram.law-enforcement-guidelines
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: Instagram Information for Law Enforcement
+  locator: "https://help.instagram.com/494561080557017"
+  tags: [platform-policy, instagram, law-enforcement, preservation, uid]
+  notes: Account preservation, immutable numeric user IDs vs mutable @handles, and Meta Platforms Ireland Ltd. vs Meta Platforms, Inc. service routing.
+
+- id: docs.instagram.harassment-and-blocked-reporting
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: Instagram Harassment, Impersonation & Defamation Reporting Help Center
+  locator: "https://help.instagram.com/2922067214679225"
+  tags: [platform-policy, instagram, reporting, blocked-victim, defamation, dark-patterns]
+  notes: Public web-form escalation paths when an aggrieved individual has been blocked by an offending account or lacks an Instagram login.
+
+# --- 4. Telegram (Telegram FZ-LLC / Telegram Messenger Inc. & EDSR Brussels) ---
+- id: docs.telegram.tos
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: Telegram Terms of Service
+  locator: "https://telegram.org/tos"
+  tags: [platform-policy, telegram, terms, public-channels, supergroups]
+  notes: Prohibitions on violence incitement, illegal pornography, and scam/fraud operations across public channels, supergroups, and bots.
+
+- id: docs.telegram.privacy-and-law-enforcement
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: Telegram Privacy Policy (§8.3 Law Enforcement IP/Phone Disclosure & EU DSA EDSR)
+  locator: "https://telegram.org/privacy"
+  tags: [platform-policy, telegram, privacy, law-enforcement, dsa, edsr]
+  notes: Cloud chats (MTProto server-client encrypted) vs E2EE Secret Chats, §8.3 IP address & phone number disclosure under valid judicial orders, and EU DSA representative EDSR (Brussels).
+
+- id: docs.telegram.faq-architecture
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: Telegram FAQ — Cloud Chats, 200k Supergroups, Broadcast Channels & Secret Chats
+  locator: "https://telegram.org/faq"
+  tags: [platform-policy, telegram, e2ee, secret-chats, supergroups, abuse-takedown]
+  notes: Structural asymmetry between unencrypted/cloud-stored public channels & supergroups versus device-bound E2EE Secret Chats and @notoscam / abuse@telegram.org reporting.
+
+# --- 5. Signal (Signal Technology Foundation / Signal Messenger, LLC) ---
+- id: docs.signal.legal-and-privacy
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: Signal Terms of Service & Privacy Policy (Zero-Knowledge Architecture)
+  locator: "https://signal.org/legal/"
+  tags: [platform-policy, signal, privacy, e2ee, sealed-sender, zero-knowledge]
+  notes: Signal Protocol E2EE across all messages/calls/groups, Sealed Sender routing, and zero server-side storage of contacts, profile names, or group membership lists.
+
+- id: docs.signal.government-requests
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: Signal Government Requests & Subpoena Transparency Disclosures
+  locator: "https://signal.org/bigbrother/"
+  tags: [platform-policy, signal, law-enforcement, subpoena, minimal-metadata]
+  notes: Published court responses proving Signal can only produce Unix timestamp of account creation and date of last connection to Signal servers.
+
+# --- 6. WhatsApp (WhatsApp Ireland Limited & WhatsApp LLC) ---
+- id: docs.whatsapp.terms
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: WhatsApp Terms of Service
+  locator: "https://www.whatsapp.com/legal/terms-of-service"
+  tags: [platform-policy, whatsapp, terms, bulk-messaging, fraud]
+  notes: Rules against automated bulk messaging, impersonation, investment scam academies, and unlawful harassment.
+
+- id: docs.whatsapp.privacy-eea
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: WhatsApp EEA / Ireland Privacy Policy (WhatsApp Ireland Limited)
+  locator: "https://www.whatsapp.com/legal/privacy-policy-eea"
+  tags: [platform-policy, whatsapp, privacy, gdpr, dublin-controller, metadata]
+  notes: Contrasts Signal-protocol E2EE message bodies against server-retained account metadata, IP/connection logs, unencrypted group-membership records, and optional cloud backups.
+
+- id: docs.whatsapp.law-enforcement-guidelines
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: WhatsApp Information for Law Enforcement Authorities
+  locator: "https://faq.whatsapp.com/808280033839222"
+  tags: [platform-policy, whatsapp, law-enforcement, preservation, group-metadata]
+  notes: Explains why WhatsApp cannot produce message content in ordinary course while outlining subscriber, connection, group-participant metadata, and preservation requests.
+
+# --- 7. Apple iMessage (Apple Distribution International Ltd., Cork & Apple Inc.) ---
+- id: docs.apple.law-enforcement-outside-us
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: Apple Legal Process Guidelines — Government & Law Enforcement Outside the US
+  locator: "https://www.apple.com/legal/privacy/law-enforcement-guidelines-outside-us.pdf"
+  tags: [platform-policy, apple, imessage, law-enforcement, cork-controller, icloud-backup]
+  notes: Service on Apple Distribution International Ltd. (Cork, Ireland), 25-day/APNs log boundaries, iMessage wire E2EE, and iCloud Backup key-custody distinction.
+
+- id: docs.apple.imessage-pq3-security
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: Apple Platform Security — iMessage Security & PQ3 Post-Quantum Protocol Overview
+  locator: "https://support.apple.com/guide/security/imessage-security-overview-sec70e68c949/web"
+  tags: [platform-policy, apple, imessage, e2ee, pq3, contact-key-verification]
+  notes: Device-to-device PQ3 post-quantum end-to-end encryption, Apple Identity Service (IDS) public-key directory, and Contact Key Verification.
+
+- id: docs.apple.icloud-adp-boundary
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: Apple iCloud Data Security Overview (Standard vs Advanced Data Protection E2EE)
+  locator: "https://support.apple.com/en-gb/102651"
+  tags: [platform-policy, apple, imessage, icloud, adp, e2ee, parental-controls]
+  notes: Explains why Messages in iCloud / iCloud Backup without Advanced Data Protection can be decrypted by Apple under valid warrant, whereas ADP enabled removes Apple key custody completely.

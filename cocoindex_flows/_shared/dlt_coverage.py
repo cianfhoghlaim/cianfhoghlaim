@@ -282,6 +282,19 @@ DLT_TO_COCOINDEX_COVERAGE: tuple[DltDomainCoverage, ...] = (
         status="covered",
     ),
     DltDomainCoverage(
+        domain="root/platform_policies",
+        dlt_path="dlt_sources/platform_policies.py",
+        coco_module="cocoindex_flows.local.platform_policy_indexing",
+        ducklake_tables=(
+            "cianfhoghlaim.platform_official_policies.platform_policy_documents",
+            "cianfhoghlaim.platform_official_policies.platform_disclosure_matrix",
+        ),
+        lancedb_table="platform_policy_chunks",
+        sensitivity_tier="public",
+        status="covered",
+        notes="Official policy, privacy, E2EE, cloud-backup, and law-enforcement guidelines across Discord, Meta, Instagram, Telegram, Signal, WhatsApp, and Apple iMessage.",
+    ),
+    DltDomainCoverage(
         domain="root/github_researchgate_linkedin_social",
         dlt_path="dlt_sources/github.py",
         coco_module="cocoindex_flows.local.api_indexing",

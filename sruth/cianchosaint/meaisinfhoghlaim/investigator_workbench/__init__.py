@@ -9,6 +9,7 @@ from .chat_and_device_sanitizer import (
     triage_counterfeit_or_implanted_device,
 )
 from .platform_production_and_spo import (
+    PLATFORM_CONTROLLERS,
     build_multi_locus_spo_dossier,
     draft_lawful_platform_production_dossier,
     stratify_group_topology_rings,
@@ -18,6 +19,7 @@ from .serial_offender_location_wizard import (
 )
 
 __all__ = [
+    "PLATFORM_CONTROLLERS",
     "build_low_barrier_location_and_mast_request",
     "build_multi_locus_spo_dossier",
     "draft_lawful_platform_production_dossier",
