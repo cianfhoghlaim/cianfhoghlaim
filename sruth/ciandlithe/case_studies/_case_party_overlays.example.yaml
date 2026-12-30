@@ -1,0 +1,30 @@
+# Copy this template to gitignored `/Users/cianmacandeisigh/dev/stedding/dlithe_vault/case_party_overlays.yaml`
+# NEVER commit real personal names, family names, clinician names, or crime reference numbers to Git.
+
+version: 1
+clearance_zone: PRIVATE_VAULT
+
+overlays:
+  roi_hse_clinical_negligence_and_family_iatrogenic_harm:
+    standing_lanes:
+      CLAIMANT_DIRECT:
+        description: "Direct patient claims (HSE / primary care / psychiatric / GDPR Art. 16 / FOI s. 9)."
+        search_terms: []
+      FAMILY_SIBLING_ADM_2015:
+        description: "Sibling/family-linked 2017-2026 misdiagnosis & harm (requires ADM Act 2015 capacity / direct plaintiff authorisation)."
+        search_terms: []
+
+  bangor_castle_park_medical_redress:
+    address_aliases:
+      - "Castle Park Medical"
+      - "Castle Court"
+    search_terms: []
+
+  eric_employer_breach:
+    police_reference_tags:
+      MET_CRIME_REF_HOLD: ""
+    locations:
+      - "Galway"
+      - "London"
+      - "Belfast"
+    search_terms: []

@@ -712,6 +712,142 @@ def extract_image_multimodal_spans(
     return spans
 
 
+def extract_docx_multimodal_spans(
+    docx_path: Path | str,
+    *,
+    artifact_id: str,
+    case_id: str,
+    sha256: str,
+    max_spans: int = 2000,
+) -> list[MultimodalSpan]:
+    """Extract paragraph & table text spans from a `.docx` file strictly locally."""
+    path = Path(docx_path)
+    now_iso = _utc_now()
+    spans: list[MultimodalSpan] = []
+    try:
+        import docx  # type: ignore[import-untyped]
+
+        doc = docx.Document(str(path))
+    except Exception:
+        return spans
+
+    idx = 0
+    for par in doc.paragraphs:
+        if idx >= max_spans:
+            break
+        txt = (par.text or "").strip()
+        if not txt:
+            continue
+        spans.append(
+            MultimodalSpan(
+                span_id=_make_span_id(artifact_id, "docx_text", (idx // 25) + 1, idx, "python_docx_local"),
+                artifact_id=artifact_id,
+                case_id=case_id,
+                sha256=sha256,
+                modality="docx_text",
+                page_number=(idx // 25) + 1,
+                start_ms=None,
+                end_ms=None,
+                speaker_label=None,
+                bbox_x0=0.0,
+                bbox_y0=0.0,
+                bbox_x1=1.0,
+                bbox_y1=1.0,
+                text_content=txt[:4000],
+                extraction_backend="python_docx_local",
+                confidence=0.98,
+                is_ocr_required=False,
+                extracted_at_utc=now_iso,
+            )
+        )
+        idx += 1
+
+    for tbl in doc.tables:
+        for row in tbl.rows:
+            if idx >= max_spans:
+                break
+            cells = [c.text.strip().replace("\n", " ") for c in row.cells if c.text and c.text.strip()]
+            if not cells:
+                continue
+            txt = " | ".join(cells)
+            spans.append(
+                MultimodalSpan(
+                    span_id=_make_span_id(artifact_id, "docx_table", (idx // 25) + 1, idx, "python_docx_local"),
+                    artifact_id=artifact_id,
+                    case_id=case_id,
+                    sha256=sha256,
+                    modality="docx_table",
+                    page_number=(idx // 25) + 1,
+                    start_ms=None,
+                    end_ms=None,
+                    speaker_label=None,
+                    bbox_x0=0.0,
+                    bbox_y0=0.0,
+                    bbox_x1=1.0,
+                    bbox_y1=1.0,
+                    text_content=txt[:4000],
+                    extraction_backend="python_docx_local",
+                    confidence=0.95,
+                    is_ocr_required=False,
+                    extracted_at_utc=now_iso,
+                )
+            )
+            idx += 1
+
+    return spans
+
+
+def extract_text_note_multimodal_spans(
+    text_path: Path | str,
+    *,
+    artifact_id: str,
+    case_id: str,
+    sha256: str,
+    chunk_chars: int = 1800,
+    max_spans: int = 500,
+) -> list[MultimodalSpan]:
+    """Extract paragraph/chunk spans from `.md`, `.txt`, or extensionless UTF-8 notes."""
+    path = Path(text_path)
+    now_iso = _utc_now()
+    try:
+        raw = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return []
+    raw = raw.strip()
+    if not raw:
+        return []
+
+    spans: list[MultimodalSpan] = []
+    for idx in range(0, min(len(raw), max_spans * chunk_chars), chunk_chars):
+        chunk = raw[idx : idx + chunk_chars].strip()
+        if not chunk:
+            continue
+        pno = (idx // chunk_chars) + 1
+        spans.append(
+            MultimodalSpan(
+                span_id=_make_span_id(artifact_id, "text_note", pno, pno, "utf8_text_local"),
+                artifact_id=artifact_id,
+                case_id=case_id,
+                sha256=sha256,
+                modality="text_note",
+                page_number=pno,
+                start_ms=None,
+                end_ms=None,
+                speaker_label=None,
+                bbox_x0=0.0,
+                bbox_y0=0.0,
+                bbox_x1=1.0,
+                bbox_y1=1.0,
+                text_content=chunk,
+                extraction_backend="utf8_text_local",
+                confidence=1.0,
+                is_ocr_required=False,
+                extracted_at_utc=now_iso,
+            )
+        )
+    return spans
+
+
 __all__ = [
     "DEFAULT_DOCLING_URL",
     "DEFAULT_GEMMA4_URL",
@@ -722,6 +858,8 @@ __all__ = [
     "MultimodalSpan",
     "SUPPORTED_IMAGE_EXTS",
     "detect_scanned_pdf",
+    "extract_docx_multimodal_spans",
     "extract_image_multimodal_spans",
     "extract_pdf_multimodal_spans",
+    "extract_text_note_multimodal_spans",
 ]

@@ -78,7 +78,7 @@ export function CaseVisualiserPanel({ activeCaseId }: { activeCaseId: string }):
     queryKey: ["ciandlithe-visualiser", umbrella],
     queryFn: async () => {
       const qs = new URLSearchParams();
-      if (umbrella === "belfast_ni_umbrella" || umbrella === "bangor_ni_umbrella") {
+      if (umbrella !== "ALL") {
         qs.set("umbrella_group", umbrella);
       }
       const res = await fetch(`${apiBase}/api/sruth/ciandlithe/visualiser?${qs.toString()}`);
@@ -161,6 +161,34 @@ export function CaseVisualiserPanel({ activeCaseId }: { activeCaseId: string }):
             className={umbrella === "bangor_ni_umbrella" ? "cf-chip cf-chip-gold" : "cf-chip"}
           >
             Bangor NI Umbrella (4 Cases)
+          </button>
+          <button
+            type="button"
+            onClick={() => updateWorkbenchState({ umbrellaFilter: "medical_malpractice" })}
+            className={umbrella === "medical_malpractice" ? "cf-chip cf-chip-gold" : "cf-chip"}
+          >
+            Medical (HSE + NI HSC)
+          </button>
+          <button
+            type="button"
+            onClick={() => updateWorkbenchState({ umbrellaFilter: "educational_malpractice" })}
+            className={umbrella === "educational_malpractice" ? "cf-chip cf-chip-gold" : "cf-chip"}
+          >
+            Education (QUB + NUIG)
+          </button>
+          <button
+            type="button"
+            onClick={() => updateWorkbenchState({ umbrellaFilter: "nihe_housing" })}
+            className={umbrella === "nihe_housing" ? "cf-chip cf-chip-gold" : "cf-chip"}
+          >
+            NIHE Housing
+          </button>
+          <button
+            type="button"
+            onClick={() => updateWorkbenchState({ umbrellaFilter: "cross_border_eric_threat_and_contract" })}
+            className={umbrella === "cross_border_eric_threat_and_contract" ? "cf-chip cf-chip-gold" : "cf-chip"}
+          >
+            eric_case (Dual-Track)
           </button>
           <span className="mx-1 text-[var(--cf-border)]">|</span>
           {(["ALL", "CIVIL_PRIMARY", "SHARED_FACT", "CRIMINAL_HOLD"] as const).map((trk) => (

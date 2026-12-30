@@ -307,6 +307,58 @@ ANALYSER_SQL_PRESETS: tuple[dict[str, str], ...] = (
             "WHERE source_case_id LIKE 'bangor_%' ORDER BY confidence DESC LIMIT 100"
         ),
     },
+    {
+        "id": "domain1_medical_malpractice_standing",
+        "label": "19. Medical Malpractice (HSE 1A/1B Split & NI HSC)",
+        "description": "ROI HSE CLAIMANT_DIRECT vs FAMILY_SIBLING_ADM_2015 standing lanes & NI HSC counts.",
+        "sql": (
+            "SELECT case_id, standing_lane, sub_category, COUNT(*) AS artifacts "
+            "FROM ciandlithe_private.domain_standing_and_claims "
+            "WHERE domain_pillar = 'medical_malpractice' "
+            "GROUP BY case_id, standing_lane, sub_category ORDER BY artifacts DESC"
+        ),
+    },
+    {
+        "id": "domain2_education_qub_nuig_rollup",
+        "label": "20. Educational Malpractice (QUB & NUIG / UoG Rollup)",
+        "description": "Rollup of artifacts, email turns, spans & statutory tracks across QUB, NUIG, and DkIT.",
+        "sql": (
+            "SELECT c.case_id, c.jurisdiction, c.artifact_count, c.email_turn_count, "
+            "COALESCE(s.track_id, 'pending') AS track_id, COALESCE(s.currency, '-') AS currency "
+            "FROM ciandlithe_private.case_studies_catalog c "
+            "LEFT JOIN ciandlithe_private.case_statistical_estimates s USING (case_id) "
+            "WHERE c.case_id IN ('qub_equality_act_nipso','uog_dean_of_students_and_mgo','dkit_equal_status_ombudsman')"
+        ),
+    },
+    {
+        "id": "domain34_cross_domain_chains",
+        "label": "21. Cross-Domain Causation Chains (Bangor / Castle Court / NIHE)",
+        "description": "Deterministic LENS, RVH/BCH/QUB, Castle Court <-> 13 Belfast Rd/56 Dufferin, and NIHE chains.",
+        "sql": (
+            "SELECT domain_pillar, source_case_id, target_case_id, basis, summary "
+            "FROM ciandlithe_private.domain_contradiction_chains ORDER BY domain_pillar, source_case_id"
+        ),
+    },
+    {
+        "id": "domain5_eric_messaging_and_standing",
+        "label": "22. eric_case Dual-Track Messaging & Verbal-Contract Rollup",
+        "description": "WhatsApp/Telegram chronology grouped by track isolation (CRIMINAL_HOLD vs CIVIL_CONTRACT_QUANTUM_MERUIT).",
+        "sql": (
+            "SELECT platform, track_isolation, safety_hold, COUNT(*) AS messages "
+            "FROM ciandlithe_private.case_messaging_chronology "
+            "GROUP BY platform, track_isolation, safety_hold ORDER BY messages DESC"
+        ),
+    },
+    {
+        "id": "five_domain_safeguarding_alerts",
+        "label": "23. Five-Domain Safeguarding & Limitation Alert Board",
+        "description": "All CRITICAL/HIGH/MEDIUM alerts: PIAB s.3(d), Art.11A 21d, IG archive, WFO caution & zero-contact.",
+        "sql": (
+            "SELECT severity, domain_pillar, case_id, alert_code, message "
+            "FROM ciandlithe_private.domain_safeguarding_and_limitation_alerts "
+            "ORDER BY severity, domain_pillar, alert_code"
+        ),
+    },
 )
 
 _ALLOWED_SQL_STARTS = frozenset({"select", "with", "describe", "summarize", "explain", "show"})
@@ -867,6 +919,14 @@ def build_case_visualiser_payload(
             where_cases = "WHERE case_id LIKE 'belfast_%' OR case_id LIKE 'qub_%'"
         elif umbrella_group == "bangor_ni_umbrella":
             where_cases = "WHERE case_id LIKE 'bangor_%'"
+        elif umbrella_group == "medical_malpractice":
+            where_cases = "WHERE case_id IN ('roi_hse_clinical_negligence_and_family_iatrogenic_harm','ni_hsc_rvh_bch_clinical_malpractice','bangor_castle_park_medical_redress','personal_disability_medical_dossier')"
+        elif umbrella_group == "educational_malpractice":
+            where_cases = "WHERE case_id IN ('qub_equality_act_nipso','uog_dean_of_students_and_mgo','dkit_equal_status_ombudsman')"
+        elif umbrella_group == "nihe_housing":
+            where_cases = "WHERE case_id IN ('belfast_nihe_homelessness_intimidation','belfast_earlscourt_deposit_lockout_psni','bangor_13_belfast_road','bangor_56_dufferin_avenue')"
+        elif umbrella_group == "cross_border_eric_threat_and_contract":
+            where_cases = "WHERE case_id = 'eric_employer_breach'"
 
         case_rows = con.execute(
             f"SELECT case_id, title, jurisdiction, artifact_count, email_turn_count "

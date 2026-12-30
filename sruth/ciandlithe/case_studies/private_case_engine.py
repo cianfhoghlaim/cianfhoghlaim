@@ -95,6 +95,94 @@ LEGACY_CASE_ID_ALIASES: dict[str, str] = {
     "belfast_bangor_repo_tracked": "bangor_shared_tenancy_and_council",
 }
 
+# Maps auto-discovered shadow `case_*` and legacy `belfast_*` IDs to canonical Phase 10 IDs
+SHADOW_CASE_REKEY_MAP: dict[str, str] = {
+    "case_eric_case": "eric_employer_breach",
+    "case_belfast": "qub_equality_act_nipso",
+    "case_nihe": "belfast_nihe_homelessness_intimidation",
+    "case_willow_park": "willow_park_case",
+    "case_little_collins": "little_collins_case",
+    "case_bangor_repo_tracked": "bangor_shared_tenancy_and_council",
+    "case_fleetops_discriminatory_dismissal_uni_affiliated_portershed_combined": "fleetops_portershed_discriminatory_dismissal",
+    "case_bakersfield_met_police": "bakersfield_met_police",
+    "belfast_castle_park": "bangor_castle_park_medical_redress",
+    "belfast_dufferin_avenue": "bangor_56_dufferin_avenue",
+    "belfast_bangor_repo_tracked": "bangor_shared_tenancy_and_council",
+}
+
+DOMAIN_PILLAR_CASE_MAP: dict[str, tuple[str, ...]] = {
+    "medical_malpractice": (
+        "roi_hse_clinical_negligence_and_family_iatrogenic_harm",
+        "ni_hsc_rvh_bch_clinical_malpractice",
+        "bangor_castle_park_medical_redress",
+        "personal_disability_medical_dossier",
+    ),
+    "educational_malpractice": (
+        "qub_equality_act_nipso",
+        "uog_dean_of_students_and_mgo",
+        "dkit_equal_status_ombudsman",
+    ),
+    "bangor_cluster": (
+        "bangor_castle_park_medical_redress",
+        "bangor_13_belfast_road",
+        "bangor_56_dufferin_avenue",
+        "bangor_shared_tenancy_and_council",
+    ),
+    "nihe_housing": (
+        "belfast_nihe_homelessness_intimidation",
+        "belfast_earlscourt_deposit_lockout_psni",
+        "bangor_13_belfast_road",
+        "bangor_56_dufferin_avenue",
+    ),
+    "cross_border_eric_threat_and_contract": (
+        "eric_employer_breach",
+    ),
+}
+
+
+def reconcile_canonical_catalog_and_spans(con: duckdb.DuckDBPyConnection) -> dict[str, Any]:
+    """Re-key orphaned `case_multimodal_spans` from shadow IDs to canonical IDs and prune shadow catalog rows."""
+    rekeyed_spans = 0
+    pruned_catalog = 0
+    has_spans = con.execute(
+        "SELECT COUNT(*) FROM information_schema.tables "
+        "WHERE table_schema='ciandlithe_private' AND table_name='case_multimodal_spans'"
+    ).fetchone()
+    spans_ok = bool(has_spans and has_spans[0] > 0)
+
+    for shadow_id, canonical_id in SHADOW_CASE_REKEY_MAP.items():
+        if spans_ok:
+            cnt = con.execute(
+                "SELECT COUNT(*) FROM ciandlithe_private.case_multimodal_spans WHERE case_id = ?",
+                [shadow_id],
+            ).fetchone()
+            n_spans = int(cnt[0]) if cnt else 0
+            if n_spans > 0:
+                con.execute(
+                    "UPDATE ciandlithe_private.case_multimodal_spans SET case_id = ? WHERE case_id = ?",
+                    [canonical_id, shadow_id],
+                )
+                rekeyed_spans += n_spans
+        # Only prune shadow catalog row when canonical row exists
+        canon_exists = con.execute(
+            "SELECT COUNT(*) FROM ciandlithe_private.case_studies_catalog WHERE case_id = ?",
+            [canonical_id],
+        ).fetchone()
+        shadow_exists = con.execute(
+            "SELECT COUNT(*) FROM ciandlithe_private.case_studies_catalog WHERE case_id = ?",
+            [shadow_id],
+        ).fetchone()
+        if canon_exists and canon_exists[0] > 0 and shadow_exists and shadow_exists[0] > 0:
+            con.execute(
+                "DELETE FROM ciandlithe_private.case_studies_catalog WHERE case_id = ?",
+                [shadow_id],
+            )
+            pruned_catalog += 1
+    return {
+        "rekeyed_spans": rekeyed_spans,
+        "pruned_shadow_catalog_rows": pruned_catalog,
+    }
+
 
 def resolve_case_id_alias(case_id: str) -> str:
     """Resolve legacy pre-Phase-9 Belfast/Bangor case IDs to canonical Phase 9 IDs."""
@@ -187,21 +275,95 @@ CURATED_CASE_PROFILES: dict[str, dict[str, Any]] = {
         "summary": "Cross-border Northern Ireland higher-education disability, whistleblower, RVH clinical, and NIPSO review chronology.",
     },
     "belfast_nihe_homelessness_intimidation": {
-        "title": "NIHE Homelessness, Intimidation & Threat-to-Life Housing Duty (NI)",
+        "title": "NIHE Homelessness, Licensee Noise/Speech-to-Text Defense & DDA 1995 s. 21D (NI)",
         "jurisdiction": "UK-NIR",
         "umbrella_group": "belfast_ni_umbrella",
-        "institution": "Northern Ireland Housing Executive (NIHE) · PSNI",
+        "institution": "Northern Ireland Housing Executive (NIHE) · Ards & North Down BC · Belfast City Council · PSNI",
         "statutes": [
-            "Housing (NI) Order 1988 (Part II Homelessness & Intimidation)",
+            "Housing (NI) Order 1988 (Part II: Arts. 5, 6B, 7-11, Art. 11A 21-day review, Art. 11B 21-day appeal)",
+            "Disability Discrimination Act 1995 (NI as amended — ss. 19-21, 21B-21E, s. 21D(2)(b) justification burden)",
+            "Noise Act 1996 (34 dBA night rule) & Clean Neighbourhoods and Environment Act (NI) 2011",
             "Public Services Ombudsman Act (NI) 2016",
-            "Disability Discrimination Act 1995 (NI as amended)",
         ],
-        "rel_roots": ["private_case_evidence/nihe.pdf"],
-        "dr_keywords": ("nihe", "housing", "homeless", "intimidation", "northern_ireland_legal"),
-        "summary": "NIHE housing/homelessness assessment documentation and intimidation / threat-to-life supporting records.",
+        "rel_roots": [
+            "private_case_evidence/nihe.pdf",
+            "private_case_evidence/belfast/university_quarter_housing_ltd",
+        ],
+        "dr_keywords": ("nihe", "housing", "homeless", "intimidation", "northern_ireland_legal", "noise", "speech"),
+        "summary": (
+            "NIHE HMO/temporary-accommodation licensee review (nihe.pdf 10 pp.), 55-60 dBA speech-to-text "
+            "auxiliary-aid defense, co-resident intimidation cross-mounted to Bangor (13 Belfast Rd / 56 Dufferin Ave), "
+            "DDA 1995 s. 21D reasonable adjustments, and Instagram private-custody archiving safeguard."
+        ),
+    },
+    "roi_hse_clinical_negligence_and_family_iatrogenic_harm": {
+        "title": "ROI HSE Clinical / Psychiatric Negligence, Iatrogenic Harm & Family-Linked 2017-2026 Track",
+        "jurisdiction": "IE",
+        "umbrella_group": "medical_malpractice",
+        "institution": "Health Service Executive (HSE) · Claddagh Medical · Medical Council · Mental Health Commission · State Claims Agency",
+        "statutes": [
+            "PIAB Act 2003, s. 3(d) (Clinical Negligence EXEMPT — PIAB does NOT pause 2-year clock!)",
+            "Statute of Limitations (Amendment) Act 1991, ss. 2-3 (Strict 2-yr PI / Date of Knowledge) & 1957 Act s. 48",
+            "Civil Liability and Courts Act 2004 (ss. 8, 14) & Dunne v National Maternity Hospital [1989] IR 91",
+            "Cooke v Cronin [1999] IESC 54 (Mandatory independent expert report prior to issuing Summons)",
+            "Assisted Decision-Making (Capacity) Act 2015 (Standing separation for sibling/family-linked track)",
+            "GDPR Arts. 15/16 & Freedom of Information Act 2014 s. 9 (Medical record rectification)",
+        ],
+        "rel_roots": [
+            "health/disability_allowance_application_26/hse",
+            "health/disability_allowance_application_26/claddagh_medical",
+            "health/disability_allowance_application_26/sar",
+            "private_case_evidence/university_of_galway/brother_misdiagnosis_malpractice_grievous_bodily_harm_2017_2026.pdf",
+        ],
+        "dr_keywords": (
+            "hse",
+            "malpractice",
+            "valproate",
+            "olanzapine",
+            "iatrogenic",
+            "misdiagnosis",
+            "psychiatr",
+            "mental_health",
+            "brain_damage",
+            "claddagh",
+        ),
+        "summary": (
+            "Dedicated ROI HSE medical malpractice profile split into Sub-Track 1A (CLAIMANT_DIRECT: direct "
+            "HSE/Claddagh/psychiatric/GDPR Art. 16 & FOI s. 9 claims) and Sub-Track 1B (FAMILY_SIBLING_ADM_2015: "
+            "sibling/family-linked 2017-2026 misdiagnosis & harm — separate standing/capacity review). PIAB s. 3(d) exempt."
+        ),
+    },
+    "ni_hsc_rvh_bch_clinical_malpractice": {
+        "title": "NI HSC / RVH / Belfast City Hospital Clinical Malpractice & Record-Integrity Track",
+        "jurisdiction": "UK-NIR",
+        "umbrella_group": "medical_malpractice",
+        "institution": "Belfast Health & Social Care Trust (RVH / BCH) · DoH SPPG · NIPSO · GMC · RQIA",
+        "statutes": [
+            "Limitation (NI) Order 1989 (3-yr clinical negligence / Art. 7 Date of Knowledge & Arts. 48-50 incapacity)",
+            "Public Services Ombudsman Act (NI) 2016 (ss. 15(2)(b), 16(2)(b) clinical judgment review)",
+            "Disability Discrimination Act 1995 (NI extent + S.I. 2006/312 (N.I. 1))",
+            "UK GDPR Arts. 12(3), 15(1), 16 & DPA 2018 Sch. 2 Pt. 3 para. 17",
+        ],
+        "rel_roots": [
+            "health/disability_allowance_application_26/belfast",
+            "private_case_evidence/belfast/qub_disability_advisor_equality_act_breach/belfast_city_hospital_lied_to_by_rvh_lied_to_by_qub.pdf",
+        ],
+        "dr_keywords": (
+            "royal_victoria",
+            "rvh",
+            "belfast_city_hospital",
+            "malpractice_belfast",
+            "qub_royal_victoria",
+            "northern_ireland_legal_and_medical",
+            "tbi",
+        ),
+        "summary": (
+            "Northern Ireland HSC secondary-care malpractice & record-integrity track (RVH / Belfast City Hospital), "
+            "cross-linked to Bangor Castle Park / Castle Court primary care and QUB whistleblower chronology."
+        ),
     },
     "bangor_castle_park_medical_redress": {
-        "title": "Castle Park Medical, Bangor — NI GMS Primary Care, Reflex Epilepsy Refusal, EHR Probity Fork & DDA 1995 Redress",
+        "title": "Castle Park Medical (Castle Court), Bangor — NI GMS Primary Care, Reflex Epilepsy Refusal & DDA 1995 Redress",
         "jurisdiction": "UK-NIR",
         "umbrella_group": "bangor_ni_umbrella",
         "institution": "Castle Park Medical (Bangor) · DoH SPPG · BSO Medical Registrations · SEHSCT · NIMDTA · NIPSO · ICO · ECNI",
@@ -220,6 +382,7 @@ CURATED_CASE_PROFILES: dict[str, dict[str, Any]] = {
         "dr_keywords": (
             "castle_park",
             "castle park",
+            "castle court",
             "ni healthcare redress",
             "mchp",
             "sppg",
@@ -1406,6 +1569,7 @@ def hydrate_private_case_studies(
                     "stale_sightings_reconciled": int(stale_res["reconciled_count"]),
                 }
             )
+        reconcile_res = reconcile_canonical_catalog_and_spans(con)
     finally:
         con.close()
 
@@ -1422,6 +1586,7 @@ def hydrate_private_case_studies(
         "total_deep_research_links": total_dr_links,
         "duplicate_sightings_marked": total_duplicates_marked,
         "stale_sightings_reconciled": total_stale_reconciled,
+        "reconcile_shadow_spans": reconcile_res,
         "cases": case_summaries,
     }
 
