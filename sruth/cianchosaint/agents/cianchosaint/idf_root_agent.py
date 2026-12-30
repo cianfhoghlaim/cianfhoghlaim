@@ -70,6 +70,14 @@ from .tools.intranet_investigator_tools import (
     stratify_group_topology_tool,
     triage_suspected_counterfeit_device,
     triage_suspected_counterfeit_device_tool,
+    audit_british_isles_bastion_posture,
+    audit_british_isles_bastion_posture_tool,
+    evaluate_subsea_and_control_plane_resilience,
+    evaluate_subsea_and_control_plane_resilience_tool,
+    lookup_british_isles_stakeholder_bastion_playbook,
+    lookup_british_isles_stakeholder_bastion_playbook_tool,
+    verify_frontier_model_context_quorum_gate,
+    verify_frontier_model_context_quorum_gate_tool,
 )
 from .tools.pdf_reference_search import pdf_reference_search, pdf_reference_search_tool
 from .tools.statute_lookup import statute_lookup, statute_lookup_tool
@@ -83,6 +91,8 @@ _IDF_BASE_ADK_TOOLS = [
     query_british_isles_cyber_lessons_tool,
     query_oversight_and_devolved_sources_tool,
     check_bailo_and_sub_judice_gate_tool,
+    audit_british_isles_bastion_posture_tool,
+    lookup_british_isles_stakeholder_bastion_playbook_tool,
 ]
 _IDF_INTERNAL_ADK_TOOLS = [
     pdf_reference_search_tool,
@@ -97,11 +107,13 @@ _IDF_INTERNAL_ADK_TOOLS = [
     stratify_group_topology_tool,
     sanitize_chat_export_tool,
     triage_suspected_counterfeit_device_tool,
+    evaluate_subsea_and_control_plane_resilience_tool,
 ]
 _IDF_RESTRICTED_ADK_TOOLS = [
     stroom_query_tool,
     draft_platform_production_order_tool,
     build_spo_readiness_dossier_tool,
+    verify_frontier_model_context_quorum_gate_tool,
 ]
 
 _IDF_BASE_AGNO_TOOLS = [
@@ -112,6 +124,8 @@ _IDF_BASE_AGNO_TOOLS = [
     query_british_isles_cyber_lessons,
     query_oversight_and_devolved_sources,
     check_bailo_and_sub_judice_gate,
+    audit_british_isles_bastion_posture,
+    lookup_british_isles_stakeholder_bastion_playbook,
 ]
 _IDF_INTERNAL_AGNO_TOOLS = [
     pdf_reference_search,
@@ -126,11 +140,13 @@ _IDF_INTERNAL_AGNO_TOOLS = [
     stratify_group_topology,
     sanitize_chat_export,
     triage_suspected_counterfeit_device,
+    evaluate_subsea_and_control_plane_resilience,
 ]
 _IDF_RESTRICTED_AGNO_TOOLS = [
     stroom_query,
     draft_platform_production_order,
     build_spo_readiness_dossier,
+    verify_frontier_model_context_quorum_gate,
 ]
 
 

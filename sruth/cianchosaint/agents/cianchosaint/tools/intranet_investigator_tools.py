@@ -435,6 +435,92 @@ def build_statutory_location_request_wizard(
     )
 
 
+def audit_british_isles_bastion_posture(
+    deployment_posture: dict[str, bool] | None = None,
+) -> dict[str, Any]:
+    """Audit deployment posture against the 5 systemic US cyber breach classes."""
+    from sruth.cianchosaint.meaisinfhoghlaim.intranet_governance import (
+        audit_us_breach_class_countermeasures,
+    )
+
+    return audit_us_breach_class_countermeasures(deployment_posture)
+
+
+def lookup_british_isles_stakeholder_bastion_playbook(
+    stakeholder_id: str,
+) -> dict[str, Any]:
+    """Return the cryptographic bastion playbook for DeepMind, UKIC, or ROI partners."""
+    from sruth.cianchosaint.meaisinfhoghlaim.intranet_governance import (
+        get_british_isles_stakeholder_bastion_profile,
+    )
+
+    return get_british_isles_stakeholder_bastion_profile(stakeholder_id)
+
+
+@require_clearance_scope(ClearanceScope.INTERNAL)
+@require_hitl_confirmation(
+    action_label="Evaluate Subsea Corridors, Disconnected Control Plane & MDM Circuit Breaker",
+    reason=(
+        "Audits zero-PII H3 subsea corridors (CeltixConnect, Bude, Fastnet), disconnected local "
+        "Bailo/Gemma 4 control-plane survival, and two-person MDM/5G-MEC mass-wipe circuit breakers."
+    ),
+)
+def evaluate_subsea_and_control_plane_resilience(
+    airgap_mode: bool = True,
+    local_bailo_and_gemma4_ready: bool = True,
+    local_locket_ram_tmpfs_ready: bool = True,
+    foreign_cloud_iam_heartbeat_required: bool = False,
+    dfos_signed_observations: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Evaluate zero-PII H3 subsea cable corridors and disconnected sovereign control-plane readiness."""
+    from sruth.cianchosaint.meaisinfhoghlaim.intranet_governance import (
+        evaluate_subsea_and_disconnected_control_plane_bastion,
+    )
+
+    return evaluate_subsea_and_disconnected_control_plane_bastion(
+        airgap_mode=airgap_mode,
+        local_bailo_and_gemma4_ready=local_bailo_and_gemma4_ready,
+        local_locket_ram_tmpfs_ready=local_locket_ram_tmpfs_ready,
+        foreign_cloud_iam_heartbeat_required=foreign_cloud_iam_heartbeat_required,
+        dfos_signed_observations=dfos_signed_observations or (),
+    )
+
+
+@require_clearance_scope(ClearanceScope.RESTRICTED)
+@require_hitl_confirmation(
+    action_label="Verify Frontier Model-Context Shamir Quorum & Holiday Bastion Gate",
+    reason=(
+        "Enforces GF(2^521-1) Shamir t-of-n quorum and automatic holiday/nocturnal 3-of-4 elevation "
+        "before standalone cloud test-platform code or 1M-token context unsealing (BBC cw3dd82971jgo defence)."
+    ),
+)
+def verify_frontier_model_context_quorum_gate(
+    model_family: str,
+    environment_id: str,
+    operation: str,
+    timestamp_utc: str,
+    approver_attestations: list[dict[str, Any]],
+    shamir_shares: list[dict[str, Any]],
+    locket_tmpfs_lease_ttl_seconds: int = 600,
+    base_threshold_t: int = 2,
+) -> dict[str, Any]:
+    """Verify multi-custodian Shamir quorum & holiday freeze rules for frontier AI test environments."""
+    from sruth.cianchosaint.meaisinfhoghlaim.crypto_custody import (
+        evaluate_test_env_quorum_and_holiday_gate,
+    )
+
+    return evaluate_test_env_quorum_and_holiday_gate(
+        model_family=model_family,
+        environment_id=environment_id,
+        operation=operation,
+        timestamp_utc=timestamp_utc,
+        approver_attestations=approver_attestations,
+        shamir_shares=shamir_shares,
+        locket_tmpfs_lease_ttl_seconds=locket_tmpfs_lease_ttl_seconds,
+        base_threshold_t=base_threshold_t,
+    )
+
+
 def _wrap_public(fn: Any) -> Any:
     try:
         from google.adk.tools import FunctionTool
@@ -463,6 +549,14 @@ predict_epicentre_cascade_tool = _wrap_public(predict_epicentre_cascade)
 build_cni_protective_atlas_tool = _wrap_public(build_cni_protective_atlas)
 analyze_5g_mast_interference_tool = _wrap_scoped(analyze_5g_mast_interference, ClearanceScope.INTERNAL)
 build_statutory_location_request_wizard_tool = _wrap_scoped(build_statutory_location_request_wizard, ClearanceScope.RESTRICTED)
+audit_british_isles_bastion_posture_tool = _wrap_public(audit_british_isles_bastion_posture)
+lookup_british_isles_stakeholder_bastion_playbook_tool = _wrap_public(lookup_british_isles_stakeholder_bastion_playbook)
+evaluate_subsea_and_control_plane_resilience_tool = _wrap_scoped(
+    evaluate_subsea_and_control_plane_resilience, ClearanceScope.INTERNAL
+)
+verify_frontier_model_context_quorum_gate_tool = _wrap_scoped(
+    verify_frontier_model_context_quorum_gate, ClearanceScope.RESTRICTED
+)
 draft_platform_production_order_tool = _wrap_scoped(draft_platform_production_order, ClearanceScope.RESTRICTED)
 build_spo_readiness_dossier_tool = _wrap_scoped(build_spo_readiness_dossier, ClearanceScope.RESTRICTED)
 stratify_group_topology_tool = _wrap_scoped(stratify_group_topology, ClearanceScope.INTERNAL)
@@ -474,6 +568,8 @@ __all__ = [
     "analyze_5g_mast_interference_tool",
     "analyze_public_checkpoint_group_h3",
     "analyze_public_checkpoint_group_h3_tool",
+    "audit_british_isles_bastion_posture",
+    "audit_british_isles_bastion_posture_tool",
     "build_cni_protective_atlas",
     "build_cni_protective_atlas_tool",
     "build_spo_readiness_dossier",
@@ -486,8 +582,12 @@ __all__ = [
     "draft_platform_production_order_tool",
     "evaluate_checkpoint_safety_and_decay",
     "evaluate_checkpoint_safety_and_decay_tool",
+    "evaluate_subsea_and_control_plane_resilience",
+    "evaluate_subsea_and_control_plane_resilience_tool",
     "intersect_cross_border_h3_trajectories",
     "intersect_cross_border_h3_trajectories_tool",
+    "lookup_british_isles_stakeholder_bastion_playbook",
+    "lookup_british_isles_stakeholder_bastion_playbook_tool",
     "plan_cross_border_corridor_prevention",
     "plan_cross_border_corridor_prevention_tool",
     "predict_epicentre_cascade",
@@ -504,4 +604,6 @@ __all__ = [
     "triage_suspected_counterfeit_device_tool",
     "verify_driver_phone_forensics",
     "verify_driver_phone_forensics_tool",
+    "verify_frontier_model_context_quorum_gate",
+    "verify_frontier_model_context_quorum_gate_tool",
 ]

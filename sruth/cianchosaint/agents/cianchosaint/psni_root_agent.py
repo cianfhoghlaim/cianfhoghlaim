@@ -107,6 +107,14 @@ from .tools.intranet_investigator_tools import (
     triage_suspected_counterfeit_device_tool,
     verify_driver_phone_forensics,
     verify_driver_phone_forensics_tool,
+    audit_british_isles_bastion_posture,
+    audit_british_isles_bastion_posture_tool,
+    evaluate_subsea_and_control_plane_resilience,
+    evaluate_subsea_and_control_plane_resilience_tool,
+    lookup_british_isles_stakeholder_bastion_playbook,
+    lookup_british_isles_stakeholder_bastion_playbook_tool,
+    verify_frontier_model_context_quorum_gate,
+    verify_frontier_model_context_quorum_gate_tool,
 )
 from .tools.pdf_reference_search import pdf_reference_search, pdf_reference_search_tool
 from .tools.psni_form_fill import psni_form_fill, psni_form_fill_tool
@@ -128,6 +136,8 @@ _PSNI_PUBLIC_ADK_TOOLS = [
     evaluate_checkpoint_safety_and_decay_tool,
     analyze_public_checkpoint_group_h3_tool,
     plan_cross_border_corridor_prevention_tool,
+    audit_british_isles_bastion_posture_tool,
+    lookup_british_isles_stakeholder_bastion_playbook_tool,
 ]
 _PSNI_INTERNAL_ADK_TOOLS = [
     cyberchef_execute_tool,
@@ -145,6 +155,7 @@ _PSNI_INTERNAL_ADK_TOOLS = [
     stratify_group_topology_tool,
     sanitize_chat_export_tool,
     triage_suspected_counterfeit_device_tool,
+    evaluate_subsea_and_control_plane_resilience_tool,
 ]
 _PSNI_RESTRICTED_ADK_TOOLS = [
     stroom_query_tool,
@@ -152,6 +163,7 @@ _PSNI_RESTRICTED_ADK_TOOLS = [
     build_spo_readiness_dossier_tool,
     verify_driver_phone_forensics_tool,
     intersect_cross_border_h3_trajectories_tool,
+    verify_frontier_model_context_quorum_gate_tool,
 ]
 
 _PSNI_PUBLIC_AGNO_TOOLS = [
@@ -168,6 +180,8 @@ _PSNI_PUBLIC_AGNO_TOOLS = [
     evaluate_checkpoint_safety_and_decay,
     analyze_public_checkpoint_group_h3,
     plan_cross_border_corridor_prevention,
+    audit_british_isles_bastion_posture,
+    lookup_british_isles_stakeholder_bastion_playbook,
 ]
 _PSNI_INTERNAL_AGNO_TOOLS = [
     cyberchef_execute,
@@ -186,6 +200,7 @@ _PSNI_INTERNAL_AGNO_TOOLS = [
     stratify_group_topology,
     sanitize_chat_export,
     triage_suspected_counterfeit_device,
+    evaluate_subsea_and_control_plane_resilience,
 ]
 _PSNI_RESTRICTED_AGNO_TOOLS = [
     stroom_query,
@@ -193,6 +208,7 @@ _PSNI_RESTRICTED_AGNO_TOOLS = [
     build_spo_readiness_dossier,
     verify_driver_phone_forensics,
     intersect_cross_border_h3_trajectories,
+    verify_frontier_model_context_quorum_gate,
 ]
 
 
