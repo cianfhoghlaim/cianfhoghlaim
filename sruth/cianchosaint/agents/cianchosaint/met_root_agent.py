@@ -104,6 +104,12 @@ from .tools.intranet_investigator_tools import (
     lookup_british_isles_stakeholder_bastion_playbook_tool,
     verify_frontier_model_context_quorum_gate,
     verify_frontier_model_context_quorum_gate_tool,
+    audit_aisi_camel_apple_and_training_posture,
+    audit_aisi_camel_apple_and_training_posture_tool,
+    query_deepmind_uk_roi_summit_policy_alignment,
+    query_deepmind_uk_roi_summit_policy_alignment_tool,
+    verify_titanium_and_carbon_post_hack_safety,
+    verify_titanium_and_carbon_post_hack_safety_tool,
 )
 from .tools.met_form_fill import met_form_fill, met_form_fill_tool
 from .tools.pdf_reference_search import pdf_reference_search, pdf_reference_search_tool
@@ -125,6 +131,8 @@ _MET_PUBLIC_ADK_TOOLS = [
     check_bailo_and_sub_judice_gate_tool,
     audit_british_isles_bastion_posture_tool,
     lookup_british_isles_stakeholder_bastion_playbook_tool,
+    verify_titanium_and_carbon_post_hack_safety_tool,
+    query_deepmind_uk_roi_summit_policy_alignment_tool,
 ]
 _MET_INTERNAL_ADK_TOOLS = [
     cyberchef_execute_tool,
@@ -143,6 +151,7 @@ _MET_INTERNAL_ADK_TOOLS = [
     sanitize_chat_export_tool,
     triage_suspected_counterfeit_device_tool,
     evaluate_subsea_and_control_plane_resilience_tool,
+    audit_aisi_camel_apple_and_training_posture_tool,
 ]
 _MET_RESTRICTED_ADK_TOOLS = [
     stroom_query_tool,
@@ -165,6 +174,8 @@ _MET_PUBLIC_AGNO_TOOLS = [
     check_bailo_and_sub_judice_gate,
     audit_british_isles_bastion_posture,
     lookup_british_isles_stakeholder_bastion_playbook,
+    verify_titanium_and_carbon_post_hack_safety,
+    query_deepmind_uk_roi_summit_policy_alignment,
 ]
 _MET_INTERNAL_AGNO_TOOLS = [
     cyberchef_execute,
@@ -184,6 +195,7 @@ _MET_INTERNAL_AGNO_TOOLS = [
     sanitize_chat_export,
     triage_suspected_counterfeit_device,
     evaluate_subsea_and_control_plane_resilience,
+    audit_aisi_camel_apple_and_training_posture,
 ]
 _MET_RESTRICTED_AGNO_TOOLS = [
     stroom_query,

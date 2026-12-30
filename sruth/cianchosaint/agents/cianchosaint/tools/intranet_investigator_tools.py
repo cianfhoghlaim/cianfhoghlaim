@@ -521,6 +521,114 @@ def verify_frontier_model_context_quorum_gate(
     )
 
 
+def verify_titanium_and_carbon_post_hack_safety(
+    model_id: str = "google_ai_ultra/gemini-4-carbon-aistudio",
+    workload_clearance: str = "PUBLIC",
+    payload_text: str = "",
+    contract_tier: str = "enterprise_gcloud_or_dpc_workspace",
+    airgap_mode: bool = False,
+    fairwind_beacon_attested: bool = True,
+) -> dict[str, Any]:
+    """Verify 6 post-US-hack safety dimensions for Gemini Titanium & Gemini 4 Carbon + PII/tier gate."""
+    from sruth.cianchosaint.meaisinfhoghlaim.intranet_governance import (
+        evaluate_post_christmas_hack_model_safety,
+    )
+
+    return evaluate_post_christmas_hack_model_safety(
+        model_id=model_id,
+        workload_clearance=workload_clearance,
+        payload_text=payload_text,
+        contract_tier=contract_tier,
+        airgap_mode=airgap_mode,
+        fairwind_beacon_attested=fairwind_beacon_attested,
+    )
+
+
+def query_deepmind_uk_roi_summit_policy_alignment(
+    jurisdiction: str | None = None,
+    pillar_or_family: str | None = None,
+) -> dict[str, Any]:
+    """Query the 5-table DeepMind UK, UK/ROI policy, Liverpool/Cork Summit & primary literature catalog."""
+    from sruth.cianchosaint.dlt_sources.cianchosaint.policy_alignment import (
+        query_policy_and_literature_catalog,
+    )
+
+    return query_policy_and_literature_catalog(
+        jurisdiction=jurisdiction,
+        pillar_or_family=pillar_or_family,
+    )
+
+
+@require_clearance_scope(ClearanceScope.INTERNAL)
+@require_hitl_confirmation(
+    action_label="Audit CaMeL Capability, AISI CoT, Antigravity Sandbox, Apple Security & DPIA Training",
+    reason=(
+        "Evaluates CaMeL (arXiv:2503.18813), UK AISI CoT monitorability (arXiv:2507.11473), Antigravity "
+        "sandbox/hooks, Apple Platform Security Guide (SEP/SSV/EMTE/Exclaves/PCC), and Irish DPC Art. 35 lineage."
+    ),
+)
+def audit_aisi_camel_apple_and_training_posture(
+    reasoning_trace: str,
+    final_output: str,
+    cited_sources: list[str] | None = None,
+    tool_name: str = "read_only_summary",
+    tool_privilege_level: str = "low",
+    argument_provenance_tags: list[str] | None = None,
+    apple_os_version: str = "27.3.1",
+    apple_platform: str = "macos",
+    adapter_id: str = "local-gemma4-british-isles-qlora",
+    dpia_reference: str = "DPC-IE-ART35-2026-01",
+    dataset_sha256: str = "a" * 64,
+    adapter_weights_sha256: str = "b" * 64,
+) -> dict[str, Any]:
+    """Combined AISI CoT, CaMeL, Antigravity sandbox, Apple Platform Security & Bailo DPIA verifier."""
+    from sruth.cianchosaint.meaisinfhoghlaim.intranet_governance import (
+        enforce_camel_privileged_quarantined_capability_gate,
+        verify_aisi_cot_and_output_safety,
+        verify_antigravity_sandbox_and_hook_posture,
+        verify_apple_platform_security_and_pcc_parity,
+        verify_sovereign_training_and_adapter_lineage,
+    )
+
+    cot = verify_aisi_cot_and_output_safety(
+        reasoning_trace=reasoning_trace,
+        final_output=final_output,
+        cited_sources=cited_sources or ("https://www.aisi.gov.uk/",),
+    )
+    camel = enforce_camel_privileged_quarantined_capability_gate(
+        tool_name=tool_name,
+        tool_privilege_level=tool_privilege_level,
+        argument_provenance_tags=argument_provenance_tags or ("trusted_operator_intent",),
+    )
+    agy = verify_antigravity_sandbox_and_hook_posture()
+    apple = verify_apple_platform_security_and_pcc_parity(
+        os_version=apple_os_version,
+        platform=apple_platform,
+    )
+    training = verify_sovereign_training_and_adapter_lineage(
+        adapter_id=adapter_id,
+        base_model_id="unsloth_studio/gemma-4-26b-a4b-it-gguf",
+        bailo_approval_state="dpia_signed",
+        dpia_reference=dpia_reference,
+        dataset_sha256=dataset_sha256,
+        adapter_weights_sha256=adapter_weights_sha256,
+    )
+    return {
+        "all_checks_passed": bool(
+            cot["passed"]
+            and camel["allowed"]
+            and agy["compliant"]
+            and apple["silicon_fortress_compliant"]
+            and training["approved"]
+        ),
+        "aisi_cot_and_facts": cot,
+        "camel_capability_gate": camel,
+        "antigravity_sandbox_posture": agy,
+        "apple_platform_security_and_pcc": apple,
+        "sovereign_training_lineage": training,
+    }
+
+
 def _wrap_public(fn: Any) -> Any:
     try:
         from google.adk.tools import FunctionTool
@@ -557,6 +665,15 @@ evaluate_subsea_and_control_plane_resilience_tool = _wrap_scoped(
 verify_frontier_model_context_quorum_gate_tool = _wrap_scoped(
     verify_frontier_model_context_quorum_gate, ClearanceScope.RESTRICTED
 )
+verify_titanium_and_carbon_post_hack_safety_tool = _wrap_public(
+    verify_titanium_and_carbon_post_hack_safety
+)
+query_deepmind_uk_roi_summit_policy_alignment_tool = _wrap_public(
+    query_deepmind_uk_roi_summit_policy_alignment
+)
+audit_aisi_camel_apple_and_training_posture_tool = _wrap_scoped(
+    audit_aisi_camel_apple_and_training_posture, ClearanceScope.INTERNAL
+)
 draft_platform_production_order_tool = _wrap_scoped(draft_platform_production_order, ClearanceScope.RESTRICTED)
 build_spo_readiness_dossier_tool = _wrap_scoped(build_spo_readiness_dossier, ClearanceScope.RESTRICTED)
 stratify_group_topology_tool = _wrap_scoped(stratify_group_topology, ClearanceScope.INTERNAL)
@@ -568,6 +685,8 @@ __all__ = [
     "analyze_5g_mast_interference_tool",
     "analyze_public_checkpoint_group_h3",
     "analyze_public_checkpoint_group_h3_tool",
+    "audit_aisi_camel_apple_and_training_posture",
+    "audit_aisi_camel_apple_and_training_posture_tool",
     "audit_british_isles_bastion_posture",
     "audit_british_isles_bastion_posture_tool",
     "build_cni_protective_atlas",
@@ -592,6 +711,8 @@ __all__ = [
     "plan_cross_border_corridor_prevention_tool",
     "predict_epicentre_cascade",
     "predict_epicentre_cascade_tool",
+    "query_deepmind_uk_roi_summit_policy_alignment",
+    "query_deepmind_uk_roi_summit_policy_alignment_tool",
     "query_oversight_and_devolved_sources",
     "query_oversight_and_devolved_sources_tool",
     "run_statistical_security_and_titanium_audit",
@@ -606,4 +727,6 @@ __all__ = [
     "verify_driver_phone_forensics_tool",
     "verify_frontier_model_context_quorum_gate",
     "verify_frontier_model_context_quorum_gate_tool",
+    "verify_titanium_and_carbon_post_hack_safety",
+    "verify_titanium_and_carbon_post_hack_safety_tool",
 ]

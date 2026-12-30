@@ -927,3 +927,53 @@ entries:
   jurisdiction: "england"
   cohort: "political_accountability"
   note: "Public-facing Liverpool Liberal Democrats local branch news feed (May 2027 local priority)."
+
+# === UK-ROI SOVEREIGN AI POLICY, AISI, IRISH DPC & UK-IRELAND 2030 SUMMITS ===
+- url: "https://www.aisi.gov.uk/"
+  category: intelligence_cybersecurity
+  body: "UK AI Security Institute (AISI — DSIT)"
+  jurisdiction: "uk"
+  cohort: "british_isles_cyber_defence"
+  note: "Official UK AI Security Institute frontier model evaluation, CoT monitorability, and DeepMind partnership publications."
+
+- url: "https://www.aisi.gov.uk/blog/deepening-our-partnership-with-google-deepmind"
+  category: intelligence_cybersecurity
+  body: "UK AI Security Institute (AISI) — Google DeepMind Research Partnership"
+  jurisdiction: "uk"
+  cohort: "british_isles_cyber_defence"
+  note: "Official UK AISI joint research report on chain-of-thought monitoring, socio-affective alignment, and cyber resilience."
+
+- url: "https://www.gov.uk/government/publications/memorandum-of-understanding-between-the-uk-and-google-deepmind-on-ai-opportunities-and-security"
+  category: government
+  body: "UK DSIT — Memorandum of Understanding with Google DeepMind (Dec 11, 2025)"
+  jurisdiction: "uk"
+  cohort: "british_isles_cyber_defence"
+  note: "Official 36-month UK Government & Google DeepMind MoU covering AISI safety, 2026 UK Automated Science Lab, and public-sector AI."
+
+- url: "https://www.gov.uk/government/publications/uk-ireland-2030-joint-statement"
+  category: government
+  body: "UK & Government of Ireland — UK-Ireland 2030 Joint Statement (Liverpool 2025 & Cork 2026 Summits)"
+  jurisdiction: "uk"
+  cohort: "british_isles_cyber_defence"
+  note: "Official UK-Ireland bilateral summit programme covering refreshed Defence MoU, subsea CUI protection, cyber sharing, and AI adoption."
+
+- url: "https://www.ncsc.gov.uk/collection/guidelines-secure-ai-system-development"
+  category: intelligence_cybersecurity
+  body: "UK NCSC — Guidelines for Secure AI System Development"
+  jurisdiction: "uk"
+  cohort: "british_isles_cyber_defence"
+  note: "Official NCSC-UK 4-phase engineering guidelines (Secure Design, Development, Deployment, Operation)."
+
+- url: "https://www.dataprotection.ie/"
+  category: oversight_body
+  body: "Irish Data Protection Commission (DPC)"
+  jurisdiction: "ireland"
+  cohort: "british_isles_cyber_defence"
+  note: "Statutory Republic of Ireland GDPR One-Stop-Shop supervisory authority overseeing Google Ireland Ltd. and Art. 35 AI DPIAs."
+
+- url: "https://www.bbc.co.uk/news/articles/cw3dd82971jgo"
+  category: public_broadcaster
+  body: "BBC News — Dec 2026 Standalone Cloud Testing-Platform Breach Disclosure"
+  jurisdiction: "uk"
+  cohort: "british_isles_cyber_defence"
+  note: "Public BBC News incident reference documenting standalone testing-environment code theft without weight tampering or customer data breach."

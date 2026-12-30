@@ -1,0 +1,261 @@
+# Códeolas catalog — Google DeepMind Blog & Research Papers, Google Antigravity Docs,
+# Apple Platform Security Guide PDF, and UK/ROI Sovereign AI & Cyber Security Manuals.
+#
+# Feeds `dlt_sources/google_ai_ecosystem_docs.py` and
+# `sruth/cianchosaint/dlt_sources/cianchosaint/policy_alignment/deepmind_uk_roi_policy_pipeline.py`.
+
+# --- 1. deepmind.google/blog & Model Safety / Cyber Disclosures ---
+- id: blog.deepmind.codemender
+  kind: docs_site
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: "Google DeepMind Blog — Introducing CodeMender: An AI Agent for Code Security"
+  locator: "https://deepmind.google/blog/introducing-codemender-an-ai-agent-for-code-security/"
+  tags: [deepmind, codemender, automated-patching, cyber-defence, titanium]
+  notes: Reactive and proactive vulnerability rewriting with automated regression/SMT validation (72 upstreamed OSS patches up to 4.5M LoC).
+
+- id: blog.deepmind.frontier-safety-framework
+  kind: docs_site
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: "Google DeepMind — Updating the Frontier Safety Framework (CCLs & Cyber Mitigations)"
+  locator: "https://deepmind.google/discover/blog/updating-the-frontier-safety-framework/"
+  tags: [deepmind, frontier-safety-framework, ccl, cyber-safety, governance]
+  notes: Critical Capability Levels (CCLs) for cyber autonomy, CBRN, ML R&D, and deceptive alignment with pre-deployment security gates.
+
+- id: blog.deepmind.deep-think-scientific-discovery
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: "Google DeepMind Blog — Accelerating Mathematical & Scientific Discovery with Gemini Deep Think"
+  locator: "https://deepmind.google/blog/accelerating-mathematical-and-scientific-discovery-with-gemini-deep-think/"
+  tags: [deepmind, gemini, deep-think, multi-agent-verifier, mathematics]
+  notes: Multi-agent parallel hypothesis exploration and natural-language flaw verification achieving IMO Gold-medal mathematical rigor.
+
+- id: docs.deepmind.synthid
+  kind: docs_site
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: "Google DeepMind — SynthID Multimodal Provenance & Watermarking"
+  locator: "https://deepmind.google/technologies/synthid/"
+  tags: [deepmind, synthid, watermarking, provenance, multimodal]
+  notes: Imperceptible provenance watermarks embedded across AI-generated text, image, audio, and video streams.
+
+- id: docs.deepmind.gemma-models
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: "Google DeepMind — Gemma Open Models Hub (Apache-2.0 Gemma 4 & EmbeddingGemma-2)"
+  locator: "https://deepmind.google/models/gemma/"
+  tags: [deepmind, gemma-4, embeddinggemma, apache-2.0, zero-egress]
+  notes: Open-weight Apache-2.0 Gemma 4 (26B-A4B, E4B, E2B) and EmbeddingGemma-2 powering zero-egress Zone-B sovereign execution.
+
+- id: blog.google.project-zero-big-sleep
+  kind: docs_site
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: "Google Project Zero & Google DeepMind — From Naptime to Big Sleep (Zero-Day Discovery)"
+  locator: "https://googleprojectzero.blogspot.com/2024/11/from-naptime-to-big-sleep.html"
+  tags: [deepmind, project-zero, big-sleep, vulnerability-discovery, sqlite]
+  notes: First public demonstration of an LLM agent discovering a real-world exploitable memory-safety bug in SQLite before in-the-wild abuse.
+
+- id: blog.aisi.uk-deepmind-partnership
+  kind: docs_site
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: "UK AI Security Institute (AISI) — Deepening Our Partnership with Google DeepMind"
+  locator: "https://www.aisi.gov.uk/blog/deepening-our-partnership-with-google-deepmind"
+  tags: [uk, aisi, deepmind, cot-monitoring, socio-affective-alignment, mou]
+  notes: Official UK AISI research collaboration on chain-of-thought monitoring, socio-affective alignment, and frontier cyber evaluations.
+
+- id: gov.uk.dsit-deepmind-mou-2025
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/cianchosaint
+  title: "GOV.UK — Memorandum of Understanding Between the UK (DSIT) and Google DeepMind (Dec 11, 2025)"
+  locator: "https://www.gov.uk/government/publications/memorandum-of-understanding-between-the-uk-and-google-deepmind-on-ai-opportunities-and-security/memorandum-of-understanding-between-the-uk-and-google-deepmind-on-ai-opportunities-and-security"
+  tags: [uk, dsit, deepmind, mou, automated-science-lab, gemini-for-government]
+  notes: 36-month UK-DeepMind MoU establishing the 2026 UK Automated Materials Science Lab, AlphaGenome/AlphaEvolve access, and i.AI collaboration.
+
+# --- 2. Official Google Antigravity Docs & Engineering Blog (antigravity.google) ---
+- id: docs.antigravity.llms-txt
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: "Google Antigravity Official Sitemap (llms.txt)"
+  locator: "https://antigravity.google/llms.txt"
+  tags: [antigravity, llms-txt, docs, agentic-ide]
+  notes: Machine-readable index of all official Google Antigravity documentation pages (.md mirrors).
+
+- id: docs.antigravity.sandbox
+  kind: docs_site
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: "Google Antigravity Docs — OS-Level Terminal Sandbox (macOS Seatbelt & Linux Namespaces)"
+  locator: "https://antigravity.google/docs/sandbox.md"
+  tags: [antigravity, sandbox, seatbelt, linux-namespaces, zero-egress]
+  notes: OS-level terminal isolation restricting workspace writes and disabling default network access during agent command execution.
+
+- id: docs.antigravity.permissions
+  kind: docs_site
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: "Google Antigravity Docs — Permission Engine (Deny > Ask > Allow & MDM admin_settings.json)"
+  locator: "https://antigravity.google/docs/permissions.md"
+  tags: [antigravity, permissions, mdm, enterprise-governance, rbac]
+  notes: Hierarchical Deny > Ask > Allow tool evaluation and enterprise MDM admin_settings.json policy locks.
+
+- id: docs.antigravity.hooks
+  kind: docs_site
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: "Google Antigravity Docs — Lifecycle Hooks (PreToolUse / PostToolUse Protojson Gates)"
+  locator: "https://antigravity.google/docs/hooks.md"
+  tags: [antigravity, hooks, pretooluse, guardrails, protojson]
+  notes: Deterministic PreToolUse/PostToolUse lifecycle hooks used by antigravity_guard.py to protect read-only leabharlann/ and local Zone-B air-gapped state.
+
+- id: docs.antigravity.teamwork
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: "Google Antigravity Docs — /teamwork Adversarial Auditor & Milestone Orchestration"
+  locator: "https://antigravity.google/docs/teamwork.md"
+  tags: [antigravity, teamwork, critic, challenger, auditor]
+  notes: Multi-agent Sentinel, Orchestrator, Critic, Challenger, Auditor, and Success Auditor verification architecture.
+
+- id: blog.antigravity.autonomous-codebase-optimization
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: "Google Antigravity Engineering Blog — Autonomous Codebase Optimization with Teamwork"
+  locator: "https://antigravity.google/blog/autonomous-codebase-optimization-with-teamwork/"
+  tags: [antigravity, teamwork, benchmarks, goodharts-law, tpu]
+  notes: Dynamic fast-proxy calibration against slow authoritative benchmarks defeating Goodhart's Law (Dec 3, 2026).
+
+- id: blog.antigravity.gemini-4-carbon
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: "Google Antigravity Blog — Gemini 4 Carbon in Google Antigravity"
+  locator: "https://antigravity.google/blog/gemini-4-carbon-in-google-antigravity/"
+  tags: [antigravity, gemini-4-carbon, architecture, security-reasoning]
+  notes: Deep architectural, formal-verification, and security reasoning capabilities of Gemini 4 Carbon inside Antigravity.
+
+# --- 3. Peer-Reviewed Google DeepMind Security, Safety & Verification Research Papers ---
+- id: paper.deepmind.camel-prompt-injection
+  kind: docs_site
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: "CaMeL — Defeating Prompt Injections by Design (Debenedetti et al., arXiv:2503.18813)"
+  locator: "https://arxiv.org/abs/2503.18813"
+  tags: [deepmind, research-paper, camel, prompt-injection, capability-security]
+  notes: Separates Privileged LLM (control-flow planner) from Quarantined LLM (untrusted data parser) with capability data-flow tags.
+
+- id: paper.deepmind.cot-monitorability
+  kind: docs_site
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: "Chain of Thought Monitorability: A New and Fragile Opportunity for AI Safety (arXiv:2507.11473)"
+  locator: "https://arxiv.org/abs/2507.11473"
+  tags: [deepmind, uk-aisi, research-paper, cot-monitorability, alignment]
+  notes: Multi-lab + UK AISI paper formalizing human-readable CoT safety auditing and warning against opaque/latent CoT compression.
+
+- id: paper.deepmind.facts-grounding
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: "The FACTS Grounding Leaderboard: Benchmarking Long-Form Factual Grounding (arXiv:2501.03200)"
+  locator: "https://arxiv.org/abs/2501.03200"
+  tags: [deepmind, research-paper, facts-grounding, factuality, rag]
+  notes: Long-context (32k+ token) document-grounded factuality benchmark anchoring zero-hallucination legal/policy synthesis.
+
+- id: paper.deepmind.synthid-text-nature
+  kind: docs_site
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: "Scalable Watermarking for Identifying Large Language Model Outputs — SynthID-Text (Nature 634, 2024)"
+  locator: "https://www.nature.com/articles/s41586-024-08025-4"
+  tags: [deepmind, research-paper, nature, synthid-text, watermarking]
+  notes: Non-distorting tournament-sampling LLM text watermarking deployed at production Gemini scale.
+
+- id: paper.deepmind.synthid-image
+  kind: docs_site
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: "SynthID-Image: Image Watermarking at Internet Scale (arXiv:2510.09263)"
+  locator: "https://arxiv.org/abs/2510.09263"
+  tags: [deepmind, research-paper, synthid-image, media-provenance]
+  notes: Internet-scale deep image provenance watermarking complementing C2PA JUMBF and 2D-FFT spectral forensics.
+
+- id: paper.deepmind.dangerous-capabilities
+  kind: docs_site
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: "Evaluating Frontier Models for Dangerous Capabilities (Phuong et al., arXiv:2403.13793)"
+  locator: "https://arxiv.org/abs/2403.13793"
+  tags: [deepmind, research-paper, cyber-evals, persuasion, autonomy]
+  notes: Empirical evaluation methodology for offensive/defensive cyber uplift, persuasion/coercion, and autonomous self-proliferation.
+
+- id: paper.deepmind.funsearch-alphaevolve-nature
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: "Mathematical Discoveries from Program Search with Large Language Models (Nature 625, 2024)"
+  locator: "https://www.nature.com/articles/s41586-023-06924-6"
+  tags: [deepmind, research-paper, nature, funsearch, alphaevolve, formal-verifier]
+  notes: Pairs LLM program generation with a deterministic automated evaluator so zero hallucinated programs survive selection.
+
+# --- 4. Apple Platform Security Guide PDF & Adjacent UK / Irish Statutory Security Manuals ---
+- id: docs.apple.platform-security-guide-pdf
+  kind: docs_site
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: "Apple Platform Security Guide (Official Full Technical PDF)"
+  locator: "https://help.apple.com/pdf/security/en_US/apple-platform-security-guide.pdf"
+  tags: [apple, platform-security-guide, secure-enclave, ssv, emte, exclaves, data-protection, pcc]
+  notes: Canonical hardware/OS cryptography manual covering SEP sepOS L4 & UID, Signed System Volume Merkle trees, PAC/EMTE/SPTM Exclaves, FileVault, Data Protection, ADP, and Supervised MDM.
+
+- id: docs.apple.private-cloud-compute
+  kind: docs_site
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: "Apple Security Research — Private Cloud Compute: A New Frontier for AI Privacy in the Cloud"
+  locator: "https://security.apple.com/blog/private-cloud-compute/"
+  tags: [apple, private-cloud-compute, stateless-ram, transparency-log, zero-admin-ssh]
+  notes: Stateless ephemeral RAM-only inference on custom Apple Silicon nodes with no admin shell and verifiable public binary transparency logs.
+
+- id: docs.uk.ncsc-secure-ai-guidelines
+  kind: docs_site
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: "UK NCSC — Guidelines for Secure AI System Development (Design, Development, Deployment, Operation)"
+  locator: "https://www.ncsc.gov.uk/collection/guidelines-secure-ai-system-development"
+  tags: [uk, ncsc, secure-ai, lifecycle, supply-chain]
+  notes: Joint NCSC-UK international engineering baseline across Secure Design, Secure Development, Secure Deployment, and Secure Operation.
+
+- id: docs.ie.ncsc-cyber-guidance
+  kind: docs_site
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: "NCSC Ireland — National Cyber Security Centre Guidance, NIS2 & Public-Sector AI Advisories"
+  locator: "https://www.ncsc.gov.ie/"
+  tags: [ireland, ncsc-ie, nis2, national-cyber-security-bill-2026, generative-ai]
+  notes: Republic of Ireland statutory cyber resilience guidance, NIS2 reporting clocks, and public-sector generative AI controls.
+
+- id: docs.ie.dpc-ai-gdpr-guidance
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/cianchosaint
+  title: "Irish Data Protection Commission (DPC) — AI, Large Language Models & GDPR Art. 35 DPIAs"
+  locator: "https://www.dataprotection.ie/"
+  tags: [ireland, dpc, gdpr, article-35-dpia, google-ireland, one-stop-shop]
+  notes: Statutory EEA One-Stop-Shop data-protection oversight over Google Ireland Ltd. and mandatory Art. 35 DPIAs for high-risk AI training/deployment.
+
+- id: gov.uk.uk-ireland-2030-summit
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/cianchosaint
+  title: "UK-Ireland 2030 Joint Programme (Liverpool March 2025 & Cork March 2026 Summits)"
+  locator: "https://www.gov.uk/government/publications/uk-ireland-2030-joint-statement"
+  tags: [uk, ireland, cork-summit-2026, liverpool-summit-2025, subsea-cables, defence-mou]
+  notes: Bilateral UK-Ireland framework covering refreshed Defence MoU, Sept 2026 subsea cable exercises, cyber intelligence sharing, and Economic Security Exchange.

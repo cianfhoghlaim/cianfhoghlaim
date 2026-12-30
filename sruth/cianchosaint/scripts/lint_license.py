@@ -160,6 +160,7 @@ BRITISH_ISLES_DOMAINS: frozenset[str] = frozenset(
         "met.ie",
         "rte.ie",
         "oireachtas.ie",
+        "dataprotection.ie",
     }
 )
 

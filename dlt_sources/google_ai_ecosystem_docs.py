@@ -108,6 +108,38 @@ PRIMARY_GOOGLE_AI_ENDPOINTS: tuple[GoogleAiDocEndpoint, ...] = (
         content_kind="html_normalized",
         cache_filename="gemma_docs.txt",
     ),
+    GoogleAiDocEndpoint(
+        doc_id="antigravity_sandbox_docs",
+        surface="antigravity",
+        title="Google Antigravity Terminal Sandbox Documentation",
+        url="https://antigravity.google/docs/sandbox.md",
+        content_kind="markdown",
+        cache_filename="antigravity_sandbox.md",
+    ),
+    GoogleAiDocEndpoint(
+        doc_id="antigravity_permissions_docs",
+        surface="antigravity",
+        title="Google Antigravity Permission Engine & Enterprise MDM Documentation",
+        url="https://antigravity.google/docs/permissions.md",
+        content_kind="markdown",
+        cache_filename="antigravity_permissions.md",
+    ),
+    GoogleAiDocEndpoint(
+        doc_id="antigravity_hooks_docs",
+        surface="antigravity",
+        title="Google Antigravity Lifecycle Hooks Documentation",
+        url="https://antigravity.google/docs/hooks.md",
+        content_kind="markdown",
+        cache_filename="antigravity_hooks.md",
+    ),
+    GoogleAiDocEndpoint(
+        doc_id="deepmind_frontier_safety_framework",
+        surface="deepmind",
+        title="Google DeepMind Frontier Safety Framework & CodeMender Cyber Security",
+        url="https://deepmind.google/discover/blog/updating-the-frontier-safety-framework/",
+        content_kind="html_normalized",
+        cache_filename="deepmind_frontier_safety.txt",
+    ),
 )
 
 
