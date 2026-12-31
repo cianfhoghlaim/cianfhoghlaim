@@ -95,13 +95,13 @@ browser_pipeline = SequentialAgent(
 )
 ```
 
-### Pattern 3: Agno Team-Based Agents
+### Pattern 3: Google ADK Team-Based Agents
 
 **When to use**: Complex research tasks requiring multiple perspectives.
 
 **Implementation**:
 ```python
-from agno import Agent, Team
+from google-adk import Agent, Team
 
 # Research team with specialized roles
 research_agent = Agent(
@@ -268,7 +268,7 @@ result = deep_research_workflow("Celtic language preservation")
 | Framework | Best For | Model Support | Key Features |
 |-----------|----------|---------------|--------------|
 | **Google ADK** | Production deployments | Gemini, LiteLLM | Vertex AI integration, A2A protocol |
-| **Agno** | Team-based research | OpenAI, Anthropic | Multi-agent teams, session memory |
+| **Google ADK** | Team-based research | OpenAI, Anthropic | Multi-agent teams, session memory |
 | **Stagehand** | Browser automation | Claude, Gemini CUA | Vision-driven, no selectors |
 | **Google ADK + google-genai** | Type-safe agents | Any | Strong typing, validation |
 | **Smolagents** | Deep research | HuggingFace | Multi-hop reasoning |
@@ -277,6 +277,6 @@ result = deep_research_workflow("Celtic language preservation")
 
 ## References
 
-- Source: `taighde/agents/saoi/`, `taighde/agents/agno/`, `taighde/agents/stagehand/`
-- Skills: `.claude/skills/agno/`, `.claude/skills/stagehand/`
+- Source: `taighde/agents/saoi/`, `taighde/agents/google-adk/`, `taighde/agents/stagehand/`
+- Skills: `.claude/skills/google-adk/`, `.claude/skills/stagehand/`
 - Examples: `sruth/oideachais/agents/adk/`, `sruth/browser/agents/`

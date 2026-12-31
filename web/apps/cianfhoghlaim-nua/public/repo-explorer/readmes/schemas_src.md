@@ -10,12 +10,12 @@
 
 ```mermaid
 flowchart LR
-    PY["schemas_src/types.py\n900 Pydantic v2 Models\n+ 556 @structured_extractor"] --> GENAI["Tier 1/2: google-genai\nresponse_json_schema"]
-    PY --> HFL["Tier 3: HF Transformers\nllguidance + Unsloth :8888"]
-    PY --> CODEGEN["schemas_src.cli codegen\nJSON Schema 2020-12"]
-    CODEGEN --> ZOD["@cianfhoghlaim/contracts\nTypeScript Zod v4 + oRPC"]
-    CODEGEN --> CVX["@cianfhoghlaim/db\nSelf-Hosted Convex Tables"]
-    CODEGEN --> WEBGPU["Browser Transformers.js 4.4\nWebGPU Worker Extraction"]
+    PY["schemas_src/types.py<br/>900 Pydantic v2 Models<br/>+ 556 @structured_extractor"] --> GENAI["Tier 1/2: google-genai<br/>response_json_schema"]
+    PY --> HFL["Tier 3: HF Transformers<br/>llguidance + Unsloth :8888"]
+    PY --> CODEGEN["schemas_src.cli codegen<br/>JSON Schema 2020-12"]
+    CODEGEN --> ZOD["@cianfhoghlaim/contracts<br/>TypeScript Zod v4 + oRPC"]
+    CODEGEN --> CVX["@cianfhoghlaim/db<br/>Self-Hosted Convex Tables"]
+    CODEGEN --> WEBGPU["Browser Transformers.js 4.4<br/>WebGPU Worker Extraction"]
 ```
 
 - **Zero External DSL Lock-In:** Standard **Pydantic v2** (`StructuredModel`, `DynamicSchemaBuilder` via `pydantic.create_model`) replaces external schema compilers while preserving thinking-token separation and strict constrained decoding.

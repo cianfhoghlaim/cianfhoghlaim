@@ -44,7 +44,7 @@ events. The router ships:
 - **Timeout-bounded** — `OCR_ROUTER_TIMEOUT_MS` per request (default
   30s)
 - **Observability-coherent** — emits OTLP to logfire-otel:4317 (the
-  same collector used by graphiti/cognee/mlflow/agent-os)
+  same collector used by graphiti/cognee/mlflow/adk-web)
 
 ## Dispatch Matrix
 

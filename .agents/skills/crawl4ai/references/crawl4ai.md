@@ -196,10 +196,10 @@ pipeline = dlt.pipeline("product_scraper", destination="duckdb")
 load_info = pipeline.run(crawl_products())
 ```
 
-#### For AI Agents (Agno)
+#### For AI Agents (Google ADK)
 ```python
-from agno import Agent
-from agno.tools import Crawl4aiTools
+from google-adk import Agent
+from google-adk.tools import Crawl4aiTools
 
 # Create agent with web crawling capabilities
 agent = Agent(
@@ -517,7 +517,7 @@ Invoke this skill when the user:
 - **Quick Reference**: See `/home/user/hackathon/CRAWL4AI_SUMMARY.md` for patterns and examples
 - **Technical Analysis**: See `/home/user/hackathon/CRAWL4AI_ANALYSIS.md` for architecture details
 - **Integration Tutorial**: See `/home/user/hackathon/research/pdf/ingestion/crawl4ai_dlt.md` for dlt integration
-- **Agno Integration**: See `/home/user/hackathon/infrastructure/compose/agno/cookbook/tools/crawl4ai_tools.py`
+- **Google ADK Integration**: See `/home/user/hackathon/infrastructure/compose/google-adk/cookbook/tools/crawl4ai_tools.py`
 
 ## Your Communication Style
 

@@ -13,7 +13,7 @@ Celtic education curriculum pipeline processing Irish, UK, and pan-Celtic educat
 | DuckLake Destination | Parquet on Garage S3 with Postgres catalog |
 | Vector Embeddings | LanceDB via Lance Namespace sidecar (Iceberg catalog) |
 | Knowledge Graph | Prerequisite mapping in Memgraph (staged for implementation) |
-| Multi-Agent AI | Google ADK and Agno education agents via LiteLLM routing |
+| Multi-Agent AI | Google ADK and Google ADK education agents via LiteLLM routing |
 ## Requirements
 ### Requirement: Curriculum Ingestion
 
@@ -93,7 +93,7 @@ The system SHALL maintain curriculum knowledge graph for prerequisites.
 
 ### Requirement: Agent Integration
 
-The system SHALL support Google ADK and Agno education agents with LiteLLM routing.
+The system SHALL support Google ADK and Google ADK education agents with LiteLLM routing.
 
 #### Scenario: Curriculum Query
 - **GIVEN** student query about a curriculum topic
@@ -1390,7 +1390,7 @@ and via `dg list defs --select`.
 
 - **WHEN** `dg list defs --select "group:5_agent_ops/adk"` runs
 - **THEN** the output includes only the 40 L5 ADK assets (8 agents × 5 emitted assets per agent)
-- **AND** the output excludes L5 custom + agno assets
+- **AND** the output excludes L5 custom + google-adk assets
 
 ### Requirement: Declarative Automation Replaces @schedule
 

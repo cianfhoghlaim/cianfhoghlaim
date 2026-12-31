@@ -11,6 +11,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel
 
+from ._adk_toolset import CelticAdkToolset as _AdkToolset
+
 logger = logging.getLogger(__name__)
 
 try:
@@ -296,20 +298,8 @@ async def query_education_statistics_async(
     return {"metric": metric, "nation": nation or "all", "total_rows": len(rows), "rows": rows}
 
 
-try:
-    from agno.tools import Toolkit as _AgnoToolkit
-except ImportError:
-
-    class _AgnoToolkit:  # type: ignore[no-redef]
-        def __init__(self, name: str = "toolkit", **_kwargs: Any) -> None:
-            self.name = name
-
-        def register(self, _fn: Any) -> None:
-            pass
-
-
-class StatisticsTools(_AgnoToolkit):
-    """Agno toolkit wrapping canonical DuckLake education statistics queries."""
+class StatisticsTools(_AdkToolset):
+    """Google ADK `BaseToolset` wrapping canonical DuckLake education statistics queries."""
 
     def __init__(self, default_year: str = "2024-25", **_ignored: Any) -> None:
         super().__init__(name="statistics_tools")

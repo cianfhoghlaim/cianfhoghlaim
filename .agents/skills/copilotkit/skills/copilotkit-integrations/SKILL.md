@@ -1,6 +1,6 @@
 ---
 name: copilotkit-integrations
-description: "Use when wiring an external agent framework (LangGraph, CrewAI, PydanticAI, Mastra, ADK, LlamaIndex, Agno, Strands, Microsoft Agent Framework, or others) into a CopilotKit application via the AG-UI protocol."
+description: "Use when wiring an external agent framework (LangGraph, CrewAI, PydanticAI, Mastra, ADK, LlamaIndex, Google ADK, Strands, Microsoft Agent Framework, or others) into a CopilotKit application via the AG-UI protocol."
 version: 1.0.0
 ---
 
@@ -35,7 +35,7 @@ CopilotKit connects to external agent frameworks through the **AG-UI (Agent-UI) 
 | Mastra                                 | TypeScript  | `MastraAgent` from `@ag-ui/mastra`                        | Built into `@ag-ui/mastra`                                       | Next.js dev server |
 | Google ADK                             | Python      | `HttpAgent` from `@ag-ui/client`                          | `ag-ui-adk` (`add_adk_fastapi_endpoint`)                         | 8000               |
 | LlamaIndex                             | Python      | `LlamaIndexAgent` from `@ag-ui/llamaindex`                | `llama-index-protocols-ag-ui` (`get_ag_ui_workflow_router`)      | 9000               |
-| Agno                                   | Python      | `HttpAgent` from `@ag-ui/client`                          | `agno` (built-in `AgentOS` with `AGUI` interface)                | 8000               |
+| Google ADK                                   | Python      | `HttpAgent` from `@ag-ui/client`                          | `google-adk` (built-in `Google ADK App/Runner` with `AGUI` interface)                | 8000               |
 | Strands                                | Python      | `HttpAgent` from `@ag-ui/client`                          | `ag_ui_strands` (`create_strands_app`)                           | 8000               |
 | Microsoft Agent Framework (Python)     | Python      | `HttpAgent` from `@ag-ui/client`                          | `agent-framework-ag-ui` (`add_agent_framework_fastapi_endpoint`) | 8000               |
 | Microsoft Agent Framework (.NET)       | C#          | `HttpAgent` from `@ag-ui/client`                          | `Microsoft.Agents.AI.Hosting.AGUI.AspNetCore` (`MapAGUI`)        | 8000               |
@@ -60,7 +60,7 @@ Is your agent written in TypeScript/JavaScript?
       PydanticAI    --> references/google-adk.md
       Google ADK    --> references/integrations/adk.md
       LlamaIndex    --> references/integrations/llamaindex.md
-      Agno          --> references/integrations/agno.md
+      Google ADK          --> references/integrations/google-adk.md
       Strands       --> references/integrations/strands.md
       MS Agent Fw   --> references/integrations/ms-agent-framework.md
       Multiple agents (A2A) --> references/integrations/a2a.md

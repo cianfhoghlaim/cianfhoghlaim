@@ -44,7 +44,7 @@ langfuse
 <!-- lmnr -->
 
 [ai.agents]
-agno
+google-adk
 structured-output
 
 
@@ -110,7 +110,7 @@ tanstack_start hono convex better-auth
 [data]
 dlt firecrawl repomix dagster ibis duckdb sqlmesh cocoindex cognee
 ducklake lancedb convex memgraph   cloudflare_d1 cloudflare_r2  risingwave
-agno structured-output laminar
+google-adk structured-output laminar
 
 
 

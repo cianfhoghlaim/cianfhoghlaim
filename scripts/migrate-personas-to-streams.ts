@@ -85,7 +85,7 @@ const tracked = [
   ...walk(join(CROILAR, "dagster_assets")),
   ...walk(join(CROILAR, "_shared")),
   ...walk(join(CROILAR, "tests")),
-  ...walk(join(CROILAR, "agent_os")),
+  ...walk(join(CROILAR, "adk_runtime")),
   ...walk(join(CROILAR, "apps")),
   ...walk(join(CROILAR, "packages")),
   ...walk(join(CROILAR, "notebooks")),

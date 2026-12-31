@@ -28,7 +28,7 @@ vector store) for semantic search and long-term memory.
 
 •
 
-Agent Orchestration (Agno) – coordinate one or more AI agents (LLM-powered) that use the
+Agent Orchestration (Google ADK) – coordinate one or more AI agents (LLM-powered) that use the
 knowledge base to answer questions, summarize trends, detect anomalies, and record insights.
 
 Data Flow:
@@ -117,7 +117,7 @@ context via similarity search.
 
 4.
 
-Agent Reasoning: On top of this memory, Agno orchestrates AI agents to perform tasks. When
+Agent Reasoning: On top of this memory, Google ADK orchestrates AI agents to perform tasks. When
 
 a user query or scheduled task comes in, an agent will retrieve context from Cognee (e.g. the
 
@@ -125,7 +125,7 @@ latest prices, recent notable transactions, related news embeddings) using Cogne
 
 The agent (backed by an LLM) then reasons over this context to produce an output – e.g. a trend
 
-summary or question answer. Agno allows agents to use tools and memory: for example, an
+summary or question answer. Google ADK allows agents to use tools and memory: for example, an
 
 agent might call Cognee’s semantic search as a “tool” to get data, or even call external APIs if
 
@@ -133,7 +133,7 @@ needed for fresh info. Multiple specialized agents can be deployed as a team –
 
 “Trend Summarizer” agent, an “Anomaly Detector” agent, and a “Q&A” agent – collaborating via
 
-Agno’s multi-agent workflow
+Google ADK’s multi-agent workflow
 
 10
 
@@ -145,7 +145,7 @@ Agno’s multi-agent workflow
 
 chain event, it can record that insight back into Cognee (as a new node or annotation), thus
 
-persisting insights over time for others to use. Agno’s framework is designed to easily
+persisting insights over time for others to use. Google ADK’s framework is designed to easily
 
 incorporate such memory updates and tool usage within agent reasoning loops
 
@@ -157,13 +157,13 @@ incorporate such memory updates and tool usage within agent reasoning loops
 
 Figure 1 – System Architecture: Data flows from sources through the ingestion and indexing pipeline into
 
-a unified knowledge memory. AI agents (orchestrated by Agno) then query the memory and perform analytical
+a unified knowledge memory. AI agents (orchestrated by Google ADK) then query the memory and perform analytical
 
 tasks, possibly writing new knowledge back.
 
 (Diagram would illustrate: multiple Data Sources → DLT ingestion → CocoIndex ETL & embedding → Cognee
 
-(graph+vector memory) → Agno multi-agent layer, with arrows for data flow and query flow.)
+(graph+vector memory) → Google ADK multi-agent layer, with arrows for data flow and query flow.)
 
 Data Ingestion Layer (DLT)
 
@@ -552,7 +552,7 @@ catch any issues (like a malformed data point or slow query).
 
 •
 
-Access for Agents:  The agents in Agno will call Cognee’s functions to retrieve data. If Agno
+Access for Agents:  The agents in Google ADK will call Cognee’s functions to retrieve data. If Google ADK
 
 supports the Model-Context-Protocol (MCP) or similar plugin interface, Cognee can be exposed
 
@@ -596,9 +596,9 @@ query can find that insight via Cognee as well. This cycle effectively learns ov
 
 knowledge base of not just raw data but AI-generated interpretations.
 
-Agent Orchestration Layer (Agno)
+Agent Orchestration Layer (Google ADK)
 
-At the top, Agno coordinates the AI agents that utilize this knowledge. Agno (formerly Phi-Data) is an
+At the top, Google ADK coordinates the AI agents that utilize this knowledge. Google ADK (formerly Phi-Data) is an
 
 agent framework for building multi-agent systems with integrated memory and tool use
 
@@ -644,15 +644,15 @@ Insight Archivist: A utility agent that takes outputs from others and logs them 
 
 recorded).
 
-Agno allows these agents to run concurrently and even converse with each other if needed. They can
+Google ADK allows these agents to run concurrently and even converse with each other if needed. They can
 
 share   information   through   the   common   memory   (Cognee)   or   by   direct   messaging   orchestrated   by
 
-Agno.
+Google ADK.
 
 •
 
-LLM Integration:  Each agent is backed by an LLM (or smaller model) for its reasoning. Agno
+LLM Integration:  Each agent is backed by an LLM (or smaller model) for its reasoning. Google ADK
 
 treats   LLMs   as   a   unified   API   and   gives   them   “superpowers”   like   tools   and   memory
 
@@ -670,7 +670,7 @@ search (as mentioned), web search or calculations, etc. For crypto analysis, one
 
 tool to fetch real-time price if needed (though ideally our memory is up-to-date enough), or a
 
-plotting tool to visualize trends if the output is delivered to users. Agno supports ~80+ toolkits
+plotting tool to visualize trends if the output is delivered to users. Google ADK supports ~80+ toolkits
 
 out-of-the-box
 
@@ -682,27 +682,27 @@ APIs).
 
 •
 
-Memory Integration:  We configure Agno to use Cognee as the knowledge source for agents.
+Memory Integration:  We configure Google ADK to use Cognee as the knowledge source for agents.
 
-According to its design, Agno can connect agents to external knowledge bases like vector DBs
+According to its design, Google ADK can connect agents to external knowledge bases like vector DBs
 
 for RAG
 
 12
 
-. In our case, Cognee serves that role. Depending on Agno’s API, this might be as
+. In our case, Cognee serves that role. Depending on Google ADK’s API, this might be as
 
 simple as giving the agent a custom Tool that wraps a Cognee query (the agent can then call it
 
-via its reasoning chain), or using Agno’s memory module if it accepts a vector store connection
+via its reasoning chain), or using Google ADK’s memory module if it accepts a vector store connection
 
 string   (if   so,   we   might   point   it   to   Cognee’s   vector   index   backend   or   an   embedding   DB).
 
 Regardless,   the   agent’s   prompts   can   be   designed   to  “always   consult   memory   for   relevant
 
-information before answering”. During runtime, Agno will manage the sequence: the agent LLM
+information before answering”. During runtime, Google ADK will manage the sequence: the agent LLM
 
-might ask to use the Cognee search tool with a certain query, Agno executes it (retrieving data
+might ask to use the Cognee search tool with a certain query, Google ADK executes it (retrieving data
 
 from Cognee), and the LLM incorporates that data into its answer. This loop continues until the
 
@@ -710,7 +710,7 @@ agent is satisfied and produces a final answer with sources (if required).
 
 •
 
-Multi-Agent   Orchestration:  Agno   provides   facilities   to   have   agents   collaborate
+Multi-Agent   Orchestration:  Google ADK   provides   facilities   to   have   agents   collaborate
 
 10
 
@@ -726,9 +726,9 @@ time.   If   multiple   potential   causes   appear   (say   a   partnership   a
 
 transaction), the agent could spin up two sub-agents: one to analyze the news impact, another
 
-to analyze on-chain data. Agno’s framework can handle such workflows, where agents message
+to analyze on-chain data. Google ADK’s framework can handle such workflows, where agents message
 
-each other or pass results. This level of complexity might not be needed initially, but Agno’s
+each other or pass results. This level of complexity might not be needed initially, but Google ADK’s
 
 support for teams and hierarchical agents means the system can be extended to handle very
 
@@ -740,13 +740,13 @@ User Interaction:  Depending on how this system is delivered, you might have a s
 
 point agent that interacts with the user or a UI. For instance, a chat interface where the user can
 
-ask any question; behind the scenes Agno routes it to the appropriate specialized agent (or a
+ask any question; behind the scenes Google ADK routes it to the appropriate specialized agent (or a
 
 chain of agents). If building a dashboard, the agents might run on a schedule and update charts
 
 or reports automatically (e.g. every morning the Summarizer agent posts a summary to a Slack
 
-channel). Agno can be run as a service (persisting agents in memory) or invoked on-demand for
+channel). Google ADK can be run as a service (persisting agents in memory) or invoked on-demand for
 
 each query. Running it as a persistent process means agents can maintain some context (but
 
@@ -756,7 +756,7 @@ fine, as they will fetch context each time).
 
 •
 
-Observability & Control:  Using Agno’s logging or  Playground  is highly recommended during
+Observability & Control:  Using Google ADK’s logging or  Playground  is highly recommended during
 
 development
 
@@ -772,7 +772,7 @@ data). This is important for trust and debugging – if an agent produces an inc
 
 can trace whether it was due to faulty retrieved data, a reasoning error, or an LLM hallucination.
 
-Additionally,   Agno’s   design   emphasizes   speed   and   efficiency
+Additionally,   Google ADK’s   design   emphasizes   speed   and   efficiency
 
 28
 
@@ -798,13 +798,13 @@ flexibility in how to deploy them:
 
 Tight Coupling (Pipeline Mode): For a smaller team or simpler deployment, you could run DLT
 
-and CocoIndex as part of one data pipeline script and then Cognee and Agno in an application
+and CocoIndex as part of one data pipeline script and then Cognee and Google ADK in an application
 
 script. For example, a daily cron job could execute a Python script that uses DLT to fetch new
 
 data and immediately calls CocoIndex to update the index, then maybe triggers certain agents
 
-(like the anomaly detector) to evaluate the new data. A separate API server might host an Agno
+(like the anomaly detector) to evaluate the new data. A separate API server might host an Google ADK
 
 agent for interactive questions, querying the latest Cognee memory. This approach is easier to
 
@@ -868,21 +868,21 @@ Cognee’s API).
 
 •
 
-Agno agent service: This would be the user-facing layer. For instance, a web service that receives
+Google ADK agent service: This would be the user-facing layer. For instance, a web service that receives
 
-user queries and creates an Agno agent (or uses a pool of pre-initialized agents) to handle them,
+user queries and creates an Google ADK agent (or uses a pool of pre-initialized agents) to handle them,
 
 returning results. If multi-agent workflows are complex, you might even have an Orchestrator
 
 service that triggers specific agents for certain events (like a scheduler triggering the Summarizer
 
-agent daily, separate from the interactive Q&A agent). Agno itself is a Python framework, so this
+agent daily, separate from the interactive Q&A agent). Google ADK itself is a Python framework, so this
 
-service will essentially be a Python app using Agno’s library.
+service will essentially be a Python app using Google ADK’s library.
 
 Each component as a service communicates through well-defined interfaces: DLT → CocoIndex via the
 
-DB or data files; CocoIndex → Cognee via API calls or direct DB inserts; Agno → Cognee via Cognee’s
+DB or data files; CocoIndex → Cognee via API calls or direct DB inserts; Google ADK → Cognee via Cognee’s
 API. Using message queues (like an event after CocoIndex updates could notify agents of new data) can
 
 further loosely couple the system.
@@ -921,15 +921,15 @@ specific embedder, you can swap that in CocoIndex’s embedding step (update the
 
 to use the new model). Then re-run a backfill of the index. Similarly, if you fine-tune an LLM for
 
-the agents (say on financial tone or on prior QA data), you can configure Agno agents to use that
+the agents (say on financial tone or on prior QA data), you can configure Google ADK agents to use that
 
-model (just change the model reference in Agno’s config and update API keys). The system is not
+model (just change the model reference in Google ADK’s config and update API keys). The system is not
 
 hardcoded to one model.
 
 •
 
-New   agent   capabilities:  Agno   makes   it   straightforward   to   add   new   tools   or   new   agents.   For
+New   agent   capabilities:  Google ADK   makes   it   straightforward   to   add   new   tools   or   new   agents.   For
 
 example, if you want an agent that generates reports in PDF, you can add a “PDFWriter” tool for
 
@@ -979,7 +979,7 @@ to limit the scope).
 
 •
 
-Agno/Agents:  use   Agno’s   built-in   logging   to   capture   each   agent’s   thought   process   (chain-of-
+Google ADK/Agents:  use   Google ADK’s   built-in   logging   to   capture   each   agent’s   thought   process   (chain-of-
 
 thought). For production, possibly pipe these logs to an APM solution. There are emerging tools
 
@@ -1059,7 +1059,7 @@ not hard-coded)
 
 •
 
-If running agents that can execute tools, sandbox their abilities (Agno allows specifying exactly
+If running agents that can execute tools, sandbox their abilities (Google ADK allows specifying exactly
 
 which tools are available to each agent
 
@@ -1095,7 +1095,7 @@ and   relational   queries
 
 21
 
-,   and  Agno  enables   a   team   of   LLM-based   agents   to   reason   over   this
+,   and  Google ADK  enables   a   team   of   LLM-based   agents   to   reason   over   this
 
 knowledge base with memory and tool use
 
@@ -1155,7 +1155,7 @@ semantic+graph queries
 
 •
 
-Agno – Open-source framework for multi-agent systems, with support for memory, knowledge
+Google ADK – Open-source framework for multi-agent systems, with support for memory, knowledge
 
 bases, tools, and team orchestration
 
@@ -1235,11 +1235,11 @@ https://skywork.ai/skypage/en/ultimate-ai-engineer-guide-cognee-mcp-server/19779
 
 40
 
-Agentic Framework Deep Dive Series (Part 2): Agno | by Devi |
+Agentic Framework Deep Dive Series (Part 2): Google ADK | by Devi |
 
 Medium
 
-https://medium.com/@devipriyakaruppiah/agentic-framework-deep-dive-series-part-2-agno-c45da579b7c0
+https://medium.com/@devipriyakaruppiah/agentic-framework-deep-dive-series-part-2-google-adk-c45da579b7c0
 
 17
 
@@ -1277,9 +1277,9 @@ https://docs.falkordb.com/agentic-memory/cognee.html
 
 38
 
-How To Build Financial Agent with Agno & Groq
+How To Build Financial Agent with Google ADK & Groq
 
-https://dataaspirant.com/building-financial-agent-agno-groq/
+https://dataaspirant.com/building-financial-agent-google-adk-groq/
 
 10
 

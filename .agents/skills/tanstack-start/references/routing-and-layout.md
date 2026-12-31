@@ -56,7 +56,7 @@ Chat Interface (Semantic Code Chat with Agentic AI)
 
 The chat interface will appear as a typical messaging UI: a scrollable message list and an input box for
 
-user prompts. When a user asks a question, the system will answer using an “Agno” agentic AI that is
+user prompts. When a user asks a question, the system will answer using an “Google ADK” agentic AI that is
 
 specialized on the project’s GitHub repository content. Under the hood, we integrate  CodeRabbit  (for
 

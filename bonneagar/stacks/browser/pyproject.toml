@@ -28,10 +28,8 @@ dependencies = [
 
 [project.optional-dependencies]
 agents = [
-    # Google ADK for agent orchestration
-    "google-adk>=1.0.0",
-    # Agno for RAG/knowledge
-    "agno>=2.0.0",
+    # Google ADK 2.16+ for agent orchestration
+    "google-adk[a2a]>=2.16.0,<3",
 ]
 mcp = [
     "mcp>=1.0.0",

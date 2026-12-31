@@ -10,7 +10,7 @@ Following the 2026-12-06 workspace deduplication and `sruth/*` monorepo re-unifi
 | `epic-04-web-tanstack-start-1-agui-1-unification` | `shared/web` | Web Workspace Unification: TanStack Start 1.0, CopilotKit Surfaces + AG-UI 1.0 & Biome 2.3 |
 | `epic-05-cianfhoghlaim-tertiary-uog-nui-completion` | `cianfhoghlaim` | University of Galway, NUI Federation & Personal Archive Completion |
 | `epic-06-sruth-tuatha-mmo-3d-and-media-intel` | `sruth/tuatha` | Túatha MMO: Unified Spec, Active Babylon.js + SpacetimeDB/wgpu, FIBO & Media-Intel |
-| `epic-07-sruth-cianchosaint-osint-and-bipp-v2` | `sruth/cianchosaint` | Cianchosaint OSINT, HMGCC Integrations, Agno RBAC Clearance Scopes & BIPP v2 |
+| `epic-07-sruth-cianchosaint-osint-and-bipp-v2` | `sruth/cianchosaint` | Cianchosaint OSINT, HMGCC Integrations, Google ADK `ClearanceSecurityPlugin` RBAC Scopes & BIPP v2 |
 | `epic-08-sruth-ciandlithe-blig-and-corpus-ingest` | `sruth/ciandlithe` | Ciandlithe BLIG v1 Graph, Live Pydantic v2 Structured Output Gemini->Gemma4 Corpus Extraction & RAGAS Evals |
 | `epic-09-sruth-ciancheiltis-roadmap` | `sruth/ciancheiltis` | Ciancheiltis 7-Vernacular NLP, TG4 Foghlaim Completion, Irish HF & CLARIN-UK |
 | `epic-10-sruth-gemini-hackathon-ncce-and-studios` | `sruth/gemini_hackathon` | Gemini Hackathon Studios: Canonical NCCE Pipeline Wiring, Pedagogy Overlay & Equivalency Graph |

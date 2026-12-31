@@ -20,7 +20,7 @@ class AgentFramework(StrEnum):
 
     CUSTOM = "Custom"
     ADK = "ADK"
-    AGNO = "Agno"
+    ANTIGRAVITY = "Antigravity"
     PIPECAT = "Pipecat"
     COPILOTKIT = "CopilotKit"
 
@@ -60,8 +60,8 @@ class AgentFleetWiring:
         return self.framework == AgentFramework.ADK
 
     @property
-    def is_agno(self) -> bool:
-        return self.framework == AgentFramework.AGNO
+    def is_antigravity(self) -> bool:
+        return self.framework == AgentFramework.ANTIGRAVITY
 
 
 @dataclass

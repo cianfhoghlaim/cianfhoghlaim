@@ -1,15 +1,16 @@
-# CIANCHOSAINT — epic-07 RBAC Clearance Scope Policy (Agno 3.x) & ADK 2.16 HITL Guard.
+# CIANCHOSAINT — epic-07 RBAC Clearance Scope Policy & ADK 2.16 HITL Guard.
 #
 # Enforces:
 # 1. `ClearanceScope` RBAC model-egress policy:
 #    - `public`:     allows Tier 1-3 (Google AI Ultra Gemini -> Vertex AI -> Unsloth Studio Gemma 4)
 #    - `internal`:   enforces local-only Tier 3 Unsloth Studio Gemma 4 (zero external cloud egress)
 #    - `restricted`: enforces local-only Tier 3 Unsloth Studio Gemma 4 (zero external cloud egress)
-# 2. `require_hitl_confirmation` ADK 2.16 tool-confirmation checkpoint decorator & guard.
+# 2. `ClearanceSecurityPlugin` (ADK 2.16 `BasePlugin`) + `before_model_callback`
+#    + `before_tool_callback` (`require_hitl_confirmation`) checkpoints.
 #
 # Licence: BUSL-1.1 (per LICENSE.md)
 
-"""Agno 3.x RBAC clearance scope policy and ADK 2.16 HITL tool-confirmation checkpoint guard."""
+"""Google ADK 2.16+ RBAC clearance scope policy, `BasePlugin`, and HITL confirmation guard."""
 
 from __future__ import annotations
 
@@ -31,15 +32,17 @@ from urllib.parse import urlparse
 from cianfhoghlaim.model_registry import FALLBACK_CHAIN_TEXT_LLM, MODEL_REGISTRY
 
 try:
-    from agno.exceptions import InputCheckError as _AgnoInputCheckError
+    from google.adk.plugins.base_plugin import BasePlugin as _AdkBasePlugin
 except ImportError:  # pragma: no cover
-    _AgnoInputCheckError = Exception  # type: ignore[assignment,misc]
+    class _AdkBasePlugin:  # type: ignore[no-redef]
+        def __init__(self, name: str = "clearance_security_plugin") -> None:
+            self.name = name
 
 logger = logging.getLogger(__name__)
 
 
 # =============================================================================
-# 1. ClearanceScope & Zero-Cloud-Egress RBAC Policy (Agno 3.x + ADK 2.16)
+# 1. ClearanceScope & Zero-Cloud-Egress RBAC Policy (Google ADK 2.16+)
 # =============================================================================
 
 
@@ -51,7 +54,7 @@ class ClearanceScope(StrEnum):
     RESTRICTED = "restricted"
 
 
-class ClearanceViolationError(PermissionError, _AgnoInputCheckError):
+class ClearanceViolationError(PermissionError):
     """Raised when an internal/restricted workload attempts external cloud egress or unauthorized clearance."""
 
     def __init__(
@@ -60,9 +63,8 @@ class ClearanceViolationError(PermissionError, _AgnoInputCheckError):
         *,
         additional_data: dict[str, Any] | None = None,
     ) -> None:
-        PermissionError.__init__(self, message)
-        if _AgnoInputCheckError is not Exception:
-            _AgnoInputCheckError.__init__(self, message, additional_data=additional_data)
+        super().__init__(message)
+        self.additional_data = additional_data or {}
 
 
 CLEARANCE_RANK: dict[ClearanceScope, int] = {
@@ -371,302 +373,228 @@ def validate_model_for_clearance(
         raise ClearanceViolationError(msg)
 
 
-def resolve_agno_model_for_clearance(
+def resolve_adk_model_for_clearance(
     scope: ClearanceScope | str | None = None,
     *,
     role: str = "default",
     unsloth_base_url: str | None = None,
+    prefer_native_gemini: bool | None = None,
 ) -> Any:
-    """Construct an Agno 3.3.1 Model instance enforcing `ClearanceScope` egress rules."""
-    from agno.models.openai import OpenAIChat
+    """Construct a Google ADK 2.16 model instance enforcing `ClearanceScope` egress rules."""
+    from agents.adk.google_ecosystem import resolve_adk_model
 
     policy = get_clearance_policy(scope, role=role, unsloth_base_url=unsloth_base_url)
-
     if not policy.allow_cloud_egress:
         validate_model_for_clearance(policy.primary_model, policy.scope, base_url=policy.base_url)
-        return OpenAIChat(
-            id=policy.primary_model,
-            base_url=policy.base_url,
-            api_key=os.getenv("UNSLOTH_API_KEY", "unsloth"),
+        return resolve_adk_model(
+            policy.primary_model,
+            zone="zone_b",
+            local_only=True,
+            api_base_override=policy.base_url,
         )
 
-    # PUBLIC scope: allow Tier 1 Gemini (`GEMINI_API_KEY`) -> Tier 2/3 LiteLLM / Unsloth
-    gemini_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
-    if gemini_key:
-        try:
-            from agno.models.google import Gemini
-
-            is_strong = role in ("strong", "reasoning", "long_context")
-            model_id = (
-                os.getenv("CIANCHOSAINT_GEMINI_PRO_MODEL", "gemini-4-carbon-aistudio")
-                if is_strong
-                else os.getenv("CIANCHOSAINT_GEMINI_FLASH_MODEL", "gemini-4-neon-aistudio")
-            )
-            return Gemini(
-                id=model_id,
-                api_key=gemini_key,
-            )
-        except ImportError:
-            pass
-
-    return OpenAIChat(
-        id=policy.primary_model,
-        base_url=policy.base_url,
-        api_key=os.getenv("LITELLM_API_KEY", os.getenv("UNSLOTH_API_KEY", "unsloth")),
+    return resolve_adk_model(
+        role,
+        zone="zone_a",
+        local_only=False,
+        prefer_native_gemini=prefer_native_gemini,
     )
 
 
-def _extract_agno_scope(
+def _extract_adk_callback_scope(
+    callback_context: Any = None,
     *,
-    agent: Any = None,
-    session_state: dict[str, Any] | None = None,
-    run_context: Any = None,
-    session: Any = None,
-    metadata: dict[str, Any] | None = None,
     fallback_scope: ClearanceScope,
 ) -> ClearanceScope:
-    """Resolve active `ClearanceScope` across Agno 3.x pre/tool hook arguments."""
-    raw_scope = (session_state or {}).get("clearance_scope")
-    if raw_scope is None and run_context is not None:
-        rc_state = getattr(run_context, "session_state", None) or {}
-        if isinstance(rc_state, dict):
-            raw_scope = rc_state.get("clearance_scope")
-        if raw_scope is None:
-            rc_meta = getattr(run_context, "metadata", None) or {}
-            if isinstance(rc_meta, dict):
-                raw_scope = rc_meta.get("clearance_scope")
-    if raw_scope is None and session is not None:
-        session_data = getattr(session, "session_data", None) or {}
-        if isinstance(session_data, dict):
-            sess_state = session_data.get("session_state") or {}
-            if isinstance(sess_state, dict):
-                raw_scope = sess_state.get("clearance_scope")
-    if raw_scope is None and isinstance(metadata, dict):
-        raw_scope = metadata.get("clearance_scope")
-    if raw_scope is None and agent is not None:
-        agent_meta = getattr(agent, "metadata", None) or {}
-        if isinstance(agent_meta, dict):
-            raw_scope = agent_meta.get("clearance_scope")
-    if raw_scope is None and _CLEARANCE_EXPLICIT_VAR.get():
+    """Resolve active `ClearanceScope` from ADK `CallbackContext` / state / ContextVar."""
+    if callback_context is not None:
+        state = getattr(callback_context, "state", None)
+        if isinstance(state, dict) and state.get("clearance_scope") is not None:
+            return normalize_clearance_scope(state["clearance_scope"])
+        agent = getattr(callback_context, "agent", None)
+        if agent is None:
+            inv_ctx = getattr(callback_context, "_invocation_context", None)
+            agent = getattr(inv_ctx, "agent", None) if inv_ctx is not None else None
+        if agent is not None:
+            meta = getattr(agent, "metadata", None)
+            if isinstance(meta, dict) and meta.get("clearance_scope") is not None:
+                return normalize_clearance_scope(meta["clearance_scope"])
+    if _CLEARANCE_EXPLICIT_VAR.get():
         return CLEARANCE_SCOPE_VAR.get()
-    return normalize_clearance_scope(raw_scope or fallback_scope)
+    return normalize_clearance_scope(fallback_scope)
 
 
-def make_agno_clearance_guard(
-    default_scope: ClearanceScope | str = ClearanceScope.PUBLIC,
-) -> Callable[..., None]:
-    """Build an Agno 3.x `pre_hooks` guardrail that blocks external cloud egress for internal/restricted scopes."""
-    fallback_scope = normalize_clearance_scope(default_scope)
-
-    def _clearance_pre_hook(
-        run_input: Any = None,
-        agent: Any = None,
-        session_state: dict[str, Any] | None = None,
-        run_context: Any = None,
-        session: Any = None,
-        metadata: dict[str, Any] | None = None,
-        **kwargs: Any,
-    ) -> None:
-        active_scope = _extract_agno_scope(
-            agent=agent,
-            session_state=session_state,
-            run_context=run_context,
-            session=session,
-            metadata=metadata,
-            fallback_scope=fallback_scope,
-        )
-
-        if agent is not None and getattr(agent, "model", None) is not None:
-            model_obj = agent.model
-            model_id = getattr(model_obj, "id", None) or str(model_obj)
-            provider = str(getattr(model_obj, "provider", "") or "")
-            base_url = getattr(model_obj, "base_url", None) or getattr(model_obj, "api_base", None)
-            if active_scope in (ClearanceScope.INTERNAL, ClearanceScope.RESTRICTED):
-                if provider.lower() in {"google", "vertexai", "anthropic", "gemini"} and base_url is None:
-                    msg = (
-                        f"ClearanceScope.{active_scope.name} blocks cloud provider {provider!r} "
-                        f"(model={model_id!r})."
-                    )
-                    raise ClearanceViolationError(msg)
-                if base_url is None:
-                    msg = (
-                        f"ClearanceScope.{active_scope.name} requires an explicit local Unsloth Studio "
-                        f"base_url on model {model_id!r} (zero external cloud egress)."
-                    )
-                    raise ClearanceViolationError(msg)
-                validate_model_for_clearance(str(model_id), active_scope, base_url=str(base_url))
-
-    _clearance_pre_hook.__agent_clearance_scope__ = fallback_scope  # type: ignore[attr-defined]
-    return _clearance_pre_hook
-
-
-def _iter_callable_chain(obj: Any) -> Iterator[Any]:
-    """Yield `obj` and any wrapped/delegate callables (`entrypoint`, `func`, `__wrapped__`)."""
-    seen: set[int] = set()
-    stack = [obj]
-    while stack:
-        current = stack.pop(0)
-        if current is None or id(current) in seen:
-            continue
-        seen.add(id(current))
-        yield current
-        for attr in ("__wrapped__", "entrypoint", "func"):
-            nested = getattr(current, attr, None)
-            if nested is not None and id(nested) not in seen:
-                stack.append(nested)
-
-
-def _find_tool_security_attr(candidates: Iterable[Any], attr: str, default: Any = None) -> Any:
-    """Find the first non-None security attribute across a callable / wrapper chain."""
-    for root in candidates:
-        if root is None:
-            continue
-        for node in _iter_callable_chain(root):
-            val = getattr(node, attr, None)
-            if val is not None:
-                return val
-    return default
-
-
-def _lookup_agno_tool_callable(agent: Any, function_name: str, function_call: Any) -> Any:
-    """Resolve the underlying Python callable for an Agno 3.x tool invocation."""
-    for node in _iter_callable_chain(function_call):
-        if (
-            getattr(node, "__required_clearance_scope__", None) is not None
-            or getattr(node, "__hitl_confirmation_required__", False)
-        ):
-            return node
-    for entry in getattr(agent, "tools", None) or []:
-        functions_map = getattr(entry, "functions", None)
-        if isinstance(functions_map, dict) and function_name in functions_map:
-            toolkit_fn = functions_map[function_name]
-            return getattr(toolkit_fn, "entrypoint", None) or toolkit_fn
-        entry_name = getattr(entry, "name", None) or getattr(entry, "__name__", None)
-        if entry_name == function_name:
-            return getattr(entry, "entrypoint", None) or getattr(entry, "func", None) or entry
-        func_obj = getattr(entry, "func", None)
-        if func_obj is not None and getattr(func_obj, "__name__", None) == function_name:
-            return func_obj
-    return function_call
-
-
-def make_agno_tool_guard(
+def make_adk_clearance_before_model_callback(
     default_scope: ClearanceScope | str = ClearanceScope.PUBLIC,
 ) -> Callable[..., Any]:
-    """Build an Agno 3.x `tool_hooks` middleware enforcing per-tool `ClearanceScope` RBAC and HITL."""
+    """Build an ADK 2.16 `before_model_callback` blocking external cloud egress for internal/restricted scopes."""
     fallback_scope = normalize_clearance_scope(default_scope)
 
-    def _agno_tool_guard(
-        function_name: str,
-        function_call: Callable[..., Any],
-        arguments: dict[str, Any],
-        agent: Any = None,
-        run_context: Any = None,
-    ) -> Any:
-        target = _lookup_agno_tool_callable(agent, function_name, function_call)
-        candidates = (function_call, target)
-        agent_meta = (getattr(agent, "metadata", None) or {}) if agent is not None else {}
-        agent_scope = agent_meta.get("clearance_scope") if isinstance(agent_meta, dict) else None
-        resolved_agent_scope = normalize_clearance_scope(agent_scope or fallback_scope)
-
-        rc_state = getattr(run_context, "session_state", None) if run_context is not None else None
-        explicit_arg_scope = arguments.get("clearance_scope") if isinstance(arguments, dict) else None
-        if explicit_arg_scope is None and isinstance(rc_state, dict):
-            explicit_arg_scope = rc_state.get("clearance_scope")
-
-        active_scope = resolve_effective_clearance_scope(
-            explicit_arg_scope,
-            agent_scope=resolved_agent_scope,
+    def _clearance_before_model_callback(
+        callback_context: Any = None,
+        llm_request: Any = None,
+        *,
+        model_obj: Any = None,
+    ) -> Any | None:
+        active_scope = _extract_adk_callback_scope(
+            callback_context,
+            fallback_scope=fallback_scope,
         )
+        if active_scope not in (ClearanceScope.INTERNAL, ClearanceScope.RESTRICTED):
+            return None
 
-        required_scope = _find_tool_security_attr(candidates, "__required_clearance_scope__")
-        if required_scope is not None and not clearance_satisfies(active_scope, required_scope):
+        target_model = model_obj
+        if target_model is None and callback_context is not None:
+            agent = getattr(callback_context, "agent", None)
+            if agent is None:
+                inv_ctx = getattr(callback_context, "_invocation_context", None)
+                agent = getattr(inv_ctx, "agent", None) if inv_ctx is not None else None
+            target_model = getattr(agent, "model", None) if agent is not None else None
+
+        req_model = getattr(llm_request, "model", None) if llm_request is not None else None
+        model_id = (
+            str(req_model)
+            if req_model
+            else (
+                str(
+                    getattr(target_model, "model", None)
+                    or getattr(target_model, "id", None)
+                    or target_model
+                    or ""
+                )
+            )
+        )
+        base_url = getattr(target_model, "base_url", None) or getattr(
+            target_model, "api_base", None
+        )
+        if base_url is None and hasattr(target_model, "llm_client"):
+            base_url = getattr(getattr(target_model, "llm_client", None), "base_url", None)
+        if base_url is None and isinstance(target_model, str):
+            base_url = os.getenv("UNSLOTH_BASE_URL", "http://localhost:8888/v1")
+
+        # Native Gemini class check
+        cls_name = type(target_model).__name__.lower() if target_model is not None else ""
+        if "gemini" in cls_name and base_url is None:
             msg = (
-                f"Tool {function_name!r} requires ClearanceScope.{normalize_clearance_scope(required_scope).name} "
-                f"but active scope is ClearanceScope.{active_scope.name}."
+                f"ClearanceScope.{active_scope.name} blocks cloud Gemini model "
+                f"{model_id!r} (zero external cloud egress)."
             )
             raise ClearanceViolationError(msg)
 
-        if bool(_find_tool_security_attr(candidates, "__hitl_confirmation_required__", False)):
-            arg_confirmed = isinstance(arguments, dict) and arguments.get("hitl_confirmed") is True
-            state_confirmed = isinstance(rc_state, dict) and rc_state.get("hitl_confirmed") is True
-            hitl_now_confirmed = arg_confirmed or state_confirmed or HITL_CONFIRMED_VAR.get() is True
-            if not hitl_now_confirmed:
-                reason = _find_tool_security_attr(
-                    candidates,
-                    "__hitl_reason__",
-                    f"Human-in-the-loop confirmation required before executing {function_name!r}.",
-                )
-                return _build_hitl_checkpoint_payload(
-                    function_name,
-                    reason=reason,
-                    action_label=_find_tool_security_attr(
-                        candidates, "__hitl_action_label__", function_name
-                    ),
-                )
-        else:
-            hitl_now_confirmed = HITL_CONFIRMED_VAR.get() is True
+        if base_url is None:
+            msg = (
+                f"ClearanceScope.{active_scope.name} requires an explicit local Unsloth Studio "
+                f"base_url on model {model_id!r} (zero external cloud egress)."
+            )
+            raise ClearanceViolationError(msg)
 
-        def _invoke_guarded() -> Any:
-            with clearance_context(active_scope):
-                if hitl_now_confirmed:
-                    with hitl_approved():
-                        return function_call(**arguments)
-                return function_call(**arguments)
+        validate_model_for_clearance(model_id, active_scope, base_url=str(base_url))
+        return None
 
-        result = _invoke_guarded()
-        if inspect.isawaitable(result):
-            async def _await_in_security_context() -> Any:
-                with clearance_context(active_scope):
-                    if hitl_now_confirmed:
-                        with hitl_approved():
-                            return await result
-                    return await result
-
-            return _await_in_security_context()
-        return result
-
-    return _agno_tool_guard
+    _clearance_before_model_callback.__agent_clearance_scope__ = fallback_scope  # type: ignore[attr-defined]
+    return _clearance_before_model_callback
 
 
-def make_clearance_scoped_agno_agent(
+class ClearanceSecurityPlugin(_AdkBasePlugin):
+    """Google ADK 2.16+ `BasePlugin` enforcing RBAC `ClearanceScope` & HITL across an entire `App`/`Runner`."""
+
+    def __init__(
+        self,
+        default_scope: ClearanceScope | str = ClearanceScope.PUBLIC,
+        *,
+        name: str = "cianchosaint_clearance_security",
+    ) -> None:
+        super().__init__(name=name)
+        self.default_scope = normalize_clearance_scope(default_scope)
+        self._model_cb = make_adk_clearance_before_model_callback(self.default_scope)
+        self._tool_cb = make_adk_security_before_tool_callback(self.default_scope)
+
+    async def before_model_callback(
+        self,
+        *,
+        callback_context: Any,
+        llm_request: Any,
+    ) -> Any | None:
+        return self._model_cb(callback_context=callback_context, llm_request=llm_request)
+
+    async def before_tool_callback(
+        self,
+        *,
+        tool: Any,
+        tool_args: dict[str, Any],
+        tool_context: Any,
+    ) -> dict[str, Any] | None:
+        return self._tool_cb(tool, tool_args, tool_context)
+
+
+def make_clearance_scoped_adk_agent(
     name: str,
     *,
     clearance_scope: ClearanceScope | str = ClearanceScope.PUBLIC,
     role: str = "default",
     description: str = "",
-    instructions: list[str] | str | None = None,
+    instruction: str = "",
     tools: list[Any] | None = None,
+    sub_agents: list[Any] | None = None,
     unsloth_base_url: str | None = None,
+    enable_thinking: bool | None = None,
     **kwargs: Any,
 ) -> Any:
-    """Create an Agno 3.3.1 `Agent` pre-configured with RBAC `ClearanceScope` routing, pre-hook, and tool-hook."""
-    from agno.agent import Agent
+    """Create a Google ADK 2.16 `LlmAgent` pre-configured with RBAC routing, model & tool callbacks."""
+    from google.adk.agents import LlmAgent
+    from google.adk.planners import BuiltInPlanner
+    from google.genai import types as genai_types
 
     resolved_scope = normalize_clearance_scope(clearance_scope)
-    model = resolve_agno_model_for_clearance(
+    model = resolve_adk_model_for_clearance(
         resolved_scope,
         role=role,
         unsloth_base_url=unsloth_base_url,
     )
-    guard = make_agno_clearance_guard(resolved_scope)
-    tool_guard = make_agno_tool_guard(resolved_scope)
-    existing_pre_hooks = list(kwargs.pop("pre_hooks", None) or [])
-    existing_tool_hooks = list(kwargs.pop("tool_hooks", None) or [])
-    existing_metadata = dict(kwargs.pop("metadata", None) or {})
-    existing_metadata["clearance_scope"] = resolved_scope.value
-    existing_metadata["allow_cloud_egress"] = resolved_scope == ClearanceScope.PUBLIC
+    model_cb = make_adk_clearance_before_model_callback(resolved_scope)
+    tool_cb = make_adk_security_before_tool_callback(resolved_scope)
 
-    return Agent(
+    agent_kwargs: dict[str, Any] = dict(
         name=name,
         model=model,
         description=description,
-        instructions=instructions,
-        tools=tools,
-        pre_hooks=[guard, *existing_pre_hooks],
-        tool_hooks=[tool_guard, *existing_tool_hooks],
-        metadata=existing_metadata,
+        instruction=instruction,
+        before_model_callback=model_cb,
+        before_tool_callback=tool_cb,
         **kwargs,
+    )
+    if tools:
+        agent_kwargs["tools"] = list(tools)
+    if sub_agents:
+        agent_kwargs["sub_agents"] = list(sub_agents)
+    use_thinking = (
+        enable_thinking
+        if enable_thinking is not None
+        else resolved_scope != ClearanceScope.PUBLIC
+    )
+    if use_thinking:
+        agent_kwargs["planner"] = BuiltInPlanner(
+            thinking_config=genai_types.ThinkingConfig(include_thoughts=True)
+        )
+    return LlmAgent(**agent_kwargs)
+
+
+def build_adk_security_app(
+    name: str,
+    root_agent: Any,
+    *,
+    clearance_scope: ClearanceScope | str = ClearanceScope.PUBLIC,
+) -> Any:
+    """Wrap a `cianchosaint` ADK agent in a production `App` with `ClearanceSecurityPlugin`."""
+    from agents.adk.google_ecosystem import build_celtic_adk_app
+
+    resolved = normalize_clearance_scope(clearance_scope)
+    plugin = ClearanceSecurityPlugin(default_scope=resolved)
+    return build_celtic_adk_app(
+        name=name,
+        root_agent=root_agent,
+        extra_plugins=[plugin],
+        enable_context_cache=resolved == ClearanceScope.PUBLIC,
     )
 
 
@@ -1079,7 +1007,7 @@ def hitl_before_tool_callback(
 
 
 def get_agent_clearance_scope(agent: Any) -> ClearanceScope:
-    """Introspect the enforced `ClearanceScope` on an ADK LlmAgent, Agno Agent, or CianchosaintAgentBase."""
+    """Introspect the enforced `ClearanceScope` on an ADK LlmAgent or CianchosaintAgentBase."""
     if agent is None:
         return ClearanceScope.PUBLIC
     direct = getattr(agent, "clearance_scope", None)
@@ -1100,10 +1028,12 @@ __all__ = [
     "CLEARANCE_SCOPE_VAR",
     "ClearancePolicy",
     "ClearanceScope",
+    "ClearanceSecurityPlugin",
     "ClearanceViolationError",
     "HITLConfirmationRequiredError",
     "HITL_CONFIRMED_VAR",
     "LOCAL_TIER3_GEMMA4_MODELS",
+    "build_adk_security_app",
     "clearance_context",
     "clearance_satisfies",
     "enforce_minimum_clearance",
@@ -1112,15 +1042,14 @@ __all__ = [
     "hitl_approved",
     "hitl_before_tool_callback",
     "is_local_unsloth_endpoint",
+    "make_adk_clearance_before_model_callback",
     "make_adk_security_before_tool_callback",
-    "make_agno_clearance_guard",
-    "make_agno_tool_guard",
-    "make_clearance_scoped_agno_agent",
+    "make_clearance_scoped_adk_agent",
     "min_clearance_scope",
     "normalize_clearance_scope",
     "require_clearance_scope",
     "require_hitl_confirmation",
-    "resolve_agno_model_for_clearance",
+    "resolve_adk_model_for_clearance",
     "resolve_effective_clearance_scope",
     "resolve_model_for_clearance",
     "select_tools_for_clearance",

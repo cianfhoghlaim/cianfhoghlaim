@@ -291,7 +291,7 @@ mise run secrets:init  ──►  Infisical dev-baile vault
 | `graphiti` | ✓ L | ✓ L | ✓ L | — | ✓ L | `graphiti` |
 | `cognee` | ✓ L | ✓ L | ✓ L | — | ✓ L | `cognee` |
 | `mlflow` | — | — | — | ✓ L (server) | ✓ L | `mlflow` |
-| `agent-os` | ✓ L | ✓ L | ✓ L | — | — | — |
+| `adk-web` | ✓ L | ✓ L | ✓ L | — | — | — |
 | `dagster` | ✓ L | ✓ L | ✓ L | — | ✓ env | `dagster` |
 | `litellm` | ✓ L | ✓ L | ✓ L | ✓ L | — | — |
 | `logfire` (collector) | — | ✓ L | ✓ L | — | — | — |

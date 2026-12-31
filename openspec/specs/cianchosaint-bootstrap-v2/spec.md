@@ -218,7 +218,7 @@ defence / policing / intel-overshoot-relevant subset.
   + dlt + lancedb + litellm + unsloth + google-adk + tanstack-start +
   copilotkit + ag-ui + convex + hono + better-auth + infisical +
   komodo + pangolin + langfuse + mlflow + ragas + opencode + mise +
-  openspec + ccc + agno + centralized-registry)
+  openspec + ccc + google-adk + centralized-registry)
 - **AND** each SHALL pass `mise run lint:skills`
 
 ### Requirement: CCC indexing setup with 12 initial concept guides

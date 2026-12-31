@@ -1,7 +1,7 @@
 """Unified Celtic Corpus Search Tools (`agents.tools.corpus`).
 
 Consolidates `corpus_search.py` (ADK functions) and `corpus_tools.py`
-(Agno `CorpusSearchTools` Toolkit) on top of canonical `open_lance_store()`
+(ADK `CorpusSearchTools` `BaseToolset`) on top of canonical `open_lance_store()`
 (768-d `EmbeddingGemma2Embedder`) and `lakehouse_connection()` (DuckLake
 `duchas_folklore`, `tearma_terminology`, `logainm_placenames`, `ainm_biographies`,
 and `extracted_documents`).
@@ -14,20 +14,10 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from ._adk_toolset import CelticAdkToolset as Toolkit
 from ._sync import run_async
 
 logger = logging.getLogger(__name__)
-
-try:
-    from agno.tools import Toolkit
-except ImportError:
-
-    class Toolkit:  # type: ignore[no-redef]
-        def __init__(self, name: str = "toolkit", **_kwargs: Any) -> None:
-            self.name = name
-
-        def register(self, _fn: Any) -> None:
-            pass
 
 
 class SearchResult(BaseModel):
@@ -364,7 +354,7 @@ async def get_corpus_stats() -> CorpusStats:
 
 
 class CorpusSearchTools(Toolkit):
-    """Agno toolkit for searching Irish/Celtic corpora via live LanceDB & DuckLake."""
+    """Google ADK `BaseToolset` for searching Irish/Celtic corpora via live LanceDB & DuckLake."""
 
     def __init__(self, default_limit: int = 20, **_ignored: Any) -> None:
         super().__init__(name="corpus_search")

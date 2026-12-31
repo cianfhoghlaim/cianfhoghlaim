@@ -6,7 +6,7 @@ This document covers the type safety architecture for the data-unified platform 
 
 **Related Documents:**
 - [ARCHITECTURE.md](./ARCHITECTURE.md) - Core architecture reference
-- [AI_MEMORY.md](./AI_MEMORY.md) - Agno, Cognee, CocoIndex integrations
+- [AI_MEMORY.md](./AI_MEMORY.md) - Google ADK, Cognee, CocoIndex integrations
 - [IMPLEMENTATION_GUIDE.md](./IMPLEMENTATION_GUIDE.md) - Step-by-step patterns
 
 ---

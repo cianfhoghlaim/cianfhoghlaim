@@ -4,7 +4,7 @@
 ### Overview
 This exploration covers two major agent frameworks found in `/Users/cliste/dev/bonneagar/hackathon/examples/web/agents`:
 1. **CopilotKit** - Comprehensive AI copilot framework with React/Next.js integration
-2. **Agent OS (agent_os)** - Modern chat interface for AgentOS instances with Agno platform integration
+2. **Agent OS (adk_runtime)** - Modern chat interface for Google ADK App/Runner instances with Google ADK platform integration
 
 ---
 
@@ -317,11 +317,11 @@ export default function RootLayout({ children }) {
 
 ---
 
-## 2. Agent OS (agent_os)
+## 2. Agent OS (adk_runtime)
 
 ### 2.1 Architecture Overview
 
-Modern chat UI for interacting with AgentOS instances on the Agno platform.
+Modern chat UI for interacting with Google ADK App/Runner instances on the Google ADK platform.
 
 **Tech Stack:**
 - Next.js 15.2.3
@@ -982,7 +982,7 @@ const message: ChatMessage = {
 ### Agent OS Key Files:
 
 ```
-/Users/cliste/dev/bonneagar/hackathon/examples/web/agents/agent_os/
+/Users/cliste/dev/bonneagar/hackathon/examples/web/agents/adk_runtime/
 ├── src/
 │   ├── api/
 │   │   ├── routes.ts

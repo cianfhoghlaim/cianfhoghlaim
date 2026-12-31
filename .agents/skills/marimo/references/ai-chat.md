@@ -2,7 +2,7 @@
 
 The canonical "AI chat inside a marimo notebook" pattern.
 Works with any OpenAI-compatible API (OpenAI, Z.ai, vLLM,
-llama.cpp, Ollama) plus Google ADK + google-genai / Agno / Google ADK.
+llama.cpp, Ollama) plus Google ADK + google-genai / Google ADK / Google ADK.
 
 ## Pattern 1: Simple OpenAI chat
 
@@ -95,11 +95,11 @@ def _():
     return (chat,)
 ```
 
-## Pattern 4: Agno team chat
+## Pattern 4: Google ADK team chat
 
 ```python
-from agno.team import Team
-from agno.models.openai.like import OpenAILike
+from google-adk.team import Team
+from google-adk.models.openai.like import OpenAILike
 
 
 @app.cell
@@ -180,4 +180,4 @@ def _():
 - OpenAI: <https://platform.openai.com/docs>
 - Z.ai: <https://docs.z.ai/>
 - Google ADK + google-genai: <https://ai.pydantic.dev/>
-- Agno: <https://docs.agno.com/>
+- Google ADK: <https://docs.google-adk.com/>

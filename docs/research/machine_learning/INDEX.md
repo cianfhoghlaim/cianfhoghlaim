@@ -23,7 +23,7 @@ Tool-specific documentation has been moved to `.claude/skills/`:
 
 | Tool | Skill Location | Purpose |
 |------|----------------|---------|
-| Agno | `.claude/skills/agno/` | Multi-agent orchestration |
+| Google ADK | `.claude/skills/google-adk/` | Multi-agent orchestration |
 | Pydantic v2 Structured Output | `.claude/skills/structured-output/` | Structured LLM outputs |
 | Cognee | `.claude/skills/cognee/` | AI memory & knowledge graphs |
 | HuggingFace | `.claude/skills/huggingface/` | Model hub & transformers |
@@ -34,7 +34,7 @@ Tool-specific documentation has been moved to `.claude/skills/`:
 
 The platform uses a layered AI architecture:
 
-1. **Agent Layer** (Agno)
+1. **Agent Layer** (Google ADK)
    - Multi-agent orchestration
    - Tool calling & function execution
    - Memory persistence

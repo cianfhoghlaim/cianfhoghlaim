@@ -12,7 +12,7 @@ flowchart LR
     S1 --> S2["2_materials/\nLazyPDFFactory + 4-Path OCR\n+ Pydantic v2 @structured_extractor"]
     S2 --> S3["3_model_lifecycle/\nCocoIndex 1.4 EmbeddingGemma-2\n+ Cognee/Graphiti + RAGAS Checks"]
     S3 --> S4["4_asset_generation/\nJupyter / Marimo Snapshots\n+ Zod/Convex/TanStack Routes"]
-    S4 --> S5["5_agent_ops/\nGoogle ADK 2.16 + Agno + Modal\n+ Unsloth / Flower Training"]
+    S4 --> S5["5_agent_ops/\nGoogle ADK 2.16 + Antigravity\n+ Modal / Unsloth / Flower"]
 ```
 
 - **Declarative `dg.Component` YAML over Boilerplate (`components/`):** 11 reusable Component classes (`CelticIngestionComponent`, `CelticMaterialsComponent`, `CelticModelLifecycleComponent`, `BIEPSubjectComponent`, `BIEPOCREnsembleComponent`, `KCGCognifyComponent`, etc.) let each new jurisdiction or subject ship as a concise `defs.yaml` + ~30-line `JurisdictionAssetsBase` subclass.

@@ -28,7 +28,7 @@
 | Add a new DLT source for a British Isles official source | `sruth/cianchosaint/dlt_sources/cianchosaint/<vertical>/<jurisdiction>/<source>.py` — enforce `osint_allowlist.yaml` |
 | Add a new Pydantic v2 + HF Transformers extraction function | `schemas_src/extractors/sruth.py` or shared cross-`sruth` contracts in `schemas_src/types.py` |
 | Inspect model & clearance routing | `meaisinfhoghlaim/models/model_registry.py` (`MODEL_REGISTRY`) + `sruth/cianchosaint/agents/cianchosaint/security.py` (`ClearanceScope` + HITL) |
-| Wire persona root agents & ADK/Agno guards | `sruth/cianchosaint/agents/cianchosaint/{ga,psni,met,idf,mod,intel}_root_agent.py` + `_factory.py` |
+| Wire persona root agents & ADK `ClearanceSecurityPlugin` guards | `sruth/cianchosaint/agents/cianchosaint/{ga,psni,met,idf,mod,intel}_root_agent.py` + `_factory.py` |
 | Add a new per-persona web surface | `web/apps/` consolidated surfaces + `sruth/cianchosaint/agents/integrations/` (TanStack Start + Convex + AG-UI + CopilotKit) |
 | Run the RBAC & HITL security tests | `uv run --no-sync pytest sruth/cianchosaint/tests/agents/test_security_rbac_hitl.py -q` |
 | Run the licence audit | `mise run lint:license` — verifies every DLT source URL is in the OSINT allowlist and British Isles scope |

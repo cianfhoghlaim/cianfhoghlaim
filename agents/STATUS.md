@@ -11,12 +11,12 @@
 | `translation_agent` | ADK | `agents.adk.domain.translation_agent` | **Wired** |
 | `corpus_agent` | ADK | `agents.adk.domain.corpus_agent` | **Wired** |
 | `research_agent` | ADK | `agents.adk.research.research_agent` | **Wired** |
-| `education_research_agent` | Agno | `agents.agno.education_team` | **Wired** |
-| `bunchloch_research_agent` | Agno | `agents.agno.education_team` | **Wired** |
+| `education_research_agent` | ADK | `agents.adk.research.education_research_agent` | **Wired** |
+| `bunchloch_research_agent` | ADK | `agents.adk.research.bunchloch_research_agent` | **Wired** |
 | `geospatial_agent` | ADK | `agents.adk.domain.geospatial_agent` | **Wired** |
 | `statistics_agent` | ADK | `agents.adk.domain.statistics_agent` | **Wired** |
 | `curriculum_comparison_agent` | ADK | `agents.adk.curriculum.curriculum_comparison_agent` | **Wired** |
-| `agui_curriculum_agent` | Agno | `agents.adk.curriculum.agui_curriculum_agent` | **Wired** |
+| `agui_curriculum_agent` | ADK | `agents.adk.curriculum.agui_curriculum_agent` | **Wired** |
 | `mcp_curriculum_agent` | ADK | `agents.adk.curriculum.mcp_curriculum_agent` | **Wired** |
 | `image_generation_agent` | ADK | `agents.adk.media.image_generation_agent` | **Wired** |
 | `media_descriptor_agent` | ADK | `agents.adk.media.comic_scholarship_agent` | **Wired** |

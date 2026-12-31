@@ -9,13 +9,13 @@ A production-ready Kotlin Multiplatform client library for connecting applicatio
 
 ## 📚 Documentation
 
-**[📖 Complete SDK Documentation](../../../docs/sdk/kotlin/)**
+**📖 Complete SDK Documentation (`../../../docs/sdk/kotlin/`)**
 
 The comprehensive documentation covers:
-- [Getting Started](../../../docs/sdk/kotlin/overview.mdx) - Installation and quick start
-- [Client APIs](../../../docs/sdk/kotlin/client/) - AgUiAgent, StatefulAgUiAgent, builders
-- [Core Types](../../../docs/sdk/kotlin/core/) - Protocol messages, events, and types  
-- [Tools Framework](../../../docs/sdk/kotlin/tools/) - Extensible tool execution system
+- Getting Started (`../../../docs/sdk/kotlin/overview.mdx`) - Installation and quick start
+- Client APIs (`../../../docs/sdk/kotlin/client/`) - AgUiAgent, StatefulAgUiAgent, builders
+- Core Types (`../../../docs/sdk/kotlin/core/`) - Protocol messages, events, and types  
+- Tools Framework (`../../../docs/sdk/kotlin/tools/`) - Extensible tool execution system
 
 ## 🚀 Quick Start
 

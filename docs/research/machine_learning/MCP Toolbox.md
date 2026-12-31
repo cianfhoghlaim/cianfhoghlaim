@@ -1,15 +1,15 @@
 ---
 title: "MCP Toolbox"
-source: "https://docs.agno.com/basics/tools/mcp/mcp-toolbox"
+source: "https://docs.google-adk.com/basics/tools/mcp/mcp-toolbox"
 author:
-  - "[[Agno]]"
+  - "[[Google ADK]]"
 published:
 created: 2025-12-13
-description: "Learn how to use MCPToolbox with Agno to connect to MCP Toolbox for Databases with tool filtering capabilities."
+description: "Learn how to use MCPToolbox with Google ADK to connect to MCP Toolbox for Databases with tool filtering capabilities."
 tags:
   - "clippings"
 ---
-**MCPToolbox** enables Agents to connect to Google’s [MCP Toolbox for Databases](https://googleapis.github.io/genai-toolbox/getting-started/introduction/) with advanced filtering capabilities. It extends Agno’s `MCPTools` functionality to filter tools by toolset or tool name, allowing agents to load only the specific database tools they need.
+**MCPToolbox** enables Agents to connect to Google’s [MCP Toolbox for Databases](https://googleapis.github.io/genai-toolbox/getting-started/introduction/) with advanced filtering capabilities. It extends Google ADK’s `MCPTools` functionality to filter tools by toolset or tool name, allowing agents to load only the specific database tools they need.
 
 ## Prerequisites
 
@@ -46,11 +46,11 @@ Here’s the simplest way to use MCPToolbox (after running the Quick Start setup
 ```
 import asyncio
 
-from agno.agent import Agent
+from google-adk.agent import Agent
 
-from agno.models.openai import OpenAIChat
+from google-adk.models.openai import OpenAIChat
 
-from agno.tools.mcp_toolbox import MCPToolbox
+from google-adk.tools.mcp_toolbox import MCPToolbox
 
 async def main():
 
@@ -122,9 +122,9 @@ import asyncio
 
 from textwrap import dedent
 
-from agno.agent import Agent
+from google-adk.agent import Agent
 
-from agno.tools.mcp_toolbox import MCPToolbox
+from google-adk.tools.mcp_toolbox import MCPToolbox
 
 url = "http://127.0.0.1:5001"
 
@@ -268,16 +268,16 @@ Only one of `toolsets` or `tool_name` can be specified. The implementation valid
 ## Demo Examples
 
 The complete demo includes multiple working patterns:
-- **[Basic Agent](https://github.com/agno-agi/agno/blob/main/cookbook/tools/mcp/mcp_toolbox_demo/agent.py)**: Simple hotel assistant with toolset filtering
-- **[AgentOS Integration](https://github.com/agno-agi/agno/blob/main/cookbook/tools/mcp/mcp_toolbox_demo/agent_os.py)**: Integration with AgentOS control plane
-- **[Workflow Integration](https://github.com/agno-agi/agno/blob/main/cookbook/tools/mcp/mcp_toolbox_demo/hotel_management_workflows.py)**: Using MCPToolbox in Agno workflows
-- **[Type-Safe Agent](https://github.com/agno-agi/agno/blob/main/cookbook/tools/mcp/mcp_toolbox_demo/hotel_management_typesafe.py)**: Implementation with Pydantic models
-You can use `include_tools` or `exclude_tools` to modify the list of tools the agent has access to. Learn more about [selecting tools](https://docs.agno.com/basics/tools/selecting-tools).
+- **[Basic Agent](https://github.com/google-adk-agi/google-adk/blob/main/cookbook/tools/mcp/mcp_toolbox_demo/agent.py)**: Simple hotel assistant with toolset filtering
+- **[Google ADK App/Runner Integration](https://github.com/google-adk-agi/google-adk/blob/main/cookbook/tools/mcp/mcp_toolbox_demo/adk_runtime.py)**: Integration with Google ADK App/Runner control plane
+- **[Workflow Integration](https://github.com/google-adk-agi/google-adk/blob/main/cookbook/tools/mcp/mcp_toolbox_demo/hotel_management_workflows.py)**: Using MCPToolbox in Google ADK workflows
+- **[Type-Safe Agent](https://github.com/google-adk-agi/google-adk/blob/main/cookbook/tools/mcp/mcp_toolbox_demo/hotel_management_typesafe.py)**: Implementation with Pydantic models
+You can use `include_tools` or `exclude_tools` to modify the list of tools the agent has access to. Learn more about [selecting tools](https://docs.google-adk.com/basics/tools/selecting-tools).
 
 ## Developer Resources
 
-- View [Tools](https://github.com/agno-agi/agno/blob/main/libs/agno/agno/tools/mcp_toolbox.py)
-- View [Cookbook](https://github.com/agno-agi/agno/tree/main/cookbook/tools/mcp/mcp_toolbox_demo)
+- View [Tools](https://github.com/google-adk-agi/google-adk/blob/main/libs/google-adk/google-adk/tools/mcp_toolbox.py)
+- View [Cookbook](https://github.com/google-adk-agi/google-adk/tree/main/cookbook/tools/mcp/mcp_toolbox_demo)
 For more information about MCP Toolbox for Databases, visit the [official documentation](https://googleapis.github.io/genai-toolbox/getting-started/introduction/).
 
-[Overview](https://docs.agno.com/basics/tools/mcp/overview) [Multiple MCP Servers](https://docs.agno.com/basics/tools/mcp/multiple-servers)
+[Overview](https://docs.google-adk.com/basics/tools/mcp/overview) [Multiple MCP Servers](https://docs.google-adk.com/basics/tools/mcp/multiple-servers)

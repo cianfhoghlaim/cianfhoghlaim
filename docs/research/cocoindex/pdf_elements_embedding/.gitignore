@@ -1,1 +1,4 @@
-/source_files
+.env
+cocoindex.db
+__pycache__/
+source_files/

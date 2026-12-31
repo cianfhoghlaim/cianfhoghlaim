@@ -4,7 +4,7 @@ Public surface:
 
 - ``ContextEnvelope`` — the Pydantic v2 model (defined in ``context_envelope.py``)
 - ``AgentSurface`` — Literal type enumerating active surfaces
-  (``antigravity``, ``paseo``, ``adk``, ``agno``, ``ocr-router``, plus
+  (``antigravity``, ``paseo``, ``adk``, ``ocr-router``, plus
   back-compat aliases)
 - ``LEGACY_SURFACE_ALIASES`` — mapping from retired surfaces to active ones
 - ``receive_envelope`` — shared envelope recipient/expiry validator

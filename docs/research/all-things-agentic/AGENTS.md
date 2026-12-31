@@ -25,14 +25,14 @@
 
 ## 1.1 `https://docs.ag-ui.com/` (Overview)
 
-**Summary**: AG-UI is the open, lightweight, event-based **Agent↔User Interaction protocol** — one of three complementary agentic standards (MCP for tools, A2A for agent-to-agent, AG-UI for the user-facing surface). It targets 16 standardized event types, transport-agnostic delivery (SSE, WebSockets, webhooks), and bidirectional state sync. The "AG-UI Dojo" hosts 50-200-line focused examples per integration (LangGraph, CrewAI, Microsoft Agent Framework, **Google ADK**, AWS Strands, Mastra, Pydantic AI, Agno, LlamaIndex, AG2, Claude Agent SDK).
+**Summary**: AG-UI is the open, lightweight, event-based **Agent↔User Interaction protocol** — one of three complementary agentic standards (MCP for tools, A2A for agent-to-agent, AG-UI for the user-facing surface). It targets 16 standardized event types, transport-agnostic delivery (SSE, WebSockets, webhooks), and bidirectional state sync. The "AG-UI Dojo" hosts 50-200-line focused examples per integration (LangGraph, CrewAI, Microsoft Agent Framework, **Google ADK**, AWS Strands, Mastra, Pydantic AI, Google ADK, LlamaIndex, AG2, Claude Agent SDK).
 
 **Hackathon-relevant code pattern** (event-driven architecture overview):
 ```ts
 // The AG-UI integration map at a glance — pick any framework, swap any layer
 // Frontend: <CopilotKit runtimeUrl="/api/copilotkit" agent="..."><CopilotChat /></CopilotKit>
 // Runtime:  CopilotRuntime({ agents: { default: agent } }, a2ui: {})
-// Agent:    LlmAgent, LangGraph, CrewAI, Mastra, PydanticAI, ADK, Strands, Agno...
+// Agent:    LlmAgent, LangGraph, CrewAI, Mastra, PydanticAI, ADK, Strands, Google ADK...
 // Wire:     AG-UI event stream (16 types) over SSE/WebSocket
 ```
 
@@ -234,7 +234,7 @@ npx create-ag-ui-app my-agent-app   # canonical scaffold
 - `CopilotChat` / `CopilotSidebar` / `CopilotPopup` — drop-in chat surfaces
 - **Headless UI** — own every pixel
 - **Generative UI** — `useRenderTool`, `useComponent`, A2UI components
-- **Any AG-UI backend** — Built-in, LangGraph, Mastra, CrewAI, Pydantic AI, MS Agent Framework, **Google ADK**, AWS Strands, Claude Agent SDK, AG2, Agno, LlamaIndex
+- **Any AG-UI backend** — Built-in, LangGraph, Mastra, CrewAI, Pydantic AI, MS Agent Framework, **Google ADK**, AWS Strands, Claude Agent SDK, AG2, Google ADK, LlamaIndex
 
 **Hackathon-relevant code pattern** (the v2 chat component):
 ```tsx

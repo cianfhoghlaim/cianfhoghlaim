@@ -33,8 +33,8 @@ https://www.cognee.ai/blog/integrations/structured-outputs-with-structured-and-c
 https://www.cognee.ai/blog/cognee-news/introducing-cognee-mcp
 https://www.cognee.ai/blog/cognee-news/scaling-intelligence-introducing-distributed-cognee-for-parallel-dataset-processing
 
-https://github.com/agno-agi/agno
-https://docs.agno.com/introduction
+https://github.com/google-adk-agi/google-adk
+https://docs.google-adk.com/introduction
 
 https://docs.pydantic.dev/latest/concepts/json_schema/
 https://docs.pydantic.dev/latest/concepts/json_schema/

@@ -622,7 +622,7 @@ Always prefer official machine-readable Markdown mirrors (`.md`) and JSON indexe
   - Official Marketplace plugin: `antigravity-plugins-official/plugin/gemini-api`.
 - **Google Agent Development Kit (`google-adk` 2.16+ — `google.github.io/adk-docs/`):**
   - Deterministic `SequentialAgent`, `ParallelAgent`, and `LoopAgent` workflow graphs + dynamic LLM routing.
-  - **A2A Protocol (`/.well-known/agent.json`)** across `agents/adk/` and `agents/agno/`.
+  - **A2A Protocol (`/.well-known/agent.json`)** across `agents/adk/` (`google-adk[a2a]>=2.16`).
   - **ADK Web Studio (`adk web` / `adk api_server`)** self-hosted at `bonneagar/stacks/adk-web/` (`:8020`, `https://adk.cianfhoghlaim.ie`).
 - **Vertex AI (`cloud.google.com/vertex-ai/docs/`):** Tier 2 Enterprise Cloud Fallback (`bonneagar/stacks/gcp-gemini-vertex/`) with EU data residency (`GOOGLE_CLOUD_PROJECT` + ADC) and Cloud Run + OTLP telemetry profiles.
 - **Gemma Developer Docs (`ai.google.dev/gemma/docs/`):** `UD-Q4_K_XL` Dynamic 4-bit quantization, Unsloth QLoRA fine-tuning ([`../.agents/skills/unsloth/SKILL.md`](../.agents/skills/unsloth/SKILL.md)), `gemma-4-e4b` vision/audio prompting, and Apple Silicon Metal (`bunchloch`) / GCP L4/A100 (`bonneagar/stacks/gcp-gemma-unsloth/`) serving (detailed in [`MODELS-SCHEMAS-AND-OCR.md`](MODELS-SCHEMAS-AND-OCR.md)).

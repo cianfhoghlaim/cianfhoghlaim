@@ -24,6 +24,7 @@ from ..callbacks.citation_callbacks import (
     collect_celtic_sources_callback,
 )
 from ..config import config
+from ..google_ecosystem import get_google_grounding_tools
 from ..litellm_agent import litellm_model
 from ..tools.tuatha_curriculum_search import search_curriculum
 from ..tools.tuatha_mythology_query import search_mythology
@@ -91,7 +92,7 @@ researcher = LlmAgent(
         "Northern Irish, and English curricula, Celtic linguistics, and Dúchas/Gaois corpora. "
         "Synthesize findings with clear source attributions."
     ),
-    tools=[google_search],
+    tools=[google_search, *get_google_grounding_tools(search=False, url_ctx=True, maps=False)],
     planner=BuiltInPlanner(
         thinking_config=genai_types.ThinkingConfig(include_thoughts=True)
     ),

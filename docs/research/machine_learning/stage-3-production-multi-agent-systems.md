@@ -1,24 +1,24 @@
 # Building Production Multi-Agent Systems: Complete Implementation Guide
 
-**The modern AI agent stack now has standardized layers.** Agno provides high-performance agent orchestration (529× faster than LangGraph), Cognee with Memgraph enables hybrid knowledge graphs with vector+graph search, Model Context Protocol (MCP) standardizes tool integration across providers, and LiteLLM routes requests to 100+ LLM providers with caching and rate limiting—all orchestrated through Docker Compose. As of November 2025, these components represent production-ready patterns adopted by Block, Apollo, OpenAI, and Google DeepMind, enabling teams to build context-aware agents that scale.
+**The modern AI agent stack now has standardized layers.** Google ADK provides high-performance agent orchestration (529× faster than LangGraph), Cognee with Memgraph enables hybrid knowledge graphs with vector+graph search, Model Context Protocol (MCP) standardizes tool integration across providers, and LiteLLM routes requests to 100+ LLM providers with caching and rate limiting—all orchestrated through Docker Compose. As of November 2025, these components represent production-ready patterns adopted by Block, Apollo, OpenAI, and Google DeepMind, enabling teams to build context-aware agents that scale.
 
-This matters because **fragmented integrations have historically blocked AI adoption**. Before these standards emerged, teams built N×M custom connectors between agents, knowledge bases, tools, and LLMs. MCP alone has eliminated this overhead by providing USB-C-like standardization. Meanwhile, Agno's pure Python workflows and minimal memory footprint (6.6 KiB per agent) make it practical to deploy hundreds of agents concurrently, while Cognee's ECL pipeline automatically transforms unstructured text into queryable knowledge graphs. These aren't experimental tools—they're battle-tested frameworks with active communities and enterprise deployments.
+This matters because **fragmented integrations have historically blocked AI adoption**. Before these standards emerged, teams built N×M custom connectors between agents, knowledge bases, tools, and LLMs. MCP alone has eliminated this overhead by providing USB-C-like standardization. Meanwhile, Google ADK's pure Python workflows and minimal memory footprint (6.6 KiB per agent) make it practical to deploy hundreds of agents concurrently, while Cognee's ECL pipeline automatically transforms unstructured text into queryable knowledge graphs. These aren't experimental tools—they're battle-tested frameworks with active communities and enterprise deployments.
 
-The technical landscape shifted in late 2024 when Anthropic open-sourced MCP, followed by OpenAI's adoption in March 2025 and Google DeepMind's commitment in April 2025. This convergence created an ecosystem where agents, knowledge systems, and tools interoperate seamlessly. For teams building multi-agent systems today, understanding how Agno agents query Cognee knowledge graphs via MCP tools while LiteLLM optimizes model routing has become essential architecture knowledge.
+The technical landscape shifted in late 2024 when Anthropic open-sourced MCP, followed by OpenAI's adoption in March 2025 and Google DeepMind's commitment in April 2025. This convergence created an ecosystem where agents, knowledge systems, and tools interoperate seamlessly. For teams building multi-agent systems today, understanding how Google ADK agents query Cognee knowledge graphs via MCP tools while LiteLLM optimizes model routing has become essential architecture knowledge.
 
-## Agno and AgentOS: orchestration with minimal overhead
+## Google ADK and Google ADK App/Runner: orchestration with minimal overhead
 
-Agno rejects DSLs in favor of pure Python, achieving **instantiation 529× faster than LangGraph** with 50× lower memory footprint. The framework supports three team coordination modes (coordinate, collaborate, route), Pydantic-based structured outputs, and persistent memory across SQLite, PostgreSQL, MongoDB, or Redis backends. AgentOS provides production runtime as a FastAPI application.
+Google ADK rejects DSLs in favor of pure Python, achieving **instantiation 529× faster than LangGraph** with 50× lower memory footprint. The framework supports three team coordination modes (coordinate, collaborate, route), Pydantic-based structured outputs, and persistent memory across SQLite, PostgreSQL, MongoDB, or Redis backends. Google ADK App/Runner provides production runtime as a FastAPI application.
 
 ### Team coordination patterns that scale
 
 **Coordinate mode** enables sequential or parallel task delegation. A team leader orchestrates specialists, synthesizes outputs, and maintains context across interactions. This pattern suits complex workflows requiring hierarchical decision-making:
 
 ```python
-from agno.agent import Agent
-from agno.team import Team
-from agno.models.openai import OpenAIChat
-from agno.tools.duckduckgo import DuckDuckGoTools
+from google-adk.agent import Agent
+from google-adk.team import Team
+from google-adk.models.openai import OpenAIChat
+from google-adk.tools.duckduckgo import DuckDuckGoTools
 
 web_agent = Agent(
     name="Web Agent",
@@ -61,15 +61,15 @@ team = Team(
 
 ### Memory architecture enabling continuity
 
-Agno implements three memory types: **session memory** (chat history), **user memory** (personalization), and **team memory** (shared context). Critical distinction: Kuzu graph storage uses file-based locking and fails under concurrent access—use Neo4j, Memgraph, or FalkorDB for multi-agent deployments.
+Google ADK implements three memory types: **session memory** (chat history), **user memory** (personalization), and **team memory** (shared context). Critical distinction: Kuzu graph storage uses file-based locking and fails under concurrent access—use Neo4j, Memgraph, or FalkorDB for multi-agent deployments.
 
 ```python
-from agno.memory.v2.db.postgres import PostgresMemoryDb
-from agno.memory.v2.memory import Memory
+from google-adk.memory.v2.db.postgres import PostgresMemoryDb
+from google-adk.memory.v2.memory import Memory
 
 memory_db = PostgresMemoryDb(
     table_name="agent_memory",
-    db_url="postgresql://user:pass@localhost:5432/agno"
+    db_url="postgresql://user:pass@localhost:5432/google-adk"
 )
 memory = Memory(db=memory_db)
 
@@ -90,10 +90,10 @@ agent.print_response(
 
 ### Structured outputs with Pydantic (Pydantic v2 Structured Output optional)
 
-**Clarification**: Agno uses Pydantic `response_model` for structured outputs. Pydantic v2 Structured Output is a separate DSL from Pydantic v2 that **generates** Pydantic models. The workflow is:
+**Clarification**: Google ADK uses Pydantic `response_model` for structured outputs. Pydantic v2 Structured Output is a separate DSL from Pydantic v2 that **generates** Pydantic models. The workflow is:
 
 1. **Without Pydantic v2 Structured Output**: Define Pydantic models directly in Python
-2. **With Pydantic v2 Structured Output**: Define schemas in `schemas_src/*.py` files → Pydantic v2 Structured Output compiler generates Pydantic models → Agno uses generated models
+2. **With Pydantic v2 Structured Output**: Define schemas in `schemas_src/*.py` files → Pydantic v2 Structured Output compiler generates Pydantic models → Google ADK uses generated models
 
 For simple cases, define Pydantic models directly:
 
@@ -116,11 +116,11 @@ print(f"Confidence: {response.content.confidence}")
 
 ### Workflow patterns replacing DSLs
 
-Agno workflows use standard Python control flow—no YAML, no custom syntax. Workflows are **deterministic programs** with full Python expressiveness:
+Google ADK workflows use standard Python control flow—no YAML, no custom syntax. Workflows are **deterministic programs** with full Python expressiveness:
 
 ```python
-from agno.workflow import Workflow
-from agno.agent import Agent
+from google-adk.workflow import Workflow
+from google-adk.agent import Agent
 
 class ResearchWorkflow(Workflow):
     researcher = Agent(name="Researcher", model=OpenAIChat(id="gpt-4o"))
@@ -146,11 +146,11 @@ class ResearchWorkflow(Workflow):
 
 Workflows support parallel execution via ThreadPoolExecutor, error handling with retry logic, and arbitrary Python control flow. Use workflows when order matters; use teams when scope exceeds single agents.
 
-### Production deployment with AgentOS
+### Production deployment with Google ADK App/Runner
 
 ```python
-from agno.os import AgentOS
-from agno.storage.agent.postgres import PostgresAgentStorage
+from google-adk.os import Google ADK App/Runner
+from google-adk.storage.agent.postgres import PostgresAgentStorage
 
 storage = PostgresAgentStorage(
     table_name="prod_agents",
@@ -165,16 +165,16 @@ agent = Agent(
     debug_mode=False
 )
 
-agent_os = AgentOS(
+adk_runtime = Google ADK App/Runner(
     description="Production System",
     agents=[agent],
     teams=[analysis_team]
 )
 
-app = agent_os.get_app()
+app = adk_runtime.get_app()
 
 # Production server
-agent_os.serve(
+adk_runtime.serve(
     app="system:app",
     host="0.0.0.0",
     port=8000,
@@ -442,10 +442,10 @@ if __name__ == "__main__":
 
 ### Integration with agent frameworks
 
-**Agno/AgentOS integration**:
+**Google ADK/Google ADK App/Runner integration**:
 ```python
-from agno.agent import Agent
-from agno.tools.mcp import MCPTools
+from google-adk.agent import Agent
+from google-adk.tools.mcp import MCPTools
 
 agent = Agent(
     name="MCP-enabled Agent",
@@ -860,9 +860,9 @@ llm = OpenAI(
 )
 ```
 
-**Agno**:
+**Google ADK**:
 ```python
-from agno.models.openai import OpenAIChat
+from google-adk.models.openai import OpenAIChat
 
 model = OpenAIChat(
     id="gpt-4",
@@ -1000,14 +1000,14 @@ services:
     networks: [agent-network]
 
   # Agent orchestration
-  agno-agent:
-    build: ./agno
+  google-adk-agent:
+    build: ./google-adk
     environment:
       - LITELLM_API_BASE=http://litellm:4000
       - LITELLM_API_KEY=${LITELLM_MASTER_KEY}
       - MEMGRAPH_HOST=memgraph
       - COGNEE_API_BASE=http://cognee:8000
-      - POSTGRES_URL=postgresql://cognee:${POSTGRES_PASSWORD}@postgres:5432/agno
+      - POSTGRES_URL=postgresql://cognee:${POSTGRES_PASSWORD}@postgres:5432/google-adk
       - REDIS_HOST=redis
       - REDIS_PASSWORD=${REDIS_PASSWORD}
     depends_on:
@@ -1221,9 +1221,9 @@ asyncio.run(ingest_knowledge())
 
 ### Query execution flow
 
-**Path**: Agno Agent → LiteLLM → Model Provider → Cognee → Memgraph
+**Path**: Google ADK Agent → LiteLLM → Model Provider → Cognee → Memgraph
 
-1. User query sent to Agno agent
+1. User query sent to Google ADK agent
 2. Agent formats request, sends to LiteLLM proxy (`http://litellm:4000/chat/completions`)
 3. LiteLLM:
    - Checks Redis cache for similar queries
@@ -1240,8 +1240,8 @@ asyncio.run(ingest_knowledge())
 
 **Code example**:
 ```python
-from agno.agent import Agent
-from agno.models.openai import OpenAIChat
+from google-adk.agent import Agent
+from google-adk.models.openai import OpenAIChat
 import cognee
 
 # Agent with LiteLLM and Cognee access
@@ -1299,8 +1299,8 @@ async def get_pr_details(repo: str, pr_number: int) -> dict:
         return response.json()
 
 # Agent uses MCP tool
-from agno.agent import Agent
-from agno.tools.mcp import MCPTools
+from google-adk.agent import Agent
+from google-adk.tools.mcp import MCPTools
 
 agent = Agent(
     name="DevOps Agent",
@@ -1315,7 +1315,7 @@ agent.print_response("Summarize PR #123 in acme/api-gateway")
 
 **Path**: Team Leader → Member Agents → Parallel Execution → Synthesis
 
-1. User query sent to Agno Team
+1. User query sent to Google ADK Team
 2. Team leader (coordinator) analyzes query
 3. Leader delegates subtasks to specialist agents in parallel
 4. Each specialist:
@@ -1329,12 +1329,12 @@ agent.print_response("Summarize PR #123 in acme/api-gateway")
 
 **Code example**:
 ```python
-from agno.team import Team
-from agno.agent import Agent
-from agno.storage.agent.postgres import PostgresAgentStorage
+from google-adk.team import Team
+from google-adk.agent import Agent
+from google-adk.storage.agent.postgres import PostgresAgentStorage
 
 storage = PostgresAgentStorage(
-    db_url="postgresql://cognee:pass@postgres:5432/agno"
+    db_url="postgresql://cognee:pass@postgres:5432/google-adk"
 )
 
 # Specialized agents
@@ -1453,7 +1453,7 @@ response = completion(
 )
 ```
 
-**Agno agent optimization**:
+**Google ADK agent optimization**:
 ```python
 agent = Agent(
     model=OpenAIChat(id="gpt-4o-mini"),  # Use smaller models when appropriate
@@ -1592,10 +1592,10 @@ curl -X POST 'http://localhost:4000/key/delete' \
 
 ## Conclusion and ecosystem trajectory
 
-The convergence of Agno's performance optimizations, Cognee's knowledge graph automation, MCP's standardized tool integration, and LiteLLM's unified model routing represents a **maturation of the multi-agent ecosystem**. Teams can now assemble production systems from interoperable components rather than building custom infrastructure from scratch.
+The convergence of Google ADK's performance optimizations, Cognee's knowledge graph automation, MCP's standardized tool integration, and LiteLLM's unified model routing represents a **maturation of the multi-agent ecosystem**. Teams can now assemble production systems from interoperable components rather than building custom infrastructure from scratch.
 
 **Key architectural decisions** for new projects:
-1. **Agent orchestration**: Choose Agno for pure Python workflows and minimal overhead. Avoid LangGraph if performance matters.
+1. **Agent orchestration**: Choose Google ADK for pure Python workflows and minimal overhead. Avoid LangGraph if performance matters.
 2. **Knowledge management**: Use Cognee with Memgraph for hybrid search. PostgreSQL for metadata, Memgraph for relationships, vector store for embeddings.
 3. **Tool integration**: Adopt MCP servers for all external integrations. Build once, use across Claude, OpenAI Agents, LangChain, and custom frameworks.
 4. **Model routing**: Deploy LiteLLM proxy for cost optimization, rate limiting, and provider flexibility. Never call model APIs directly from agents.
@@ -1609,4 +1609,4 @@ The convergence of Agno's performance optimizations, Cognee's knowledge graph au
 
 **Avoiding premature optimization**: Start with SQLite and local LLMs for prototyping. Graduate to PostgreSQL + Redis + LiteLLM when concurrency demands arise. Add Memgraph when knowledge graphs provide value. Don't deploy MCP until tool reuse justifies protocol overhead.
 
-The ecosystem's rapid maturation—MCP adopted by three major providers within six months, Agno achieving 50× efficiency gains, Cognee automating knowledge graph construction—signals that **multi-agent systems have transitioned from research to engineering**. Teams building AI agents today leverage standardized components, not experimental frameworks. This architecture guide provides the production patterns to deploy scalable, maintainable agent systems using the ecosystem's most mature tools.
+The ecosystem's rapid maturation—MCP adopted by three major providers within six months, Google ADK achieving 50× efficiency gains, Cognee automating knowledge graph construction—signals that **multi-agent systems have transitioned from research to engineering**. Teams building AI agents today leverage standardized components, not experimental frameworks. This architecture guide provides the production patterns to deploy scalable, maintainable agent systems using the ecosystem's most mature tools.

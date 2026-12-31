@@ -13,8 +13,8 @@
 # Architecture:
 #   bunchloch (MacBook M4 Max) hosts the three app containers:
 #     dagster   (Dagster webserver, :3335 host → :3000 container)
-#     api       (FastAPI AG-UI streaming, :8000)
-#     frontend  (TanStack Start dev server, :3000 host → :3000 container)
+#     api       (FastAPI AG-UI streaming, :8002 — moved off :8000 to avoid paperless conflict)
+#     frontend  (TanStack Start dev server, :3087 host → :3087 container)
 #   Networks:
 #     cianfhoghlaim       — primary dev/control plane
 #     lakehouse — Garage S3, Postgres, Lakekeeper, Lance NS, LiteLLM
@@ -42,9 +42,10 @@ services:
     #   docker compose build dagster
     image: cianfhoghlaim-dev-dagster:latest
     pull_policy: never
+    # Repointed from pre-v7 legacy path sruth/cianfhoghlaim/Dockerfile.dagster.
     build:
       context: ../../../..
-      dockerfile: sruth/cianfhoghlaim/Dockerfile.dagster
+      dockerfile: bonneagar/stacks/dagster/Dockerfile.dagster
     container_name: cianfhoghlaim-cianfhoghlaim-dagster
     restart: unless-stopped
     # Override the image CMD: the pre-built image has the cianfhoghlaim root
@@ -75,7 +76,7 @@ services:
       # Persistent venv so `uv sync` (downloading torch, lancedb, etc.)
       # doesn't repeat on every container recreate.
       - dagster_venv:/app/cianfhoghlaim/.venv
-      - ../../../../sruth/cianfhoghlaim/dagster.yaml:/opt/dagster/home/dagster.yaml:ro
+      - ../../../../bonneagar/stacks/dagster/dagster.yaml:/opt/dagster/home/dagster.yaml:ro
       - ../../../../stedding:/stedding:ro
       # Live-bind the entire cianfhoghlaim source tree so leaving_cert assets
       # and any new code added to the host are picked up on Dagster restart.
@@ -114,6 +115,7 @@ services:
     # image: pinned. See dagster block for build/use rationale.
     image: cianfhoghlaim-dev-api:latest
     pull_policy: never
+    # TODO: `sruth/cianfhoghlaim/` is a pre-v7 legacy path (removed from monorepo).
     build:
       context: ../../../..
       dockerfile: sruth/cianfhoghlaim/Dockerfile
@@ -122,8 +124,10 @@ services:
     # The api package is at /app/cianfhoghlaim/api/ in the image (moved from
     # data_platform/api/ on 2026-06-11). The Dockerfile's CMD already uses
     # --app-dir /app/cianfhoghlaim; no override needed here.
+    # Moved off :8000 to avoid collision with running `paperless` (127.0.0.1:8000->8000).
     ports:
-      - "${API_PORT:-8000}:8000"
+      - "${API_PORT:-8002}:8002"
+    # TODO: remove root override once image pre-creates /app/storage/data owned by appuser.
     # Run as root in the container so the volume mount at
     # /app/cianfhoghlaim/storage/data can create its mountpoint in a writable
     # rootfs layer (appuser can't create dirs in the read-only image layer).
@@ -144,7 +148,7 @@ services:
       - locket_secrets:/run/secrets/locket:ro
     environment:
       HOST: "0.0.0.0"
-      PORT: "8000"
+      PORT: "8002"
       ENVIRONMENT: ${ENVIRONMENT:-development}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       DAGSTER_DEPLOYMENT: ${DAGSTER_DEPLOYMENT:-development}
@@ -156,7 +160,7 @@ services:
       LLM_API_KEY: ${LITELLM_MASTER_KEY:-${LLM_API_KEY:-}}
       LLM_PROVIDER: ${LLM_PROVIDER:-litellm}
       LLM_BASE_URL: ${LLM_BASE_URL:-http://litellm:4000}
-      LLM_MODEL: ${LLM_MODEL:-gemini/gemini-2.0-flash}
+      LLM_MODEL: ${LLM_MODEL:-gemini-4-neon-aistudio}
       HF_HOME: /stedding/huggingface
       HF_HUB_CACHE: /stedding/huggingface/hub
       HF_TOKEN: ${HF_TOKEN:-${HUGGINGFACE_HUB_TOKEN:-}}
@@ -172,7 +176,7 @@ services:
     # (no other dependencies)
     # Secrets injected at runtime via shared locket_secrets tmpfs volume.
     healthcheck:
-      test: ["CMD-SHELL", "python3 -c \"import urllib.request, sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health', timeout=3).status == 200 else 1)\""]
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request, sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8002/health', timeout=3).status == 200 else 1)\""]
       interval: 15s
       timeout: 5s
       retries: 5
@@ -190,7 +194,8 @@ services:
   # HONO-API - Unified Web Gateway (AG-UI, CopilotKit, Control Panel, Bonneagar, Media)
   # ---------------------------------------------------------------------------
   hono-api:
-    image: oven/bun:1.2
+    # Matches web/hono-api/Dockerfile, public-oci, and local bun 1.4.0.
+    image: oven/bun:1.4-slim
     container_name: cianfhoghlaim-hono-api
     restart: unless-stopped
     working_dir: /workspace/web/hono-api
@@ -202,7 +207,7 @@ services:
       PORT: "4010"
       REPO_ROOT: /workspace
       ENFORCE_ADMIN_AUTH: ${ENFORCE_ADMIN_AUTH:-false}
-      PYTHON_AGENTS_API_URL: ${PYTHON_AGENTS_API_URL:-http://api:8000}
+      PYTHON_AGENTS_API_URL: ${PYTHON_AGENTS_API_URL:-http://api:8002}
       LITELLM_BASE_URL: ${LITELLM_BASE_URL:-http://litellm:4000}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:8888}
       LOCAL_GEMMA4_URL: ${LOCAL_GEMMA4_URL:-http://host.docker.internal:8888/v1}
@@ -223,7 +228,8 @@ services:
   # FRONTEND - Consolidated cianfhoghlaim-nua TanStack Start Workbench
   # ---------------------------------------------------------------------------
   frontend:
-    image: oven/bun:1.2
+    # Matches web/hono-api/Dockerfile, public-oci, and local bun 1.4.0.
+    image: oven/bun:1.4-slim
     container_name: cianfhoghlaim-cianfhoghlaim-frontend
     restart: unless-stopped
     working_dir: /workspace/web/apps/cianfhoghlaim-nua
@@ -234,8 +240,8 @@ services:
     environment:
       NODE_ENV: ${ENVIRONMENT:-development}
       VITE_HONO_API_URL: ${VITE_HONO_API_URL:-http://hono-api:4010}
-      VITE_API_URL: ${VITE_API_URL:-http://api:8000}
-      VITE_API_PUBLIC_URL: ${VITE_API_PUBLIC_URL:-http://localhost:8000}
+      VITE_API_URL: ${VITE_API_URL:-http://api:8002}
+      VITE_API_PUBLIC_URL: ${VITE_API_PUBLIC_URL:-http://localhost:8002}
       VITE_CONVEX_URL: ${VITE_CONVEX_URL:-http://localhost:3210}
       VITE_BETTER_AUTH_URL: ${VITE_BETTER_AUTH_URL:-http://localhost:3002}
     depends_on:
@@ -260,63 +266,14 @@ services:
           memory: 1G
 
   # ---------------------------------------------------------------------------
-  # AGENT OS (Agno) - Celtic Education Agent runtime (port 7777)
-  # ---------------------------------------------------------------------------
-  agent_os:
-    # Local build artifact, `pull_policy: never` forces compose to
-    # use the existing tag rather than rebuild on every `up`.
-    # The Dockerfile at sruth/cianfhoghlaim/agent_os/Dockerfile builds
-    # `cianfhoghlaim-dev-agentos:latest` from the root pyproject.toml
-    # (the agent_os/ sub-package is part of the cianfhoghlaim uv
-    # workspace).
-    image: cianfhoghlaim-dev-agentos:latest
-    pull_policy: never
-    build:
-      context: ../../../..
-      dockerfile: sruth/cianfhoghlaim/agent_os/Dockerfile
-    container_name: cianfhoghlaim-cianfhoghlaim-agent-os
-    restart: unless-stopped
-    ports:
-      - "${AGENT_OS_PORT:-7777}:7777"
-    environment:
-      LLM_API_KEY: ${LITELLM_MASTER_KEY:-${LLM_API_KEY:-}}
-      LLM_PROVIDER: ${LLM_PROVIDER:-litellm}
-      LLM_BASE_URL: ${LLM_BASE_URL:-http://litellm:4000}
-      LLM_MODEL: ${LLM_MODEL:-gemini/gemini-2.0-flash}
-    healthcheck:
-      test: ["CMD-SHELL", "curl -fs http://localhost:7777/health || exit 1"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 60s
-    # depends_on: # locket sidecar is injected at deploy time via -f sidecar.yaml
-    # (no other dependencies)
-    # Secrets injected at runtime via shared locket_secrets tmpfs volume.
-    volumes:
-      - locket_secrets:/run/secrets/locket:ro
-    networks:
-      - cianfhoghlaim
-      - lakehouse
-    deploy:
-      resources:
-        limits:
-          cpus: "2"
-          memory: 4G
-
-  # ---------------------------------------------------------------------------
-  # ADK AGENTS (Google ADK) - Multi-agent orchestrator (port 7778)
+  # ADK AGENTS (Google ADK 2.16+) - Multi-agent orchestrator & API server (port 7778)
   # ---------------------------------------------------------------------------
   adk_agents:
-    # Local build artifact, `pull_policy: never` forces compose to
-    # use the existing tag rather than rebuild on every `up`.
-    # The Dockerfile at sruth/cianfhoghlaim/Dockerfile.adk builds
-    # `cianfhoghlaim-dev-adk-agents:latest` from the root pyproject.toml
-    # + the google-adk Python package.
-    image: cianfhoghlaim-dev-adk-agents:latest
-    pull_policy: never
+    image: ${ADK_WEB_IMAGE:-ghcr.io/cianfhoghlaim/adk-web:v2.16.0}
+    pull_policy: if_not_present
     build:
       context: ../../../..
-      dockerfile: sruth/cianfhoghlaim/Dockerfile.adk
+      dockerfile: bonneagar/stacks/adk-web/Dockerfile
     container_name: cianfhoghlaim-cianfhoghlaim-adk-agents
     restart: unless-stopped
     ports:
@@ -325,7 +282,7 @@ services:
       LLM_API_KEY: ${LITELLM_MASTER_KEY:-${LLM_API_KEY:-}}
       LLM_PROVIDER: ${LLM_PROVIDER:-litellm}
       LLM_BASE_URL: ${LLM_BASE_URL:-http://litellm:4000}
-      LLM_MODEL: ${LLM_MODEL:-gemini/gemini-2.0-flash}
+      LLM_MODEL: ${LLM_MODEL:-gemini-4-neon-aistudio}
     healthcheck:
       test: ["CMD-SHELL", "curl -fs http://localhost:7778/health || exit 1"]
       interval: 30s

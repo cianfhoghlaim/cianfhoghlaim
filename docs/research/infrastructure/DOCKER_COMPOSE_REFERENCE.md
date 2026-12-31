@@ -540,9 +540,9 @@ PERIPHERY_INCLUDE_DISK_MOUNTS=/etc/hostname
 
 ## 6. DEVELOPMENT & AGENTIC FRAMEWORKS
 
-### 6.1 Agno (Agentic Framework)
+### 6.1 Google ADK (Agentic Framework)
 **Type**: Agent development framework
-**Location**: `/compose/agno/`
+**Location**: `/compose/google-adk/`
 **Compose File**: `compose.yaml`
 
 **Key Services**:
@@ -570,11 +570,11 @@ PRINT_ENV_ON_LOAD=True
 
 **Build Requirements**: 
 - Local Dockerfile in root
-- Image: `${IMAGE_NAME:-agent-os}:${IMAGE_TAG:-latest}`
+- Image: `${IMAGE_NAME:-adk-web}:${IMAGE_TAG:-latest}`
 - Volume mounts current directory for development
 
 **Dependencies**: PostgreSQL
-**Network**: Custom `agent-os` network
+**Network**: Custom `adk-web` network
 
 ---
 
@@ -679,7 +679,7 @@ LLM OPERATIONS:
     └── depends on: PostgreSQL
 
 DEVELOPMENT:
-├── Agno (Agent Framework)
+├── Google ADK (Agent Framework)
 │   ├── depends on: PostgreSQL (pgvector)
 │   └── needs: OPENAI_API_KEY
 └── Termix (Terminal)
@@ -703,7 +703,7 @@ DEVELOPMENT:
 | **Dagster** | Config | GITHUB_TOKEN, FORGEJO_TOKEN | DAGSTER_WEBSERVER_PORT | `.env.example` | No |
 | **Pangolin** | Config | None | None | N/A | No |
 | **Komodo** | Config | None | PERIPHERY_PASSKEYS | N/A | No |
-| **Agno** | Config | OPENAI_API_KEY | DB_*, custom ports | N/A | No |
+| **Google ADK** | Config | OPENAI_API_KEY | DB_*, custom ports | N/A | No |
 | **Termix** | Config | None | PORT | N/A | No |
 | **LiteLLM** | Secrets | LITELLM_MASTER_KEY | Multiple LLM keys | `.env.template` | Yes (Komodo vault) |
 | **MLFlow** | Config | POSTGRES_*, MINIO_* | AWS_DEFAULT_REGION | N/A | No |
@@ -718,7 +718,7 @@ DEVELOPMENT:
 ```
 forgejo_network       - Shared by: Forgejo, Dagster
 dagster_network       - Dagster internal
-agent-os             - Agno framework
+adk-web             - Google ADK framework
 pangolin             - Pangolin services
 mlflow-network       - MLFlow ecosystem
 default (Docker)     - Most other services
@@ -727,7 +727,7 @@ default (Docker)     - Most other services
 ### Port Allocation Reference
 ```
 Port Range 3000-3999  (Web UIs):
-  3000: Forgejo, Supabase Studio, Memgraph Lab, Agno, Termix
+  3000: Forgejo, Supabase Studio, Memgraph Lab, Google ADK, Termix
   3001: Dagster Webserver, Pangolin API
   3903: Garage Web UI
 
@@ -773,7 +773,7 @@ Port Range 11000+:
    - `Dockerfile.user_code` - gRPC server for pipeline code
    - `Dockerfile.dagster` - Reusable Dagster image
 
-2. **Agno**:
+2. **Google ADK**:
    - `Dockerfile` - FastAPI server with pgvector
 
 3. **Crawl4AI** (Optional):
@@ -835,7 +835,7 @@ Running services
 | Dagster | 12+ | 3x Yes | GITHUB_TOKEN | workspace.yaml | pg_isready, HTTP |
 | Pangolin | 0 | No | None | config/*.yml | HTTP (3001) |
 | Komodo | 4+ | No | PASSKEYS | periphery.config.toml | None |
-| Agno | 8+ | Yes | OPENAI_API_KEY | None | HTTP (8000) |
+| Google ADK | 8+ | Yes | OPENAI_API_KEY | None | HTTP (8000) |
 | Termix | 1 | No | None | compose.yaml | None |
 | LiteLLM | 20+ | No | Vault refs | litellm_config.yaml | None |
 | MLFlow | 12+ | No | None | compose.yaml | HTTP (5000) |
@@ -906,7 +906,7 @@ Running services
 | 6 | **Langfuse** | Observability | 8+ | No | 3 keys | compose.yaml | PostgreSQL | Ready | High |
 | 7 | **Crawl4AI** | Web Scraper | 10+ | Opt | LLM keys | .llm.env | None | Ready | Medium |
 | 8 | **MLFlow** | Model Tracking | 12+ | No | None | compose.yaml | PG, MinIO | Ready | Medium |
-| 9 | **Agno** | Agent Framework | 8+ | Yes | 1 key | None | PostgreSQL | Ready | Medium |
+| 9 | **Google ADK** | Agent Framework | 8+ | Yes | 1 key | None | PostgreSQL | Ready | Medium |
 | 10 | **Garage** | S3 Storage | 8+ | No | 2 | garage.toml | None | Ready | Medium |
 | 11 | **Memgraph** | Graph DB | 2 | No | Vault refs | compose.yaml | None | Ready | Medium |
 | 12 | **Qdrant** | Vector DB | 0 | No | None | Inline | None | Ready | Low |
@@ -941,7 +941,7 @@ Running services
 ### Advanced (Optional)
 ```
 11. MLFlow           → Model experiment tracking
-12. Agno             → Agent development
+12. Google ADK             → Agent development
 13. Garage           → S3-compatible storage
 14. Pangolin         → Infrastructure networking
 15. Komodo           → Server orchestration
@@ -977,7 +977,7 @@ Running services
 
 ### Web UIs (3000-3999)
 ```
-3000: Forgejo, Supabase Studio, Memgraph Lab, Agno
+3000: Forgejo, Supabase Studio, Memgraph Lab, Google ADK
 3001: Dagster, Pangolin API
 3903: Garage Web UI
 ```
@@ -1111,7 +1111,7 @@ grep -h "^[A-Z_]*=$" */\.env  # Shows empty vars
 12. MLFlow (optional, for experiment tracking)
 
 ### Phase 5: Development & Utilities
-13. Agno (agent framework)
+13. Google ADK (agent framework)
 14. Garage (S3 storage)
 15. Pangolin (network management)
 16. Komodo (infrastructure)

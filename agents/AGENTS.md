@@ -8,10 +8,9 @@
 
 | Skill | When to load |
 |:--|:--|
-| [`agent-fleet-orchestration`](../.agents/skills/agent-fleet-orchestration/SKILL.md) | 12-agent fleet routing, 5 frameworks, Paseo (`:6767`), ADK Web (`:8020`) |
+| [`agent-fleet-orchestration`](../.agents/skills/agent-fleet-orchestration/SKILL.md) | 12-agent fleet routing, Google ADK 2.16+, Paseo (`:6767`), ADK Web (`:8020`) |
 | [`agents-sync`](../.agents/skills/agents-sync/SKILL.md) | Layer 10 agent registry validation (`mise run agents:smoke`, `mise run agents:audit`) |
-| [`google-adk`](../.agents/skills/google-adk/SKILL.md) | Google ADK 2.16+ `LlmAgent`, `Workflow`, `MCPToolset`, `make_litellm_agent` |
-| [`agno`](../.agents/skills/agno/SKILL.md) | Agno multi-agent teams (`education_team`, `stage_teams`, `agent_os`) |
+| [`google-adk`](../.agents/skills/google-adk/SKILL.md) | Google ADK 2.16+ `LlmAgent`, `App`, `Runner`, `BasePlugin`, `BaseToolset`, `google_ecosystem` |
 | [`agent-memory-systems`](../.agents/skills/agent-memory-systems/SKILL.md) | 5-backend `MemoryLayer` cascade (Cognee, Graphiti, LanceDB, FalkorDB, Memgraph) |
 | [`agent-observability`](../.agents/skills/agent-observability/SKILL.md) | 5-layer observability (`LangfuseLogger`, `LogfireSpan`, `MLflowTracker`, `RAGASScorer`, `structlogLogger`) |
 | [`centralized-registry`](../.agents/skills/centralized-registry/SKILL.md) | `MODEL_REGISTRY` 3-tier routing policy (zero hardcoded model strings) |
@@ -43,12 +42,11 @@ uv run adk web agents/adk/apps --port 8020
 |:--|:--|
 | `agents/core/` | Core fleet runtime: `registry.py` (`AGENT_REGISTRY`, 25 entries), `wiring.py` (`AgentFleetWiring`, `wire_agent`), `memory.py` (5-backend `MemoryLayer` + local `data/lancedb` detection), `observability.py` (5-layer hooks + `verify_5_layer_contract`), `routing.py` (`ROUTING_KEYWORDS`), `dispatchers.py` (4 Lakehouse-wired async dispatchers), `letta.py`, `models.py`, `exceptions.py`. Root `agents/*.py` shims preserve backwards compatibility. |
 | `agents/services/` | Domain services: `gateway.py` (3-tier Google ADK + google-genai / LiteLLM gateway), `hitl.py` & `hitl_state.py` (Pydantic v2 + HF Transformers + RAGAS HITL validation), `translation.py`, `vision.py`, `image_generation.py` (`ImageGenerationService` / `ImageGenerator`), `structured_extraction_pipeline.py`. |
-| `agents/adk/` | Google ADK 2.16+ agents grouped into 8 domain subpackages: `orchestrators/`, `curriculum/`, `domain/`, `research/`, `stages/`, `tuatha_mmo/`, `media/`, `operator/`, plus `subjects/` (60 per-subject agents + `subjects/lc/planner.py`), `apps/` (ADK Web Studio `:8020` entrypoints), `tools/`, `callbacks/`, and `agent_registry.py`. |
-| `agents/agno/` | Agno multi-agent teams (`education_team.py` + `stage_teams/`). |
-| `agents/tools/` | Unified Lakehouse-wired tools (`curriculum.py`, `corpus.py`, `geospatial.py`, `statistics.py`, `translation.py`) querying `open_lance_store()` with 768-d `EmbeddingGemma2Embedder` and `lakehouse_connection()` DuckLake tables. Legacy filenames remain as thin re-export shims. |
+| `agents/adk/` | Google ADK 2.16+ agents grouped into 8 domain subpackages: `orchestrators/`, `curriculum/`, `domain/`, `research/`, `stages/`, `tuatha_mmo/`, `media/`, `operator/`, plus `google_ecosystem.py`, `subjects/` (60 per-subject agents + `subjects/lc/planner.py`), `apps/` (17 ADK Web Studio `:8020` entrypoints), `tools/`, `callbacks/`, and `agent_registry.py`. |
+| `agents/tools/` | Unified Lakehouse-wired ADK `BaseToolset` tools (`curriculum.py`, `corpus.py`, `geospatial.py`, `statistics.py`, `translation.py`) querying `open_lance_store()` with 768-d `EmbeddingGemma2Embedder` and `lakehouse_connection()` DuckLake tables. Legacy filenames remain as thin re-export shims. |
 | `agents/tuatha/` | 8 NCCA Leaving Certificate subject specialists (`gael`, `math`, `appm`, `chem`, `comp`, `engl`, `geog`, `hist`) with 5 Lakehouse/planner tools each (`agents/tuatha/wiring.py`). Zero `sruth/*` cross-imports. |
 | `agents/meaisinfhoghlaim/` | 3 educational agents (`educational/`), OSS-first Crawl4AI `0.9.6` MCP wrapper (`oss_browser_mcp/`, with backwards-compatible `firecrawl_mcp/` shim), 5-backend `memory/` router, and OCR/alignment helpers. |
-| `agents/api/` | Unified FastAPI + AG-UI 1.0 SSE + DuckLake + LanceDB API (`agents/api/app.py`, re-exported by `agents/api/main.py` and `agents/api/curriculum_endpoint.py`) plus Agno `agent_os/` runtime. |
+| `agents/api/` | Unified FastAPI + AG-UI 1.0 SSE + DuckLake + LanceDB API (`agents/api/app.py`, re-exported by `agents/api/main.py` and `agents/api/curriculum_endpoint.py`) plus stream-driven Google ADK `adk_runtime/` (`:7774-7777`). |
 | `agents/workflows/` | ADK 2 Pillar 1 (`teacher_daily_workflow`, `student_secondary_workflow`, `tertiary_personal_workflow`) and Pillar 3 (`{aistear,primary,jc,sc,tertiary}_deep_research` + `_render_assets_node.py`) + 3-tier `upstream_upgrade_triage.py`. |
 
 ## Hard Invariants

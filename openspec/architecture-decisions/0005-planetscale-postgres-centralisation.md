@@ -59,7 +59,7 @@ This is codified in `openspec/specs/planetscale-postgres-data-strategy/spec.md` 
 
 | Category | Stacks | Decision |
 |---|---|---|
-| **Easy swaps** (PlanetScale PG default) | Lakekeeper, Convex, Dagster/DuckLake, langfuse, mlflow, cognee, logfire, agent-os, lmnr, karakeep, windmill, browser, forgejo, actual, infisical, wave2/{immich,khoj,outline,mealie,letta} | Phase B: trivial env-var swap |
+| **Easy swaps** (PlanetScale PG default) | Lakekeeper, Convex, Dagster/DuckLake, langfuse, mlflow, cognee, logfire, adk-web, lmnr, karakeep, windmill, browser, forgejo, actual, infisical, wave2/{immich,khoj,outline,mealie,letta} | Phase B: trivial env-var swap |
 | **Migration from PlanetScale MySQL** | DuckLake tables, vikunja, n8n, cal-diy, paperless, glance, changedetection | Phase C: schema-migration under Bytebase |
 | **Serverless read-mostly** | per-subject `conic-<subject>` Convex deployments | Phase B: Cloudflare D1 SQLite |
 | **Out of scope (deferred)** | Komodo + FerretDB (the only MongoDB-stacks-compatible system in the platform) | Per operator choice: deferred to a separate future change |

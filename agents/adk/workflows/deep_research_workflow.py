@@ -11,7 +11,7 @@ Implements a deterministic 3-stage Google ADK workflow graph:
      or reconciled Antigravity `/plan` + OpenSpec v2.3 draft and validates invariants.
 
 Also exposes `get_a2a_agent_card()` for `/.well-known/agent.json` interoperability
-with ADK Web Studio (`bonneagar/stacks/adk-web/` on `:8020`) and Agno A2A peers.
+with ADK Web Studio (`bonneagar/stacks/adk-web/` on `:8020`) and A2A peers.
 """
 from __future__ import annotations
 

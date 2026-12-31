@@ -197,7 +197,7 @@ Findings (file:line refs in `agent-05-motherduck.md` §8 + decision matrix):
 
 7. **`auto.schema.change = 'true'` requires exactly-once + sink_decouple** (per `iceberg/deliver-to-iceberg`) — important caveat; without sink_decouple, schema changes silently don't propagate.
 
-## Agent 14 relies on: Agent 12 (olake) — sibling batch CDC, writes to same Iceberg catalog (per `openspec/changes/2026-06-28-browserbase-phase-2-decisions/specs/meaisinfhoghlaim-platform/spec.md:57-74`). Agent 4 may share Iceberg sink target. Agent 14 provides the push primitive for Agent 1 (Agno) / Agent 8 (CopilotKit) agents via `CREATE SUBSCRIPTION`.
+## Agent 14 relies on: Agent 12 (olake) — sibling batch CDC, writes to same Iceberg catalog (per `openspec/changes/2026-06-28-browserbase-phase-2-decisions/specs/meaisinfhoghlaim-platform/spec.md:57-74`). Agent 4 may share Iceberg sink target. Agent 14 provides the push primitive for Agent 1 (Google ADK) / Agent 8 (CopilotKit) agents via `CREATE SUBSCRIPTION`.
 
 ## Conflict with Agent 6 (LiteLLM): none on package surface, but Agent 14's `init.d/01_init.sql:124-138` references `litellm_db_cdc` as a planned CDC source — if Agent 6 migrates `litellm-postgres` (e.g., new auth schema), the CDC schema mapping breaks.
 ## Agent 01 — dlt (2026-06-28 23:09 UTC)
@@ -265,7 +265,7 @@ Cognee compose.yaml references `LANCEDB_URI=rest://lakehouse-lance-namespace:818
 
 2. **Hyphenation rule is enforced by `stack-doctor`** — `destination_port` (underscore) fails exit 8 per `openspec/specs/infrastructure-stacks/spec.md:644-651`. All 17 stacks we ship today use `destination-port` correctly, but this is a foot-gun for new stacks. CCC already enforces the shape via the `GOLD_STANDARD.md:136-153` template.
 
-3. **EE-vs-OSS delta for what we actually use vs. ignore**: we use EE for **(a) PostgreSQL catalog** (`postgres:17` container in `infrastructure/stacks/pangolin/compose.yaml:17-33`). We DON'T yet use **(b) `public-resources.maintenance: { enabled, type: forced|automatic, ... }`** for graceful 502s on the 5 public Traefik routes (oideachais-web/api/dagster/agent-os/adk-agents), **(c) `public-policies` reusable blocks** (we repeat `roles[0]: tinyauth@file` 9× instead of one policy), **(d) `wildcard-resources`** for sub-domain routing, **(e) wildcard TLS**. All EE; we're leaving them on the table.
+3. **EE-vs-OSS delta for what we actually use vs. ignore**: we use EE for **(a) PostgreSQL catalog** (`postgres:17` container in `infrastructure/stacks/pangolin/compose.yaml:17-33`). We DON'T yet use **(b) `public-resources.maintenance: { enabled, type: forced|automatic, ... }`** for graceful 502s on the 5 public Traefik routes (oideachais-web/api/dagster/adk-web/adk-agents), **(c) `public-policies` reusable blocks** (we repeat `roles[0]: tinyauth@file` 9× instead of one policy), **(d) `wildcard-resources`** for sub-domain routing, **(e) wildcard TLS**. All EE; we're leaving them on the table.
 
 4. **Newt blueprint modes are subtly different**: `--blueprint-file` (declarative, **continuous apply**, dashboard edits get overwritten) vs `--provisioning-blueprint-file` (one-shot bootstrap during `spk_...` site-provisioning-key exchange). Our `infrastructure/stacks/pangolin/newt.yaml` does neither — relies on per-stack container labels + `DOCKER_SOCKET=/var/run/docker.sock`, the **third supported mode** (works only when `sites.<key>.docker-socket-enabled: true` is set on the site).
 

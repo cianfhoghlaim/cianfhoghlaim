@@ -484,7 +484,7 @@ in its `compose.yaml`:
 | graphiti | `bonneagar/stacks/graphiti/` | `graphiti` |
 | cognee | `bonneagar/stacks/cognee/` | `cognee` |
 | mlflow | `bonneagar/stacks/mlflow/` | `mlflow` |
-| agent-os (all 4 instances) | `bonneagar/stacks/agent-os/` | `agent-os-<svc>` (oideachais / crypteolas / browser / croilar) |
+| adk-web (all 4 instances) | `bonneagar/stacks/adk-web/` | `adk-web-<svc>` (oideachais / crypteolas / browser / croilar) |
 
 These services ALSO MUST set `LANGFUSE_HOST`, `LANGFUSE_PUBLIC_KEY`, and
 `LANGFUSE_SECRET_KEY` so the SDK-side trace decorator (where used) can
@@ -503,13 +503,13 @@ $ curl -X POST http://graphiti:8000/entities \
                    → both show the entity extraction + LLM call cost
 ```
 
-#### Scenario: 4 AgentOS instances trace to the agent-os-* Langfuse project
+#### Scenario: 4 Google ADK App/Runner instances trace to the adk-web-* Langfuse project
 
 ```
-$ curl http://oideachais-agentos:7777/health
-[oideachais-agentos] 200 OK
+$ curl http://adk-web:8020/list-apps
+[adk-web] 200 OK
   → trace_id=abc123 → logfire (via OTLP)
-                   → langfuse project=agent-os (project_id=ps_aXYZ123)
+                   → langfuse project=adk-web (project_id=ps_aXYZ123)
                    → langfuse cost dashboard records $0.0009 LLM call
 ```
 

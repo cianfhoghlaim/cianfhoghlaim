@@ -277,9 +277,9 @@ vector_store = LanceDBVectorStore(
 )
 ```
 
-### Agno
+### Google ADK
 ```python
-from agno.vectordb.lancedb import LanceDb
+from google-adk.vectordb.lancedb import LanceDb
 
 vector_db = LanceDb(
     table_name="vectors",

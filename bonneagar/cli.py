@@ -37,7 +37,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "list":
         for stack in (
-            "actual", "agent-os", "audiobookshelf", "backrest", "beszel",
+            "actual", "adk-web", "audiobookshelf", "backrest", "beszel",
             "browser", "bytebase", "cal-diy", "changedetection", "ci",
             "coder", "cognee", "convex", "crawl4ai", "croilar",
             "dagster", "docling-serve", "dots-ocr", "dozzle", "dragonfly",

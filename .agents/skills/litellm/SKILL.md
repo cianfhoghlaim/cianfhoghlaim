@@ -259,7 +259,7 @@ LiteLLM works **complementarily** with local inference tools like llama-swap:
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│  Application Layer (Agno, LangChain, etc.)                  │
+│  Application Layer (Google ADK, LangChain, etc.)                  │
 └────────────────────────┬────────────────────────────────────┘
                          │
                          ▼

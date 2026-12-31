@@ -4,7 +4,7 @@
 > **Proposal Codename:** **PHOTON-TOPO** (*Physics-Guided Procedural Threat-Mutation & On-Premises Macro-Topological X-Ray Verification Engine*)  
 > **Stage 1 Deadline:** **Thursday 14 January 2027** (`<= 1 Page OR 1 Slide`, Desirability rubric)  
 > **Stage 2 Deadline:** **Thursday 4 February 2027** (`<= 6 Pages OR 6 Slides`, `£60,000 ex-VAT` cap, 12-week delivery via **Cranfield University**)  
-> **OpenSpec Governance:** [`openspec/changes/2026-12-26-hmgcc-cocreation-jan14-poc-and-bid-v1/`](../../../../openspec/changes/2026-12-26-hmgcc-cocreation-jan14-poc-and-bid-v1/proposal.md) (`TRL 4` Day-0 Baseline → `TRL 5` Mandatory Floor → `TRL 6` Week-12 Handover → `TRL 7` Post-Contract Operational Pilot)
+> **OpenSpec Governance:** [`openspec/changes/2026-12-26-hmgcc-cocreation-jan14-poc-and-bid-v1/`](../../../../openspec/changes/archive/2026-12-26-hmgcc-cocreation-jan14-poc-and-bid-v1/proposal.md) (`TRL 4` Day-0 Baseline → `TRL 5` Mandatory Floor → `TRL 6` Week-12 Handover → `TRL 7` Post-Contract Operational Pilot)
 
 ---
 
@@ -51,12 +51,12 @@
 | Surface | Repository Path | Description |
 | :--- | :--- | :--- |
 | **Condensed PoC Core Engine** | [`sruth/cianchosaint/meaisinfhoghlaim/hmgcc_poc/`](../../meaisinfhoghlaim/hmgcc_poc/__init__.py) | `physics_xray_synth.py`, `threat_mutator.py`, `topological_verifier.py`, `airgap_inference.py`, `models.py` (`<5 s` deterministic offline execution). |
-| **Typed Pydantic v2 + HF Transformers Contracts** | [`schemas_src/sruth/cianchosaint/processing/hmgcc_hardware_forensics.py`](../../../../schemas_src/sruth/cianchosaint/processing/hmgcc_hardware_forensics.py) | `HardwareComponentNode`, `CovertImplantFinding`, `XRayInspectionVerdict`, `DatasetProvenanceAttestation`, `TwelveWeekReadinessScorecard`. |
+| **Typed Pydantic v2 + HF Transformers Contracts** | `schemas_src/sruth/cianchosaint/processing/hmgcc_hardware_forensics.py` | `HardwareComponentNode`, `CovertImplantFinding`, `XRayInspectionVerdict`, `DatasetProvenanceAttestation`, `TwelveWeekReadinessScorecard`. |
 | **HMGCC / GCHQ OSS Bridge** | [`sruth/cianchosaint/agents/cianchosaint/tools/hmgcc_integrations.py`](../../agents/cianchosaint/tools/hmgcc_integrations.py) | Typed adapters for **Bailo v2**, **Gaffer**, **Stroom**, **CyberChef**, and **NCSC/HMGCC Device Security Guidance**. |
 | **DLT & CocoIndex 1.4 Flows** | [`sruth/cianchosaint/dlt_sources/hardware_forensics/`](../../dlt_sources/hardware_forensics/hmgcc_counterfeit_phone_ontology.py) · [`dlt_sources/british_isles/hmgcc/`](../../../../dlt_sources/british_isles/hmgcc/__init__.py) · [`cocoindex_flows/british_isles/hmgcc/flows.py`](../../../../cocoindex_flows/british_isles/hmgcc/flows.py) | Royalty-free dataset licensing ontology, implant signature taxonomy, Co-Creation challenge catalog, and incremental hybrid vector/FTS indexing. |
 | **Bonneagar Stacks** | [`bonneagar/stacks/bailo/`](../../../../bonneagar/stacks/bailo/compose.yaml) · [`bonneagar/stacks/gaffer/`](../../../../bonneagar/stacks/gaffer/compose.yaml) · [`bonneagar/stacks/hmgcc-poc/`](../../../../bonneagar/stacks/hmgcc-poc/compose.yaml) | 6-file `GOLD_STANDARD` sovereign enclave stacks + `compose.airgap.yaml` (`internal: true` zero-egress wired HMGCC appliance). |
 | **CLI Demo & Marimo UI** | [`sruth/cianchosaint/scripts/run_hmgcc_poc_demo.py`](../../scripts/run_hmgcc_poc_demo.py) · [`notebooks/hmgcc_cocreation_poc_workbench.py`](../../../../notebooks/hmgcc_cocreation_poc_workbench.py) | Reproducible end-to-end benchmark runner (`3.21 s` E2E, `F1=1.0000`, `31.13 ms/scan`; outputs strictly to gitignored `stedding/hmgcc_poc_artifacts/`) and 5-tab UKIC `ic-ui-kit` analyst workbench. |
-| **OpenSpec v2.3 Change** | [`openspec/changes/2026-12-26-hmgcc-cocreation-jan14-poc-and-bid-v1/`](../../../../openspec/changes/2026-12-26-hmgcc-cocreation-jan14-poc-and-bid-v1/proposal.md) | `proposal.md`, `design.md`, `tasks.md`, and `specs/hmgcc-cocreation-poc-and-bid/spec.md` (`openspec validate --strict` verified). |
+| **OpenSpec v2.3 Change** | [`openspec/changes/2026-12-26-hmgcc-cocreation-jan14-poc-and-bid-v1/`](../../../../openspec/changes/archive/2026-12-26-hmgcc-cocreation-jan14-poc-and-bid-v1/proposal.md) | `proposal.md`, `design.md`, `tasks.md`, and `specs/hmgcc-cocreation-poc-and-bid/spec.md` (`openspec validate --strict` verified). |
 
 ---
 

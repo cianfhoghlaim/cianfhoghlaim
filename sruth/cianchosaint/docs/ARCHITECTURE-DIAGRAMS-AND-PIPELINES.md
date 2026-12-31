@@ -273,7 +273,7 @@ Every agent invocation resolves its effective `ClearanceScope` (`PUBLIC` < `INTE
 sequenceDiagram
     autonumber
     actor Op as "Operator / Analyst"
-    participant Agent as "Cianchosaint Agent (Agno 3.x / ADK 2.16)"
+    participant Agent as "Cianchosaint Agent (Google ADK 2.16+)"
     participant Sec as "security.py (ClearanceScope + HITL Guard)"
     participant Bailo as "BailoApprovalWorkflow"
     participant Cloud as "Zone-A Google AI Ultra (gemini-4-carbon / neon / hydrogen)"

@@ -17,7 +17,7 @@
 | **Komodo** | ❌ NO | N/A | N/A | Uses Typeshare, provides TS/Rust clients |
 | **Pangolin** | ✅ YES | `https://api.pangolin.net/v1/docs` | 3.x | Dynamically generated, v1.4.0+ |
 | **Gradio** | ✅ YES | `/gradio_api/openapi.json` | 3 | Auto-generated for every app |
-| **Agno** | ✅ YES | [GitHub](https://raw.githubusercontent.com/agno-agi/agno-docs/main/reference-api/openapi.json) | 1.0.0 | 50+ endpoints, AgentOS API |
+| **Google ADK** | ✅ YES | [GitHub](https://raw.githubusercontent.com/google-adk-agi/google-adk-docs/main/reference-api/openapi.json) | 1.0.0 | 50+ endpoints, Google ADK App/Runner API |
 | **Cocoindex** | ❌ NO | N/A | N/A | Python SDK, not REST API |
 | **Cognee** | ✅ YES | `https://api.cognee.ai/openapi.json` | 3.1.0 | 18 endpoints, downloaded |
 | **Dagster** | ❌ NO | N/A | N/A | GraphQL-first, 3 REST endpoints only |
@@ -204,13 +204,13 @@ npx swagger-typescript-api generate \
 
 ---
 
-### 7. Agno ✅
+### 7. Google ADK ✅
 
 **Status:** Official OpenAPI 1.0.0 specification
 
 **Access:**
-- JSON: https://raw.githubusercontent.com/agno-agi/agno-docs/main/reference-api/openapi.json
-- YAML: https://raw.githubusercontent.com/agno-agi/agno-docs/main/reference-api/openapi.yaml
+- JSON: https://raw.githubusercontent.com/google-adk-agi/google-adk-docs/main/reference-api/openapi.json
+- YAML: https://raw.githubusercontent.com/google-adk-agi/google-adk-docs/main/reference-api/openapi.yaml
 - Local: `http://localhost:7777/openapi.json`
 
 **Coverage:** 50+ endpoints across 13 categories
@@ -223,12 +223,12 @@ npx swagger-typescript-api generate \
 - Metrics & analytics
 
 **Key Details:**
-- AgentOS API specification
+- Google ADK App/Runner API specification
 - FastAPI-based runtime
 - Bearer token authentication
 - Related to Open Agent API community standard
 
-**Documentation Saved:** `/home/user/hackathon/research/shared/agno-openapi-specification-research.md`
+**Documentation Saved:** `/home/user/hackathon/research/shared/google-adk-openapi-specification-research.md`
 
 ---
 
@@ -329,10 +329,10 @@ npx swagger-typescript-api generate \
 ### OpenAPI Versions
 - **3.1.0:** 1 API (Cognee)
 - **3.0.x:** 5 APIs (Cloudflare, Firecrawl, Crawl4AI, Pangolin, Gradio)
-- **1.0.0:** 1 API (Agno)
+- **1.0.0:** 1 API (Google ADK)
 
 ### Generation Method
-- **Static (in repo):** 3 APIs (Cloudflare, Firecrawl, Agno)
+- **Static (in repo):** 3 APIs (Cloudflare, Firecrawl, Google ADK)
 - **Dynamic (FastAPI):** 4 APIs (Crawl4AI, Gradio, Cognee, Pangolin)
 - **Not Applicable:** 3 APIs (Komodo, Cocoindex, Dagster)
 
@@ -350,7 +350,7 @@ npx swagger-typescript-api generate \
 1. **Cloudflare** - Comprehensive cloud infrastructure
 2. **Firecrawl** - Web scraping and data extraction
 3. **Cognee** - Knowledge graph and semantic search
-4. **Agno** - AI agent orchestration
+4. **Google ADK** - AI agent orchestration
 
 ### Requires Running Service First
 **Must deploy to get spec:**
@@ -387,7 +387,7 @@ All research has been saved to `/home/user/hackathon/research/` with organized s
 - `/api-specs/` - API-specific research
 - `/infrastructure/` - Infrastructure tools (Cloudflare)
 - `/web/` - Web services (Pangolin)
-- `/shared/` - Multi-purpose tools (Gradio, Agno)
+- `/shared/` - Multi-purpose tools (Gradio, Google ADK)
 - `/data/` - Data platforms (Dagster)
 
 Each API has detailed research documents with:
@@ -405,7 +405,7 @@ Each API has detailed research documents with:
 1. **Download Static Specs:**
    - Cloudflare: Clone `cloudflare/api-schemas`
    - Firecrawl: Download from GitHub
-   - Agno: Download from `agno-docs` repo
+   - Google ADK: Download from `google-adk-docs` repo
 
 2. **Deploy for Dynamic Specs:**
    - Crawl4AI: `docker run unclecode/crawl4ai`

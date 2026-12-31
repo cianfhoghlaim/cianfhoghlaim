@@ -664,8 +664,9 @@ services:
       EMBEDDING_PROVIDER: custom
       EMBEDDING_ENDPOINT: ${COGNEE_EMBEDDING_ENDPOINT:-http://litellm:4000/v1}
       EMBEDDING_BASE_URL: ${COGNEE_EMBEDDING_ENDPOINT:-http://litellm:4000/v1}
-      # Use LiteLLM embedding model alias
-      EMBEDDING_MODEL: ${COGNEE_EMBEDDING_MODEL:-gemini-embedding-001}
+      # Use canonical multimodal Matryoshka embedder (matches compose.oci.yaml & deployment-choice.yaml)
+      EMBEDDING_MODEL: ${COGNEE_EMBEDDING_MODEL:-google/embeddinggemma-2}
+      EMBEDDING_DIMENSIONS: ${COGNEE_EMBEDDING_DIMENSIONS:-768}
       COGNEE_DATABASES: ${COGNEE_DATABASES:-cianfhoghlaim.education.aistear,cianfhoghlaim.education.primary,cianfhoghlaim.education.junior_cycle,cianfhoghlaim.education.senior_cycle,cianfhoghlaim.education.tertiary,cianfhoghlaim.education.cross_stage}
       COGNEE_STORAGE: postgresql
       # Shared lakehouse-postgres at cognee_cianfhoghlaim database (added
@@ -1009,7 +1010,7 @@ networks:
   # Was `driver: bridge` (a LOCAL bridge that no downstream stack could reach).
   # Now declared as `external: true, name: lakehouse` so it
   # matches the declaration in langfuse, mlflow, litellm, cognee, dagster,
-  # marimo, oideachais, graphiti, agent-os (all 9 downstream stacks that
+  # marimo, oideachais, graphiti, adk-web (all downstream stacks that
   # declare `lakehouse: name: lakehouse, external: true`).
   # This unblocks them all to resolve lakehouse-postgres / lakehouse-garage
   # / lakehouse-redis etc. by name (the #1 critical gap per the

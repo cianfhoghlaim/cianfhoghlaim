@@ -8,8 +8,7 @@
 #   cianfhoghlaim.cianfhoghlaim.ie     → frontend (Pocket ID SSO)
 #   api.cianfhoghlaim.cianfhoghlaim.ie → api      (Pocket ID SSO, API key, CORS)
 #   dagster.cianfhoghlaim.cianfhoghlaim.ie → dagster (Pocket ID SSO, VPN-only)
-#   agent.os.cianfhoghlaim.ie      → agent_os (Agno AgentOS, Pocket ID SSO, VPN-only)
-#   adk.cianfhoghlaim.ie           → adk_agents (Google ADK, Pocket ID SSO, VPN-only)
+#   adk-agents.cianfhoghlaim.ie    → adk_agents (Google ADK, Pocket ID SSO, VPN-only; adk.cianfhoghlaim.ie belongs to bonneagar/stacks/adk-web on :8020)
 #
 # This file is consumed by Traefik labels on the production compose. The
 # komodo deploy procedure (deploy-cianfhoghlaim-bunchloch) applies the
@@ -52,22 +51,12 @@ http:
       priority: 100
 
     # -------------------------------------------------------------------------
-    # INTERNAL — Agno AgentOS (Celtic Education agents, VPN-only)
-    # -------------------------------------------------------------------------
-    cianfhoghlaim-agent-os:
-      entryPoints: [https]
-      rule: "Host(`agent.os.cianfhoghlaim.ie`)"
-      service: cianfhoghlaim-agent-os
-      tls: { certResolver: letsencrypt }
-      middlewares: [tinyauth, vpn-only]
-      priority: 100
-
-    # -------------------------------------------------------------------------
     # INTERNAL — Google ADK agents (Celtic Education multi-agent orchestrator, VPN-only)
+    # Renamed from adk.cianfhoghlaim.ie to avoid collision with bonneagar/stacks/adk-web (:8020).
     # -------------------------------------------------------------------------
     cianfhoghlaim-adk-agents:
       entryPoints: [https]
-      rule: "Host(`adk.cianfhoghlaim.ie`)"
+      rule: "Host(`adk-agents.cianfhoghlaim.ie`)"
       service: cianfhoghlaim-adk-agents
       tls: { certResolver: letsencrypt }
       middlewares: [tinyauth, vpn-only]
@@ -82,17 +71,12 @@ http:
     cianfhoghlaim-api:
       loadBalancer:
         servers:
-          - url: "http://cianfhoghlaim-cianfhoghlaim-api:8000"
+          - url: "http://cianfhoghlaim-cianfhoghlaim-api:8002"
 
     cianfhoghlaim-dagster:
       loadBalancer:
         servers:
           - url: "http://cianfhoghlaim-cianfhoghlaim-dagster:3000"
-
-    cianfhoghlaim-agent-os:
-      loadBalancer:
-        servers:
-          - url: "http://cianfhoghlaim-cianfhoghlaim-agent-os:7777"
 
     cianfhoghlaim-adk-agents:
       loadBalancer:

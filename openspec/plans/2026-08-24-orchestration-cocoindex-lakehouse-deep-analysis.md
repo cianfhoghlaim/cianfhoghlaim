@@ -66,7 +66,7 @@
 | **4_asset_generation** | `defs/4_asset_generation/` | 5 dirs (`_layer/`, `education_asset_assets.py`, `marimo_dashboards/`, `orpc_routes/`, `secrets/`, `tanstack_pages/`) | **Hybrid** — the marimo_dashboards uses Components (`CelticAssetGenerationComponent`) but the rest is hand-rolled. |
 | **4_budget** | `defs/4_budget/` | 1 file `firecrawl_budget_asset.py` | **Hand-rolled** — Firecrawl budget tracking asset. |
 | **4_memory** | `defs/4_memory/` | 1 file `docs_index_memory_job.py` | **Hand-rolled** — docs_index memory job. |
-| **5_agent_ops** | `defs/5_agent_ops/` | 5 dirs (`_layer/`, `adk/`, `agno/`, `custom/`, `meaisinfhoghlaim/`, `credential_assets.py`, `heritage_assets.py`) | **Hand-rolled** — the 12-agent fleet surfaces via individual assets + checks, NOT via `CelticAgentOpsComponent` YAML defs. |
+| **5_agent_ops** | `defs/5_agent_ops/` | 5 dirs (`_layer/`, `adk/`, `google-adk/`, `custom/`, `meaisinfhoghlaim/`, `credential_assets.py`, `heritage_assets.py`) | **Hand-rolled** — the 12-agent fleet surfaces via individual assets + checks, NOT via `CelticAgentOpsComponent` YAML defs. |
 
 ### A.3 The new flat-file additions (post-2026-08-22)
 
@@ -149,7 +149,7 @@ The walker is **explicitly retained** because `dg.load_defs()` is the canonical 
 | L3 Model Lifecycle | **Modern** — 96 `defs.yaml` files instantiate `CelticModelLifecycleComponent`. |
 | L4 Asset Generation | **Mixed** — `marimo_dashboards/` uses Component, the rest is hand-rolled. |
 | L4 Budget / Memory | **Legacy** — single hand-rolled files. |
-| L5 Agent Ops | **Legacy** — ad-hoc `adk/`, `agno/`, `custom/`, `meaisinfhoghlaim/` modules. The `CelticAgentOpsComponent` exists but is not instantiated from YAML anywhere. |
+| L5 Agent Ops | **Legacy** — ad-hoc `adk/`, `google-adk/`, `custom/`, `meaisinfhoghlaim/` modules. The `CelticAgentOpsComponent` exists but is not instantiated from YAML anywhere. |
 | Schedules | **Legacy** — `automation/sync_schedules.py` uses `@schedule` decorators (not Components). |
 | Sensors | **Legacy** — `sensors/*.py` uses `@sensor` decorators. |
 
@@ -390,7 +390,7 @@ The 6 legacy namespaces are scheduled for consolidation into `ducklake_cianfhogh
 | **4_asset_generation** | marimo + TanStack + oRPC | 2 marimo dirs + `education_asset_assets.py` + `secrets/` (which is config, not asset gen) + `orpc_routes/` + `tanstack_pages/` (no defs.yaml in any of these). |
 | **4_budget** | budget tracking | 1 file |
 | **4_memory** | memory asset | 1 file |
-| **5_agent_ops** | agent health/routing/memory/event/trace | 4 dirs (adk, agno, custom, meaisinfhoghlaim) + 2 hand-rolled files (credential_assets, heritage_assets). The `CelticAgentOpsComponent` is defined but never instantiated. |
+| **5_agent_ops** | agent health/routing/memory/event/trace | 4 dirs (adk, google-adk, custom, meaisinfhoghlaim) + 2 hand-rolled files (credential_assets, heritage_assets). The `CelticAgentOpsComponent` is defined but never instantiated. |
 
 The split between `4_asset_generation` / `4_budget` / `4_memory` is **arbitrary**. The number `4` is overused (the upstream Dagster Components model has only 5 layers — no budget / memory sub-layers).
 
@@ -669,7 +669,7 @@ orchestration/
 │   ├── 5_agent_ops/
 │   │   ├── _layer/
 │   │   ├── adk/
-│   │   ├── agno/
+│   │   ├── google-adk/
 │   │   ├── custom/
 │   │   ├── meaisinfhoghlaim/
 │   │   └── credential_assets.py

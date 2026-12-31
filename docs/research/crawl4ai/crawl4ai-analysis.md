@@ -1158,6 +1158,6 @@ def process_content(web_content):
 **Related Tools in This Hackathon:**
 - dlt: Data Load Tool for pipeline orchestration
 - Dagster: Workflow orchestration
-- Agno: Agent framework for AI automation
+- Google ADK: Agent framework for AI automation
 - MotherDuck/DuckDB: Analytics and SQL querying
 

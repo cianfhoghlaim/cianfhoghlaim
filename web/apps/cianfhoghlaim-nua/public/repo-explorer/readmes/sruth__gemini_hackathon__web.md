@@ -114,7 +114,7 @@ firebase deploy --only firestore:rules,firestore:indexes,functions,hosting,stora
 
 | Layer | Mechanism | File | What it enforces |
 |---|---|---|---|
-| **Layer 1** | **Firestore Security Rules** | [`firestore.rules`](../../firestore.rules) | Per-collection access control via `request.auth.uid` + custom claims check; helper functions (`isSignedIn`, `isAdmin`, `isOwner`, `hasCustomClaim`) |
+| **Layer 1** | **Firestore Security Rules** | [`firestore.rules`](../firestore.rules) | Per-collection access control via `request.auth.uid` + custom claims check; helper functions (`isSignedIn`, `isAdmin`, `isOwner`, `hasCustomClaim`) |
 | **Layer 2** | **Cloud Functions service accounts** with least-privilege IAM | `functions/src/auth_oncreate.ts` (sets custom claims) + IAM roles `roles/datastore.user`, `roles/cloudfunctions.invoker` | The server-side execution context; no default Compute Engine SA |
 | **Layer 3** | **Firebase App Check** (reCAPTCHA v3 for web) | `web/src/lib/firebase.ts` `initializeAppCheck()` | Client request attestation; blocks automated abuse before any Firestore call |
 
@@ -145,7 +145,7 @@ Per the All Things Agentic Hackathon **Fortified Enterprise Fleet** track sub-cr
 
 ## The 17-notebook collection (unchanged)
 
-The [`../notebooks/converted/`](../../notebooks/converted/) directory has the 17 Jupyter notebooks that walk through every pipeline + the Google ADK / AGUI / CopilotKit internals. See `notebooks/converted/README.md` for the full index.
+The [`../notebooks/converted/`](../notebooks/converted/) directory has the 17 Jupyter notebooks that walk through every pipeline + the Google ADK / AGUI / CopilotKit internals. See `notebooks/converted/README.md` for the full index.
 
 ## Files (post-migration)
 

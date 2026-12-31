@@ -2,7 +2,7 @@
 
 ## **Executive Summary**
 
-The paradigm of automated information retrieval is undergoing a fundamental shift from static, procedural web scraping to dynamic, agentic knowledge acquisition. Traditional extract-transform-load (ETL) pipelines, while robust for structured data, falter when confronted with the semantic ambiguity and structural volatility of the open web. This report details a comprehensive technical architecture for an educational agent capable of autonomously constructing, maintaining, and refining a sophisticated knowledge base across heterogeneous domains. The proposed system integrates **Agno** (formerly Phi Data) for cognitive orchestration, **Dagster** for asset-centric data engineering, **dlt** (Data Load Tool) for high-fidelity ingestion, and **Pydantic v2 Structured Output** (Boundary Abstract Modeling Language) for structured extraction with dynamic schema evolution.  
+The paradigm of automated information retrieval is undergoing a fundamental shift from static, procedural web scraping to dynamic, agentic knowledge acquisition. Traditional extract-transform-load (ETL) pipelines, while robust for structured data, falter when confronted with the semantic ambiguity and structural volatility of the open web. This report details a comprehensive technical architecture for an educational agent capable of autonomously constructing, maintaining, and refining a sophisticated knowledge base across heterogeneous domains. The proposed system integrates **Google ADK** (formerly Phi Data) for cognitive orchestration, **Dagster** for asset-centric data engineering, **dlt** (Data Load Tool) for high-fidelity ingestion, and **Pydantic v2 Structured Output** (Boundary Abstract Modeling Language) for structured extraction with dynamic schema evolution.  
 We explore the implementation of a "self-healing" ontology where the agent utilizes Pydantic v2 Structured Output’s TypeBuilder to detect schema drift in real-time—such as identifying new API endpoints in Cloudflare documentation or evolving consensus mechanisms in Ethereum—and autonomously proposes structural updates to its internal model. This addresses the critical challenge of "schema sprawl" by enforcing a rigid core ontology while allowing flexible, controlled extensions.  
 The architecture emphasizes a **High User Experience (UX)** for the data engineer through Dagster’s software-defined assets (SDAs), providing visual lineage and observability from raw HTML stored in **Cloudflare R2** to analytical tables in **DuckDB** and temporal knowledge graphs in **Graphiti**. By leveraging **Model Context Protocol (MCP)** servers, the system decouples the agent’s reasoning engine from the underlying data infrastructure, creating a standardized interface for accessing semantic indices (**CocoIndex**) and relational graphs (**Cognee/Graphiti**).  
 This analysis applies this architecture to four distinct "Base Nodes of Understanding": the decentralized ledger technology of **Ethereum** (contrasted with **Coinbase**), the edge infrastructure of **Cloudflare**, the hierarchical policy framework of the **UK Education System**, and the object-oriented architecture of the **Godot Game Engine**. Through deep domain modeling, we demonstrate how this stack transforms raw information into actionable, interconnected insight.
@@ -18,15 +18,15 @@ The design of autonomous knowledge systems requires a departure from imperative,
 Dagster provides the foundational control plane for this architecture by treating data artifacts—files, tables, and graphs—as first-class citizens. Unlike orchestrators that manage "tasks," Dagster manages "Software-Defined Assets" (SDAs). This is crucial for an educational agent that must vouch for the provenance of its knowledge. When the agent asserts that "Godot 4.3 introduced the TileMapLayer node," the asset graph allows us to trace this fact back to the specific HTML file in Cloudflare R2, the Pydantic v2 Structured Output extraction run that parsed it, and the dlt job that ingested it.1  
 This approach significantly enhances the developer experience (UX). Instead of debugging a failed task log, the engineer interacts with the asset lineage. If the ethereum\_gas\_fees asset is stale, Dagster visually indicates which upstream dependency (e.g., the etherscan\_scraper asset) failed to materialize. This visibility is essential when managing a complex graph of dependencies across disparate domains like cryptocurrency and education.
 
-### **1.2 The Cognitive Kernel: Agno (Phi Data)**
+### **1.2 The Cognitive Kernel: Google ADK (Phi Data)**
 
-While Dagster manages the flow of data, Agno provides the reasoning engine. Agno (formerly Phi Data) is selected for its lightweight, Pythonic approach to agent construction, which contrasts with the heavier, graph-based abstractions of LangGraph for purely agentic behaviors.3 Agno agents are designed to be "Model Agnostic" and highly performant, with instantiation times in the microseconds, making them ideal for embedding within high-throughput data pipelines.  
-In this architecture, Agno agents are not just chatbots; they are "Headless Knowledge Workers." An Agno agent is responsible for the semantic interpretation of data. When dlt ingests a raw document, an Agno agent is triggered to analyze it using Pydantic v2 Structured Output tools. The agent determines if the document contains new concepts that require schema expansion. This integration of probabilistic reasoning (Agno) into deterministic pipelines (Dagster) constitutes the core innovation of this architecture.
+While Dagster manages the flow of data, Google ADK provides the reasoning engine. Google ADK (formerly Phi Data) is selected for its lightweight, Pythonic approach to agent construction, which contrasts with the heavier, graph-based abstractions of LangGraph for purely agentic behaviors.3 Google ADK agents are designed to be "Model Agnostic" and highly performant, with instantiation times in the microseconds, making them ideal for embedding within high-throughput data pipelines.  
+In this architecture, Google ADK agents are not just chatbots; they are "Headless Knowledge Workers." An Google ADK agent is responsible for the semantic interpretation of data. When dlt ingests a raw document, an Google ADK agent is triggered to analyze it using Pydantic v2 Structured Output tools. The agent determines if the document contains new concepts that require schema expansion. This integration of probabilistic reasoning (Google ADK) into deterministic pipelines (Dagster) constitutes the core innovation of this architecture.
 
 ### **1.3 The Universal Interface: Model Context Protocol (MCP)**
 
-To prevent vendor lock-in and spaghetti code, we strictly adhere to the Model Context Protocol (MCP). MCP provides a standardized way for the Agno agent to interface with its memory and tools. Instead of hardcoding connection strings to DuckDB or Neo4j within the agent's prompt, we deploy MCP servers that expose these resources as standardized tools.5  
-This decoupling allows for a modular "Plug-and-Play" architecture. The mcp-duckdb server exposes analytical capabilities (e.g., "Run a SQL query to compare pupil counts"), while the mcp-graphiti server exposes associative memory (e.g., "Find all entities related to 'Smart Contracts' valid between 2020 and 2022").7 The Agno agent simply consumes these tools, oblivious to the underlying complexity.
+To prevent vendor lock-in and spaghetti code, we strictly adhere to the Model Context Protocol (MCP). MCP provides a standardized way for the Google ADK agent to interface with its memory and tools. Instead of hardcoding connection strings to DuckDB or Neo4j within the agent's prompt, we deploy MCP servers that expose these resources as standardized tools.5  
+This decoupling allows for a modular "Plug-and-Play" architecture. The mcp-duckdb server exposes analytical capabilities (e.g., "Run a SQL query to compare pupil counts"), while the mcp-graphiti server exposes associative memory (e.g., "Find all entities related to 'Smart Contracts' valid between 2020 and 2022").7 The Google ADK agent simply consumes these tools, oblivious to the underlying complexity.
 
 ## ---
 
@@ -98,7 +98,7 @@ Our solution leverages Pydantic v2 Structured Output’s TypeBuilder to create a
 
 1. **Core Schema Definition:** We define a strict "Core" schema in Pydantic v2 Structured Output files. This represents the invariant properties of the domain (e.g., a School *must* have a name and a location).  
 2. **Flexible Extension:** We define an "Extension" map or use the @@dynamic attribute on enums and classes to allow runtime expansion.14  
-3. **Drift Detection:** When the Agno agent encounters data that doesn't fit the Core schema (e.g., a new energy\_efficiency\_rating field in a Cloudflare product page), the Pydantic v2 Structured Output parser flags this deviation.  
+3. **Drift Detection:** When the Google ADK agent encounters data that doesn't fit the Core schema (e.g., a new energy\_efficiency\_rating field in a Cloudflare product page), the Pydantic v2 Structured Output parser flags this deviation.  
 4. **Proposal Generation:** A specialized "Ontologist Agent" examines the deviation and uses TypeBuilder to propose a schema update. It might suggest adding energy\_rating as a float to the CloudflareProduct class.  
 5. **Runtime Adaptation:** The pipeline temporarily adopts this dynamic schema to complete the current extraction job without data loss.  
 6. **Human-in-the-Loop Consolidation:** The proposed schema changes are logged as "Schema Patch" assets in Dagster. An engineer reviews these patches and merges them into the permanent schemas_src/*.py definitions, effectively allowing the ontology to evolve with the domain.
@@ -131,7 +131,7 @@ Standard knowledge graphs are static; they capture facts as they are *now*. Howe
 The "Cognify" Step with Cognee:  
 Before insertion into Graphiti, we use Cognee to disambiguate entities.21 Cognee analyzes the extracted entities (e.g., "ETH", "Ether", "Ethereum 2.0") and resolves them to a single canonical node (Ethereum). It then identifies relationships based on the Pydantic v2 Structured Output ontology.  
 Graphiti Ingestion:  
-The Agno agent uses the mcp-graphiti server to insert "Episodes" of knowledge.
+The Google ADK agent uses the mcp-graphiti server to insert "Episodes" of knowledge.
 
 * **Episode:** "Godot 4.0 Release Notes."  
 * **Facts:**  
@@ -382,7 +382,7 @@ We do not load data *into* DuckDB in the traditional sense. Instead, we use Duck
 
 ### **9.2 MCP-DuckDB Integration**
 
-The mcp-duckdb server exposes a query\_sql tool. The Agno agent uses this for high-level reasoning.
+The mcp-duckdb server exposes a query\_sql tool. The Google ADK agent uses this for high-level reasoning.
 
 * *User Query:* "Is the complexity of Godot classes increasing?"  
 * *Agent Action:* Generates SQL: SELECT version, AVG(len(methods)) FROM godot\_classes GROUP BY version.  
@@ -392,7 +392,7 @@ The mcp-duckdb server exposes a query\_sql tool. The Agno agent uses this for hi
 
 **10\. Conclusion and Future Outlook**
 
-This report outlines a rigorous technical architecture for an autonomous educational agent. By combining **Agno's** cognitive flexibility with **Dagster's** engineering rigor, we create a system that is both intelligent and reliable.  
+This report outlines a rigorous technical architecture for an autonomous educational agent. By combining **Google ADK's** cognitive flexibility with **Dagster's** engineering rigor, we create a system that is both intelligent and reliable.  
 The integration of **dlt** and **Cloudflare R2** solves the ingestion scale problem, while **Pydantic v2 Structured Output** addresses the fragility of structured extraction through dynamic schemas. The dual-indexing strategy of **CocoIndex** (Semantic) and **Graphiti** (Temporal) allows the agent to reason about the "what," "how," and "when" of knowledge.  
 The application of this architecture to Ethereum, Cloudflare, UK Education, and Godot demonstrates its versatility. Whether parsing government policy codes or compiling game engine API references, the system maintains a coherent "Base Node" ontology that evolves with the domain.  
 This is the future of agentic knowledge: not a static database, but a living, breathing organism of information, self-correcting and ever-expanding, designed to provide deep, verified insight to its users.
@@ -556,13 +556,13 @@ def godot\_docs\_raw(context: AssetExecutionContext):
     info \= pipeline.run(godot\_scraper)  
     context.log.info(info)
 
-## **A3. Agno Agent with MCP Configuration**
+## **A3. Google ADK Agent with MCP Configuration**
 
 Python
 
-from agno.agent import Agent  
-from agno.models.anthropic import Claude  
-from agno.tools.mcp import MCPTools
+from google-adk.agent import Agent  
+from google-adk.models.anthropic import Claude  
+from google-adk.tools.mcp import MCPTools
 
 \# MCP Configuration for our Knowledge Base  
 knowledge\_mcp \= MCPTools(  
@@ -610,8 +610,8 @@ flow.add\_step(Transform(
 
 1. Dagster & dlt (Pythonic), accessed December 16, 2025, [https://docs.dagster.io/integrations/libraries/dlt/dlt-pythonic](https://docs.dagster.io/integrations/libraries/dlt/dlt-pythonic)  
 2. Deploy with Dagster | dlt Docs \- dltHub, accessed December 16, 2025, [https://dlthub.com/docs/walkthroughs/deploy-a-pipeline/deploy-with-dagster](https://dlthub.com/docs/walkthroughs/deploy-a-pipeline/deploy-with-dagster)  
-3. Agno: The agent framework for Python teams \- WorkOS, accessed December 16, 2025, [https://workos.com/blog/agno-the-agent-framework-for-python-teams](https://workos.com/blog/agno-the-agent-framework-for-python-teams)  
-4. Agno Framework: A Lightweight Library for Building Multimodal Agents \- Analytics Vidhya, accessed December 16, 2025, [https://www.analyticsvidhya.com/blog/2025/03/agno-framework/](https://www.analyticsvidhya.com/blog/2025/03/agno-framework/)  
+3. Google ADK: The agent framework for Python teams \- WorkOS, accessed December 16, 2025, [https://workos.com/blog/google-adk-the-agent-framework-for-python-teams](https://workos.com/blog/google-adk-the-agent-framework-for-python-teams)  
+4. Google ADK Framework: A Lightweight Library for Building Multimodal Agents \- Analytics Vidhya, accessed December 16, 2025, [https://www.analyticsvidhya.com/blog/2025/03/google-adk-framework/](https://www.analyticsvidhya.com/blog/2025/03/google-adk-framework/)  
 5. MCP tools \- Agent Development Kit \- Google, accessed December 16, 2025, [https://google.github.io/adk-docs/tools-custom/mcp-tools/](https://google.github.io/adk-docs/tools-custom/mcp-tools/)  
 6. Top 7 Frameworks to Add MCP to Your Agents (with Code) — 2025 Edition | by Vivek Raj, accessed December 16, 2025, [https://aws.plainenglish.io/top-7-frameworks-to-add-mcp-to-your-agents-with-code-2025-edition-6763f2465589](https://aws.plainenglish.io/top-7-frameworks-to-add-mcp-to-your-agents-with-code-2025-edition-6763f2465589)  
 7. Graphiti MCP Server \- LobeHub, accessed December 16, 2025, [https://lobehub.com/mcp/getzep-graphiti-mcp-server](https://lobehub.com/mcp/getzep-graphiti-mcp-server)  

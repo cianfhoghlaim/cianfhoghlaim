@@ -149,7 +149,7 @@ _ROUTING: list[tuple[str, str, str]] = [
      "07-skills", "skills"),
     (r"^name:\s+crawl4ai-sdk|^name:\s+patchright|^name:\s+stagehand|^name:\s+modal|^name:\s+marimo",
      "07-skills", "skills"),
-    (r"^name:\s+pydantic-ai|^name:\s+agno|^name:\s+google-adk|^name:\s+cognee-sdk|^name:\s+graphiti-sdk",
+    (r"^name:\s+pydantic-ai|^name:\s+google-adk|^name:\s+cognee-sdk|^name:\s+graphiti-sdk",
      "07-skills", "skills"),
     (r"^name:\s+dagster-sdk|^name:\s+helsinki-opus-mt|^name:\s+nllb-200|^name:\s+m2m-100",
      "07-skills", "skills"),
@@ -189,7 +189,7 @@ _ROUTING: list[tuple[str, str, str]] = [
      "02-data-platform", "data_platform"),
 
     # -- 03-agents: agent frameworks
-    (r"^#\s*agno\b|^#\s*google-adk\b|^#\s*pydantic-ai\b|^#\s*copilotkit\b|agent\s+framework",
+    (r"^#\s*google-adk\b|^#\s*pydantic-ai\b|^#\s*copilotkit\b|agent\s+framework",
      "03-agents", "agents"),
     (r"^#\s*stagehand\b|^#\s*patchright\b|^#\s*colpali\b|^#\s*crawl4ai",
      "03-agents", "agents"),
@@ -267,7 +267,7 @@ _ROUTING: list[tuple[str, str, str]] = [
      "07-skills", "skills"),
     (r"^#\s*crawl4ai-sdk\.md|^#\s*patchright\.md|^#\s*stagehand\.md|^#\s*modal\.md|^#\s*marimo\.md",
      "07-skills", "skills"),
-    (r"^#\s*pydantic-ai\.md|^#\s*agno\.md|^#\s*google-adk\.md|^#\s*cognee-sdk\.md|^#\s*graphiti-sdk\.md",
+    (r"^#\s*pydantic-ai\.md|^#\s*google-adk\.md|^#\s*cognee-sdk\.md|^#\s*graphiti-sdk\.md",
      "07-skills", "skills"),
     (r"^#\s*dagster-sdk\.md|^#\s*helsinki-opus-mt\.md|^#\s*nllb-200\.md|^#\s*m2m-100\.md",
      "07-skills", "skills"),

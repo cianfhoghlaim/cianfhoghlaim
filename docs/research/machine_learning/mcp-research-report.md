@@ -652,15 +652,15 @@ claude mcp add --transport http linear https://mcp.linear.app
 - Automatically refreshed
 - No manual API key management required
 
-### 4.4 Integration with Python (Agno Framework)
+### 4.4 Integration with Python (Google ADK Framework)
 
-From the codebase at `/home/user/hackathon/infrastructure/compose/agno/`:
+From the codebase at `/home/user/hackathon/infrastructure/compose/google-adk/`:
 
 #### **Basic Agent with MCP Tools**
 
 ```python
-from agno.agent import Agent
-from agno.tools.mcp import MCPTools
+from google-adk.agent import Agent
+from google-adk.tools.mcp import MCPTools
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
@@ -683,9 +683,9 @@ async with stdio_client(server_params) as (read, write):
 #### **HTTP Transport with Anthropic Claude Model**
 
 ```python
-from agno.agent import Agent
-from agno.models.anthropic import Claude
-from agno.utils.models.claude import MCPServerConfiguration
+from google-adk.agent import Agent
+from google-adk.models.anthropic import Claude
+from google-adk.utils.models.claude import MCPServerConfiguration
 
 agent = Agent(
     model=Claude(
@@ -702,20 +702,20 @@ agent = Agent(
     markdown=True
 )
 
-agent.print_response("Tell me about https://github.com/agno-agi/agno", stream=True)
+agent.print_response("Tell me about https://github.com/google-adk-agi/google-adk", stream=True)
 ```
 
-#### **AgentOS with MCP Integration**
+#### **Google ADK App/Runner with MCP Integration**
 
 ```python
-from agno.agent import Agent
-from agno.db.sqlite import SqliteDb
-from agno.models.anthropic import Claude
-from agno.os import AgentOS
-from agno.tools.mcp import MCPTools
+from google-adk.agent import Agent
+from google-adk.db.sqlite import SqliteDb
+from google-adk.models.anthropic import Claude
+from google-adk.os import Google ADK App/Runner
+from google-adk.tools.mcp import MCPTools
 
 # Setup MCP tools
-mcp_tools = MCPTools(transport="streamable-http", url="https://docs.agno.com/mcp")
+mcp_tools = MCPTools(transport="streamable-http", url="https://docs.google-adk.com/mcp")
 
 # Create agent with MCP
 agent = Agent(
@@ -730,13 +730,13 @@ agent = Agent(
 )
 
 # Deploy as API
-agent_os = AgentOS(
+adk_runtime = Google ADK App/Runner(
     description="Support app with MCP Tools",
     agents=[agent]
 )
 
-app = agent_os.get_app()
-agent_os.serve(app="mcp_tools_example:app")  # Available at http://localhost:7777/docs
+app = adk_runtime.get_app()
+adk_runtime.serve(app="mcp_tools_example:app")  # Available at http://localhost:7777/docs
 ```
 
 ### 4.5 Integration with TypeScript/JavaScript
@@ -1686,7 +1686,7 @@ For **users**, MCP enables AI assistants that seamlessly access personal data an
 
 ### Codebase Examples
 This report references implementations from:
-- `/home/user/hackathon/infrastructure/compose/agno/cookbook/` (Python examples)
+- `/home/user/hackathon/infrastructure/compose/google-adk/cookbook/` (Python examples)
 - `/home/user/hackathon/web/base/default_tanstack_start/` (TypeScript examples)
 - `/home/user/hackathon/web/examples/vibesdk/worker/agents/tools/` (MCPManager implementation)
 

@@ -23,7 +23,7 @@ Canonical Layout
   Celtic fallback.
 * ``orchestration/``      — Dagster ``dg`` 1.13+ definitions (``dg.toml``),
   YAML Components, 5-stage ``defs/`` pipeline, and sensors.
-* ``agents/``             — Google ADK 2.16+, Agno 3.3+, Antigravity SDK &
+* ``agents/``             — Google ADK 2.16+, Antigravity SDK &
   Paseo client (``agents/antigravity_sdk/``), and runtime APIs.
 * ``notebooks/``          — Dual-mode reactive Marimo 0.26+ notebooks and
   ``00_control_panel.py``.

@@ -273,7 +273,7 @@ npm install langfuse
 ### Related Skills
 
 - [`ragas`](.skills/ragas/SKILL.md) - RAG evaluation framework
-- [`agno`](.skills/agno/SKILL.md) - Agent framework with observability
+- [`google-adk`](.skills/google-adk/SKILL.md) - Agent framework with observability
 - [`google-adk`](.skills/google-adk/SKILL.md) - Google's agent framework
 
 ## Live version (verified 2026-06-29, Agent 90)

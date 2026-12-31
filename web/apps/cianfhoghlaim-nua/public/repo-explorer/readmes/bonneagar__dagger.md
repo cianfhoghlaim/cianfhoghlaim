@@ -8,7 +8,7 @@ submodule at `ts_submodules/bonneagar/` and is called via cross-module
 composition for the control-plane glue (Komodo, Pangolin, Forgejo,
 Cloudflare).
 
-See [`openspec/changes/dagger-monorepo-integration/`](../../../openspec/changes/dagger-monorepo-integration/)
+See [`openspec/changes/archive/dagger-monorepo-integration/`](../../openspec/changes/archive/dagger-monorepo-integration/)
 for the full change spec, the spec deltas for the 6 existing dagger-*
 capabilities, and the deferred `dagger-blockchain` followup.
 
@@ -322,13 +322,13 @@ openspec validate dagger-monorepo-integration --strict
 
 ## Related docs
 
-- [`openspec/changes/dagger-monorepo-integration/`](../../../openspec/changes/dagger-monorepo-integration/) — the change proposal
-- [`openspec/specs/dagger-ci/`](../../../openspec/specs/dagger-ci/) — polyglot CI spec
-- [`openspec/specs/dagger-gitops/`](../../../openspec/specs/dagger-gitops/) — GitOps spec
-- [`openspec/specs/dagger-forgejo/`](../../../openspec/specs/dagger-forgejo/) — Forgejo spec
-- [`openspec/specs/dagger-komodo/`](../../../openspec/specs/dagger-komodo/) — Komodo spec
-- [`openspec/specs/dagger-cloudflare/`](../../../openspec/specs/dagger-cloudflare/) — Cloudflare spec
-- [`AGENTS.md`](../../../AGENTS.md) — agent protocols (Strict Secret Hydration, Landing the Plane)
+- [`openspec/changes/archive/dagger-monorepo-integration/`](../../openspec/changes/archive/dagger-monorepo-integration/) — the change proposal
+- `openspec/specs/dagger-ci/` — polyglot CI spec
+- `openspec/specs/dagger-gitops/` — GitOps spec
+- `openspec/specs/dagger-forgejo/` — Forgejo spec
+- `openspec/specs/dagger-komodo/` — Komodo spec
+- `openspec/specs/dagger-cloudflare/` — Cloudflare spec
+- [`AGENTS.md`](../../AGENTS.md) — agent protocols (Strict Secret Hydration, Landing the Plane)
 - [`infrastructure/AGENTS.md`](../AGENTS.md) — infra-agent protocols (Gold-Standard stack pattern)
 - [`infrastructure/stacks/GOLD_STANDARD.md`](../stacks/GOLD_STANDARD.md) — 5-file stack pattern
 - [`ts_submodules/bonneagar/README.md`](ts_submodules/bonneagar/README.md) — the preserved TS submodule
@@ -340,4 +340,4 @@ openspec validate dagger-monorepo-integration --strict
 BUSL-1.1 — non-commercial, cultural preservation, and academic research
 use permitted within Ireland, UK, EU, Commonwealth, and aligned
 jurisdictions. Transitions to AGPL-3.0 after 4 years.
-See [`LICENSE.md`](../../../LICENSE.md).
+See [`LICENSE.md`](../../LICENSE.md).

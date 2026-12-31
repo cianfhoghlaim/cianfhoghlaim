@@ -8,9 +8,9 @@
 #
 # The 12 agents:
 # - 1 custom (root_agent)
-# - 8 ADK (curriculum, translation, corpus, research, geospatial,
-#   statistics, curriculum_comparison, mcp_curriculum)
-# - 3 Agno (education_research, bunchloch_research, agui_curriculum)
+# - 11 Google ADK 2.16+ (curriculum, translation, corpus, research, geospatial,
+#   statistics, curriculum_comparison, mcp_curriculum, education_research,
+#   bunchloch_research, agui_curriculum)
 ---
 type: dagster.DefsFolderComponent
 attributes: {}

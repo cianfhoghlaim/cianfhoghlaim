@@ -1,7 +1,7 @@
 # docs/source-policy — Per-Source Context-Aware Documentation
 
 > Per the
-> [`openspec/changes/cianchosaint-source-policy-v1/`](../../openspec/changes/cianchosaint-source-policy-v1/specs/cianchosaint-source-policy/spec.md)
+> [`openspec/changes/cianchosaint-source-policy-v1/`](../../../../openspec/changes/archive/2026-08-23-cianchosaint-source-policy-v1/specs/cianchosaint-source-policy/spec.md)
 > spec.
 
 ## What this is
@@ -51,35 +51,35 @@ single human-readable mirror that the per-source policy index + the
 ## Cross-references
 
 - The canonical spec:
-  [`openspec/specs/cianchosaint-source-policy/spec.md`](../../openspec/specs/cianchosaint-source-policy/spec.md)
+  [`openspec/specs/cianchosaint-source-policy/spec.md`](../../../../openspec/specs/cianchosaint-source-policy/spec.md)
 - The CocoIndex v1 App that builds the per-source policy index:
   [`cocoindex_flows/cianchosaint/source_policy_aggregator.py`](../../cocoindex_flows/cianchosaint/source_policy_aggregator.py)
 - The Pydantic v2 + HF Transformers extraction function:
-  [`schemas_src/cianchosaint/processing/source_policy_extraction.py`](../../schemas_src/cianchosaint/processing/source_policy_extraction.py)
+  `schemas_src/cianchosaint/processing/source_policy_extraction.py`
 - The AG-UI event type:
-  [`web/packages/ui-kit/src/source-policy-view.ts`](../../web/packages/ui-kit/src/source-policy-view.ts)
+  `web/packages/ui-kit/src/source-policy-view.ts`
 - The Convex table:
-  [`web/packages/db/src/source-policy-schemas.ts`](../../web/packages/db/src/source-policy-schemas.ts)
+  `web/packages/db/src/source-policy-schemas.ts`
 - The React component:
-  [`web/packages/ui-kit/src/components/SourcePolicyCard.tsx`](../../web/packages/ui-kit/src/components/SourcePolicyCard.tsx)
+  `web/packages/ui-kit/src/components/SourcePolicyCard.tsx`
 - The per-constituency DLT source spec:
-  [`openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md`](../../openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md)
+  [`openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md`](../../../../openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md)
 - The political party pipeline spec:
-  [`openspec/specs/cianchosaint-political-party-pipeline/spec.md`](../../openspec/specs/cianchosaint-political-party-pipeline/spec.md)
+  [`openspec/specs/cianchosaint-political-party-pipeline/spec.md`](../../../../openspec/specs/cianchosaint-political-party-pipeline/spec.md)
 - The intelligence agency pipeline spec:
-  [`openspec/specs/cianchosaint-intelligence-agency-pipeline/spec.md`](../../openspec/specs/cianchosaint-intelligence-agency-pipeline/spec.md)
+  [`openspec/specs/cianchosaint-intelligence-agency-pipeline/spec.md`](../../../../openspec/specs/cianchosaint-intelligence-agency-pipeline/spec.md)
 - The OSINT allowlist:
   [`dlt_sources/cianchosaint/common/osint_allowlist.yaml`](../../dlt_sources/cianchosaint/common/osint_allowlist.yaml)
 - The cohort registry:
   [`dlt_sources/cianchosaint/_cross/per_constituency_cohort_registry.py`](../../dlt_sources/cianchosaint/_cross/per_constituency_cohort_registry.py)
 - The Pydantic v2 schemas (`schemas_src/`) spec:
-  [`openspec/specs/cianchosaint-structured-schemas/spec.md`](../../openspec/specs/cianchosaint-structured-schemas/spec.md)
+  [`openspec/specs/cianchosaint-structured-schemas/spec.md`](../../../../openspec/specs/cianchosaint-structured-schemas/spec.md)
 - The AG-UI events spec:
-  [`openspec/specs/cianchosaint-ag-ui-event-types/spec.md`](../../openspec/specs/cianchosaint-ag-ui-event-types/spec.md)
+  [`openspec/specs/cianchosaint-ag-ui-event-types/spec.md`](../../../../openspec/specs/cianchosaint-ag-ui-event-types/spec.md)
 - The Convex schemas spec:
-  [`openspec/specs/cianchosaint-convex-schemas/spec.md`](../../openspec/specs/cianchosaint-convex-schemas/spec.md)
+  [`openspec/specs/cianchosaint-convex-schemas/spec.md`](../../../../openspec/specs/cianchosaint-convex-schemas/spec.md)
 - The source catalogue spec:
-  [`openspec/specs/cianchosaint-source-catalogue/spec.md`](../../openspec/specs/cianchosaint-source-catalogue/spec.md)
+  [`openspec/specs/cianchosaint-source-catalogue/spec.md`](../../../../openspec/specs/cianchosaint-source-catalogue/spec.md)
 
 ## Licence
 

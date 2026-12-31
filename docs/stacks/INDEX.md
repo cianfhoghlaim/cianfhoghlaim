@@ -17,7 +17,7 @@
 | Stack | compose | sidecar | secrets | pangolin | blueprint | env.example | komodo.toml |
 |------|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | actual | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| agent-os | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| adk-web | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | audiobookshelf | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | backrest | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | beszel | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -113,7 +113,7 @@
 ## CRITICALS
 
 actual: missing-doc
-agent-os: missing-doc
+adk-web: missing-doc
 audiobookshelf: missing-doc
 backrest: missing-doc
 beszel: missing-doc

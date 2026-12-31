@@ -1,78 +1,22 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-27T07:14:13.669Z",
-  "commit": "57f4c3cc0",
-  "readme_count": 508,
+  "generated_at": "2026-12-31T14:40:44.650Z",
+  "commit": "a145e883c",
+  "readme_count": 509,
   "truncated_readmes": [],
-  "skipped_dir_count": 737,
-  "skipped_file_count": 569,
+  "skipped_dir_count": 748,
+  "skipped_file_count": 563,
   "skipped_dirs": [
     {
       "path": "__pycache__",
       "reason": "excluded_rule"
     },
     {
-      "path": "_dormant_international/cocoindex_flows/american_nations/__pycache__",
+      "path": "_dormant_international",
       "reason": "excluded_rule"
     },
     {
-      "path": "_dormant_international/cocoindex_flows/american_nations/united_states/__pycache__",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "_dormant_international/cocoindex_flows/commonwealth/__pycache__",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "_dormant_international/cocoindex_flows/commonwealth/canada/provinces/quebec/__pycache__",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "_dormant_international/cocoindex_flows/commonwealth/nigeria/__pycache__",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "_dormant_international/cocoindex_flows/commonwealth_cross/__pycache__",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "_dormant_international/cocoindex_flows/european_nations/__pycache__",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "_dormant_international/cocoindex_flows/european_nations_cross/__pycache__",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "_dormant_international/cocoindex_flows/european_union/__pycache__",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "_dormant_international/cocoindex_flows/media/brezhoneg/__pycache__",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "_dormant_international/dlt_sources/american_nations/__pycache__",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "_dormant_international/dlt_sources/ciancheiltis/en_ga_eu/__pycache__",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "_dormant_international/dlt_sources/commonwealth/__pycache__",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "_dormant_international/dlt_sources/european_nations/__pycache__",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "_dormant_international/dlt_sources/european_union/__pycache__",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "_dormant_international/orchestration/defs/2_materials/eu_multilingual/__pycache__",
+      "path": ".agents/hooks/__pycache__",
       "reason": "excluded_rule"
     },
     {
@@ -256,10 +200,6 @@
       "reason": "excluded_rule"
     },
     {
-      "path": "agents/api/agent_os/__pycache__",
-      "reason": "excluded_rule"
-    },
-    {
       "path": "agents/contracts/__pycache__",
       "reason": "excluded_rule"
     },
@@ -328,46 +268,6 @@
       "reason": "excluded_rule"
     },
     {
-      "path": "baml_client/__pycache__",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "baml_client/baml_client/__pycache__",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "baml_src/__pycache__",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "baml_src/_shared/__pycache__",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "baml_src/british_isles/_shared/__pycache__",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "baml_src/british_isles/isle_of_man/__pycache__",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "baml_src/british_isles/northern_ireland/__pycache__",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "baml_src/british_isles/republic_of_ireland/__pycache__",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "baml_src/british_isles/scotland/__pycache__",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "baml_src/tuatha/__pycache__",
-      "reason": "excluded_rule"
-    },
-    {
       "path": "bonneagar/__pycache__",
       "reason": "excluded_rule"
     },
@@ -433,6 +333,10 @@
     },
     {
       "path": "bonneagar/stacks/lakehouse/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "bonneagar/stacks/locket/__pycache__",
       "reason": "excluded_rule"
     },
     {
@@ -629,6 +533,10 @@
     },
     {
       "path": "dlt_sources/british_isles/crown_dependencies/jersey/medicine/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "dlt_sources/british_isles/elections/__pycache__",
       "reason": "excluded_rule"
     },
     {
@@ -1072,6 +980,10 @@
       "reason": "excluded_rule"
     },
     {
+      "path": "meaisinfhoghlaim/nlp/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
       "path": "meaisinfhoghlaim/ocr/__pycache__",
       "reason": "excluded_rule"
     },
@@ -1220,11 +1132,19 @@
       "reason": "excluded_rule"
     },
     {
+      "path": "orchestration/defs/1_ingestion/elections_2027/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
       "path": "orchestration/defs/1_ingestion/external_drives/__pycache__",
       "reason": "excluded_rule"
     },
     {
       "path": "orchestration/defs/1_ingestion/instagram_case_study/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "orchestration/defs/1_ingestion/ios_backups/__pycache__",
       "reason": "excluded_rule"
     },
     {
@@ -1432,6 +1352,10 @@
       "reason": "excluded_rule"
     },
     {
+      "path": "orchestration/healer/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
       "path": "orchestration/pipelines/__pycache__",
       "reason": "excluded_rule"
     },
@@ -1540,6 +1464,10 @@
       "reason": "excluded_rule"
     },
     {
+      "path": "packages/structured-output/src/cianfhoghlaim/structured_output/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
       "path": "packages/theming/src/cianfhoghlaim/theming/__pycache__",
       "reason": "excluded_rule"
     },
@@ -1549,6 +1477,18 @@
     },
     {
       "path": "packages/web3-credentials/tests/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "schemas_src/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "schemas_src/_shared/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "schemas_src/extractors/__pycache__",
       "reason": "excluded_rule"
     },
     {
@@ -1812,11 +1752,19 @@
       "reason": "excluded_rule"
     },
     {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/critical_infrastructure/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
       "path": "sruth/cianchosaint/dlt_sources/cianchosaint/crown_dependencies/__pycache__",
       "reason": "excluded_rule"
     },
     {
       "path": "sruth/cianchosaint/dlt_sources/cianchosaint/crypto_forensics/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/cyber_defence/__pycache__",
       "reason": "excluded_rule"
     },
     {
@@ -1841,6 +1789,14 @@
     },
     {
       "path": "sruth/cianchosaint/dlt_sources/cianchosaint/ni/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/oversight_and_devolved/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/cianchosaint/policy_alignment/__pycache__",
       "reason": "excluded_rule"
     },
     {
@@ -2005,6 +1961,50 @@
     },
     {
       "path": "sruth/cianchosaint/dlt_sources/official_media_cianchosaint/wls/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/road_safety/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/dlt_sources/road_safety/open_feeds/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/meaisinfhoghlaim/apple_field_devices/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/meaisinfhoghlaim/crypto_custody/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/meaisinfhoghlaim/datasite/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/meaisinfhoghlaim/federated/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/meaisinfhoghlaim/hmgcc_poc/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/meaisinfhoghlaim/intranet_governance/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/meaisinfhoghlaim/investigator_workbench/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/meaisinfhoghlaim/multimodal_forensics/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "sruth/cianchosaint/meaisinfhoghlaim/road_policing_forensics/__pycache__",
       "reason": "excluded_rule"
     }
   ]

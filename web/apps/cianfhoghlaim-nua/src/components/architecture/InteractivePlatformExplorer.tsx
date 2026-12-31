@@ -294,7 +294,7 @@ const INTERACTIVE_TRACES = [
         node: "ADK (:8020) · Paseo (:6767) · Hono (:4010)",
         summary:
           "Dispatches across Gemini 4 Carbon/Neon/Hydrogen, Gemini Decisions API (1,000-criteria scoring), Live API voice, or Local Gemma 4.",
-        surface: "agents/adk/ · agents/agno/ · bonneagar/stacks/paseo/",
+        surface: "agents/adk/ · agents/antigravity_sdk/ · bonneagar/stacks/{adk-web,paseo}/",
       },
       {
         title: "Bounded A2UI v1.0 & Bombadil LTL Gate",

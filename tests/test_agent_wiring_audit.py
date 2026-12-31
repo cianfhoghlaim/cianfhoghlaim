@@ -1,9 +1,8 @@
 """Direct-import audit for the 12-agent fleet.
 
-Verifies that NONE of the 12 agent modules (in ``agents/adk/`` or
-``agents/agno/``) import ``langfuse_client``, ``cognee_client``,
-``letta_client``, ``graphiti_client``, ``falkordb_client``, or
-``memgraph_client`` directly. They MUST consume the canonical
+Verifies that NONE of the agent modules (in ``agents/adk/``) import
+``langfuse_client``, ``cognee_client``, ``letta_client``,
+``graphiti_client``, ``falkordb_client``, or ``memgraph_client`` directly. They MUST consume the canonical
 wire-up module (``agents/wiring.py``) which uses
 ``get_default_memory_layer()`` and ``attach_observability()``
 internally.
@@ -35,7 +34,7 @@ def _iter_agent_modules() -> list[Path]:
     """Return the paths of the 12 main agent modules."""
     base = Path(__file__).resolve().parent.parent / "agents"
     modules: list[Path] = []
-    for sub in ("adk", "agno"):
+    for sub in ("adk",):
         sub_path = base / sub
         if not sub_path.exists():
             continue

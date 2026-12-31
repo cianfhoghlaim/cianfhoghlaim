@@ -4,7 +4,7 @@
 
 The Layer 10 of the 10-layer pull-based sync architecture. Validates the
 188 agent files + the 12-agent fleet + the 8 NCCA subject specialists
-across 7 agent subdirs (agents/ + agents/adk/ + agents/agno/ +
+across 7 agent subdirs (agents/ + agents/adk/ + agents/google-adk/ +
 agents/api/ + agents/tools/ + agents/tuatha/ + agents/meaisinfhoghlaim/).
 
 Agent definition drift is silent: when a developer adds a new agent to

@@ -54,7 +54,7 @@ This analysis explores the design patterns, data models, extension points, and c
 - Content Filtering & Post-Processing
 - Browser Profiling & Session Management
 - Provider Customization (LLM)
-- Integration Points (dlt, Docling, Agno)
+- Integration Points (dlt, Docling, Google ADK)
 
 #### 4. COMMON USAGE PATTERNS (Section 4.1-4.10)
 1. Basic Content Extraction
@@ -166,7 +166,7 @@ The framework centers on a single, comprehensive output object:
 | Vector DB | Direct | Use `extracted_data` or markdown |
 | LLM/RAG | Direct | Use `fit_markdown` |
 | Document Processor | Custom | Post-process result |
-| AI Agent | Tool | Agno Crawl4aiTools wrapper |
+| AI Agent | Tool | Google ADK Crawl4aiTools wrapper |
 
 ---
 

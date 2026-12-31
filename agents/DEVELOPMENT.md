@@ -6,7 +6,7 @@
 
 1. **Choose the Domain Subpackage**:
    - Google ADK (`agents/adk/{orchestrators,curriculum,domain,research,stages,tuatha_mmo,media,operator}/`)
-   - Agno Team (`agents/agno/`)
+   - Google Antigravity SDK / Paseo (`agents/antigravity_sdk/`)
    - NCCA Subject Specialist (`agents/tuatha/`)
    - Educational Specialist (`agents/meaisinfhoghlaim/educational/`)
 2. **Add Routing Keywords**: Add domain keywords in `agents/core/routing.py` (`ROUTING_KEYWORDS`).

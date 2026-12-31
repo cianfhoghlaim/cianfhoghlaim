@@ -5,11 +5,11 @@
 [![Build Status](https://github.com/bpbradley/locket/actions/workflows/ci.yml/badge.svg)](https://github.com/bpbradley/locket/actions)
 [![Crates.io](https://img.shields.io/crates/v/locket.svg)](https://crates.io/crates/locket)
 [![Docker](https://img.shields.io/github/v/release/bpbradley/locket?sort=semver&label=docker&logo=docker)](https://github.com/bpbradley/locket/pkgs/container/locket)
-[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL%203.0-blue.svg)](LICENSE)
+![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL%203.0-blue.svg) (`LICENSE`)
 
 1. [Overview](#overview)
 1. [Supported Providers](#providers)
-1. [Full Configuration](./docs/CONFIGURATION.md)
+1. Full Configuration (`./docs/CONFIGURATION.md`)
 1. [Roadmap](#roadmap)
 
 ## Overview
@@ -22,9 +22,9 @@ Currently, locket operates in two modes for two distinct purposes.
 
 ## Providers
 
-1. [1password Connect](./docs/providers/connect.md)
-2. [1password Service Accounts](./docs/providers/op.md)
-3. [Bitwarden Secrets Manager](./docs/providers/bws.md)
+1. 1password Connect (`./docs/providers/connect.md`)
+2. 1password Service Accounts (`./docs/providers/op.md`)
+3. Bitwarden Secrets Manager (`./docs/providers/bws.md`)
 
 > [!TIP]
 > Each provider has its own docker image for sidecar mode, if a slim version is preferred. The `latest` tag bundles all providers and their respective dependencies. But a provider specific tag like `locket:connect` is only about 4MB and has no extra dependencies besides what is needed for the connect provider.
@@ -44,7 +44,7 @@ Your secrets will all be injected according to the provided configuration, and a
 > [!TIP] 
 > By default, locket will also *watch* for changes to your secret reference files, and will reflect those changes immediately to the configured output. So if you have an application which supports a dynamic config file with hot-reloading, you can manage this with locket directly without downtime. If you dont want files watched, simply use `--mode=park` to inject once and then hang out (to keep the process alive for healthchecks). Or use `--mode=one-shot` to do a single inject and exit.
 
-A full configuration reference for all available options is provided in [`docs/run.md`](./docs/run.md)
+A full configuration reference for all available options is provided in `docs/run.md`
 
 ```yaml
 services:
@@ -129,7 +129,7 @@ volumes:
 
  locket can be installed as a docker CLI plugin, and be used as a [Docker Compose provider service](https://docs.docker.com/compose/how-tos/provider-services/). In this mode, locket manages the `compose up` lifecycle. Every time `docker compose up` is called, `locket compose up` is first called by Docker, where locket will take provided secret references and set them as environment variables in the dependent container.
 
- A full configuration reference for all available options is provided in [`docs/compose.md`](./docs/compose.md)
+ A full configuration reference for all available options is provided in `docs/compose.md`
 
 ```yaml
 ---

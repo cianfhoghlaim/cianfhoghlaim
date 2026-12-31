@@ -163,7 +163,7 @@ CrawlerRunConfig(
 - **Vector DBs:** LanceDB, pgvector (for semantic search)
 - **AI Models:** Direct input for RAG, fine-tuning
 - **Document Processors:** Docling (complex PDFs), Unstract (structured extraction)
-- **AI Agents:** Agno, LangChain (agentic workflows)
+- **AI Agents:** Google ADK, LangChain (agentic workflows)
 
 ---
 
@@ -271,7 +271,7 @@ load_info = pipeline.run(web_crawler())
 
 - `/home/user/hackathon/CRAWL4AI_ANALYSIS.md` - Comprehensive 758-line analysis
 - `/home/user/hackathon/research/pdf/ingestion/crawl4ai_dlt.md` - Integration with dlt tutorial
-- `/home/user/hackathon/infrastructure/compose/agno/cookbook/tools/crawl4ai_tools.py` - Agno integration example
+- `/home/user/hackathon/infrastructure/compose/google-adk/cookbook/tools/crawl4ai_tools.py` - Google ADK integration example
 
 ---
 

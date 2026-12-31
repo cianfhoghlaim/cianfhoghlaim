@@ -352,7 +352,7 @@ class BrowserToolRegistry:
 
     def get_for_framework(
         self,
-        framework: Literal["adk", "agno", "pydantic_ai", "raw"],
+        framework: Literal["adk", "pydantic_ai", "raw"],
         categories: list[str] | None = None,
     ) -> list[Any]:
         """Get tools adapted for a specific framework.
@@ -372,8 +372,6 @@ class BrowserToolRegistry:
             return [t.func for t in tools]
         elif framework == "adk":
             return self._adapt_for_adk(tools)
-        elif framework == "agno":
-            return self._adapt_for_agno(tools)
         elif framework == "pydantic_ai":
             return self._adapt_for_pydantic_ai(tools)
         else:
@@ -386,25 +384,6 @@ class BrowserToolRegistry:
             return [FunctionTool(t.func) for t in tools]
         except ImportError:
             # Return raw functions if ADK not installed
-            return [t.func for t in tools]
-
-    def _adapt_for_agno(self, tools: list[ToolDefinition]) -> list[Any]:
-        """Adapt tools for Agno.
-
-        Agno uses function tools directly with @tool decorator or via Function.
-        """
-        try:
-            from agno.tools.function import Function
-            return [
-                Function(
-                    name=t.name.replace(".", "_"),
-                    entrypoint=t.func,
-                    description=t.description,
-                )
-                for t in tools
-            ]
-        except ImportError:
-            # Return raw functions if Agno not installed
             return [t.func for t in tools]
 
     def _adapt_for_pydantic_ai(self, tools: list[ToolDefinition]) -> list[Any]:

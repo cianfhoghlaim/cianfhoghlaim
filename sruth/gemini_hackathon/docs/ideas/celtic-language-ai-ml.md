@@ -308,14 +308,14 @@ All from techiaith (Bangor University):
 
 ---
 
-## Appendix A: Agno Agent Implementation Blueprint
+## Appendix A: Google ADK Agent Implementation Blueprint
 
-For building Irish language AI agents using the Agno framework.
+For building Irish language AI agents using the Google ADK framework.
 
 ### Agent Architecture
 
 The neuro-symbolic pipeline fuses LMMs with Knowledge Graphs:
-- **Agno** as the agentic control plane (~3μs agent instantiation)
+- **Google ADK** as the agentic control plane (~3μs agent instantiation)
 - **Pydantic v2 + HF Transformers** for schema-enforced structured output
 - **Cognee** for semantic graph construction
 - **Cocoindex** for incremental ETL
@@ -323,8 +323,8 @@ The neuro-symbolic pipeline fuses LMMs with Knowledge Graphs:
 ### Agent Team Topology
 
 ```python
-from agno.agent import Agent
-from agno.models.openai.like import OpenAILike
+from google-adk.agent import Agent
+from google-adk.models.openai.like import OpenAILike
 
 # Irish Language Agent Configuration
 irish_llm = OpenAILike(
@@ -347,7 +347,7 @@ chief_agent = Agent(
 ### Vision MCP Integration
 
 ```python
-from agno.tools.mcp import MCPTools
+from google-adk.tools.mcp import MCPTools
 
 vision_mcp_tools = MCPTools(
     command="npx", args=["-y", "@vision/mcp-server"], env={"API_KEY": os.getenv("VISION_API_KEY")}

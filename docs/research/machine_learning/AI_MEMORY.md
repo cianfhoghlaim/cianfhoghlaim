@@ -14,7 +14,7 @@ This document covers agent frameworks, knowledge graphs, and AI memory systems f
 ## Table of Contents
 
 1. [Overview: AI Memory Architecture](#overview-ai-memory-architecture)
-2. [Agno AgentOS](#agno-agentos)
+2. [Google ADK Runtime](#google-adk-agentos)
 3. [Pydantic v2 Structured Output: Structured LLM Outputs](#structured-output-structured-llm-outputs)
 4. [Cognee: AI Memory Engine](#cognee-ai-memory-engine)
 5. [CocoIndex: AI-Native Indexing](#cocoindex-ai-native-indexing)
@@ -33,7 +33,7 @@ The AI memory stack combines agent frameworks with knowledge stores to provide L
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                   Agent Orchestration                       │
-│                   (Agno AgentOS + Pydantic v2 Structured Output)                     │
+│                   (Google ADK Runtime + Pydantic v2 Structured Output)                     │
 └─────────────────────────┬───────────────────────────────────┘
                           │
                           │ MCP / Tool Calls
@@ -66,16 +66,16 @@ The AI memory stack combines agent frameworks with knowledge stores to provide L
 
 | Component | Role | Strengths |
 |-----------|------|-----------|
-| **Agno AgentOS** | Agent runtime & orchestration | MCP support, 20+ vector DB connectors |
+| **Google ADK Runtime** | Agent runtime & orchestration | MCP support, 20+ vector DB connectors |
 | **Pydantic v2 Structured Output** | Structured LLM outputs | Type-safe prompts, schema enforcement |
 | **Cognee** | Memory retrieval engine | Hybrid search, GraphRAG, MCP server |
 | **CocoIndex** | Indexing pipeline | Incremental updates, custom extraction |
 
 ---
 
-## Agno AgentOS
+## Google ADK Runtime
 
-Agno's AgentOS is a framework for building multi-agent systems with shared memory and external tool access.
+Google ADK's Google ADK App/Runner is a framework for building multi-agent systems with shared memory and external tool access.
 
 ### Key Features
 
@@ -87,8 +87,8 @@ Agno's AgentOS is a framework for building multi-agent systems with shared memor
 ### MCP Integration
 
 ```python
-from agno.agent import Agent
-from agno.models.openai import OpenAIChat
+from google-adk.agent import Agent
+from google-adk.models.openai import OpenAIChat
 
 # Enable MCP server for agent control
 agent = Agent(
@@ -105,8 +105,8 @@ agent = Agent(
 ### Knowledge Base Integration
 
 ```python
-from agno.knowledge import KnowledgeBase
-from agno.vectordb import LanceDBClient
+from google-adk.knowledge import KnowledgeBase
+from google-adk.vectordb import LanceDBClient
 
 # Connect to LanceDB for semantic search
 knowledge = KnowledgeBase(
@@ -172,8 +172,8 @@ from cianfhoghlaim.structured_output import StructuredModel, structured_extracto
 ### Agent with Pydantic v2 Structured Output Schema
 
 ```python
-from agno.agent import Agent
-from agno.models.openai import OpenAIChat
+from google-adk.agent import Agent
+from google-adk.models.openai import OpenAIChat
 
 repo_analyzer = Agent(
     name="RepoAnalyzer",
@@ -310,7 +310,7 @@ result = cognee.search(
 cognee serve --port 8080
 
 # Any MCP-compliant agent can now query Cognee
-# Claude, Cursor, or Agno AgentOS agents
+# Claude, Cursor, or Google ADK Runtime agents
 ```
 
 ---
@@ -568,11 +568,11 @@ For production deployments, consider a **dual-engine architecture** for graph st
 
 ## Integration Patterns
 
-### Pattern 1: AgentOS + Cognee via MCP
+### Pattern 1: Google ADK App/Runner + Cognee via MCP
 
 ```python
-from agno.agent import Agent
-from agno.tools import MCPTool
+from google-adk.agent import Agent
+from google-adk.tools import MCPTool
 
 # Connect to Cognee's MCP server
 cognee_tool = MCPTool(
@@ -593,12 +593,12 @@ agent = Agent(
 response = agent.run("What features does CocoIndex support?")
 ```
 
-### Pattern 2: AgentOS + CocoIndex + Custom Graph Tool
+### Pattern 2: Google ADK App/Runner + CocoIndex + Custom Graph Tool
 
 ```python
-from agno.agent import Agent
-from agno.knowledge import KnowledgeBase
-from agno.vectordb import LanceDBClient
+from google-adk.agent import Agent
+from google-adk.knowledge import KnowledgeBase
+from google-adk.vectordb import LanceDBClient
 
 # Connect to CocoIndex-populated LanceDB
 knowledge = KnowledgeBase(
@@ -690,7 +690,7 @@ End-to-end workflow for analyzing local Git repositories.
                                                       │
                                                       ▼
 ┌─────────────────────────────────────────────────────────────────┐
-│                      4. Agno + Pydantic v2 Structured Output                             │
+│                      4. Google ADK + Pydantic v2 Structured Output                             │
 │  ┌─────────────────┐    ┌─────────────────┐    ┌─────────────┐ │
 │  │ Summarize Code  │───▶│ Review Docs     │───▶│ Conclusions │ │
 │  └─────────────────┘    └─────────────────┘    └─────────────┘ │
@@ -783,11 +783,11 @@ repomix --compress
 # Output: repomix-output.xml (single AI-friendly file)
 ```
 
-### Step 4: Analyze with Agno + Pydantic v2 Structured Output
+### Step 4: Analyze with Google ADK + Pydantic v2 Structured Output
 
 ```python
-from agno.agent import Agent
-from agno.models.openai import OpenAIChat
+from google-adk.agent import Agent
+from google-adk.models.openai import OpenAIChat
 
 # Load Repomix output
 with open("repomix-output.xml") as f:
@@ -870,10 +870,10 @@ result = repo_analyzer.run(repo_context)
 ## References
 
 **Sources:**
-- agents-knowledge-management.md (AgentOS, Pydantic v2 Structured Output, Cognee, CocoIndex integration)
+- agents-knowledge-management.md (Google ADK App/Runner, Pydantic v2 Structured Output, Cognee, CocoIndex integration)
 
 **External:**
-- [Agno Documentation](https://docs.agno.com)
+- [Google ADK Documentation](https://docs.google-adk.com)
 - [Pydantic v2 Structured Output Documentation](https://docs.pydantic.dev/latest/concepts/json_schema/)
 - [Cognee Documentation](https://www.cognee.ai)
 - [CocoIndex Documentation](https://cocoindex.io/docs)

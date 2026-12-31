@@ -26,7 +26,7 @@ Use when you need to:
   long-running operations"
 - "DLT → LanceDB pipeline in a notebook (with `RRFReranker`)"
 - "Deploy a marimo notebook to Cloudflare Workers + Container"
-- "Wire a marimo chat to Google ADK + google-genai / Agno / OpenAI"
+- "Wire a marimo chat to Google ADK + google-genai / Google ADK / OpenAI"
 - "Add a `mo.ui.chat` with `allow_attachments=[...]`"
 
 ## Mental model
@@ -293,7 +293,7 @@ def register_mcp_tool():
 `@app.setup` runs once at notebook load. Use it for `load_dotenv()`,
 DB connection setup, MCP tool registration, etc.
 
-## `mo.ui.chat` with Google ADK + google-genai / Agno
+## `mo.ui.chat` with Google ADK + google-genai / Google ADK
 
 ```python
 @app.cell

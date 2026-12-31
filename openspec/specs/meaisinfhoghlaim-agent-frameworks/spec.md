@@ -5,13 +5,13 @@
 `meaisinfhoghlaim-agent-frameworks` is a capability of the Cianfhoghlaim
 platform. The corresponding source code lives at
 `cianfhoghlaim/agents/` (12 specialised agents) and
-`cianfhoghlaim/agents/{adk,agno}/` (the application-layer CopilotKit / AG-UI
+`cianfhoghlaim/agents/{adk,google-adk}/` (the application-layer CopilotKit / AG-UI
 facades). See `docs/00_index.md` for the quadrant map and
 `docs/00-core/CLAUDE.md` for the project identity.
 
 This spec was created by the `openspec-consolidation-and-readme-refresh`
 change and supersedes the old `agent-frameworks` spec (which described
-the Agno + Google ADK + LiteLLM framework, 253 lines).
+the Google ADK + Google ADK + LiteLLM framework, 253 lines).
 
 ## Background
 
@@ -44,7 +44,7 @@ education surface:
 - **Site Analysis Agent** — firecrawl + browserbase MCP-driven site
   audits
 
-The 2 application-layer facades (`cianfhoghlaim/agents/{adk,agno}/`) wrap
+The 2 application-layer facades (`cianfhoghlaim/agents/{adk,google-adk}/`) wrap
 these specialised agents for the front-end CopilotKit / AG-UI.
 ## Requirements
 ### Requirement: 12 specialised agents
@@ -61,9 +61,9 @@ education surface.
 - **AND** the Curriculum Agent returns the ga101 Primary Irish
   curriculum data
 
-### Requirement: Agno + Google ADK + LiteLLM framework
+### Requirement: Google ADK + Google ADK + LiteLLM framework
 
-The system SHALL use Agno (>=2.0.0) + Google ADK (>=1.0.0) + LiteLLM
+The system SHALL use Google ADK (>=2.0.0) + Google ADK (>=1.0.0) + LiteLLM
 as the agent framework.
 
 #### Scenario: LiteLLM routing
@@ -113,7 +113,7 @@ The system SHALL trace every agent call with Langfuse + MLflow + RAGAS
 ### Requirement: Application-layer facades
 
 The system SHALL provide 2 application-layer agent facades in
-`cianfhoghlaim/agents/{adk,agno}/` for the oideachais web app.
+`cianfhoghlaim/agents/{adk,google-adk}/` for the oideachais web app.
 
 #### Scenario: CopilotKit AG-UI streaming
 
@@ -427,7 +427,7 @@ back-compat alias that emits `DeprecationWarning` and delegates to
 ### Requirement: 12-agent fleet wiring via `agents/wiring.py` + `agent_registry.py`
 
 The system SHALL provide a centralized wiring layer for the 12
-main agents (root_agent + 8 ADK + 3 Agno) at
+main agents (root_agent + 8 ADK + 3 Google ADK) at
 `agents/wiring.py` (the `AgentFleetWiring` dataclass) and
 `agents/agent_registry.py` (the `AGENT_REGISTRY` dict).
 
@@ -469,7 +469,7 @@ surface (back-compat alias via `agents/tuatha/wiring.py`).
 - **THEN** the following attributes SHALL be non-None:
   - `agent_name == "curriculum_agent"`
   - `module_path` is a valid Python module path
-  - `framework` is one of `{"Custom", "ADK", "Agno", "Pipecat", "CopilotKit"}`
+  - `framework` is one of `{"Custom", "ADK", "Google ADK", "Pipecat", "CopilotKit"}`
   - `structured_prefix` is a non-empty string
   - `langfuse_trace_name` matches `^agent\.[a-z_]+\.[a-z_]+$`
   - `cognee_dataset` matches `^oideachais_lc_[a-z_]+$`
@@ -504,7 +504,7 @@ stub response) when the target agent is unavailable.
 #### Scenario: `dispatch_deep_research` degrades gracefully when the agent is unavailable
 
 - **GIVEN** the `research_agent` module is not importable
-  (e.g. `agents/agno/research_agent.py` is missing)
+  (e.g. `agents/adk/research_agent.py` is missing)
 - **WHEN** `result = await dispatch_deep_research(query)`
 - **THEN** the result SHALL be `{}` (empty dict)
 - **AND** no `ModuleNotFoundError` SHALL propagate
@@ -548,7 +548,7 @@ logged at `WARNING` level (not `ERROR`).
 #### Scenario: 0 backend imports from agent modules
 
 - **GIVEN** the 12 agents are wired via `agents/wiring.py`
-- **WHEN** `grep -n "langfuse_client\|cognee_client\|letta_client\|graphiti_client\|falkordb_client\|memgraph_client" agents/{adk,agno}/<slug>_agent.py`
+- **WHEN** `grep -n "langfuse_client\|cognee_client\|letta_client\|graphiti_client\|falkordb_client\|memgraph_client" agents/{adk,google-adk}/<slug>_agent.py`
 - **THEN** the output SHALL be empty (0 matches per agent)
 - **AND** each agent module SHALL import at least one symbol
   from `agents/wiring.py` (the canonical wire-up module)
@@ -791,8 +791,8 @@ specialists are removed from the back-compat surface.
 
 - `cianfhoghlaim/agents/` (the 12 specialised agents)
 - `cianfhoghlaim/agents/adk/` (the Google ADK facade)
-- `cianfhoghlaim/agents/agno/` (the Agno facade)
-- `.agents/skills/agno/SKILL.md`
+- `cianfhoghlaim/agents/google-adk/` (the Google ADK facade)
+- `.agents/skills/google-adk/SKILL.md`
 - `.agents/skills/google-adk/SKILL.md`
 - `.agents/skills/ai-engineer/SKILL.md`
 - `.agents/skills/celtic-language-ai/SKILL.md`

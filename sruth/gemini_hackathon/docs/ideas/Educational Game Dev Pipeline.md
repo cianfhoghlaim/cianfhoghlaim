@@ -117,7 +117,7 @@ The backbone of the system is a large multimodal model (LMM) capable of "Deep Re
 
 ### **3.2 The Orchestration Layer (Multi-Agent System)**
 
-The **Agno framework** coordinates a hierarchy of specialized agents, each responsible for a specific domain of the simulation generation.
+The **Google ADK framework** coordinates a hierarchy of specialized agents, each responsible for a specific domain of the simulation generation.
 
 * **Agent 1: The Pedagogical Architect (The Overseer)**  
   * **Role:** Analyzes the syllabus learning outcomes and the Pydantic v2 + HF Transformers output.  

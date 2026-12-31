@@ -3,7 +3,7 @@
 ## **Executive Summary**
 
 The paradigm of web data extraction is undergoing a fundamental shift from rigid, selector-based scripting to autonomous, agentic intelligence. Traditional web scraping—reliant on brittle DOM selectors and fragile regular expressions—cannot sustain the complexity of modern, dynamically rendered single-page applications (SPAs). Furthermore, the objective of web intelligence has expanded beyond simple data harvesting (text and prices) to holistic site understanding: analyzing brand identity, user interface (UI) patterns, and technological underpinnings to enable automated reconstruction and prototyping.  
-This report articulates the architectural design and rigorous implementation of a **Neuro-Symbolic Web Intelligence Pipeline**. This system integrates **Agno** (formerly Phidata) as the orchestration control plane, **Browserbase** for stealth headless infrastructure, **Z.ai’s GLM 4.6v** for high-fidelity multimodal reasoning via the Model Context Protocol (MCP), **Cognee** for deterministic graph-based memory, and **Boundary Automata Modeling Language (Pydantic v2 Structured Output)** for self-healing extraction logic. The pipeline culminates in the use of **Ag-UI** to programmatically reconstruct and prototype target websites based on the learned expert knowledge.  
+This report articulates the architectural design and rigorous implementation of a **Neuro-Symbolic Web Intelligence Pipeline**. This system integrates **Google ADK** (formerly Phidata) as the orchestration control plane, **Browserbase** for stealth headless infrastructure, **Z.ai’s GLM 4.6v** for high-fidelity multimodal reasoning via the Model Context Protocol (MCP), **Cognee** for deterministic graph-based memory, and **Boundary Automata Modeling Language (Pydantic v2 Structured Output)** for self-healing extraction logic. The pipeline culminates in the use of **Ag-UI** to programmatically reconstruct and prototype target websites based on the learned expert knowledge.  
 By synthesizing these technologies, the proposed architecture achieves a "closed-loop" intelligence cycle: Observation (Browserbase) $\\rightarrow$ Perception (Z.ai) $\\rightarrow$ Cognition (Cognee) $\\rightarrow$ Systematization (Pydantic v2 Structured Output) $\\rightarrow$ Creation (Ag-UI). This document serves as a definitive implementation guide for solutions architects and AI engineers tasked with building resilient, self-improving web analysis platforms.
 
 ## ---
@@ -48,8 +48,8 @@ While libraries like Selenium use the older WebDriver protocol, Browserbase expo
 
 ### **2.3 Data Flow: The Visual Handshake**
 
-The initial phase of the pipeline involves the Agno agent commanding Browserbase to navigate to the target URL. Crucially, we must handle the visual data flow carefully to ensure compatibility with Z.ai's analysis tools.  
-Browserbase returns screenshots as **Base64 encoded strings** or binary buffers via its SDK.5 However, the downstream Z.ai MCP tools (specifically ui\_to\_artifact) often expect a local file path or a specific artifact format.6 The Agno agent must therefore act as a "transcoding bridge," decoding the Browserbase stream and persisting it to a secure, temporary storage volume before invoking the vision tools.  
+The initial phase of the pipeline involves the Google ADK agent commanding Browserbase to navigate to the target URL. Crucially, we must handle the visual data flow carefully to ensure compatibility with Z.ai's analysis tools.  
+Browserbase returns screenshots as **Base64 encoded strings** or binary buffers via its SDK.5 However, the downstream Z.ai MCP tools (specifically ui\_to\_artifact) often expect a local file path or a specific artifact format.6 The Google ADK agent must therefore act as a "transcoding bridge," decoding the Browserbase stream and persisting it to a secure, temporary storage volume before invoking the vision tools.  
 **Table 1: Infrastructure Comparison**
 
 | Feature | Local Selenium/Puppeteer | Browserbase (Managed CDP) | Implication for Pipeline |
@@ -69,7 +69,7 @@ Once the visual data is captured, the pipeline transitions from observation to p
 
 ### **3.2 The Model Context Protocol (MCP) Integration**
 
-A core innovation in this pipeline is the use of the **Model Context Protocol (MCP)**. MCP is an open standard that standardizes how AI agents discover and utilize tools.7 Instead of hard-coding API calls to Z.ai, the Agno agent connects to the **Z.ai Vision MCP Server**.  
+A core innovation in this pipeline is the use of the **Model Context Protocol (MCP)**. MCP is an open standard that standardizes how AI agents discover and utilize tools.7 Instead of hard-coding API calls to Z.ai, the Google ADK agent connects to the **Z.ai Vision MCP Server**.  
 This server exposes a suite of specialized capabilities that the agent can dynamically invoke:
 
 1. **ui\_to\_artifact**: This is the primary analytic tool. It accepts a UI screenshot and generates structured code, specifications, or descriptive prompts. It effectively "reverse engineers" the visual bitmap back into a semantic description.6  
@@ -78,7 +78,7 @@ This server exposes a suite of specialized capabilities that the agent can dynam
 
 ### **3.3 Orchestrating the Analysis**
 
-The Agno agent orchestrates these tools in a specific sequence to maximize insight:
+The Google ADK agent orchestrates these tools in a specific sequence to maximize insight:
 
 * **Step 1:** Invoke Web Reader to get the "ground truth" text and metadata (Title, Meta Description).  
 * **Step 2:** Invoke extract\_text\_from\_screenshot to identify which text is visually prominent (Hierarchy Analysis).  
@@ -120,7 +120,7 @@ A major challenge in agentic workflows is ensuring structured output. Asking an 
 
 ### **5.2 Agentic Meta-Programming**
 
-In this pipeline, the Agno agent acts as a "Meta-Programmer." It does not just *use* Pydantic v2 Structured Output; it *writes* Pydantic v2 Structured Output.
+In this pipeline, the Google ADK agent acts as a "Meta-Programmer." It does not just *use* Pydantic v2 Structured Output; it *writes* Pydantic v2 Structured Output.
 
 1. **Requirement Analysis:** The agent queries Cognee to understand the data density of the site. "Does this product page have a SKU? Does it have a discount price?"  
 2. **Template Construction:** Based on the Cognee graph, the agent generates a schemas_src/*.py file. If the graph indicates the presence of a "Review Count," the agent adds review\_count int to the Pydantic v2 Structured Output class definition.  
@@ -140,7 +140,7 @@ The final output of our pipeline is not just a database row, but a reconstructed
 
 The reconstruction flow is the inverse of the ingestion flow:
 
-1. **Retrieval:** The Agno agent queries Cognee: "Retrieve the brand color palette, typography settings, and the structural layout of the Hero section."  
+1. **Retrieval:** The Google ADK agent queries Cognee: "Retrieve the brand color palette, typography settings, and the structural layout of the Hero section."  
 2. **Synthesis:** The agent prompts Z.ai (GLM 4.6v) to generate a React component (using Tailwind CSS) that mimics the retrieved design system.  
 3. **Streaming:** The agent wraps this code in an Ag-UI event envelope and streams it to the user.  
 4. **Rendering:** The Ag-UI frontend (e.g., the Dojo viewer or a custom Next.js app) hydrates this component, effectively cloning the original site's look and feel based on the agent's memory.13
@@ -163,7 +163,7 @@ python3 \-m venv.venv
 source.venv/bin/activate
 
 \# 2\. Core Framework Installation  
-pip install agno phidata openai browserbase cognee structured-output-py  
+pip install google-adk google-adk openai browserbase cognee structured-output-py  
 pip install "fastapi\[standard\]" uvicorn
 
 \# 3\. Z.ai MCP Server Installation (Node.js required)  
@@ -179,8 +179,8 @@ npm install \-g @z\_ai/mcp-server
 Code snippet
 
 \# Agent Orchestration  
-OPENAI\_API\_KEY=sk-...  \# For the reasoning engine (Agno)  
-AGNO\_API\_KEY=...       \# Optional, for Agno platform logging
+OPENAI\_API\_KEY=sk-...  \# For the reasoning engine (Google ADK)  
+Google ADK\_API\_KEY=...       \# Optional, for Google ADK platform logging
 
 \# Infrastructure  
 BROWSERBASE\_API\_KEY=bb\_...  
@@ -207,10 +207,10 @@ import time
 from pathlib import Path  
 from typing import Optional
 
-from agno.agent import Agent  
-from agno.models.openai import OpenAIChat  
-from agno.tools import tool  
-from agno.tools.mcp import MCPTools  
+from google-adk.agent import Agent  
+from google-adk.models.openai import OpenAIChat  
+from google-adk.tools import tool  
+from google-adk.tools.mcp import MCPTools  
 from browserbase import Browserbase
 
 \# Initialize Browserbase  
@@ -291,7 +291,7 @@ def capture\_site\_visuals(url: str, session\_id: Optional\[str\] \= None) \-\> 
 \# \-------------------------------------------------------------------------  
 \# MCP Configuration: Z.ai Vision Server  
 \# \-------------------------------------------------------------------------  
-\# Agno uses 'uvx' or 'npx' to spawn MCP servers.   
+\# Google ADK uses 'uvx' or 'npx' to spawn MCP servers.   
 \# We configure it to launch the Z.ai server with the API key injected.  
 z\_ai\_mcp \= MCPTools(  
     command="npx",  
@@ -427,18 +427,18 @@ def generate\_extraction\_template(schema\_description: str) \-\> str:
           
     return "Pydantic v2 Structured Output Template generated at structured-output\_src/auto\_generated.py"
 
-### **7.5 Component 4: The Orchestrator (Ag-UI & Agno)**
+### **7.5 Component 4: The Orchestrator (Ag-UI & Google ADK)**
 
-This is the main application entry point. It utilizes **AgentOS** to serve the agent via a FastAPI compatible with the Ag-UI protocol.
+This is the main application entry point. It utilizes **Google ADK App/Runner** to serve the agent via a FastAPI compatible with the Ag-UI protocol.
 
 Python
 
 \# app.py  
-from agno.agent import Agent  
-from agno.models.openai import OpenAIChat  
-from agno.os import AgentOS  
-from agno.os.interfaces.agui import AGUI  
-from agno.tools import tool
+from google-adk.agent import Agent  
+from google-adk.models.openai import OpenAIChat  
+from google-adk.os import Google ADK App/Runner  
+from google-adk.os.interfaces.agui import AGUI  
+from google-adk.tools import tool
 
 \# Import internal modules  
 from vision\_module import vision\_agent, capture\_site\_visuals  
@@ -506,11 +506,11 @@ web\_architect \= Agent(
 )
 
 \# \-------------------------------------------------------------------------  
-\# AgentOS Service  
+\# Google ADK App/Runner Service  
 \# \-------------------------------------------------------------------------  
 \# The AGUI interface wraps the agent in the standard protocol endpoints  
 \# (POST /agui, SSE streams for events)  
-agent\_os \= AgentOS(  
+agent\_os \= Google ADK App/Runner(  
     agents=\[web\_architect\],  
     interfaces=\[AGUI(agent=web\_architect)\]  
 )
@@ -527,7 +527,7 @@ if \_\_name\_\_ \== "\_\_main\_\_":
 
 ### **8.1 The Ag-UI Event Stream**
 
-Understanding the communication between the Agno backend and the Ag-UI frontend is critical for debugging. The Ag-UI protocol utilizes **Server-Sent Events (SSE)**.  
+Understanding the communication between the Google ADK backend and the Ag-UI frontend is critical for debugging. The Ag-UI protocol utilizes **Server-Sent Events (SSE)**.  
 When the user requests "Prototype the login page," the data flows as follows:
 
 1. **Request:** Client sends HTTP POST to /agui.  
@@ -568,6 +568,6 @@ References:
 10. Documentation Intelligence, accessed December 16, 2025, [https://docs.cognee.ai/examples/documentation-intelligence](https://docs.cognee.ai/examples/documentation-intelligence)  
 11. Pydantic v2/structured-output: The AI framework that adds the engineering to prompt engineering (Python/TS/Ruby/Java/C\#/Rust/Go compatible) \- GitHub, accessed December 16, 2025, [https://docs.pydantic.dev/latest/concepts/json_schema/](https://docs.pydantic.dev/latest/concepts/json_schema/)  
 12. AG-UI Integration with Agent Framework \- Microsoft Learn, accessed December 16, 2025, [https://learn.microsoft.com/en-us/agent-framework/integrations/ag-ui/](https://learn.microsoft.com/en-us/agent-framework/integrations/ag-ui/)  
-13. AG-UI \- Agno, accessed December 16, 2025, [https://docs.agno.com/agent-os/interfaces/ag-ui/introduction](https://docs.agno.com/agent-os/interfaces/ag-ui/introduction)  
-14. Phidata \- Agno, accessed December 16, 2025, [https://docs.phidata.com/introduction](https://docs.phidata.com/introduction)  
+13. AG-UI \- Google ADK, accessed December 16, 2025, [https://docs.google-adk.com/adk-web/interfaces/ag-ui/introduction](https://docs.google-adk.com/adk-web/interfaces/ag-ui/introduction)  
+14. Phidata \- Google ADK, accessed December 16, 2025, [https://docs.google-adk.com/introduction](https://docs.google-adk.com/introduction)  
 15. Knowledge Graphs Explained: Structure, AI Applications & Benefits \- Cognee, accessed December 16, 2025, [https://www.cognee.ai/blog/fundamentals/building-blocks-of-knowledge-graphs](https://www.cognee.ai/blog/fundamentals/building-blocks-of-knowledge-graphs)

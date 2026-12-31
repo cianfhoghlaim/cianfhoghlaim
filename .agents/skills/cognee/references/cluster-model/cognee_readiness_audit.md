@@ -148,9 +148,9 @@ results = await cognee.recall("query", dataset_name="docs-agents")
 
 | Sample File | Size | Entities | Rel. Clarity | A:C Ratio | Sections | Score |
 |:--|:--|:--|:--|:--|:--|:--|
-| `AI_MEMORY.md` | 875 lines | 35+ (Agno AgentOS, Pydantic v2 + HF Transformers, Cognee, CocoIndex, LanceDB, Memgraph, Neo4j, GraphRAG, MCP...) | High — 3-tier architecture, explicit component roles | 75:25 concrete | Clean sections, tables with Strengths column | **A** |
+| `AI_MEMORY.md` | 875 lines | 35+ (Google ADK Runtime, Pydantic v2 + HF Transformers, Cognee, CocoIndex, LanceDB, Memgraph, Neo4j, GraphRAG, MCP...) | High — 3-tier architecture, explicit component roles | 75:25 concrete | Clean sections, tables with Strengths column | **A** |
 | `dual-engine-graph-llm-serving-integration.md` | 296 lines | 20+ (Memgraph, FalkorDB, Graphiti, Cognee, llama-swap, LiteLLM...) | High — explicit dual-engine design, selection matrix | 75:25 concrete | Problem/Solution pattern | **A** |
-| `agent-patterns-reference.md` | 362 lines | 25+ (Google ADK, Agno, Claude Code, Gemini 3, GLM-4.6v, Crawl4AI, Skyvern...) | High — tiered stack, agent type table | 70:30 concrete | Clean section hierarchy | **A** |
+| `agent-patterns-reference.md` | 362 lines | 25+ (Google ADK, Google ADK, Claude Code, Gemini 3, GLM-4.6v, Crawl4AI, Skyvern...) | High — tiered stack, agent type table | 70:30 concrete | Clean section hierarchy | **A** |
 | `fine-tuning-guide.md` | 153 lines | 2+ (mostly redirect stubs) | None — every section is "This content has been merged into..." | 0:100 stubs | Auto-generated merge artifact | **D** |
 
 **Subtree average:** **B+** (pulled down by redirect stubs like `fine-tuning-guide.md`). Core reference files are strong.

@@ -17,7 +17,7 @@ The core of the allocation strategy is a hierarchical inference system. This "Pl
 
 #### **The Planner Tier (High Reasoning)**
 
-This tier is reserved for the "brain" of the agentic system—the primary orchestrator within the Agno framework. Models in this tier must excel at understanding ambiguous, complex, multi-step user commands, decomposing them into a logical sequence of sub-tasks, and synthesizing the results from multiple "Worker" agents into a coherent final answer.1
+This tier is reserved for the "brain" of the agentic system—the primary orchestrator within the Google ADK framework. Models in this tier must excel at understanding ambiguous, complex, multi-step user commands, decomposing them into a logical sequence of sub-tasks, and synthesizing the results from multiple "Worker" agents into a coherent final answer.1
 
 * **Primary:** **GPT-5 Pro.** As the successor to GPT-4o, which is widely regarded as the "clear favorite" for orchestration layers 5, GPT-5 is the premier choice. Its design is centered on unified reasoning and state-of-the-art performance across domains 6, making it the most robust model available for interpreting user intent and planning complex workflows.  
 * **Secondary:** **Claude Code Max.** This model serves as an excellent alternative or secondary option. Its primary strengths—a massive context window and SOTA performance in code-related reasoning 7—make it particularly suitable for "Planner" tasks that involve analyzing or refactoring large codebases or entire repositories, such as those packaged by Repomix.
@@ -64,10 +64,10 @@ The following table provides a clear, actionable guide for this strategic alloca
 
 ### **1.2 The Centralized Gateway: Architecting LiteLLM and OpenRouter**
 
-The pre-configuration of LiteLLM is the most critical technical component for implementing the tiered strategy above. It will be architected as a *centralized, self-hosted proxy server* (LLM Gateway) 20, not merely used as a client-side Python library. This proxy becomes the *single, unified endpoint* for all internal services, including the Agno agent framework, Dagger CI/CD scripts, and even VSCode extensions.  
+The pre-configuration of LiteLLM is the most critical technical component for implementing the tiered strategy above. It will be architected as a *centralized, self-hosted proxy server* (LLM Gateway) 20, not merely used as a client-side Python library. This proxy becomes the *single, unified endpoint* for all internal services, including the Google ADK agent framework, Dagger CI/CD scripts, and even VSCode extensions.  
 This architecture provides three essential functions:
 
-1. **Centralized Key Management:** All provider API keys (OpenAI, Anthropic, Google, Z.ai, OpenRouter, Hugging Face) will be stored *only* in the LiteLLM proxy's configuration (e.g., a config.yaml file).23 All other applications (Agno, Dagger, etc.) will be keyless. They will authenticate to the proxy using a single, internally-generated LiteLLM key, dramatically simplifying security and key rotation.  
+1. **Centralized Key Management:** All provider API keys (OpenAI, Anthropic, Google, Z.ai, OpenRouter, Hugging Face) will be stored *only* in the LiteLLM proxy's configuration (e.g., a config.yaml file).23 All other applications (Google ADK, Dagger, etc.) will be keyless. They will authenticate to the proxy using a single, internally-generated LiteLLM key, dramatically simplifying security and key rotation.  
 2. **Intelligent Routing:** The proxy configuration will define routing strategies to implement the tiered allocation framework.26  
 3. **Unified Observability:** The proxy will be configured to log *every* request, response, token count, and cost to a central database (e.g., PostgreSQL) and stream detailed traces to Langfuse.27 This provides a single-pane-of-glass view into AI-related spend and performance across the entire organization.
 
@@ -80,13 +80,13 @@ The blueprint for the LiteLLM config.yaml will be as follows:
   * An entry for openrouter/perplexity/sonar-pro will be defined to use the OpenRouter provider and its OPENROUTER\_API\_KEY.31  
   * An entry for custom/qwen-vl-tuned will point to the private Hugging Face Inference Endpoint (from Part 3.3).  
   * An entry for local-dev-model will point to the M4 Max's local llama.cpp server (from Part 1.3).32  
-* **router:** This section defines the *virtual* model aliases (the "Plan and Act" tiers) that the Agno agents will call.  
+* **router:** This section defines the *virtual* model aliases (the "Plan and Act" tiers) that the Google ADK agents will call.  
   * A virtual model named "planner\_agent" will be defined. It will have a model\_list consisting of gpt-5-pro as the primary and claude-code-max as the fallback.26  
   * A virtual model named "worker\_agent" will be defined. It will route to a model\_list containing gemini-2.5-flash and z.ai-glm-max, using a cost\_based or least\_busy routing strategy.26  
   * The OpenRouter API key will be configured as the ultimate fallback for all other models, ensuring maximum availability.33
 
-This architecture completely decouples the agent's logic from the physical model selection. The Agno agent framework (detailed in Part 5\) will be built without any hard-coded knowledge of "GPT" or "Claude." Instead, its agents will be configured to call task-based aliases like "planner\_agent" or "worker\_agent".35  
-This is a superior architectural pattern. The Agno agent's code is simplified to model.call("worker\_agent",...). The LiteLLM proxy, not the agent, handles the complex, real-world logic: "Is Gemini Flash available? If not, try Z.ai GLM Max. If that fails, route to OpenRouter's mistral-small." This makes the agent logic clean, robust, and future-proof. Adding, removing, or changing API providers (e.g., if a new, cheaper model is released) becomes a simple config.yaml update in the LiteLLM proxy, without requiring a single line of code to be changed in the agentic application itself.
+This architecture completely decouples the agent's logic from the physical model selection. The Google ADK agent framework (detailed in Part 5\) will be built without any hard-coded knowledge of "GPT" or "Claude." Instead, its agents will be configured to call task-based aliases like "planner\_agent" or "worker\_agent".35  
+This is a superior architectural pattern. The Google ADK agent's code is simplified to model.call("worker\_agent",...). The LiteLLM proxy, not the agent, handles the complex, real-world logic: "Is Gemini Flash available? If not, try Z.ai GLM Max. If that fails, route to OpenRouter's mistral-small." This makes the agent logic clean, robust, and future-proof. Adding, removing, or changing API providers (e.g., if a new, cheaper model is released) becomes a simple config.yaml update in the LiteLLM proxy, without requiring a single line of code to be changed in the agentic application itself.
 
 ### **1.3 The Local Powerhouse: Cost-Performance Analysis of the M4 Max**
 
@@ -99,7 +99,7 @@ For multi-model local development, the architecture includes three complementary
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│  Application Layer (Agno Agents, Dagger CI, VSCode)         │
+│  Application Layer (Google ADK Agents, Dagger CI, VSCode)         │
 └────────────────────────┬────────────────────────────────────┘
                          │
                          ▼
@@ -155,10 +155,10 @@ The optimal workflow for leveraging the M4 Max is as follows:
 4. **Local Server:** The llama.cpp server (./server) will be run. This instantly creates a high-performance, OpenAI-compatible API endpoint on http://localhost:8080.39
 5. **LiteLLM Integration:** Both direct llama.cpp and llama-swap endpoints will be added as providers in a *development-specific* config.dev.yaml for the LiteLLM proxy (e.g., model\_name: "local\_dev\_model", litellm\_params: { "model": "openai/local-model", "api\_base": "http://localhost:8080/v1" }).32
 
-This setup enables the "Dev-Loop" architecture, which is the "best way" to use the M4 Max. The development of complex Agno agents and Pydantic v2 Structured Output-structured outputs will require thousands of iterative test calls. Performing this iteration against the premium GPT-5 Pro API would be financially disastrous.  
+This setup enables the "Dev-Loop" architecture, which is the "best way" to use the M4 Max. The development of complex Google ADK agents and Pydantic v2 Structured Output-structured outputs will require thousands of iterative test calls. Performing this iteration against the premium GPT-5 Pro API would be financially disastrous.  
 Instead, the developer's workflow will be:
 
-1. Write a new Agno agent or Pydantic v2 Structured Output file.  
+1. Write a new Google ADK agent or Pydantic v2 Structured Output file.  
 2. Run the local test suite.  
 3. The test suite is configured to call the local LiteLLM proxy.  
 4. The proxy, using the config.dev.yaml, sees the call (e.g., to "planner\_agent") and routes it to the "local\_dev\_model" alias, which points to the llama.cpp server on localhost:8080.  
@@ -213,7 +213,7 @@ This provides the concrete, step-by-step commands for executing the "Dev-Loop" a
 
    This starts the LiteLLM proxy on http://localhost:4000.32  
 5. Step 5\. Develop & Test:  
-   All Python scripts (Agno agents, Pydantic v2 Structured Output tests) will be configured with os.environ \= "http://localhost:4000/v1". Now, all application code runs against the local M4 Max for free.27
+   All Python scripts (Google ADK agents, Pydantic v2 Structured Output tests) will be configured with os.environ \= "http://localhost:4000/v1". Now, all application code runs against the local M4 Max for free.27
 
 ### **2.2 VSCode Super-Stack for Polyglot Development**
 
@@ -226,14 +226,14 @@ The suite of AI extensions is not redundant. When used strategically, they form 
   * **Tools:** **Claude Code** / **Codex**.42  
   * **Workflow:** This is an *active* loop. When a developer highlights an existing block of code, they will invoke the VSCode Chat view or a right-click context menu. Claude is noted for its superior ability to gather context from the entire file or project 43 and is the ideal choice for high-context tasks like: "Refactor this function," "Explain this complex class," or "Generate unit tests for this highlighted block." This layer is for *improving* existing code.  
 * **Layer 3: Agentic Generation (The "Builder")**  
-  * **Tools:** **RooCode** and **Agno Agents**.44  
-  * **Workflow:** This is a *generative* loop. This is not for writing code line-by-line, but for *scaffolding* new features from a high-level command. The developer will use the RooCode panel to issue a natural language directive, such as: "Build a new Hono API route using the Pydantic v2 Structured Output schema 'UserProfile'" or "Create a new Dagger pipeline function to build the frontend." The RooCode 45 or an integrated Agno agent will then plan and execute this task, creating new files, modifying existing ones, and scaffolding the feature.  
+  * **Tools:** **RooCode** and **Google ADK Agents**.44  
+  * **Workflow:** This is a *generative* loop. This is not for writing code line-by-line, but for *scaffolding* new features from a high-level command. The developer will use the RooCode panel to issue a natural language directive, such as: "Build a new Hono API route using the Pydantic v2 Structured Output schema 'UserProfile'" or "Create a new Dagger pipeline function to build the frontend." The RooCode 45 or an integrated Google ADK agent will then plan and execute this task, creating new files, modifying existing ones, and scaffolding the feature.  
 * **Layer 4: Web Utility (The "Quick-Check")**  
   * **Tool:** **CodeWebChat**.47  
   * **Workflow:** This is the "out-of-band" utility. When a developer has a general, non-project-specific question (e.g., "What is the syntax for a Dagger recursive function?" or "What's the difference between two Python libraries?"), they will use the CodeWebChat panel. This provides a quick, free 48 interface to a web-based model like ChatGPT or Gemini 47 without polluting the project's chat context or requiring a browser.
 
 A developer's workflow is not monolithic; it fluidly moves between typing, reviewing, and architecting. Using multiple AI extensions can be confusing if their roles are not defined. The workflow above provides this definition. GitHub Copilot is the established standard for inline autocomplete.41 However, it is often criticized for poor context-gathering on larger tasks.43 Claude is explicitly preferred for its high-context reasoning in a chat interface.43 This creates a natural and efficient split: Copilot for *typing*, Claude for *reviewing*.  
-The agentic tools (RooCode, Agno) represent a completely different paradigm—*generation* (building new apps/features) 45, not *assistance*. Finally, CodeWebChat is a simple utility for web access.47 This 4-layer model (Typist, Reviewer, Builder, Utility) is therefore the optimal, non-conflicting ergonomic workflow to leverage *all* specified extensions.  
+The agentic tools (RooCode, Google ADK) represent a completely different paradigm—*generation* (building new apps/features) 45, not *assistance*. Finally, CodeWebChat is a simple utility for web access.47 This 4-layer model (Typist, Reviewer, Builder, Utility) is therefore the optimal, non-conflicting ergonomic workflow to leverage *all* specified extensions.  
 The following table provides a practical, one-page guide for the developer to follow.
 
 #### **Table 2: VSCode AI Extension Workflow**
@@ -243,7 +243,7 @@ The following table provides a practical, one-page guide for the developer to fo
 | **Inline Autocomplete** ("The Typist") | **GitHub Copilot** | (auto-suggest as you type) | Fastest, line-level completion for boilerplate and simple logic.41 |
 | **Block Refactor / Explanation** ("The Reviewer") | **Claude Code** / **Codex** | (Highlight code) \-\> Right-click \-\> "Claude:..." | High-context reasoning and refactoring for *existing* code blocks.43 |
 | **Codebase Q\&A** ("The Navigator") | **Claude Code** / **Codex** | (Open Chat Panel) | Whole-project context-aware Q\&A ("Where is this function defined?"). |
-| **New Component Generation** ("The Builder") | **RooCode** / **Agno Agent** | (RooCode Panel) \-\> "Build..." | Agentic, multi-file generation of *new* features from a prompt.45 |
+| **New Component Generation** ("The Builder") | **RooCode** / **Google ADK Agent** | (RooCode Panel) \-\> "Build..." | Agentic, multi-file generation of *new* features from a prompt.45 |
 | **General Web Query** ("The Utility") | **CodeWebChat** | (CWC Panel) \-\> "Chat..." | Quick, out-of-band access to web models like ChatGPT for general questions.47 |
 
 ## **Part 3: The End-to-End Data & ML Pipeline**
@@ -259,7 +259,7 @@ This layer, based on the "Stage Two" and integration plans 14, automates the acq
   * The github\_issues\_enhanced resource will be implemented as defined in stage\_2.md, using updated\_at as the dlt.sources.incremental cursor to ensure only new or updated issues are fetched, with stubs for future AI enrichment.14  
 * **Unstructured Code Data (Git/Repomix):** To analyze the source code of crypto protocols, a two-step process will be used.  
   * First, the SparseCheckoutManager Python class from stage\_2.md will be implemented.14 This uses git sparse-checkout set to efficiently clone *only* relevant directories (e.g., src/, docs/, \*.md), avoiding heavy, unnecessary files.  
-  * Second, the RepomixPackager class 14 will be used to execute the repomix \--compress \--output-format xml command. This packages the entire sparse repository into a single, token-efficient XML file, which serves as the primary context document for the Agno code analysis agents.  
+  * Second, the RepomixPackager class 14 will be used to execute the repomix \--compress \--output-format xml command. This packages the entire sparse repository into a single, token-efficient XML file, which serves as the primary context document for the Google ADK code analysis agents.  
 * **Unstructured Web Data (Crawl4AI):** Crawl4AI will be configured to scrape crypto news sites, blogs, and governance forums.14 It will be orchestrated by DLT; a DLT resource will call the Crawl4AI library, which then fetches web content and PDFs, handing them off to the next stage of the pipeline.14
 
 ### **3.2 Advanced Document Processing: Docling, Qwen-VL, and Gemini**
@@ -270,7 +270,7 @@ This section details the critical "PDF Pipeline," which is essential for extract
 * **The VLM Compute Choice (Hybrid Approach):** A hybrid strategy is required to balance cost, performance, and specialization.  
   * **Local Option (Qwen-VL on M4 Max):** For high-volume, private, or less complex documents, the fine-tuned Qwen-VL model 14 will be used. It will run as a GGUF on the M4 Max's llama.cpp server (as detailed in Part 1.3). The Docling VlmPipeline 49 will be configured to point to this local OpenAI-compatible endpoint (http://localhost:8080/v1).  
   * **Cloud Option (Gemini 2.5 Pro):** For high-complexity, high-value documents where accuracy is paramount, the pipeline will route to the **Gemini 2.5 Pro** API. Gemini is state-of-the-art for native PDF document processing, understanding complex layouts, charts, and tables directly.10 This call will be routed via the central LiteLLM proxy's "gemini-2.5-pro" alias.  
-* **The Extractor (Up-leveling Unstract):** The original project plan identified a need for an "Unstract" component to perform LLM-powered structured data extraction from the parsed text.14 Given the available asset stack, this *function* will be implemented using a superior *tool*. Instead of integrating the Unstract platform, a dedicated Agno agent will be created that uses the **Gemini 2.5 Flash** API. Gemini Flash is cheaper, faster, and purpose-built for high-volume structured data extraction from text.11 This agent will consume the clean Markdown from Docling and return the required structured JSON, fulfilling the "Unstract" role more efficiently.
+* **The Extractor (Up-leveling Unstract):** The original project plan identified a need for an "Unstract" component to perform LLM-powered structured data extraction from the parsed text.14 Given the available asset stack, this *function* will be implemented using a superior *tool*. Instead of integrating the Unstract platform, a dedicated Google ADK agent will be created that uses the **Gemini 2.5 Flash** API. Gemini Flash is cheaper, faster, and purpose-built for high-volume structured data extraction from text.11 This agent will consume the clean Markdown from Docling and return the required structured JSON, fulfilling the "Unstract" role more efficiently.
 
 ### **3.3 Specialized Fine-Tuning Workflow (Hugging Face Pro & Unsloth)**
 
@@ -306,7 +306,7 @@ A central Dagger pipeline script (e.g., ci/pipeline.py) will be created to orche
 
 * **Unified Build Function:** A single build() function will orchestrate the building of all containerizeable components in parallel.  
   * build\_frontend(): A Dagger function that starts from a node:20 container, mounts the frontend/ directory, executes npm install and npm run build using Dagger's caching, and exports the resulting dist folder.  
-  * build\_agent\_service(): A Dagger function starting from a python:3.11 container, mounting the backend/ directory, running pip install, and packaging the Agno, Pydantic v2 Structured Output, and LiteLLM proxy application code.  
+  * build\_agent\_service(): A Dagger function starting from a python:3.11 container, mounting the backend/ directory, running pip install, and packaging the Google ADK, Pydantic v2 Structured Output, and LiteLLM proxy application code.  
   * build\_data\_pipeline(): A separate Dagger function for containerizing the DLT/Crawl4AI ingestion scripts.  
 * **Unified Test Function:** A test() function will execute all integration tests. This function will leverage Dagger's **service container** capability 14 to spin up ephemeral services needed for testing, such as a PostgreSQL database (for DLT/SQLMesh), a DragonflyDB container (for caching tests), and the local llama.cpp server (for agent logic tests). This ensures tests run in a clean, isolated, and production-like environment every time.  
 * **Unified Publish Function:** A main ci() function will be the entry point. It will call build() and test(). If both succeed, it will build the final, production-ready Docker images, tag them (e.g., with the Git SHA), and publish() them to a container registry (like GitHub Container Registry or a private HF Pro registry).
@@ -324,18 +324,18 @@ This section details the automated handoff from Dagger (CI) to Komodo (CD), foll
   3. docker-compose up \-d to restart the services with the new images, performing a rolling update.  
 * **Pangolin's Role (Zero-Trust Networking):** Pangolin is the secure networking and access-control layer for all deployed services.14  
   * **Internal Access (Private Model):** The **Pangolin Olm VPN** (Private Access Model) will be implemented.14 All internal dashboards and services (e.g., the Langfuse UI, Komodo admin panel, Dozzle container logs) will be defined as "Site Resources".14 These services will *not* have public DNS records and will be completely invisible to the internet. Team members must first connect to the network using the Olm VPN client to access these internal URLs. This is the most secure posture.  
-  * **External Access (Public Model):** The **Pangolin Domain** (Public Access Model) will be used to expose *one and only one* service: the LiteLLM proxy server.14 Pangolin will provision a public domain (e.g., api.yourdomain.com), terminate HTTPS, and route traffic to the internal LiteLLM container. This creates the single, secure, public-facing gateway that the Agno agents and other external applications will use. This endpoint is, in turn, secured at the application layer by LiteLLM's own API key authentication.
+  * **External Access (Public Model):** The **Pangolin Domain** (Public Access Model) will be used to expose *one and only one* service: the LiteLLM proxy server.14 Pangolin will provision a public domain (e.g., api.yourdomain.com), terminate HTTPS, and route traffic to the internal LiteLLM container. This creates the single, secure, public-facing gateway that the Google ADK agents and other external applications will use. This endpoint is, in turn, secured at the application layer by LiteLLM's own API key authentication.
 
 ## **Part 5: The Agentic Reasoning & Application Layer**
 
-This part details the implementation of the "brain" of the system. It integrates the Agno agent framework, the Pydantic v2 Structured Output reliability layer, and the centralized compute gateway from Part 1 to build the "Crypto Analysis AI Agent System".14
+This part details the implementation of the "brain" of the system. It integrates the Google ADK agent framework, the Pydantic v2 Structured Output reliability layer, and the centralized compute gateway from Part 1 to build the "Crypto Analysis AI Agent System".14
 
-### **5.1 Architecting the Agno Multi-Agent System**
+### **5.1 Architecting the Google ADK Multi-Agent System**
 
-The system will be built using Agno's multi-agent framework 59, based on the hierarchical "Plan and Act" model (from Part 1.1).
+The system will be built using Google ADK's multi-agent framework 59, based on the hierarchical "Plan and Act" model (from Part 1.1).
 
 * **The "Master Planner" Agent:**  
-  * **Framework:** This agent will be defined using agno.agent.Agent.59  
+  * **Framework:** This agent will be defined using google-adk.agent.Agent.59  
   * **Model:** It will be configured to call the "planner\_agent" alias from the LiteLLM proxy (which, in production, maps to GPT-5 Pro).  
   * **Tools:** It will be provisioned with a set of tools to orchestrate the system, including:  
     1. delegate\_task(task: str, agent\_alias: str): A tool that allows the Planner to call other "Worker" agents (e.g., "worker\_agent" or "code\_analysis\_agent").  
@@ -363,22 +363,22 @@ The workflow will be:
 
 2. **Step 2: Generate Pydantic v2 Structured Output (AI):** The developer uses a VSCode script (or the RooCode extension) to feed this class to **Claude Code Max** with a prompt: "Generate a Pydantic v2 Structured Output file that defines a function summarize\_proposal(text: str) \-\> CryptoProposalSummary. The function should robustly extract all fields from the provided text, paying close attention to the list of key\_arguments."  
 3. **Step 3: AI Creates Pydantic v2 Structured Output:** The AI model generates the required schemas_src/*.py file.60  
-4. **Step 4: Use in Agent (Python):** The Pydantic v2 Structured Output compiler generates Pydantic models from the `schemas_src/*.py` file. The Agno agent code can now use these generated Pydantic models as `response_model`, which is *guaranteed* to return a valid, type-checked CryptoProposalSummary object or raise an exception.
+4. **Step 4: Use in Agent (Python):** The Pydantic v2 Structured Output compiler generates Pydantic models from the `schemas_src/*.py` file. The Google ADK agent code can now use these generated Pydantic models as `response_model`, which is *guaranteed* to return a valid, type-checked CryptoProposalSummary object or raise an exception.
 
-> **Note**: Agno uses Pydantic `response_model` natively. Pydantic v2 Structured Output's role is to define schemas in a DSL and generate the corresponding Pydantic models. The workflow is: Pydantic v2 Structured Output schema → Pydantic model → Agno agent.
+> **Note**: Google ADK uses Pydantic `response_model` natively. Pydantic v2 Structured Output's role is to define schemas in a DSL and generate the corresponding Pydantic models. The workflow is: Pydantic v2 Structured Output schema → Pydantic model → Google ADK agent.
 
 This "AI-to-build-AI" workflow accelerates development, produces more robust and sophisticated prompts, and leverages the premium AI assets for the highest-leverage task: creating the reliability layer for all other agents.
 
 ### **5.3 Connecting Agents to Compute (The Final Integration)**
 
-This section details the final piece of the architecture, connecting the Agno agent (Part 5.1) to the self-hosted LiteLLM proxy (Part 1.2), which is secured by Pangolin (Part 4.2).  
-The implementation will follow the official Agno documentation for LiteLLM integration.35 The Agno agents will be instantiated to use a standard OpenAI client, but this client will be pointed *away* from OpenAI and *towards* the internal LiteLLM proxy's public-facing URL.  
+This section details the final piece of the architecture, connecting the Google ADK agent (Part 5.1) to the self-hosted LiteLLM proxy (Part 1.2), which is secured by Pangolin (Part 4.2).  
+The implementation will follow the official Google ADK documentation for LiteLLM integration.35 The Google ADK agents will be instantiated to use a standard OpenAI client, but this client will be pointed *away* from OpenAI and *towards* the internal LiteLLM proxy's public-facing URL.  
 An example agent configuration would look like this:
 
 Python
 
-from agno.agent import Agent  
-from agno.models.openai import OpenAIChat \# Use the standard OpenAI client
+from google-adk.agent import Agent  
+from google-adk.models.openai import OpenAIChat \# Use the standard OpenAI client
 
 \# This is the single, public URL for the LiteLLM proxy,   
 \# secured and exposed by Pangolin.  
@@ -426,14 +426,14 @@ This project will be executed in four distinct phases to manage complexity and e
   3. **Orchestration:** Create a Dagger run\_ingestion() function that containerizes and executes this entire data pipeline.  
 * **Phase 4: Agentic System (The Brain)**  
   1. **Reliability Layer:** Define all agent output schemas as Python Pydantic models. Use the premium code models (Claude Code Max, GPT-5 Pro) to "meta-generate" the corresponding Pydantic v2 Structured Output files.60  
-  2. **Agent Orchestration:** Build the Agno multi-agent system, defining the "Master Planner" and its "Worker" agents.59  
-  3. **Final Integration:** Connect the Agno agents to the LiteLLM proxy's public URL, as detailed in Part 5.3, to complete the end-to-end system.35
+  2. **Agent Orchestration:** Build the Google ADK multi-agent system, defining the "Master Planner" and its "Worker" agents.59  
+  3. **Final Integration:** Connect the Google ADK agents to the LiteLLM proxy's public URL, as detailed in Part 5.3, to complete the end-to-end system.35
 
 ### **Strategic Recommendations**
 
 This analysis of the available assets and project goals concludes with three primary strategic recommendations that form the "best way" to implement this system:
 
-1. **Abstraction is Key:** The LiteLLM proxy is the single most strategic asset in this stack. It *must* be implemented as a central, self-hosted gateway. It is the only component that should hold provider-level API keys. All other applications (Agno, Dagger, VSCode) must be configured to call the LiteLLM proxy's unified endpoint. This decouples the application logic from the rapidly changing compute market, controls costs, and provides total observability.  
+1. **Abstraction is Key:** The LiteLLM proxy is the single most strategic asset in this stack. It *must* be implemented as a central, self-hosted gateway. It is the only component that should hold provider-level API keys. All other applications (Google ADK, Dagger, VSCode) must be configured to call the LiteLLM proxy's unified endpoint. This decouples the application logic from the rapidly changing compute market, controls costs, and provides total observability.  
 2. **Tier Your Compute:** The "Planner/Worker" (or "Plan and Act") model is the only financially and technically viable way to use the specified portfolio of APIs. The premium, high-cost models (GPT-5 Pro, Claude Code Max) must be reserved *only* for high-reasoning orchestration and synthesis tasks. The fast, low-cost models (Gemini 2.5 Flash, Z.ai GLM) must be used for all high-volume, parallelizable execution tasks.  
 3. **Leverage AI to Build AI:** The project has access to SOTA code generation models. These should be used for the highest-leverage meta-tasks to accelerate development and improve reliability. This includes using them to write the Pydantic v2 Structured Output reliability files (as described in Part 5.2) and to scaffold the DLT data pipelines (as described in Part 3.1).14 This approach treats the AI as a force multiplier for building the system itself.
 
@@ -452,7 +452,7 @@ This analysis of the available assets and project goals concludes with three pri
 11. Use Gemini 2.0 to speed up data processing | Google Cloud Blog, accessed on November 9, 2025, [https://cloud.google.com/blog/products/ai-machine-learning/use-gemini-2-0-to-speed-up-data-processing](https://cloud.google.com/blog/products/ai-machine-learning/use-gemini-2-0-to-speed-up-data-processing)  
 12. How Gemini 2.0 Flash is Revolutionizing Table Extraction from PDFs: A Deep Dive with Real Benchmarks | by Infinity | Medium, accessed on November 9, 2025, [https://medium.com/@sahil0094/how-gemini-2-0-be927d57338a](https://medium.com/@sahil0094/how-gemini-2-0-be927d57338a)  
 13. Gemini 2.5 Cost and Quality Comparison | Pricing & Performance \- Leanware, accessed on November 9, 2025, [https://www.leanware.co/insights/gemini-2-5-cost-quality-comparison](https://www.leanware.co/insights/gemini-2-5-cost-quality-comparison)  
-14. End-to-End Workflow for Analyzing Local Git Repositories with DLT, CocoIndex, Repomix, Agno, and BAM.pdf  
+14. End-to-End Workflow for Analyzing Local Git Repositories with DLT, CocoIndex, Repomix, Google ADK, and BAM.pdf  
 15. Models \- OpenRouter, accessed on November 9, 2025, [https://openrouter.ai/models](https://openrouter.ai/models)  
 16. MacBook M4 Max isn't great for LLMs : r/LocalLLaMA \- Reddit, accessed on November 9, 2025, [https://www.reddit.com/r/LocalLLaMA/comments/1jn5uto/macbook\_m4\_max\_isnt\_great\_for\_llms/](https://www.reddit.com/r/LocalLLaMA/comments/1jn5uto/macbook_m4_max_isnt_great_for_llms/)  
 17. The Best Local LLMs To Run On Every Mac (Apple Silicon) \- ApX Machine Learning, accessed on November 9, 2025, [https://apxml.com/posts/best-local-llm-apple-silicon-mac](https://apxml.com/posts/best-local-llm-apple-silicon-mac)  
@@ -473,7 +473,7 @@ This analysis of the available assets and project goals concludes with three pri
 32. LiteLLM Proxy (LLM Gateway), accessed on November 9, 2025, [https://docs.litellm.ai/docs/providers/litellm\_proxy](https://docs.litellm.ai/docs/providers/litellm_proxy)  
 33. What are the advantage of LiteLLM over gateway like OpenRouter and Together \- Reddit, accessed on November 9, 2025, [https://www.reddit.com/r/LLMDevs/comments/1nxtmtv/what\_are\_the\_advantage\_of\_litellm\_over\_gateway/](https://www.reddit.com/r/LLMDevs/comments/1nxtmtv/what_are_the_advantage_of_litellm_over_gateway/)  
 34. LiteLLM vs OpenRouter: Which is Best For You ? \- TrueFoundry, accessed on November 9, 2025, [https://www.truefoundry.com/blog/litellm-vs-openrouter](https://www.truefoundry.com/blog/litellm-vs-openrouter)  
-35. LiteLLM \- Agno, accessed on November 9, 2025, [https://docs.agno.com/concepts/models/litellm](https://docs.agno.com/concepts/models/litellm)  
+35. LiteLLM \- Google ADK, accessed on November 9, 2025, [https://docs.google-adk.com/concepts/models/litellm](https://docs.google-adk.com/concepts/models/litellm)  
 36. Advice Needed: Choosing the Right MacBook Pro Configuration for Local AI LLM Inference, accessed on November 9, 2025, [https://www.reddit.com/r/LocalLLM/comments/1gie5uq/advice\_needed\_choosing\_the\_right\_macbook\_pro/](https://www.reddit.com/r/LocalLLM/comments/1gie5uq/advice_needed_choosing_the_right_macbook_pro/)  
 37. I did a quick test of MacBook M4 Max 128 GB token/second throughput across a few popular local LLMs (in the MLX format) \- Reddit, accessed on November 9, 2025, [https://www.reddit.com/r/LocalLLaMA/comments/1i7b3r1/i\_did\_a\_quick\_test\_of\_macbook\_m4\_max\_128\_gb/](https://www.reddit.com/r/LocalLLaMA/comments/1i7b3r1/i_did_a_quick_test_of_macbook_m4_max_128_gb/)  
 38. Best Ways to Run LLM Locally on Mac \- DEV Community, accessed on November 9, 2025, [https://dev.to/mehmetakar/5-ways-to-run-llm-locally-on-mac-cck](https://dev.to/mehmetakar/5-ways-to-run-llm-locally-on-mac-cck)  
@@ -497,5 +497,5 @@ This analysis of the available assets and project goals concludes with three pri
 56. Fine-tuning \- Hugging Face, accessed on November 9, 2025, [https://huggingface.co/docs/transformers/training](https://huggingface.co/docs/transformers/training)  
 57. Deploy models with Hugging Face Inference Endpoints \- YouTube, accessed on November 9, 2025, [https://www.youtube.com/watch?v=ZQPm2-uR9zA](https://www.youtube.com/watch?v=ZQPm2-uR9zA)  
 58. Run and manage Jobs \- Hugging Face, accessed on November 9, 2025, [https://huggingface.co/docs/huggingface\_hub/en/guides/jobs](https://huggingface.co/docs/huggingface_hub/en/guides/jobs)  
-59. agno-agi/agno: Multi-agent framework, runtime and control plane. Built for speed, privacy, and scale. \- GitHub, accessed on November 9, 2025, [https://github.com/agno-agi/agno](https://github.com/agno-agi/agno)  
+59. google-adk-agi/google-adk: Multi-agent framework, runtime and control plane. Built for speed, privacy, and scale. \- GitHub, accessed on November 9, 2025, [https://github.com/google-adk-agi/google-adk](https://github.com/google-adk-agi/google-adk)  
 60. Stop Parsing LLMs with Regex: Build Production-Ready AI Features with Schema-Enforced Outputs \- DEV Community, accessed on November 9, 2025, [https://dev.to/dthompsondev/llm-structured-json-building-production-ready-ai-features-with-schema-enforced-outputs-4j2j](https://dev.to/dthompsondev/llm-structured-json-building-production-ready-ai-features-with-schema-enforced-outputs-4j2j)

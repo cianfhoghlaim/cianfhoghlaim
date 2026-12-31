@@ -59,7 +59,6 @@ Legend: `✅` present · `—` missing
 | `LetterFeed` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [`LetterFeed.md`](./LetterFeed.md) |
 | `actual` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [`actual.md`](./actual.md) |
 | `adk-web` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
-| `agent-os` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [`agent-os.md`](./agent-os.md) |
 | `audiobookshelf` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [`audiobookshelf.md`](./audiobookshelf.md) |
 | `backrest` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [`backrest.md`](./backrest.md) |
 | `bailo` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |

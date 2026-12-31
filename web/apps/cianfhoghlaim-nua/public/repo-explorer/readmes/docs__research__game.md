@@ -22,10 +22,10 @@ The backbone of the Celtic MMO's multiplayer architecture.
 
 | Directory | Description | Language |
 |-----------|-------------|----------|
-| [SpacetimeDB](./SpacetimeDB/) | Relational database with embedded server logic. Write modules in Rust that run directly in the database. Used as the entire backend for BitCraft Online MMORPG. | Rust |
-| [spacetimedb-typescript-sdk](./spacetimedb-typescript-sdk/) | TypeScript client SDK for SpacetimeDB connections. Provides type-safe subscriptions and reducer calls. | TypeScript |
-| [spacetimedb-cookbook](./spacetimedb-cookbook/) | Collection of examples and patterns for SpacetimeDB development. Includes chat apps, game state sync, and authentication. | Rust/TS |
-| [hophacks-spacetimedb-workshop](./hophacks-spacetimedb-workshop/) | Workshop materials for learning SpacetimeDB from scratch. | Rust/TS |
+| `SpacetimeDB` | Relational database with embedded server logic. Write modules in Rust that run directly in the database. Used as the entire backend for BitCraft Online MMORPG. | Rust |
+| `spacetimedb-typescript-sdk` | TypeScript client SDK for SpacetimeDB connections. Provides type-safe subscriptions and reducer calls. | TypeScript |
+| `spacetimedb-cookbook` | Collection of examples and patterns for SpacetimeDB development. Includes chat apps, game state sync, and authentication. | Rust/TS |
+| `hophacks-spacetimedb-workshop` | Workshop materials for learning SpacetimeDB from scratch. | Rust/TS |
 
 **Key Concepts:**
 - **Modules**: Application logic that runs inside the database as stored procedures
@@ -39,8 +39,8 @@ Native game engine integrations for high-performance gameplay.
 
 | Directory | Description | Language |
 |-----------|-------------|----------|
-| [gdext](./gdext/) | **godot-rust** bindings for Godot 4. Write game logic in Rust with full type safety and memory safety. | Rust |
-| [react-native-godot](./react-native-godot/) | Embed Godot game views inside React Native applications. Bridge between mobile UI and game engine. | TypeScript/C++ |
+| `gdext` | **godot-rust** bindings for Godot 4. Write game logic in Rust with full type safety and memory safety. | Rust |
+| `react-native-godot` | Embed Godot game views inside React Native applications. Bridge between mobile UI and game engine. | TypeScript/C++ |
 
 **gdext Features:**
 - Full GDExtension API coverage
@@ -54,7 +54,7 @@ Low-level graphics APIs and rendering technologies.
 
 | Directory | Description | Language |
 |-----------|-------------|----------|
-| [wgpu](./wgpu/) | Cross-platform WebGPU implementation in Rust. Runs natively on Vulkan, Metal, D3D12, OpenGL and WebGPU/WebGL2 on WASM. | Rust |
+| `wgpu` | Cross-platform WebGPU implementation in Rust. Runs natively on Vulkan, Metal, D3D12, OpenGL and WebGPU/WebGL2 on WASM. | Rust |
 
 **Platform Support:**
 | API | Windows | Linux/Android | macOS/iOS | Web |
@@ -86,7 +86,7 @@ Low-level graphics APIs and rendering technologies.
 
 | Directory | Description | Language |
 |-----------|-------------|----------|
-| [react-native-reusables](./react-native-reusables/) | Production-ready React Native UI components. shadcn/ui-style patterns for mobile. | TypeScript |
+| `react-native-reusables` | Production-ready React Native UI components. shadcn/ui-style patterns for mobile. | TypeScript |
 | [agui_kotlin](./agui_kotlin/) | AG-UI Kotlin Multiplatform SDK. Connect applications to AI agents implementing the Agent User Interaction Protocol. | Kotlin |
 
 ---
@@ -95,15 +95,15 @@ Low-level graphics APIs and rendering technologies.
 
 ### x402 Payment Protocol
 
-[x402](./x402/) provides HTTP-based micropayments using the `402 Payment Required` status code. Enable pay-per-request APIs without traditional payment infrastructure.
+`x402` provides HTTP-based micropayments using the `402 Payment Required` status code. Enable pay-per-request APIs without traditional payment infrastructure.
 
 | Component | Description | Language |
 |-----------|-------------|----------|
-| [x402/typescript](./x402/typescript/) | TypeScript implementation with Express, Hono, Next.js middleware | TypeScript |
-| [x402/go](./x402/go/) | Go implementation for facilitators and servers | Go |
-| [x402/python](./x402/python/) | Python implementation for FastAPI, Flask servers | Python |
-| [x402/x402-rs](./x402/x402-rs/) | Rust implementation with Axum middleware | Rust |
-| [x402/a2a-x402](./x402/a2a-x402/) | Agent-to-Agent payments using x402 | Python |
+| `x402/typescript` | TypeScript implementation with Express, Hono, Next.js middleware | TypeScript |
+| `x402/go` | Go implementation for facilitators and servers | Go |
+| `x402/python` | Python implementation for FastAPI, Flask servers | Python |
+| `x402/x402-rs` | Rust implementation with Axum middleware | Rust |
+| `x402/a2a-x402` | Agent-to-Agent payments using x402 | Python |
 
 **Use Cases:**
 - **AI Inference APIs**: Pay per token/request
@@ -221,10 +221,10 @@ Comprehensive documentation for graphics, shaders, particles, and visual effects
 
 | Guide | Focus |
 |-------|-------|
-| [WGPU_GUIDE.md](./docs/WGPU_GUIDE.md) | WebGPU rendering, terrain/water shaders, particle systems |
-| [GODOT_RUST_GUIDE.md](./docs/GODOT_RUST_GUIDE.md) | GDExtension development, signals, zones, SpacetimeDB |
-| [SPACETIMEDB_GUIDE.md](./docs/SPACETIMEDB_GUIDE.md) | Multiplayer backend, reducers, subscriptions |
-| [CROSS_PLATFORM_GUIDE.md](./docs/CROSS_PLATFORM_GUIDE.md) | Kotlin, Swift, React Native + Godot |
+| [WGPU_GUIDE.md](WGPU_GUIDE.md) | WebGPU rendering, terrain/water shaders, particle systems |
+| [GODOT_RUST_GUIDE.md](GODOT_RUST_GUIDE.md) | GDExtension development, signals, zones, SpacetimeDB |
+| [SPACETIMEDB_GUIDE.md](SPACETIMEDB_GUIDE.md) | Multiplayer backend, reducers, subscriptions |
+| [CROSS_PLATFORM_GUIDE.md](CROSS_PLATFORM_GUIDE.md) | Kotlin, Swift, React Native + Godot |
 
 ### Advanced Research
 
@@ -281,11 +281,11 @@ AI-assisted game asset generation system in `sruth/tuath/asset_generation/`:
 
 ## Related Documentation
 
-- [Tuath System Architecture](../sruth/tuath/docs/ARCHITECTURE.md)
-- [Babylon.js Game Client](../sruth/tuath/docs/GAME_CLIENT.md)
-- [SpacetimeDB Module Development](./docs/SPACETIMEDB_GUIDE.md)
-- [Godot + Rust Integration](./docs/GODOT_RUST_GUIDE.md)
-- [wgpu Graphics Programming](./docs/WGPU_GUIDE.md)
+- [Tuath System Architecture](../../../sruth/tuatha/README.md)
+- Babylon.js Game Client (`../sruth/tuath/docs/GAME_CLIENT.md`)
+- [SpacetimeDB Module Development](SPACETIMEDB_GUIDE.md)
+- [Godot + Rust Integration](GODOT_RUST_GUIDE.md)
+- [wgpu Graphics Programming](WGPU_GUIDE.md)
 - **[Graphics Index](./GRAPHICS_INDEX.md)** - Complete graphics documentation catalog
 
 ---

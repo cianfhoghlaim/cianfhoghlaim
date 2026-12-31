@@ -276,10 +276,10 @@ export class MCPManager {
 
 ## Part IV: Framework Integrations
 
-### Agno Python
+### Google ADK Python
 
 ```python
-from agno.tools.mcp import MCPTools
+from google-adk.tools.mcp import MCPTools
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
@@ -298,8 +298,8 @@ async with stdio_client(server_params) as (read, write):
 
 **HTTP Transport with Anthropic Claude:**
 ```python
-from agno.models.anthropic import Claude
-from agno.utils.models.claude import MCPServerConfiguration
+from google-adk.models.anthropic import Claude
+from google-adk.utils.models.claude import MCPServerConfiguration
 
 agent = Agent(
     model=Claude(
@@ -312,13 +312,13 @@ agent = Agent(
 )
 ```
 
-**AgentOS with MCP:**
+**Google ADK App/Runner with MCP:**
 ```python
-from agno.os import AgentOS
-mcp_tools = MCPTools(transport="streamable-http", url="https://docs.agno.com/mcp")
+from google-adk.os import Google ADK App/Runner
+mcp_tools = MCPTools(transport="streamable-http", url="https://docs.google-adk.com/mcp")
 agent = Agent(id="support-agent", tools=[mcp_tools])
-agent_os = AgentOS(agents=[agent])
-agent_os.serve(app="app:app")  # Available at http://localhost:7777/docs
+adk_app = build_celtic_adk_app("research_app", agent)
+# Serve via Google ADK Web / API Server (`adk web` / `adk api_server` on :8020)
 ```
 
 ### Dagger MCP
@@ -356,10 +356,10 @@ Allows AI assistants to browse, search, and install components from registries.
 | Web Reader MCP Server | DOM text extraction and crawling |
 | Zread MCP Server | Document reading and parsing |
 
-### Agno MCP Toolbox
+### Google ADK MCP Toolbox
 
 ```python
-from agno.tools.mcp import MCPTools
+from google-adk.tools.mcp import MCPTools
 
 mcp_tools = MCPTools(
     transport="streamable-http",

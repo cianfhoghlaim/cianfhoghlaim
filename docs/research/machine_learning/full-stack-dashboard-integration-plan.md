@@ -13,7 +13,7 @@ The core architectural philosophy rests on the following pillars:
 
 1. **TanStack Start:** Employed as the full-stack frontend framework. It provides the foundational layer for file-based, type-safe routing, Server-Side Rendering (SSR), and server-to-client streaming.1  
 2. **Convex:** Leveraged as the unified real-time state management and persistence layer. It will serve as the single source of truth for *all* application data, including chat history, live metrics, and user presence, synchronizing this state across all clients via WebSockets.1  
-3. **CodeRabbit and Agno:** Utilized as a decoupled, backend AI orchestration engine. CodeRabbit will act as the primary API gateway and workflow orchestrator, which in turn manages and dispatches tasks to specialized "Agno" agent teams.1  
+3. **CodeRabbit and Google ADK:** Utilized as a decoupled, backend AI orchestration engine. CodeRabbit will act as the primary API gateway and workflow orchestrator, which in turn manages and dispatches tasks to specialized "Google ADK" agent teams.1  
 4. **Data Ingestion Pipelines (DLT, RisingWave, Crawl4AI):** These tools form the data ingestion and stream-processing layer. They operate in the background, consuming, transforming, and streaming data from external sources (e.g., GitHub, social media) and pushing the results *into* Convex.1  
 5. **Knowledge Graphs (Cognee/Memgraph):** This system serves as the deep, persistent knowledge base, representing complex relationships within the data. It is queried on-demand by the AI agents to provide contextually rich answers.1
 
@@ -25,8 +25,8 @@ The architecture is best understood by tracing the two primary data flows: the u
   1. The user submits a prompt in the **TanStack Start UI**.  
   2. The UI calls a **TanStack Server Function** (e.g., askRepoAI).1  
   3. This server function makes a secure, server-to-server API call to the **CodeRabbit API**, which acts as the orchestrator.1  
-  4. CodeRabbit invokes the appropriate backend **Agno Agent Team** for execution.1  
-  5. The Agno agent utilizes its tools, such as querying the **CocoIndex** (repository RAG) or **Crawl4AI** (live web search) for context.1  
+  4. CodeRabbit invokes the appropriate backend **Google ADK Agent Team** for execution.1  
+  5. The Google ADK agent utilizes its tools, such as querying the **CocoIndex** (repository RAG) or **Crawl4AI** (live web search) for context.1  
   6. The agent streams its response back to **CodeRabbit**, which streams it to the **TanStack Server Function**.  
   7. The server function streams the response (as tokens) to the **TanStack Start UI**, where it is rendered in real-time.1  
 * **Data Flow (Live Metrics):**  
@@ -113,15 +113,15 @@ When the reader.read() loop completes, the client will possess the full, complet
 Separately, the chat component will use the Convex useQuery hook (e.g., const messages \= useQuery(api.messages.getAll);) to subscribe to the persistent chat history.5  
 When the saveMessage mutation is called, Convex's real-time sync engine instantly broadcasts the new message to all clients subscribed to that query. This ensures the sender's UI (which is also subscribed) and all other collaborators' UIs are updated, creating a single, persistent source of truth for the conversation history.1
 
-### **3.3 Backend Orchestration: CodeRabbit and Agno**
+### **3.3 Backend Orchestration: CodeRabbit and Google ADK**
 
 The askRepoAI server function will be lightweight, acting primarily as a secure gateway. Its sole responsibility is to authenticate the request and pass the user's prompt to the **CodeRabbit** API.1  
 CodeRabbit serves as the master **agent orchestrator**. Its "agentic chat" and "agentic planning" capabilities 18 are designed to manage complex, multi-step AI workflows. CodeRabbit's "MCP Server" integration provides a formal protocol for this orchestration, allowing it to ingest requests and coordinate backend resources.21  
-CodeRabbit will, in turn, dispatch the task to the appropriate **Agno agent team**.24 These backend teams are domain-specific, such as the "Code & Documentation Analysis Team" defined in the architecture.1 This layered architecture (TanStack \-\> CodeRabbit \-\> Agno) ensures the AI logic is modular, decoupled from the frontend, and independently scalable.
+CodeRabbit will, in turn, dispatch the task to the appropriate **Google ADK agent team**.24 These backend teams are domain-specific, such as the "Code & Documentation Analysis Team" defined in the architecture.1 This layered architecture (TanStack \-\> CodeRabbit \-\> Google ADK) ensures the AI logic is modular, decoupled from the frontend, and independently scalable.
 
 ### **3.4 Agent Context and Tooling**
 
-To provide accurate, grounded answers, the Agno agent (managed by CodeRabbit) will be equipped with specialized tools 1:
+To provide accurate, grounded answers, the Google ADK agent (managed by CodeRabbit) will be equipped with specialized tools 1:
 
 * **Internal Context (RAG):** The agent will perform semantic searches against the **CocoIndex**, a vector index of the project's repository 1, to retrieve relevant code snippets and documentation.  
 * **External Context (Live Web):** When a query requires information not in the repository, the agent will use **Crawl4AI** as a tool. Crawl4AI (self-hosted) provides clean, LLM-ready markdown content rather than raw, noisy HTML, improving the quality of the agent's context.
@@ -247,7 +247,7 @@ The core strategic recommendations are as follows:
 
 1. **Embrace the Hybrid Real-time Model:** The most critical pattern identified is the "stream-then-commit" model. **TanStack Start** async generator functions should be used for all ephemeral, low-latency UI streaming (like the AI typing effect). **Convex useQuery** should be used as the single source of truth for all persistent, shared state (chat history, metrics, presence). This provides an optimal user experience without sacrificing state consistency.  
 2. **Standardize on a Unified Ingestion Flow:** All live data panels (GitHub, Social Sentiment) should follow the same architectural pattern: External Source \-\> Ingestion Pipeline (DLT, Crawl4AI) \-\> Stream Processor (RisingWave) \-\> Convex Sink/Mutation \-\> Convex UI (useQuery). This creates a repeatable, scalable, and maintainable system for adding new live data feeds in the future.  
-3. **Maintain a Layered AI Orchestration:** The separation of concerns between the **TanStack** frontend (UI and secure gateway), **CodeRabbit** (API-driven orchestration and workflow management), and **Agno** (backend agent execution) is essential for modularity. This allows the AI's "brain" to be iterated on independently of the application's UI.
+3. **Maintain a Layered AI Orchestration:** The separation of concerns between the **TanStack** frontend (UI and secure gateway), **CodeRabbit** (API-driven orchestration and workflow management), and **Google ADK** (backend agent execution) is essential for modularity. This allows the AI's "brain" to be iterated on independently of the application's UI.
 
 By adhering to this blueprint, the resulting dashboard will be a high-performance, truly real-time, and collaborative application, built on a modern, flexible, and operationally-sound technology stack.
 
@@ -276,8 +276,8 @@ By adhering to this blueprint, the resulting dashboard will be a high-performanc
 21. CodeRabbit MCP Server \- LobeHub, accessed on November 9, 2025, [https://lobehub.com/mcp/0ui-labs-coderabbit-mcp-server](https://lobehub.com/mcp/0ui-labs-coderabbit-mcp-server)  
 22. CodeRabbit MCP server integration: Code reviews with more context, accessed on November 9, 2025, [https://www.coderabbit.ai/blog/coderabbits-mcp-server-integration-code-reviews-that-see-the-whole-picture](https://www.coderabbit.ai/blog/coderabbits-mcp-server-integration-code-reviews-that-see-the-whole-picture)  
 23. Integrate MCP servers \- CodeRabbit Documentation, accessed on November 9, 2025, [https://docs.coderabbit.ai/context-enrichment/mcp-server-integrations](https://docs.coderabbit.ai/context-enrichment/mcp-server-integrations)  
-24. Exploring Agno Team: An Agentic AI Framework for Multimodal Communication \- Medium, accessed on November 9, 2025, [https://medium.com/@raghavenderreddy1212/understanding-agno-an-agentic-ai-framework-for-multimodal-communication-6ea41486cbd8](https://medium.com/@raghavenderreddy1212/understanding-agno-an-agentic-ai-framework-for-multimodal-communication-6ea41486cbd8)  
-25. Part 4: The rise of Agentic AI and the power of the AGNO framework | HPE Developer Portal, accessed on November 9, 2025, [https://developer.hpe.com/blog/part-4-the-rise-of-agentic-ai-and-the-power-of-the-agno-framework/](https://developer.hpe.com/blog/part-4-the-rise-of-agentic-ai-and-the-power-of-the-agno-framework/)  
+24. Exploring Google ADK Team: An Agentic AI Framework for Multimodal Communication \- Medium, accessed on November 9, 2025, [https://medium.com/@raghavenderreddy1212/understanding-google-adk-an-agentic-ai-framework-for-multimodal-communication-6ea41486cbd8](https://medium.com/@raghavenderreddy1212/understanding-google-adk-an-agentic-ai-framework-for-multimodal-communication-6ea41486cbd8)  
+25. Part 4: The rise of Agentic AI and the power of the Google ADK framework | HPE Developer Portal, accessed on November 9, 2025, [https://developer.hpe.com/blog/part-4-the-rise-of-agentic-ai-and-the-power-of-the-google-adk-framework/](https://developer.hpe.com/blog/part-4-the-rise-of-agentic-ai-and-the-power-of-the-google-adk-framework/)  
 26. Search \- Firecrawl Docs, accessed on November 9, 2025, [https://docs.firecrawl.dev/api-reference/endpoint/search](https://docs.firecrawl.dev/api-reference/endpoint/search)  
 27. Search \- Firecrawl Docs, accessed on November 9, 2025, [https://docs.firecrawl.dev/features/search](https://docs.firecrawl.dev/features/search)  
 28. Crawl4AI vs Firecrawl: Detailed Comparison 2025 \- Scrapeless, accessed on November 9, 2025, [https://www.scrapeless.com/en/blog/crawl4ai-vs-firecrawl](https://www.scrapeless.com/en/blog/crawl4ai-vs-firecrawl)  

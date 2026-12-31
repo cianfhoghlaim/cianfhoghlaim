@@ -2,8 +2,8 @@
 
 The Celtic Education Lakehouse Engine — the production deployment
 of the `cianfhoghlaim/` uv workspace member. This stack wires the
-5 application services (Dagster, FastAPI, TanStack Start, Agno
-AgentOS, Google ADK) to the shared LLM gateway (LiteLLM), the
+5 application services (Dagster, FastAPI, TanStack Start, Hono API,
+Google ADK) to the shared LLM gateway (LiteLLM), the
 lakehouse (Garage S3 + Postgres + Lakekeeper + Lance Namespace),
 and the LLM observability sink (Langfuse).
 
@@ -15,8 +15,7 @@ bunchloch (MacBook M4 Max)
 ├── api          :8000            FastAPI AG-UI streaming backend
 ├── frontend     :3087            cianfhoghlaim-nua (Vite / TanStack Start)
 ├── hono-api     :4010            Unified Hono API gateway
-├── agent_os     :7777            Agno AgentOS (multi-agent runtime)
-├── adk_agents   :7778            Google ADK (ADK agents)
+├── adk_agents   :7778            Google ADK 2.16+ (ADK agents)
 └── locket       (sidecar)       Infisical → secrets.env injector
 ```
 
@@ -26,7 +25,6 @@ bunchloch (MacBook M4 Max)
 | `api` | `cianfhoghlaim-cianfhoghlaim-api` | 8000 | 8000 | `/health` |
 | `frontend` | `cianfhoghlaim-cianfhoghlaim-frontend` | **3087** | 3087 | `/` |
 | `hono-api` | `cianfhoghlaim-hono-api` | **4010** | 4010 | `/api/health` |
-| `agent_os` | `cianfhoghlaim-cianfhoghlaim-agent-os` | 7777 | 7777 | `/health` |
 | `adk_agents` | `cianfhoghlaim-cianfhoghlaim-adk-agents` | 7778 | 7778 | `/health` |
 | `locket` | `cianfhoghlaim-cianfhoghlaim-locket` | (no host port) | (no container port) | `/run/secrets/locket/secrets.env` |
 
@@ -60,7 +58,7 @@ The 3 app services consume:
 
 | File | Purpose |
 |---|---|
-| `compose.yaml` | Canonical 5 app services (dagster/api/frontend/agent_os/adk_agents) + 1 locket sidecar + named volumes + external networks |
+| `compose.yaml` | Canonical 4 app services (dagster/api/frontend/adk_agents) + 1 locket sidecar + named volumes + external networks |
 | `compose.dev.yaml` | Dev override: no-op `alpine:3.20 locket` shim, `env_file: ../../../../.env` |
 | `sidecar.yaml` | Production override: real `locket:1.2.3` sidecar with `infisical://dev-baile/...` secrets |
 | `pangolin.yaml` | Traefik routing for 5 web-facing services (`*.cianfhoghlaim.cianfhoghlaim.ie` + `agent.os.cianfhoghlaim.ie` + `adk.cianfhoghlaim.ie`) |
@@ -110,7 +108,7 @@ curl -X POST https://komodo.cianfhoghlaim.ie/api/procedure/run \
 | 3087 | User apps | NO — used by `frontend` (`cianfhoghlaim-nua`) |
 | 4010 | API | NO — used by `hono-api` |
 | 3335 | Dagster | NO — used by `dagster` |
-| 7777 | AI/ML | NO — used by `agent_os` (Agno AgentOS) |
+| 7777 | AI/ML | Reserved (formerly retired legacy service; Google ADK Web Studio uses 8020) |
 | 7778 | AI/ML | NO — used by `adk_agents` (Google ADK) |
 | 8000 | MMO | NO — used by `api` (drift; should be 3500 per stacks-sync, but kept for backward compat) |
 
@@ -138,7 +136,7 @@ curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3087
 # Hono API
 curl -s http://localhost:4010/api/health | jq
 
-# Agno AgentOS
+# Google ADK 2.16+ Runtime
 curl -s http://localhost:7777/health | jq
 
 # Google ADK agents

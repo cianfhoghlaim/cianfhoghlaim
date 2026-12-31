@@ -35,7 +35,7 @@ Consolidated implementation patterns - **highest value for context**.
 | File | Lines | Focus |
 |------|-------|-------|
 | `DATA_PIPELINE.md` | 510 | DLT REST API, Dagster assets, CocoIndex transforms |
-| `AGENTS.md` | 282 | ADK routing, SequentialAgent, Agno teams, Stagehand |
+| `AGENTS.md` | 282 | ADK routing, SequentialAgent, Google ADK teams, Stagehand |
 | `STORAGE.md` | 587 | SerialDatabaseExecutor, HNSW management, DuckLake CDC |
 | `EMBEDDINGS.md` | 637 | Batching strategies, model selection, chunking |
 | `Pydantic v2 Structured Output.md` | 570 | Type-safe extraction, multimodal, curriculum entities |
@@ -123,7 +123,7 @@ Claude skill definitions for key technologies.
 | `duckdb.md` | Single-threaded SQL database |
 | `memgraph.md` | Graph database |
 | `graphiti.md` | Bi-temporal knowledge graphs |
-| `agno.md` | Multi-agent orchestration |
+| `google-adk.md` | Multi-agent orchestration |
 | `tanstack-start.md` | Edge-native web framework |
 
 ### 08-examples/ (8 files)

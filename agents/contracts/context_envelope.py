@@ -1,7 +1,7 @@
 """Cross-agent context envelope protocol.
 
 Defines the canonical handoff envelope that the agent surfaces
-(``antigravity``, ``paseo``, ``adk``, ``agno``, plus ``ocr-router`` and
+(``antigravity``, ``paseo``, ``adk``, plus ``ocr-router`` and
 legacy aliases) use to hand context to each other.
 
 The Pydantic v2 model ``ContextEnvelope`` is the single source of truth
@@ -21,7 +21,6 @@ AgentSurface = Literal[
     "antigravity",
     "paseo",
     "adk",
-    "agno",
     "ocr-router",
     # Back-compat surface aliases retained after retiring legacy handler modules
     "openclaw",
@@ -45,7 +44,7 @@ class ContextEnvelope(BaseModel):
     # --- Routing ---
     sender: AgentSurface = Field(
         ...,
-        description="The surface that produced this envelope (e.g. antigravity, paseo, adk, agno).",
+        description="The surface that produced this envelope (e.g. antigravity, paseo, adk, ocr-router).",
     )
     recipient: AgentSurface = Field(
         ...,

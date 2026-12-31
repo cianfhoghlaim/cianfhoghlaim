@@ -48,7 +48,6 @@
 | huggingface | `.agents/skills/huggingface/SKILL.md` | The canonical Hugging Face skill |
 | ag-ui | `.agents/skills/ag-ui/SKILL.md` | The canonical AG-UI skill |
 | copilotkit | `.agents/skills/copilotkit/SKILL.md` | The canonical CopilotKit skill |
-| agno | `.agents/skills/agno/SKILL.md` | The canonical Agno skill |
 | convex | `.agents/skills/convex/SKILL.md` | The canonical Convex skill |
 | firecrawl | `.agents/skills/firecrawl/SKILL.md` | The canonical Firecrawl skill |
 | ragas | `.agents/skills/ragas/SKILL.md` | The canonical RAGAS skill |
@@ -119,7 +118,7 @@ These skills are sub-topics or methodology skills that don't directly map to a s
 - `.agents/skills/pydantic/SKILL.md` (the canonical Pydantic skill)
 - `.agents/skills/risingwave/SKILL.md` (the canonical RisingWave skill)
 - `.agents/skills/tuatha/SKILL.md` (the canonical Tuatha skill)
-- `.agents/skills/{apple-photos-ingestion,marimo,convex,firecrawl,ragas,agno,huggingface}/SKILL.md` (sub-topics)
+- `.agents/skills/{apple-photos-ingestion,marimo,convex,firecrawl,ragas,google-adk,huggingface}/SKILL.md` (sub-topics)
 - ... (others)
 
 ## Cross-references

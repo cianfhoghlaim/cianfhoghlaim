@@ -411,7 +411,7 @@ top-level registries wired into Google Antigravity (`GEMINI.md` + `.gemini/mcp_c
 | `browser` | Chrome DevTools subagent | chrome-devtools, browser-tools, ag-ui | Yes | Live web UI testing and Chrome DevTools automation |
 | `data-platform` | `self` subagent | dlt, dagster, structured-output, cognee, ccc, motherduck, lancedb, cocoindex, duckdb, ducklake, dlthub, ibis, marimo | Yes | Celtic education data platform (DLT + Pydantic v2 + HF Transformers + Dagster + CocoIndex + MotherDuck) |
 | `infrastructure` | `self` subagent | komodo, pangolin, pangolin-cli, pangolin-ai-gateway, secrets-management, paseo, cloudflare | Yes | Infrastructure mesh (Komodo + Pangolin + Locket + Infisical + Paseo) |
-| `agent-platform` | `self` subagent | antigravity-sdk, paseo, google-adk, structured-output, litellm, agent-observability, agent-memory-systems, unsloth, pydantic, agno | Yes | AI/ML services (Gemini 4, Gemma 4, ADK 2.16+, Paseo ACP, Pydantic v2 + HF Transformers, LLM routing) |
+| `agent-platform` | `self` subagent | antigravity-sdk, paseo, google-adk, structured-output, litellm, agent-observability, agent-memory-systems, unsloth, pydantic, google-adk | Yes | AI/ML services (Gemini 4, Gemma 4, ADK 2.16+, Paseo ACP, Pydantic v2 + HF Transformers, LLM routing) |
 | `frontend-apps` | `self` subagent | tanstack-start, copilotkit, hono, convex, better-auth, agentic-frontend-frameworks, ag-ui, marimo | Yes | Consolidated `cianfhoghlaim-nua` web app + Tuatha MMO |
 
 **Key invariants:**

@@ -16,7 +16,7 @@ REPORT="stedding/sync-reports/agents-$(date +%Y-%m-%d).md"
   printf "| %-30s | %s .py | %s AGENTS.md |\n" "agents (root)" "$root_files" "$root_md"
   total_files=$((total_files + root_files))
   subdir_count=1
-  for subdir in agents/adk agents/agno agents/antigravity_sdk agents/api agents/contracts agents/core agents/integrations agents/meaisinfhoghlaim agents/services agents/tools agents/tuatha agents/workflows; do
+  for subdir in agents/adk agents/antigravity_sdk agents/api agents/contracts agents/core agents/integrations agents/meaisinfhoghlaim agents/services agents/tools agents/tuatha agents/workflows; do
     if [ -d "$subdir" ]; then
       files=$(find "$subdir" -name "*.py" -type f 2>/dev/null | wc -l | tr -d ' ')
       agents_md=$(find "$subdir" -name "AGENTS.md" 2>/dev/null | wc -l | tr -d ' ')

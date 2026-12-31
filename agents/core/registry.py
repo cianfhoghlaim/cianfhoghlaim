@@ -1,7 +1,7 @@
 """Unified Agent Fleet Registry (`agents.core.registry`).
 
 Single source of truth for:
-  - 12 core fleet agents (`CORE_12_AGENTS`: 1 Custom + 8 ADK + 3 Agno)
+  - 12 core fleet agents (`CORE_12_AGENTS`: 1 Custom + 11 Google ADK)
   - 2 expansion media/image agents (`image_generation_agent`, `media_descriptor_agent`)
   - 8 NCCA Leaving Certificate Tuatha subject specialists (`NCCA_8_SUBJECT_AGENTS`)
   - 3 educational agents (`EDUCATIONAL_3_AGENTS`: academic_history, celtic_grammar, celtic_morphology)
@@ -134,8 +134,8 @@ AGENT_REGISTRY: dict[str, AgentFleetWiring] = {
     "education_research_agent": AgentFleetWiring(
         agent_name="education_research_agent",
         module_slug="education_research",
-        module_path="cianfhoghlaim.agents.agno.education_team",
-        framework=AgentFramework.AGNO,
+        module_path="cianfhoghlaim.agents.adk.research.education_research_agent",
+        framework=AgentFramework.ADK,
         display_name="Education Research Agent",
         structured_prefix="EduRes",
         langfuse_trace_name="agent.education_research.policy",
@@ -148,8 +148,8 @@ AGENT_REGISTRY: dict[str, AgentFleetWiring] = {
     "bunchloch_research_agent": AgentFleetWiring(
         agent_name="bunchloch_research_agent",
         module_slug="bunchloch_research",
-        module_path="cianfhoghlaim.agents.agno.education_team",
-        framework=AgentFramework.AGNO,
+        module_path="cianfhoghlaim.agents.adk.research.bunchloch_research_agent",
+        framework=AgentFramework.ADK,
         display_name="Bunchloch Research Agent",
         structured_prefix="BunchRes",
         langfuse_trace_name="agent.bunchloch_research.local",
@@ -205,7 +205,7 @@ AGENT_REGISTRY: dict[str, AgentFleetWiring] = {
         agent_name="agui_curriculum_agent",
         module_slug="agui_curriculum",
         module_path="cianfhoghlaim.agents.adk.curriculum.agui_curriculum_agent",
-        framework=AgentFramework.AGNO,
+        framework=AgentFramework.ADK,
         display_name="AG-UI Curriculum Agent",
         structured_prefix="AGUICurr",
         langfuse_trace_name="agent.agui_curriculum.stream",
@@ -437,7 +437,7 @@ AGENT_REGISTRY: dict[str, AgentFleetWiring] = {
 FRAMEWORK_AVAILABLE: dict[AgentFramework, bool] = {
     AgentFramework.CUSTOM: True,
     AgentFramework.ADK: True,
-    AgentFramework.AGNO: True,
+    AgentFramework.ANTIGRAVITY: True,
     AgentFramework.PIPECAT: False,
     AgentFramework.COPILOTKIT: False,
 }

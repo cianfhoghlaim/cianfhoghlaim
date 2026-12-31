@@ -6,7 +6,7 @@ This is the primary architecture reference for the data-unified platform. Consol
 
 **Related Documents:**
 - [SCHEMAS_AND_TYPES.md](machine_learning/SCHEMAS_AND_TYPES.md) - Pydantic v2 Structured Output, Pydantic, Zod type system
-- [AI_MEMORY.md](machine_learning/AI_MEMORY.md) - Agno, Cognee, CocoIndex agent integrations
+- [AI_MEMORY.md](machine_learning/AI_MEMORY.md) - Google ADK, Cognee, CocoIndex agent integrations
 - [IMPLEMENTATION_GUIDE.md](context/08-examples/IMPLEMENTATION_GUIDE.md) - Step-by-step implementation patterns
 
 ---
@@ -107,7 +107,7 @@ Modern data pipelines require integrating multiple specialized systems to handle
 ┌─────────────────────────────────────────────────────────────────────────┐
 │  Layer 5: ML & Analytics                                                │
 │  ├─ MLflow (experiment tracking, model registry)                       │
-│  ├─ Agno + Pydantic v2 Structured Output (LLM-powered analysis agents)                         │
+│  ├─ Google ADK + Pydantic v2 Structured Output (LLM-powered analysis agents)                         │
 │  ├─ RisingWave (real-time materialized views)                         │
 │  └─ Custom Models (trained on Feast features)                         │
 └─────────────────────────────────────────────────────────────────────────┘

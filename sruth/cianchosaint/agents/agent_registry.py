@@ -30,12 +30,12 @@ The 13 main agents are:
 - ``translation_agent`` (ADK) — 6-Celtic-language translation
 - ``corpus_agent`` (ADK) — Dúchas + Gaois + UD + Canúint + Téarma
 - ``research_agent`` (ADK) — long-form research + citations
-- ``education_research_agent`` (Agno) — cross-nation policy research
-- ``bunchloch_research_agent`` (Agno) — M4 MacBook-local research
+- ``education_research_agent`` (ADK) — cross-nation policy research
+- ``bunchloch_research_agent`` (ADK) — M4 MacBook-local research
 - ``geospatial_agent`` (ADK) — LSOA / Data Zone spatial analysis
 - ``statistics_agent`` (ADK) — education metrics + benchmarking
 - ``curriculum_comparison_agent`` (ADK) — cross-nation mapping
-- ``agui_curriculum_agent`` (Agno) — AG-UI streaming (CopilotKit consumer)
+- ``agui_curriculum_agent`` (ADK) — AG-UI streaming (CopilotKit consumer)
 - ``mcp_curriculum_agent`` (ADK) — MCP-server-bridged curriculum agent
 - ``image_generation_agent`` (ADK) — consumes the 5 ``image_gen``
   MODEL_REGISTRY entries for 2D assets + Babylon.js textures
@@ -123,8 +123,8 @@ AGENT_REGISTRY: dict[str, AgentFleetWiring] = {
     "education_research_agent": AgentFleetWiring(
         agent_name="education_research_agent",
         module_slug="education_research",
-        module_path="cianfhoghlaim.agents.agno.education_team",
-        framework=AgentFramework.AGNO,
+        module_path="cianfhoghlaim.agents.adk.research.education_research_agent",
+        framework=AgentFramework.ADK,
         display_name="Education Research Agent",
         schema_prefix="EduRes",
         langfuse_trace_name="agent.education_research.policy",
@@ -135,8 +135,8 @@ AGENT_REGISTRY: dict[str, AgentFleetWiring] = {
     "bunchloch_research_agent": AgentFleetWiring(
         agent_name="bunchloch_research_agent",
         module_slug="bunchloch_research",
-        module_path="cianfhoghlaim.agents.agno.education_team",
-        framework=AgentFramework.AGNO,
+        module_path="cianfhoghlaim.agents.adk.research.bunchloch_research_agent",
+        framework=AgentFramework.ADK,
         display_name="Bunchloch Research Agent",
         schema_prefix="BunchRes",
         langfuse_trace_name="agent.bunchloch_research.local",
@@ -183,8 +183,8 @@ AGENT_REGISTRY: dict[str, AgentFleetWiring] = {
     "agui_curriculum_agent": AgentFleetWiring(
         agent_name="agui_curriculum_agent",
         module_slug="agui_curriculum",
-        module_path="cianfhoghlaim.agents.adk.agui_curriculum_agent",
-        framework=AgentFramework.AGNO,
+        module_path="cianfhoghlaim.agents.adk.curriculum.agui_curriculum_agent",
+        framework=AgentFramework.ADK,
         display_name="AG-UI Curriculum Agent",
         schema_prefix="AGUICurr",
         langfuse_trace_name="agent.agui_curriculum.stream",
@@ -252,7 +252,7 @@ AGENT_REGISTRY: dict[str, AgentFleetWiring] = {
 FRAMEWORK_AVAILABLE: dict[AgentFramework, bool] = {
     AgentFramework.CUSTOM: True,
     AgentFramework.ADK: True,
-    AgentFramework.AGNO: True,
+    AgentFramework.ANTIGRAVITY: True,
     AgentFramework.PIPECAT: False,  # voice channel deferred
     AgentFramework.COPILOTKIT: False,  # consumer agent deferred
 }

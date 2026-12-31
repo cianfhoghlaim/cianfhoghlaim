@@ -1,4 +1,4 @@
-# CIANCHOSAINT — ADK/Agno Tools for British Isles Cyber Defence, Apple RF/Cert Spoofing
+# CIANCHOSAINT — Google ADK Tools for British Isles Cyber Defence, Apple RF/Cert Spoofing
 # & Multimodal Authenticity / Regulated Cryptographic Sharing.
 #
 # Licence: BUSL-1.1 (CIANCHOSAINT edition, per LICENSE.md)

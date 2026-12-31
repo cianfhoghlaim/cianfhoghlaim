@@ -417,8 +417,8 @@ def build_biep_pipeline_svg() -> str:
             265,
             "Stage 4: Agents & Notebooks",
             [
-                "• 25 Polyglot Agents (ADK 2.16,",
-                "  Agno, Pipecat dialect TTS)",
+                "• 25 Google ADK 2.16 Agents (+",
+                "  Antigravity ACP & Pipecat TTS)",
                 "• 84 Jupyter .ipynb (:8889) +",
                 "  9 Colab AI Ultra GPU labs",
                 "• 107 Dual-Mode Marimo .py",

@@ -9,7 +9,6 @@ authors = [{ name = "Cianfhoghlaim Team" }]
 keywords = ["monorepo", "uv-workspace", "celtech", "dagster", "dlt", "pydantic", "transformers", "irish", "celtic"]
 
 dependencies = [
-    "agno>=3.3.0",
     "beautifulsoup4>=4.12",
     "cianfhoghlaim-agui-bridge",
     "cianfhoghlaim-civic-resolver",
@@ -32,7 +31,7 @@ dependencies = [
     "duckdb>=1.5.5",
     "ebooklib>=0.18",
     "fastapi>=0.115.0,<0.140",
-    "google-adk>=2.16.0,<3",
+    "google-adk[a2a]>=2.16.0,<3",
     "google-antigravity>=0.1.24; sys_platform == 'darwin' or sys_platform == 'linux' or sys_platform == 'win32'",
     "google-genai>=3.7.0",
     "gradio>=5.20.0",

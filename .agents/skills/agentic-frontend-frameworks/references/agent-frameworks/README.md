@@ -11,7 +11,7 @@ entities:
   - StructuredSchema
   - MCPServer
 related_skills:
-  - .agents/skills/agno/SKILL.md
+  - .agents/skills/google-adk/SKILL.md
   - .agents/skills/google-adk/SKILL.md
   - .agents/skills/copilotkit/SKILL.md
   - .agents/skills/browser/SKILL.md
@@ -38,7 +38,7 @@ This directory contains the consolidated canonical documentation for all agent-r
 
 | File | Description |
 |---|---|
-| [agent-frameworks.md](./agent-frameworks.md) | Agno, Google ADK, CopilotKit, Convex, Google ADK + google-genai, durable execution (Restate/DBOS), A2UI, and the Irish Education Platform blueprint |
+| [agent-frameworks.md](./agent-frameworks.md) | Google ADK, Google ADK, CopilotKit, Convex, Google ADK + google-genai, durable execution (Restate/DBOS), A2UI, and the Irish Education Platform blueprint |
 | [browser-automation.md](./browser-automation.md) | Browserbase, Stagehand V3, Smolagents+Firecrawl deep research, CDP screenshot capture, multi-agent scraping pipelines |
 | [pydantic-structured-extraction.md](./pydantic-structured-extraction.md) | Pydantic v2 + HF Transformers fundamentals, Irish education schemas (Primary/Junior/Senior Cycle), DuckDB/Dragonfly integration, dynamic TypeBuilder, self-healing pipelines |
 | [mcp-servers.md](./mcp-servers.md) | MCP protocol specification, Python/TypeScript SDKs, Claude Code integration, x402 payments, Better Auth, MCP-UI/Gradio/Evidence, security best practices |
@@ -46,7 +46,7 @@ This directory contains the consolidated canonical documentation for all agent-r
 ## Entity Map
 
 ```
-AgentFramework ──┬── Agno (AgentOS, A2A, Teams)
+AgentFramework ──┬── Google ADK (Google ADK App/Runner, A2A, Teams)
                  ├── Google ADK (Sequential, Loop, Parallel, Coordinator)
                  ├── CopilotKit (useCopilotAction, useCoAgent, AG-UI)
                  ├── Convex (Agent component, MCP server)
@@ -62,7 +62,7 @@ StructuredSchema ──┬── IrishEducation (Primary, Junior Cycle, Senior C
              └── SelfHealingPipeline (Cognee → Pydantic v2 + HF Transformers generation)
 
 MCPServer ──┬── Protocol (JSON-RPC 2.0, transports, auth)
-            ├── Integrations (Claude, Agno, Dagger, x402)
+            ├── Integrations (Claude, Google ADK, Dagger, x402)
             └── UI (MCP-UI, Gradio, Evidence, MCP Apps)
 ```
 
@@ -70,7 +70,7 @@ MCPServer ──┬── Protocol (JSON-RPC 2.0, transports, auth)
 
 | Skill | Covers |
 |---|---|
-| `.agents/skills/agno/SKILL.md` | Agno agent development |
+| `.agents/skills/google-adk/SKILL.md` | Google ADK agent development |
 | `.agents/skills/google-adk/SKILL.md` | Google ADK development |
 | `.agents/skills/copilotkit/SKILL.md` | CopilotKit UI integration |
 | `.agents/skills/browser/SKILL.md` | Browserbase interactive browsing |

@@ -16,6 +16,7 @@ from agents.tools.geospatial import (
 )
 from agents.wiring import get_wiring, wire_agent
 
+from ..google_ecosystem import get_google_grounding_tools
 from ..litellm_agent import make_litellm_agent
 
 
@@ -67,6 +68,7 @@ geospatial_agent = make_litellm_agent(
         get_area_statistics,
         find_nearby_schools,
         get_deprivation_correlation,
+        *get_google_grounding_tools(search=False, url_ctx=False, maps=True),
     ],
     output_key="spatial_analysis",
 )

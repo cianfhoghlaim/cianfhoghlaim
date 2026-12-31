@@ -9,8 +9,8 @@ Provides conversational AI endpoints:
     GET /agent/sessions/{session_id} - Get session history
     DELETE /agent/sessions/{session_id} - Clear session
 
-Integrates with Agno education_team for multi-agent coordination.
-Also provides AG-UI protocol compliant streaming endpoint.
+Integrates with the Google ADK 2.16+ coordinator (`RootAgent` / `cian_root_agent`)
+for multi-agent routing and provides an AG-UI 1.0 compliant streaming endpoint.
 """
 from __future__ import annotations
 
@@ -125,13 +125,14 @@ def clear_session(session_id: str) -> bool:
 # =============================================================================
 
 
-def get_education_team():
-    """Lazy-load the education team to avoid circular imports."""
+def get_education_coordinator():
+    """Lazy-load the canonical Google ADK root coordinator to avoid circular imports."""
     try:
-        from agents.agno.education_team import EducationResponse, education_team
-        return education_team, EducationResponse
-    except ImportError as e:
-        logger.warning(f"Failed to import education_team: {e}")
+        from agents.adk.orchestrators.root_agent import AgentContext, root_agent
+
+        return root_agent, AgentContext
+    except ImportError as exc:
+        logger.warning("Failed to import ADK root_agent: %s", exc)
         return None, None
 
 
@@ -141,82 +142,46 @@ async def run_agent_async(
     language: str = "en",
     stream: bool = False,
 ) -> dict[str, Any]:
-    """Run the education team agent asynchronously."""
-    education_team, _EducationResponse = get_education_team()
+    """Run the Google ADK root coordinator asynchronously."""
+    _ = stream
+    coordinator, ctx_cls = get_education_coordinator()
 
-    if education_team is None:
-        # Fallback response if agents not available
+    if coordinator is None or ctx_cls is None:
         return {
             "message": f"Agent system not available. Your query: {message}",
             "agents_used": [],
             "sources": [],
         }
 
-    # Add language context if not English
     query = message
     if language != "en":
         lang_names = {"ga": "Irish", "cy": "Welsh", "gd": "Scottish Gaelic", "gv": "Manx"}
         lang_hint = f"[Respond primarily in {lang_names.get(language, language)}] "
         query = lang_hint + message
 
-    # Add session context (last few messages)
     session = get_session(session_id)
-    if session["messages"]:
-        # Include last 4 messages as context
-        context_messages = session["messages"][-4:]
-        context = "\n".join([f"{m['role']}: {m['content']}" for m in context_messages])
-        query = f"Previous context:\n{context}\n\nNew query: {query}"
+    history = list(session["messages"][-4:]) if session["messages"] else []
 
-    # Run the team
     try:
-        # Run in thread pool since Agno may use sync operations
-        loop = asyncio.get_event_loop()
-        response = await loop.run_in_executor(
-            None,
-            lambda: education_team.run(query, stream=False)
+        response = await coordinator.process(
+            ctx_cls(
+                query=query,
+                language=language,
+                session_id=session_id,
+                history=history,
+            )
         )
-
-        # Extract response content
-        if hasattr(response, 'summary'):
-            message_text = response.summary
-        elif hasattr(response, 'content'):
-            message_text = response.content
-        else:
-            message_text = str(response)
-
-        # Collect sources
-        sources = []
-        if hasattr(response, 'research') and response.research:
-            sources.extend(response.research.sources)
-        if hasattr(response, 'curriculum_info') and response.curriculum_info:
-            sources.append({"type": "curriculum", "results": len(response.curriculum_info.results)})
-
-        # Collect agents used
-        agents_used = []
-        if hasattr(response, 'curriculum_info') and response.curriculum_info:
-            agents_used.append("curriculum")
-        if hasattr(response, 'research') and response.research:
-            agents_used.append("research")
-        if hasattr(response, 'translation') and response.translation:
-            agents_used.append("translation")
-        if hasattr(response, 'corpus_data') and response.corpus_data:
-            agents_used.append("corpus")
-        if hasattr(response, 'geospatial_data') and response.geospatial_data:
-            agents_used.append("geospatial")
-        if hasattr(response, 'statistics') and response.statistics:
-            agents_used.append("statistics")
-
+        domain_val = response.domain.value if hasattr(response.domain, "value") else str(response.domain)
         return {
-            "message": message_text,
-            "agents_used": agents_used,
-            "sources": sources,
-            "follow_up": getattr(response, 'follow_up_suggestions', []),
+            "message": response.content,
+            "agents_used": [domain_val],
+            "sources": list(getattr(response, "sources", []) or []),
+            "follow_up": list(getattr(response, "follow_up_queries", []) or []),
         }
-
-    except Exception as e:
-        logger.error(f"Agent execution error: {e}")
+    except Exception as exc:
+        logger.error("ADK agent execution error: %s", exc)
         return {
-            "message": f"I encountered an error processing your request. Please try again. Error: {e!s}",
+            "message": f"I encountered an error processing your request. Please try again. Error: {exc!s}",
             "agents_used": [],
             "sources": [],
         }
@@ -227,57 +192,36 @@ async def stream_agent_response(
     session_id: str,
     language: str = "en",
 ) -> AsyncGenerator[str]:
-    """Stream agent response as SSE events."""
-    education_team, _ = get_education_team()
+    """Stream Google ADK agent response as SSE events."""
+    coordinator, ctx_cls = get_education_coordinator()
 
-    if education_team is None:
+    if coordinator is None or ctx_cls is None:
         yield f"data: {json.dumps({'type': 'error', 'content': 'Agent system not available'})}\n\n"
         yield f"data: {json.dumps({'type': 'done'})}\n\n"
         return
 
-    # Build query with context
     query = message
     if language != "en":
         lang_names = {"ga": "Irish", "cy": "Welsh", "gd": "Scottish Gaelic", "gv": "Manx"}
         query = f"[Respond in {lang_names.get(language, language)}] {message}"
 
     try:
-        # Start event
         yield f"data: {json.dumps({'type': 'start', 'session_id': session_id})}\n\n"
-
-        # Run agent (Agno streaming)
         full_response = ""
-        agents_used = []
+        agents_used: list[str] = ["adk_root"]
+        async for chunk in coordinator.stream(
+            ctx_cls(query=query, language=language, session_id=session_id)
+        ):
+            chunk_text = str(chunk)
+            full_response += chunk_text
+            yield f"data: {json.dumps({'type': 'text', 'content': chunk_text})}\n\n"
+            await asyncio.sleep(0)
 
-        loop = asyncio.get_event_loop()
-
-        # Since Agno's streaming is generator-based, we need to handle it carefully
-        def run_stream():
-            return education_team.run(query, stream=True)
-
-        response = await loop.run_in_executor(None, run_stream)
-
-        # If response is a generator, iterate through it
-        if hasattr(response, '__iter__') and not isinstance(response, str):
-            for chunk in response:
-                chunk_text = str(chunk) if not hasattr(chunk, 'content') else chunk.content
-                full_response += chunk_text
-                yield f"data: {json.dumps({'type': 'text', 'content': chunk_text})}\n\n"
-                await asyncio.sleep(0)  # Yield control
-        else:
-            # Non-streaming fallback
-            full_response = response.summary if hasattr(response, 'summary') else str(response)
-            yield f"data: {json.dumps({'type': 'text', 'content': full_response})}\n\n"
-
-        # Update session
         update_session(session_id, message, full_response, agents_used)
-
-        # Done event
         yield f"data: {json.dumps({'type': 'done', 'agents_used': agents_used})}\n\n"
-
-    except Exception as e:
-        logger.error(f"Streaming error: {e}")
-        yield f"data: {json.dumps({'type': 'error', 'content': str(e)})}\n\n"
+    except Exception as exc:
+        logger.error("ADK streaming error: %s", exc)
+        yield f"data: {json.dumps({'type': 'error', 'content': str(exc)})}\n\n"
         yield f"data: {json.dumps({'type': 'done'})}\n\n"
 
 
@@ -410,11 +354,12 @@ async def agent_health() -> dict[str, Any]:
     """
     Check agent system health.
     """
-    education_team, _ = get_education_team()
+    coordinator, _ = get_education_coordinator()
 
     return {
-        "status": "healthy" if education_team else "degraded",
-        "education_team": "available" if education_team else "unavailable",
+        "status": "healthy" if coordinator else "degraded",
+        "runtime": "google-adk",
+        "coordinator": "available" if coordinator else "unavailable",
         "active_sessions": len(_sessions),
     }
 

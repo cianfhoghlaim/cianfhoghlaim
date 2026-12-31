@@ -71,7 +71,7 @@ Rather than stitching together incompatible SaaS services per vertical, Cianfhog
 | Key Third-Party Packages | Architectural Synergy & Concrete Benefit |
 |:--|:--|
 | **`mise`** + **`uv`** (Python `3.13`) + **`bun`** + **`turbo`** + **`OpenSpec v2.3`** | Single deterministic toolchain across macOS Apple Silicon and Linux ARM64, governed by `217` strict OpenSpec capability specs (`openspec validate --strict`). |
-| **`Google Antigravity` (`agy`)** + **`Paseo` (`:6767` `agy acp`)** + **`Google ADK 2.16+` (`:8020`)** + **`LiteLLM`** | Parallel Git-worktree agent fleets (`Paseo`) and 25 runtime specialist agents (`ADK` + `Agno` + `Pipecat`) share the 99-entry `MODEL_REGISTRY` (**Tier 1 Gemini 4 Carbon/Neon/Hydrogen → Tier 2 Vertex AI → Tier 3 Local Unsloth Gemma 4 `:8888`**). |
+| **`Google Antigravity` (`agy`)** + **`Paseo` (`:6767` `agy acp`)** + **`Google ADK 2.16+` (`:8020`)** + **`LiteLLM`** | Parallel Git-worktree agent fleets (`Paseo`) and 25 runtime specialist agents (`Google ADK 2.16+` + `Antigravity` + `Pipecat`) share the 99-entry `MODEL_REGISTRY` (**Tier 1 Gemini 4 Carbon/Neon/Hydrogen → Tier 2 Vertex AI → Tier 3 Local Unsloth Gemma 4 `:8888`**). |
 | **84 `Jupyter` `.ipynb`** (`jupyter.cianfhoghlaim.ie`) + **9 `Google Colab` (AI Ultra)** + **107 `Marimo` `.py`** | Pairs persistent visual `.ipynb` literate labs (inline PDF thumbnails, SVG radars, `20 TB` Drive `/content/drive` GPU mounts, and live Convex/A2UI snapshots) with Git-diffable reactive `Marimo` operator consoles. |
 | **`CocoIndex Code` (`ccc`)** + **`Códeolas`** + **`Foundry` (`forge`)** + **`Langfuse v4` / `MLflow 3.18` / `Logfire` / `RAGAS`** | Hybrid semantic codebase search (`ccc`), upstream repo/docs/statute drift tracking (`codeolas`), `512`-run Solidity fuzz testing (`forge test`), and fail-closed air-gapped OTLP evaluation. |
 
@@ -164,7 +164,7 @@ mise run core:ci                         # Full lint + test + OpenSpec v2.3 + st
 
 | Path | Responsibility |
 |:--|:--|
-| [`agents/`](agents/README.md) | **25** registered agents (`Google ADK 2.16+`, `Agno`, `Pipecat`, `Antigravity SDK`), `jupyter_tools.py`, `convex_tools.py` |
+| [`agents/`](agents/README.md) | **25** registered agents (`Google ADK 2.16+`, `Pipecat`, `Antigravity SDK`), `jupyter_tools.py`, `convex_tools.py` |
 | [`bonneagar/`](bonneagar/README.md) | TypeScript IaC (`iac/`), **113+** `GOLD_STANDARD` Docker stacks (`stacks/`), `Komodo v2.4` (`komodo/`), `Pangolin EE 1.29.1`, `Locket v0.4.0`, `OpenBao 2.4.1` |
 | [`cocoindex_flows/`](cocoindex_flows/README.md) | **89** R1–R6 conforming `CocoIndex 1.4` flows (`google/embeddinggemma-2` `768-d` → `LanceDB` hybrid RRF) |
 | [`dlt_sources/`](dlt_sources/README.md) | **66** cache-first `dlt 1.33+` pipelines (`british_isles/`, `lexicographic/`, `cultural_heritage/`, `geospatial/`, `bonneagar/`) |

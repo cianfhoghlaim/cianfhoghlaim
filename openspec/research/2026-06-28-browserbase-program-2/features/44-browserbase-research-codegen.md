@@ -86,7 +86,7 @@ research-codegen:
     #   observability   — Langfuse, RAGAS, MLflow, OpenTelemetry
     #   security        — Infisical, Locket, BetterAuth, PocketID
     #   ui              — TanStack Start, CopilotKit, AG-UI
-    #   agent           — Agno, Google ADK, Pydantic AI
+    #   agent           — Google ADK, Google ADK, Pydantic AI
     #   knowledge       — Cognee, Graphiti, LanceDB, FalkorDB
     #   pipeline        — Dagster, dlt, CocoIndex
     #   infra           — Docker Compose, Pangolin, Komodo, Garage

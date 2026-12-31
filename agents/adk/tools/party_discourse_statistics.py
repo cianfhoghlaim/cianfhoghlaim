@@ -413,6 +413,59 @@ ELECTION_COMPARISON_EXAMPLES: tuple[dict[str, Any], ...] = (
 )
 
 
+PRIORITY_2027_COMPARISON_PRESETS: dict[str, dict[str, Any]] = {
+    "liverpool_2027_labour_vs_libdems": {
+        "contest_id": "liverpool_2027",
+        "election_date": "2027-05-06",
+        "subnation": "EN",
+        "title": "Liverpool City Council All-Out Election (64 Wards / 85 Seats, FPTP)",
+        "focal_parties": [
+            {"party_id": "liverpool-labour", "ig_username": "liverpoollabour", "national_parent": "labour-uk"},
+            {"party_id": "liverpool-lib-dems", "ig_username": "liverlibdems", "national_parent": "liberal-democrats-uk"},
+        ],
+        "shared_policy_themes": [
+            "housing_planning",
+            "council_tax_finance",
+            "transport_roads",
+            "waste_neighbourhoods",
+            "social_care",
+            "local_economy",
+        ],
+        "official_sources": [
+            "https://councillors.liverpool.gov.uk/mgMemberIndex.aspx",
+            "https://councillors.liverpool.gov.uk/mgElectionResults.aspx",
+            "https://search.electoralcommission.org.uk/api",
+        ],
+    },
+    "ni_2027_six_party_stv": {
+        "contest_id": "ni_2027",
+        "election_date": "2027-05-06",
+        "subnation": "NI",
+        "title": "Northern Ireland Combined Polls (18 Assembly Constituencies / 90 MLAs + 11 Councils / 80 DEAs / 462 Seats, PR-STV)",
+        "focal_parties": [
+            {"party_id": "sinn-fein-ni", "ig_username": "sinnfeinbelfast", "ec_id": "PP39"},
+            {"party_id": "dup", "ig_username": "dupofficial", "ec_id": "PP70"},
+            {"party_id": "alliance-ni", "ig_username": "allianceparty", "ec_id": "PP103"},
+            {"party_id": "uup", "ig_username": "uuponline", "ec_id": "PP83"},
+            {"party_id": "sdlp", "ig_username": "sdlp", "ec_id": "PP55"},
+            {"party_id": "tuv", "ig_username": "tuvni", "ec_id": "PP727"},
+        ],
+        "shared_policy_themes": [
+            "health",
+            "economy",
+            "education",
+            "constitutional_status",
+            "energy",
+        ],
+        "official_sources": [
+            "https://www.eoni.org.uk/",
+            "https://data.niassembly.gov.uk/members.asmx/GetAllCurrentMembers",
+            "https://search.electoralcommission.org.uk/api",
+        ],
+    },
+}
+
+
 PARTY_DISCOURSE_STATS_ADK_TOOLS = [
     compute_source_diversity_metrics,
     compare_party_pair_discourse,
@@ -422,6 +475,7 @@ __all__ = [
     "ELECTION_COMPARISON_EXAMPLES",
     "EXPECTED_CHANNELS",
     "PARTY_DISCOURSE_STATS_ADK_TOOLS",
+    "PRIORITY_2027_COMPARISON_PRESETS",
     "compare_party_pair_discourse",
     "compute_source_diversity_metrics",
 ]

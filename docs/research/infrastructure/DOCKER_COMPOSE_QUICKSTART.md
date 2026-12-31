@@ -33,7 +33,7 @@ The most comprehensive document covering:
 - Package & Artifact Management (Forgejo, Garage)
 - LLM Operations & Orchestration (LiteLLM, MLFlow, Langfuse)
 - Workflow & Orchestration (Dagster, Pangolin, Komodo)
-- Development & Agentic Frameworks (Agno, Termix)
+- Development & Agentic Frameworks (Google ADK, Termix)
 - Secrets & Configuration Management (Infisical)
 - Service Dependency Matrix
 - Environment Variable Management Matrix
@@ -135,7 +135,7 @@ Comprehensive architecture documentation with ASCII diagrams:
 | Langfuse | Observability | High | Ready | 8+ | No | 3000 |
 | Crawl4AI | Web Scraper | Medium | Ready | 10+ | Opt | 11235 |
 | MLFlow | Model Tracking | Medium | Ready | 12+ | No | 5000 |
-| Agno | Agent Framework | Medium | Ready | 8+ | Yes | 8000 |
+| Google ADK | Agent Framework | Medium | Ready | 8+ | Yes | 8000 |
 | Garage | S3 Storage | Medium | Ready | 8+ | No | 3900 |
 | Memgraph | Graph DB | Medium | Ready | 2 | No | 7687 |
 | Qdrant | Vector DB | Low | Ready | 0 | No | 6333 |
@@ -269,7 +269,7 @@ LiteLLM (proxy) → Multiple providers (OpenAI, Anthropic, etc.)
 - Cognee (PG + Memgraph + Dragonfly + LanceDB + LLM)
 - Dagster (PG + Forgejo + GitHub + Docker)
 - Crawl4AI (LLM keys)
-- Agno (PostgreSQL)
+- Google ADK (PostgreSQL)
 
 ---
 
@@ -277,7 +277,7 @@ LiteLLM (proxy) → Multiple providers (OpenAI, Anthropic, etc.)
 
 ```
 /infrastructure/compose/
-├── agno/              - Agent framework
+├── google-adk/              - Agent framework
 │   └── compose.yaml
 ├── cognee/            - Knowledge graph
 │   ├── compose.yaml

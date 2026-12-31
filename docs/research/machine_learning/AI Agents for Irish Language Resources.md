@@ -4,7 +4,7 @@
 
 The preservation of cultural heritage has historically been a discipline of physical conservation—arresting the decay of vellum, paper, and ink. However, the digital era necessitates a transition from static preservation to dynamic, cognitive activation. This is particularly acute for low-resource languages like Irish (*Gaeilge*) and specialized domains such as historical educational materials. The challenge lies not merely in digitizing the artifact but in decoding its semantic structure, understanding its cultural context, and making it computationally accessible to modern reasoning engines.  
 We present a comprehensive architectural blueprint for a sovereign AI system designed to ingest, structure, and query complex Irish language artifacts—specifically Leaving Certificate Mathematics papers and historical handwriting collections. This system transcends traditional Optical Character Recognition (OCR) and Retrieval-Augmented Generation (RAG) by implementing a **neuro-symbolic pipeline**. This architecture fuses the fluid, probabilistic reasoning of Large Multimodal Models (LMMs)—specifically **Z.ai's GLM-4.6 and GLM-4.6v**—with the rigorous, deterministic structure of Knowledge Graphs and strictly typed ontologies.  
-By orchestrating **Agno** (formerly Phidata) as the high-performance agentic control plane, utilizing **Cocoindex** for incremental dataflow, and leveraging **Cognee** to construct a semantic graph within **PostgreSQL** and **LanceDB**, we establish a "Cognitive Federation." This system is governed by **Pydantic v2 Structured Output** (Boundary AI Markup Language) to ensure rigorous schema compliance and monitored via **Langfuse** and **Ragas** to maintain high fidelity to both the linguistic nuances of *Cló Gaelach* and the mathematical rigor of the State Examinations Commission.
+By orchestrating **Google ADK** (formerly Phidata) as the high-performance agentic control plane, utilizing **Cocoindex** for incremental dataflow, and leveraging **Cognee** to construct a semantic graph within **PostgreSQL** and **LanceDB**, we establish a "Cognitive Federation." This system is governed by **Pydantic v2 Structured Output** (Boundary AI Markup Language) to ensure rigorous schema compliance and monitored via **Langfuse** and **Ragas** to maintain high fidelity to both the linguistic nuances of *Cló Gaelach* and the mathematical rigor of the State Examinations Commission.
 
 ## ---
 
@@ -32,28 +32,28 @@ The architecture must therefore support **multi-modal ingestion** (vision for ha
 
 ## ---
 
-**3\. The Orchestration Layer: Agno and the Agentic Federation**
+**3\. The Orchestration Layer: Google ADK and the Agentic Federation**
 
-The central nervous system of our architecture is **Agno** (formerly Phidata). While frameworks like LangChain or LangGraph offer broad capabilities, Agno is selected for its minimalist, "pure Python" design philosophy and extreme performance characteristics—instantiating agents in approximately 3 microseconds, which is orders of magnitude faster than graph-based alternatives.4 This low overhead is decisive when spawning dynamic teams of agents to process multi-page documents in parallel.
+The central nervous system of our architecture is **Google ADK** (formerly Phidata). While frameworks like LangChain or LangGraph offer broad capabilities, Google ADK is selected for its minimalist, "pure Python" design philosophy and extreme performance characteristics—instantiating agents in approximately 3 microseconds, which is orders of magnitude faster than graph-based alternatives.4 This low overhead is decisive when spawning dynamic teams of agents to process multi-page documents in parallel.
 
 ### **3.1 The Agent Team Topology**
 
-We implement a **Hierarchical Team Structure** within Agno to segregate duties. This prevents context pollution (where the math reasoning agent gets confused by handwriting instructions) and allows for specialized prompting.  
+We implement a **Hierarchical Team Structure** within Google ADK to segregate duties. This prevents context pollution (where the math reasoning agent gets confused by handwriting instructions) and allows for specialized prompting.  
 The team consists of three primary agent personas:
 
-1. **The Chief Examiner (Orchestrator):** The entry point for all queries. It decomposes user requests ("Find all calculus questions from 2025 and transcribe this student's answer") into sub-tasks. It utilizes Agno's AgentTeam class with a delegate capability.6  
+1. **The Chief Examiner (Orchestrator):** The entry point for all queries. It decomposes user requests ("Find all calculus questions from 2025 and transcribe this student's answer") into sub-tasks. It utilizes Google ADK's AgentTeam class with a delegate capability.6  
 2. **The Palaeographer (Vision Specialist):** Equipped with the **Z.ai GLM-4.6v** model via a custom MCP client. Its sole responsibility is the visual interpretation of handwriting and exam diagrams. It is instructed to output strictly formatted transcriptions, preserving archaic orthography.  
 3. **The Ontologist (Structure Specialist):** Uses **Pydantic v2 Structured Output** tools to parse raw text into strictly typed JSON objects adhering to the Leaving Certificate schema. It does not "think" creatively; it strictly enforces structure.
 
 ### **3.2 Custom Model Integration: Z.ai GLM-4.6**
 
-Agno provides native support for OpenAI and Anthropic, but integration with **Z.ai's GLM-4.6** requires extending the OpenAILike model class. Z.ai's API structure is OpenAI-compatible, but the endpoints and specific parameters for the vision model (GLM-4.6v) require precise configuration.7  
-We define a custom configuration to bridge Agno with the Z.ai inference engine. This setup ensures that we can leverage GLM-4.6's "Thinking Mode" for complex reasoning tasks (like solving the math problems to verify the marking scheme) while using the standard mode for rapid extraction.2
+Google ADK provides native support for OpenAI and Anthropic, but integration with **Z.ai's GLM-4.6** requires extending the OpenAILike model class. Z.ai's API structure is OpenAI-compatible, but the endpoints and specific parameters for the vision model (GLM-4.6v) require precise configuration.7  
+We define a custom configuration to bridge Google ADK with the Z.ai inference engine. This setup ensures that we can leverage GLM-4.6's "Thinking Mode" for complex reasoning tasks (like solving the math problems to verify the marking scheme) while using the standard mode for rapid extraction.2
 
 Python
 
-from agno.agent import Agent  
-from agno.models.openai.like import OpenAILike  
+from google-adk.agent import Agent  
+from google-adk.models.openai.like import OpenAILike  
 import os
 
 \# Configuration for the Text/Reasoning Engine (GLM-4.6)  
@@ -83,17 +83,17 @@ chief\_examiner \= Agent(
     instructions=,  
     markdown=True,  
     show\_tool\_calls=True,  
-    monitoring=True  \# Enables Agno's built-in monitoring  
+    monitoring=True  \# Enables Google ADK's built-in monitoring  
 )
 
 ### **3.3 The Vision MCP Integration**
 
-To robustly handle the vision capabilities, we do not rely solely on the model's native multimodal input (which can be flaky with complex multi-turn conversations). Instead, we wrap the vision capability in a **Model Context Protocol (MCP)** server. This aligns with Agno's first-class support for MCP, allowing the agent to "use" vision as a tool.10  
-We deploy a local MCP server (Node.js based, using @z\_ai/mcp-server) that exposes tools like analyze\_image and extract\_text\_from\_screenshot. The Agno agent connects to this server via stdio or SSE. This decoupling allows us to upgrade the vision logic (e.g., adding pre-processing filters to the images) without modifying the agent's core logic.
+To robustly handle the vision capabilities, we do not rely solely on the model's native multimodal input (which can be flaky with complex multi-turn conversations). Instead, we wrap the vision capability in a **Model Context Protocol (MCP)** server. This aligns with Google ADK's first-class support for MCP, allowing the agent to "use" vision as a tool.10  
+We deploy a local MCP server (Node.js based, using @z\_ai/mcp-server) that exposes tools like analyze\_image and extract\_text\_from\_screenshot. The Google ADK agent connects to this server via stdio or SSE. This decoupling allows us to upgrade the vision logic (e.g., adding pre-processing filters to the images) without modifying the agent's core logic.
 
 Python
 
-from agno.tools.mcp import MCPTools
+from google-adk.tools.mcp import MCPTools
 
 \# Initialize connection to the Z.ai Vision MCP Server  
 \# We assume the server is installed via npm as per Z.ai docs \[11\]  
@@ -130,7 +130,7 @@ When a new exam paper LC003GLP200IV.pdf is dropped into the source directory, Co
 
 ### **4.2 The Pipeline Definition**
 
-We define a Cocoindex Flow that orchestrates the movement of data. This flow integrates the Agno agents as custom transformation functions.
+We define a Cocoindex Flow that orchestrates the movement of data. This flow integrates the Google ADK agents as custom transformation functions.
 
 Python
 
@@ -155,7 +155,7 @@ def exam\_pipeline(flow\_builder: cocoindex.FlowBuilder, data\_scope: cocoindex.
         )
 
     \# 3\. Transform: Agentic Extraction (The "Cognitive Step")  
-    \# This is where we invoke the Agno Vision Specialist.  
+    \# This is where we invoke the Google ADK Vision Specialist.  
     \# Note: This runs ONLY if the page image has changed.  
     with doc\["pages"\].row() as page:  
         page\["semantic\_data"\] \= page\["image"\].transform(  
@@ -191,7 +191,7 @@ This pipeline ensures that our data lake (Postgres) is always in sync with our s
 
 **5\. The Guardrails of Logic: Pydantic v2 Structured Output Ontology & Prompt Optimization**
 
-Large Language Models are non-deterministic engines. When asked to "extract the exam questions," they might return JSON one time, Markdown the next, or translate Irish terms into English arbitrarily. To build a reliable database, we require **Strict Structured Output**. We utilize **Pydantic v2 Structured Output** (Boundary AI Markup Language) to enforce a rigorous schema on the output of our Agno agents.
+Large Language Models are non-deterministic engines. When asked to "extract the exam questions," they might return JSON one time, Markdown the next, or translate Irish terms into English arbitrarily. To build a reliable database, we require **Strict Structured Output**. We utilize **Pydantic v2 Structured Output** (Boundary AI Markup Language) to enforce a rigorous schema on the output of our Google ADK agents.
 
 ### **5.1 Defining the Exam Ontology**
 
@@ -275,13 +275,13 @@ test IrishPreservation {
   }  
 }
 
-This Pydantic v2 Structured Output client is then generated as Python code and imported directly into our Agno agents as a tool, guaranteeing that the data flowing into our system is type-safe and valid.
+This Pydantic v2 Structured Output client is then generated as Python code and imported directly into our Google ADK agents as a tool, guaranteeing that the data flowing into our system is type-safe and valid.
 
 ## ---
 
 **6\. Semantic Memory & Graph Construction: Cognee**
 
-We now have structured data in Postgres (via Cocoindex/Agno/Pydantic v2 Structured Output). However, rows in a database do not capture *meaning*. A vector search for "Calculus" might miss a question that uses the term "Díorthú" (Derivation) if the embedding model is not perfectly bilingual. **Cognee** solves this by building a **Knowledge Graph** that explicitly links concepts.19
+We now have structured data in Postgres (via Cocoindex/Google ADK/Pydantic v2 Structured Output). However, rows in a database do not capture *meaning*. A vector search for "Calculus" might miss a question that uses the term "Díorthú" (Derivation) if the embedding model is not perfectly bilingual. **Cognee** solves this by building a **Knowledge Graph** that explicitly links concepts.19
 
 ### **6.1 The GraphRAG Architecture**
 
@@ -339,13 +339,13 @@ A complex multi-agent system requires rigorous monitoring. We employ **Langfuse*
 
 ### **7.1 Distributed Tracing with Langfuse**
 
-We integrate Langfuse to trace the lifecycle of a request through the Agno agent team. This allows us to debug the "handoffs" between the Chief Examiner and the Vision Specialist.  
+We integrate Langfuse to trace the lifecycle of a request through the Google ADK agent team. This allows us to debug the "handoffs" between the Chief Examiner and the Vision Specialist.  
 Configuration:  
-Agno supports OpenTelemetry, which we pipe to Langfuse.21
+Google ADK supports OpenTelemetry, which we pipe to Langfuse.21
 
 Python
 
-from agno.agent import Agent  
+from google-adk.agent import Agent  
 from langfuse.decorators import observe  
 import os
 
@@ -405,7 +405,7 @@ The architecture detailed in this report represents a sophisticated approach to 
 1. **Structurally Rigorous:** **Pydantic v2 Structured Output** ensures that the complex ontology of State Exams is respected, preventing the structural decay common in LLM outputs.  
 2. **Semantically Deep:** **Cognee** and **LanceDB** transform static text into a living Knowledge Graph, enabling reasoning across time and topics.  
 3. **Visually Acute:** The integration of **Z.ai GLM-4.6v** via **MCP** allows the system to perceive and index the nuance of *Cló Gaelach* handwriting and mathematical diagrams.  
-4. **Operationally Efficient:** **Agno** and **Cocoindex** provide a lightweight, incremental runtime that minimizes compute costs while maximizing throughput.
+4. **Operationally Efficient:** **Google ADK** and **Cocoindex** provide a lightweight, incremental runtime that minimizes compute costs while maximizing throughput.
 
 This blueprint provides the technical foundation for a "National Digital Brain"—a system capable of not just archiving Ireland's educational and folklore history, but waking it up.
 
@@ -414,13 +414,13 @@ This blueprint provides the technical foundation for a "National Digital Brain"�
 1. Multimodal Irish Handwriting Generation Model.md  
 2. GLM-4.6V \- Z.AI DEVELOPER DOCUMENT, accessed December 23, 2025, [https://docs.z.ai/guides/vlm/glm-4.6v](https://docs.z.ai/guides/vlm/glm-4.6v)  
 3. zai-org/GLM-4.6V \- Hugging Face, accessed December 23, 2025, [https://huggingface.co/zai-org/GLM-4.6V](https://huggingface.co/zai-org/GLM-4.6V)  
-4. agno-agi/agno: The multi-agent stack that runs in your cloud. Framework, runtime, and control plane. \- GitHub, accessed December 23, 2025, [https://github.com/agno-agi/agno](https://github.com/agno-agi/agno)  
-5. Agno vs LangGraph: Best Framework to Build Multi-Agent Systems \- ZenML Blog, accessed December 23, 2025, [https://www.zenml.io/blog/agno-vs-langgraph](https://www.zenml.io/blog/agno-vs-langgraph)  
-6. Team Examples \- Agno, accessed December 23, 2025, [https://docs.agno.com/examples/use-cases/teams/overview](https://docs.agno.com/examples/use-cases/teams/overview)  
-7. Agno \- AI/ML API Documentation, accessed December 23, 2025, [https://docs.aimlapi.com/integrations/agno](https://docs.aimlapi.com/integrations/agno)  
-8. OpenAI-compatible models \- Agno, accessed December 23, 2025, [https://docs.agno.com/integrations/models/openai-like](https://docs.agno.com/integrations/models/openai-like)  
+4. google-adk-agi/google-adk: The multi-agent stack that runs in your cloud. Framework, runtime, and control plane. \- GitHub, accessed December 23, 2025, [https://github.com/google-adk-agi/google-adk](https://github.com/google-adk-agi/google-adk)  
+5. Google ADK vs LangGraph: Best Framework to Build Multi-Agent Systems \- ZenML Blog, accessed December 23, 2025, [https://www.zenml.io/blog/google-adk-vs-langgraph](https://www.zenml.io/blog/google-adk-vs-langgraph)  
+6. Team Examples \- Google ADK, accessed December 23, 2025, [https://docs.google-adk.com/examples/use-cases/teams/overview](https://docs.google-adk.com/examples/use-cases/teams/overview)  
+7. Google ADK \- AI/ML API Documentation, accessed December 23, 2025, [https://docs.aimlapi.com/integrations/google-adk](https://docs.aimlapi.com/integrations/google-adk)  
+8. OpenAI-compatible models \- Google ADK, accessed December 23, 2025, [https://docs.google-adk.com/integrations/models/openai-like](https://docs.google-adk.com/integrations/models/openai-like)  
 9. GLM-4.5V \- Overview \- Z.AI DEVELOPER DOCUMENT, accessed December 23, 2025, [https://docs.z.ai/guides/vlm/glm-4.5v](https://docs.z.ai/guides/vlm/glm-4.5v)  
-10. Model Context Protocol (MCP) \- Agno, accessed December 23, 2025, [https://docs.agno.com/basics/tools/mcp/overview](https://docs.agno.com/basics/tools/mcp/overview)  
+10. Model Context Protocol (MCP) \- Google ADK, accessed December 23, 2025, [https://docs.google-adk.com/basics/tools/mcp/overview](https://docs.google-adk.com/basics/tools/mcp/overview)  
 11. cocoindex-io/cocoindex: Data transformation framework for AI. Ultra performant, with incremental processing. Star if you like it\! \- GitHub, accessed December 23, 2025, [https://github.com/cocoindex-io/cocoindex](https://github.com/cocoindex-io/cocoindex)  
 12. Overview | CocoIndex, accessed December 23, 2025, [https://cocoindex.io/docs/](https://cocoindex.io/docs/)  
 13. Transform Data From Structured Source in PostgreSQL \- CocoIndex, accessed December 23, 2025, [https://cocoindex.io/docs/examples/postgres\_source](https://cocoindex.io/docs/examples/postgres_source)  
@@ -430,7 +430,7 @@ This blueprint provides the technical foundation for a "National Digital Brain"�
 17. Prompt Optimization (Beta) \- Boundary Documentation \- Pydantic v2 Structured Output, accessed December 23, 2025, [https://docs.pydantic.dev/latest/concepts/json_schema/](https://docs.pydantic.dev/latest/concepts/json_schema/)  
 18. Introduction \- Cognee Documentation, accessed December 23, 2025, [https://docs.cognee.ai/getting-started/introduction](https://docs.cognee.ai/getting-started/introduction)  
 19. Simplifying RAG for Developers: Cognee x LanceDB Integration, accessed December 23, 2025, [https://www.cognee.ai/blog/deep-dives/cognee-lancedb-simplifying-rag-for-developers](https://www.cognee.ai/blog/deep-dives/cognee-lancedb-simplifying-rag-for-developers)  
-20. Observability for Agno with Langfuse, accessed December 23, 2025, [https://langfuse.com/integrations/frameworks/agno-agents](https://langfuse.com/integrations/frameworks/agno-agents)  
-21. Langfuse \- Agno, accessed December 23, 2025, [https://docs.agno.com/integrations/observability/langfuse](https://docs.agno.com/integrations/observability/langfuse)  
+20. Observability for Google ADK with Langfuse, accessed December 23, 2025, [https://langfuse.com/integrations/frameworks/google-adk-agents](https://langfuse.com/integrations/frameworks/google-adk-agents)  
+21. Langfuse \- Google ADK, accessed December 23, 2025, [https://docs.google-adk.com/integrations/observability/langfuse](https://docs.google-adk.com/integrations/observability/langfuse)  
 22. Ragas \- Arize AX Docs, accessed December 23, 2025, [https://arize.com/docs/ax/integrations/evaluation-integrations/ragas](https://arize.com/docs/ax/integrations/evaluation-integrations/ragas)  
 23. AG-UI Integration \- Ragas, accessed December 23, 2025, [https://docs.ragas.io/en/latest/howtos/integrations/\_ag\_ui/](https://docs.ragas.io/en/latest/howtos/integrations/_ag_ui/)

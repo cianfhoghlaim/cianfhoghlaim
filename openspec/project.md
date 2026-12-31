@@ -18,7 +18,7 @@
 A bilingual (EN/GA) agentic educational platform covering 5 stages of the
 Irish education system: Aistear, Primary, Junior Cycle, Senior Cycle, and
 Tertiary. Powered by Pydantic v2 Structured Output extraction, Cognee + LanceDB + DuckLake
-knowledge graph, Agno + Google ADK agents, and a TanStack Start /
+knowledge graph, Google ADK 2.16+ agents, and a TanStack Start /
 CopilotKit AG-UI front-end. The monorepo is a **bun + uv + turbo polyglot
 orchestration of a single consolidated Python package (the repo itself, post-v7) and
 33 user-pre-selected selfhosted Docker Compose stacks (with the remaining

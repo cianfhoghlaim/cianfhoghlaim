@@ -139,11 +139,11 @@ claude mcp add --transport stdio filesystem -- npx -y @modelcontextprotocol/serv
 }
 ```
 
-### 2.2 Python Integration (Agno Framework)
+### 2.2 Python Integration (Google ADK Framework)
 
 ```python
-from agno.agent import Agent
-from agno.tools.mcp import MCPTools
+from google-adk.agent import Agent
+from google-adk.tools.mcp import MCPTools
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
@@ -162,9 +162,9 @@ async with stdio_client(server_params) as (read, write):
 
 **HTTP Transport with Anthropic Claude:**
 ```python
-from agno.agent import Agent
-from agno.models.anthropic import Claude
-from agno.utils.models.claude import MCPServerConfiguration
+from google-adk.agent import Agent
+from google-adk.models.anthropic import Claude
+from google-adk.utils.models.claude import MCPServerConfiguration
 
 agent = Agent(
     model=Claude(
@@ -177,17 +177,16 @@ agent = Agent(
 )
 ```
 
-**AgentOS with MCP:**
+**Google ADK App/Runner with MCP:**
 ```python
-from agno.os import AgentOS
-from agno.tools.mcp import MCPTools
+from google-adk.os import Google ADK App/Runner
+from google-adk.tools.mcp import MCPTools
 
-mcp_tools = MCPTools(transport="streamable-http", url="https://docs.agno.com/mcp")
+mcp_tools = MCPTools(transport="streamable-http", url="https://docs.google-adk.com/mcp")
 agent = Agent(id="support-agent", name="Support Agent", model=Claude(id="claude-sonnet-4-0"), tools=[mcp_tools])
 
-agent_os = AgentOS(agents=[agent])
-app = agent_os.get_app()
-agent_os.serve(app="app:app")  # Available at http://localhost:7777/docs
+adk_app = build_celtic_adk_app("research_app", agent)
+# Serve via Google ADK Web / API Server (`adk web` / `adk api_server` on :8020)
 ```
 
 ### 2.3 TypeScript/JavaScript Integration
@@ -364,10 +363,10 @@ The shadcn MCP server allows AI assistants to browse, search, and install compon
 npx shadcn mcp
 ```
 
-### 3.5 Agno MCP Toolbox
+### 3.5 Google ADK MCP Toolbox
 
 ```python
-from agno.tools.mcp import MCPTools
+from google-adk.tools.mcp import MCPTools
 
 # Connect to Google's MCP Toolbox for Databases
 mcp_tools = MCPTools(
@@ -1100,7 +1099,7 @@ Demonstrates interoperability:
 - **Twitter/X**: Follow @AnthropicAI for updates
 
 **Codebase Examples:**
-- `/home/user/hackathon/infrastructure/compose/agno/cookbook/` (Python examples)
+- `/home/user/hackathon/infrastructure/compose/google-adk/cookbook/` (Python examples)
 - `/home/user/hackathon/web/base/default_tanstack_start/` (TypeScript examples)
 - `/home/user/hackathon/web/examples/vibesdk/worker/agents/tools/` (MCPManager implementation)
 

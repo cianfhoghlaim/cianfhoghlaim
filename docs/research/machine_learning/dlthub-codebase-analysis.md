@@ -798,7 +798,7 @@ logger.debug("Debug information")
 Testing examples found in the codebase use pytest:
 
 ```python
-# From /home/user/hackathon/infrastructure/compose/agno/tests/
+# From /home/user/hackathon/infrastructure/compose/google-adk/tests/
 import pytest
 from conftest import setup_fixtures
 
@@ -834,7 +834,7 @@ def client(setup_database):
     return create_client(setup_database)
 ```
 
-**File Location**: `/home/user/hackathon/infrastructure/compose/agno/tests/conftest.py`
+**File Location**: `/home/user/hackathon/infrastructure/compose/google-adk/tests/conftest.py`
 
 ### 6.3 Integration Testing Pattern
 

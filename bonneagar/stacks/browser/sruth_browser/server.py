@@ -128,7 +128,7 @@ def create_app() -> FastAPI:
 
     app = FastAPI(
         title="Browser Agent Stack",
-        description="Self-hosted browser automation with ADK + Agno and paid fallback",
+        description="Self-hosted browser automation with Google ADK 2.16+ and Crawl4AI",
         version="0.1.0",
         lifespan=lifespan,
     )

@@ -25,15 +25,15 @@
 
 ```mermaid
 flowchart LR
-    PDF["Input PDF / Scan\n16 DocumentSource Variants"] --> FAC["LazyPDFFactory\n(pdf_factory.py)"]
-    FAC --> P1["Track A1: Docling-Serve :5001\nGrid & Table Markdown"]
-    FAC --> P2["Track A2: PaddleOCR + Dots-OCR\n+ Unstract (:8000) BBoxes"]
-    FAC --> P3["Track B1 (Zone-A Only):\nGemini 4 Neon / Vertex AI"]
-    FAC --> P4["Track B2 (Zone-A & Zone-B):\nLocal Unsloth Gemma 4 :8888"]
+    PDF["Input PDF / Scan<br/>16 DocumentSource Variants"] --> FAC["LazyPDFFactory<br/>(pdf_factory.py)"]
+    FAC --> P1["Track A1: Docling-Serve :5001<br/>Grid & Table Markdown"]
+    FAC --> P2["Track A2: PaddleOCR + Dots-OCR<br/>+ Unstract (:8000) BBoxes"]
+    FAC --> P3["Track B1 (Zone-A Only):<br/>Gemini 4 Neon / Vertex AI"]
+    FAC --> P4["Track B2 (Zone-A & Zone-B):<br/>Local Unsloth Gemma 4 :8888"]
 
-    P1 & P2 & P3 & P4 --> EXT["@structured_extractor\nPydantic v2 + llguidance"]
-    EXT --> CONS["RAGAS Consensus Voter\n+ Gaelic Fada CER/WER"]
-    CONS --> SINK["DuckLake 1.5.5 + CocoIndex 1.4\n(EmbeddingGemma-2 768-d -> LanceDB)"]
+    P1 & P2 & P3 & P4 --> EXT["@structured_extractor<br/>Pydantic v2 + llguidance"]
+    EXT --> CONS["RAGAS Consensus Voter<br/>+ Gaelic Fada CER/WER"]
+    CONS --> SINK["DuckLake 1.5.5 + CocoIndex 1.4<br/>(EmbeddingGemma-2 768-d -> LanceDB)"]
 ```
 
 ---

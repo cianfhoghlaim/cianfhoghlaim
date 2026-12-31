@@ -54,6 +54,7 @@ from cianfhoghlaim.model_registry import MODEL_REGISTRY
 from .security import (
     ClearanceScope,
     get_clearance_policy,
+    make_adk_clearance_before_model_callback,
     make_adk_security_before_tool_callback,
     normalize_clearance_scope,
     resolve_model_for_clearance,
@@ -226,6 +227,7 @@ def make_cianchosaint_agent(
         description=description,
         instruction=instruction,
         generate_content_config=cfg,
+        before_model_callback=make_adk_clearance_before_model_callback(resolved_scope),
         before_tool_callback=make_adk_security_before_tool_callback(resolved_scope),
     )
     if sub_agents:

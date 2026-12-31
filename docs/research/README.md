@@ -61,7 +61,7 @@ Mix of scraped vendor documentation, example projects, and PDFs grouped by techn
 
 Previously at `docs/research/clones/`, relocated into gitignored `stedding/reference_examples/research_clones/` (23,556 files / 718 MB, 0 tracked):
 
-- `agents/`: `agno`, `browserbase`, `convex`, `durable`, `google-adk`, `google_adk`, `smolagents`, `z_ai`
+- `agents/`: `google-adk`, `browserbase`, `convex`, `durable`, `google-adk`, `google_adk`, `smolagents`, `z_ai`
 - `schemas_src/`: `2025-12-02-multimodal-evals`
 - `cocoindex/`: 19 upstream example apps including `cocoindex-code-mcp-server`, `docs_to_knowledge_graph`, `meeting_notes_graph`, `pdf_embedding`, `text_embedding_lancedb`
 - `dagster/`: `dagster-ducklake`, `dagster-evidence`, `dagster-iceberg`, `dagster-modal`, `dagster-sqlmesh`, `dlt_github`

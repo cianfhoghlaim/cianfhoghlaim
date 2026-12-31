@@ -12,7 +12,7 @@ ready-made subclass you construct and hand to `agents: { ... }`.
 | PydanticAI                | `@ag-ui/client` (HttpAgent)     | `new HttpAgent({ url })`                                                                                                     |
 | Google ADK                | `@ag-ui/client` (HttpAgent)     | `new HttpAgent({ url })`                                                                                                     |
 | LlamaIndex                | `@ag-ui/llamaindex`             | `new LlamaIndexAgent({ url: ".../run" })` (`/run` suffix)                                                                    |
-| Agno                      | `@ag-ui/client` (HttpAgent)     | `new HttpAgent({ url: ".../agui" })` (`/agui` suffix)                                                                        |
+| Google ADK                      | `@ag-ui/client` (HttpAgent)     | `new HttpAgent({ url: ".../agui" })` (`/agui` suffix)                                                                        |
 | AWS Strands               | `@ag-ui/client` (HttpAgent)     | `new HttpAgent({ url })`                                                                                                     |
 | Microsoft Agent Framework | `@ag-ui/client` (HttpAgent)     | `new HttpAgent({ url })`                                                                                                     |
 | AG2                       | `@ag-ui/client` (HttpAgent)     | `new HttpAgent({ url })`                                                                                                     |
@@ -215,7 +215,7 @@ it turns the record into a nested value on one key, which fails the registry's s
 
 Source: `docs/integrations/mastra/quickstart.mdx:213-220`.
 
-### MEDIUM Missing /run or /agui suffix on LlamaIndex / Agno
+### MEDIUM Missing /run or /agui suffix on LlamaIndex / Google ADK
 
 Wrong:
 
@@ -234,11 +234,11 @@ new LlamaIndexAgent({ url: "http://localhost:8000/run" });
 new HttpAgent({ url: "http://localhost:8000/agui" });
 ```
 
-LlamaIndex requires a `/run` suffix, Agno requires `/agui`. The generic HttpAgent fallback
+LlamaIndex requires a `/run` suffix, Google ADK requires `/agui`. The generic HttpAgent fallback
 would 404 without these.
 
 Source: `docs/integrations/llamaindex/quickstart.mdx:258`;
-`docs/integrations/agno/quickstart.mdx:215`.
+`docs/integrations/google-adk/quickstart.mdx:215`.
 
 ### MEDIUM Passing a URL to A2AAgent instead of an A2AClient
 
@@ -334,7 +334,7 @@ Source: `packages/runtime/src/v2/runtime/core/runtime.ts:111-128`.
 - [PydanticAI](wiring-external-agents.md)
 - [Google ADK](wiring-adk.md)
 - [LlamaIndex](wiring-llamaindex.md)
-- [Agno](wiring-agno.md)
+- [Google ADK](wiring-google-adk.md)
 - [AWS Strands](wiring-aws-strands.md)
 - [Microsoft Agent Framework](wiring-ms-agent-framework.md)
 - [AG2](wiring-ag2.md)

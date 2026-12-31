@@ -190,7 +190,7 @@ playbook. The 8 phases are:
    stacks (infra → oideachais → meaisinfhoghlaim → tuatha →
    croilar)
 3. **Phase 2: Oideachais** — deploy the lakehouse (Dagster +
-   FastAPI + TanStack Start + Agno AgentOS + Google ADK)
+   FastAPI + TanStack Start + Google ADK Runtime + Google ADK)
 4. **Phase 3: Meaisínfhoghlaim** — deploy the AI/ML services
    (llama-swap + mlx-omni + invokeai + the 12 agents)
 5. **Phase 4: Tuatha** — deploy the MMO + the crypteolas

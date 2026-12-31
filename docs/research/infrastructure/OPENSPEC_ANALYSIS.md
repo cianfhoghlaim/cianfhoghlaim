@@ -40,7 +40,7 @@ Modern, AI-native data platform and SaaS application unifying:
 - Vector Database: LanceDB
 - Knowledge Graph: Memgraph, Cognee
 - LLM Gateway: LiteLLM (Gemini 2.5 Pro, OpenAI, Claude)
-- Agent Framework: Agno AgentOS with Pydantic v2 Structured Output
+- Agent Framework: Google ADK Runtime with Pydantic v2 Structured Output
 - Schema Modeling: Pydantic v2 Structured Output → Pydantic (Python) + Zod (TypeScript)
 
 **Web Application Layer:**

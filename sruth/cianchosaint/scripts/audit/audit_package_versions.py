@@ -95,7 +95,6 @@ PACKAGE_TABLE: list[dict] = [
     {"name": "structlog",         "kind": "pypi", "pypi": "structlog",   "pinned_ciancho": ">=25.0.0",    "pinned_cianfhog": ">=25",       "policy": "caret", "stage": "skip"},
     {"name": "logfire",            "kind": "pypi", "pypi": "logfire",     "pinned_ciancho": "unpinned",    "pinned_cianfhog": ">=4.15.1",   "policy": "caret", "stage": "skip"},
     {"name": "fastapi",            "kind": "pypi", "pypi": "fastapi",     "pinned_ciancho": "unpinned",    "pinned_cianfhog": ">=0.115.0,<0.140", "policy": "caret", "stage": "skip"},
-    {"name": "agno",               "kind": "pypi", "pypi": "agno",        "pinned_ciancho": "unpinned",    "pinned_cianfhog": ">=2.6.11",   "policy": "caret", "stage": "skip"},
     {"name": "ibis-framework",     "kind": "pypi", "pypi": "ibis-framework", "pinned_ciancho": "unpinned", "pinned_cianfhog": ">=10",       "policy": "caret", "stage": "skip"},
     {"name": "pyiceberg",          "kind": "pypi", "pypi": "pyiceberg",   "pinned_ciancho": "unpinned",    "pinned_cianfhog": ">=0.10",     "policy": "caret", "stage": "skip"},
     {"name": "pymupdf",            "kind": "pypi", "pypi": "pymupdf",     "pinned_ciancho": "unpinned",    "pinned_cianfhog": ">=1.24",     "policy": "caret", "stage": "skip"},

@@ -241,7 +241,7 @@ Newt supports `--metrics` (Prometheus on `:2112`) and `--otlp` (OTLP traces/metr
 
 ### R6. Replace `infrastructure/stacks/oideachais/pangolin.yaml` with the blueprint form
 
-This file is the **legacy Traefik `http: routers:` form**, NOT a blueprint. It coexists with `infrastructure/komodo/stacks/pangolin-*` TOML that already drives deployment. Refactor: convert the 5 routers (`oideachais-web`, `-api`, `-dagster`, `-agent-os`, `-adk-agents`) into a single blueprint with 5 `public-resources` (each with the appropriate `auth.sso-enabled` + `targets[]`). Removes the bespoke Traefik config entirely; lets us use `--blueprint-file` + Komodo's existing run-directory.
+This file is the **legacy Traefik `http: routers:` form**, NOT a blueprint. It coexists with `infrastructure/komodo/stacks/pangolin-*` TOML that already drives deployment. Refactor: convert the 5 routers (`oideachais-web`, `-api`, `-dagster`, `-adk-web`, `-adk-agents`) into a single blueprint with 5 `public-resources` (each with the appropriate `auth.sso-enabled` + `targets[]`). Removes the bespoke Traefik config entirely; lets us use `--blueprint-file` + Komodo's existing run-directory.
 
 ### R7. Consume the Integration API from Komodo (no more bespoke TOML)
 

@@ -67,23 +67,33 @@ def make_litellm_agent(
     model_alias: str | None = None,
     temperature: float = 0.7,
     max_output_tokens: int = 8192,
+    zone: str = "zone_a",
+    local_only: bool = False,
+    prefer_native_gemini: bool | None = None,
+    use_interactions_api: bool | None = None,
     **kwargs: Any,
 ) -> Any:
-    """Construct an LlmAgent routed via the canonical 3-tier Gemini -> Vertex -> Gemma 4 chain."""
+    """Construct an LlmAgent routed via the canonical 3-tier Gemini -> Vertex -> Gemma 4 chain.
+
+    Uses native `google.adk.models.google_llm.Gemini` when `ADK_USE_NATIVE_GEMINI=1`
+    or `prefer_native_gemini=True` (in Zone-A with Gemini/Vertex credentials),
+    otherwise falls back to `LiteLlm` (and strictly local `:8888` Gemma 4 in Zone-B).
+    """
     if not _HAS_ADK:
         raise ImportError(
             "google-adk + litellm are required to construct an ADK agent. "
-            "Install with `uv add google-adk litellm`."
+            "Install with `uv add 'google-adk[a2a]' litellm`."
         )
 
-    resolved = _resolve_canonical_alias(model_alias)
-    api_base = _litellm_api_base()
-    api_key = os.getenv("LITELLM_API_KEY", "")
+    from .google_ecosystem import resolve_adk_model
 
-    model = LiteLlm(
-        model=resolved,
-        api_base=api_base,
-        api_key=api_key or "sk-placeholder",
+    resolved = _resolve_canonical_alias(model_alias)
+    model = resolve_adk_model(
+        resolved,
+        zone=zone,
+        local_only=local_only,
+        prefer_native_gemini=prefer_native_gemini,
+        use_interactions_api=use_interactions_api,
     )
 
     return LlmAgent(
@@ -98,19 +108,28 @@ def make_litellm_agent(
     )
 
 
-def litellm_model(model_alias: str | None = None) -> Any:
-    """Return a LiteLlm model wrapper around the canonical Cianfhoghlaim model chain."""
+def litellm_model(
+    model_alias: str | None = None,
+    *,
+    zone: str = "zone_a",
+    local_only: bool = False,
+    prefer_native_gemini: bool | None = None,
+    use_interactions_api: bool | None = None,
+) -> Any:
+    """Return a Google ADK model wrapper around the canonical Cianfhoghlaim model chain."""
     if not _HAS_ADK:
         raise ImportError(
-            "google-adk + litellm are required. Install with `uv add google-adk litellm`."
+            "google-adk + litellm are required. Install with `uv add 'google-adk[a2a]' litellm`."
         )
+    from .google_ecosystem import resolve_adk_model
+
     resolved = _resolve_canonical_alias(model_alias)
-    api_base = _litellm_api_base()
-    api_key = os.getenv("LITELLM_API_KEY", "")
-    return LiteLlm(
-        model=resolved,
-        api_base=api_base,
-        api_key=api_key or "sk-placeholder",
+    return resolve_adk_model(
+        resolved,
+        zone=zone,
+        local_only=local_only,
+        prefer_native_gemini=prefer_native_gemini,
+        use_interactions_api=use_interactions_api,
     )
 
 

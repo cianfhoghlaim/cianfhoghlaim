@@ -1,6 +1,6 @@
 ---
 name: ag-ui
-description: AG-UI — the open SSE-based protocol for agent↔UI streaming. Use when wiring any UI (CopilotKit, custom React) to any agent backend (Google ADK + google-genai, Agno, Google ADK, Pydantic v2 + HF Transformers), decoding agent event streams, or defining custom events / shared state across the UI↔agent boundary.
+description: AG-UI — the open SSE-based protocol for agent↔UI streaming. Use when wiring any UI (CopilotKit, custom React) to any agent backend (Google ADK + google-genai, Google ADK, Google ADK, Pydantic v2 + HF Transformers), decoding agent event streams, or defining custom events / shared state across the UI↔agent boundary.
 ---
 
 # AG-UI — Agent-User Interaction Protocol
@@ -9,7 +9,7 @@ description: AG-UI — the open SSE-based protocol for agent↔UI streaming. Use
 
 Use when you need to:
 
-- "Wire a CopilotKit UI to my Google ADK + google-genai / Agno / Google ADK
+- "Wire a CopilotKit UI to my Google ADK + google-genai / Google ADK / Google ADK
   / Pydantic v2 + HF Transformers agent"
 - "Stream partial agent results (tokens, tool calls) to the
   UI as they're produced"
@@ -104,7 +104,7 @@ the v2 import patterns + the migration table.
 ## Stack integration
 
 The Cianfhoghlaim stack uses AG-UI as the bridge between the UI (CopilotKit)
-and the agent backends (Google ADK + google-genai, Agno, Google ADK, Pydantic v2 + HF Transformers):
+and the agent backends (Google ADK + google-genai, Google ADK, Google ADK, Pydantic v2 + HF Transformers):
 
 ```
    ┌──────────────────┐
@@ -126,7 +126,7 @@ and the agent backends (Google ADK + google-genai, Agno, Google ADK, Pydantic v2
             │ calls
             ▼
    ┌──────────────────┐
-   │  Agent           │  ← Google ADK + google-genai / Agno / Google
+   │  Agent           │  ← Google ADK + google-genai / Google ADK / Google
    │                  │    ADK / Pydantic v2 + HF Transformers
    └──────────────────┘
 ```
@@ -134,7 +134,7 @@ and the agent backends (Google ADK + google-genai, Agno, Google ADK, Pydantic v2
 The AG-UI server-side adapter is per-backend:
 
 - **Google ADK + google-genai** — `google_adk.ui.ag_ui.AGUIAdapter`
-- **Agno** — `agno.os.AGUIInterface` (AgentOS)
+- **Google ADK** — `google-adk.os.AGUIInterface` (Google ADK App/Runner)
 - **Google ADK** — `google.adk.ag_ui.adapter`
 - **Pydantic v2 + HF Transformers** — hand-rolled (Pydantic v2 + HF Transformers functions stream via
   `b.stream.<Function>(...)`)

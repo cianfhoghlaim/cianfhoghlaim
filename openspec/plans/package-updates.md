@@ -24,7 +24,7 @@ This document summarizes the package analysis findings from the three sruth dire
 
 | Category | Packages | Versions | Skills |
 |----------|----------|----------|---------|
-| Agent Frameworks | google-adk, agno | >=0.1.0, >=2.0.0 | `.skills/google-adk/SKILL.md`, `.skills/agno/SKILL.md` |
+| Agent Frameworks | google-adk, google-adk | >=0.1.0, >=2.0.0 | `.skills/google-adk/SKILL.md`, `.skills/google-adk/SKILL.md` |
 | Data Pipelines | dagster, dlt, sqlmesh | >=1.9.0, >=1.4.0, >=0.228.1 | `.skills/dagster/SKILL.md`, `.skills/dlt/SKILL.md`, `.skills/sqlmesh/SKILL.md` |
 | Vector/ML | lancedb, sentence-transformers, unsloth | >=0.15.0, >=3.0.0, >=2024.12 | `.skills/lancedb/SKILL.md` |
 | Memory Systems | graphiti-core, cognee | >=0.5.0, >=0.1.0 | `.skills/graphiti-core/SKILL.md`, `.skills/cognee/SKILL.md` |
@@ -42,7 +42,7 @@ This document summarizes the package analysis findings from the three sruth dire
    - Tool integration for agents
    - Memory systems for agents
    - Structured outputs with Pydantic models
-   - Google ADK and Agno framework details
+   - Google ADK and Google ADK framework details
    - Built-in tools and storage backends
 
 2. **`openspec/specs/data-pipeline/spec.md`**
@@ -93,7 +93,7 @@ This document summarizes the package analysis findings from the three sruth dire
 - Memory systems (vector_store, key_value, hybrid)
 - Google AI integration with Gemini models
 
-**Agno (>=2.0.0)**
+**Google ADK (>=2.0.0)**
 - Agent orchestration for single agents and multi-agent teams
 - Tool calling with built-in tools (DuckDuckGo, Calculator, YFinance, PythonTools)
 - Memory systems with PostgreSQL, SQLite, Redis, and DynamoDB backends
@@ -200,7 +200,7 @@ This document summarizes the package analysis findings from the three sruth dire
 ├─────────────────────────────────────────────────────────┤
 │  ┌─────────────┐  ┌──────────────┐  ┌────────┐  │
 │  │ Agent       │  │ Memory       │  │ Observ │  │
-│  │ (Agno/ADK) │  │ (Cognee/    │  │ (Langfuse/│  │
+│  │ (Google ADK/ADK) │  │ (Cognee/    │  │ (Langfuse/│  │
 │  │             │  │ Graphiti)    │  │ RAGAS)  │  │
 │  │ - Tools    │  │ - Temporal   │  │ - Trace │  │
 │  │ - Memory    │  │ - Episodes   │  │ - Score │  │
@@ -234,7 +234,7 @@ This document summarizes the package analysis findings from the three sruth dire
 ├─────────────────────────────────────────────────────────┤
 │  ┌──────────────┐  ┌──────────────────┐  ┌─────────┐│
 │  │ Frontend     │  │ Agent UI        │  │ Backend  ││
-│  │ (TanStack/   │  │ (CopilotKit)    │  │ (Agno/  ││
+│  │ (TanStack/   │  │ (CopilotKit)    │  │ (Google ADK/  ││
 │  │ Vinxi)       │  │ - Chat          │  │ ADK)    ││
 │  │ - Routing    │  │ - Sidebar       │  │ - Agents ││
 │  │ - SSR        │  │ - Multi-agent   │  │ - Tools  ││

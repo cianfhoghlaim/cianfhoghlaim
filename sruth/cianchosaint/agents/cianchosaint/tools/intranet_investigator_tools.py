@@ -1,4 +1,4 @@
-# CIANCHOSAINT — ADK/Agno Tools for Investigator Workbench, Oversight Sources &
+# CIANCHOSAINT — Google ADK Tools for Investigator Workbench, Oversight Sources &
 # Intranet Governance (5x5x5 NIM, Bailo v2, Sub-Judice Firewall, Chat Sanitizer).
 #
 # Licence: BUSL-1.1 (CIANCHOSAINT edition, per LICENSE.md)

@@ -768,7 +768,7 @@ Storage:
   - parquet: Columnar analytics
 
 Orchestration:
-  - agno: Agentic control plane
+  - google-adk: Agentic control plane
   - cocoindex: Incremental ETL
   - cognee: Knowledge graph
   - structured-output: Schema enforcement
@@ -789,7 +789,7 @@ def curriculum_ingestion():
     pdf_to_images(dpi=300)
     extract_text_layer()
 
-    # Cognitive step (Agno agents)
+    # Cognitive step (Google ADK agents)
     layout_analysis(model="gemini-3-flash")
     ontology_mapping(schema="leaving_cert_ontology.py")
 

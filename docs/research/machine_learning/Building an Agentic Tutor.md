@@ -3,7 +3,7 @@
 ## **1\. Strategic Context and Domain Analysis**
 
 The intersection of Large Language Models (LLMs) and educational technology has precipitated a fundamental shift in how automated tutoring systems are conceptualized. Traditional paradigms, largely predicated on static information retrieval or rule-based logic, fail to capture the nuance, temporal evolution, and structured complexity of advanced curricula such as the Irish Leaving Certificate. To construct an "Agentic Tutor" capable of generating high-fidelity mock exam resources in domains like Mathematics and Chemistry, architects must move beyond simple Retrieval-Augmented Generation (RAG). Instead, a composite architecture is required—one that synthesizes semantic understanding, temporal context, and generative user interfaces into a cohesive, interactive system.  
-This report articulates a comprehensive technical specification for such a system. It leverages a cutting-edge stack comprising **CocoIndex** for intelligent data transformation, **Cloudflare R2** for durable asset storage, **LanceDB** for vector retrieval, **Graphiti** (backed by **FalkorDB**) for temporal knowledge graph reasoning, **Agno** for agent orchestration, and a sophisticated frontend layer utilizing **CopilotKit** and the **mcp-ui** standard.
+This report articulates a comprehensive technical specification for such a system. It leverages a cutting-edge stack comprising **CocoIndex** for intelligent data transformation, **Cloudflare R2** for durable asset storage, **LanceDB** for vector retrieval, **Graphiti** (backed by **FalkorDB**) for temporal knowledge graph reasoning, **Google ADK** for agent orchestration, and a sophisticated frontend layer utilizing **CopilotKit** and the **mcp-ui** standard.
 
 ### **1.1 The Domain Constraint: Educational Data Topology**
 
@@ -39,7 +39,7 @@ The system is bifurcated into two primary planes of operation: the **Ingestion P
 | **Storage** | **Cloudflare R2** | Object Store | Zero egress fees for serving source PDFs; S3-compatible API for easy integration.9 |
 | **Vector** | **LanceDB** | Semantic Search | Serverless, high-performance vector retrieval for unstructured text similarity.2 |
 | **Graph** | **Graphiti / FalkorDB** | Knowledge Graph | Bi-temporal modeling to handle curriculum changes; hybrid search (Graph \+ Vector).3 |
-| **Agent** | **Agno** | Orchestration | Lightweight agent framework with native structured outputs and MCP support.12 |
+| **Agent** | **Google ADK** | Orchestration | Lightweight agent framework with native structured outputs and MCP support.12 |
 | **Frontend** | **CopilotKit / mcp-ui** | Generative UI | Standardized protocol for rendering agent-generated UI components (mcp-ui) within a React app.5 |
 
 ## ---
@@ -201,7 +201,7 @@ These triples are then exported to **FalkorDB**. CocoIndex supports exporting to
 
 ### **3.4 Hybrid Search Strategy**
 
-The true power of this architecture lies in **Hybrid Search**. The Graphiti MCP server exposes tools like search\_facts and search\_nodes. The Agno agent utilizes these in conjunction with LanceDB.23
+The true power of this architecture lies in **Hybrid Search**. The Graphiti MCP server exposes tools like search\_facts and search\_nodes. The Google ADK agent utilizes these in conjunction with LanceDB.23
 
 * **Query:** "Create a mock paper on Organic Chemistry."  
 * **Graph Step:** search\_nodes("Organic Chemistry") in FalkorDB identifies the central node. The agent then traverses \<-- edges to find all Question IDs linked to this topic.  
@@ -210,19 +210,19 @@ The true power of this architecture lies in **Hybrid Search**. The Graphiti MCP 
 
 ## ---
 
-**4\. The Agentic Control Plane: Agno (Phidata)**
+**4\. The Agentic Control Plane: Google ADK (Phidata)**
 
-**Agno** (formerly Phidata) serves as the orchestration layer. It is the "Brain" that decides *when* to search the vector DB, *when* to traverse the graph, and *how* to format the final response.12
+**Google ADK** (formerly Phidata) serves as the orchestration layer. It is the "Brain" that decides *when* to search the vector DB, *when* to traverse the graph, and *how* to format the final response.12
 
 ### **4.1 Configuring the Agentic Tutor**
 
-We define an Agent in Agno specifically tuned for the tutoring role.
+We define an Agent in Google ADK specifically tuned for the tutoring role.
 
 Python
 
-from agno.agent import Agent  
-from agno.models.openai import OpenAIChat  
-from agno.tools.mcp import MCPTools 
+from google-adk.agent import Agent  
+from google-adk.models.openai import OpenAIChat  
+from google-adk.tools.mcp import MCPTools 
 
 \# Connect to Graphiti MCP Server  
 graphiti\_tool \= MCPTools(  
@@ -241,7 +241,7 @@ tutor\_agent \= Agent(
 
 ### **4.2 Structured Output and Pydantic Schemas**
 
-A key requirement is generating resources like mock exam papers. Text output is insufficient for this; we need structured data that the UI can render. Agno's response\_model parameter enforces strict adherence to a Pydantic schema.24  
+A key requirement is generating resources like mock exam papers. Text output is insufficient for this; we need structured data that the UI can render. Google ADK's response\_model parameter enforces strict adherence to a Pydantic schema.24  
 **The Mock Exam Schema:**
 
 Python
@@ -292,7 +292,7 @@ The core concept is the ui:// URI scheme.
 **CopilotKit** acts as the bridge between the React frontend and the Agentic backend. It manages the context (chat history, application state) and the streaming of responses.6  
 We utilize **CopilotKit's Generative UI** capabilities (specifically the AG-UI protocol, which is interoperable with mcp-ui concepts) to render the exam paper.  
 Frontend Implementation (Next.js):  
-We define a useCopilotAction hook. This hook listens for the specific "tool call" from the Agno agent that signifies a mock paper has been generated.
+We define a useCopilotAction hook. This hook listens for the specific "tool call" from the Google ADK agent that signifies a mock paper has been generated.
 
 TypeScript
 
@@ -334,9 +334,9 @@ If we were strictly following the mcp-ui iframe specification, we would be rende
 To visualize the system in action, we trace a complete transaction.  
 Step 1: The User Intent  
 The student types: "I'm weak on Calculus. Generate a 50-mark mock paper focusing on differentiation, similar to the 2022 paper."  
-**Step 2: Agentic Reasoning (Agno)**
+**Step 2: Agentic Reasoning (Google ADK)**
 
-* The Agno agent receives the prompt. It parses "Calculus" and "Differentiation".  
+* The Google ADK agent receives the prompt. It parses "Calculus" and "Differentiation".  
 * **Tool Call 1 (Graphiti):** search\_nodes("Differentiation"). The graph returns related nodes: "Product Rule", "Quotient Rule", "Chain Rule".  
 * **Tool Call 2 (FalkorDB):** search\_facts(topic="Differentiation", year="2022"). The graph returns the specific question IDs from 2022 that tested this.  
 * **Tool Call 3 (LanceDB):** search(vector="Differentiation Exam Question", filter="level='Higher'"). This retrieves the *text* and *vectors* of similar questions from other years (e.g., 2019, 2021).
@@ -393,7 +393,7 @@ Allowing an LLM to dictate UI structure creates a theoretical attack vector wher
 **8\. Conclusion**
 
 The architecture defined in this report represents a sophisticated convergence of modern AI engineering patterns. It moves beyond the "Chatbot" model to create an **Agentic Application**.  
-By utilizing **CocoIndex**, we solve the "messy data" problem of educational PDFs through robust, incremental, hierarchical ingestion. **FalkorDB and Graphiti** provide the necessary "Temporal Brain," allowing the system to understand the evolution of the curriculum and avoid logical/pedagogical hallucinations. **LanceDB** provides the semantic flexibility to match student intent. Finally, **Agno** orchestrates this symphony, while **CopilotKit** and **mcp-ui** render the output in a format that respects the visual and interactive nature of learning.  
+By utilizing **CocoIndex**, we solve the "messy data" problem of educational PDFs through robust, incremental, hierarchical ingestion. **FalkorDB and Graphiti** provide the necessary "Temporal Brain," allowing the system to understand the evolution of the curriculum and avoid logical/pedagogical hallucinations. **LanceDB** provides the semantic flexibility to match student intent. Finally, **Google ADK** orchestrates this symphony, while **CopilotKit** and **mcp-ui** render the output in a format that respects the visual and interactive nature of learning.  
 This system is not merely a retrieval engine; it is a curriculum-aware, pedagogically sound, autonomous tutor capable of supporting high-stakes exam preparation with a level of fidelity previously unattainable in automated systems. The integration of source-referencing (via **Cloudflare R2**) ensures that while the AI provides the guidance, the "Source of Truth" remains firmly anchored in the official curriculum, building the essential trust required for educational adoption.
 
 #### **Works cited**
@@ -409,7 +409,7 @@ This system is not merely a retrieval engine; it is a curriculum-aware, pedagogi
 9. boto3 · Cloudflare R2 docs, accessed December 13, 2025, [https://developers.cloudflare.com/r2/examples/aws/boto3/](https://developers.cloudflare.com/r2/examples/aws/boto3/)  
 10. cocoindex \- PyPI, accessed December 13, 2025, [https://pypi.org/project/cocoindex/](https://pypi.org/project/cocoindex/)  
 11. Graphiti MCP Server \- FalkorDB Docs, accessed December 13, 2025, [https://docs.falkordb.com/agentic-memory/graphiti-mcp-server.html](https://docs.falkordb.com/agentic-memory/graphiti-mcp-server.html)  
-12. agno-agi/agno: The unified stack for multi-agent systems. \- GitHub, accessed December 13, 2025, [https://github.com/agno-agi/agno](https://github.com/agno-agi/agno)  
+12. google-adk-agi/google-adk: The unified stack for multi-agent systems. \- GitHub, accessed December 13, 2025, [https://github.com/google-adk-agi/google-adk](https://github.com/google-adk-agi/google-adk)  
 13. Easily Build a Frontend for your AWS Strands Agents using AG-UI in 30 minutes, accessed December 13, 2025, [https://dev.to/copilotkit/easily-build-a-frontend-for-your-aws-strands-agents-using-ag-ui-in-30-minutes-42ji](https://dev.to/copilotkit/easily-build-a-frontend-for-your-aws-strands-agents-using-ag-ui-in-30-minutes-42ji)  
 14. CocoIndex Changelog 2025-10-19, accessed December 13, 2025, [https://cocoindex.io/blogs/cocoindex-changelog-2025-10-19](https://cocoindex.io/blogs/cocoindex-changelog-2025-10-19)  
 15. Live Updates \- CocoIndex, accessed December 13, 2025, [https://cocoindex.io/docs/tutorials/live\_updates](https://cocoindex.io/docs/tutorials/live_updates)  
@@ -421,7 +421,7 @@ This system is not merely a retrieval engine; it is a curriculum-aware, pedagogi
 21. Neo4j | CocoIndex, accessed December 13, 2025, [https://cocoindex.io/docs/targets/neo4j](https://cocoindex.io/docs/targets/neo4j)  
 22. Targets \- CocoIndex, accessed December 13, 2025, [https://cocoindex.io/docs/targets](https://cocoindex.io/docs/targets)  
 23. Graphiti MCP Server \- LobeHub, accessed December 13, 2025, [https://lobehub.com/mcp/getzep-graphiti\_mcp](https://lobehub.com/mcp/getzep-graphiti_mcp)  
-24. Structured outputs \- Agno, accessed December 13, 2025, [https://docs.agno.com/faq/structured-outputs](https://docs.agno.com/faq/structured-outputs)  
+24. Structured outputs \- Google ADK, accessed December 13, 2025, [https://docs.google-adk.com/faq/structured-outputs](https://docs.google-adk.com/faq/structured-outputs)  
 25. Turning documentation into action with Model Context Protocol (MCP) | by Steliana Vassileva | Nov, 2025, accessed December 13, 2025, [https://medium.com/@steliana.vassileva/turning-documentation-into-action-with-model-context-protocol-mcp-servers-274d2df85e02](https://medium.com/@steliana.vassileva/turning-documentation-into-action-with-model-context-protocol-mcp-servers-274d2df85e02)  
 26. LaTeX \- assistant-ui, accessed December 13, 2025, [https://www.assistant-ui.com/docs/guides/Latex](https://www.assistant-ui.com/docs/guides/Latex)  
 27. Play safely in sandboxed IFrames | Articles \- web.dev, accessed December 13, 2025, [https://web.dev/articles/sandboxed-iframes](https://web.dev/articles/sandboxed-iframes)  

@@ -34,7 +34,7 @@ export default { fetch: handler };
 
 ## Gotcha — no dedicated package
 
-Unlike Mastra / LangGraph / CrewAI / LlamaIndex / Agno, AG2 has no `@ag-ui/ag2` package.
+Unlike Mastra / LangGraph / CrewAI / LlamaIndex / Google ADK, AG2 has no `@ag-ui/ag2` package.
 Always use the generic `HttpAgent`. If an older doc references a dedicated AG2 package,
 treat it as stale.
 

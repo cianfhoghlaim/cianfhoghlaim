@@ -22,7 +22,7 @@ Google ADK is in **active use** by 5 specialised agents in `meaisínfhoghlaim/ag
 |:--|:-:|:--|:--|
 | `research_agent.py` | 4 | `SequentialAgent` (L194), `LoopAgent` (L185) | planner→loop→composer research pipeline |
 | `education_research_agent.py` | 7 | `SequentialAgent` (L237), `LoopAgent` (L242), `BaseAgent` `ResearchEscalationChecker` (L51) | Deep research + custom escalation |
-| `bunchloch_research_agent.py` | 4 | `SequentialAgent` (L455) | Hunter→Gatherer→Analyst (migrated Agno→ADK) |
+| `bunchloch_research_agent.py` | 4 | `SequentialAgent` (L455) | Hunter→Gatherer→Analyst (migrated Google ADK→ADK) |
 | `curriculum_comparison_agent.py` | 5 | `BuiltInPlanner` (5 sites) | 5 specialised sub-agents + planner |
 | `statistics_agent.py` | 5 | `BuiltInPlanner` (L11) | Nation-comparison |
 | `geospatial_agent.py` | 5 | `BuiltInPlanner` (L11) | 5 spatial sub-agents |
@@ -65,7 +65,7 @@ adk_agents:
 
 ### 2.6 Spec cross-references
 
-- `openspec/specs/meaisinfhoghlaim-agent-frameworks/spec.md:34-35, 66-69` — Research Agent uses "Google ADK SequentialAgent" + spec mandates "Agno (>=2.0.0) + Google ADK (>=1.0.0) + LiteLLM"
+- `openspec/specs/meaisinfhoghlaim-agent-frameworks/spec.md:34-35, 66-69` — Research Agent uses "Google ADK SequentialAgent" + spec mandates "Google ADK (>=2.0.0) + Google ADK (>=1.0.0) + LiteLLM"
 - `openspec/specs/agentic-frontend-frameworks/spec.md` — `google-adk` listed as framework dep
 - `openspec/research/.../30-documentation-gaps.md:59` — `google-adk/SKILL.md` is PASS (no gaps flagged)
 
@@ -87,7 +87,7 @@ adk_agents:
 
 Per `__init__.py:1-27`, the ADK section also lists `RootAgent`, `CurriculumAgent`, `GeospatialAgent`, `TranslationAgent`, `CorpusAgent`, `StatisticsAgent`. Counting active `LlmAgent` imports gives **32 `LlmAgent` instances** across 5+ files (research 4, education_research 7, bunchloch 4, curriculum_comparison 5, statistics 5, geospatial 5, agui_curriculum 2).
 
-`mcp_curriculum_agent.py`, `corpus_agent.py`, `curriculum_agent.py`, `root_agent.py`, `translation_agent.py`, `voice_agent.py` do **NOT** use ADK (use Agno or MCP directly).
+`mcp_curriculum_agent.py`, `corpus_agent.py`, `curriculum_agent.py`, `root_agent.py`, `translation_agent.py`, `voice_agent.py` do **NOT** use ADK (use Google ADK or MCP directly).
 
 ### 3.3 The actual current state (the bypass)
 
@@ -344,4 +344,4 @@ refactor(adk): route 5 ADK agents through LiteLLM minimax alias (32 LlmAgent sit
 
 ## 1-paragraph summary
 
-Google ADK is in active use across 5+ specialised agents in `meaisínfhoghlaim/agents/` (32 `LlmAgent` instances, 3 `SequentialAgent`, 2 `LoopAgent`, 1 custom `BaseAgent`, 6 `BuiltInPlanner`, plus 22 more `LlmAgent` in the deprecated `adk/agents/adk/` mirror facade) plus a 7-file browser tool surface in `core/browser/sruth_browser/`, but every single `LlmAgent(model=config.model_name)` constructor hardcodes `"gemini-2.0-flash"` and routes through Google's native `generativelanguage.googleapis.com` endpoint via `GOOGLE_API_KEY`, BYPASSING the KCG `minimax` 7-tier LiteLLM fallback alias that every other BAML / Agno / opencode / Marimo call honours — this is the Agent 06 P0-#1 drift finding and contradicts the spec's "LiteLLM routing" scenario; ADK 1.5+ ships `from google.adk.models.lite_llm import LiteLlm` which is a 1-line swap per agent (replace the string with `LiteLlm(model="minimax", api_base="https://litellm.cianfhoghlaim.ie")` via a new `config.model_resolver()` field); the recommended 1 PR does this across 12 files (+25/-5 lines) and unblocks Langfuse v3 OTEL tracing, BAML `Collector(name)` cost tracking, the `minimax_alias_health` Dagster asset check, and 3 feature backlog items (F-03 observability dashboard, F-25 self-improving BAML loop, A2A Protocol for `tuatha_root_agent.py`).
+Google ADK is in active use across 5+ specialised agents in `meaisínfhoghlaim/agents/` (32 `LlmAgent` instances, 3 `SequentialAgent`, 2 `LoopAgent`, 1 custom `BaseAgent`, 6 `BuiltInPlanner`, plus 22 more `LlmAgent` in the deprecated `adk/agents/adk/` mirror facade) plus a 7-file browser tool surface in `core/browser/sruth_browser/`, but every single `LlmAgent(model=config.model_name)` constructor hardcodes `"gemini-2.0-flash"` and routes through Google's native `generativelanguage.googleapis.com` endpoint via `GOOGLE_API_KEY`, BYPASSING the KCG `minimax` 7-tier LiteLLM fallback alias that every other BAML / Google ADK / opencode / Marimo call honours — this is the Agent 06 P0-#1 drift finding and contradicts the spec's "LiteLLM routing" scenario; ADK 1.5+ ships `from google.adk.models.lite_llm import LiteLlm` which is a 1-line swap per agent (replace the string with `LiteLlm(model="minimax", api_base="https://litellm.cianfhoghlaim.ie")` via a new `config.model_resolver()` field); the recommended 1 PR does this across 12 files (+25/-5 lines) and unblocks Langfuse v3 OTEL tracing, BAML `Collector(name)` cost tracking, the `minimax_alias_health` Dagster asset check, and 3 feature backlog items (F-03 observability dashboard, F-25 self-improving BAML loop, A2A Protocol for `tuatha_root_agent.py`).

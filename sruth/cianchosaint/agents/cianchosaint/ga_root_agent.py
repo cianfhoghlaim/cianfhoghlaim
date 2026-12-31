@@ -36,7 +36,7 @@ from .road_policing_specialist import (
 )
 from .security import (
     ClearanceScope,
-    make_clearance_scoped_agno_agent,
+    build_adk_security_app,
     normalize_clearance_scope,
     select_tools_for_clearance,
 )
@@ -175,54 +175,6 @@ _GA_RESTRICTED_ADK_TOOLS = [
     verify_frontier_model_context_quorum_gate_tool,
 ]
 
-_GA_PUBLIC_AGNO_TOOLS = [
-    garda_form_fill,
-    foia_request,
-    statute_lookup,
-    cross_jurisdiction_query,
-    lookup_tri_jurisdiction_crypto_statutes,
-    evaluate_defi_liquidation_fragility,
-    inspect_datasite_mock_twin,
-    query_british_isles_cyber_lessons,
-    query_oversight_and_devolved_sources,
-    check_bailo_and_sub_judice_gate,
-    evaluate_checkpoint_safety_and_decay,
-    analyze_public_checkpoint_group_h3,
-    plan_cross_border_corridor_prevention,
-    audit_british_isles_bastion_posture,
-    lookup_british_isles_stakeholder_bastion_playbook,
-    verify_titanium_and_carbon_post_hack_safety,
-    query_deepmind_uk_roi_summit_policy_alignment,
-]
-_GA_INTERNAL_AGNO_TOOLS = [
-    cyberchef_execute,
-    pdf_reference_search,
-    collaboration_workspace_action,
-    ingest_force_watchlist_observation,
-    audit_smart_contract_patterns,
-    build_cyberchef_crypto_recipe,
-    export_gaffer_crypto_cluster_elements,
-    propose_cross_agency_rds_job,
-    approve_cross_agency_rds_job,
-    run_federated_cross_agency_training,
-    scrub_release_spreadsheet,
-    analyze_nearby_device_certs_and_rf,
-    verify_multimodal_media_authenticity,
-    stratify_group_topology,
-    sanitize_chat_export,
-    triage_suspected_counterfeit_device,
-    evaluate_subsea_and_control_plane_resilience,
-    audit_aisi_camel_apple_and_training_posture,
-]
-_GA_RESTRICTED_AGNO_TOOLS = [
-    stroom_query,
-    draft_platform_production_order,
-    build_spo_readiness_dossier,
-    verify_driver_phone_forensics,
-    intersect_cross_border_h3_trajectories,
-    verify_frontier_model_context_quorum_gate,
-]
-
 
 def build_ga_root_agent(
     clearance_scope: ClearanceScope | str = ClearanceScope.PUBLIC,
@@ -263,33 +215,18 @@ def build_ga_root_agent(
     )
 
 
-def build_ga_agno_agent(
+def build_ga_adk_app(
     clearance_scope: ClearanceScope | str = ClearanceScope.PUBLIC,
     *,
-    role: str = "default",
-    unsloth_base_url: str | None = None,
-    **kwargs: Any,
+    model_alias: str | None = None,
 ) -> Any:
-    """Build an Agno 3.x An Garda Síochána agent with RBAC pre_hooks and tool_hooks."""
+    """Wrap the An Garda Síochána ADK root agent in an `App` with `ClearanceSecurityPlugin`."""
     resolved = normalize_clearance_scope(clearance_scope)
-    tools = select_tools_for_clearance(
-        resolved,
-        public_tools=_GA_PUBLIC_AGNO_TOOLS,
-        internal_tools=_GA_INTERNAL_AGNO_TOOLS,
-        restricted_tools=_GA_RESTRICTED_AGNO_TOOLS,
-    )
-    return make_clearance_scoped_agno_agent(
-        name=f"ga_{resolved.value}_agno_agent",
+    root = build_ga_root_agent(clearance_scope=resolved, model_alias=model_alias)
+    return build_adk_security_app(
+        name=f"ga_{resolved.value}_adk_app",
+        root_agent=root,
         clearance_scope=resolved,
-        role=role,
-        description=f"An Garda Síochána Agno specialist ({resolved.value} tier).",
-        instructions=(
-            f"You are the An Garda Síochána analyst agent ({resolved.value} clearance). "
-            "Require explicit human confirmation before drafting statutory forms or watchlist records."
-        ),
-        tools=tools,
-        unsloth_base_url=unsloth_base_url,
-        **kwargs,
     )
 
 
@@ -309,9 +246,9 @@ class GARootAgent(CianchosaintAgentBase):
             else build_ga_root_agent(clearance_scope=self.clearance_scope)
         )
 
-    def as_agno_agent(self, **kwargs: Any) -> Any:
-        """Instantiate the Agno 3.x persona agent bound to this instance's clearance scope."""
-        return build_ga_agno_agent(clearance_scope=self.clearance_scope, **kwargs)
+    def as_adk_app(self, **kwargs: Any) -> Any:
+        """Instantiate the Google ADK 2.16 `App` bound to this instance's clearance scope."""
+        return build_ga_adk_app(clearance_scope=self.clearance_scope, **kwargs)
 
 
 ga_root_agent = make_cianchosaint_agent(
@@ -336,7 +273,7 @@ ga_internal_root_agent = build_ga_root_agent(ClearanceScope.INTERNAL)
 
 __all__ = [
     "GARootAgent",
-    "build_ga_agno_agent",
+    "build_ga_adk_app",
     "build_ga_root_agent",
     "ga_internal_root_agent",
     "ga_root_agent",

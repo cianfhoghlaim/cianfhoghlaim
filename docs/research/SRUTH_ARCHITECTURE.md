@@ -43,7 +43,7 @@ Comprehensive documentation of all data flows (sruth), Pydantic v2 Structured Ou
 ```
 Sources (DLT) -> Storage (DuckDB) -> Embeddings (CocoIndex)
   -> Vector DB (LanceDB) -> Graph DB (Memgraph/FalkorDB)
-  -> RAG Retrieval -> Pydantic v2 Structured Output Extraction -> Agents (ADK/Agno)
+  -> RAG Retrieval -> Pydantic v2 Structured Output Extraction -> Agents (ADK/Google ADK)
   -> API (FastAPI) -> UI (TanStack Start)
 ```
 
@@ -360,7 +360,7 @@ sruth/browser/
 - Multi-backend support (Stagehand, Browserbase, local Playwright)
 - Circuit breaker pattern for fault tolerance
 - Lazy loading to avoid heavy dependencies
-- Integration with ADK and Agno agents
+- Integration with ADK and Google ADK agents
 
 ---
 

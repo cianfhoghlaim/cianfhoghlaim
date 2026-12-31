@@ -254,7 +254,7 @@ The doc is **historical** (no `import dlt.european_nations.alb` shim remains).
 | **L3 model_lifecycle** | **Modern** | **96 `defs.yaml` files** instantiate `CelticModelLifecycleComponent`. **88 of the 96 use the wrong module path** (`cianfhoghlaim.cocoindex.<app>` — the pre-v7 flat path). |
 | **L4 asset_generation** | **Mixed** | `marimo_dashboards/` uses Component; `education_asset_assets.py` + `secrets/` + `orpc_routes/` + `tanstack_pages/` are hand-rolled. |
 | **L4 budget / memory** | **Legacy** | Single hand-rolled file each (`firecrawl_budget_asset.py`, `docs_index_memory_job.py`). |
-| **L5 agent_ops** | **Legacy** | 4 dirs (adk, agno, custom, meaisinfhoghlaim) + 2 hand-rolled files (`credential_assets.py`, `heritage_assets.py`). `CelticAgentOpsComponent` exists but is **never** instantiated. |
+| **L5 agent_ops** | **Legacy** | 4 dirs (adk, google-adk, custom, meaisinfhoghlaim) + 2 hand-rolled files (`credential_assets.py`, `heritage_assets.py`). `CelticAgentOpsComponent` exists but is **never** instantiated. |
 | **Schedules / sensors** | **Legacy** | `@schedule` / `@sensor` decorators (not Componentisable in Dagster 1.13). |
 
 #### 2.2.2 The post-2026-08-23 hand-rolled batch (regression)

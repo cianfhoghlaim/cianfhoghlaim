@@ -113,7 +113,7 @@ fi
 echo ""
 echo "Step 6: Direct-import audit (0 forbidden client symbols per agent module)"
 FORBIDDEN_HITS=$(grep -rn "langfuse_client\|cognee_client\|letta_client\|graphiti_client\|falkordb_client\|memgraph_client" \
-    agents/adk agents/agno 2>/dev/null | grep -v ".DS_Store" | grep "_agent.py" | wc -l || echo "0")
+    agents/adk 2>/dev/null | grep -v ".DS_Store" | grep "_agent.py" | wc -l || echo "0")
 if [[ "${FORBIDDEN_HITS}" -eq 0 ]]; then
     ok "Direct-import audit: 0 forbidden symbols"
 else

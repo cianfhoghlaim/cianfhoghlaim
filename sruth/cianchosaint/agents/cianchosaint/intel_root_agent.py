@@ -21,8 +21,8 @@ from ._base import CianchosaintAgentBase
 from ._factory import make_cianchosaint_agent
 from .security import (
     ClearanceScope,
+    build_adk_security_app,
     enforce_minimum_clearance,
-    make_clearance_scoped_agno_agent,
     select_tools_for_clearance,
 )
 from .tools.collaboration_workspace import (
@@ -144,48 +144,6 @@ _INTEL_RESTRICTED_ADK_TOOLS = [
     verify_frontier_model_context_quorum_gate_tool,
 ]
 
-_INTEL_BASE_AGNO_TOOLS = [
-    foia_request,
-    statute_lookup,
-    ncsc_device_security_status,
-    reform_uk_pilot,
-    lookup_tri_jurisdiction_crypto_statutes,
-    evaluate_defi_liquidation_fragility,
-    inspect_datasite_mock_twin,
-    query_british_isles_cyber_lessons,
-    query_oversight_and_devolved_sources,
-    check_bailo_and_sub_judice_gate,
-    audit_british_isles_bastion_posture,
-    lookup_british_isles_stakeholder_bastion_playbook,
-    verify_titanium_and_carbon_post_hack_safety,
-    query_deepmind_uk_roi_summit_policy_alignment,
-]
-_INTEL_INTERNAL_AGNO_TOOLS = [
-    cyberchef_execute,
-    pdf_reference_search,
-    collaboration_workspace_action,
-    audit_smart_contract_patterns,
-    build_cyberchef_crypto_recipe,
-    export_gaffer_crypto_cluster_elements,
-    propose_cross_agency_rds_job,
-    approve_cross_agency_rds_job,
-    run_federated_cross_agency_training,
-    scrub_release_spreadsheet,
-    analyze_nearby_device_certs_and_rf,
-    verify_multimodal_media_authenticity,
-    stratify_group_topology,
-    sanitize_chat_export,
-    triage_suspected_counterfeit_device,
-    evaluate_subsea_and_control_plane_resilience,
-    audit_aisi_camel_apple_and_training_posture,
-]
-_INTEL_RESTRICTED_AGNO_TOOLS = [
-    stroom_query,
-    draft_platform_production_order,
-    build_spo_readiness_dossier,
-    verify_frontier_model_context_quorum_gate,
-]
-
 
 def build_intel_root_agent(
     clearance_scope: ClearanceScope | str = ClearanceScope.RESTRICTED,
@@ -270,37 +228,22 @@ def build_intel_root_agent(
     )
 
 
-def build_intel_agno_agent(
+def build_intel_adk_app(
     clearance_scope: ClearanceScope | str = ClearanceScope.RESTRICTED,
     *,
-    role: str = "default",
-    unsloth_base_url: str | None = None,
-    **kwargs: Any,
+    model_alias: str | None = None,
 ) -> Any:
-    """Build an Agno 3.x Intel agent enforcing local Gemma 4 zero cloud egress and HITL."""
+    """Wrap the air-gapped Intel Oversight ADK root agent in an `App` with `ClearanceSecurityPlugin`."""
     resolved = enforce_minimum_clearance(
         clearance_scope,
         ClearanceScope.INTERNAL,
-        persona="intel_agno_agent",
+        persona="intel_adk_app",
     )
-    tools = select_tools_for_clearance(
-        resolved,
-        public_tools=_INTEL_BASE_AGNO_TOOLS,
-        internal_tools=_INTEL_INTERNAL_AGNO_TOOLS,
-        restricted_tools=_INTEL_RESTRICTED_AGNO_TOOLS,
-    )
-    return make_clearance_scoped_agno_agent(
-        name=f"intel_{resolved.value}_agno_agent",
+    root = build_intel_root_agent(clearance_scope=resolved, model_alias=model_alias)
+    return build_adk_security_app(
+        name=f"intel_{resolved.value}_adk_app",
+        root_agent=root,
         clearance_scope=resolved,
-        role=role,
-        description=f"UK Intelligence Oversight Agno specialist ({resolved.value} air-gapped tier).",
-        instructions=(
-            "You are the MI5/SIS/GCHQ analyst agent operating strictly air-gapped on local Gemma 4. "
-            "Require explicit human confirmation before Stroom queries, CyberChef transforms, or workspace writes."
-        ),
-        tools=tools,
-        unsloth_base_url=unsloth_base_url,
-        **kwargs,
     )
 
 
@@ -325,9 +268,9 @@ class IntelRootAgent(CianchosaintAgentBase):
             else intel_internal_root_agent
         )
 
-    def as_agno_agent(self, **kwargs: Any) -> Any:
-        """Instantiate the Agno 3.x persona agent bound to this instance's clearance scope."""
-        return build_intel_agno_agent(clearance_scope=self.clearance_scope, **kwargs)
+    def as_adk_app(self, **kwargs: Any) -> Any:
+        """Instantiate the Google ADK 2.16 `App` bound to this instance's clearance scope."""
+        return build_intel_adk_app(clearance_scope=self.clearance_scope, **kwargs)
 
 
 intel_root_agent = build_intel_root_agent(ClearanceScope.RESTRICTED)
@@ -336,7 +279,7 @@ intel_internal_root_agent = build_intel_root_agent(ClearanceScope.INTERNAL)
 
 __all__ = [
     "IntelRootAgent",
-    "build_intel_agno_agent",
+    "build_intel_adk_app",
     "build_intel_root_agent",
     "intel_internal_root_agent",
     "intel_root_agent",

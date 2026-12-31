@@ -8,14 +8,13 @@ Organized into cohesive sub-packages:
   `vision`, `image_generation`, and `structured_extraction_pipeline`.
 - `agents.adk` — Google ADK 2.16+ specialist subpackages (`orchestrators`,
   `curriculum`, `research`, `domain`, `stages`, `tuatha_mmo`, `media`, `operator`,
-  `subjects`, `apps`).
-- `agents.agno` — Agno multi-agent `education_team` and `stage_teams`.
+  `subjects`, `apps`, `google_ecosystem`).
 - `agents.tuatha` — 8 NCCA Leaving Certificate subject specialists + `wiring.py`.
 - `agents.meaisinfhoghlaim` — 3 educational agents (`educational/`), OSS-first
   Crawl4AI `oss_browser_mcp` (+ `firecrawl_mcp` compat), and polyglot `memory/`.
-- `agents.tools` — Unified Lakehouse-wired tools (`curriculum`, `corpus`,
+- `agents.tools` — Unified Lakehouse-wired ADK `BaseToolset` tools (`curriculum`, `corpus`,
   `geospatial`, `statistics`, `translation`).
-- `agents.api` — Unified FastAPI + AG-UI 1.0 SSE + DuckLake API & AgentOS.
+- `agents.api` — Unified FastAPI + AG-UI 1.0 SSE + DuckLake API & Google ADK stream runtime (`adk_runtime`).
 - `agents.workflows` — ADK 2 Pillar 1 & Pillar 3 workflow graphs.
 """
 from __future__ import annotations
@@ -105,22 +104,22 @@ except Exception:
     create_root_agent = None  # type: ignore[assignment]
 
 try:
-    from .agno import (
-        corpus_agent,
-        curriculum_agent,
-        education_team,
-        geospatial_agent,
-        research_agent,
-        statistics_agent,
-        translation_agent,
-    )
+    from .adk.curriculum.curriculum_agent import curriculum_agent
+    from .adk.domain.corpus_agent import corpus_agent
+    from .adk.domain.geospatial_agent import geospatial_agent
+    from .adk.domain.statistics_agent import statistics_agent
+    from .adk.domain.translation_agent import translation_agent
+    from .adk.research.bunchloch_research_agent import bunchloch_research_agent
+    from .adk.research.education_research_agent import education_research_agent
+    from .adk.research.research_agent import research_agent
 
-    _AGNO_AVAILABLE = True
+    _ADK_FLEET_AVAILABLE = True
 except Exception:
-    _AGNO_AVAILABLE = False
+    _ADK_FLEET_AVAILABLE = False
     corpus_agent = None  # type: ignore[assignment]
     curriculum_agent = None  # type: ignore[assignment]
-    education_team = None  # type: ignore[assignment]
+    education_research_agent = None  # type: ignore[assignment]
+    bunchloch_research_agent = None  # type: ignore[assignment]
     geospatial_agent = None  # type: ignore[assignment]
     research_agent = None  # type: ignore[assignment]
     statistics_agent = None  # type: ignore[assignment]
@@ -166,6 +165,7 @@ __all__ = [
     "SummaryRequest",
     "WireAgent",
     "attach_observability",
+    "bunchloch_research_agent",
     "corpus_agent",
     "create_root_agent",
     "curriculum_agent",
@@ -173,7 +173,7 @@ __all__ = [
     "dispatch_literature_review",
     "dispatch_study_plan",
     "dispatch_summary",
-    "education_team",
+    "education_research_agent",
     "framework_summary",
     "geospatial_agent",
     "get_default_memory_layer",

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-`data-engineering-pipeline-documentation` is a capability of the Cianfhoghlaim platform. This document is the canonical capability spec; the corresponding source code lives at `cianfhoghlaim/STATUS.md`, `cianfhoghlaim/REFACTORING.md`, the per-area READMEs in `cianfhoghlaim/{dlt_sources,cocoindex_flows,dagster_defs}/`, `schemas_src/README.md`, the agent READMEs in `cianfhoghlaim/agents/{adk,agno}/README.md`, and the end-to-end stack overview at `docs/06-infrastructure/leabharlann-stack-overview.md`. See `docs/00_index.md` for the quadrant map and `docs/00-core/CLAUDE.md` for the project identity.
+`data-engineering-pipeline-documentation` is a capability of the Cianfhoghlaim platform. This document is the canonical capability spec; the corresponding source code lives at `cianfhoghlaim/STATUS.md`, `cianfhoghlaim/REFACTORING.md`, the per-area READMEs in `cianfhoghlaim/{dlt_sources,cocoindex_flows,dagster_defs}/`, `schemas_src/README.md`, the agent READMEs in `cianfhoghlaim/agents/{adk,google-adk}/README.md`, and the end-to-end stack overview at `docs/06-infrastructure/leabharlann-stack-overview.md`. See `docs/00_index.md` for the quadrant map and `docs/00-core/CLAUDE.md` for the project identity.
 
 Single source of truth for the British Isles education data-engineering pipeline state, plus per-area READMEs that demystify the Lakehouse + Infisical + Locket + Komodo + Dagster + Pydantic v2 Structured Output + CocoIndex + Cognee + FalkorDB + Graphiti + LanceDB stack.
 ## Requirements
@@ -70,8 +70,8 @@ The system SHALL maintain READMEs for the two agent surfaces.
 - **WHEN** they look up a specific agent
 - **THEN** the row SHALL describe the agent's role + tools + integrations
 
-#### Scenario: Agno agent surface
-- **GIVEN** a user reads `cianfhoghlaim/agents/agno/README.md`
+#### Scenario: Google ADK agent surface
+- **GIVEN** a user reads `cianfhoghlaim/agents/adk/README.md`
 - **WHEN** they look up a specific sub-team
 - **THEN** the row SHALL describe the team's role + sub-agents + integrations
 
@@ -89,7 +89,7 @@ The system SHALL maintain `docs/06-infrastructure/leabharlann-stack-overview.md`
 - **THEN** the diagram SHALL label the 4 layers (source trees, control plane, storage, machine learning) and the 5 integration points (dlt, Pydantic v2 Structured Output, CocoIndex, Cognee, LanceDB)
 
 ### Requirement: Canonical spec SHALL list 9 files
-The system SHALL maintain the 9 documentation files listed in the canonical `data-engineering-pipeline-documentation` spec: `cianfhoghlaim/STATUS.md`, `cianfhoghlaim/REFACTORING.md`, `cianfhoghlaim/dlt_sources/uk/README.md`, `cianfhoghlaim/dlt_sources/ireland/README.md`, `cianfhoghlaim/cocoindex_flows/README.md`, `cianfhoghlaim/dagster_defs/assets/README.md`, `schemas_src/README.md`, `cianfhoghlaim/agents/{adk,agno}/README.md`, and `docs/06-infrastructure/leabharlann-stack-overview.md`.
+The system SHALL maintain the 9 documentation files listed in the canonical `data-engineering-pipeline-documentation` spec: `cianfhoghlaim/STATUS.md`, `cianfhoghlaim/REFACTORING.md`, `cianfhoghlaim/dlt_sources/uk/README.md`, `cianfhoghlaim/dlt_sources/ireland/README.md`, `cianfhoghlaim/cocoindex_flows/README.md`, `cianfhoghlaim/dagster_defs/assets/README.md`, `schemas_src/README.md`, `cianfhoghlaim/agents/{adk,google-adk}/README.md`, and `docs/06-infrastructure/leabharlann-stack-overview.md`.
 
 #### Scenario: All 9 files exist
 - **GIVEN** a user checks the documentation surface

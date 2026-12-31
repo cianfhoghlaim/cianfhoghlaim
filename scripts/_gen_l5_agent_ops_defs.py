@@ -41,14 +41,14 @@ AGENTS = [
     ("adk", "mcp_curriculum_agent",
      ["mcp_tool_dispatch_tool", "mcp_session_manager_tool"],
      ["mcp", "model context protocol", "tool"]),
-    # 3 Agno
-    ("agno", "education_research_agent",
+    # 3 Research / AG-UI (migrated to Google ADK 2.16+)
+    ("adk", "education_research_agent",
      ["policy_search_tool", "report_search_tool", "oecd_lookup_tool"],
      ["policy", "report", "oecd", "european commission", "unesco"]),
-    ("agno", "bunchloch_research_agent",
+    ("adk", "bunchloch_research_agent",
      ["local_model_query_tool", "federated_search_tool"],
      ["m4", "macbook", "local model", "federated", "on-device"]),
-    ("agno", "agui_curriculum_agent",
+    ("adk", "agui_curriculum_agent",
      ["agui_streaming_tool", "copilot_kit_bridge_tool"],
      ["ag-ui", "streaming", "copilot", "react"]),
 ]

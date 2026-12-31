@@ -14,7 +14,7 @@ Set up a production-ready LanceDB configuration in your project.
 1. **Analyze current project structure**
    - Check for existing LanceDB usage
    - Identify data models and requirements
-   - Review integration points (LangChain, LlamaIndex, Agno, etc.)
+   - Review integration points (LangChain, LlamaIndex, Google ADK, etc.)
 
 2. **Create database module** with:
    - Connection manager (singleton pattern)
@@ -305,7 +305,7 @@ Before implementing, clarify:
 - What data will be stored? (documents, images, code, etc.)
 - What's the expected scale? (thousands, millions, billions of vectors)
 - What embedding model to use?
-- Integration requirements? (LangChain, LlamaIndex, Agno, custom)
+- Integration requirements? (LangChain, LlamaIndex, Google ADK, custom)
 - Deployment target? (local, S3, LanceDB Cloud)
 - Search patterns? (pure vector, hybrid, full-text)
 - Metadata filtering needs?

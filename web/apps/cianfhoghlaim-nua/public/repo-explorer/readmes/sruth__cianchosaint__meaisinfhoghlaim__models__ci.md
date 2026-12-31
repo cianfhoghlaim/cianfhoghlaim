@@ -37,11 +37,11 @@ lives in this subpackage and the ops live in
 
 ## Cross-references
 
-- [`.agents/skills/infrastructure-stacks-documentation/SKILL.md`](../../../.agents/skills/infrastructure-stacks-documentation/SKILL.md) —
+- `.agents/skills/infrastructure-stacks-documentation/SKILL.md` —
   the per-stack doc template
-- [`../docs/stacks/ci/hf-watchdog.md`](../docs/stacks/ci_hf-watchdog.md) —
+- [`../docs/stacks/ci/hf-watchdog.md`](../../../../../docs/stacks/ci_hf-watchdog.md) —
   the hf-watchdog doc
-- [`../../bonneagar/stacks/ci/hf-watchdog/`](../../bonneagar/stacks/ci/hf-watchdog/) —
+- `../../bonneagar/stacks/ci/hf-watchdog/` —
   the ops dir
-- [`openspec/changes/2026-06-29-bonneagar-v4-canonical-and-stack-migration/`](../../../openspec/changes/2026-06-29-bonneagar-v4-canonical-and-stack-migration/) —
+- [`openspec/changes/2026-06-29-bonneagar-v4-canonical-and-stack-migration/`](../../../../../openspec/changes/archive/2026-06-29-bonneagar-v4-canonical-and-stack-migration/) —
   the openspec change artifacts

@@ -71,7 +71,7 @@ Rather than stitching together incompatible SaaS services per vertical, Cianfhog
 | Key Third-Party Packages | Architectural Synergy & Concrete Benefit |
 |:--|:--|
 | **`mise`** + **`uv`** (Python `3.13`) + **`bun`** + **`turbo`** + **`OpenSpec v2.3`** | Single deterministic toolchain across macOS Apple Silicon and Linux ARM64, governed by `217` strict OpenSpec capability specs (`openspec validate --strict`). |
-| **`Google Antigravity` (`agy`)** + **`Paseo` (`:6767` `agy acp`)** + **`Google ADK 2.16+` (`:8020`)** + **`LiteLLM`** | Parallel Git-worktree agent fleets (`Paseo`) and 25 runtime specialist agents (`ADK` + `Agno` + `Pipecat`) share the 99-entry `MODEL_REGISTRY` (**Tier 1 Gemini 4 Carbon/Neon/Hydrogen → Tier 2 Vertex AI → Tier 3 Local Unsloth Gemma 4 `:8888`**). |
+| **`Google Antigravity` (`agy`)** + **`Paseo` (`:6767` `agy acp`)** + **`Google ADK 2.16+` (`:8020`)** + **`LiteLLM`** | Parallel Git-worktree agent fleets (`Paseo`) and 25 runtime specialist agents (`Google ADK 2.16+` + `Antigravity` + `Pipecat`) share the 99-entry `MODEL_REGISTRY` (**Tier 1 Gemini 4 Carbon/Neon/Hydrogen → Tier 2 Vertex AI → Tier 3 Local Unsloth Gemma 4 `:8888`**). |
 | **84 `Jupyter` `.ipynb`** (`jupyter.cianfhoghlaim.ie`) + **9 `Google Colab` (AI Ultra)** + **107 `Marimo` `.py`** | Pairs persistent visual `.ipynb` literate labs (inline PDF thumbnails, SVG radars, `20 TB` Drive `/content/drive` GPU mounts, and live Convex/A2UI snapshots) with Git-diffable reactive `Marimo` operator consoles. |
 | **`CocoIndex Code` (`ccc`)** + **`Códeolas`** + **`Foundry` (`forge`)** + **`Langfuse v4` / `MLflow 3.18` / `Logfire` / `RAGAS`** | Hybrid semantic codebase search (`ccc`), upstream repo/docs/statute drift tracking (`codeolas`), `512`-run Solidity fuzz testing (`forge test`), and fail-closed air-gapped OTLP evaluation. |
 
@@ -82,31 +82,31 @@ Rather than stitching together incompatible SaaS services per vertical, Cianfhog
 ```mermaid
 flowchart LR
     subgraph Dev["Foundry & Local Zone-B Host (bunchloch — MacBook M4 Max)"]
-        SEP["Apple SEP Passkeys + FileVault\nstedding/ Air-Gapped Vaults"]
-        G4["Unsloth Gemma 4 (:8888)\n26B-A4B MoE & E4B Vision"]
-        DOC["Docling (:5001) · Crawl4AI 0.9.6\nMarimo & Local Jupyter"]
+        SEP["Apple SEP Passkeys + FileVault<br/>stedding/ Air-Gapped Vaults"]
+        G4["Unsloth Gemma 4 (:8888)<br/>26B-A4B MoE & E4B Vision"]
+        DOC["Docling (:5001) · Crawl4AI 0.9.6<br/>Marimo & Local Jupyter"]
     end
 
     subgraph OCI["24/7 Control Plane & Lakehouse (arm1-oci — Oracle ARM64)"]
-        EDGE["Pangolin EE 1.29.1 + Gerbil/Newt 1.23\nPocket ID v3.0 + TinyAuth v5.2 + Step-CA"]
-        VAULT["Multi-Provider Locket v0.4.0 (0400 tmpfs)\nInfisical v0.167.32 -> OpenBao 2.4.1"]
-        GITOPS["Forgejo v11 + Komodo Core v2.4.0\nPaseo (:6767) + JupyterLab (:8889)"]
-        LAKE["Unified Lakehouse: DuckLake 1.5.5\nPostgres 16 · Garage S3 · Lakekeeper · LanceDB"]
-        CVX["Self-Hosted Convex (:3210)\nDual-OIDC Real-Time Sync"]
+        EDGE["Pangolin EE 1.29.1 + Gerbil/Newt 1.23<br/>Pocket ID v3.0 + TinyAuth v5.2 + Step-CA"]
+        VAULT["Multi-Provider Locket v0.4.0 (0400 tmpfs)<br/>Infisical v0.167.32 -> OpenBao 2.4.1"]
+        GITOPS["Forgejo v11 + Komodo Core v2.4.0<br/>Paseo (:6767) + JupyterLab (:8889)"]
+        LAKE["Unified Lakehouse: DuckLake 1.5.5<br/>Postgres 16 · Garage S3 · Lakekeeper · LanceDB"]
+        CVX["Self-Hosted Convex (:3210)<br/>Dual-OIDC Real-Time Sync"]
     end
 
     subgraph Public["Public & Burst Cloud Planes (Zone-A Only)"]
-        CF["Cloudflare Workers ($0 Edge)\ndemo.cianfhoghlaim.ie + BetterAuth/Hono"]
-        BURST["Google AI Ultra (Gemini 4 + Colab GPU\n+ 20 TB Drive) & Modal Batch GPUs"]
+        CF["Cloudflare Workers ($0 Edge)<br/>demo.cianfhoghlaim.ie + BetterAuth/Hono"]
+        BURST["Google AI Ultra (Gemini 4 + Colab GPU<br/>+ 20 TB Drive) & Modal Batch GPUs"]
     end
 
-    Dev <-->|"Outbound Newt WireGuard\n(Zero Open Laptop Ports)"| EDGE
+    Dev <-->|"Outbound Newt WireGuard<br/>(Zero Open Laptop Ports)"| EDGE
     EDGE --> GITOPS
     VAULT --> GITOPS
     VAULT --> LAKE
     LAKE --> CVX
     CVX --> CF
-    BURST -.->|"Zone-A Public Shards Only\n(ZeroEgressViolationError blocks Zone-B)"| LAKE
+    BURST -.->|"Zone-A Public Shards Only<br/>(ZeroEgressViolationError blocks Zone-B)"| LAKE
     SEP --> G4
     DOC --> G4
 ```
@@ -164,7 +164,7 @@ mise run core:ci                         # Full lint + test + OpenSpec v2.3 + st
 
 | Path | Responsibility |
 |:--|:--|
-| [`agents/`](agents/README.md) | **25** registered agents (`Google ADK 2.16+`, `Agno`, `Pipecat`, `Antigravity SDK`), `jupyter_tools.py`, `convex_tools.py` |
+| [`agents/`](agents/README.md) | **25** registered agents (`Google ADK 2.16+`, `Pipecat`, `Antigravity SDK`), `jupyter_tools.py`, `convex_tools.py` |
 | [`bonneagar/`](bonneagar/README.md) | TypeScript IaC (`iac/`), **113+** `GOLD_STANDARD` Docker stacks (`stacks/`), `Komodo v2.4` (`komodo/`), `Pangolin EE 1.29.1`, `Locket v0.4.0`, `OpenBao 2.4.1` |
 | [`cocoindex_flows/`](cocoindex_flows/README.md) | **89** R1–R6 conforming `CocoIndex 1.4` flows (`google/embeddinggemma-2` `768-d` → `LanceDB` hybrid RRF) |
 | [`dlt_sources/`](dlt_sources/README.md) | **66** cache-first `dlt 1.33+` pipelines (`british_isles/`, `lexicographic/`, `cultural_heritage/`, `geospatial/`, `bonneagar/`) |

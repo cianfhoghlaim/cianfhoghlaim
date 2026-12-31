@@ -21,27 +21,24 @@
 Celtic Education Agents — the 13-agent fleet.
 
 Provides AI agents for the Celtic Education Platform, organized as
-a 13-agent fleet spanning 5 frameworks (Custom + ADK + Agno +
+a 13-agent fleet spanning Google ADK 2.16+ (Custom + ADK + Antigravity +
 Pipecat + CopilotKit).
 
 Framework split:
 
 - **Custom** (1): ``root_agent`` — the query router + orchestrator
-- **ADK** (9): ``curriculum_agent`` + ``translation_agent`` +
-  ``corpus_agent`` + ``research_agent`` + ``geospatial_agent`` +
+- **ADK** (12): ``curriculum_agent`` + ``translation_agent`` +
+  ``corpus_agent`` + ``research_agent`` + ``education_research_agent`` +
+  ``bunchloch_research_agent`` + ``geospatial_agent`` +
   ``statistics_agent`` + ``curriculum_comparison_agent`` +
-  ``mcp_curriculum_agent`` + ``image_generation_agent`` (per
-  2026-08-13-web-monorepo-consolidation-and-agent-integration-v1,
-  Phase L)
-- **Agno** (3): ``education_research_agent`` +
-  ``bunchloch_research_agent`` + ``agui_curriculum_agent``
+  ``agui_curriculum_agent`` + ``mcp_curriculum_agent`` +
+  ``image_generation_agent``
 - **Pipecat** (deferred — voice channel)
 - **CopilotKit** (deferred — consumer agent)
 
 Sub-packages:
 
-- :mod:`agents.adk` — the 9 ADK agents + the canonical root_agent
-- :mod:`agents.agno` — the 3 Agno agents + the EducationTeam
+- :mod:`agents.adk` — the 12 Google ADK agents + the canonical root_agent
 - :mod:`agents.tuatha` — the 8 NCCA subject specialists (gael +
   math + appm + chem + comp + engl + geog + hist)
 - :mod:`agents.api` — the Hono API routes for the agent fleet
@@ -80,8 +77,7 @@ All agents integrate with:
 """
 from __future__ import annotations
 
-# ADK imports are optional (deprecated, migrating to Agno)
-# Catch all exceptions since ADK has pydantic/validation issues with newer versions
+# Google ADK 2.16+ core imports
 try:
     from .adk.root_agent import (
         AgentContext,
@@ -117,29 +113,24 @@ try:
 except ImportError:
     ROUTING_KEYWORDS = {}
 
-# Agno team exports (primary framework)
-# T4 (2026-07-09): wrap in try/except so importing
-# `cianfhoghlaim.agents.tuatha.<slug>_agent` works in environments
-# where `agno` is not installed (most CI runs). The Agno exports
-# below the guard are `None` when agno is missing; consumers
-# that NEED agno explicitly should call `from cianfhoghlaim.agents
-# import _AGNO_AVAILABLE` first.
+# Google ADK fleet exports
 try:
-    from .agno import (
-        corpus_agent,
-        curriculum_agent,
-        education_team,
-        geospatial_agent,
-        research_agent,
-        statistics_agent,
-        translation_agent,
-    )
-    _AGNO_AVAILABLE = True
+    from .adk.curriculum.curriculum_agent import curriculum_agent
+    from .adk.domain.corpus_agent import corpus_agent
+    from .adk.domain.geospatial_agent import geospatial_agent
+    from .adk.domain.statistics_agent import statistics_agent
+    from .adk.domain.translation_agent import translation_agent
+    from .adk.research.bunchloch_research_agent import bunchloch_research_agent
+    from .adk.research.education_research_agent import education_research_agent
+    from .adk.research.research_agent import research_agent
+
+    _ADK_FLEET_AVAILABLE = True
 except Exception:
-    _AGNO_AVAILABLE = False
+    _ADK_FLEET_AVAILABLE = False
     corpus_agent = None
     curriculum_agent = None
-    education_team = None
+    education_research_agent = None
+    bunchloch_research_agent = None
     geospatial_agent = None
     research_agent = None
     statistics_agent = None
@@ -291,13 +282,13 @@ __all__ = [
     "AgentResponse",
     "GeneralAgent",
     "QueryRouter",
-    # ADK Core agent classes (deprecated, optional)
+    # ADK Core agent classes
     "RootAgent",
+    "bunchloch_research_agent",
     "corpus_agent",
     "create_root_agent",
     "curriculum_agent",
-    # Agno Team (primary)
-    "education_team",
+    "education_research_agent",
     "geospatial_agent",
     "research_agent",
     "statistics_agent",

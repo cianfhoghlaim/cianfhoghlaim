@@ -117,7 +117,7 @@ Local inference on memory-constrained hardware (even 48GB M4 Max) faces challeng
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│  Application Layer (Agno, Dagger, etc.)                     │
+│  Application Layer (Google ADK, Dagger, etc.)                     │
 └────────────────────────┬────────────────────────────────────┘
                          │
                          ▼
@@ -254,7 +254,7 @@ For full production deployment, combine both patterns:
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                   Agno Agent Orchestration                  │
+│                   Google ADK Agent Orchestration                  │
 │  - Planner agents (cloud via LiteLLM)                       │
 │  - Worker agents (local via llama-swap + LiteLLM)           │
 └────────────────────────┬────────────────────────────────────┘

@@ -751,7 +751,7 @@ The data-engineering Space MUST consume the Cianfhoghlaim canonical stack: `sted
 
 ### Requirement: crypteolas DeFi Monitor Space
 
-The crypteolas data platform MUST provide a DeFi Monitor HuggingFace Space at `spaces/crypteolas_defi_monitor/` that exposes the 4 streams (GitHub + DeFi + Knowledge Graph + Marimo) as a single Gradio app. The Space MUST be wired to the canonical Cognee + Graphiti knowledge graph and the Agno multi-agent team.
+The crypteolas data platform MUST provide a DeFi Monitor HuggingFace Space at `spaces/crypteolas_defi_monitor/` that exposes the 4 streams (GitHub + DeFi + Knowledge Graph + Marimo) as a single Gradio app. The Space MUST be wired to the canonical Cognee + Graphiti knowledge graph and the Google ADK multi-agent team.
 
 #### Scenario: User opens the DeFi Monitor
 
@@ -2204,7 +2204,7 @@ The lakehouse stack MUST declare its internal bridge network as
 `external: true, name: lakehouse_lakehouse` in its own `compose.yaml`.
 This MUST match the network declaration that every downstream stack
 (langfuse, mlflow, litellm, cognee, dagster, marimo, oideachais,
-graphiti, agent-os) declares against `lakehouse: name: lakehouse_lakehouse,
+graphiti, adk-web) declares against `lakehouse: name: lakehouse_lakehouse,
 external: true`.
 
 #### Scenario: lakehouse stack network matches downstream declarations
@@ -3215,7 +3215,7 @@ emits a per-stack drift summary (informational, never fails).
 | falkordb | Vector+graph hybrid | 6379, 3000 |
 | qdrant | Vector database | 6333, 6334 |
 | lancedb | LanceDB data viewer | 8080 |
-| agent-os | 4 custom services: oideachais, crypteolas, browser, croilar (was aleyum) | 7771-7774 |
+| adk-web | 4 custom services: oideachais, crypteolas, browser, croilar (was aleyum) | 7771-7774 |
 | browser | Browser automation (Skyvern + Postgres + Garage) | 3001, 3100, 8001, 11235 |
 | confluent | Kafka UI (kafka+zookeeper commented out) | 9080 |
 | graphiti | Temporal knowledge graph | Internal |

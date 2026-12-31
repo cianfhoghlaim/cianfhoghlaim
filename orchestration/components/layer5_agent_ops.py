@@ -42,7 +42,7 @@ from typing import Any, Literal
 import dagster as dg
 from dagster.components import Component, ComponentLoadContext, Resolvable
 
-Framework = Literal["custom", "adk", "agno"]   # pipecat deferred
+Framework = Literal["custom", "adk", "antigravity"]   # pipecat deferred
 MemoryBackend = Literal["letta", "graphiti", "cognee", "lancedb"]
 EventStream = Literal["risingwave", "kafka", "nats"]
 
@@ -75,7 +75,7 @@ class CelticAgentOpsComponent(Component, Resolvable):
 
     Attributes:
         agent_name: The agent name (e.g. "curriculum_agent").
-        framework: The agent framework. One of "custom", "adk", "agno".
+        framework: The agent framework. One of "custom", "adk", "antigravity".
         tools: List of tool names the agent exposes.
         memory_backend: The memory backend. Default: "letta".
         event_stream: The event stream. Default: "risingwave".
@@ -298,17 +298,17 @@ class CelticAgentOpsComponent(Component, Resolvable):
     def _default_health_endpoint(self) -> str:
         """Derive the default health endpoint from the agent name + framework.
 
-        Custom (root_agent): adk.cianfhoghlaim.ie:7777
-        ADK: adk.cianfhoghlaim.ie:7777/<agent_name>
-        Agno: agno.cianfhoghlaim.ie:7778/<agent_name>
+        Custom (root_agent): adk.cianfhoghlaim.ie:8020
+        ADK: adk.cianfhoghlaim.ie:8020/<agent_name>/health
+        Antigravity: paseo.cianfhoghlaim.ie:6767/<agent_name>/health
         """
         if self.framework == "custom":
-            return "adk.cianfhoghlaim.ie:7777"
+            return "adk.cianfhoghlaim.ie:8020"
         if self.framework == "adk":
-            return f"adk.cianfhoghlaim.ie:7777/{self.agent_name}/health"
-        if self.framework == "agno":
-            return f"agno.cianfhoghlaim.ie:7778/{self.agent_name}/health"
-        return "adk.cianfhoghlaim.ie:7777"
+            return f"adk.cianfhoghlaim.ie:8020/{self.agent_name}/health"
+        if self.framework == "antigravity":
+            return f"paseo.cianfhoghlaim.ie:6767/{self.agent_name}/health"
+        return "adk.cianfhoghlaim.ie:8020"
 
     def _append_routing_keywords(self) -> None:
         """Append `routing_keywords` to root_agent.py:ROUTING_KEYWORDS.

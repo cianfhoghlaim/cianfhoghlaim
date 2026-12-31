@@ -121,7 +121,7 @@ matching Tailscale ACL entry at `bonneagar/tailscale/acl-{host}.json`
 
 #### Scenario: stack with internal: true has a missing Tailscale ACL
 
-- **GIVEN** `bonneagar/stacks/agent-os/compose.yaml` has `internal: true`
+- **GIVEN** `bonneagar/stacks/adk-web/compose.yaml` has `internal: true`
 - **WHEN** `mise run sync:stacks-validate` is invoked
 - **THEN** the task SHALL check for `bonneagar/tailscale/acl-bunchloch.json`
 - **AND** the task SHALL fail if the ACL doesn't reference the stack's

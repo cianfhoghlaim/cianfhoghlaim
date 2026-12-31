@@ -17,7 +17,7 @@ This document specifies the frontend architecture for the crypto analytics platf
 |---------|---------|----------|
 | **CopilotKit** | AI chat interface | `examples/frontend/CopilotKit` |
 | **Ant Design Web3** | Multi-chain wallet | `examples/frontend/ant-design-web3` |
-| **Agno UI** | Agent reasoning display | `examples/frontend/agno` |
+| **Google ADK UI** | Agent reasoning display | `examples/frontend/google-adk` |
 | **Crypto-Charts** | Price visualization | `examples/frontend/crypto-charts` |
 | **Duck-UI** | DuckDB analytics | `examples/frontend/duck-ui` |
 | **shadcn/ui** | Base UI components | TanStack integration |
@@ -43,7 +43,7 @@ This document specifies the frontend architecture for the crypto analytics platf
 │  │  Knowledge  │  │  └────────────────────────────────────────┘ │ │
 │  │  Entities   │  │                                              │ │
 │  │             │  │  ┌────────────────────────────────────────┐ │ │
-│  └─────────────┘  │  │  Chat Panel (CopilotKit + Agno)        │ │ │
+│  └─────────────┘  │  │  Chat Panel (CopilotKit + Google ADK)        │ │ │
 │                   │  │  - Message stream                       │ │ │
 │                   │  │  - Tool calls visualization             │ │ │
 │                   │  │  - Agent reasoning steps                │ │ │
@@ -79,7 +79,7 @@ src/
 │   └── settings/
 │       └── index.tsx        # User settings
 ├── components/
-│   ├── chat/                # CopilotKit + Agno integration
+│   ├── chat/                # CopilotKit + Google ADK integration
 │   ├── web3/                # Ant Design Web3 wrappers
 │   ├── charts/              # Price chart components
 │   ├── graph/               # Knowledge graph visualization
@@ -286,7 +286,7 @@ export function KnowledgeGraph({
 }
 ```
 
-### 5. Agent Reasoning Display (Agno Pattern)
+### 5. Agent Reasoning Display (Google ADK Pattern)
 
 ```tsx
 // components/chat/AgentReasoning.tsx

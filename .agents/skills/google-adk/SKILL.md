@@ -362,8 +362,8 @@ Memory Bank or a custom backend).
 - Memory: **Graphiti** (bi-temporal knowledge graph) + Cognee
   (the primary KG) for long-term context
 - Eval: **RAGAS** (project eval) for end-to-end agent quality
-- Related skills: `.agents/skills/agno/`,
-  `.agents/skills/google-adk/`, `.agents/skills/structured-output/`,
+- Related skills: `.agents/skills/google-adk/`,
+  `.agents/skills/antigravity-sdk/`, `.agents/skills/structured-output/`,
   `.agents/skills/litellm/`, `.agents/skills/langfuse/`,
   `.agents/skills/ragas/`
 
@@ -378,25 +378,16 @@ Memory Bank or a custom backend).
 - Cianfhoghlaim examples: `cianfhoghlaim/saoi/` (the canonical Cianfhoghlaim ADK
   project layout)
 
-## Framework comparison (when to use this vs Google ADK + google-genai / Agno)
+## Unified Google ADK 2.16+ & Google Ecosystem Runtime (`agents/adk/google_ecosystem.py`)
 
-| Use case | Google ADK | Google ADK + google-genai | Agno |
-|:--|:--|:--|:--|
-| Gemini Live API / voice | ✅ first-class | ⚠️ via OpenAI | ⚠️ via OpenAI |
-| A2A Protocol | ✅ built-in | ⚠️ via adapter | ✅ built-in |
-| AgentOS / managed deploy | ✅ Agent Engine | ⚠️ self-host | ✅ AgentOS |
-| Neuro-symbolic OWL | ✅ Truth Anchoring | ❌ | ❌ |
-| MCP server | ✅ built-in | ✅ via adapter | ✅ via adapter |
-| Workflow primitives (Sequential/Loop/Parallel) | ✅ first-class | ⚠️ via DBOS | ✅ first-class |
-| Type-safe I/O (Pydantic) | ✅ | ✅ first-class | ✅ |
-| Multi-model support (OpenAI, Anthropic, Gemini) | ⚠️ Gemini-first | ✅ any | ✅ any |
-| AG-UI SSE integration | ⚠️ via adapter | ✅ first-class | ✅ first-class |
+Google ADK / Google ADK App/Runner has been fully retired (`2026-12-31-decommission-google-adk-and-maximize-google-adk-v1`). All 25 registered fleet agents, 60 subject specialists, 17 ADK Web Studio (`:8020`) apps, and all 6 `sruth/cianchosaint` persona roots run on **Google ADK (`google-adk[a2a]>=2.16.0`)** + **`google-genai>=3.7.0`** + **Google Antigravity SDK (`google-antigravity>=0.1.24`)**:
 
-**Rule of thumb**: use **Google ADK** for Gemini-heavy
-workflows (Live API, A2A, Agent Engine); use **Google ADK + google-genai**
-for type-safe I/O with Pydantic models (the Cianfhoghlaim standard);
-use **Agno** for multi-agent teams with Z.ai GLM-4.6
-(cost-effective).
+- **`resolve_adk_model(...)`**: Dual native `google.adk.models.google_llm.Gemini(model=..., use_interactions_api=...)` and 3-tier `LiteLlm` routing, with fail-closed Zone-B locking to local Tier-3 Unsloth Studio Gemma 4 (`:8888`).
+- **`build_celtic_adk_app(...)` / `build_celtic_adk_runner(...)`**: Wraps root agents in `google.adk.apps.App` with `ContextCacheConfig`, `EventsCompactionConfig`, `ResumabilityConfig`, `ToolCallIntegrityPlugin`, `ReflectAndRetryToolPlugin`, `AutoTracingPlugin`, and `DatabaseSessionService`.
+- **`get_google_grounding_tools(...)`**: Attaches `google_search`, `url_context`, and `google_maps_grounding` when native Gemini mode is active (gracefully empty on offline Gemma 4).
+- **`expose_agent_a2a(...)`**: Wraps any ADK agent with `google.adk.a2a.utils.agent_to_a2a.to_a2a` (`/.well-known/agent.json`).
+- **`CelticAdkToolset` (`agents/tools/_adk_toolset.py`)**: Native ADK `BaseToolset` wrapping Lakehouse Python methods as `FunctionTool` instances.
+- **`ClearanceSecurityPlugin` (`sruth/cianchosaint/agents/cianchosaint/security.py`)**: ADK `BasePlugin` enforcing `ClearanceScope` zero-egress RBAC (`before_model_callback`) and HITL confirmations (`before_tool_callback`).
 
 ## Cianfhoghlaim LiteLLM wire-up (Agent 63 — 2026-06-29)
 

@@ -4,8 +4,8 @@
 
 The Celtic Education Lakehouse Engine — the production deployment
 of the `cianfhoghlaim/` uv workspace member. This stack wires the
-5 application services (Dagster, FastAPI, TanStack Start, Agno
-AgentOS, Google ADK) to the shared LLM gateway (LiteLLM), the
+5 application services (Dagster, FastAPI, TanStack Start, Google ADK
+Google ADK App/Runner, Google ADK) to the shared LLM gateway (LiteLLM), the
 lakehouse (Garage S3 + Postgres + Lakekeeper + Lance Namespace),
 and the LLM observability sink (Langfuse).
 

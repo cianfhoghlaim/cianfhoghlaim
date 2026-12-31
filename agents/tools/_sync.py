@@ -1,4 +1,4 @@
-"""Safe async-to-sync execution helper for Agno `Toolkit` wrappers."""
+"""Safe async-to-sync execution helper for ADK `BaseToolset` wrappers."""
 from __future__ import annotations
 
 import asyncio

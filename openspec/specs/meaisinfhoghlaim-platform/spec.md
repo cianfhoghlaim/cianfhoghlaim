@@ -684,7 +684,7 @@ The `meaisinfhoghlaim-platform` capability SHALL emit every agent
 in the 12-agent fleet through `CelticAgentOpsComponent`, which
 registers exactly 5 Dagster assets per agent:
 
-1. `agent_health_{name}` — `compute_kind="adk"|"agno"|"custom"` —
+1. `agent_health_{name}` — `compute_kind="adk"|"google-adk"|"custom"` —
    pings the agent's HTTP endpoint and reports `latency_ms` +
    `last_observed_at` as MaterializeResult metadata. Schedule:
    `AutomationCondition.cron("*/5 * * * *")`.
@@ -709,12 +709,12 @@ The 12 agents map to the L5 sub-folders as follows:
 |:--|:--|:--|
 | Custom | `root_agent` (1) | `5_agent_ops/custom/` |
 | ADK | 8 agents (`curriculum_agent`, `translation_agent`, `corpus_agent`, `research_agent`, `geospatial_agent`, `statistics_agent`, `curriculum_comparison_agent`, `mcp_curriculum_agent`) | `5_agent_ops/adk/` |
-| Agno | 3 agents (`education_research_agent`, `bunchloch_research_agent`, `agui_curriculum_agent`) | `5_agent_ops/agno/` |
+| Google ADK | 3 agents (`education_research_agent`, `bunchloch_research_agent`, `agui_curriculum_agent`) | `5_agent_ops/google-adk/` |
 | Pipecat | `voice_agent` (1) | **DEFERRED to a follow-on change** per user direction |
 
 Total emitted in this change: 12 agents × 5 assets = **60 new L5
 assets** added to the Dagster graph in the
-`5_agent_ops/{custom|adk|agno}/` group.
+`5_agent_ops/{custom|adk|google-adk}/` group.
 
 The `routing_keywords` list is APPENDED to
 `meaisinfhoghlaim/agents/root_agent.py:ROUTING_KEYWORDS` at
@@ -723,12 +723,12 @@ in the root_agent without a manual code edit.
 
 #### Scenario: A developer scaffolds a new agent via the Component
 
-- **WHEN** `dg scaffold defs CelticAgentOpsComponent hybrid_curriculum_agent --agent-name hybrid_curriculum_agent --framework agno --memory-backend letta --event-stream risingwave --langfuse-trace-tag agent.hybrid_curriculum --routing-keywords hybrid 4-framework all-frameworks` runs
-- **THEN** a YAML defs file is created at `defs/5_agent_ops/agno/hybrid_curriculum_agent/defs.yaml`
-- **AND** 5 new assets are emitted: `5_agent_ops/agno/hybrid_curriculum_agent/agent_health_hybrid_curriculum_agent`, `agent_routing_*`, `agent_memory_*`, `agent_event_*`, `agent_trace_*`
+- **WHEN** `dg scaffold defs CelticAgentOpsComponent hybrid_curriculum_agent --agent-name hybrid_curriculum_agent --framework google-adk --memory-backend letta --event-stream risingwave --langfuse-trace-tag agent.hybrid_curriculum --routing-keywords hybrid 4-framework all-frameworks` runs
+- **THEN** a YAML defs file is created at `defs/5_agent_ops/google-adk/hybrid_curriculum_agent/defs.yaml`
+- **AND** 5 new assets are emitted: `5_agent_ops/google-adk/hybrid_curriculum_agent/agent_health_hybrid_curriculum_agent`, `agent_routing_*`, `agent_memory_*`, `agent_event_*`, `agent_trace_*`
 - **AND** the 3 keywords `["hybrid", "4-framework", "all-frameworks"]` are appended to `root_agent.py:ROUTING_KEYWORDS["hybrid_curriculum_agent"]`
 - **AND** `dg check yaml` reports the new assets pass
-- **AND** `dg list defs` shows 5 new assets in the `5_agent_ops/agno/` group
+- **AND** `dg list defs` shows 5 new assets in the `5_agent_ops/google-adk/` group
 
 #### Scenario: All 5 emitted assets materialise for a healthy agent
 
@@ -840,7 +840,7 @@ preserved as the OCR/VLM subset view (`MODEL_REGISTRY.filter(family="ocr_vision"
 
 The meaisínfhoghlaim agent fleet upgrade workflow SHALL be exposed
 via 6 mise tasks — 5 per-framework tasks (pydantic-ai / google-adk /
-agno / pipecat / copilotkit) + 1 omnibus task. Per the
+google-adk / pipecat / copilotkit) + 1 omnibus task. Per the
 `2026-08-23-agent-meaisinfhoghlaim-upgrade-cycle-v1` change.
 
 #### Scenario: each task runs the framework upgrade + smoke test

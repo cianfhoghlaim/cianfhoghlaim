@@ -10,7 +10,7 @@
 
 1. [Overview](#overview)
 2. [AI Compute Strategy](#ai-compute-strategy)
-3. [Multi-Agent Architecture with Agno AgentOS](#multi-agent-architecture)
+3. [Multi-Agent Architecture with Google ADK Runtime](#multi-agent-architecture)
 4. [Structured Outputs with Pydantic v2 Structured Output, Pydantic, and Zod](#structured-outputs)
 5. [Knowledge Management: Cognee vs CocoIndex](#knowledge-management)
 6. [Document Processing Pipeline](#document-processing-pipeline)
@@ -28,7 +28,7 @@
 This document consolidates research and architectural patterns for building production AI/ML systems that combine:
 
 - **Tiered AI compute allocation** (planner vs worker models)
-- **Multi-agent orchestration** with Agno AgentOS
+- **Multi-agent orchestration** with Google ADK Runtime
 - **Structured, schema-enforced outputs** via Pydantic v2 Structured Output → Pydantic (Python) and Zod (TypeScript)
 - **Hybrid knowledge management** using Cognee and CocoIndex
 - **Advanced document processing** with Docling, Unstract, Qwen-VL, and Crawl4AI
@@ -124,9 +124,9 @@ build/bin/Release/llama-server -m models/qwen2-7b-instruct-q4_K_M.gguf -c 4096 -
 
 ## Multi-Agent Architecture
 
-### Agno AgentOS Framework
+### Google ADK Runtime Framework
 
-Agno provides a multi-agent framework with shared memory and external tool access via the **Model Context Protocol (MCP)**. Key features:
+Google ADK provides a multi-agent framework with shared memory and external tool access via the **Model Context Protocol (MCP)**. Key features:
 
 - **MCP Integration:** Standardized tool/data source connections
 - **Knowledge Subsystem:** Connectors to 20+ vector stores (LanceDB, PgVector, etc.)
@@ -148,8 +148,8 @@ The architecture organizes agents into **domain-focused teams**, orchestrated by
 **Pipeline Configuration:**
 
 ```python
-from agno.agent import Agent
-from agno.tools.hackernews import HackerNewsTools
+from google-adk.agent import Agent
+from google-adk.tools.hackernews import HackerNewsTools
 
 # Repository Analysis Agent
 repo_analyzer = Agent(
@@ -171,7 +171,7 @@ repo_analyzer = Agent(
 **Data Flow:**
 1. DLT ingests repository files → DuckLake storage
 2. CocoIndex processes files → generates embeddings → LanceDB
-3. Agno agents analyze via vector search → structured JSON output
+3. Google ADK agents analyze via vector search → structured JSON output
 4. Results stored in Cognee knowledge graph
 
 #### Team 2: Sentiment Analysis & Social Monitoring
@@ -272,18 +272,18 @@ anomaly_agent = Agent(
 
 ### Integration with MCP
 
-Agno's MCP support enables:
+Google ADK's MCP support enables:
 - FastAPI endpoint (`/mcp`) for agent control
 - External tool integration (Cognee, CocoIndex)
 - Standardized interfaces across platforms
 
 **Example MCP Tool Integration:**
 ```python
-from agno.os import AgentOS
+from google-adk.os import Google ADK App/Runner
 
-agent_os = AgentOS(teams=[research_team])
-agent_os.enable_mcp_server = True
-app = agent_os.get_app()  # FastAPI app with MCP endpoints
+adk_runtime = Google ADK App/Runner(teams=[research_team])
+adk_runtime.enable_mcp_server = True
+app = adk_runtime.get_app()  # FastAPI app with MCP endpoints
 ```
 
 ---
@@ -538,7 +538,7 @@ from cognee import MCP
 cognee_server = MCP()
 cognee_server.start()
 
-# Agno agents can now query via MCP
+# Google ADK agents can now query via MCP
 # No custom glue code needed
 ```
 
@@ -846,11 +846,11 @@ logging:
 
 #### Agent Integration
 
-Agno agents use virtual model aliases:
+Google ADK agents use virtual model aliases:
 
 ```python
-from agno.agent import Agent
-from agno.models.openai import OpenAIChat
+from google-adk.agent import Agent
+from google-adk.models.openai import OpenAIChat
 
 # Configure to call LiteLLM proxy
 LITELLM_PROXY_URL = "https://api.yourdomain.com/v1"
@@ -921,7 +921,7 @@ Then access LiteLLM at `http://100.90.128.0:4000` (site VPN IP).
 **Key Features:**
 - Apache Arrow-based for high performance
 - Embedded or client-server mode
-- Native support in Agno, CocoIndex, Cognee
+- Native support in Google ADK, CocoIndex, Cognee
 
 **Usage with CocoIndex:**
 ```python
@@ -1039,7 +1039,7 @@ stream_metrics = compute_metrics(risingwave_conn.table("transactions"))
 
 **Objective:** Ingest, index, and analyze local code repositories with LLM agents.
 
-**Tools:** DLT, CocoIndex, Repomix, Agno, Pydantic v2 Structured Output
+**Tools:** DLT, CocoIndex, Repomix, Google ADK, Pydantic v2 Structured Output
 
 **Steps:**
 
@@ -1103,9 +1103,9 @@ def code_index_flow(flow_builder, data_scope):
 repomix --compress --output-format xml
 ```
 
-4. **Analyze with Agno:**
+4. **Analyze with Google ADK:**
 ```python
-from agno.agent import Agent
+from google-adk.agent import Agent
 
 # Load Repomix output
 with open("repomix-output.xml") as f:
@@ -1133,7 +1133,7 @@ print(analysis)
 
 **Objective:** Monitor social media sentiment with streaming analytics.
 
-**Tools:** Crawl4AI, DLT, RisingWave, CocoIndex, Agno
+**Tools:** Crawl4AI, DLT, RisingWave, CocoIndex, Google ADK
 
 **Steps:**
 
@@ -1184,7 +1184,7 @@ WHERE ABS(avg_sentiment - LAG(avg_sentiment) OVER (PARTITION BY topic ORDER BY w
 INTO kafka_sink;
 ```
 
-3. **LLM Analysis with Agno:**
+3. **LLM Analysis with Google ADK:**
 ```python
 # Triggered by RisingWave alert
 def analyze_sentiment_spike(topic, posts):
@@ -1769,7 +1769,7 @@ from cianfhoghlaim.structured_output import StructuredModel, structured_extracto
 This consolidated guide provides a comprehensive blueprint for building production AI/ML systems with:
 
 - **Cost-effective compute allocation** through tiered model usage
-- **Robust multi-agent orchestration** with Agno AgentOS
+- **Robust multi-agent orchestration** with Google ADK Runtime
 - **Type-safe, schema-driven development** using Pydantic v2 Structured Output, Pydantic, and Zod
 - **Flexible knowledge management** combining Cognee and CocoIndex
 - **Advanced document processing** with Docling, Qwen-VL, and Unstract
@@ -1784,7 +1784,7 @@ By following these patterns and best practices, teams can build reliable, scalab
 
 ### Core Technologies
 
-- **Agno AgentOS:** https://github.com/agno-agi/agno
+- **Google ADK Runtime:** https://github.com/google-adk-agi/google-adk
 - **Pydantic v2 Structured Output:** https://docs.pydantic.dev/latest/concepts/json_schema/
 - **LiteLLM:** https://docs.litellm.ai/
 - **DLT:** https://dlthub.com/docs/

@@ -1,7 +1,7 @@
 """Unified Geospatial & DuckDB Spatial Tools (`agents.tools.geospatial`).
 
 Consolidates `spatial_query.py` (ADK functions) and `geospatial_tools.py`
-(Agno `GeospatialTools` Toolkit) on top of `cianfhoghlaim.dlt_common.lakehouse_connection`
+(ADK `GeospatialTools` `BaseToolset`) on top of `cianfhoghlaim.dlt_common.lakehouse_connection`
 with graceful fallback when optional spatial boundary tables are not materialized locally.
 """
 from __future__ import annotations
@@ -14,6 +14,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel
 
+from ._adk_toolset import CelticAdkToolset as Toolkit
 from ._sync import run_async
 
 logger = logging.getLogger(__name__)
@@ -22,17 +23,6 @@ try:
     from google.adk.tools import ToolContext
 except ImportError:
     ToolContext = Any  # type: ignore[assignment,misc]
-
-try:
-    from agno.tools import Toolkit
-except ImportError:
-
-    class Toolkit:  # type: ignore[no-redef]
-        def __init__(self, name: str = "toolkit", **_kwargs: Any) -> None:
-            self.name = name
-
-        def register(self, _fn: Any) -> None:
-            pass
 
 
 class AreaStatistics(BaseModel):
@@ -370,7 +360,7 @@ def get_gaeltacht_regions(
 
 
 class GeospatialTools(Toolkit):
-    """Agno toolkit for geospatial education queries backed by DuckLake Spatial."""
+    """Google ADK `BaseToolset` for geospatial education queries backed by DuckLake Spatial."""
 
     def __init__(self, default_radius_km: float = 10.0, **_ignored: Any) -> None:
         super().__init__(name="geospatial")

@@ -85,7 +85,7 @@ jobs:
           for p in [
               'packages/codeolas/catalog/software_stack.yaml',
               'bonneagar/pangolin/private-resources.blueprint.yaml',
-              'agents/api/agent_os/config.yaml',
+              'agents/api/adk_runtime/main.py',
           ]:
               data = yaml.safe_load(open(p))
               assert isinstance(data, dict) and data, p

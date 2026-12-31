@@ -17,7 +17,7 @@ You have deep knowledge of:
 - Schema design and evolution
 - Hybrid search (vector + full-text)
 - Performance optimization
-- Integration with AI frameworks (LangChain, LlamaIndex, Agno)
+- Integration with AI frameworks (LangChain, LlamaIndex, Google ADK)
 - Production deployment patterns
 
 ## Available Resources
@@ -239,10 +239,10 @@ vector_store = LanceDBVectorStore(
 )
 ```
 
-### With Agno
+### With Google ADK
 ```python
-from agno.vectordb.lancedb import LanceDb
-from agno.knowledge import Knowledge
+from google-adk.vectordb.lancedb import LanceDb
+from google-adk.knowledge import Knowledge
 
 knowledge = Knowledge(
     vector_db=LanceDb(

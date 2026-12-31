@@ -27,7 +27,7 @@
 │                │                  │                  │
 ├────────────────┼──────────────────┼──────────────────┤
 │ ○ Forgejo      │ ○ Kong/Supabase  │ ○ Crawl4AI       │
-│ ○ Agno         │ ○ PostgREST      │   (Web Scraper)  │
+│ ○ Google ADK         │ ○ PostgREST      │   (Web Scraper)  │
 │ ○ Memgraph Lab │ ○ GoTrue (Auth)  │                  │
 │ ○ Dagster      │ ○ Realtime       │                  │
 │ ○ MLFlow       │                  │                  │
@@ -47,7 +47,7 @@
 │  │   (ETL)     │    │   (Proxy)    │    │   (Graph)    │                  │
 │  │ ○ Pangolin  │    │ ○ Langfuse   │    │ ○ Crawl4AI   │                  │
 │  │   (Network) │    │   (Tracing)  │    │   (Scraper)  │                  │
-│  │ ○ Komodo    │    │ ○ MLFlow     │    │ ○ Agno       │                  │
+│  │ ○ Komodo    │    │ ○ MLFlow     │    │ ○ Google ADK       │                  │
 │  │   (Infra)   │    │   (Tracking) │    │   (Agents)   │                  │
 │  │ ○ Termix    │    │              │    │              │                  │
 │  │   (Shell)   │    │              │    │              │                  │
@@ -91,7 +91,7 @@
 │  ○ Docker Networks       ○ Docker Volumes    ○ External APIs               │
 │    - forgejo_network       - postgres data      - OpenAI                    │
 │    - dagster_network       - cache data         - Anthropic                 │
-│    - agent-os              - search indices     - GitHub                    │
+│    - adk-web              - search indices     - GitHub                    │
 │    - pangolin              - artifacts          - Other LLM providers       │
 │    - mlflow-network                                                         │
 │                                                                               │
@@ -159,7 +159,7 @@ TIER 2 - MULTI-SERVICE DEPENDENT
 ├── Cognee → PostgreSQL + Memgraph + Dragonfly + LanceDB + LLM API
 ├── Dagster → PostgreSQL + Forgejo + GitHub + Docker socket
 ├── Crawl4AI → LLM API keys
-└── Agno → PostgreSQL (pgvector)
+└── Google ADK → PostgreSQL (pgvector)
 
 TIER 3 - DEPENDENT ON TIER 2
 └── (None - everything converges at Supabase/Dagster)
@@ -186,9 +186,9 @@ ISOLATED NETWORKS:
   ├── dagster_webserver
   └── dagster_daemon
   
-  agent-os
-  ├── pgvector (Agno)
-  └── api (Agno FastAPI)
+  adk-web
+  ├── pgvector (Google ADK)
+  └── api (Google ADK FastAPI)
   
   pangolin
   ├── pangolin
@@ -230,7 +230,7 @@ WEB INTERFACES (3000-3999)
 ├── 3000: Forgejo (Git)
 ├── 3000: Supabase Studio
 ├── 3000: Memgraph Lab  
-├── 3000: Agno API
+├── 3000: Google ADK API
 ├── 3000: Langfuse Dashboard
 ├── 3000: Termix
 ├── 3001: Dagster
@@ -331,7 +331,7 @@ EXTERNAL CONFIGURATION FILES
 │
 ├── Dockerfile (custom builds)
 │   ├── Dagster (3x Dockerfiles)
-│   └── Agno
+│   └── Google ADK
 │
 ├── litellm_config.yaml
 │   └── (Model routes, fallbacks, settings)
@@ -390,7 +390,7 @@ START
   │     │  └─ All 3 containers (user_code, webserver, daemon)
   │     ├─ cognee (needs all DBs, LLM keys)
   │     ├─ crawl4ai (stateless, just needs LLM keys)
-  │     └─ agno (needs PostgreSQL)
+  │     └─ google-adk (needs PostgreSQL)
   │
   ├─ [PHASE 4] Additional Services (optional)
   │  └─ docker-compose up

@@ -36,7 +36,7 @@ Pass = current with Phase-2 research; Fail = documented gap requiring update.
 | 11 | `agent-observability/SKILL.md` | **PARTIAL PASS** | (no major gaps) | Probably OK; verify `agent-observability/references/mcp/MCP_SERVERS.md:106-108` still matches the deployed mcp-server-motherduck config. |
 | 12 | `agent-memory-systems/SKILL.md` | **PARTIAL PASS** | Backend router table | Update Cognee row to reflect v1.0 `remember`/`recall` (L9-11 of agent-09 may be stale); cross-link the **Kuzu vs Postgres drift** callout. |
 | 13 | `agentic-frontend-frameworks/SKILL.md` | **PASS** | — | No major gaps observed. |
-| 14 | `agno/SKILL.md` | **PASS** | — | No gaps. |
+| 14 | `google-adk/SKILL.md` | **PASS** | — | No gaps. |
 | 15 | `babylonjs/SKILL.md` | **PASS** | — | No gaps. |
 | 16 | `better-auth/SKILL.md` | **PASS** | — | No gaps. |
 | 17 | `browserbase/SKILL.md` | **PASS** | — | This is a *meta*-skill that drives this very research program; no gaps. |

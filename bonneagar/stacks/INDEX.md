@@ -21,7 +21,7 @@
 | actual | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | adk-web | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | agent-egress-guard | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| agent-os | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| adk-web | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | audiobookshelf | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | backrest | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | bailo | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ❌ |

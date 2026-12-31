@@ -1,6 +1,6 @@
 # `agents/tools/` — Unified Lakehouse Tool Modules
 
-> Shared ADK function tools and Agno `Toolkit` classes backed by canonical LanceDB (`open_lance_store()` + 768-d `EmbeddingGemma2Embedder`) and DuckLake (`lakehouse_connection(attach_lake=True, read_only=True)`).
+> Shared Google ADK 2.16+ `FunctionTool` and `BaseToolset` classes backed by canonical LanceDB (`open_lance_store()` + 768-d `EmbeddingGemma2Embedder`) and DuckLake (`lakehouse_connection(attach_lake=True, read_only=True)`).
 
 ## Canonical Modules (Consolidated)
 
@@ -11,7 +11,7 @@
 | `geospatial.py` | `geospatial_tools.py`, `spatial_query.py` | DuckDB Spatial & Gaeltacht / Celtic region boundaries, deprivation/LSOA queries, nearby schools, and `GeospatialTools`. |
 | `statistics.py` | `statistics_query.py` | British Isles education metrics, cohorts (`lake.cianfhoghlaim.*_curriculum_cohorts`), trends, and `StatisticsTools`. |
 | `translation.py` | `terminology.py`, `translation_tools.py` | Téarma (`lake.cianfhoghlaim.tearma_terminology`) + 6-Celtic-language translation & grammar validation (`TranslationTools`). |
-| `_sync.py` | — | Thread-safe `run_async()` bridge so sync Agno toolkits work cleanly inside running FastAPI/pytest event loops. |
+| `_sync.py` | — | Thread-safe `run_async()` bridge so sync `BaseToolset` methods work cleanly inside running FastAPI/pytest event loops. |
 
 ## Usage
 

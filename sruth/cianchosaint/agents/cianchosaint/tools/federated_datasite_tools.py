@@ -1,4 +1,4 @@
-# CIANCHOSAINT — ADK/Agno Tools for OpenMined-Inspired Federated Datasites & Training.
+# CIANCHOSAINT — Google ADK Tools for OpenMined-Inspired Federated Datasites & Training.
 #
 # Wires Mock-vs-Private Twin inspection, AST-verified Remote Data Science (RDS)
 # approval workflows, and Byzantine-robust DP federated training into all 6

@@ -11,7 +11,7 @@ description: "Layer 10 of the knowledge-sync-loop — the agent definitions surf
 
 The 9-layer architecture covered 12 of the 14 knowledge surfaces. The
 next-biggest remaining gap was the **agent definitions surface** - the
-188 .py agent files in 7 subdirs (agents/ + agents/adk/ + agents/agno/ +
+188 .py agent files in 7 subdirs (agents/ + agents/adk/ + agents/google-adk/ +
 agents/api/ + agents/tools/ + agents/tuatha/ + agents/meaisinfhoghlaim/).
 
 Agent definition drift is silent: when a developer adds a new agent

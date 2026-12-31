@@ -1,0 +1,20 @@
+# Change: Complete Agno Decommission & Google ADK / Google Ecosystem Maximization
+
+## Why
+
+Following the clean zero-shim BAML decommission in `2026-12-31-complete-baml-decommission-and-structured-output-unification-v1`, the monorepo still retains `agno>=3.3.0` / `agno>=2.0.0` dependencies, dead `agents.agno.education_team` imports in `agents/core/registry.py` and `agents/api/_cianfhoghlaim_api/routes/agent.py`, stream-driven `AgentOS` runtimes and Docker stacks (`bonneagar/stacks/agent-os/`, `agents/api/agent_os/`, `bonneagar/stacks/browser/agent_os/`), parallel Agno 3.x RBAC/HITL hooks in `sruth/cianchosaint/`, `agno.tools.Toolkit` wrappers, an SVG label in `docs/assets/architecture/cianfhoghlaim-biep-8nation-pipeline.svg`, and legacy Agno skills/docs/specs. Meanwhile, the 3 fleet agents previously tagged as Agno (`education_research_agent`, `bunchloch_research_agent`, `agui_curriculum_agent`) are already implemented in Google ADK 2.16+.
+
+## What Changes
+
+- **Manifests & Dependencies**: Remove `agno>=3.3.0` from root `pyproject.toml` and `agno>=2.0.0` from `bonneagar/stacks/browser/pyproject.toml`; upgrade root `pyproject.toml` to `google-adk[a2a]>=2.16.0,<3` to unlock native ADK A2A (`to_a2a`, `/.well-known/agent.json`) alongside `google-genai>=3.7.0` and `google-antigravity>=0.1.24`. Clean `mise.toml`, `agents/mise.toml`, `.env.example`, and `.infisical.env`.
+- **Google ADK 2.16+ Ecosystem Substrate**: Add `agents/adk/google_ecosystem.py` providing `resolve_adk_model` (dual native `Gemini(use_interactions_api=...)` / 3-tier `LiteLlm` with Zone-B Gemma 4 `:8888` zero-egress lock), `build_celtic_adk_app` / `build_celtic_adk_runner` (`ContextCacheConfig`, `EventsCompactionConfig`, `ResumabilityConfig`, `ToolCallIntegrityPlugin`, `ReflectAndRetryToolPlugin`, `AutoTracingPlugin`), Google grounding tool helpers (`google_search`, `url_context`, `google_maps_grounding`), and A2A helpers. Add `education_research`, `bunchloch_research`, and `agui_curriculum` ADK Web Studio apps (14 → 17 discoverable apps).
+- **Core Fleet, Native ADK Toolsets & Stream Runtime**: Remove `AgentFramework.AGNO` (adding `AgentFramework.ANTIGRAVITY`), rewire the 3 fleet agents in `AGENT_REGISTRY` to their live `agents.adk.*` modules, replace `agno.tools.Toolkit` in `agents/tools/` with `CelticAdkToolset(BaseToolset)`, migrate `agents/api/_cianfhoghlaim_api/routes/agent.py` to live ADK execution, remove `"agno"` from `ContextEnvelope.AgentSurface`, and replace `agents/api/agent_os/` with `agents/api/adk_runtime/`.
+- **`sruth/cianchosaint` Pure ADK Security**: Replace Agno 3.x `pre_hooks`/`tool_hooks` and `build_*_agno_agent` helpers with native Google ADK 2.16 `ClearanceSecurityPlugin(BasePlugin)`, `make_adk_clearance_before_model_callback`, `make_clearance_scoped_adk_agent`, and `build_<force>_adk_app`.
+- **Dagster Layer 5 & Bonneagar Stacks**: Migrate `orchestration/defs/5_agent_ops/agno/` → `5_agent_ops/adk/`, retire `bonneagar/stacks/agent-os/` + `bonneagar/komodo/stacks/agent-os-bunchloch.toml` + `agent_os` service in `bonneagar/stacks/cianfhoghlaim/compose.yaml`, repoint `adk_agents` to `bonneagar/stacks/adk-web/Dockerfile`, and replace `bonneagar/stacks/browser/agent_os/` with `adk_runtime/`.
+- **Visual Assets, Skills, Archive & Regression Gate**: Regenerate `docs/assets/architecture/cianfhoghlaim-biep-8nation-pipeline.svg`, archive Agno skills/research to `_dormant_international/research_agno_archive/`, update `InteractivePlatformExplorer.tsx` + `repo-explorer` snapshots, sweep active `.agents/skills/`, `openspec/specs/`, `docs/`, and handbooks, and add `tests/test_zero_agno_regression.py`.
+- **Protected Boundaries**: Leave `leabharlann/`, `./stedding/`, `_dormant_international/`, and `openspec/changes/archive/` untouched.
+
+## Impact
+
+- Affected specs: `google-adk-unification`, `meaisinfhoghlaim-agent-frameworks`, `agent-definitions-sync-loop`, `agentic-frontend-frameworks`, `infrastructure-stacks`
+- Affected code: `pyproject.toml`, `agents/`, `orchestration/`, `bonneagar/`, `sruth/cianchosaint/`, `scripts/`, `docs/`, `web/`, `.agents/skills/`, `tests/`

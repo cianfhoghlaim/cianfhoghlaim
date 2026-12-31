@@ -117,11 +117,11 @@ Activate when users need:
 
 **Recommendation:** Use cross-lingual transfer from Irish.
 
-## Agno Agent Implementation
+## Google ADK Agent Implementation
 
 ```python
-from agno.agent import Agent
-from agno.models.openai.like import OpenAILike
+from google-adk.agent import Agent
+from google-adk.models.openai.like import OpenAILike
 
 irish_llm = OpenAILike(
     id="uccix-13b",

@@ -1,5 +1,5 @@
 # Browser Agent Stack Dockerfile
-# Self-hosted browser automation with ADK + Agno
+# Self-hosted browser automation with Google ADK 2.16+ and Crawl4AI
 
 FROM python:3.11-slim-bookworm
 

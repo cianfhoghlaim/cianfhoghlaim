@@ -1,7 +1,7 @@
 """Unified Curriculum Search & Comparison Tools (`agents.tools.curriculum`).
 
 Consolidates `curriculum_search.py` (ADK functions) and `curriculum_tools.py`
-(Agno `CurriculumSearchTools` Toolkit) on top of the canonical Lakehouse spine:
+(ADK `CurriculumSearchTools` `BaseToolset`) on top of the canonical Lakehouse spine:
   1. `cianfhoghlaim_extracted_chunks` (LanceDB hybrid vector + BM25 FTS via 768-d `EmbeddingGemma2Embedder`)
   2. `ni_roi_secondary_chunks` (LanceDB secondary curriculum chunks via `open_lance_store()`)
   3. DuckLake (`lake.cianfhoghlaim.*_documents`, `lake.cianfhoghlaim.extracted_documents`,
@@ -15,6 +15,7 @@ from typing import Any
 
 from pydantic import BaseModel
 
+from ._adk_toolset import CelticAdkToolset as Toolkit
 from ._sync import run_async
 
 logger = logging.getLogger(__name__)
@@ -23,17 +24,6 @@ try:
     from google.adk.tools import ToolContext
 except ImportError:
     ToolContext = Any  # type: ignore[assignment,misc]
-
-try:
-    from agno.tools import Toolkit
-except ImportError:
-
-    class Toolkit:  # type: ignore[no-redef]
-        def __init__(self, name: str = "toolkit", **_kwargs: Any) -> None:
-            self.name = name
-
-        def register(self, _fn: Any) -> None:
-            pass
 
 
 _NATION_TO_ISO: dict[str, str] = {
@@ -586,7 +576,7 @@ async def get_curriculum_subjects(
 
 
 class CurriculumSearchTools(Toolkit):
-    """Agno toolkit wrapping canonical LanceDB + DuckLake curriculum search."""
+    """Google ADK `BaseToolset` wrapping canonical LanceDB + DuckLake curriculum search."""
 
     def __init__(self, default_top_k: int = 10, **_ignored: Any) -> None:
         super().__init__(name="curriculum_search")

@@ -34,7 +34,7 @@ from .road_policing_specialist import (
 )
 from .security import (
     ClearanceScope,
-    make_clearance_scoped_agno_agent,
+    build_adk_security_app,
     normalize_clearance_scope,
     select_tools_for_clearance,
 )
@@ -160,50 +160,6 @@ _MET_RESTRICTED_ADK_TOOLS = [
     verify_frontier_model_context_quorum_gate_tool,
 ]
 
-_MET_PUBLIC_AGNO_TOOLS = [
-    met_form_fill,
-    foia_request,
-    force_lookup,
-    statute_lookup,
-    cross_jurisdiction_query,
-    lookup_tri_jurisdiction_crypto_statutes,
-    evaluate_defi_liquidation_fragility,
-    inspect_datasite_mock_twin,
-    query_british_isles_cyber_lessons,
-    query_oversight_and_devolved_sources,
-    check_bailo_and_sub_judice_gate,
-    audit_british_isles_bastion_posture,
-    lookup_british_isles_stakeholder_bastion_playbook,
-    verify_titanium_and_carbon_post_hack_safety,
-    query_deepmind_uk_roi_summit_policy_alignment,
-]
-_MET_INTERNAL_AGNO_TOOLS = [
-    cyberchef_execute,
-    pdf_reference_search,
-    collaboration_workspace_action,
-    ingest_force_watchlist_observation,
-    audit_smart_contract_patterns,
-    build_cyberchef_crypto_recipe,
-    export_gaffer_crypto_cluster_elements,
-    propose_cross_agency_rds_job,
-    approve_cross_agency_rds_job,
-    run_federated_cross_agency_training,
-    scrub_release_spreadsheet,
-    analyze_nearby_device_certs_and_rf,
-    verify_multimodal_media_authenticity,
-    stratify_group_topology,
-    sanitize_chat_export,
-    triage_suspected_counterfeit_device,
-    evaluate_subsea_and_control_plane_resilience,
-    audit_aisi_camel_apple_and_training_posture,
-]
-_MET_RESTRICTED_AGNO_TOOLS = [
-    stroom_query,
-    draft_platform_production_order,
-    build_spo_readiness_dossier,
-    verify_frontier_model_context_quorum_gate,
-]
-
 
 def build_met_root_agent(
     clearance_scope: ClearanceScope | str = ClearanceScope.PUBLIC,
@@ -244,33 +200,18 @@ def build_met_root_agent(
     )
 
 
-def build_met_agno_agent(
+def build_met_adk_app(
     clearance_scope: ClearanceScope | str = ClearanceScope.PUBLIC,
     *,
-    role: str = "default",
-    unsloth_base_url: str | None = None,
-    **kwargs: Any,
+    model_alias: str | None = None,
 ) -> Any:
-    """Build an Agno 3.x MET agent with RBAC pre_hooks and tool_hooks."""
+    """Wrap the MET + 43 UK forces ADK root agent in an `App` with `ClearanceSecurityPlugin`."""
     resolved = normalize_clearance_scope(clearance_scope)
-    tools = select_tools_for_clearance(
-        resolved,
-        public_tools=_MET_PUBLIC_AGNO_TOOLS,
-        internal_tools=_MET_INTERNAL_AGNO_TOOLS,
-        restricted_tools=_MET_RESTRICTED_AGNO_TOOLS,
-    )
-    return make_clearance_scoped_agno_agent(
-        name=f"met_{resolved.value}_agno_agent",
+    root = build_met_root_agent(clearance_scope=resolved, model_alias=model_alias)
+    return build_adk_security_app(
+        name=f"met_{resolved.value}_adk_app",
+        root_agent=root,
         clearance_scope=resolved,
-        role=role,
-        description=f"MET + 43 UK forces Agno specialist ({resolved.value} tier).",
-        instructions=(
-            f"You are the Metropolitan Police analyst agent ({resolved.value} clearance). "
-            "Require explicit human confirmation before drafting MET forms or watchlist entries."
-        ),
-        tools=tools,
-        unsloth_base_url=unsloth_base_url,
-        **kwargs,
     )
 
 
@@ -290,9 +231,9 @@ class METRootAgent(CianchosaintAgentBase):
             else build_met_root_agent(clearance_scope=self.clearance_scope)
         )
 
-    def as_agno_agent(self, **kwargs: Any) -> Any:
-        """Instantiate the Agno 3.x persona agent bound to this instance's clearance scope."""
-        return build_met_agno_agent(clearance_scope=self.clearance_scope, **kwargs)
+    def as_adk_app(self, **kwargs: Any) -> Any:
+        """Instantiate the Google ADK 2.16 `App` bound to this instance's clearance scope."""
+        return build_met_adk_app(clearance_scope=self.clearance_scope, **kwargs)
 
 
 met_root_agent = make_cianchosaint_agent(
@@ -317,7 +258,7 @@ met_internal_root_agent = build_met_root_agent(ClearanceScope.INTERNAL)
 
 __all__ = [
     "METRootAgent",
-    "build_met_agno_agent",
+    "build_met_adk_app",
     "build_met_root_agent",
     "met_internal_root_agent",
     "met_root_agent",

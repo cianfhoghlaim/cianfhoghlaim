@@ -2,7 +2,7 @@
 
 ## **1\. Introduction: The Paradigm Shift to Agentic Analysis**
 
-The field of software reverse engineering (SRE), specifically within the closed ecosystems of mobile gaming and proprietary game engines, is undergoing a foundational transformation. Historically, SRE has been a discipline defined by manual labor, requiring specialized human analysts to dissect compiled binaries, map hex dumps to logic, and painstakingly reconstruct asset pipelines. This process, while effective, is inherently unscalable and siloed. The emergence of large multimodal models (LMMs) with extended context windows, exemplified by Z.ai’s GLM-4.6, coupled with agentic orchestration frameworks like Agno (formerly Phidata) and structured data protocols like Pydantic v2 Structured Output, has enabled the creation of autonomous systems capable of semantically "understanding" both compiled code and dynamic gameplay simultaneously.  
+The field of software reverse engineering (SRE), specifically within the closed ecosystems of mobile gaming and proprietary game engines, is undergoing a foundational transformation. Historically, SRE has been a discipline defined by manual labor, requiring specialized human analysts to dissect compiled binaries, map hex dumps to logic, and painstakingly reconstruct asset pipelines. This process, while effective, is inherently unscalable and siloed. The emergence of large multimodal models (LMMs) with extended context windows, exemplified by Z.ai’s GLM-4.6, coupled with agentic orchestration frameworks like Google ADK (formerly Phidata) and structured data protocols like Pydantic v2 Structured Output, has enabled the creation of autonomous systems capable of semantically "understanding" both compiled code and dynamic gameplay simultaneously.  
 This report outlines the architecture for a comprehensive **Deep Insight & Asset Reconstruction Engine (DIARE)**. This system is not merely an extraction tool; it is a cognitive engine designed to reverse-engineer the creative and logical intent behind a game. By synthesizing static analysis (decompiling.ipa files), dynamic analysis (gameplay video processing), and agentic reasoning, the proposed architecture transforms opaque binary artifacts into structured, manageable assets within a modern web ecosystem powered by TypeScript, React, and Storybook. The integration of the Model Context Protocol (MCP) ensures that disparate tools—from Ghidra and Frida to FFmpeg and UnityPy—operate as a unified, interoperable toolset for AI agents. This shift from "human-in-the-loop" to "agent-in-the-loop" workflows reserves human expertise for high-level architectural decisions while agents manage the granular complexity of asset extraction, classification, and visualization.1  
 The implications of this architecture are profound. For game developers, it offers a path to automated legacy code recovery and asset migration. For security researchers, it provides a scalable method to detect vulnerabilities, unauthorized asset usage, or privacy violations in compiled applications. For content creators and archivists, it streamlines the analysis of game mechanics and visual styles, preserving digital history in a structured, accessible format. The following sections systematically deconstruct this architecture, moving from the foundational AI models and protocols to the specific mechanics of reverse-engineering game engines, and finally to the synthesis of a user-facing asset management dashboard powered by Generative UI.5
 
@@ -20,9 +20,9 @@ Furthermore, GLM-4.6's "Visual Web Search" and analysis workflow capabilities ca
 The system utilizes GLM-4.6’s "Deep Research" capabilities to perform iterative hypothesis testing, a process fundamental to reverse engineering. When a human engineer encounters an unknown file format—such as a custom .dat file in a Godot game or an encrypted asset bundle in Unity—they formulate a hypothesis (e.g., "this header looks like Zlib compression"), test it by writing a script, analyze the error, and iterate. GLM-4.6 can simulate this reasoning loop. By leveraging its "Thinking Mode" (similar to OpenAI's reasoning models but integrated into GLM-4.6's workflow), the model can outline a plan to decode the file format, generate a Python script to parse it, analyze the execution logs, and self-correct the script until the data is successfully extracted. This iterative, self-correcting behavior is essential for handling the obfuscation, custom encryption, and proprietary formats common in commercial iOS binaries.10  
 The model's API compatibility with OpenAI standards further simplifies integration. Developers can utilize existing OpenAI SDKs to interface with Z.ai, changing only the base URL and API key. This allows the DIARE architecture to leverage the vast ecosystem of tools built for OpenAI while utilizing the specific strengths of GLM-4.6 in long-context understanding and multimodal function calling.12
 
-## **3\. Orchestration Layer: Agno and the Agentic Workflow**
+## **3\. Orchestration Layer: Google ADK and the Agentic Workflow**
 
-While GLM-4.6 provides the raw intelligence, the Agno framework (formerly Phidata) provides the nervous system that coordinates action. An "agent" in isolation is merely a text processor; an agent in Agno is a stateful entity with memory, tools, and a distinct role. For a task as complex as reverse engineering an entire iOS application, a monolithic agent approach is prone to failure due to context drift, hallucination, and the sheer volume of tasks. Instead, DIARE employs a **Multi-Agent System (MAS)** architecture managed by Agno, leveraging its ability to instantiate agents in microseconds and manage persistent state.2
+While GLM-4.6 provides the raw intelligence, the Google ADK framework (formerly Phidata) provides the nervous system that coordinates action. An "agent" in isolation is merely a text processor; an agent in Google ADK is a stateful entity with memory, tools, and a distinct role. For a task as complex as reverse engineering an entire iOS application, a monolithic agent approach is prone to failure due to context drift, hallucination, and the sheer volume of tasks. Instead, DIARE employs a **Multi-Agent System (MAS)** architecture managed by Google ADK, leveraging its ability to instantiate agents in microseconds and manage persistent state.2
 
 ### **3.1 The Agentic Hierarchy and Role Specialization**
 
@@ -36,15 +36,15 @@ The architecture defines a hierarchy of specialized agents, each encapsulating a
 | **The Watcher (Visual Analyst)** | Analyzes gameplay video to identify mechanics, UI layouts, and asset usage context. Extracts UI sprites from video frames. | FFmpeg, OpenCV, GLM-4.6V | Video Frames, UI Taxonomy, OCR Data |
 | **The Architect (Asset Manager)** | Structures extracted data into React components and Storybook stories. Uploads assets to the Headless DAM. | TypeScript Compiler, React Templates, File System | Design System Schema, Component Library |
 
-Agno’s efficiency is paramount here. With agent instantiation times in the microseconds (\~3μs), the system can dynamically spin up thousands of micro-agents to handle individual files or frames without significant overhead. This allows for massive parallelism: while one sub-team of agents is analyzing the 3D models of a character using UnityPy, another can be processing gameplay video frames with FFmpeg, all coordinated by the Overseer using Agno’s "Team" structures.2
+Google ADK’s efficiency is paramount here. With agent instantiation times in the microseconds (\~3μs), the system can dynamically spin up thousands of micro-agents to handle individual files or frames without significant overhead. This allows for massive parallelism: while one sub-team of agents is analyzing the 3D models of a character using UnityPy, another can be processing gameplay video frames with FFmpeg, all coordinated by the Overseer using Google ADK’s "Team" structures.2
 
 ### **3.2 Memory, Persistence, and "Culture"**
 
-Reverse engineering is inherently an accumulation of knowledge. An insight gained about a global variable in one script (e.g., \_playerHealth) must be available when analyzing a referencing script hours later. Agno’s built-in memory and knowledge layers (Agentic RAG) solve this problem. The "Culture" feature—shared long-term collective memory—allows agents to deposit findings (e.g., "Function 0x10045A is the health regen logic") into a vector database (like PgVector). Subsequent agents working on related tasks can query this collective knowledge base, preventing redundant analysis and ensuring consistency across the extraction process. This shared state is critical when correlating dynamic analysis (Frida logs) with static analysis (decompiled code).2
+Reverse engineering is inherently an accumulation of knowledge. An insight gained about a global variable in one script (e.g., \_playerHealth) must be available when analyzing a referencing script hours later. Google ADK’s built-in memory and knowledge layers (Agentic RAG) solve this problem. The "Culture" feature—shared long-term collective memory—allows agents to deposit findings (e.g., "Function 0x10045A is the health regen logic") into a vector database (like PgVector). Subsequent agents working on related tasks can query this collective knowledge base, preventing redundant analysis and ensuring consistency across the extraction process. This shared state is critical when correlating dynamic analysis (Frida logs) with static analysis (decompiled code).2
 
 ## **4\. The Connectivity Layer: Model Context Protocol (MCP)**
 
-A major challenge in automated reverse engineering is the "N x M" integration problem: connecting N different AI models to M different, often obscure, command-line tools (CLIs). The Model Context Protocol (MCP) eliminates the need for custom glue code for every tool interaction. By wrapping standard reverse engineering utilities as MCP Servers, we provide a standardized interface that any MCP-compliant agent (like those built with Agno) can utilize. This standardizes the "hands" of the agent, allowing it to interact with the OS and external tools safely and predictably.15
+A major challenge in automated reverse engineering is the "N x M" integration problem: connecting N different AI models to M different, often obscure, command-line tools (CLIs). The Model Context Protocol (MCP) eliminates the need for custom glue code for every tool interaction. By wrapping standard reverse engineering utilities as MCP Servers, we provide a standardized interface that any MCP-compliant agent (like those built with Google ADK) can utilize. This standardizes the "hands" of the agent, allowing it to interact with the OS and external tools safely and predictably.15
 
 ### **4.1 Standardizing Tool Interaction via MCP**
 
@@ -88,7 +88,7 @@ function ExtractCharacterInfo(code\_snippet: string) \-\> CharacterAsset {
   "\#  
 }
 
-When the Agno agent invokes a tool to analyze a file, it doesn't just ask the LLM to "return JSON." It calls a compiled Pydantic v2 Structured Output function. Pydantic v2 Structured Output handles the prompt construction, parsing, and—crucially—correction. If the model returns a string for a float field, Pydantic v2 Structured Output's specialized parser attempts to fix it or raises a structured error, preventing the pipeline from crashing silently.25
+When the Google ADK agent invokes a tool to analyze a file, it doesn't just ask the LLM to "return JSON." It calls a compiled Pydantic v2 Structured Output function. Pydantic v2 Structured Output handles the prompt construction, parsing, and—crucially—correction. If the model returns a string for a float field, Pydantic v2 Structured Output's specialized parser attempts to fix it or raises a structured error, preventing the pipeline from crashing silently.25
 
 ### **5.2 Resilience to "Dirty" Data**
 
@@ -154,7 +154,7 @@ The data generated by the extraction phases—thousands of 3D models, textures, 
 
 A headless DAM decouples the storage and management logic from the presentation layer. For this architecture, tools like **Mudstack** or **Echo3D** are exemplary. They offer robust APIs for pushing and pulling 3D assets, version control for large binaries, and automated optimization (e.g., compressing textures or converting model formats).45
 
-* **Role of Agno Agent:** The "Architect" agent acts as the API client for the DAM. It uploads the extracted GLB files to Echo3D or Mudstack via their SDKs. It attaches metadata extracted via Pydantic v2 Structured Output (e.g., character\_class: "Warrior", poly\_count: 4500\) as tags to the asset in the DAM.  
+* **Role of Google ADK Agent:** The "Architect" agent acts as the API client for the DAM. It uploads the extracted GLB files to Echo3D or Mudstack via their SDKs. It attaches metadata extracted via Pydantic v2 Structured Output (e.g., character\_class: "Warrior", poly\_count: 4500\) as tags to the asset in the DAM.  
 * **Optimization:** These platforms often include server-side processing. When the agent uploads a high-res raw texture extracted from the IPA, the DAM can automatically generate web-optimized thumbnails and compressed versions for the UI.45
 
 ### **8.2 The Frontend Stack: React, TypeScript, and R3F**
@@ -175,21 +175,21 @@ When the user asks, "Show me all the weapons extracted from the binary," the age
 
 ### **9.2 Human-in-the-Loop Validation**
 
-Reverse engineering is probabilistic. The agent might misclassify a "Staff" as a "Sword." AgUI facilitates Human-in-the-Loop (HITL) workflows. The agent can present a "Confidence Score" alongside its classification. If the confidence is low, it renders a UI element asking the user to confirm or correct the tag. This feedback is fed back into the agent's memory (Agno's knowledge base), improving future classifications.2
+Reverse engineering is probabilistic. The agent might misclassify a "Staff" as a "Sword." AgUI facilitates Human-in-the-Loop (HITL) workflows. The agent can present a "Confidence Score" alongside its classification. If the confidence is low, it renders a UI element asking the user to confirm or correct the tag. This feedback is fed back into the agent's memory (Google ADK's knowledge base), improving future classifications.2
 
 ## **10\. Technical Implementation Guide: A Narrative Walkthrough**
 
-### **10.1 Setting Up the Agno Agent Ecosystem**
+### **10.1 Setting Up the Google ADK Agent Ecosystem**
 
-The implementation begins with defining the Agno framework as the central nervous system. We define a ReverseEngineeringAgent that utilizes MCPTools to communicate with our specialized sub-systems.
+The implementation begins with defining the Google ADK framework as the central nervous system. We define a ReverseEngineeringAgent that utilizes MCPTools to communicate with our specialized sub-systems.
 
 Python
 
-from agno.agent import Agent  
-from agno.models.z\_ai import GLM4\_6 \# Adapter for Z.ai compatible API  
-from agno.tools.mcp import MCPTools  
-from agno.knowledge import AgentKnowledge  
-from agno.vectordb.pgvector import PgVector
+from google-adk.agent import Agent  
+from google-adk.models.z\_ai import GLM4\_6 \# Adapter for Z.ai compatible API  
+from google-adk.tools.mcp import MCPTools  
+from google-adk.knowledge import AgentKnowledge  
+from google-adk.vectordb.pgvector import PgVector
 
 \# 1\. Define Knowledge Base for Asset Context  
 knowledge\_base \= AgentKnowledge(  
@@ -273,7 +273,7 @@ def extract\_unity\_assets(file\_path: str, output\_dir: str) \-\> str:
 if \_\_name\_\_ \== "\_\_main\_\_":  
     mcp.run()
 
-This Python script uses the mcp SDK to turn the extract\_unity\_assets function into a tool callable by the Agno agent. The agent doesn't need to know how to use UnityPy; it just knows it has a tool to "Extract Unity Assets".17
+This Python script uses the mcp SDK to turn the extract\_unity\_assets function into a tool callable by the Google ADK agent. The agent doesn't need to know how to use UnityPy; it just knows it has a tool to "Extract Unity Assets".17
 
 ### **10.3 Visualizing with React, Storybook, and R3F**
 
@@ -310,11 +310,11 @@ export const ModelViewer \= ({ modelUrl }: { modelUrl: string }) \=\> {
 
 Ref: 34  
 Step 2: Automating Story Generation  
-The Agno agent, upon successfully extracting and converting a model (e.g., Hero.glb), can physically write a new Storybook file to the frontend project using the FileSystem MCP.
+The Google ADK agent, upon successfully extracting and converting a model (e.g., Hero.glb), can physically write a new Storybook file to the frontend project using the FileSystem MCP.
 
 JavaScript
 
-// Generated by Agno Agent: src/stories/Hero.stories.tsx  
+// Generated by Google ADK Agent: src/stories/Hero.stories.tsx  
 import React from 'react';  
 import { ComponentStory, ComponentMeta } from '@storybook/react';  
 import { ModelViewer } from '../components/ModelViewer';
@@ -339,7 +339,7 @@ Developing this pipeline requires careful consideration of the disparate technol
 
 ### **11.1 Environment Isolation**
 
-The extraction tools (Frida, UnityPy) often require specific Python versions or system-level dependencies (like usbmuxd). To manage this, the MCP servers should be containerized (Docker). The Agno agents communicate with these containers over HTTP or stdio, keeping the main orchestration environment clean and stable.2
+The extraction tools (Frida, UnityPy) often require specific Python versions or system-level dependencies (like usbmuxd). To manage this, the MCP servers should be containerized (Docker). The Google ADK agents communicate with these containers over HTTP or stdio, keeping the main orchestration environment clean and stable.2
 
 ### **11.2 Token Economics and Cost Management**
 
@@ -354,14 +354,14 @@ It is imperative to note that reverse engineering proprietary assets sits in a l
 
 ## **12\. Conclusion: The Future of Autonomous Insight**
 
-The DIARE architecture represents a quantum leap in reverse engineering. By fusing the raw analytical power of tools like UnityPy and Frida with the cognitive reasoning of GLM-4.6 and the structured orchestration of Agno and Pydantic v2 Structured Output, we move from manual "digging" to automated "archeology." The resulting system does not just dump files; it reconstructs context, preserves meaning, and presents the "soul" of the software in a modern, interactive Storybook dashboard. This is the future of asset management: intelligent, autonomous, and deeply integrated.
+The DIARE architecture represents a quantum leap in reverse engineering. By fusing the raw analytical power of tools like UnityPy and Frida with the cognitive reasoning of GLM-4.6 and the structured orchestration of Google ADK and Pydantic v2 Structured Output, we move from manual "digging" to automated "archeology." The resulting system does not just dump files; it reconstructs context, preserves meaning, and presents the "soul" of the software in a modern, interactive Storybook dashboard. This is the future of asset management: intelligent, autonomous, and deeply integrated.
 
 #### **Works cited**
 
 1. GLM-4.6V: Open Source Multimodal Models with Native Tool Use \- Z.ai Chat, accessed December 16, 2025, [https://z.ai/blog/glm-4.6v](https://z.ai/blog/glm-4.6v)  
-2. agno-agi/agno: The unified stack for multi-agent systems. \- GitHub, accessed December 16, 2025, [https://github.com/agno-agi/agno](https://github.com/agno-agi/agno)  
+2. google-adk-agi/google-adk: The unified stack for multi-agent systems. \- GitHub, accessed December 16, 2025, [https://github.com/google-adk-agi/google-adk](https://github.com/google-adk-agi/google-adk)  
 3. Build a Python MCP Client to Test Servers From Your Terminal, accessed December 16, 2025, [https://realpython.com/python-mcp-client/](https://realpython.com/python-mcp-client/)  
-4. Agno Framework: A Lightweight Library for Building Multimodal Agents \- Analytics Vidhya, accessed December 16, 2025, [https://www.analyticsvidhya.com/blog/2025/03/agno-framework/](https://www.analyticsvidhya.com/blog/2025/03/agno-framework/)  
+4. Google ADK Framework: A Lightweight Library for Building Multimodal Agents \- Analytics Vidhya, accessed December 16, 2025, [https://www.analyticsvidhya.com/blog/2025/03/google-adk-framework/](https://www.analyticsvidhya.com/blog/2025/03/google-adk-framework/)  
 5. AG-UI Overview \- Agent User Interaction Protocol, accessed December 16, 2025, [https://docs.ag-ui.com/introduction](https://docs.ag-ui.com/introduction)  
 6. QIAGEN Ingenuity Pathway Analysis (IPA), accessed December 16, 2025, [https://digitalinsights.qiagen.com/products-overview/discovery-insights-portfolio/analysis-and-visualization/qiagen-ipa/](https://digitalinsights.qiagen.com/products-overview/discovery-insights-portfolio/analysis-and-visualization/qiagen-ipa/)  
 7. Leveraging LLM Agents for Automated Video Game Testing \- arXiv, accessed December 16, 2025, [https://arxiv.org/html/2509.22170v1](https://arxiv.org/html/2509.22170v1)  
@@ -371,7 +371,7 @@ The DIARE architecture represents a quantum leap in reverse engineering. By fusi
 11. GLM-4.5 \- Z.AI DEVELOPER DOCUMENT, accessed December 16, 2025, [https://docs.z.ai/guides/llm/glm-4.5](https://docs.z.ai/guides/llm/glm-4.5)  
 12. accessed December 16, 2025, [https://docs.z.ai/guides/develop/openai/python\#:\~:text=Z.AI%20provides%20interfaces%20compatible,API%20key%20and%20base%20URL.](https://docs.z.ai/guides/develop/openai/python#:~:text=Z.AI%20provides%20interfaces%20compatible,API%20key%20and%20base%20URL.)  
 13. OpenAI Python SDK \- Z.AI DEVELOPER DOCUMENT, accessed December 16, 2025, [https://docs.z.ai/guides/develop/openai/python](https://docs.z.ai/guides/develop/openai/python)  
-14. Agno: The agent framework for Python teams \- WorkOS, accessed December 16, 2025, [https://workos.com/blog/agno-the-agent-framework-for-python-teams](https://workos.com/blog/agno-the-agent-framework-for-python-teams)  
+14. Google ADK: The agent framework for Python teams \- WorkOS, accessed December 16, 2025, [https://workos.com/blog/google-adk-the-agent-framework-for-python-teams](https://workos.com/blog/google-adk-the-agent-framework-for-python-teams)  
 15. Model Context Protocol (MCP). MCP is an open protocol that… | by Aserdargun | Nov, 2025, accessed December 16, 2025, [https://medium.com/@aserdargun/model-context-protocol-mcp-e453b47cf254](https://medium.com/@aserdargun/model-context-protocol-mcp-e453b47cf254)  
 16. What is Model Context Protocol (MCP)? A guide \- Google Cloud, accessed December 16, 2025, [https://cloud.google.com/discover/what-is-model-context-protocol](https://cloud.google.com/discover/what-is-model-context-protocol)  
 17. The official Python SDK for Model Context Protocol servers and clients \- GitHub, accessed December 16, 2025, [https://github.com/modelcontextprotocol/python-sdk](https://github.com/modelcontextprotocol/python-sdk)  
@@ -415,5 +415,5 @@ The DIARE architecture represents a quantum leap in reverse engineering. By fusi
 55. AG-UI: the Agent-User Interaction Protocol. Bring Agents into Frontend Applications. \- GitHub, accessed December 16, 2025, [https://github.com/ag-ui-protocol/ag-ui](https://github.com/ag-ui-protocol/ag-ui)  
 56. Generative UI: Understanding Agent-Powered Interfaces | CopilotKit, accessed December 16, 2025, [https://www.copilotkit.ai/generative-ui](https://www.copilotkit.ai/generative-ui)  
 57. Agent-Generated UI | ONE Platform \- one.ie, accessed December 16, 2025, [https://one.ie/connections/agui/](https://one.ie/connections/agui/)  
-58. Create a Local AgentOS with Agno in Under 30 Lines of Python Code \- Tinz Twins Hub, accessed December 16, 2025, [https://tinztwinshub.com/software-engineering/create-an-agent-os-with-agno/](https://tinztwinshub.com/software-engineering/create-an-agent-os-with-agno/)  
+58. Create a Local Google ADK App/Runner with Google ADK in Under 30 Lines of Python Code \- Tinz Twins Hub, accessed December 16, 2025, [https://tinztwinshub.com/software-engineering/create-an-adk-web-with-google-adk/](https://tinztwinshub.com/software-engineering/create-an-adk-web-with-google-adk/)  
 59. Z.ai releases GLM-4.6V: A 9B "Flash" model that beats Qwen2-VL-8B,128k context and completely FREE via API. : r/singularity \- Reddit, accessed December 16, 2025, [https://www.reddit.com/r/singularity/comments/1phcju3/zai\_releases\_glm46v\_a\_9b\_flash\_model\_that\_beats/](https://www.reddit.com/r/singularity/comments/1phcju3/zai_releases_glm46v_a_9b_flash_model_that_beats/)

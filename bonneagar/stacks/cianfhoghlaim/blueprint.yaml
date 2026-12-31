@@ -1,7 +1,7 @@
 # Oideachais — Komodo Resource Sync Blueprint
 
 name: cianfhoghlaim
-description: "Celtic Education Lakehouse Engine — dagster webserver + FastAPI + TanStack Start frontend + Agno AgentOS + Google ADK agents"
+description: "Celtic Education Lakehouse Engine — dagster webserver + FastAPI + TanStack Start frontend + Google ADK agents"
 type: stack
 run_directory: bonneagar/stacks/cianfhoghlaim
 files:
@@ -11,5 +11,5 @@ schedule:
   enabled: false
 metadata:
   category: engineering
-  ports: [3335, 8000, 4010, 3087, 7777, 7778]
+  ports: [3335, 8000, 4010, 3087, 7778]
   depends_on: [lakehouse, litellm, langfuse]

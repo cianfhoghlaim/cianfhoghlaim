@@ -1,6 +1,6 @@
 ---
 name: agent-fleet-orchestration
-description: "The Cianfhoghlaim 12-agent fleet orchestration pattern in `agents/meaisinfhoghlaim/`. Covers 5 frameworks (Custom/ADK/Agno/Pipecat/CopilotKit), the 12 specialist agents (root, curriculum, translation, corpus, research, education_research, bunchloch_research, geospatial, statistics, curriculum_comparison, agui_curriculum, mcp_curriculum), the LiteLLM routing keyword map, the Letta memory layer, the RisingWave event streaming layer, the Langfuse + MLflow observability stack, Paseo (`paseo.sh` on `:6767`) driving Google Antigravity (`agy acp`) with Git worktree isolation, ADK Web Studio (`:8020`), the Firecrawl MCP external search surface, and the British-Isles Education pipeline use case. Use when adding a new agent, debugging routing, wiring Langfuse traces, integrating Letta, or orchestrating the 12-agent fleet."
+description: "The Cianfhoghlaim 12-agent fleet orchestration pattern in `agents/meaisinfhoghlaim/`. Covers 5 frameworks (Custom/ADK/Google ADK/Pipecat/CopilotKit), the 12 specialist agents (root, curriculum, translation, corpus, research, education_research, bunchloch_research, geospatial, statistics, curriculum_comparison, agui_curriculum, mcp_curriculum), the LiteLLM routing keyword map, the Letta memory layer, the RisingWave event streaming layer, the Langfuse + MLflow observability stack, Paseo (`paseo.sh` on `:6767`) driving Google Antigravity (`agy acp`) with Git worktree isolation, ADK Web Studio (`:8020`), the Firecrawl MCP external search surface, and the British-Isles Education pipeline use case. Use when adding a new agent, debugging routing, wiring Langfuse traces, integrating Letta, or orchestrating the 12-agent fleet."
 ---
 
 # Agent Fleet Orchestration
@@ -12,7 +12,7 @@ fleet** that spans 5 frameworks. This is genuinely novel — there
 is no other skill that documents the 12-agent × 5-framework
 pattern, the LiteLLM routing keyword map, the Letta memory
 layer, or the cross-quadrant observability contract. The
-`google-adk` and `agno` skills are framework-specific; the
+`google-adk` and `google-adk` skills are framework-specific; the
 `agentic-frontend-frameworks` skill covers the AG-UI protocol.
 This skill covers the **orchestration** of the 12 agents into
 a single fleet.
@@ -23,7 +23,7 @@ Per openspec/changes/2026-07-14-fix-foundation-v7-flattening-and-schema-drift-v1
 
 - The 12-agent fleet is now under `cianfhoghlaim.meaisinfhoghlaim.agents.*`
   (NOT `cianfhoghlaim.agents.meaisinfhoghlaim.*` which was the pre-v7 layout)
-- The 5 sub-frameworks are: ADK (Google), Agno, Pydantic-AI, Custom, Pipecat
+- The 5 sub-frameworks are: ADK (Google), Google ADK, Pydantic-AI, Custom, Pipecat
 - The routing keyword map canonical seed lives at `agents/routing_keywords.py`
 - Each subject agent's wire metadata is at
   `agents/tuatha/wiring.py:SubjectAgentWiring` (NOT in the agent module
@@ -52,12 +52,12 @@ Use when you need to:
 | `translation_agent` | ADK | The 6-Celtic-language translation | `agent.translation` |
 | `corpus_agent` | ADK | The Dúchas + Gaois + UD + Canúint + Téarma corpus search | `agent.corpus` |
 | `research_agent` | ADK | The long-form research + citations | `agent.research` |
-| `education_research_agent` | Agno | The cross-nation education policy research (LoopAgent) | `agent.education_research` |
-| `bunchloch_research_agent` | Agno | The M4 MacBook-local research (SequentialAgent) | `agent.bunchloch_research` |
+| `education_research_agent` | Google ADK | The cross-nation education policy research (LoopAgent) | `agent.education_research` |
+| `bunchloch_research_agent` | Google ADK | The M4 MacBook-local research (SequentialAgent) | `agent.bunchloch_research` |
 | `geospatial_agent` | ADK | The LSOA / Data Zone spatial analysis | `agent.geospatial` |
 | `statistics_agent` | ADK | The education metrics + benchmarking | `agent.statistics` |
 | `curriculum_comparison_agent` | ADK | The cross-nation curriculum mapping | `agent.curriculum_comparison` |
-| `agui_curriculum_agent` | Agno | The AG-UI streaming curriculum agent (CopilotKit consumer) | `agent.agui_curriculum` |
+| `agui_curriculum_agent` | Google ADK | The AG-UI streaming curriculum agent (CopilotKit consumer) | `agent.agui_curriculum` |
 | `mcp_curriculum_agent` | ADK | The MCP-server-bridged curriculum agent (for external clients) | `agent.mcp_curriculum` |
 
 The 12 agents are registered in `agents/__init__.py`
@@ -69,7 +69,7 @@ The 12 agents are registered in `agents/__init__.py`
 |:--|:--|:--|
 | Custom | `agents/root_agent.py` (the query router + LiteLLM) | `root_agent` |
 | ADK | `google.adk.agents.LlmAgent` (via `cianfhoghlaim.agents.adk.*`) | `curriculum_agent`, `translation_agent`, `corpus_agent`, `research_agent`, `geospatial_agent`, `statistics_agent`, `curriculum_comparison_agent`, `mcp_curriculum_agent` |
-| Agno | `agents/agno/team.py` (the EducationTeam) | `education_research_agent`, `bunchloch_research_agent`, `agui_curriculum_agent` |
+| Google ADK | `agents/adk/team.py` (the EducationTeam) | `education_research_agent`, `bunchloch_research_agent`, `agui_curriculum_agent` |
 | Pipecat | `agents/voice_agent.py` (the real-time audio transport) | (the voice agent is not in the 12 above; it's a separate voice channel) |
 | CopilotKit | `agents/adk/agui_curriculum_agent.py` (the AG-UI consumer) | (the CopilotKit consumer is the front-end; it's not an agent) |
 
@@ -185,7 +185,7 @@ The contract is documented in
    ```
 
 2. Create `agents/hybrid_curriculum_agent.py`
-   that wraps both the ADK `curriculum_agent` and the Agno
+   that wraps both the ADK `curriculum_agent` and the Google ADK
    `education_research_agent` (the "4-Framework Hybrid").
 
 3. Add the routing keyword to
@@ -219,7 +219,7 @@ The contract is documented in
 ## Cross-references
 
 - `.agents/skills/google-adk/SKILL.md` — the ADK framework patterns
-- `.agents/skills/agno/SKILL.md` — the Agno framework patterns
+- `.agents/skills/google-adk/SKILL.md` — the Google ADK framework patterns
 - `.agents/skills/agentic-frontend-frameworks/SKILL.md` — the AG-UI + CopilotKit consumer
 - `.agents/skills/agent-observability/SKILL.md` — the Langfuse + MLflow + RAGAS + Logfire stack
 - `.agents/skills/agent-memory-systems/SKILL.md` — the Letta + Graphiti + Cognee + LanceDB + FalkorDB memory stack

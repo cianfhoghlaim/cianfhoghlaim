@@ -639,7 +639,7 @@ export const myAgent = new Agent(components.agent, {
 
 The Convex MCP server (`npx -y convex@latest mcp start`) is
 the canonical way to expose Convex queries / mutations to
-LLM agents (Google ADK + google-genai, Agno, Google ADK).
+LLM agents (Google ADK + google-genai, Google ADK, Google ADK).
 
 ## BetterAuth + Hono integration
 

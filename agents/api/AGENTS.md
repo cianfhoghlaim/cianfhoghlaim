@@ -1,7 +1,7 @@
-# `agents/api/` — Unified FastAPI + AG-UI 1.0 + AgentOS Surface
+# `agents/api/` — Unified FastAPI + AG-UI 1.0 + Google ADK Runtime Surface
 
 ## Overview
-`agents/api/` consolidates the Python HTTP & SSE agent endpoints into one canonical FastAPI application (`agents/api/app.py:create_app()`, re-exported at `agents.api.app`, `agents.api.main:app`, and `agents.api.curriculum_endpoint:app`) alongside the stream-driven Agno `agent_os/` runtime.
+`agents/api/` consolidates the Python HTTP & SSE agent endpoints into one canonical FastAPI application (`agents/api/app.py:create_app()`, re-exported at `agents.api.app`, `agents.api.main:app`, and `agents.api.curriculum_endpoint:app`) alongside the stream-driven Google ADK 2.16+ `adk_runtime/` server.
 
 ## Key Modules
 
@@ -12,7 +12,7 @@
 | `curriculum_endpoint.py` | ADK `curriculum_llm_agent` + hybrid Lakehouse search/comparison/HITL translation tools (`create_curriculum_app`). |
 | `_cianfhoghlaim_api/ducklake_reader.py` | Garage S3 Parquet reader (`s3://ducklake/cianfhoghlaim`) with automatic offline fallback to `cianfhoghlaim.dlt_common.lakehouse_connection` (`lake.cianfhoghlaim.*`). |
 | `_cianfhoghlaim_api/routes/` | Domain routers (`agui_registry.py`, `agent.py`, `curriculum.py`, `geospatial.py`, `leaving_cert.py`, `search.py`, `cross_archive_graph.py`, `official_media.py`, `tts.py`, `copilotkit.py`, `hono_search.py`). |
-| `agent_os/main.py` | Stream-driven Agno AgentOS runtime (`music`, `teaching`, `cv`, `research` on `:7774-7777`). |
+| `adk_runtime/main.py` | Stream-driven Google ADK 2.16+ runtime (`music`, `teaching`, `cv`, `research` on `:7774-7777`). |
 
 ## Commands
 

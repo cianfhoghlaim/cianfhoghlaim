@@ -186,7 +186,7 @@ be retired and replaced by the 5-layer shape.
 - **AND** the output for `2_materials/` SHALL include at least: `structured_extraction/`, `ocr_comparison/`, `pdf_processing/`, `embedding_pivot/`, `dbt/`
 - **AND** the output for `3_model_lifecycle/` SHALL include at least: `cocoindex_v1/`, `cognify/`, `cross_archive/`
 - **AND** the output for `4_asset_generation/` SHALL include at least: `marimo_dashboards/`, `tanstack_pages/`, `orpc_routes/`
-- **AND** the output for `5_agent_ops/` SHALL include at least: `custom/`, `adk/`, `agno/`
+- **AND** the output for `5_agent_ops/` SHALL include at least: `custom/`, `adk/`, `google-adk/`
 - **AND** the `5_agent_ops/pipecat/` sub-folder is INTENTIONALLY ABSENT (the voice agent is deferred to a follow-on change per user direction)
 
 ### Requirement: Canonical v7 flattened package layout

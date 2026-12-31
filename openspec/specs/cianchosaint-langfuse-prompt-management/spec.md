@@ -131,7 +131,7 @@ The system SHALL wholesale-copy the `references/` subdirectory of every cianchos
 
 - **WHEN** the operator runs `find .agents/skills -type f | wc -l` in cianchosaint
 - **THEN** the count SHALL be >= 4500 (was 36 before this change)
-- **AND** SHALL include references/ subdirectories for: ag-ui, agent-observability, agentic-frontend-frameworks, agno, structured-output, better-auth, ccc, cloudflare, cocoindex, cognee, convex, crawl4ai, dagster, dignified-python, dlt, duckdb, ducklake, hono, huggingface, ibis, komodo, lancedb, langfuse, litellm, marimo, memgraph, mlflow, motherduck, pangolin, risingwave, tanstack-start
+- **AND** SHALL include references/ subdirectories for: ag-ui, agent-observability, agentic-frontend-frameworks, google-adk, structured-output, better-auth, ccc, cloudflare, cocoindex, cognee, convex, crawl4ai, dagster, dignified-python, dlt, duckdb, ducklake, hono, huggingface, ibis, komodo, lancedb, langfuse, litellm, marimo, memgraph, mlflow, motherduck, pangolin, risingwave, tanstack-start
 
 ### Requirement: The 4 mise tasks
 

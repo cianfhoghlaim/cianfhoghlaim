@@ -1,7 +1,7 @@
 """Unified Terminology & Celtic Translation Tools (`agents.tools.translation`).
 
 Consolidates `terminology.py` (Téarma.ie / DuckLake lexicographic lookup) and
-`translation_tools.py` (Agno `TranslationTools` Toolkit + `translate_to_irish` /
+`translation_tools.py` (ADK `TranslationTools` `BaseToolset` + `translate_to_irish` /
 `translate_to_english`), using:
   1. DuckLake `lake.cianfhoghlaim.tearma_terminology` first
   2. Self-hosted `cianfhoghlaim.oss_browser.OssBrowserRouter` (Crawl4AI `0.9.6` / local cache)
@@ -18,20 +18,10 @@ from typing import Any, Literal
 from bs4 import BeautifulSoup
 from pydantic import BaseModel, Field
 
+from ._adk_toolset import CelticAdkToolset as Toolkit
 from ._sync import run_async
 
 logger = logging.getLogger(__name__)
-
-try:
-    from agno.tools import Toolkit
-except ImportError:
-
-    class Toolkit:  # type: ignore[no-redef]
-        def __init__(self, name: str = "toolkit", **_kwargs: Any) -> None:
-            self.name = name
-
-        def register(self, _fn: Any) -> None:
-            pass
 
 
 CELTIC_LANGUAGES: dict[str, str] = {
@@ -288,7 +278,7 @@ async def compare_terminology(
 
 
 class TranslationTools(Toolkit):
-    """Agno toolkit for Celtic language translation and terminology lookup."""
+    """Google ADK `BaseToolset` for Celtic language translation and terminology lookup."""
 
     def __init__(self, default_target: str = "ga", **_ignored: Any) -> None:
         super().__init__(name="translation")

@@ -8,8 +8,8 @@
 """IDF Root Agent — Irish Defence Forces (`CIANCHOSAINT-IDF`).
 
 Enforces `ClearanceScope.INTERNAL` minimum clearance (refusing downgrade to
-`ClearanceScope.PUBLIC`), local-only Unsloth Studio Gemma 4 execution, Agno 3.x
-RBAC pre/tool hooks, and ADK 2.16 HITL confirmation checkpoints.
+`ClearanceScope.PUBLIC`), local-only Unsloth Studio Gemma 4 execution, and
+Google ADK 2.16 `ClearanceSecurityPlugin` / HITL confirmation checkpoints.
 """
 
 from __future__ import annotations
@@ -21,8 +21,8 @@ from ._base import CianchosaintAgentBase
 from ._factory import make_cianchosaint_agent
 from .security import (
     ClearanceScope,
+    build_adk_security_app,
     enforce_minimum_clearance,
-    make_clearance_scoped_agno_agent,
     select_tools_for_clearance,
 )
 from .tools.collaboration_workspace import (
@@ -125,42 +125,6 @@ _IDF_RESTRICTED_ADK_TOOLS = [
     verify_frontier_model_context_quorum_gate_tool,
 ]
 
-_IDF_BASE_AGNO_TOOLS = [
-    foia_request,
-    statute_lookup,
-    cross_jurisdiction_query,
-    inspect_datasite_mock_twin,
-    query_british_isles_cyber_lessons,
-    query_oversight_and_devolved_sources,
-    check_bailo_and_sub_judice_gate,
-    audit_british_isles_bastion_posture,
-    lookup_british_isles_stakeholder_bastion_playbook,
-    verify_titanium_and_carbon_post_hack_safety,
-    query_deepmind_uk_roi_summit_policy_alignment,
-]
-_IDF_INTERNAL_AGNO_TOOLS = [
-    pdf_reference_search,
-    collaboration_workspace_action,
-    cyberchef_execute,
-    propose_cross_agency_rds_job,
-    approve_cross_agency_rds_job,
-    run_federated_cross_agency_training,
-    scrub_release_spreadsheet,
-    analyze_nearby_device_certs_and_rf,
-    verify_multimodal_media_authenticity,
-    stratify_group_topology,
-    sanitize_chat_export,
-    triage_suspected_counterfeit_device,
-    evaluate_subsea_and_control_plane_resilience,
-    audit_aisi_camel_apple_and_training_posture,
-]
-_IDF_RESTRICTED_AGNO_TOOLS = [
-    stroom_query,
-    draft_platform_production_order,
-    build_spo_readiness_dossier,
-    verify_frontier_model_context_quorum_gate,
-]
-
 
 def build_idf_root_agent(
     clearance_scope: ClearanceScope | str = ClearanceScope.INTERNAL,
@@ -236,37 +200,22 @@ def build_idf_root_agent(
     )
 
 
-def build_idf_agno_agent(
+def build_idf_adk_app(
     clearance_scope: ClearanceScope | str = ClearanceScope.INTERNAL,
     *,
-    role: str = "default",
-    unsloth_base_url: str | None = None,
-    **kwargs: Any,
+    model_alias: str | None = None,
 ) -> Any:
-    """Build an Agno 3.x IDF agent enforcing `INTERNAL` minimum clearance and zero cloud egress."""
+    """Wrap the air-gapped IDF ADK root agent in an `App` with `ClearanceSecurityPlugin`."""
     resolved = enforce_minimum_clearance(
         clearance_scope,
         ClearanceScope.INTERNAL,
-        persona="idf_agno_agent",
+        persona="idf_adk_app",
     )
-    tools = select_tools_for_clearance(
-        resolved,
-        public_tools=_IDF_BASE_AGNO_TOOLS,
-        internal_tools=_IDF_INTERNAL_AGNO_TOOLS,
-        restricted_tools=_IDF_RESTRICTED_AGNO_TOOLS,
-    )
-    return make_clearance_scoped_agno_agent(
-        name=f"idf_{resolved.value}_agno_agent",
+    root = build_idf_root_agent(clearance_scope=resolved, model_alias=model_alias)
+    return build_adk_security_app(
+        name=f"idf_{resolved.value}_adk_app",
+        root_agent=root,
         clearance_scope=resolved,
-        role=role,
-        description=f"Irish Defence Forces Agno specialist ({resolved.value} air-gapped tier).",
-        instructions=(
-            "You are the Irish Defence Forces analyst agent operating air-gapped on local Gemma 4. "
-            "Enforce HITL approval before workspace writes, transforms, or statutory drafts."
-        ),
-        tools=tools,
-        unsloth_base_url=unsloth_base_url,
-        **kwargs,
     )
 
 
@@ -291,9 +240,9 @@ class IDFRootAgent(CianchosaintAgentBase):
             else idf_restricted_root_agent
         )
 
-    def as_agno_agent(self, **kwargs: Any) -> Any:
-        """Instantiate the Agno 3.x persona agent bound to this instance's clearance scope."""
-        return build_idf_agno_agent(clearance_scope=self.clearance_scope, **kwargs)
+    def as_adk_app(self, **kwargs: Any) -> Any:
+        """Instantiate the Google ADK 2.16 `App` bound to this instance's clearance scope."""
+        return build_idf_adk_app(clearance_scope=self.clearance_scope, **kwargs)
 
 
 idf_root_agent = build_idf_root_agent(ClearanceScope.INTERNAL)
@@ -302,7 +251,7 @@ idf_restricted_root_agent = build_idf_root_agent(ClearanceScope.RESTRICTED)
 
 __all__ = [
     "IDFRootAgent",
-    "build_idf_agno_agent",
+    "build_idf_adk_app",
     "build_idf_root_agent",
     "idf_restricted_root_agent",
     "idf_root_agent",

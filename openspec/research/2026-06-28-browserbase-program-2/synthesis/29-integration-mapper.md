@@ -101,7 +101,7 @@ flowchart TB
     LNS -->|rest://| GAR
     PG -->|private-resources| T1
     PG -->|private-resources| T2
-    PG -->|public-resources oideachais-web, api, dagster, agent-os, adk-agents| KM
+    PG -->|public-resources oideachais-web, api, dagster, adk-web, adk-agents| KM
 ```
 
 **Legend:** solid arrows = data/control flow; dashed = observability/research. Stacks shown simplified — 64 of 90 omitted as Tier-2/Tier-3; see `infrastructure/AGENTS.md` for full inventory.

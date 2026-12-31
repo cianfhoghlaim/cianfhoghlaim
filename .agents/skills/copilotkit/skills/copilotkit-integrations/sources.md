@@ -13,9 +13,9 @@ Generated: 2026-03-28
 
 - examples/integrations/adk/ (Google ADK agent with LlmAgent, ADKAgent wrapper, FastAPI server, Next.js route)
 
-## integrations/agno.md
+## integrations/google-adk.md
 
-- examples/integrations/agno/ (Agno agent with AgentOS, AGUI interface, FastAPI server, Next.js route)
+- examples/integrations/google-adk/ (Google ADK agent with Google ADK App/Runner, AGUI interface, FastAPI server, Next.js route)
 
 ## integrations/crewai.md
 

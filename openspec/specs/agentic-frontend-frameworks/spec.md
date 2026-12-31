@@ -81,9 +81,9 @@ bottom:
    storage/`) for read-only surfaces
 5. **API gateway** — Hono + oRPC (per
    `.agents/skills/hono/` + `.agents/skills/orpc/`)
-6. **Agent backend** — Pydantic AI / Agno / Google ADK /
+6. **Agent backend** — Pydantic AI / Google ADK / Google ADK /
    Pydantic v2 Structured Output (4 backend options) per
-   `.agents/skills/pydantic-ai/`, `.agents/skills/agno/`,
+   `.agents/skills/pydantic-ai/`, `.agents/skills/google-adk/`,
    `.agents/skills/google-adk/`, `.agents/skills/structured-output/`
 7. **LLM gateway** — LiteLLM (per
    `.agents/skills/litellm/`) on the `bunchloch` M4 Max
@@ -107,7 +107,7 @@ references live at
     + Convex + Hono + oRPC + Pydantic v2 Structured Output)
   - The 4 canonical surfaces (cianfhoghlaim/web, cianfhoghlaim/apps/
     web, cianfhoghlaim/apps/portal, cianfhoghlaim/ui)
-  - The 4 backend options (Pydantic AI / Agno / Google
+  - The 4 backend options (Pydantic AI / Google ADK / Google
     ADK / Pydantic v2 Structured Output)
   - The 3 auth models (no-auth, OAuth + SIWE + 2FA,
     Pocket ID OIDC SSO)
@@ -125,7 +125,7 @@ references live at
   State)
 - **AND** the SSE streaming pattern (CopilotChat
   consumes the stream from any backend: Pydantic AI /
-  Agno / Google ADK / Pydantic v2 Structured Output)
+  Google ADK / Google ADK / Pydantic v2 Structured Output)
 - **AND** the typed tool-call pattern via
   `useCopilotAction({ parameters: z.object(...) })`
 - **AND** the chat can be wired end-to-end

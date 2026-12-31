@@ -25,9 +25,8 @@ export const KEY_STACKS_5_GROUP_MODEL = [
   "logfire",
   "qdrant",
 
-  // ============================ agent-platform (5) ============================
+  // ============================ agent-platform (4) ============================
   // All on bunchloch. The IaC deploys these third.
-  "agent-os",
   "paseo",
   "adk-web",
   "mlx-omni",
@@ -48,7 +47,7 @@ export const KEY_STACKS_5_GROUP_MODEL = [
   "ci/hf-watchdog",  // path syntax for sub-stack; cf. stacks/ci/hf-watchdog/
 
   // (cianfhoghlaim_dagster, cianfhoghlaim-api, cianfhoghlaim-frontend,
-  // cianfhoghlaim-agent-os, cianfhoghlaim-adk-agents were phantom
+  // cianfhoghlaim-adk-agents were phantom
   // entries — they're SERVICES within the oideachais stack,
   // not separate top-level stacks. The IaC deploys them via
   // stacks/cianfhoghlaim/pangolin.yaml's 5 service targets.)
@@ -72,7 +71,7 @@ export function getKeyStacksByGroup(): Record<string, string[]> {
   return {
     infrastructure: ["pangolin", "pocket-id", "komodo", "infisical", "backrest", "olake", "stack-doctor"],
     "data-engineering": ["dagster", "lakehouse", "marimo", "langfuse", "llama-swap", "litellm", "logfire", "qdrant"],
-    "agent-platform": ["agent-os", "paseo", "adk-web", "mlx-omni", "lmnr"],
+    "agent-platform": ["paseo", "adk-web", "mlx-omni", "lmnr"],
     "language-model": ["mlflow", "motherduck", "nimtable", "invokeai", "r2", "mlx-omni"],
     "user-facing-web": ["cianfhoghlaim", "ci/hf-watchdog"],
     ci: ["ci/hf-watchdog"],

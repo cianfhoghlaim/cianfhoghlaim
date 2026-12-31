@@ -1,4 +1,4 @@
-"""Comprehensive epic-07 RBAC clearance scope, Agno 3.x guard, and ADK 2.16 HITL unit tests."""
+"""Comprehensive epic-07 RBAC clearance scope, Google ADK 2.16 `ClearanceSecurityPlugin`, and HITL unit tests."""
 
 from __future__ import annotations
 
@@ -9,8 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from agno.models.openai import OpenAIChat
-from agno.run.base import RunStatus
+from google.adk.models.google_llm import Gemini
 
 MONOREPO_ROOT = Path(__file__).resolve().parents[4]
 if str(MONOREPO_ROOT) not in sys.path:
@@ -18,6 +17,7 @@ if str(MONOREPO_ROOT) not in sys.path:
 
 from sruth.cianchosaint.agents.cianchosaint import (  # noqa: E402
     ClearanceScope,
+    ClearanceSecurityPlugin,
     ClearanceViolationError,
     HITLConfirmationRequiredError,
     clearance_context,
@@ -25,9 +25,8 @@ from sruth.cianchosaint.agents.cianchosaint import (  # noqa: E402
     get_clearance_policy,
     hitl_approved,
     hitl_before_tool_callback,
-    make_agno_clearance_guard,
-    make_agno_tool_guard,
-    make_clearance_scoped_agno_agent,
+    make_adk_clearance_before_model_callback,
+    make_clearance_scoped_adk_agent,
     require_clearance_scope,
     require_hitl_confirmation,
     validate_model_for_clearance,
@@ -35,42 +34,42 @@ from sruth.cianchosaint.agents.cianchosaint import (  # noqa: E402
 )
 from sruth.cianchosaint.agents.cianchosaint.ga_root_agent import (  # noqa: E402
     GARootAgent,
-    build_ga_agno_agent,
+    build_ga_adk_app,
     build_ga_root_agent,
     ga_internal_root_agent,
     ga_root_agent,
 )
 from sruth.cianchosaint.agents.cianchosaint.idf_root_agent import (  # noqa: E402
     IDFRootAgent,
-    build_idf_agno_agent,
+    build_idf_adk_app,
     build_idf_root_agent,
     idf_restricted_root_agent,
     idf_root_agent,
 )
 from sruth.cianchosaint.agents.cianchosaint.intel_root_agent import (  # noqa: E402
     IntelRootAgent,
-    build_intel_agno_agent,
+    build_intel_adk_app,
     build_intel_root_agent,
     intel_internal_root_agent,
     intel_root_agent,
 )
 from sruth.cianchosaint.agents.cianchosaint.met_root_agent import (  # noqa: E402
     METRootAgent,
-    build_met_agno_agent,
+    build_met_adk_app,
     build_met_root_agent,
     met_internal_root_agent,
     met_root_agent,
 )
 from sruth.cianchosaint.agents.cianchosaint.mod_root_agent import (  # noqa: E402
     MODRootAgent,
-    build_mod_agno_agent,
+    build_mod_adk_app,
     build_mod_root_agent,
     mod_restricted_root_agent,
     mod_root_agent,
 )
 from sruth.cianchosaint.agents.cianchosaint.psni_root_agent import (  # noqa: E402
     PSNIRootAgent,
-    build_psni_agno_agent,
+    build_psni_adk_app,
     build_psni_root_agent,
     psni_internal_root_agent,
     psni_root_agent,
@@ -167,8 +166,8 @@ def test_persona_root_agents_enforce_clearance_tiers_and_model_routing() -> None
 
     assert get_agent_clearance_scope(build_psni_root_agent(ClearanceScope.RESTRICTED)) == ClearanceScope.RESTRICTED
     assert get_agent_clearance_scope(build_met_root_agent(ClearanceScope.RESTRICTED)) == ClearanceScope.RESTRICTED
-    assert build_psni_agno_agent(ClearanceScope.INTERNAL).metadata["allow_cloud_egress"] is False
-    assert build_met_agno_agent(ClearanceScope.INTERNAL).metadata["allow_cloud_egress"] is False
+    assert get_agent_clearance_scope(build_psni_adk_app(ClearanceScope.INTERNAL).root_agent) == ClearanceScope.INTERNAL
+    assert get_agent_clearance_scope(build_met_adk_app(ClearanceScope.INTERNAL).root_agent) == ClearanceScope.INTERNAL
 
 
 def test_internal_and_restricted_personas_refuse_public_downgrade() -> None:
@@ -186,11 +185,11 @@ def test_internal_and_restricted_personas_refuse_public_downgrade() -> None:
     with pytest.raises(ClearanceViolationError):
         build_intel_root_agent("public")
     with pytest.raises(ClearanceViolationError):
-        build_idf_agno_agent("public")
+        build_idf_adk_app("public")
     with pytest.raises(ClearanceViolationError):
-        build_mod_agno_agent("public")
+        build_mod_adk_app("public")
     with pytest.raises(ClearanceViolationError):
-        build_intel_agno_agent("public")
+        build_intel_adk_app("public")
 
 
 def test_cloud_egress_blocked_under_internal_and_restricted(
@@ -364,78 +363,86 @@ async def test_internal_and_restricted_passthrough_executes_with_valid_clearance
         assert stroom_res["request"]["body"]["source_id"] == "craw4ai"
 
 
-def test_agno_clearance_guards_and_tool_hooks(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Agno 3.x pre_hooks block cloud egress on internal/restricted agents and tool_hooks enforce RBAC + HITL."""
+@pytest.mark.asyncio
+async def test_adk_plugin_and_before_model_clearance_guards(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """ADK 2.16 ClearanceSecurityPlugin and before_model_callback block cloud egress and enforce RBAC + HITL."""
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
 
-    for builder in (build_idf_agno_agent, build_mod_agno_agent, build_intel_agno_agent):
-        agno_agent = builder()
-        assert agno_agent.pre_hooks
-        assert agno_agent.tool_hooks
-        assert agno_agent.metadata["allow_cloud_egress"] is False
-        assert "gemma-4" in agno_agent.model.id.lower()
+    for builder in (build_idf_adk_app, build_mod_adk_app, build_intel_adk_app):
+        adk_app = builder()
+        assert any(isinstance(p, ClearanceSecurityPlugin) for p in adk_app.plugins)
+        model_id = getattr(adk_app.root_agent.model, "model", str(adk_app.root_agent.model))
+        assert "gemma-4" in str(model_id).lower()
 
-    # Construct an internal-guarded Agno agent erroneously paired with a cloud OpenAIChat endpoint
-    cloud_model = OpenAIChat(id="gpt-4o", base_url="https://api.openai.com/v1", api_key="sk-test")
-    leaky_agent = make_clearance_scoped_agno_agent(
+    # Construct an internal-guarded ADK agent erroneously paired with a cloud Gemini model
+    leaky_agent = make_clearance_scoped_adk_agent(
         name="leaky_internal_probe",
         clearance_scope=ClearanceScope.INTERNAL,
         tools=[],
     )
-    leaky_agent.model = cloud_model
+    leaky_agent.model = Gemini(model="gemini-4-neon")
 
-    # Direct pre_hook invocation raises ClearanceViolationError
+    @dataclass
+    class _StubCallbackContext:
+        agent: Any
+        state: dict[str, Any] = field(default_factory=dict)
+
+    ctx_internal = _StubCallbackContext(agent=leaky_agent, state={"clearance_scope": "internal"})
     with pytest.raises(ClearanceViolationError):
-        leaky_agent.pre_hooks[0](agent=leaky_agent, session_state={"clearance_scope": "internal"})
+        leaky_agent.before_model_callback(callback_context=ctx_internal, llm_request=None)
 
-    # Agno 3.x Agent.run() catches InputCheckError (ClearanceViolationError) before any model HTTP call
-    run_output = leaky_agent.run("Attempt external egress")
-    assert run_output.status == RunStatus.error
-    assert "ClearanceScope.INTERNAL" in str(run_output.content)
-
-    # Also test make_agno_clearance_guard directly with session_state elevation on a public-default guard
-    guard = make_agno_clearance_guard(ClearanceScope.PUBLIC)
+    # Plugin before_model_callback blocks session-state elevation on a public-default plugin
+    plugin = ClearanceSecurityPlugin(ClearanceScope.PUBLIC)
+    ctx_restricted = _StubCallbackContext(agent=leaky_agent, state={"clearance_scope": "restricted"})
     with pytest.raises(ClearanceViolationError):
-        guard(agent=leaky_agent, session_state={"clearance_scope": "restricted"})
+        await plugin.before_model_callback(callback_context=ctx_restricted, llm_request=None)
 
-    # Test Agno tool_hooks RBAC + HITL on public vs restricted tools
+    # Verify before_tool_callback on plugin enforces RBAC + HITL
     @require_clearance_scope(ClearanceScope.INTERNAL)
     @require_hitl_confirmation(reason="Sensitive internal OSINT mutation")
     def _mock_internal_action(item: str) -> dict[str, Any]:
         return {"status": "executed", "item": item}
 
-    public_agno = build_ga_agno_agent(ClearanceScope.PUBLIC)
-    public_tool_hook = public_agno.tool_hooks[0]
+    public_plugin = ClearanceSecurityPlugin(ClearanceScope.PUBLIC)
     with pytest.raises(ClearanceViolationError):
-        public_tool_hook(
-            function_name="_mock_internal_action",
-            function_call=_mock_internal_action,
-            arguments={"item": "dossier-1"},
-            agent=public_agno,
+        await public_plugin.before_tool_callback(
+            tool=_mock_internal_action,
+            tool_args={"item": "dossier-1"},
+            tool_context=_StubToolContext(state={"clearance_scope": "public"}),
         )
 
-    internal_agno = build_mod_agno_agent(ClearanceScope.INTERNAL)
-    internal_tool_hook = make_agno_tool_guard(ClearanceScope.INTERNAL)
-    # 1. Unconfirmed call under INTERNAL clearance halts at HITL checkpoint
-    halted = internal_tool_hook(
-        function_name="_mock_internal_action",
-        function_call=_mock_internal_action,
-        arguments={"item": "dossier-1"},
-        agent=internal_agno,
+    internal_plugin = ClearanceSecurityPlugin(ClearanceScope.INTERNAL)
+    halted = await internal_plugin.before_tool_callback(
+        tool=_mock_internal_action,
+        tool_args={"item": "dossier-1"},
+        tool_context=_StubToolContext(state={"clearance_scope": "internal"}),
     )
+    assert halted is not None
     assert halted["status"] == "hitl_confirmation_required"
     assert halted["confirmed"] is False
 
-    # 2. Confirmed call executes cleanly
     with hitl_approved():
-        executed = internal_tool_hook(
-            function_name="_mock_internal_action",
-            function_call=_mock_internal_action,
-            arguments={"item": "dossier-1"},
-            agent=internal_agno,
+        allowed = await internal_plugin.before_tool_callback(
+            tool=_mock_internal_action,
+            tool_args={"item": "dossier-1"},
+            tool_context=_StubToolContext(
+                state={"clearance_scope": "internal", "hitl_confirmed": True},
+                tool_confirmation=_StubConfirmation(confirmed=True),
+            ),
         )
-    assert executed == {"status": "executed", "item": "dossier-1"}
+    assert allowed is None
+
+    # Direct before_model_callback helper also rejects cloud model for internal scope
+    cb = make_adk_clearance_before_model_callback(ClearanceScope.INTERNAL)
+    with pytest.raises(ClearanceViolationError):
+        cb(callback_context=ctx_internal, llm_request=None, model_obj=Gemini(model="gemini-4-neon"))
+
+    # Confirm build_ga_adk_app exposes ClearanceSecurityPlugin on public tier
+    ga_app = build_ga_adk_app(ClearanceScope.PUBLIC)
+    assert any(isinstance(p, ClearanceSecurityPlugin) for p in ga_app.plugins)
 
 
 @pytest.mark.asyncio
@@ -583,29 +590,6 @@ async def test_hitl_confirmation_gate_on_sensitive_form_and_osint_tools() -> Non
         )
         assert foia_res["form_type"] == "FOIA_REQUEST_LETTER"
         assert foia_res["public_body"] == "An Garda Síochána"
-
-    # Verify async Agno tool_hooks wrapper preserves clearance & HITL contexts across awaits
-    async def _async_internal_op(value: str) -> dict[str, Any]:
-        return {"status": "ok", "value": value}
-
-    guarded_async_op = require_clearance_scope(ClearanceScope.INTERNAL)(
-        require_hitl_confirmation(reason="Async sensitive check")(_async_internal_op)
-    )
-    async_hook = make_agno_tool_guard(ClearanceScope.INTERNAL)
-    halted_async = async_hook(
-        function_name="guarded_async_op",
-        function_call=guarded_async_op,
-        arguments={"value": "alpha"},
-        agent=idf_root_agent,
-    )
-    assert halted_async["status"] == "hitl_confirmation_required"
-    completed_async = await async_hook(
-        function_name="guarded_async_op",
-        function_call=guarded_async_op,
-        arguments={"value": "alpha", "hitl_confirmed": True},
-        agent=build_idf_agno_agent(ClearanceScope.INTERNAL),
-    )
-    assert completed_async == {"status": "ok", "value": "alpha"}
 
     # Restricted callback allows once confirmed
     restricted_ctx = _StubToolContext(

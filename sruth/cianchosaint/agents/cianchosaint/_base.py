@@ -47,11 +47,11 @@ from cianfhoghlaim.model_registry import MODEL_REGISTRY
 from .security import (
     ClearancePolicy,
     ClearanceScope,
+    ClearanceSecurityPlugin,
     ClearanceViolationError,
     clearance_satisfies,
     get_clearance_policy,
-    make_agno_clearance_guard,
-    make_clearance_scoped_agno_agent,
+    make_clearance_scoped_adk_agent,
     normalize_clearance_scope,
     resolve_model_for_clearance,
 )
@@ -187,26 +187,26 @@ class CianchosaintAgentBase:
                 f"which cannot access ClearanceScope.{req.name}."
             )
 
-    def build_agno_clearance_guard(self) -> Any:
-        """Build an Agno 3.x `pre_hooks` clearance guardrail bound to this agent's scope."""
-        return make_agno_clearance_guard(self.clearance_scope)
+    def build_adk_security_plugin(self) -> ClearanceSecurityPlugin:
+        """Build a Google ADK 2.16+ `ClearanceSecurityPlugin` bound to this agent's scope."""
+        return ClearanceSecurityPlugin(default_scope=self.clearance_scope)
 
-    def build_agno_agent(
+    def build_scoped_adk_agent(
         self,
         name: str,
         *,
         description: str = "",
-        instructions: list[str] | str | None = None,
+        instruction: str = "",
         tools: list[Any] | None = None,
         **kwargs: Any,
     ) -> Any:
-        """Construct an Agno 3.x Agent bound to this persona's RBAC clearance scope."""
-        return make_clearance_scoped_agno_agent(
+        """Construct a Google ADK 2.16 `LlmAgent` bound to this persona's RBAC clearance scope."""
+        return make_clearance_scoped_adk_agent(
             name=name,
             clearance_scope=self.clearance_scope,
             role=self.model_alias or "default",
             description=description,
-            instructions=instructions,
+            instruction=instruction,
             tools=tools,
             **kwargs,
         )

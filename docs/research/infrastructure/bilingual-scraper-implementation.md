@@ -280,8 +280,8 @@ This document outlines a comprehensive approach to scraping bilingual educationa
 - **LaBSE** - Multilingual sentence embeddings for alignment
 
 **Existing Project Components:**
-- Agno framework for AI agents
-- Crawl4AI integration (in `/infrastructure/compose/agno/cookbook/tools/`)
+- Google ADK framework for AI agents
+- Crawl4AI integration (in `/infrastructure/compose/google-adk/cookbook/tools/`)
 - Cocoindex examples (in `/data/examples/cocoindex/`)
 - DLT pipelines (existing patterns in `/data-unified/pipelines/`)
 - GitHub to R2 pipeline with Cocoindex indexing
