@@ -11,7 +11,7 @@ This is a scaffold; the per-subject specialists are wired in W7
 (ADK 2 stage coordinators). Each specialist:
 
   - Wraps a `google.adk.agents.LlmAgent`
-  - Holds the per-subject BAML extraction tools (W5 + W7)
+  - Holds the per-subject Pydantic v2 extraction tools (W5 + W7)
   - Exposes the per-subject MCP curriculum lookup tools (from
     `gemini_hackathon.agents.fleet.fleet_mcp_curriculum`)
   - Streams AG-UI events back to the editorial canvas (W12)
@@ -55,7 +55,7 @@ def build_specialist_agent(
     subject: str,
     *,
     model: str = "gemini-2.0-flash",
-    baml_functions: list[Any] | None = None,
+    extractor_functions: list[Any] | None = None,
     mcp_tools: list[Any] | None = None,
     description: str | None = None,
     instruction: str | None = None,
@@ -65,9 +65,9 @@ def build_specialist_agent(
     Args:
         subject: One of NCCA_LC_SUBJECTS.
         model: The LLM model alias (default: gemini-2.0-flash).
-        baml_functions: List of extracted BAML function refs to attach
+        extractor_functions: List of extracted Pydantic v2 function refs to attach
             as tools. Default: empty (the coordinator wires the
-            per-subject BAML functions in W7).
+            per-subject Pydantic v2 functions in W7).
         mcp_tools: List of MCP tool refs (from
             `gemini_hackathon.agents.fleet.fleet_mcp_curriculum`).
             Default: empty.
@@ -92,7 +92,7 @@ def build_specialist_agent(
         f"Subject specialist for the NCCA {subject} Leaving Certificate "
         f"curriculum. Knows the active subnation's awarding-body "
         f"syllabus + the 5 NCCA policy documents (W2 corpus). "
-        f"Routes learner questions to the right BAML extraction."
+        f"Routes learner questions to the right Pydantic v2 extraction."
     )
     subj_instruction = instruction or (
         f"You are the {subject.title()} Subject Specialist for the "
@@ -104,11 +104,11 @@ def build_specialist_agent(
         f"(cianfhoghlaim.lc.{subject}.<level>_<lang>)\n"
         f"Always cite the source PDF + page when making a claim. "
         f"When asked about formative assessment, use the exit-card "
-        f"BAML function (baml_extracts_education/player_assessment.baml)."
+        f"Pydantic v2 function (schemas_src/extractors/player_assessment.py)."
     )
 
     tools: list[Any] = []
-    tools.extend(baml_functions or [])
+    tools.extend(extractor_functions or [])
     tools.extend(mcp_tools or [])
 
     return LlmAgent(

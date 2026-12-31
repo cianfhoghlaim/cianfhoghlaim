@@ -51,8 +51,8 @@ The tool orchestrates the following browser-stack surfaces:
 7. platforms.resolve_hansard_url + resolve_twfy_url
    — assemble the parliamentary-record URLs
 
-Returns a typed `Politician` record (per the BAML schema in
-`baml_src/cianchosaint/politics/politician_extraction.baml`).
+Returns a typed `Politician` record (per the Pydantic v2 schema in
+`schemas_src/cianchosaint/politics/politician_extraction.py`).
 
 The output is intended for analyst review ONLY (analyst_review_required=true).
 """
@@ -153,8 +153,8 @@ async def politician_account_resolver(
             defaults to False.
 
     Returns:
-        A structured `Politician` dict (per the BAML schema in
-        `baml_src/cianchosaint/politics/politician_extraction.baml`) with
+        A structured `Politician` dict (per the Pydantic v2 schema in
+        `schemas_src/cianchosaint/politics/politician_extraction.py`) with
         the canonical 23 fields: canonical_name, honorific, party_id,
         party_name, jurisdiction, constituency, social_handles[],
         public_metrics[], hansard_url, electoral_commission_url,
@@ -167,7 +167,7 @@ async def politician_account_resolver(
         - dlt_sources/official_media_cianchosaint/platforms.py
         - dlt_sources/official_media_cianchosaint/fediverse.py
         - agents/meaisinfhoghlaim/firecrawl_mcp/client.py
-        - baml_src/cianchosaint/politics/politician_extraction.baml
+        - schemas_src/cianchosaint/politics/politician_extraction.py
     """
     if not politician_id and not canonical_name:
         raise ValueError("Either politician_id or canonical_name must be provided")

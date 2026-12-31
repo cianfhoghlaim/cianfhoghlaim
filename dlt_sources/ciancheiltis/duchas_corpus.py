@@ -118,7 +118,7 @@ def duchas_images_source(
                 source_sha256=hashlib.sha256(f"{collection}:{emitted}".encode()).hexdigest(),
                 jurisdiction="IE",
                 subject_slug="gaeilge",
-                converter_or_baml_fn="dlt_sources.cultural_heritage.duchas_corpus",
+                converter_or_structured_fn="dlt_sources.cultural_heritage.duchas_corpus",
                 duration_ms=(time.monotonic() - t0) * 1000.0,
                 output_table="duchas_images.manuscript_pages",
                 rows_emitted=emitted,

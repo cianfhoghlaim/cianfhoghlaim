@@ -4,15 +4,15 @@ notebooks to the cross-package integration surface.
 Per the 2026-11-25-mega-3c-marimo-and-integration-v1 change (Phase 5).
 
 The runtime module exposes the 3 canonical helpers that the
-CopilotKit + BAML + BIEP v3 dashboards use to:
+CopilotKit + Pydantic v2 + BIEP v3 dashboards use to:
 
 1. Register every canonical marimo notebook with the CopilotKit runtime
    via `register_marimo_notebooks()`.
 2. Build the BIEP v3 dashboard for a given jurisdiction via the
    canonical `build_biep_v3_dashboard()` helper from the v2 collapse.
-3. Build the BAML chat handler for a given stage (LC/JC/A-Level/GCSE).
+3. Build the Pydantic v2 chat handler for a given stage (LC/JC/A-Level/GCSE).
 
-All 3 helpers are no-ops when the optional dependencies (BAML, ADK,
+All 3 helpers are no-ops when the optional dependencies (Pydantic v2, ADK,
 marimo) are not installed. Internal imports use
 `spec_from_file_location` to avoid triggering the broken
 `notebooks/__init__.py` (which has a known issue with
@@ -24,12 +24,12 @@ Usage:
     from notebooks._shared.marimo_integration_runtime import (
         register_marimo_with_all_runtimes,
         make_biep_dashboard,
-        make_baml_chat_for_stage,
+        make_structured_chat_for_stage,
     )
 
     tools = register_marimo_with_all_runtimes()
     tabs = make_biep_dashboard(jurisdiction="ireland_lc")
-    chat = make_baml_chat_for_stage(stage="lc")
+    chat = make_structured_chat_for_stage(stage="lc")
 """
 from __future__ import annotations
 
@@ -179,18 +179,18 @@ def make_biep_dashboard(
         return deferred_dashboard
 
 
-def make_baml_chat_for_stage(
+def make_structured_chat_for_stage(
     stage: str = "lc",
     subject: str | None = None,
 ) -> Any:
-    """Build the BAML chat handler for a given stage.
+    """Build the Pydantic v2 structured-extractor chat handler for a given stage.
 
     Args:
         stage: One of "lc", "jc", "alevel", "gcse".
         subject: Optional subject slug (chemistry, mathematics, etc.).
 
     Returns:
-        A `mo.ui.chat` widget (or a stub fallback when BAML or
+        A `mo.ui.chat` widget (or a stub fallback when `schemas_src` or
         marimo is not installed).
 
     The stage determines which canonical function list is used:
@@ -198,23 +198,22 @@ def make_baml_chat_for_stage(
     - "jc" → JC_FUNCTIONS (4 functions)
     - "alevel" / "gcse" → QPACK_FUNCTIONS (3 functions, cross-stage)
     """
-    mb = _load_module_via_spec(
-        "notebooks._shared.marimo_baml",
-        "notebooks/_shared/marimo_baml.py",
+    ms = _load_module_via_spec(
+        "notebooks._shared.marimo_structured",
+        "notebooks/_shared/marimo_structured.py",
     )
-    if mb is None:
+    if ms is None:
         return None
 
-    # Stage → function list mapping
     stage_functions_map = {
-        "lc": getattr(mb, "LC6_FUNCTIONS", []),
-        "jc": getattr(mb, "JC_FUNCTIONS", []),
-        "alevel": getattr(mb, "QPACK_FUNCTIONS", []),
-        "gcse": getattr(mb, "QPACK_FUNCTIONS", []),
+        "lc": getattr(ms, "LC6_FUNCTIONS", []),
+        "jc": getattr(ms, "JC_FUNCTIONS", []),
+        "alevel": getattr(ms, "QPACK_FUNCTIONS", []),
+        "gcse": getattr(ms, "QPACK_FUNCTIONS", []),
     }
     functions = stage_functions_map.get(stage.lower(), stage_functions_map["lc"])
 
-    make_chat_fn = getattr(mb, "make_baml_chat", None)
+    make_chat_fn = getattr(ms, "make_structured_chat", None)
     if make_chat_fn is None or not callable(make_chat_fn):
         return None
 
@@ -225,12 +224,12 @@ def make_baml_chat_for_stage(
             default_message=f"Ask me about the {stage.upper()} curriculum",
         )
     except Exception as e:
-        logger.debug("marimo_integration_runtime: make_baml_chat failed: %s", e)
+        logger.debug("marimo_integration_runtime: make_structured_chat failed: %s", e)
         return None
 
 
 __all__ = [
     "register_marimo_with_all_runtimes",
     "make_biep_dashboard",
-    "make_baml_chat_for_stage",
+    "make_structured_chat_for_stage",
 ]

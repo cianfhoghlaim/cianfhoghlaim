@@ -4,7 +4,7 @@ topic equivalency mapper.
 Promoted into `packages/fleet` with zero cross-`sruth` imports. Maps topics
 across Ireland (NCCA), England (AQA/OCR/Pearson/NCCE), Scotland (SQA),
 Wales (WJEC/CBAC), Northern Ireland (CCEA), Isle of Man (DESC), Jersey, and
-Guernsey using BAML when `LIVE_LLM=1` and curated deterministic STEM/humanities
+Guernsey using Pydantic v2 when `LIVE_LLM=1` and curated deterministic STEM/humanities
 equivalencies offline.
 """
 from __future__ import annotations
@@ -127,7 +127,7 @@ def map_cross_jurisdiction_equivalencies(
 
     if os.environ.get("LIVE_LLM", "").lower() in {"1", "true", "yes"}:
         try:
-            from baml_client import b
+            from schemas_src import extractors as b
 
             if hasattr(b, "ExtractCrossJurisdictionEquivalencies"):
                 res = b.ExtractCrossJurisdictionEquivalencies(  # type: ignore[attr-defined]
@@ -153,7 +153,7 @@ def map_cross_jurisdiction_equivalencies(
                     for t in targets
                 ]
         except Exception as exc:
-            logger.debug("equivalency_graph live BAML fallback: %s", exc)
+            logger.debug("equivalency_graph live Pydantic v2 fallback: %s", exc)
 
     lowered = f"{topic} {subject}".lower()
     matched_family: dict[str, str] | None = None

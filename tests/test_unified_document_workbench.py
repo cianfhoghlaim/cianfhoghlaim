@@ -136,7 +136,7 @@ def test_unified_hitl_store_tables_and_gold_exporters(tmp_path: Path) -> None:
     assert d1["ok"] is True
 
     out_dir = tmp_path / "exports"
-    for dom in ("education_baml_ragas", "deep_research_verified", "apple_photos_paperless_queue"):
+    for dom in ("education_structured_ragas", "deep_research_verified", "apple_photos_paperless_queue"):
         exp = store.export_gold_dataset(dom, output_dir=out_dir)
         assert exp["exported_count"] == 1
         assert Path(exp["output_path"]).exists()

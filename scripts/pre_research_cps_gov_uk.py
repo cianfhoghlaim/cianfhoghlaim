@@ -10,7 +10,7 @@ Prosecution Service). This script:
      Firecrawl key).
   3. Bulk-scrapes the 20 most recent press releases using the recommended
      strategy.
-  4. Condenses each page via BAML CondenseToCriticalInfo (1-2 KB output).
+  4. Condenses each page via structured extractor CondenseToCriticalInfo (1-2 KB output).
   5. Identifies UIs on the case-decisions search page (screenshot +
      Stagehand observe + VisualGroundingFromScreenshot).
   6. Prints a summary table.
@@ -44,14 +44,14 @@ CPS_GOAL = (
 OUTPUT_PATH = Path("/tmp/author_archive_cps_gov_uk.json")
 
 
-def _try_baml_import():
-    """Lazy import so the script still runs without BAML generated stubs."""
+def _try_extractors_import():
+    """Lazy import so the script still runs if schemas_src is not loaded."""
     try:
-        from baml_client.sync_client import b as baml
+        from schemas_src import extractors
 
-        return baml
+        return extractors
     except ImportError:
-        logger.warning("baml_client_not_available", hint="Run baml-cli generate first")
+        logger.warning("schemas_src_not_available", hint="Check PYTHONPATH includes repo root")
         return None
 
 
@@ -64,7 +64,7 @@ async def main() -> int:
         return 1
 
     strategist = ScrapeStrategist()
-    baml = _try_baml_import()
+    extractors = _try_extractors_import()
     output: dict[str, Any] = {
         "url": CPS_URL,
         "goal": CPS_GOAL,
@@ -120,15 +120,15 @@ async def main() -> int:
     if bulk.error:
         print(f"  Error: {bulk.error}")
 
-    # === Phase 3: BAML Condense ===
+    # === Phase 3: Structured Condense ===
     print()
     print("=" * 60)
-    print("Phase 3: BAML CondenseToCriticalInfo")
+    print("Phase 3: Structured CondenseToCriticalInfo")
     print("=" * 60)
     condensed = None
-    if baml is not None and bulk.success and bulk.markdown:
+    if extractors is not None and bulk.success and bulk.markdown:
         try:
-            condensed = baml.CondenseToCriticalInfo(
+            condensed = extractors.CondenseToCriticalInfo(
                 raw_markdown=bulk.markdown,
                 goal=CPS_GOAL,
                 max_output_bytes=2048,
@@ -154,7 +154,7 @@ async def main() -> int:
                 "confidence": condensed.confidence,
             }
         except Exception as e:
-            print(f"  BAML call failed: {e}")
+            print(f"  Structured extraction call failed: {e}")
             print("  (This is expected if the LiteLLM gateway is unreachable)")
 
     # === Phase 4: UI identification ===

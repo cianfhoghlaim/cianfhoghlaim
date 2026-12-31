@@ -3,7 +3,7 @@
 Per the
 `openspec/changes/2026-08-27-tuatha-anam-capture-pipeline-port-and-xmen-corpus-v1/`
 T3.3: implement 7 TrajectoryEvaluator classes that score the
-agent's trajectory (the sequence of BAML function invocations
+agent's trajectory (the sequence of Pydantic v2 function invocations
 + embedder calls + cross-source joins), NOT just the final
 output. This is the core ADK observation eval capability.
 
@@ -123,7 +123,7 @@ class AnamColorAnchorTrajectoryEvaluator:
                 details={"noop_reason": "google-adk not installed"},
             )
 
-        # Walk the trajectory; find the BAML extraction + the join.
+        # Walk the trajectory; find the Pydantic v2 extraction + the join.
         extract_invocation = next(
             (
                 inv for inv in trajectory

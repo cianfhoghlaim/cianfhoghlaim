@@ -97,7 +97,7 @@ Conduct an exhaustive, primary-source engineering investigation into **System-1 
 3. **Sovereign Local Edge Tier (Zone-B `stedding/` Air-Gapped Vaults)**: Local `/v1/systemone` endpoint at `LOCAL_SYSTEM1_URL=http://127.0.0.1:8892/v1/systemone` (Apache-2.0 Ollama `pplx-decider-flash` 4B / MLX `kev.serve` / `laya-mlx` 322M multilingual) escalating solely to local Unsloth Studio Gemma 4 (`:8888/v1`), with symlink-resolved `is_zone_b_private()` zero-egress enforcement.
 4. **System-1 → System-2 Escalation Architecture for `cianfhoghlaim`**:
    - Pre-filter 100k+ rows across DuckLake + LanceDB (`codeolas.articles`, BIEP curriculum chunks, `gov.ie`/PSNI/Garda bulletins, and 5,003+ ROI PDF pages) using **primitive-specific tri-band routing** (`noul`: `p <= 0.30` auto-NO, `p >= 0.70` auto-YES, `0.30 < p < 0.70` escalate; `choice`: spread confidence + `min_action_prob` + **Companion Noul**), plus per-language Celtic temperature scaling (`ga`, `gd`, `cy`, `br`, `gv`, `kw`).
-   - Escalate only ambiguous rows to System-2 BAML + Gemini 4 Carbon/Neon (Zone-A) or `local_gemma4 :8888` (Zone-B).
+   - Escalate only ambiguous rows to System-2 Pydantic v2 + Gemini 4 Carbon/Neon (Zone-A) or `local_gemma4 :8888` (Zone-B).
    - Produce a concrete DuckDB/MotherDuck SQL + Python `dlt` + CocoIndex 1.4 blueprint and identify any anti-patterns or licensing constraints.
 
 ## Required Deliverables

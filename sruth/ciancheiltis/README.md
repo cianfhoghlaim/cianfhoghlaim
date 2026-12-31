@@ -48,7 +48,7 @@ Large downloaded corpora, HTR page images, audio alignments, and scratch indexes
 
 ## 4. Model Routing & Boundaries
 
-- **3-Tier Model Routing**: All LLM, VLM, and HTR extraction calls route through root `MODEL_REGISTRY` (`cianfhoghlaim.model_registry`) and `baml_src/celtic/` using the canonical chain:
+- **3-Tier Model Routing**: All LLM, VLM, and HTR extraction calls route through root `MODEL_REGISTRY` (`cianfhoghlaim.model_registry`) and `schemas_src/celtic/` using the canonical chain:
   1. **Tier 1 (AI Studio)**: Gemini 4 Carbon / Neon (`gemini-4-carbon-aistudio`, `gemini-4-neon-aistudio`, `gemini-3.5-flash-aistudio`)
   2. **Tier 2 (Vertex AI)**: `gemini-3.5-flash`
   3. **Tier 3 (Local Unsloth Studio `:8888`)**: Gemma 4 (`gemma-4-26b-a4b`, `gemma-4-e4b`) for offline/zero-egress execution

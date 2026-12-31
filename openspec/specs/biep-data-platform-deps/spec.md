@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Canonical surface for the Python BIEP data platform deps — the load-bearing deps that run the Dagster + CocoIndex + DLT + DuckDB + LanceDB + MotherDuck + Langfuse + Litellm + Google ADK + BAML stack. Covers version pinning policy + per-dep carets.
+Canonical surface for the Python BIEP data platform deps — the load-bearing deps that run the Dagster + CocoIndex + DLT + DuckDB + LanceDB + MotherDuck + Langfuse + Litellm + Google ADK + Pydantic v2 Structured Output stack. Covers version pinning policy + per-dep carets.
 
 ## Requirements
 
@@ -16,7 +16,7 @@ The system SHALL pin the 12 canonical Python BIEP data platform deps in `pyproje
 | dagster-dlt | `>=0.29,<1.0` | New releases follow the 0.x cadence |
 | dagster-dbt | `>=0.29,<1.0` | New releases follow the 0.x cadence |
 | cocoindex | `>=1.0.20,<2.0` | Bugfixes auto-flow within v1.x |
-| baml-py | `>=0.223,<1.0` | Tracks the BAML language v0.x cadence |
+| structured-output-py | `>=0.223,<1.0` | Tracks the Pydantic v2 Structured Output language v0.x cadence |
 | dlt | `>=1.30,<2.0` | Bugfixes auto-flow within v1.x |
 | duckdb | `>=1.5.5,<1.6.0` | MotherDuck CLI minimum; v1.5.5 LTS |
 | motherduck | `>=0.10,<1.0` | New releases follow the 0.x cadence |

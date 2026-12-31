@@ -10,7 +10,7 @@ Why this file exists:
 
   The thesis contribution is a 4-VLM comparison (`gemma-4-26b-a4b-vision`,
   `gemma-4-26B-A4B`, `olmocr-2-7b-1025`, `gemma-4-E2B` via `MODEL_REGISTRY`) on the same 20-paper gold set, so the
-  BAML `ExtractUoGExamPaper` schema can be evaluated end-to-end.
+  Pydantic v2 `ExtractUoGExamPaper` schema can be evaluated end-to-end.
 
 Two entry points:
 
@@ -86,7 +86,7 @@ class UoGExamVLMConfig:
     timeout_seconds: float = 60.0
     output_schema: str = "UoGExamPaper"
     mlflow_experiment: str = "uog_vlm_exam_ocr"
-    extract_en_alias: str = "extract-en"  # routes through BAML LiteLLM client
+    extract_en_alias: str = "extract-en"  # routes through Pydantic v2 LiteLLM client
 
     @classmethod
     def from_env(cls) -> UoGExamVLMConfig:
@@ -153,11 +153,11 @@ def run_vlm_eval(
     academic_year: int,
     config: UoGExamVLMConfig | None = None,
 ) -> dict[str, Any]:
-    """Run one VLM extraction of `pdf_path` through the BAML client.
+    """Run one VLM extraction of `pdf_path` through the Pydantic v2 client.
 
-    Returns the BAML `UoGExamPaper` JSON dict plus a `meta` block with
+    Returns the Pydantic v2 `UoGExamPaper` JSON dict plus a `meta` block with
     the model + DPI used and the page count. The function never raises
-    on BAML errors — it returns `{"status": "error", "error": str(exc)}`
+    on Pydantic v2 errors — it returns `{"status": "error", "error": str(exc)}`
     so the calling asset can keep going.
     """
     cfg = config or UoGExamVLMConfig.from_env()
@@ -171,20 +171,20 @@ def run_vlm_eval(
         }
 
     try:
-        from baml_client import b as _baml_b  # type: ignore[import-not-found]
+        from schemas_src import extractors as _structured_b  # type: ignore[import-not-found]
     except ImportError:
         return {
-            "status": "baml_client_missing",
+            "status": "structured_client_missing",
             "module_code": module_code,
             "academic_year": academic_year,
-            "hint": "Run `baml generate` first.",
+            "hint": "Run `structured generate` first.",
         }
 
-    # BAML image-prompt: hand over the page PNGs as a list of
+    # Pydantic v2 image-prompt: hand over the page PNGs as a list of
     # `image_url` blocks (LiteLLM handles data URLs cleanly).
     # We save them to a sidecar so the cache survives a restart.
     try:
-        result = _baml_b.ExtractUoGExamPaperFromImages(
+        result = _structured_b.ExtractUoGExamPaperFromImages(
             images=[_bytes_to_data_url(img) for img in images],
             module_code=module_code,
             academic_year=academic_year,

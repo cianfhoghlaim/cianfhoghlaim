@@ -15,8 +15,8 @@ cd /Users/cianmacandeisigh/dev/gemini_hackathon
 # Confirm deps installed
 uv sync --all-extras
 
-# Regenerate the BAML client + run BAML tests (offline-safe with BAML_TEST_MODE=true)
-make baml
+# Regenerate the Pydantic v2 + HF Transformers client + run Pydantic v2 + HF Transformers tests (offline-safe with Pydantic v2 + HF Transformers_TEST_MODE=true)
+make structured
 
 # Confirm DuckDB has the 185 rows
 uv run python -c "import duckdb; print(duckdb.connect('gemini_hackathon.duckdb', read_only=True).execute('SELECT jurisdiction, COUNT(*) FROM raw.official_documents GROUP BY 1 ORDER BY 2 DESC').fetchall())"
@@ -59,7 +59,7 @@ print(con.execute("SELECT source_key, subject, language, page_count, file_size_b
 PY
 ```
 
-## 3. Inspect the BAML extraction cache
+## 3. Inspect the Pydantic v2 + HF Transformers extraction cache
 
 ```bash
 # List the tables in the canonical SQLite mirror
@@ -73,7 +73,7 @@ con.close()
 PY
 ```
 
-Expected: `extracted_syllabi` (BAML extractions), `uk_ncce_learning_graphs` (11), `annotated_learning_graphs` (pedagogy overlay).
+Expected: `extracted_syllabi` (Pydantic v2 + HF Transformers extractions), `uk_ncce_learning_graphs` (11), `annotated_learning_graphs` (pedagogy overlay).
 
 ## 4. Browse the marimo notebooks (reactive UI)
 
@@ -106,7 +106,7 @@ make ncce-visualise                   # the 4-tab NCCE showcase
 uv run python -m gemini_hackathon_gradio.editorial_studio     # the big editorial studio
 uv run python -m gemini_hackathon_gradio.anam_education        # the 7-feature integration
 uv run python -m gemini_hackathon_gradio.oideachais_mission_control   # 5 operator tabs
-uv run python -m gemini_hackathon_gradio.oideachais_pdf_review        # human review of BAML output
+uv run python -m gemini_hackathon_gradio.oideachais_pdf_review        # human review of Pydantic v2 + HF Transformers output
 uv run python -m gemini_hackathon_gradio.an_scrudu            # past-paper heatmap
 uv run python -m gemini_hackathon_gradio.journey_studio       # 6-level orchestrator
 ```
@@ -177,7 +177,7 @@ EMBED_BACKEND=sentence_transformers uv run python -m cocoindex_flows.uk_ncce.lea
 ```bash
 make verify          # the 8-tick verify gate (calls scripts/verify.sh)
 make lint           # ruff check + format
-make typecheck      # mypy gemini_hackathon/ (needs baml-cli generate first)
+make typecheck      # mypy gemini_hackathon/ (needs python -m schemas_src.cli check first)
 make test           # pytest tests/ -v
 ```
 
@@ -207,7 +207,7 @@ EMBED_BACKEND=sentence_transformers   # offline-safe (bge-m3 local)
 VECTOR_BACKEND=firestore              # or `vertex` for Vertex AI Vector Search
 ADK_LOCAL_SECRETS=1                   # read from .env (no GSM)
 ADK_LOAD_SECRETS=0                    # don't try Google Secret Manager in dev
-BAML_TEST_MODE=true                   # deterministic BAML fixtures
+Pydantic v2 + HF Transformers_TEST_MODE=true                   # deterministic Pydantic v2 + HF Transformers fixtures
 VITE_ADK_RUNTIME_URL=http://localhost:8000
 ```
 

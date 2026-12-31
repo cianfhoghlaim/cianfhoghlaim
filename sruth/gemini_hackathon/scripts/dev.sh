@@ -8,7 +8,7 @@
 #   1. Install uv (the 2026 standard Python package manager)
 #   2. Sync dependencies (`make install`)
 #   3. Copy .env.example → .env
-#   4. Regenerate + test the BAML client (`make baml`)
+#   4. Regenerate + test the Pydantic v2 client (`make structured`)
 #   5. Run the 8-tick verify gate (`make verify`)
 #
 # Usage:
@@ -121,15 +121,15 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# 4. BAML codegen + tests
+# 4. Pydantic v2 codegen + tests
 # ---------------------------------------------------------------------------
 
-banner "[4/5] BAML codegen + tests"
+banner "[4/5] Pydantic v2 codegen + tests"
 
-if make baml >/dev/null 2>&1; then
-    ok "BAML client generated + tests pass"
+if make structured >/dev/null 2>&1; then
+    ok "Pydantic v2 client generated + tests pass"
 else
-    warn "make baml exited non-zero — check baml_extracts/*.baml syntax"
+    warn "make structured exited non-zero — check schemas_src/*.py syntax"
 fi
 
 # ---------------------------------------------------------------------------

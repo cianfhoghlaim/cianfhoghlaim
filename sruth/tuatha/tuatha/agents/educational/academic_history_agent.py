@@ -3,7 +3,7 @@
 Per the parent's `agents/meaisinfhoghlaim/educational/academic_history_agent.py`
 pattern: the cross-subject + cross-jurisdiction history research
 agent. Routes queries to the Wikipedia + CELT + Dúchas / Gaois
-corpora via the BAML `qpack_academic_history.baml` contract.
+corpora via the Pydantic v2 `qpack_academic_history.py` contract.
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ _wire = build_wire(
     ncca_subject="academic_history",
     module_slug="academic_history",
     display_name="Academic History",
-    baml_prefix="AcadHist",
+    schema_prefix="AcadHist",
     langfuse_trace_name="agent.academic_history.<verb>",
     cognee_dataset="cianfhoghlaim_academic_history",
     letta_agent_id="cianfhoghlaim-academic-history-agent",
@@ -31,15 +31,15 @@ academic_history_agent = LlmAgent(
     description=(
         "Cross-archive academic history research agent for the "
         "British Isles MMO. Routes queries to the Wikipedia + CELT + "
-        "Dúchas / Gaois corpora via the BAML "
-        "`qpack_academic_history.baml` contract."
+        "Dúchas / Gaois corpora via the Pydantic v2 "
+        "`qpack_academic_history.py` contract."
     ),
     instruction=(
         "You are the academic history specialist agent. You "
         "handle cross-archive academic history research queries "
         "for the British Isles MMO. Route keyword-level traffic "
         "to the Wikipedia + CELT + Dúchas / Gaois corpora and "
-        "emit typed BAML responses per the `qpack_academic_history.baml` "
+        "emit typed Pydantic v2 responses per the `qpack_academic_history.py` "
         "contract.\n\n"
         "THE 5 TOOLS — WHEN TO USE EACH:\n"
         "- list_my_modules: enumerate student's enrolled modules\n"

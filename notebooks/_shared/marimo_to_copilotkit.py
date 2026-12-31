@@ -122,7 +122,7 @@ def notebook_to_function_tool(
             return f"Error: {e}"
 
     wrapper.__name__ = func_name
-    wrapper.__doc__ = f"BAML/CopilotKit wrapper for `{func_name}` from `{notebook_path}`."
+    wrapper.__doc__ = f"Pydantic v2/CopilotKit wrapper for `{func_name}` from `{notebook_path}`."
     return FunctionTool(func=wrapper)
 
 

@@ -102,7 +102,7 @@ def _subjects_dataframe_rows() -> list[list]:
                 "(stage-agnostic)",  # subjects are stage-agnostic in the registry
                 "EN+GA",  # default bilingual
                 wire.langfuse_trace_name,
-                wire.baml_prefix,
+                wire.py_prefix,
                 wire.memory_namespace,
                 wire.litellm_routing_key,
             ]
@@ -231,7 +231,7 @@ canonical platform registries.""",
                         "stage",
                         "language",
                         "langfuse_trace_name",
-                        "baml_prefix",
+                        "schema_prefix",
                         "memory_namespace",
                         "litellm_routing_key",
                     ],

@@ -10,7 +10,7 @@ that every agent consumes via MCP:
 
 | Surface | What it indexes | Backend | MCP server | Use for |
 |:--|:--|:--|:--|:--|
-| **CCC** (CocoIndex Code) | 8,845 source files / 257,957 chunks | SQLite + BGE-M3 embeddings | `cocoindex-code` (`ccc mcp`) | "Where is BAML extraction implemented?" "What calls `run_conformance_check`?" |
+| **CCC** (CocoIndex Code) | 8,845 source files / 257,957 chunks | SQLite + BGE-M3 embeddings | `cocoindex-code` (`ccc mcp`) | "Where is Pydantic v2 + HF Transformers extraction implemented?" "What calls `run_conformance_check`?" |
 | **Cognee** | Docs (1,743 `.md` files, ~2,242 docs across 7 typed clusters) | Neo4j graph + LanceDB vectors + gemini-4-carbon-aistudio | `cognee` (`cognee-mcp`) | "What is the architecture pattern for the agent fleet?" "How does the cognify pipeline differ across stages?" |
 | **Pangolin** (2026-09-25) | 1 self-hosted Pangolin EE instance (fosrl/pangolin:ee-1.21.1) on arm1-oci + ~50 private resources + 1 AI Gateway (`ai.cianfhoghlaim.ie`) with 1 Custom provider (`unsloth-local`) + 2 overlapping resources (private + public) | The self-hosted Pangolin control plane + WireGuard tunnel to bunchloch | n/a (no MCP yet — use `scripts/pangolin/provision_ai_gateway.py` + `curl https://pangolin.cianfhoghlaim.ie/api/v1/...`) | "What private resources are reachable from this device?" "What's the model catalogue at `ai.cianfhoghlaim.ie`?" "What are the per-role + global budgets on the AI Gateway?" |
 | **Crawl4AI MCP** (`0.9.6`, primary) | Live web (md / html / screenshot / pdf / execute_js / crawl / ask) | Self-hosted `unclecode/crawl4ai:0.9.6` (`:11235/mcp`) + `packages/oss-browser/` (`OssBrowserRouter`); optional Firecrawl MCP fallback when `USE_FIRECRAWL_FALLBACK=1` | `crawl4ai` (self-hosted primary; `firecrawl` optional/legacy) | "Scrape/crawl this URL to markdown/JSON" "Fetch current upstream docs/changelog" |
@@ -18,8 +18,8 @@ that every agent consumes via MCP:
 **The triple-search insight (Crawl4AI-first):** CCC returns code;
 Cognee returns docs; Crawl4AI `0.9.6` MCP (`OssBrowserMCPClient`, with Firecrawl
 optional fallback via `USE_FIRECRAWL_FALLBACK=1`) returns live upstream state. An
-agent asking "find how BAML extraction is implemented, and does the
-upstream BAML still require the same patterns?" gets the code file
+agent asking "find how Pydantic v2 + HF Transformers extraction is implemented, and does the
+upstream Pydantic v2 + HF Transformers still require the same patterns?" gets the code file
 from CCC, the architecture explanation from Cognee, AND the current
 upstream state from the web surface — then merges. See
 [`docs/SCRAPING-AND-BROWSER-MIGRATION.md`](../../docs/SCRAPING-AND-BROWSER-MIGRATION.md)
@@ -78,10 +78,10 @@ bun run ccc:index
 bun run ccc:search "Dagster asset partition definition"
 
 # Search with filters
-bun run ccc:search --lang python --path 'cianfhoghlaim/*' "BAML extraction function"
+bun run ccc:search --lang python --path 'cianfhoghlaim/*' "Pydantic v2 + HF Transformers extraction function"
 
 # Paginate results
-bun run ccc:search --offset 5 --limit 5 "BAML extraction function"
+bun run ccc:search --offset 5 --limit 5 "Pydantic v2 + HF Transformers extraction function"
 
 # Summarise a file or directory (uses project's summary feature)
 ccc describe cocoindex/_lifespan.py
@@ -108,7 +108,7 @@ bun run ccc:index
 # v1 search via Python (replaces `ccc search "<query>"`)
 uv run python -c "
 from cianfhoghlaim.cocoindex.codebase_indexing import code_search
-print(code_search('BAML extraction', limit=5))
+print(code_search('Pydantic v2 + HF Transformers extraction', limit=5))
 "
 ```
 
@@ -208,7 +208,7 @@ curl -X POST http://localhost:8100/api/v1/cognify \
 # 1. Chunks — fast semantic vector search
 curl -X POST http://localhost:8100/api/v1/search \
   -H "Content-Type: application/json" \
-  -d '{"searchType":"CHUNKS","query":"BAML extraction patterns"}'
+  -d '{"searchType":"CHUNKS","query":"Pydantic v2 + HF Transformers extraction patterns"}'
 
 # 2. Graph completion — LLM-reasoned graph traversal
 curl -X POST http://localhost:8100/api/v1/search \
@@ -244,7 +244,7 @@ updates. The 7 clusters + their `graph_model_file`:
 |:--|:--|:--|:--|
 | Data Platform | `docs-data-eng` | `data_platform_graph.py` | DagsterAsset, DltPipeline, LakehouseTable, CocoIndexFlow, LanceDBIndex, SqlMeshModel |
 | Infrastructure | `docs-bonneagar` | `infrastructure_graph.py` | KomodoStack, PangolinTunnel, DaggerPipeline, PulumiResource, AnsibleRole |
-| Agents & MCP | `docs-agents` | `agents_graph.py` | McpServer, AgentTool, LlmAgent, BamlSchema, BrowserSession |
+| Agents & MCP | `docs-agents` | `agents_graph.py` | McpServer, AgentTool, LlmAgent, StructuredSchema, BrowserSession |
 | ML & AI | `docs-ml` | `ml_graph.py` | FineTunedModel, TrainingDataset, MlflowExperiment, UnslothConfig, LanceDBCollection |
 | Celtic Language | `docs-teanga` | `celtic_language_graph.py` | LanguageDataset, HuggingFaceModel, GaeltachtBoundary, CensusTable |
 | Web & Frontend | `docs-web` | `web_graph.py` | TanStackRoute, ConvexQuery, BetterAuthProvider, EffectService |
@@ -306,12 +306,12 @@ parallel and merge.
 
 ```bash
 # 1. CCC: find the code
-bun run ccc:search "BAML extraction function" --limit 5
+bun run ccc:search "Pydantic v2 + HF Transformers extraction function" --limit 5
 
 # 2. Cognee: find the architecture / pattern docs
 curl -X POST http://localhost:8100/api/v1/search \
   -H "Content-Type: application/json" \
-  -d '{"searchType":"GRAPH_COMPLETION","query":"BAML extraction patterns","datasets":["docs-agents","docs-ml"]}'
+  -d '{"searchType":"GRAPH_COMPLETION","query":"Pydantic v2 + HF Transformers extraction patterns","datasets":["docs-agents","docs-ml"]}'
 
 # 3. Agent reads both results, merges code (CCC) with explanation (Cognee),
 #    then either opens the file (Read tool) or follows a [guide] hint
@@ -409,9 +409,9 @@ top-level registries wired into Google Antigravity (`GEMINI.md` + `.gemini/mcp_c
 | `coordinator` | Primary (`agy`) | All skills in `.agents/skills/` | No | Default Antigravity coordinator / Paseo `agy acp` session owner |
 | `research` | Read-only subagent | ccc, cognee, crawl4ai, browser-tools, agent-observability, change-detection | Yes | Sandboxed codebase & documentation research |
 | `browser` | Chrome DevTools subagent | chrome-devtools, browser-tools, ag-ui | Yes | Live web UI testing and Chrome DevTools automation |
-| `data-platform` | `self` subagent | dlt, dagster, baml, cognee, ccc, motherduck, lancedb, cocoindex, duckdb, ducklake, dlthub, ibis, marimo | Yes | Celtic education data platform (DLT + BAML + Dagster + CocoIndex + MotherDuck) |
+| `data-platform` | `self` subagent | dlt, dagster, structured-output, cognee, ccc, motherduck, lancedb, cocoindex, duckdb, ducklake, dlthub, ibis, marimo | Yes | Celtic education data platform (DLT + Pydantic v2 + HF Transformers + Dagster + CocoIndex + MotherDuck) |
 | `infrastructure` | `self` subagent | komodo, pangolin, pangolin-cli, pangolin-ai-gateway, secrets-management, paseo, cloudflare | Yes | Infrastructure mesh (Komodo + Pangolin + Locket + Infisical + Paseo) |
-| `agent-platform` | `self` subagent | antigravity-sdk, paseo, google-adk, baml, litellm, agent-observability, agent-memory-systems, unsloth, pydantic, agno | Yes | AI/ML services (Gemini 4, Gemma 4, ADK 2.16+, Paseo ACP, BAML, LLM routing) |
+| `agent-platform` | `self` subagent | antigravity-sdk, paseo, google-adk, structured-output, litellm, agent-observability, agent-memory-systems, unsloth, pydantic, agno | Yes | AI/ML services (Gemini 4, Gemma 4, ADK 2.16+, Paseo ACP, Pydantic v2 + HF Transformers, LLM routing) |
 | `frontend-apps` | `self` subagent | tanstack-start, copilotkit, hono, convex, better-auth, agentic-frontend-frameworks, ag-ui, marimo | Yes | Consolidated `cianfhoghlaim-nua` web app + Tuatha MMO |
 
 **Key invariants:**
@@ -498,7 +498,7 @@ The platform now has a single source of truth for every model, schema, pipeline,
 | Artifact | Path | Purpose |
 |:--|:--|:--|
 | `MODEL_REGISTRY` | `meaisinfhoghlaim/models/model_registry.py` | 52 entries across 7 families. Resolve via `model_for(family, role, language)` or `filter_models(family)`. |
-| `schema` introspection | `notebooks/_shared/schema.py` | 5 helpers: `schema_introspect`, `schema_introspect_table`, `schema_introspect_full`, `list_dlt_sources`, `list_cocoindex_apps`, `list_baml_classes`. |
+| `schema` introspection | `notebooks/_shared/schema.py` | 5 helpers: `schema_introspect`, `schema_introspect_table`, `schema_introspect_full`, `list_dlt_sources`, `list_cocoindex_apps`, `list_structured_classes`. |
 | `deployment-choice.yaml` | repo root | The canonical enablement file. Read/written by the marimo notebook + web UI + CLI. |
 | 00_control_panel notebook | `notebooks/00_control_panel.py` | The 5-tab marimo control panel (Models / Pipelines / Datasets / Stacks / Registry). |
 
@@ -523,7 +523,7 @@ sys.modules['ibis'] = types.ModuleType('ibis')
 import schema
 print(f'DLT sources: {len(schema.list_dlt_sources())}')
 print(f'CocoIndex Apps: {len(schema.list_cocoindex_apps())}')
-print(f'BAML classes: {len(schema.list_baml_classes())}')
+print(f'Pydantic v2 + HF Transformers classes: {len(schema.list_structured_classes())}')
 "
 # Expected: 1963, ~53 (factory + shims), 838
 ```
@@ -547,9 +547,9 @@ subagents were rewritten to align with the new tree.
 
 | Former surface (pre-2026-06-28) | Current path (v7) |
 |:--|:--|
-| Oideachais data platform (5-stage PDF pipeline, BAML, DLT sources) | repo root with `dlt_sources/`, `baml_src/`, `cocoindex/`, `orchestration/`, `notebooks/` |
+| Oideachais data platform (5-stage PDF pipeline, Pydantic v2 + HF Transformers, DLT sources) | repo root with `dlt_sources/`, `schemas_src/`, `cocoindex/`, `orchestration/`, `notebooks/` |
 | Oideachais official-media DLT source | `dlt_sources/official_media/` |
-| Oideachais BAML schemas | `baml_src/` |
+| Oideachais Pydantic v2 + HF Transformers schemas | `schemas_src/` |
 | Oideachais notebooks | `notebooks/` |
 | Oideachais TanStack Start app | `web/apps/cianfhoghlaim-web/` |
 | Meaisínfhoghlaim agents, OCR, and LLM stack | `agents/` + `meaisinfhoghlaim/` |
@@ -579,9 +579,9 @@ subagent domains + 1 research subagent** under `GEMINI.md` / Antigravity (`agy`)
 
 | Old subagent (pre-2026-06-28) | New subagent | Skill count | Routes to |
 |:--|:--|--:|:--|
-| `oideachais` | `data-platform` | 15 | `dlt/`, `orchestration/`, `baml_src/`, `notebooks/` |
+| `oideachais` | `data-platform` | 15 | `dlt/`, `orchestration/`, `schemas_src/`, `notebooks/` |
 | `infrastructure` | `infrastructure` | 15 | `bonneagar/stacks/*/`, komodo, pangolin, locket |
-| `meaisinfhoghlaim` | `agent-platform` | 23 | `agents/`, `agents/meaisinfhoghlaim/`, BAML, OCR, LLM routing, Langfuse, MLflow, RAGAS |
+| `meaisinfhoghlaim` | `agent-platform` | 23 | `agents/`, `agents/meaisinfhoghlaim/`, Pydantic v2 + HF Transformers, OCR, LLM routing, Langfuse, MLflow, RAGAS |
 | `croilar` + `tuatha` | `frontend-apps` | 20 | `web/`, Convex, Babylon.js, Hono |
 | (new) | `research` | 11 | Crawl4AI `0.9.6`, Patchright/Playwright CDP, CCC, Cognee, change-detection (Firecrawl optional fallback) |
 
@@ -661,7 +661,7 @@ introduced.
 
 # Surface 2 — CocoIndex v1 App (Python)
 from cocoindex.codebase_indexing import code_search
-results = code_search("BAML extraction function", limit=5)
+results = code_search("Pydantic v2 + HF Transformers extraction function", limit=5)
 for r in results:
     print(f"{r['file_path']}:{r['line_range']}  score={r['score']:.3f}")
 
@@ -707,7 +707,7 @@ the graph companion.
 
 The `ccc` retirement was scheduled for 2026-07-15 but was
 retained past that date by user direction
-(`openspec/changes/2026-07-14-fix-foundation-v7-flattening-and-baml-drift-v1`).
+(`openspec/changes/2026-07-14-fix-foundation-v7-flattening-and-schema-drift-v1`).
 
 ### 10.6 Quick reference
 
@@ -721,7 +721,7 @@ ccc describe cocoindex/_lifespan.py    # per-file summary
 ccc status             # chunk count + file count + language histogram
 
 # v1 App (Python — canonical replacement)
-uv run python -c "from cocoindex.codebase_indexing import code_search; print(code_search('BAML extraction', limit=5))"
+uv run python -c "from cocoindex.codebase_indexing import code_search; print(code_search('Pydantic v2 + HF Transformers extraction', limit=5))"
 
 # Graph companion
 uv run python -c "from cocoindex.codebase_indexing import search_code_graph; print(search_code_graph(file_path='meaisinfhoghlaim/models/registry.py', node_type='Function'))"

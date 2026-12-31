@@ -40,7 +40,7 @@ geography_agent = SubjectAgentBase(
     spec_code="",
     languages=("en", "ga"),
     board="",
-    baml_function="ExtractCurriculumSyllabus(text, subject='geography')",
+    structured_function="ExtractCurriculumSyllabus(text, subject='geography')",
     cocoindex_app="ireland_lc_geography_untiered_en_embedding",
     notebook_path="notebooks/lc/geography.py",
     web_integration={

@@ -79,7 +79,7 @@ _ROUTING: list[tuple[str, str, str]] = [
      "01-cognee", "cognee"),
 
     # -- 01-patterns: domain-specific patterns
-    (r"^#\s*BAML\b|BAML\s*[-:]|BAML\s+as\s+|Basically\s+A\s+Made",
+    (r"^#\s*Pydantic v2\b|Pydantic v2\s*[-:]|Pydantic v2\s+as\s+|Basically\s+A\s+Made",
      "01-patterns", "patterns"),
     (r"data\s+pipeline\s+pattern|data\s+pipeline\s+architecture",
      "01-patterns", "patterns"),
@@ -137,7 +137,7 @@ _ROUTING: list[tuple[str, str, str]] = [
      "05-celtic-language", "celtic_language"),
     (r"^#\s*Google\s+ADK\b",
      "03-agents", "agents"),
-    (r"^name:\s+cocoindex|^name:\s+baml|^name:\s+dagster|^name:\s+dlt",
+    (r"^name:\s+cocoindex|^name:\s+structured|^name:\s+dagster|^name:\s+dlt",
      "07-skills", "skills"),
     (r"^name:\s+duckdb|^name:\s+lancedb|^name:\s+neo4j|^name:\s+memgraph",
      "07-skills", "skills"),
@@ -257,7 +257,7 @@ _ROUTING: list[tuple[str, str, str]] = [
      "07-standards", "standards"),
 
     # -- 07-skills
-    (r"^#\s*BAML\b.*type-safe|BAML\s+development|type-safe\s+LLM",
+    (r"^#\s*Pydantic v2\b.*type-safe|Pydantic v2\s+development|type-safe\s+LLM",
      "07-skills", "skills"),
     (r"^#\s*dagster\.md|^#\s*dlt\.md|^#\s*duckdb\.md|^#\s*lancedb\.md|^#\s*neo4j\.md|^#\s*memgraph\.md",
      "07-skills", "skills"),

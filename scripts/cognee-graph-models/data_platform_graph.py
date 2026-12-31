@@ -6,7 +6,7 @@ Entities: DagsterAsset, DltPipeline, LakehouseTable, CocoIndexFlow,
           LanceDBIndex, SqlMeshModel
 
 Cognee cognifies the docs-data-eng cluster (curriculum content +
-Lakehouse architecture + BAML x DLT x Dagster matrix) into this
+Lakehouse architecture + Pydantic v2 x DLT x Dagster matrix) into this
 graph. The 6 entity types mirror the canonical 4 layers of the
 Celtic Education Lakehouse:
 
@@ -52,7 +52,7 @@ GRAPH_EDGE_TYPES: tuple[str, ...] = (
 CLUSTER_NAME = "docs-data-eng"
 CLUSTER_DESCRIPTION = (
     "The Celtic Education Lakehouse Engine: Dagster + DLT + DuckLake + "
-    "LanceDB + CocoIndex v1 + BAML extraction."
+    "LanceDB + CocoIndex v1 + Pydantic v2 extraction."
 )
 
 

@@ -8,17 +8,31 @@
     "rung_1": "tuatha.dlt.per_subject._query_official_documents (reads from sources/duckdb/tuatha_official_documents.duckdb, populated by sources/ireland_fetcher.py)",
     "rung_2": "pdf_page_metadata (per-page sha256 + first_page_text + has_text_layer)",
     "rung_3": "DLT resources in tuatha/dlt/{category}/{subject}.py (the 70 re-exports)",
-    "rung_4": "BAML extraction (planned Phase 2)",
+    "rung_4": "Pydantic v2 extraction (planned Phase 2)",
     "rung_5": "Merkle anchor in tuatha/contracts/CredAnchor.sol"
   },
   "subjects": [
-    "accounting", "applied_mathematics", "biology", "business", "chemistry",
-    "computer_science", "english", "french", "gaeilge", "geography",
-    "history", "irish", "mathematics", "physics"
+    "accounting",
+    "applied_mathematics",
+    "biology",
+    "business",
+    "chemistry",
+    "computer_science",
+    "english",
+    "french",
+    "gaeilge",
+    "geography",
+    "history",
+    "irish",
+    "mathematics",
+    "physics"
   ],
   "categories": [
-    "syllabus", "past_paper", "marking_scheme",
-    "formative_item", "response_score"
+    "syllabus",
+    "past_paper",
+    "marking_scheme",
+    "formative_item",
+    "response_score"
   ],
   "ingest_steps": [
     "Set TUATHA_CORPUS_ROOT to the parent corpus path (e.g. ~/dev/cianchosaint/leaving_certificate)",
@@ -26,5 +40,5 @@
     "Each tuatha.dlt.{cat}.{sub}.ncca_{cat}_source generator now emits real rows from the DuckDB",
     "tuatha/dlt/per_subject.py is the canonical 5-resource template"
   ],
-  "what_this_repo_publishes": "Only derived metadata: sha256, page references, learning outcome codes, BAML extraction results, RAGAS scores. NEVER the source PDFs (G12)."
+  "what_this_repo_publishes": "Only derived metadata: sha256, page references, learning outcome codes, Pydantic v2 extraction results, RAGAS scores. NEVER the source PDFs (G12)."
 }

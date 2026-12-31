@@ -484,7 +484,7 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
             notes=(
                 "Google AI Ultra Tier 1 high-throughput fast/lite model "
                 "(backed by GEMINI_FAST_MODEL). Used for parallel sweeps, "
-                "classification, and fast BAML extraction paths."
+                "classification, and fast Pydantic v2 extraction paths."
             ),
             capabilities=("chat", "function_calling", "json_mode"),
         ),
@@ -540,7 +540,7 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
             profile="both",
             notes=(
                 "Tier 1 fast/lite fallback behind gemini-4-hydrogen-aistudio. "
-                "Lower cost / higher throughput for high-volume BAML extraction sweeps."
+                "Lower cost / higher throughput for high-volume Pydantic v2 extraction sweeps."
             ),
             capabilities=("chat", "json_mode"),
         ),
@@ -723,7 +723,7 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
                 "Qwen Cloud token-plan deprioritised in favour of the "
                 "gemini_hackathon Gemma + Gemini refocus. "
                 "Redirect: gemma-4-26b-a4b (text_llm/fallback, unsloth_studio). "
-                "baml_src/clients.baml `ExtractQwenCrossCheck` block also removed. "
+                "schemas_src/clients.py `ExtractQwenCrossCheck` block also removed. "
                 "The opencode `qwen` provider is gone from opencode.json."
             ),
         ),
@@ -743,7 +743,7 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
             notes=(
                 "TOMBSTONED 2026-08-31. Redirect: gemma-4-e4b (text_llm/fallback_light). "
                 "Was used by the opencode `qwen` provider for coding-agent tasks; "
-                "now replaced by minimax-coding-plan/MiniMax-M3 (frontend-apps/baml/dagster)."
+                "now replaced by minimax-coding-plan/MiniMax-M3 (frontend-apps/structured/dagster)."
             ),
         ),
         "qwen3.6-27b-mtp": ModelRegistryEntry(
@@ -939,7 +939,7 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
             ),
         ),
         # The 3 hackathon fallback roles — used by the hand-rolled HF
-        # Inference chain in `spaces/_common/baml_client.py:69-71` when
+        # Inference chain in `spaces/_common/structured_client.py:69-71` when
         # the LiteLLM gateway is unreachable. Historical hardcoded HF
         # IDs preserved verbatim; consumers should migrate to the
         # canonical LiteLLM path in production.
@@ -991,7 +991,7 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
             env_var="HACKATHON_FALLBACK_2_MODEL",
             notes=(
                 "Hand-rolled HF Inference fallback 2 in the 2026-06 hackathon "
-                "chain (`spaces/_common/baml_client.py:71`)."
+                "chain (`spaces/_common/structured_client.py:71`)."
             ),
         ),
         # ── v6 (TOMBSTONED non-Gemma Unsloth text_llm entries — replaced by Gemma 4) ──

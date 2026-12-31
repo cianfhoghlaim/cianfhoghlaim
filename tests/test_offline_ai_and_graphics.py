@@ -7,7 +7,6 @@ import json
 from pathlib import Path
 from typing import Any
 
-import baml_py
 import httpx
 import pymupdf
 import pytest
@@ -16,11 +15,12 @@ from PIL import Image
 from agents.adk.tools import image_generation as adk_img
 from cianfhoghlaim.model_registry import (
     MODEL_REGISTRY,
-    build_baml_client_registry,
+    build_structured_client_registry,
     filter_models,
     is_offline_mode,
     model_for,
 )
+from cianfhoghlaim.structured_output import ImageInput, StructuredClientRegistry
 from meaisinfhoghlaim.media_studio.fibo.resources import ValidationResource
 from meaisinfhoghlaim.media_studio.local_image_server import (
     app as local_image_app,
@@ -39,7 +39,7 @@ from meaisinfhoghlaim.ocr.ensemble.ensembled_extractor import (
     extract_pdf_text_fallback,
 )
 
-# ─── 1. Offline Mode & BAML ClientRegistry ─────────────────────────────────
+# ─── 1. Offline Mode & StructuredClientRegistry ──────────────────────────────
 
 
 def test_is_offline_mode_env_and_stedding_paths(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -60,7 +60,7 @@ def test_is_offline_mode_env_and_stedding_paths(monkeypatch: pytest.MonkeyPatch)
     assert is_offline_mode("/tmp/public_syllabus.pdf") is False
 
 
-def test_build_baml_client_registry_routes_text_and_vision_to_unsloth(
+def test_build_structured_client_registry_routes_text_and_vision_to_unsloth(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv("GEMINI_API_KEY", "test-dummy-gemini-key")
@@ -72,48 +72,35 @@ def test_build_baml_client_registry_routes_text_and_vision_to_unsloth(
     monkeypatch.setenv("UNSLOTH_VISION_MODEL", "unsloth/gemma-4-E4B-it-GGUF")
     monkeypatch.delenv("CIANFHOGHLAIM_OFFLINE_ONLY", raising=False)
 
-    from baml_client import types
-    from baml_client.sync_client import b
+    from schemas_src import extractors as b
 
     # Online registry preserves Tier-1 cloud endpoint
-    online_cr = build_baml_client_registry(offline_only=False)
-    assert isinstance(online_cr, baml_py.ClientRegistry)
-    req_online = b.request.ExtractCurriculumSyllabus(
-        "Sample Chemistry syllabus",
-        types.LCSubjectSlug.CHEMISTRY,
-        "en",
-        baml_options={"client_registry": online_cr},
-    )
-    assert "generativelanguage.googleapis.com" in req_online.url
+    online_cfg = build_structured_client_registry(offline_only=False)
+    assert online_cfg.offline_only is False
+    online_cr = StructuredClientRegistry(offline_only=False)
+    chain_online = online_cr.resolve_chain(b.ExtractCurriculumSyllabus.client)
+    assert chain_online[0].backend == "google_ai_ultra"
+    assert "generativelanguage.googleapis.com" in (chain_online[0].base_url or "")
 
     # Offline registry (triggered via stedding/ path) forces local Unsloth :8888
-    offline_cr = build_baml_client_registry(source_path="stedding/corpus/sample.pdf")
-    req_text = b.request.ExtractCurriculumSyllabus(
-        "Sample Chemistry syllabus",
-        types.LCSubjectSlug.CHEMISTRY,
-        "en",
-        baml_options={"client_registry": offline_cr},
-    )
-    assert req_text.url == "http://localhost:8888/v1/chat/completions"
-    assert req_text.body.json()["model"] == "unsloth/gemma-4-26B-A4B-it-GGUF"
+    offline_cfg = build_structured_client_registry(source_path="stedding/corpus/sample.pdf")
+    assert offline_cfg.offline_only is True
+    offline_cr = StructuredClientRegistry(source_path="stedding/corpus/sample.pdf")
+    chain_text = offline_cr.resolve_chain(b.ExtractCurriculumSyllabus.client)
+    assert chain_text[0].base_url == "http://localhost:8888/v1"
+    assert chain_text[0].model == "unsloth/gemma-4-26B-A4B-it-GGUF"
+    assert all(ep.local_files_only is True for ep in chain_text)
 
-    # MediaIntelPrimary vision client routes to UNSLOTH_VISION_MODEL (E4B) on :8888
-    sample_img = baml_py.Image.from_base64(
+    # Vision client routes to UNSLOTH_VISION_MODEL (E4B) on :8888 and ImageInput parses base64
+    sample_img = ImageInput.from_base64(
         "image/png",
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
     )
-    req_vision = b.request.ExtractComicDescriptor(
-        sample_img,
-        "caption",
-        "local://test",
-        1,
-        "work",
-        "en",
-        "evidence",
-        baml_options={"client_registry": offline_cr},
-    )
-    assert req_vision.url == "http://localhost:8888/v1/chat/completions"
-    assert req_vision.body.json()["model"] == "unsloth/gemma-4-E4B-it-GGUF"
+    assert sample_img.mime_type == "image/png"
+    assert sample_img.base64_data is not None
+    chain_vision = offline_cr.resolve_chain("OfflineLocalVision")
+    assert chain_vision[0].base_url == "http://localhost:8888/v1"
+    assert chain_vision[0].model == "unsloth/gemma-4-E4B-it-GGUF"
 
 
 # ─── 2. MODEL_REGISTRY New Vision & Image Roles ───────────────────────────

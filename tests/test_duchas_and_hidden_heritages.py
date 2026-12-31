@@ -231,9 +231,11 @@ def test_caighdean_seanchlo_and_pre_standard_normalization(tmp_path: Path) -> No
     assert caighdean.standardize("gaedhilge") == "Gaeilge"
 
 
-def test_colpali_ogham_range_and_baml_multimodal_signatures() -> None:
-    """`ColPaliAligner` detects Ogham `0x1680..0x169F` (not Yi `0xA000..0xA4CF`) and BAML takes `image`."""
+def test_colpali_ogham_range_and_structured_multimodal_signatures() -> None:
+    """`ColPaliAligner` detects Ogham `0x1680..0x169F` (not Yi `0xA000..0xA4CF`) and Duchas extractors accept image inputs."""
+    import inspect
     from meaisinfhoghlaim.alignment.colpali_aligner import ColPaliAligner
+    from schemas_src import extractors
 
     aligner = ColPaliAligner(device="cpu")
     ogham_feats = aligner.detect_gaelic_features("ᚁᚂᚃᚄᚅ")  # U+1681..U+1685 Ogham
@@ -248,11 +250,10 @@ def test_colpali_ogham_range_and_baml_multimodal_signatures() -> None:
     assert punctum_feats["has_punctum_delens"] is True
     assert punctum_feats["has_tironian_et"] is True
 
-    baml_text = Path(
-        "/Users/cianmacandeisigh/dev/cianfhoghlaim/baml_src/celtic/gaois/duchas.baml"
-    ).read_text(encoding="utf-8")
-    assert "function ExtractDuchasImageBoundingBox(\n  page_image: image," in baml_text
-    assert "function ExtractDuchasTranscription(\n  handwritten_image: image," in baml_text
+    bbox_ext = extractors.EXTRACTORS["ExtractDuchasImageBoundingBox"]
+    trans_ext = extractors.EXTRACTORS["ExtractDuchasTranscription"]
+    assert "page_image" in inspect.signature(bbox_ext.fn).parameters
+    assert "handwritten_image" in inspect.signature(trans_ext.fn).parameters
 
 
 def test_irish_htr_dataset_generator_process_duchas_source(

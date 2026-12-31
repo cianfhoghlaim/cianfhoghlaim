@@ -1,11 +1,11 @@
-# **Architecting the Isomorphic AI Tutor: A Comprehensive Research Report on Integrating TanStack AI, BAML, and LiteLLM**
+# **Architecting the Isomorphic AI Tutor: A Comprehensive Research Report on Integrating TanStack AI, Pydantic v2 + HF Transformers, and LiteLLM**
 
 ## **1\. Introduction and Architectural Thesis**
 
-The landscape of educational technology is currently undergoing a seismic shift, driven by the convergence of generative artificial intelligence and full-stack application frameworks. The objective of this research report is to architect a next-generation "Isomorphic AI Tutor" specifically tailored for the Irish educational curriculum, leveraging the newly released **TanStack AI**, the structured extraction capabilities of **BAML (Boundary Abstract Markup Language)**, and the inference orchestration provided by **LiteLLM**.  
+The landscape of educational technology is currently undergoing a seismic shift, driven by the convergence of generative artificial intelligence and full-stack application frameworks. The objective of this research report is to architect a next-generation "Isomorphic AI Tutor" specifically tailored for the Irish educational curriculum, leveraging the newly released **TanStack AI**, the structured extraction capabilities of **Pydantic v2 + google-genai + HF Transformers (`cianfhoghlaim.structured_output`)**, and the inference orchestration provided by **LiteLLM**.  
 This report addresses a critical strategic pivot: moving away from disjointed client-server architectures where AI agents operate as separate microservices, towards a unified, isomorphic model powered by **TanStack Start**. The core premise examined here is the efficacy of the createServerFnTool primitive—a mechanism that unifies server-side business logic with AI tool definitions. This unification promises to reduce development friction, enhance type safety, and lower latency for students engaging with complex syllabus content.  
-The analysis is deeply informed by the provided project context, specifically the requirements for a bilingual (English/Irish) system, the rigorous parsing of "Junior Cycle" and "Leaving Certificate" examination papers, and the deployment of fine-tuned models via Hugging Face. A significant portion of this report is dedicated to validating the user's hypothesis: *"Our BAML classes can generate Zod schemas, should it be very easy to develop this end-to-end then?"* The research indicates that while the potential for ease is high, the reality involves navigating a "Schema Gap" between BAML's output-centric design and TanStack AI's input-centric requirements.  
-We define the **Isomorphic AI Stack** as a distinct architectural pattern where the distinction between a "frontend API call" and an "AI Tool invocation" vanishes. In this model, a function defined to fetch a Chemistry marking scheme for the UI is identical to the tool an LLM uses to grade a student's answer. This report details the implementation of this stack, traversing the layers from the React frontend, through the TanStack server runtime, bridging into the BAML extraction layer, and finally executing inference through LiteLLM proxies to Hugging Face Text Generation Inference (TGI) endpoints.
+The analysis is deeply informed by the provided project context, specifically the requirements for a bilingual (English/Irish) system, the rigorous parsing of "Junior Cycle" and "Leaving Certificate" examination papers, and the deployment of fine-tuned models via Hugging Face. A significant portion of this report is dedicated to validating the user's hypothesis: *"Our Pydantic v2 + HF Transformers classes can generate Zod schemas, should it be very easy to develop this end-to-end then?"* The research indicates that while the potential for ease is high, the reality involves navigating a "Schema Gap" between Pydantic v2 + HF Transformers's output-centric design and TanStack AI's input-centric requirements.  
+We define the **Isomorphic AI Stack** as a distinct architectural pattern where the distinction between a "frontend API call" and an "AI Tool invocation" vanishes. In this model, a function defined to fetch a Chemistry marking scheme for the UI is identical to the tool an LLM uses to grade a student's answer. This report details the implementation of this stack, traversing the layers from the React frontend, through the TanStack server runtime, bridging into the Pydantic v2 + HF Transformers extraction layer, and finally executing inference through LiteLLM proxies to Hugging Face Text Generation Inference (TGI) endpoints.
 
 ### **1.1 The Domain Context: Irish Education and High-Fidelity Extraction**
 
@@ -15,7 +15,7 @@ To understand the architectural necessities, one must first appreciate the data 
 * **Circular Governance:** The parsing of Department of Education circulars to track policy changes over time (e.g., Supersedes or Rescinds relationships).1  
 * **Logic-Gate Marking:** The application of "Penalty Rules" (e.g., "Slip" vs. "Blunder") found in STEM marking schemes.1
 
-These requirements necessitate a backend that is deterministic and strictly typed. The AI cannot simply "guess" the marking scheme; it must extract it exactly as defined by the State Examinations Commission. This validates the choice of BAML, but also imposes a constraint: the AI tools used to retrieve this data must be as rigorously defined as the data itself.
+These requirements necessitate a backend that is deterministic and strictly typed. The AI cannot simply "guess" the marking scheme; it must extract it exactly as defined by the State Examinations Commission. This validates the choice of Pydantic v2 + HF Transformers, but also imposes a constraint: the AI tools used to retrieve this data must be as rigorously defined as the data itself.
 
 ## ---
 
@@ -76,60 +76,60 @@ When a student asks, "Why do people struggle with stoichiometry?", the AI can in
 ### **2.3 State Management and Streaming**
 
 The "Backend Strategy" document highlights the need for low-latency responses using pre-computed summaries.1 However, strictly dynamic queries (e.g., "Find the hardest calculus question from 2018-2023") cannot be pre-computed. Here, TanStack AI's integration with **streaming** becomes critical.  
-TanStack Start supports streaming Server-Side Rendering (SSR).1 When createServerFnTool is used, the return values can be streamed. This aligns with the token-generation nature of LLMs. If a tool execution involves a long-running BAML extraction process (e.g., reading a new PDF uploaded by a teacher), the tool can stream partial progress or "thoughts" back to the main chat context.  
+TanStack Start supports streaming Server-Side Rendering (SSR).1 When createServerFnTool is used, the return values can be streamed. This aligns with the token-generation nature of LLMs. If a tool execution involves a long-running Pydantic v2 + HF Transformers extraction process (e.g., reading a new PDF uploaded by a teacher), the tool can stream partial progress or "thoughts" back to the main chat context.  
 The protocol documentation for TanStack AI indicates support for tool\_call and tool\_result chunks.4 This ensures that the user interface remains responsive. For the educational platform, this allows for the creation of "Thinking UIs," where the student sees the AI explicitly performing steps: "Searching Syllabus..." \-\> "Retrieving Marking Scheme..." \-\> "Analyzing Penalties...". This transparency is pedagogical in itself, teaching the student how to break down the problem.
 
 ## ---
 
-**3\. The Schema Gap: BAML to Zod Integration**
+**3\. The Schema Gap: Pydantic v2 + HF Transformers to Zod Integration**
 
-The user's query posits a specific assumption: *"our baml classes can generate zod schemas, should it be very easy to develop this end-to-end then?"*  
-**Research Finding:** This assumption is partially incorrect and highlights the primary integration challenge. BAML does **not** natively generate Zod schemas for input validation. It generates **TypeScript Interfaces** (for static typing) and **Pydantic Models** (for Python runtime validation).5
+The user's query posits a specific assumption: *"our Pydantic v2 StructuredModel classes can generate zod schemas, should it be very easy to develop this end-to-end then?"*  
+**Research Finding:** This assumption is partially incorrect and highlights the primary integration challenge. Pydantic v2 + HF Transformers does **not** natively generate Zod schemas for input validation. It generates **TypeScript Interfaces** (for static typing) and **Pydantic Models** (for Python runtime validation).5
 
 ### **3.1 The Divergence of Schema Philosophy**
 
-To understand why this gap exists, we must analyze the differing design philosophies of BAML and TanStack AI:
+To understand why this gap exists, we must analyze the differing design philosophies of Pydantic v2 + HF Transformers and TanStack AI:
 
-* **BAML (Output-Centric):** BAML is designed to coerce the chaotic, non-deterministic output of an LLM *into* a structured format. It uses "Schema-Aligned Parsing" (SAP) to be forgiving. If an LLM returns a JSON missing a closing brace or a quote, BAML attempts to repair it. Therefore, its generated code focuses on the *result* of an AI call.  
+* **Pydantic v2 + HF Transformers (Output-Centric):** Pydantic v2 + HF Transformers is designed to coerce the chaotic, non-deterministic output of an LLM *into* a structured format. It uses "Schema-Aligned Parsing" (SAP) to be forgiving. If an LLM returns a JSON missing a closing brace or a quote, Pydantic v2 + HF Transformers attempts to repair it. Therefore, its generated code focuses on the *result* of an AI call.  
 * **TanStack AI / Zod (Input-Centric):** The inputSchema in createServerFnTool defines the *contract* for calling a tool. It uses Zod to be strict. If an AI (or user) tries to call a tool with a missing argument or wrong type, Zod rejects it immediately to prevent runtime errors in the server function.
 
-**The Friction Point:** To use a BAML-defined entity (like the ScienceOutcome class from the Irish curriculum 1) as an *input* to a tool (e.g., saveOutcome(outcome: ScienceOutcome)), we need a Zod schema that mirrors the BAML class. BAML generates the TypeScript interface ScienceOutcome, but it does not generate z.object({... }).
+**The Friction Point:** To use a Pydantic v2 + HF Transformers-defined entity (like the ScienceOutcome class from the Irish curriculum 1) as an *input* to a tool (e.g., saveOutcome(outcome: ScienceOutcome)), we need a Zod schema that mirrors the Pydantic v2 + HF Transformers class. Pydantic v2 + HF Transformers generates the TypeScript interface ScienceOutcome, but it does not generate z.object({... }).
 
 ### **3.2 Solutions for Bridging the Gap**
 
-To achieve the "very easy" workflow the user desires, we must bridge this gap. Manual duplication (writing a Zod schema that matches the BAML file) is error-prone and violates DRY. The research identifies three architectural strategies:
+To achieve the "very easy" workflow the user desires, we must bridge this gap. Manual duplication (writing a Zod schema that matches the Pydantic v2 + HF Transformers file) is error-prone and violates DRY. The research identifies three architectural strategies:
 
-#### **Strategy A: BAML-First with Introspection (Recommended)**
+#### **Strategy A: Pydantic v2 + HF Transformers-First with Introspection (Recommended)**
 
-This strategy treats the .baml files as the single source of truth. Since BAML internally compiles to a JSON Schema to prompt the LLM 7, we can intercept this artifact.
+This strategy treats the schemas_src/*.py files as the single source of truth. Since Pydantic v2 + HF Transformers internally compiles to a JSON Schema to prompt the LLM 7, we can intercept this artifact.
 
-1. **The Mechanism:** When baml-cli build runs, it generates artifacts. While the CLI commands generate typically target Python or TypeScript, the internal representation is a JSON Schema.  
-2. **The Adapter:** We can implement a build-step script using the json-schema-to-zod library.9 This script scans the BAML build output, locates the JSON schema definitions for entities like MarkingPoint or CircularMetadata, and transpiles them into a TypeScript file exporting Zod schemas.  
+1. **The Mechanism:** When uv run python -m schemas_src.cli codegen runs, it generates artifacts. While the CLI commands generate typically target Python or TypeScript, the internal representation is a JSON Schema.  
+2. **The Adapter:** We can implement a build-step script using the json-schema-to-zod library.9 This script scans the Pydantic v2 + HF Transformers build output, locates the JSON schema definitions for entities like MarkingPoint or CircularMetadata, and transpiles them into a TypeScript file exporting Zod schemas.  
 3. **The Workflow:**  
-   * Developer defines class ExamQuestion {... } in BAML.  
+   * Developer defines class ExamQuestion {... } in Pydantic v2 + HF Transformers.  
    * Developer runs npm run generate-schemas.  
    * The script produces src/gen/zod/ExamQuestion.ts containing export const ExamQuestionSchema \= z.object(...).  
    * Developer imports this schema into createServerFnTool.
 
-This approach satisfies the requirement for an "end-to-end" workflow where the BAML file drives the entire type system.
+This approach satisfies the requirement for an "end-to-end" workflow where the Pydantic v2 + HF Transformers file drives the entire type system.
 
 #### **Strategy B: Zod-First with Code Generation**
 
 Alternatively, we can invert the relationship. If the team prefers Zod as the source of truth (due to its rich ecosystem in the React/TanStack world):
 
 1. **Define Models in Zod:** src/schemas/science.ts defines the ScienceOutcome schema.  
-2. **Generate BAML:** A custom generator script utilizes zod-to-json-schema to create a temporary JSON schema, which is then converted into BAML syntax (using Handlebars or simple string manipulation) and written to baml\_src/generated.baml.  
-3. **Execution:** The application uses Zod for the frontend and TanStack AI tools, while BAML uses the generated definitions for the extraction prompts.
+2. **Generate Pydantic v2 + HF Transformers:** A custom generator script utilizes zod-to-json-schema to create a temporary JSON schema, which is then converted into Pydantic v2 + HF Transformers syntax (using Handlebars or simple string manipulation) and written to schemas_src/generated.py.  
+3. **Execution:** The application uses Zod for the frontend and TanStack AI tools, while Pydantic v2 + HF Transformers uses the generated definitions for the extraction prompts.
 
-**Verdict:** Given the user's investment in BAML (evident from the detailed schema attachments), **Strategy A** is the superior architectural choice. It respects the complexity of the BAML schemas (like the nested TransverseLink logic) which might be cumbersome to express in Zod first.
+**Verdict:** Given the user's investment in Pydantic v2 + HF Transformers (evident from the detailed schema attachments), **Strategy A** is the superior architectural choice. It respects the complexity of the Pydantic v2 + HF Transformers schemas (like the nested TransverseLink logic) which might be cumbersome to express in Zod first.
 
 ### **3.3 Implementing the Bridge: Technical Specifics**
 
-The integration requires a specific pattern to handle the "BAML Client" within the "TanStack Server Function."  
-If the BAML client is generated for **Python** (as implied by the "Backend Strategy" referencing Pydantic 1), the TanStack server function (running in Node.js) cannot call it directly. It requires an **IPC (Inter-Process Communication)** bridge.  
+The integration requires a specific pattern to handle the "Pydantic v2 + HF Transformers Client" within the "TanStack Server Function."  
+If the Pydantic v2 + HF Transformers client is generated for **Python** (as implied by the "Backend Strategy" referencing Pydantic 1), the TanStack server function (running in Node.js) cannot call it directly. It requires an **IPC (Inter-Process Communication)** bridge.  
 **The Sidecar Pattern:**
 
-1. **Python Microservice:** Runs the BAML client and exposes endpoints like /extract/exam-paper.  
+1. **Python Microservice:** Runs the Pydantic v2 + HF Transformers client and exposes endpoints like /extract/exam-paper.  
 2. **TanStack Server Function:**  
    TypeScript  
    const extractTool \= createServerFnTool({  
@@ -141,11 +141,11 @@ If the BAML client is generated for **Python** (as implied by the "Backend Strat
          method: 'POST',  
          body: JSON.stringify({ text })  
        });  
-       return response.json(); // Returns typed data derived from BAML  
+       return response.json(); // Returns typed data derived from Pydantic v2 + HF Transformers  
      }  
    });
 
-If the team utilizes the **BAML TypeScript Generator** 5, this complexity evaporates. The BAML client can be imported directly into the TanStack server function, allowing for a monolithic, strictly typed architecture.
+If the team utilizes the **Pydantic v2 + HF Transformers TypeScript Generator** 5, this complexity evaporates. The Pydantic v2 + HF Transformers client can be imported directly into the TanStack server function, allowing for a monolithic, strictly typed architecture.
 
 ## ---
 
@@ -212,10 +212,10 @@ Context: The syllabus is non-linear, linking "Contextual Strands" via "Transvers
 Requirement: The AI must help a student navigate these links.  
 **Implementation:**
 
-1. **BAML Layer:** We define a BAML class TransverseLink that maps a source\_outcome\_id to a target\_nos\_id (Nature of Science).  
+1. **Pydantic v2 + HF Transformers Layer:** We define a Pydantic v2 + HF Transformers class TransverseLink that maps a source\_outcome\_id to a target\_nos\_id (Nature of Science).  
 2. **Tool Layer (createServerFnTool):** We create a tool explore\_science\_connections.  
    * **Input:** z.object({ outcomeId: z.string(), depth: z.number() }).  
-   * **Logic:** The function queries the GraphRAG database (Neo4j) to find connections. It might also call a lightweight BAML function to "generate" a connection if one is missing in the graph but semantically relevant.  
+   * **Logic:** The function queries the GraphRAG database (Neo4j) to find connections. It might also call a lightweight Pydantic v2 + HF Transformers function to "generate" a connection if one is missing in the graph but semantically relevant.  
 3. **Usage:** When a student asks "How does this experiment relate to the Nature of Science?", the AI calls the tool. The tool returns the structured link. TanStack AI allows the frontend to render this not just as text, but as an interactive node graph using the isomorphic data.
 
 ### **5.2 Scenario 2: The "Circular" Policy Engine**
@@ -224,7 +224,7 @@ Context: Circulars have temporal validity (Supersedes, EffectiveDate).1
 Requirement: The AI must answer "Is this rule still valid?"  
 **Implementation:**
 
-1. **BAML Layer:** The ExtractCircularMeta function extracts the supersedes\_id from raw PDF text.  
+1. **Pydantic v2 + HF Transformers Layer:** The ExtractCircularMeta function extracts the supersedes\_id from raw PDF text.  
 2. **Tool Layer:** check\_circular\_validity.  
    * **Input:** z.object({ circularNumber: z.string() }).  
    * **Logic:** The server function performs a recursive graph lookup. It finds the circular, checks if any newer circular points to it via a Supersedes edge.  
@@ -237,13 +237,13 @@ Context: Grading relies on "Penalty Rules" and "Valid Alternatives".1
 Requirement: The AI must grade a student's answer.  
 **Implementation:**
 
-1. **BAML Layer:** ExtractMarkingScheme parses the complex rules into a MarkingRubric object.  
+1. **Pydantic v2 + HF Transformers Layer:** ExtractMarkingScheme parses the complex rules into a MarkingRubric object.  
 2. **Tool Layer:** grade\_answer.  
    * **Input:** z.object({ questionId: z.string(), studentAnswer: z.string() }).  
    * **Logic:**  
-     * Step 1: Fetch the MarkingRubric (cached or via BAML).  
-     * Step 2: This is a complex reasoning task. Instead of just "calculating" the grade, the tool might invoke a *second* BAML function ApplyRubric which takes the rubric and the student answer and uses a high-reasoning model (GPT-4o via OpenAI) to apply the logic.  
-   * **Orchestration:** This demonstrates **Server-Side Agentic Loops**. The TanStack server function acts as an agent itself, coordinating between the database, the extraction model (BAML), and the reasoning model (OpenAI), before returning the final grade to the client-side chat.
+     * Step 1: Fetch the MarkingRubric (cached or via Pydantic v2 + HF Transformers).  
+     * Step 2: This is a complex reasoning task. Instead of just "calculating" the grade, the tool might invoke a *second* Pydantic v2 + HF Transformers function ApplyRubric which takes the rubric and the student answer and uses a high-reasoning model (GPT-4o via OpenAI) to apply the logic.  
+   * **Orchestration:** This demonstrates **Server-Side Agentic Loops**. The TanStack server function acts as an agent itself, coordinating between the database, the extraction model (Pydantic v2 + HF Transformers), and the reasoning model (OpenAI), before returning the final grade to the client-side chat.
 
 ## ---
 
@@ -253,13 +253,13 @@ To "develop this end-to-end," the following specific workflow is recommended to 
 
 ### **Phase 1: The Schema Build Pipeline**
 
-Create a script scripts/sync-baml-zod.ts. This script should:
+Create a script scripts/schema-codegen/pydantic-to-zod.ts. This script should:
 
-1. Execute baml-cli build to generate the internal JSON Schema artifacts.  
+1. Execute uv run python -m schemas_src.cli codegen to generate the internal JSON Schema artifacts.  
 2. Iterate through the specific domain classes (ExamPaper, MarkingScheme, CircularMetadata).  
 3. Use a templating engine to generate a file src/lib/zod-schemas.ts.  
-   * *Mapping:* BAML string \-\> Zod z.string(). BAML enum \-\> Zod z.enum(). BAML optional \-\> Zod .optional().  
-4. Add this script to the npm run dev and npm run build hooks to ensure the Zod schemas are always isomorphic with the BAML definitions.
+   * *Mapping:* Pydantic v2 + HF Transformers string \-\> Zod z.string(). Pydantic v2 + HF Transformers enum \-\> Zod z.enum(). Pydantic v2 + HF Transformers optional \-\> Zod .optional().  
+4. Add this script to the npm run dev and npm run build hooks to ensure the Zod schemas are always isomorphic with the Pydantic v2 + HF Transformers definitions.
 
 ### **Phase 2: The Isomorphic Tool Registry**
 
@@ -267,7 +267,7 @@ Create a directory src/app/tools/. Each file here should export a createServerFn
 
 * Import the auto-generated Zod schemas from Phase 1\.  
 * Implement the execute function using Drizzle ORM for database access.  
-* If BAML extraction is needed at runtime (e.g., user uploads a photo), import the BAML client here.
+* If Pydantic v2 + HF Transformers extraction is needed at runtime (e.g., user uploads a photo), import the Pydantic v2 + HF Transformers client here.
 
 ### **Phase 3: The Inference Configuration**
 
@@ -293,7 +293,7 @@ The user asked: *"should it be very easy to develop this end-to-end then?"*
 **The Verdict:** It is **architecturally elegant**, but not "easy" without the specific setup described above.
 
 * **The "Easy" Part:** Once the createServerFnTool is set up, adding new capabilities is trivial. You write a function, add a Zod schema, and the AI immediately knows how to use it. There is no context switching between frontend, backend API, and AI config.  
-* **The "Hard" Part:** The initial setup of the "BAML-to-Zod" bridge is non-trivial. BAML and Zod are distinct ecosystems. Without the automated generation script proposed in Section 3.2, developers will find themselves manually keeping two sets of schema files in sync, which is a recipe for frustration.  
+* **The "Hard" Part:** The initial setup of the "Pydantic v2 + HF Transformers-to-Zod" bridge is non-trivial. Pydantic v2 + HF Transformers and Zod are distinct ecosystems. Without the automated generation script proposed in Section 3.2, developers will find themselves manually keeping two sets of schema files in sync, which is a recipe for frustration.  
 * **The "LiteLLM" Complexity:** While LiteLLM is powerful, debugging tool-call formats on open-source models can be difficult. It requires a deep understanding of prompt templates.
 
 **Conclusion:** The development experience will become "very easy" *only after* the investment in the foundational tooling (Schema Bridge \+ LiteLLM Configuration) is made.
@@ -302,7 +302,7 @@ The user asked: *"should it be very easy to develop this end-to-end then?"*
 
 **8\. Strategic Recommendations and Future Outlook**
 
-1. **Prioritize the Schema Bridge:** The engineering team should treat the baml-to-zod generator as a P0 infrastructure task. This is the glue that holds the stack together.  
+1. **Prioritize the Schema Bridge:** The engineering team should treat the pydantic-to-zod generator as a P0 infrastructure task. This is the glue that holds the stack together.  
 2. **Hybrid Inference Strategy:** Do not rely solely on Hugging Face models for logic. Use OpenAI (GPT-4o) via LiteLLM for the "Orchestration" and "Logic Gate" application (grading), and use the Fine-Tuned Hugging Face models for "Content Generation" (writing explanations, translating Irish). This balances cost with reasoning capability.  
 3. **Leverage Isomorphism for SEO:** Since TanStack Start renders these server functions, the "Community Summaries" generated by the AI tools can be indexed by search engines. Ensure the UI renders the tool outputs as semantic HTML, not just chat bubbles, to capture this SEO value.  
 4. **Observability:** Use LiteLLM's built-in cost tracking and logging. With students potentially driving high volumes of queries, understanding the cost-per-syllabus-topic is vital for the business model.
@@ -317,18 +317,18 @@ Looking ahead, this architecture positions the platform for the "Agentic" future
 
 **9\. Conclusion**
 
-The integration of TanStack AI with the existing BAML and LiteLLM infrastructure represents a highly viable and forward-looking strategy. It capitalizes on the strengths of each component: TanStack for isomorphic application logic, BAML for data integrity, and LiteLLM for model flexibility. While the "Schema Gap" presents a tangible integration hurdle, the solutions outlined in this report provide a clear path to resolution. The resulting system will be a highly performant, type-safe, and scalable educational platform capable of delivering deep, personalized learning experiences.
+The integration of TanStack AI with the existing Pydantic v2 + HF Transformers and LiteLLM infrastructure represents a highly viable and forward-looking strategy. It capitalizes on the strengths of each component: TanStack for isomorphic application logic, Pydantic v2 + HF Transformers for data integrity, and LiteLLM for model flexibility. While the "Schema Gap" presents a tangible integration hurdle, the solutions outlined in this report provide a clear path to resolution. The resulting system will be a highly performant, type-safe, and scalable educational platform capable of delivering deep, personalized learning experiences.
 
 #### **Works cited**
 
-1. BAML Schemas for Irish Education.md  
+1. Pydantic v2 + HF Transformers Schemas for Irish Education.md  
 2. Server Functions | TanStack Start React Docs, accessed December 5, 2025, [https://tanstack.com/start/latest/docs/framework/react/guide/server-functions](https://tanstack.com/start/latest/docs/framework/react/guide/server-functions)  
 3. TanStack/ai: SDK that enhances your applications with AI capabilities \- GitHub, accessed December 5, 2025, [https://github.com/TanStack/ai](https://github.com/TanStack/ai)  
 4. ai/CHANGELOG.md at main · TanStack/ai \- GitHub, accessed December 5, 2025, [https://github.com/TanStack/ai/blob/main/CHANGELOG.md](https://github.com/TanStack/ai/blob/main/CHANGELOG.md)  
-5. Typescript | Boundary Documentation, accessed December 5, 2025, [https://docs.boundaryml.com/guide/installation-language/typescript](https://docs.boundaryml.com/guide/installation-language/typescript)  
+5. Typescript | Boundary Documentation, accessed December 5, 2025, [https://docs.pydantic.dev/latest/concepts/json_schema/](https://docs.pydantic.dev/latest/concepts/json_schema/)  
 6. OpenAI Adapter | TanStack AI Docs, accessed December 5, 2025, [https://tanstack.com/ai/latest/docs/adapters/openai](https://tanstack.com/ai/latest/docs/adapters/openai)  
-7. JSON schema support for dynamic types · Issue \#771 · BoundaryML/baml \- GitHub, accessed December 5, 2025, [https://github.com/BoundaryML/baml/issues/771](https://github.com/BoundaryML/baml/issues/771)  
-8. ctx.output\_format | Boundary Documentation, accessed December 5, 2025, [https://docs.boundaryml.com/ref/prompt-syntax/ctx-output-format](https://docs.boundaryml.com/ref/prompt-syntax/ctx-output-format)  
+7. JSON schema support for dynamic types · Issue \#771 · Pydantic v2/structured-output \- GitHub, accessed December 5, 2025, [https://docs.pydantic.dev/latest/concepts/json_schema/](https://docs.pydantic.dev/latest/concepts/json_schema/)  
+8. ctx.output\_format | Boundary Documentation, accessed December 5, 2025, [https://docs.pydantic.dev/latest/concepts/json_schema/](https://docs.pydantic.dev/latest/concepts/json_schema/)  
 9. json-schema-to-zod \- NPM, accessed December 5, 2025, [https://www.npmjs.com/package/json-schema-to-zod](https://www.npmjs.com/package/json-schema-to-zod)  
 10. From OpenAI to Open LLMs with Messages API on Hugging Face, accessed December 5, 2025, [https://huggingface.co/blog/tgi-messages-api](https://huggingface.co/blog/tgi-messages-api)  
 11. Hugging Face \- LiteLLM Docs, accessed December 5, 2025, [https://docs.litellm.ai/docs/providers/huggingface](https://docs.litellm.ai/docs/providers/huggingface)

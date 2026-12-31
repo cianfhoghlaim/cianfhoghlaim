@@ -26,7 +26,7 @@ The 24 parties are enumerated in
 ``dlt_sources/official_media_cianchosaint/fixtures/allowlist_parties.yaml``
 and tracked in ``_registry.py``. Every party is a subclass of
 ``PoliticalPartyPipelineBase`` (in ``_base.py``) and ships a
-``press_releases`` resource (the BAML-extracted entry point).
+``press_releases`` resource (the Pydantic v2-extracted entry point).
 
 Honours ``USE_LOCAL_SCRAPES=true`` falling back to
 ``stedding/ingest_queue/<jurisdiction>/<party>/``.
@@ -35,8 +35,7 @@ from __future__ import annotations
 
 import dlt
 
-import dlt_sources
-from dlt_sources.common.site_crawler import crawl_site
+from ...common.site_crawler import crawl_site
 
 
 def _crawl_source(*args, **kwargs):

@@ -33,7 +33,7 @@
 #   - BIEP Dives: 4 saved MotherDuck Dives under `dives/`
 #     (lc_syllabus_topics + lc_exam_difficulty + lc_marking_complexity +
 #     gov_circulars_archive) — the 4 BIEP MotherDuck Flights
-#   - BIEP Flights: scheduled Python jobs that backfill BAML rows
+#   - BIEP Flights: scheduled Python jobs that backfill structured-extraction rows
 #     onto the `cianfhoghlaim.lc.*` MotherDuck schemas
 #   - CocoIndex vector targets: 7 v1 CocoIndex Apps fan out to both
 #     MotherDuck (BIEP structured tables) AND LanceDB (vector embeddings)

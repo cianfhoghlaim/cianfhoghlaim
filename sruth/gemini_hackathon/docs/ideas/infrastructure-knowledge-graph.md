@@ -14,7 +14,7 @@ This report compares `taighde_bonneagar/00-infra-overview/ARCHITECTURE.md`, `tai
 | Feature | Infra Architecture | DuckLake Platform | EdTech Backend |
 |---------|-------------------|-------------------|----------------|
 | **Core Storage** | Docker Volumes / Registry | S3 (MinIO/R2) / Parquet / Lance | FalkorDB / Graphiti / Cognee |
-| **Data Processing** | Dagger Pipelines | SQLMesh / dbt / Ibis | Cocoindex / BAML |
+| **Data Processing** | Dagger Pipelines | SQLMesh / dbt / Ibis | Cocoindex / Pydantic v2 + HF Transformers |
 | **Logic Layer** | Komodo Orchestration | Lakekeeper (Iceberg) | Cognee (OWL) / Graphiti (Temporal) |
 | **State** | Ansible / Pulumi | SQLMesh State | Graphiti Episodic Memory |
 

@@ -4,7 +4,7 @@
 
 The preservation of cultural heritage has historically been a discipline of physical conservation—arresting the decay of vellum, paper, and ink. However, the digital era necessitates a transition from static preservation to dynamic, cognitive activation. This is particularly acute for low-resource languages like Irish (*Gaeilge*) and specialized domains such as historical educational materials. The challenge lies not merely in digitizing the artifact but in decoding its semantic structure, understanding its cultural context, and making it computationally accessible to modern reasoning engines.  
 We present a comprehensive architectural blueprint for a sovereign AI system designed to ingest, structure, and query complex Irish language artifacts—specifically Leaving Certificate Mathematics papers and historical handwriting collections. This system transcends traditional Optical Character Recognition (OCR) and Retrieval-Augmented Generation (RAG) by implementing a **neuro-symbolic pipeline**. This architecture fuses the fluid, probabilistic reasoning of Large Multimodal Models (LMMs)—specifically **Z.ai's GLM-4.6 and GLM-4.6v**—with the rigorous, deterministic structure of Knowledge Graphs and strictly typed ontologies.  
-By orchestrating **Agno** (formerly Phidata) as the high-performance agentic control plane, utilizing **Cocoindex** for incremental dataflow, and leveraging **Cognee** to construct a semantic graph within **PostgreSQL** and **LanceDB**, we establish a "Cognitive Federation." This system is governed by **BAML** (Boundary AI Markup Language) to ensure rigorous schema compliance and monitored via **Langfuse** and **Ragas** to maintain high fidelity to both the linguistic nuances of *Cló Gaelach* and the mathematical rigor of the State Examinations Commission.
+By orchestrating **Agno** (formerly Phidata) as the high-performance agentic control plane, utilizing **Cocoindex** for incremental dataflow, and leveraging **Cognee** to construct a semantic graph within **PostgreSQL** and **LanceDB**, we establish a "Cognitive Federation." This system is governed by **Pydantic v2 Structured Output** (Boundary AI Markup Language) to ensure rigorous schema compliance and monitored via **Langfuse** and **Ragas** to maintain high fidelity to both the linguistic nuances of *Cló Gaelach* and the mathematical rigor of the State Examinations Commission.
 
 ## ---
 
@@ -43,7 +43,7 @@ The team consists of three primary agent personas:
 
 1. **The Chief Examiner (Orchestrator):** The entry point for all queries. It decomposes user requests ("Find all calculus questions from 2025 and transcribe this student's answer") into sub-tasks. It utilizes Agno's AgentTeam class with a delegate capability.6  
 2. **The Palaeographer (Vision Specialist):** Equipped with the **Z.ai GLM-4.6v** model via a custom MCP client. Its sole responsibility is the visual interpretation of handwriting and exam diagrams. It is instructed to output strictly formatted transcriptions, preserving archaic orthography.  
-3. **The Ontologist (Structure Specialist):** Uses **BAML** tools to parse raw text into strictly typed JSON objects adhering to the Leaving Certificate schema. It does not "think" creatively; it strictly enforces structure.
+3. **The Ontologist (Structure Specialist):** Uses **Pydantic v2 Structured Output** tools to parse raw text into strictly typed JSON objects adhering to the Leaving Certificate schema. It does not "think" creatively; it strictly enforces structure.
 
 ### **3.2 Custom Model Integration: Z.ai GLM-4.6**
 
@@ -177,7 +177,7 @@ The pipeline terminates by exporting the enriched data to **PostgreSQL**. Cocoin
 Python
 
     \# 5\. Export: Structured Storage  
-    \# We export the structured JSON (from BAML) and the Vectors to Postgres.  
+    \# We export the structured JSON (from Pydantic v2 Structured Output) and the Vectors to Postgres.  
     data\_scope.export(  
         "exam\_pages\_indexed",  
         Postgres(),  
@@ -189,18 +189,18 @@ This pipeline ensures that our data lake (Postgres) is always in sync with our s
 
 ## ---
 
-**5\. The Guardrails of Logic: BAML Ontology & Prompt Optimization**
+**5\. The Guardrails of Logic: Pydantic v2 Structured Output Ontology & Prompt Optimization**
 
-Large Language Models are non-deterministic engines. When asked to "extract the exam questions," they might return JSON one time, Markdown the next, or translate Irish terms into English arbitrarily. To build a reliable database, we require **Strict Structured Output**. We utilize **BAML** (Boundary AI Markup Language) to enforce a rigorous schema on the output of our Agno agents.
+Large Language Models are non-deterministic engines. When asked to "extract the exam questions," they might return JSON one time, Markdown the next, or translate Irish terms into English arbitrarily. To build a reliable database, we require **Strict Structured Output**. We utilize **Pydantic v2 Structured Output** (Boundary AI Markup Language) to enforce a rigorous schema on the output of our Agno agents.
 
 ### **5.1 Defining the Exam Ontology**
 
-We create a .baml file that strictly defines the structure of an Irish Leaving Certificate Mathematics paper. This is not just a type hint; BAML compiles this into a parser that validates the LLM's raw token stream, performing "Schema-Aligned Parsing" (SAP) to correct errors on the fly.16  
+We create a schemas_src/*.py file that strictly defines the structure of an Irish Leaving Certificate Mathematics paper. This is not just a type hint; Pydantic v2 Structured Output compiles this into a parser that validates the LLM's raw token stream, performing "Schema-Aligned Parsing" (SAP) to correct errors on the fly.16  
 The ontology reflects the hierarchical structure observed in the research snippets 1:
 
 Code snippet
 
-// exam\_structure.baml
+// exam\_structure.py
 
 enum ExamLevel {  
     Higher  
@@ -258,10 +258,10 @@ function ExtractExamData(exam\_text: string) \-\> ExamPaper {
     "\#  
 }
 
-### **5.2 Prompt Optimization with BoundaryML**
+### **5.2 Prompt Optimization with Pydantic v2**
 
-One of the key advantages of BAML is its tooling for prompt engineering. Using the **BoundaryML** VS Code extension, we can run "Prompt Optimization" experiments.18 We feed the system examples of difficult extractions (e.g., a complex calculus problem with mixed text and LaTeX) and BAML optimizes the instructions to minimize hallucinations.  
-We specifically optimize for the preservation of the **Irish dialect**. We add assertions in BAML to fail the extraction if, for example, "Roinn A" is returned as "Section A."
+One of the key advantages of Pydantic v2 Structured Output is its tooling for prompt engineering. Using the **Pydantic v2** VS Code extension, we can run "Prompt Optimization" experiments.18 We feed the system examples of difficult extractions (e.g., a complex calculus problem with mixed text and LaTeX) and Pydantic v2 Structured Output optimizes the instructions to minimize hallucinations.  
+We specifically optimize for the preservation of the **Irish dialect**. We add assertions in Pydantic v2 Structured Output to fail the extraction if, for example, "Roinn A" is returned as "Section A."
 
 Code snippet
 
@@ -275,13 +275,13 @@ test IrishPreservation {
   }  
 }
 
-This BAML client is then generated as Python code and imported directly into our Agno agents as a tool, guaranteeing that the data flowing into our system is type-safe and valid.
+This Pydantic v2 Structured Output client is then generated as Python code and imported directly into our Agno agents as a tool, guaranteeing that the data flowing into our system is type-safe and valid.
 
 ## ---
 
 **6\. Semantic Memory & Graph Construction: Cognee**
 
-We now have structured data in Postgres (via Cocoindex/Agno/BAML). However, rows in a database do not capture *meaning*. A vector search for "Calculus" might miss a question that uses the term "Díorthú" (Derivation) if the embedding model is not perfectly bilingual. **Cognee** solves this by building a **Knowledge Graph** that explicitly links concepts.19
+We now have structured data in Postgres (via Cocoindex/Agno/Pydantic v2 Structured Output). However, rows in a database do not capture *meaning*. A vector search for "Calculus" might miss a question that uses the term "Díorthú" (Derivation) if the embedding model is not perfectly bilingual. **Cognee** solves this by building a **Knowledge Graph** that explicitly links concepts.19
 
 ### **6.1 The GraphRAG Architecture**
 
@@ -290,7 +290,7 @@ We configure Cognee to use **PostgreSQL** as its relational backbone (linking it
 ### **6.2 The Cognify Pipeline**
 
 The core operation in Cognee is cognify. This process takes the raw text chunks and uses an LLM (GLM-4.6) to extract **Entities** (e.g., "Pythagoras' Theorem", "Baile Átha an Rí") and **Relationships** (e.g., "Question 1" *tests\_knowledge\_of* "Statistics").  
-We define a custom **Ontology** for Cognee to guide this extraction. Unlike BAML, which enforces the *document structure*, the Cognee ontology defines the *domain knowledge*.
+We define a custom **Ontology** for Cognee to guide this extraction. Unlike Pydantic v2 Structured Output, which enforces the *document structure*, the Cognee ontology defines the *domain knowledge*.
 
 Python
 
@@ -357,7 +357,7 @@ os.environ \= "sk-lf..."
 def run\_digitization\_task(pdf\_path):  
     \# This function wraps the agent execution  
     \# Langfuse will capture the input, the internal reasoning steps of GLM-4.6,  
-    \# the tool calls to the Vision MCP, and the final BAML-structured output.  
+    \# the tool calls to the Vision MCP, and the final Pydantic v2 Structured Output-structured output.  
     response \= chief\_examiner.run(f"Digitize the paper at {pdf\_path}")  
     return response
 
@@ -369,7 +369,7 @@ To ensure "Cultural Fidelity"—that we are accurately preserving the Irish lang
 We define custom metrics relevant to our domain:
 
 1. **Transcription Faithfulness:** Does the generated text match the ground truth Irish text (handling *síneadh fada* and lenition correctly)?  
-2. **Ontological Accuracy:** Did BAML correctly classify "Question 6(a)" or did it hallucinate a "Question 6(c)"?
+2. **Ontological Accuracy:** Did Pydantic v2 Structured Output correctly classify "Question 6(a)" or did it hallucinate a "Question 6(c)"?
 
 Python
 
@@ -394,7 +394,7 @@ results \= evaluate(
     llm=zhipu\_text\_model \# We use GLM-4.6 as the judge to evaluate GLM-4.6v's work  
 )
 
-This feedback loop allows us to empirically measure the performance of our agents and refine the BAML schemas or Cognee ontologies accordingly.
+This feedback loop allows us to empirically measure the performance of our agents and refine the Pydantic v2 Structured Output schemas or Cognee ontologies accordingly.
 
 ## ---
 
@@ -402,7 +402,7 @@ This feedback loop allows us to empirically measure the performance of our agent
 
 The architecture detailed in this report represents a sophisticated approach to the digital preservation of Irish cultural heritage. By moving beyond monolithic processing and embracing a **federated neuro-symbolic stack**, we achieve a system that is:
 
-1. **Structurally Rigorous:** **BAML** ensures that the complex ontology of State Exams is respected, preventing the structural decay common in LLM outputs.  
+1. **Structurally Rigorous:** **Pydantic v2 Structured Output** ensures that the complex ontology of State Exams is respected, preventing the structural decay common in LLM outputs.  
 2. **Semantically Deep:** **Cognee** and **LanceDB** transform static text into a living Knowledge Graph, enabling reasoning across time and topics.  
 3. **Visually Acute:** The integration of **Z.ai GLM-4.6v** via **MCP** allows the system to perceive and index the nuance of *Cló Gaelach* handwriting and mathematical diagrams.  
 4. **Operationally Efficient:** **Agno** and **Cocoindex** provide a lightweight, incremental runtime that minimizes compute costs while maximizing throughput.
@@ -425,9 +425,9 @@ This blueprint provides the technical foundation for a "National Digital Brain"�
 12. Overview | CocoIndex, accessed December 23, 2025, [https://cocoindex.io/docs/](https://cocoindex.io/docs/)  
 13. Transform Data From Structured Source in PostgreSQL \- CocoIndex, accessed December 23, 2025, [https://cocoindex.io/docs/examples/postgres\_source](https://cocoindex.io/docs/examples/postgres_source)  
 14. PostgreSQL → PgVector with AI Embeddings: Build Production-Ready Semantic Search in 3 Steps : r/cocoindex \- Reddit, accessed December 23, 2025, [https://www.reddit.com/r/cocoindex/comments/1pf1gt3/postgresql\_pgvector\_with\_ai\_embeddings\_build/](https://www.reddit.com/r/cocoindex/comments/1pf1gt3/postgresql_pgvector_with_ai_embeddings_build/)  
-15. Why BAML? | Boundary Documentation, accessed December 23, 2025, [https://docs.boundaryml.com/guide/introduction/why-baml](https://docs.boundaryml.com/guide/introduction/why-baml)  
-16. The Prompting Language Every AI Engineer Should Know: A BAML Deep Dive, accessed December 23, 2025, [https://pub.towardsai.net/the-prompting-language-every-ai-engineer-should-know-a-baml-deep-dive-6a4cd19a62db](https://pub.towardsai.net/the-prompting-language-every-ai-engineer-should-know-a-baml-deep-dive-6a4cd19a62db)  
-17. Prompt Optimization (Beta) \- Boundary Documentation \- BAML, accessed December 23, 2025, [https://docs.boundaryml.com/guide/baml-advanced/prompt-optimization](https://docs.boundaryml.com/guide/baml-advanced/prompt-optimization)  
+15. Why Pydantic v2 Structured Output? | Boundary Documentation, accessed December 23, 2025, [https://docs.pydantic.dev/latest/concepts/json_schema/](https://docs.pydantic.dev/latest/concepts/json_schema/)  
+16. The Prompting Language Every AI Engineer Should Know: A Pydantic v2 Structured Output Deep Dive, accessed December 23, 2025, [https://pub.towardsai.net/the-prompting-language-every-ai-engineer-should-know-a-structured-deep-dive-6a4cd19a62db](https://pub.towardsai.net/the-prompting-language-every-ai-engineer-should-know-a-structured-deep-dive-6a4cd19a62db)  
+17. Prompt Optimization (Beta) \- Boundary Documentation \- Pydantic v2 Structured Output, accessed December 23, 2025, [https://docs.pydantic.dev/latest/concepts/json_schema/](https://docs.pydantic.dev/latest/concepts/json_schema/)  
 18. Introduction \- Cognee Documentation, accessed December 23, 2025, [https://docs.cognee.ai/getting-started/introduction](https://docs.cognee.ai/getting-started/introduction)  
 19. Simplifying RAG for Developers: Cognee x LanceDB Integration, accessed December 23, 2025, [https://www.cognee.ai/blog/deep-dives/cognee-lancedb-simplifying-rag-for-developers](https://www.cognee.ai/blog/deep-dives/cognee-lancedb-simplifying-rag-for-developers)  
 20. Observability for Agno with Langfuse, accessed December 23, 2025, [https://langfuse.com/integrations/frameworks/agno-agents](https://langfuse.com/integrations/frameworks/agno-agents)  

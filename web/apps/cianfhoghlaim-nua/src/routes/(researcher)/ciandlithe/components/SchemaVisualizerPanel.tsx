@@ -68,7 +68,7 @@ interface Props {
 const SWIMLANE_META: Array<{ id: string; label: string; desc: string }> = [
   { id: "catalog_custody", label: "1. Catalog & SHA-256 Custody", desc: "Case index, hash-chain & sightings" },
   { id: "evidence_extracted", label: "2. Evidence & Multimodal Spans", desc: "Artifacts, OCR/ASR spans, emails, DR" },
-  { id: "litigation_ledgers", label: "3. Tier-3 Labeling & Ledgers", desc: "BAML labels, entities, claims, damages" },
+  { id: "litigation_ledgers", label: "3. Tier-3 Labeling & Ledgers", desc: "Pydantic labels, entities, claims, damages" },
   { id: "human_review", label: "4. Human Review (HITL)", desc: "Analyst sign-off annotations" },
 ];
 

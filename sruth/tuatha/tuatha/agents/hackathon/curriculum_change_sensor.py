@@ -7,7 +7,7 @@ Dagster sensor that watches the NCCA + AQA + SQA + WJEC + CCEA + IoM
 
 Per the BIEP v3 5-phase re-run (canonical order):
 
-  1. ``baml_re_extract`` — re-run ``Generate<Subject>QuestPack``
+  1. ``structured_re_extract`` — re-run ``Generate<Subject>QuestPack``
   2. ``cocoindex_v1_re_embed`` — re-run the per_subject CocoIndex App
   3. ``cognee_cognify`` — cognify the new syllabus into the
      ``cianfhoghlaim_<subject>`` Cognee dataset
@@ -159,7 +159,7 @@ SUBJECTS_PER_JURISDICTION: dict[str, tuple[str, ...]] = {
 
 
 BIEP_V3_PHASES: tuple[str, ...] = (
-    "baml_re_extract",
+    "structured_re_extract",
     "cocoindex_v1_re_embed",
     "cognee_cognify",
     "graphiti_temporal_memory",
@@ -176,7 +176,7 @@ _wire = build_wire(
     ncca_subject="curriculum_change_sensor",
     module_slug="curriculum_change_sensor",
     display_name="Curriculum Change Sensor",
-    baml_prefix="CurrChgSens",
+    schema_prefix="CurrChgSens",
     langfuse_trace_name="agent.curriculum_change_sensor.<verb>",
     cognee_dataset="cianfhoghlaim_curriculum_change_sensor",
     letta_agent_id="cianfhoghlaim-curriculum-change-sensor-agent",
@@ -210,7 +210,7 @@ def _build_agent() -> Any:
             "6 canonical jurisdiction curriculum websites for syllabus "
             "changes. When a change is detected, you fire the "
             "SequentialAgent to update the per-jurisdiction syllabus "
-            "DLT sources + the per-subject BAML contracts + the "
+            "DLT sources + the per-subject Pydantic v2 contracts + the "
             "per-subject agents. LANGUAGE: English only."
         ),
         output_key="curriculum_change_sensor_response",
@@ -251,12 +251,12 @@ class PdfChange:
 
 @dataclass(frozen=True)
 class QuestPack:
-    """The typed output of the ``Generate<Subject>QuestPack`` BAML function.
+    """The typed output of the ``Generate<Subject>QuestPack`` Pydantic v2 function.
 
-    Mirrors the canonical shape of the BAML ``Generate<Subject>QuestPack``
+    Mirrors the canonical shape of the Pydantic v2 ``Generate<Subject>QuestPack``
     contract (the contract itself is added by the Phase 1 per-subject
-    BAML work — the dataclass is the offline-dev fallback so the
-    sensor can be exercised without a live BAML runtime).
+    Pydantic v2 work — the dataclass is the offline-dev fallback so the
+    sensor can be exercised without a live Pydantic v2 runtime).
     """
 
     subject: str
@@ -479,7 +479,7 @@ async def run_biep_v3_rerun(
 
     Phases (in canonical order):
 
-      1. ``baml_re_extract`` — re-run ``Generate<Subject>QuestPack``
+      1. ``structured_re_extract`` — re-run ``Generate<Subject>QuestPack``
       2. ``cocoindex_v1_re_embed`` — re-run the per_subject CocoIndex App
       3. ``cognee_cognify`` — cognify the new syllabus into Cognee
       4. ``graphiti_temporal_memory`` — write to Graphiti
@@ -551,7 +551,7 @@ async def run_sensor_cycle(
          b. Run the BIEP v3 5-phase re-run.
          c. Look up the ``prior`` + ``new`` ``QuestPack`` for the
             ``(jurisdiction, subject)`` pair (the ``new`` pack is the
-            output of the Phase 1 ``baml_re_extract`` step).
+            output of the Phase 1 ``structured_re_extract`` step).
          d. Compute the ``QuestPackDiff`` and, if ``has_change``,
             issue a new ``SkillTreeBadgeDraft`` with
             ``version=<new_pdf_hash>``.
@@ -619,7 +619,7 @@ def _build_arg_parser() -> argparse.ArgumentParser:
     """Build the canonical CLI argument parser.
 
     ``--dry-run`` is the default; ``--live`` flips the flag off and
-    routes through the real Firecrawl MCP + BAML + Cognee stack.
+    routes through the real Firecrawl MCP + Pydantic v2 + Cognee stack.
     """
     parser = argparse.ArgumentParser(
         prog="tuatha-curriculum-change-sensor",
@@ -636,13 +636,13 @@ def _build_arg_parser() -> argparse.ArgumentParser:
         "--dry-run",
         action="store_true",
         default=True,
-        help="Run in offline dev mode (no Firecrawl / BAML calls).",
+        help="Run in offline dev mode (no Firecrawl / Pydantic v2 calls).",
     )
     parser.add_argument(
         "--live",
         action="store_false",
         dest="dry_run",
-        help="Hit the live Firecrawl MCP + BAML + Cognee stack.",
+        help="Hit the live Firecrawl MCP + Pydantic v2 + Cognee stack.",
     )
     parser.add_argument(
         "--jurisdiction",

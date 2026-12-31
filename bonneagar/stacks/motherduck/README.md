@@ -24,7 +24,7 @@ python ./flights/lc_syllabus_topics_flight.py
 | Surface | Where | What |
 |:--|:--|:--|
 | BIEP Dives (4) | `bonneagar/stacks/motherduck/dives/` | Saved MotherDuck Dives (lc_syllabus_topics, lc_exam_difficulty, lc_marking_complexity, gov_circulars_archive) |
-| BIEP Flights | `bonneagar/stacks/motherduck/flights/` | Scheduled Python jobs that backfill BAML rows onto the `cianfhoghlaim.lc.*` schemas |
+| BIEP Flights | `bonneagar/stacks/motherduck/flights/` | Scheduled Python jobs that backfill Pydantic v2 + HF Transformers rows onto the `cianfhoghlaim.lc.*` schemas |
 | CocoIndex vector targets | `bonneagar/stacks/lancedb/` | 7 v1 CocoIndex Apps fan out to BOTH MotherDuck (structured) AND LanceDB (vectors) |
 
 ## Bring-up token round-trip

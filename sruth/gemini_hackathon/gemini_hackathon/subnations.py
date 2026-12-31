@@ -39,7 +39,7 @@ SUBNATIONS: tuple[dict, ...] = (
         "phase": "active",
         "stage_default": "scoil_sinsearach",
         "dlt_source_module": "dlt_pipelines.ireland",
-        "baml_extracts_module": "baml_extracts_education.stages.senior_cycle",
+        "schemas_src_module": "schemas_src/extractors.stages.senior_cycle",
         "themes_key": "ncca",
     },
     {
@@ -52,7 +52,7 @@ SUBNATIONS: tuple[dict, ...] = (
         "phase": "active",
         "stage_default": "scoil_sinsearach",
         "dlt_source_module": "dlt_pipelines.england",
-        "baml_extracts_module": "baml_extracts_education.stages.senior_cycle",
+        "schemas_src_module": "schemas_src/extractors.stages.senior_cycle",
         "themes_key": "aqa",  # primary English awarding body (also OCR + Pearson)
     },
     {
@@ -65,7 +65,7 @@ SUBNATIONS: tuple[dict, ...] = (
         "phase": "phase_2",
         "stage_default": "scoil_sinsearach",
         "dlt_source_module": "(deferred)",
-        "baml_extracts_module": "(deferred)",
+        "schemas_src_module": "(deferred)",
         "themes_key": "ccea",
     },
     {
@@ -78,7 +78,7 @@ SUBNATIONS: tuple[dict, ...] = (
         "phase": "phase_2",
         "stage_default": "scoil_sinsearach",
         "dlt_source_module": "(deferred)",
-        "baml_extracts_module": "(deferred)",
+        "schemas_src_module": "(deferred)",
         "themes_key": "wjec",
     },
     {
@@ -91,7 +91,7 @@ SUBNATIONS: tuple[dict, ...] = (
         "phase": "phase_2",
         "stage_default": "scoil_sinsearach",
         "dlt_source_module": "(deferred)",
-        "baml_extracts_module": "(deferred)",
+        "schemas_src_module": "(deferred)",
         "themes_key": "sqa",
     },
     {
@@ -104,7 +104,7 @@ SUBNATIONS: tuple[dict, ...] = (
         "phase": "phase_2",
         "stage_default": "meanscoil",  # IoM is mid-jurisdiction
         "dlt_source_module": "(deferred)",
-        "baml_extracts_module": "(deferred)",
+        "schemas_src_module": "(deferred)",
         "themes_key": "iom",
     },
 )

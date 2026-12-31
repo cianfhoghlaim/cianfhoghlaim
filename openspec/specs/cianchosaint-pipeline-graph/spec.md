@@ -3,7 +3,7 @@
 ## Purpose
 
 `cianchosaint-pipeline-graph` is the capability that visualises the
-5-stage Cianchosaint pipeline (DLT source → BAML extraction →
+5-stage Cianchosaint pipeline (DLT source → Pydantic v2 Structured Output extraction →
 CocoIndex v1 embedding → LanceDB / DuckLake target → AG-UI consumer)
 as an interactive per-persona graph for analysts, lawyers, judges,
 and oversight officers. The capability ships:
@@ -67,7 +67,7 @@ The component SHALL satisfy:
    per-source latency + per-source extraction pass-rate from the
    Convex `vlmPipelineDashboard` table via `useQuery` from
    `convex/react` (the wholesale-copied Cianfhoghlaim pattern).
-2. Render 5 stage nodes (DLT source → BAML extraction → CocoIndex v1
+2. Render 5 stage nodes (DLT source → Pydantic v2 Structured Output extraction → CocoIndex v1
    embedding → LanceDB / DuckLake target → AG-UI consumer) with
    per-source labels attached to each stage.
 3. Render per-source VLM model + OCR confidence + extraction
@@ -91,7 +91,7 @@ The component file SHALL be valid TypeScript parseable by
 - **WHEN** the operator mounts `<PipelineGraph persona="analyst" />`
   in any of the 8 per-persona web apps
 - **THEN** the component SHALL render exactly 5 stage nodes with
-  the per-stage labels (`DLT source`, `BAML extraction`,
+  the per-stage labels (`DLT source`, `Pydantic v2 Structured Output extraction`,
   `CocoIndex v1 embedding`, `LanceDB / DuckLake target`,
   `AG-UI consumer`)
 

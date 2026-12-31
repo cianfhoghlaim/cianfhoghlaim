@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Layer 3: ingest 8 cianfhoghlaim-scope Cognee clusters.
 # Per the 2026-08-15-knowledge-sync-loop-v1 change (Layers 1-5) +
-# the 2026-08-15-baml-sync-loop-v1 change (Layer 7) +
+# the 2026-08-15-structured-schema-sync-loop-v1 change (Layer 7) +
 # the 2026-08-15-stacks-sync-loop-v1 change (Layer 8) +
 # the 2026-08-15-agent-definitions-sync-loop-v1 change (Layer 10) +
 # the 2026-08-15-notebooks-sync-loop-v1 change (Layer 11) +
@@ -9,7 +9,7 @@
 #
 # 8 cianfhoghlaim-scope clusters:
 #   1. openspec_changes    -- 78 in cianfhoghlaim/openspec/changes/ + 4 in cwd openspec/changes/
-#   2. baml_schemas        -- 334 .baml files in baml_src/
+#   2. structured_schemas  -- Pydantic v2 models & extractors in schemas_src/
 #   3. dagster_assets      -- 89 .py files in orchestration/defs/
 #   4. agents              -- 168 .py files in agents/
 #   5. dlt_sources         -- 2173 .py files in dlt_sources/
@@ -19,7 +19,7 @@
 #
 # Per-cluster sub-tasks:
 #   mise run sync:cognee:openspec_changes
-#   mise run sync:cognee:baml_schemas
+#   mise run sync:cognee:structured_schemas
 #   mise run sync:cognee:dagster_assets
 #   mise run sync:cognee:agents
 #   mise run sync:cognee:dlt_sources
@@ -41,7 +41,7 @@ DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   printf "| %-22s | %-40s | %-12s |\n" "Cluster" "Source" "Ingestion script"
   printf "| %-22s | %-40s | %-12s |\n" "-------" "------" "---------------"
   printf "| %-22s | %-40s | %-12s |\n" "openspec_changes" "78 + 4 proposal.md" "cognee_ingest_openspec.py"
-  printf "| %-22s | %-40s | %-12s |\n" "baml_schemas" "334 baml_src/**/*.baml" "cognee_ingest_baml_schemas.py"
+  printf "| %-22s | %-40s | %-12s |\n" "structured_schemas" "schemas_src/**/*.py" "cognee_ingest_structured_schemas.py"
   printf "| %-22s | %-40s | %-12s |\n" "dagster_assets" "89 orchestration/defs/**/*.py" "sync_dagster_assets_to_cognee.py"
   printf "| %-22s | %-40s | %-12s |\n" "agents" "168 agents/**/*.py" "cognee_ingest_agent_definitions.py"
   printf "| %-22s | %-40s | %-12s |\n" "dlt_sources" "2173 dlt_sources/**/*.py" "cognee_ingest_dlt_sources.py"
@@ -57,9 +57,9 @@ DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   cwd_oc_files=$(find /Users/cianmacandeisigh/dev/cianfhoghlaim/openspec/changes -maxdepth 2 -name 'proposal.md' 2>/dev/null | wc -l | tr -d ' ')
   oc_total=$((oc_files + cwd_oc_files))
   printf "| %-22s | %8s | %12s | %12s |\n" "openspec_changes" "$oc_total" "$oc_total" "$((oc_total * 5))"
-  baml_files=$(find /Users/cianmacandeisigh/dev/cianfhoghlaim/baml_src -name '*.baml' 2>/dev/null | wc -l | tr -d ' ')
-  baml_entities=$(find /Users/cianmacandeisigh/dev/cianfhoghlaim/baml_src -name '*.baml' 2>/dev/null | xargs grep -c '^function\|^class\|^client ' 2>/dev/null | awk -F: '{s+=$NF}END{print s+0}')
-  printf "| %-22s | %8s | %12s | %12s |\n" "baml_schemas" "$baml_files" "$baml_entities" "$((baml_entities * 3))"
+  schema_files=$(find /Users/cianmacandeisigh/dev/cianfhoghlaim/schemas_src -name '*.py' 2>/dev/null | wc -l | tr -d ' ')
+  schema_entities=$(find /Users/cianmacandeisigh/dev/cianfhoghlaim/schemas_src -name '*.py' 2>/dev/null | xargs grep -c '^class \|^def \|^@structured_extractor' 2>/dev/null | awk -F: '{s+=$NF}END{print s+0}')
+  printf "| %-22s | %8s | %12s | %12s |\n" "structured_schemas" "$schema_files" "$schema_entities" "$((schema_entities * 3))"
   dag_files=$(find /Users/cianmacandeisigh/dev/cianfhoghlaim/orchestration/defs -name '*.py' -type f 2>/dev/null | wc -l | tr -d ' ')
   dag_entities=$(find /Users/cianmacandeisigh/dev/cianfhoghlaim/orchestration/defs -name '*.py' -type f 2>/dev/null | xargs grep -c '@asset\|@multi_asset\|@asset_check\|@sensor\|@job\|@schedule\|Definitions' 2>/dev/null | awk -F: '{s+=$NF}END{print s+0}')
   printf "| %-22s | %8s | %12s | %12s |\n" "dagster_assets" "$dag_files" "$dag_entities" "$((dag_entities * 2))"
@@ -81,7 +81,7 @@ DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   echo ""
   echo "## Per-cluster ingestion sub-tasks (mise run sync:cognee:<cluster>)"
   echo ""
-  for cluster in openspec_changes baml_schemas dagster_assets agents dlt_sources notebooks stacks firecrawl_concepts; do
+  for cluster in openspec_changes structured_schemas dagster_assets agents dlt_sources notebooks stacks firecrawl_concepts; do
     echo "- mise run sync:cognee:${cluster}"
   done
   echo ""

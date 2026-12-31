@@ -2,7 +2,7 @@
 
 ## Executive Summary
 
-This document consolidates the data engineering strategy for building a semantic knowledge graph tailored to the Irish education system. The architecture utilizes **BAML** for structured extraction, **CocoIndex** for high-velocity ETL pipelines, **Cognee** for ontological enforcement, **Graphiti** for temporal reasoning, and **FalkorDB** for graph persistence.
+This document consolidates the data engineering strategy for building a semantic knowledge graph tailored to the Irish education system. The architecture utilizes **Pydantic v2 Structured Output** for structured extraction, **CocoIndex** for high-velocity ETL pipelines, **Cognee** for ontological enforcement, **Graphiti** for temporal reasoning, and **FalkorDB** for graph persistence.
 
 ---
 
@@ -12,13 +12,13 @@ This document consolidates the data engineering strategy for building a semantic
 - **Source**: curriculumonline.ie, ncca.ie
 - **Primary Unit**: Specification documents
 - **Challenge**: Non-hierarchical structures (e.g., Junior Cycle Science has "Unifying Strands" operating transversely across "Contextual Strands")
-- **BAML Requirement**: Extract semantic vectors from qualitative "Features of Quality" rubrics
+- **Pydantic v2 Structured Output Requirement**: Extract semantic vectors from qualitative "Features of Quality" rubrics
 
 ### 1.2 SEC Domain: Evidentiary Truth
 - **Source**: examinations.ie
 - **Primary Unit**: Examination Papers, Marking Schemes, Chief Examiner Reports
 - **Challenge**: Extreme granularity - marking schemes contain conditional logic ("deduct 1 mark for arithmetic slip")
-- **BAML Requirement**: Parse conditional statements into executable validation rules
+- **Pydantic v2 Structured Output Requirement**: Parse conditional statements into executable validation rules
 
 ### 1.3 Department of Education Domain: Temporal Governance
 - **Source**: gov.ie, circulars.gov.ie
@@ -72,113 +72,128 @@ maths:includesOutcome a owl:TransitiveProperty.
 
 ---
 
-## 3. BAML Schema Specifications
+## 3. Pydantic v2 Structured Output Schema Specifications
 
 ### 3.1 Primary Curriculum (Integrated Structure)
 
-```baml
-enum PrimaryStage {
-  Stage1_JuniorSeniorInfants
-  Stage2_FirstSecondClass
-  Stage3_ThirdFourthClass
-  Stage4_FifthSixthClass
-}
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-class CompetencyLink {
-  competency_name: string @description("e.g., 'Being a Digital Learner'")
-  context: string @description("How this outcome supports the competency")
-}
-
-class PrimaryLearningOutcome {
-  id: string?
-  text: string
-  element: string @description("e.g., 'Communicating', 'Understanding'")
-  progression_continuum: string?
-  key_competencies: CompetencyLink[]
-}
+# enum PrimaryStage {
+#   Stage1_JuniorSeniorInfants
+#   Stage2_FirstSecondClass
+#   Stage3_ThirdFourthClass
+#   Stage4_FifthSixthClass
+# }
+# 
+# class CompetencyLink {
+#   competency_name: string @description("e.g., 'Being a Digital Learner'")
+#   context: string @description("How this outcome supports the competency")
+# }
+# 
+# class PrimaryLearningOutcome {
+#   id: string?
+#   text: string
+#   element: string @description("e.g., 'Communicating', 'Understanding'")
+#   progression_continuum: string?
+#   key_competencies: CompetencyLink[]
+# }
 ```
 
 ### 3.2 Junior Cycle Science (Transverse Links)
 
-```baml
-class ScienceOutcome {
-  id: string @description("e.g., 'CW4', 'NoS1'")
-  strand_type: "Contextual" | "Unifying"
-  strand_name: string
-  text: string
-  action_verb: string @description("Bloom's taxonomy verb")
-  keywords: string[]
-}
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-class TransverseLink {
-  source_outcome_id: string
-  target_nos_id: string @description("Nature of Science outcome ID")
-  strength: "High" | "Medium" | "Low"
-}
+# class ScienceOutcome {
+#   id: string @description("e.g., 'CW4', 'NoS1'")
+#   strand_type: "Contextual" | "Unifying"
+#   strand_name: string
+#   text: string
+#   action_verb: string @description("Bloom's taxonomy verb")
+#   keywords: string[]
+# }
+# 
+# class TransverseLink {
+#   source_outcome_id: string
+#   target_nos_id: string @description("Nature of Science outcome ID")
+#   strength: "High" | "Medium" | "Low"
+# }
 ```
 
 ### 3.3 Senior Cycle Marking Schemes (Logic Gates)
 
-```baml
-class PenaltyRule {
-  type: string @description("'Arithmetic Slip', 'Chemical Error'")
-  deduction: float
-  scope: string @description("'per occurrence', 'max -3'")
-}
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-class MarkingPoint {
-  correct_answer: string
-  marks_awarded: int
-  valid_alternatives: string[]
-  mandatory_keywords: string[]
-  examiner_notes: string?
-}
-
-class QuestionPartSchema {
-  part_id: string @description("e.g., '(b)(ii)'")
-  total_marks: int
-  marking_points: MarkingPoint[]
-  penalties: PenaltyRule[]
-}
+# class PenaltyRule {
+#   type: string @description("'Arithmetic Slip', 'Chemical Error'")
+#   deduction: float
+#   scope: string @description("'per occurrence', 'max -3'")
+# }
+# 
+# class MarkingPoint {
+#   correct_answer: string
+#   marks_awarded: int
+#   valid_alternatives: string[]
+#   mandatory_keywords: string[]
+#   examiner_notes: string?
+# }
+# 
+# class QuestionPartSchema {
+#   part_id: string @description("e.g., '(b)(ii)'")
+#   total_marks: int
+#   marking_points: MarkingPoint[]
+#   penalties: PenaltyRule[]
+# }
 ```
 
 ### 3.4 Qualitative Rubrics (Arts & Humanities)
 
-```baml
-enum AchievementLevel {
-  Exceptional
-  AboveExpectations
-  InLineWithExpectations
-  YetToMeetExpectations
-}
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-class RubricDescriptor {
-  level: AchievementLevel
-  text: string @description("Full descriptive paragraph")
-  key_qualities: string[] @description("'comprehensive analysis'")
-  negative_indicators: string[] @description("'limited understanding'")
-}
+# enum AchievementLevel {
+#   Exceptional
+#   AboveExpectations
+#   InLineWithExpectations
+#   YetToMeetExpectations
+# }
+# 
+# class RubricDescriptor {
+#   level: AchievementLevel
+#   text: string @description("Full descriptive paragraph")
+#   key_qualities: string[] @description("'comprehensive analysis'")
+#   negative_indicators: string[] @description("'limited understanding'")
+# }
 ```
 
 ### 3.5 Policy Circulars (Temporal Metadata)
 
-```baml
-enum CircularStatus {
-  NewPolicy
-  Amendment
-  Repeal
-  Clarification
-}
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-class CircularMetadata {
-  circular_id: string @description("e.g., '0003/2018'")
-  title: string
-  issue_date: string
-  effective_date: string
-  status: CircularStatus
-  linked_circulars: LinkedCircular[]
-  domains_affected: string[]
-}
+# enum CircularStatus {
+#   NewPolicy
+#   Amendment
+#   Repeal
+#   Clarification
+# }
+# 
+# class CircularMetadata {
+#   circular_id: string @description("e.g., '0003/2018'")
+#   title: string
+#   issue_date: string
+#   effective_date: string
+#   status: CircularStatus
+#   linked_circulars: LinkedCircular[]
+#   domains_affected: string[]
+# }
 ```
 
 ---
@@ -221,7 +236,7 @@ Every edge tracks two time dimensions:
 
 ### 5.1 Flow Strategy by Source Type
 
-| Flow | Source | Frequency | BAML Strategy | Graphiti Action |
+| Flow | Source | Frequency | Pydantic v2 Structured Output Strategy | Graphiti Action |
 |------|--------|-----------|---------------|-----------------|
 | CurriculumFlow | curriculumonline.ie | Annual | ExtractPrimaryFramework | Upsert (Stable) |
 | EvidenceFlow | examinations.ie | Annual bursts | ExtractMarkingScheme | Append Episodes |
@@ -354,7 +369,7 @@ SYNONYM_MAP = {
 
 ## 9. Implementation Roadmap
 
-1. **Phase 1**: Define `.owl` ontology and `.baml` schemas (data contract)
+1. **Phase 1**: Define `.owl` ontology and `schemas_src/*.py` schemas (data contract)
 2. **Phase 2**: Build CocoIndex flow for static curriculum PDFs
 3. **Phase 3**: Process exam paper archive (Questions → Topics)
 4. **Phase 4**: Activate Graphiti temporal layer

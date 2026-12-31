@@ -437,7 +437,7 @@ function renderStackDoc(stack: StackResult): string {
     `- **Ops**: \`bonneagar/stacks/${name}/\` (the 6-file GOLD_STANDARD)`
   );
   lines.push(
-    `- **Code**: \`cianfhoghlaim/<code-path>\` (if any — see the linked Dagster assets / BAML schemas / DLT sources)`
+    `- **Code**: \`cianfhoghlaim/<code-path>\` (if any — see the linked Dagster assets / Pydantic v2 schemas / DLT sources)`
   );
   lines.push(
     `- **IaC**: registered in \`bonneagar/iac/komodo/deploy-stacks.ts\` with tags \`host:<host>\` + \`tier:<tier>\``

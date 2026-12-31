@@ -768,7 +768,7 @@ def extract_zotero_corpus_highlights(
             status="completed",
             jurisdiction="IE",
             subject_slug="zotero_research",
-            converter_or_baml_fn="pdf_annotation_extractor.extract_zotero_corpus_highlights",
+            converter_or_structured_fn="pdf_annotation_extractor.extract_zotero_corpus_highlights",
             duration_ms=duration_ms,
             output_table="leabharlann_zotero.zotero_highlights",
             rows_emitted=len(highlight_rows),

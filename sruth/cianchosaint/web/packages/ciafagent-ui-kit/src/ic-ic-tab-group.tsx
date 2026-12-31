@@ -5,7 +5,7 @@
  * `ic-tab-panel` Stencil web components for the 8 ciafagent-* web apps.
  *
  * Used by:
- *   - the SourcePolicyCard tabbed view (overview / BAML / milestone)
+ *   - the SourcePolicyCard tabbed view (overview / Pydantic v2 / milestone)
  *   - the per-source AG-UI chat window (conversation / form / statute)
  *   - the BIEP intelligence-oversight dashboard (MI5 / MI6 / GCHQ / IPCO / IPT / ISC)
  *
@@ -29,7 +29,7 @@ const TAB_TAG = "ic-tab" as const;
 const TAB_PANEL_TAG = "ic-tab-panel" as const;
 
 export interface CianchosaintTab {
-  /** Stable tab id (e.g. "overview", "baml-function"). */
+  /** Stable tab id (e.g. "overview", "structured-function"). */
   id: string;
   /** The display label. */
   label: string;

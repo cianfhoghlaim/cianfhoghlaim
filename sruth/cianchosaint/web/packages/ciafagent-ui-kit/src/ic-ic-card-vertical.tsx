@@ -30,7 +30,7 @@ export type CianchosaintCardVariant =
   | "default"
   | "osint-ceiling-banner"
   | "milestone-gate-badge"
-  | "baml-function-preview"
+  | "structured-function-preview"
   | "jurisdiction-badge";
 
 export interface CianchosaintCardVerticalProps {

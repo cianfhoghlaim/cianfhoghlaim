@@ -60,7 +60,7 @@ CREATE TABLE IF NOT EXISTS lake.source_registry.sources (
     shippable                   BOOLEAN NOT NULL DEFAULT TRUE,
     dlt_source_name             VARCHAR,
     dagster_asset_key           VARCHAR,
-    baml_function               VARCHAR,
+    structured_extractor        VARCHAR,
     cocoindex_app               VARCHAR,
     target_ducklake_table       VARCHAR,
     target_lance_table          VARCHAR,
@@ -101,7 +101,7 @@ CREATE TABLE IF NOT EXISTS lake.source_registry.source_hydrations (
     byte_size                   BIGINT NOT NULL DEFAULT 0,
     content_sha256              VARCHAR NOT NULL,
     ocr_backend                 VARCHAR,
-    baml_version                VARCHAR,
+    schema_version              VARCHAR,
     embed_runtime               VARCHAR,
     embed_dim                   INTEGER,
     ragas_faithfulness          DOUBLE,
@@ -232,7 +232,7 @@ CREATE TABLE IF NOT EXISTS lake.cianfhoghlaim_ref.subjects (
     display_name_local      VARCHAR,
     concept                 VARCHAR,
     source_url              VARCHAR,
-    baml_function           VARCHAR,
+    structured_extractor    VARCHAR,
     status                  VARCHAR NOT NULL DEFAULT 'ACTIVE',
     updated_at              TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -270,13 +270,13 @@ CREATE TABLE IF NOT EXISTS lake.cianfhoghlaim_ref.qqi_awards (
     updated_at              TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE TABLE IF NOT EXISTS lake.cianfhoghlaim_ref.baml_stage_flows (
+CREATE TABLE IF NOT EXISTS lake.cianfhoghlaim_ref.structured_stage_flows (
     flow_id                 VARCHAR NOT NULL,
     source_id               VARCHAR NOT NULL,
     stage                   VARCHAR NOT NULL,
     subject_slug            VARCHAR NOT NULL,
     board                   VARCHAR NOT NULL DEFAULT 'NONE',
-    baml_function           VARCHAR NOT NULL,
+    structured_extractor    VARCHAR NOT NULL,
     pdf_root_hint           VARCHAR,
     updated_at              TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -314,7 +314,7 @@ CALL ducklake_set_option('lake', 'data_inlining_row_limit', 500, schema => 'cian
 CALL ducklake_set_option('lake', 'data_inlining_row_limit', 500, schema => 'cianfhoghlaim_ref', table_name => 'stages');
 CALL ducklake_set_option('lake', 'data_inlining_row_limit', 500, schema => 'cianfhoghlaim_ref', table_name => 'hei_institutions');
 CALL ducklake_set_option('lake', 'data_inlining_row_limit', 500, schema => 'cianfhoghlaim_ref', table_name => 'qqi_awards');
-CALL ducklake_set_option('lake', 'data_inlining_row_limit', 500, schema => 'cianfhoghlaim_ref', table_name => 'baml_stage_flows');
+CALL ducklake_set_option('lake', 'data_inlining_row_limit', 500, schema => 'cianfhoghlaim_ref', table_name => 'structured_stage_flows');
 CALL ducklake_set_option('lake', 'data_inlining_row_limit', 500, schema => 'cianfhoghlaim_ref', table_name => 'exam_boards');
 CALL ducklake_set_option('lake', 'data_inlining_row_limit', 500, schema => 'cianfhoghlaim_ref', table_name => 'cross_jurisdiction_bridges');
 CALL ducklake_set_option('lake', 'data_inlining_row_limit', 500, schema => 'cianfhoghlaim_ref', table_name => 'leabharlann_corpora_ref');

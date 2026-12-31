@@ -11,7 +11,7 @@ ignores GLP/BLP papers.
 
 See:
     openspec/changes/cianfhoghlaim-educational-mmo-v1/proposal.md (D3)
-    cianfhoghlaim/baml/qpack_applied_mathematics.baml (the BAML contract)
+    cianfhoghlaim/structured/qpack_applied_mathematics.py (the Pydantic v2 contract)
 """
 from __future__ import annotations
 
@@ -46,24 +46,24 @@ def _pdf_metadata(path: Path) -> dict[str, Any]:
 @dlt.source(name="applied_mathematics_lc")
 def appm_source(
     language: str | None = None,
-    use_baml: bool = True,
+    use_structured: bool = True,
 ) -> list[Any]:
     """Yield 6 dlt resources for the NCCA Leaving Certificate APPM corpus.
 
     Args:
         language: 'en', 'ga', or None for both
-        use_baml: if True, invoke the BAML extraction client
+        use_structured: if True, invoke the Pydantic v2 extraction client
     """
     if language and language not in {"en", "ga"}:
         raise ValueError(f"language must be 'en' or 'ga', got {language!r}")
 
     return [
-        _appm_syllabus_resource(language, use_baml),
-        _appm_syllabus_structure_resource(language, use_baml),
-        _appm_past_papers_resource(language, use_baml),
-        _appm_marking_schemes_resource(language, use_baml),
-        _appm_alp_items_resource(use_baml),
-        _appm_glp_items_resource(use_baml),
+        _appm_syllabus_resource(language, use_structured),
+        _appm_syllabus_structure_resource(language, use_structured),
+        _appm_past_papers_resource(language, use_structured),
+        _appm_marking_schemes_resource(language, use_structured),
+        _appm_alp_items_resource(use_structured),
+        _appm_glp_items_resource(use_structured),
     ]
 
 
@@ -80,14 +80,14 @@ def _list_pdfs(language: str | None) -> list[Path]:
 
 
 @dlt.resource(name="appm_syllabus", write_disposition="merge", primary_key=["sha256"])
-def _appm_syllabus_resource(language: str | None, use_baml: bool) -> Iterator[dict[str, Any]]:
-    from baml_client import b
+def _appm_syllabus_resource(language: str | None, use_structured: bool) -> Iterator[dict[str, Any]]:
+    from schemas_src import extractors as b
 
     syllabus_pdfs = [p for p in _list_pdfs(language) if "specification" in p.name.lower() or "SCSEC" in p.name.upper()]
 
     for pdf in syllabus_pdfs:
         meta = _pdf_metadata(pdf)
-        if not use_baml:
+        if not use_structured:
             yield {**meta, "syllabus": None, "topics_count": 0, "los_count": 0}
             continue
         text = _pdf_to_text(pdf)
@@ -103,14 +103,14 @@ def _appm_syllabus_resource(language: str | None, use_baml: bool) -> Iterator[di
 
 
 @dlt.resource(name="appm_syllabus_structure", write_disposition="merge", primary_key=["sha256"])
-def _appm_syllabus_structure_resource(language: str | None, use_baml: bool) -> Iterator[dict[str, Any]]:
-    from baml_client import b
+def _appm_syllabus_structure_resource(language: str | None, use_structured: bool) -> Iterator[dict[str, Any]]:
+    from schemas_src import extractors as b
 
     syllabus_pdfs = [p for p in _list_pdfs(language) if "specification" in p.name.lower() or "SCSEC" in p.name.upper()]
 
     for pdf in syllabus_pdfs:
         meta = _pdf_metadata(pdf)
-        if not use_baml:
+        if not use_structured:
             yield {**meta, "structure": None, "level_count": 0}
             continue
         text = _pdf_to_text(pdf)
@@ -123,14 +123,14 @@ def _appm_syllabus_structure_resource(language: str | None, use_baml: bool) -> I
 
 
 @dlt.resource(name="appm_past_papers", write_disposition="merge", primary_key=["sha256"])
-def _appm_past_papers_resource(language: str | None, use_baml: bool) -> Iterator[dict[str, Any]]:
-    from baml_client import b
+def _appm_past_papers_resource(language: str | None, use_structured: bool) -> Iterator[dict[str, Any]]:
+    from schemas_src import extractors as b
 
     paper_pdfs = [p for p in _list_pdfs(language) if any(tag in p.name.upper() for tag in ("ALP", "GLP", "BLP"))]
 
     for pdf in paper_pdfs:
         meta = _pdf_metadata(pdf)
-        if not use_baml:
+        if not use_structured:
             yield {**meta, "paper": None, "items_count": 0}
             continue
         text = _pdf_to_text(pdf)
@@ -143,12 +143,12 @@ def _appm_past_papers_resource(language: str | None, use_baml: bool) -> Iterator
 
 
 @dlt.resource(name="appm_marking_schemes", write_disposition="merge", primary_key=["sha256"])
-def _appm_marking_schemes_resource(language: str | None, use_baml: bool) -> Iterator[dict[str, Any]]:
-    from baml_client import b
+def _appm_marking_schemes_resource(language: str | None, use_structured: bool) -> Iterator[dict[str, Any]]:
+    from schemas_src import extractors as b
 
     for pdf in _list_pdfs(language):
         meta = _pdf_metadata(pdf)
-        if not use_baml:
+        if not use_structured:
             yield {**meta, "marking_scheme": None, "items_count": 0}
             continue
         text = _pdf_to_text(pdf)
@@ -161,9 +161,9 @@ def _appm_marking_schemes_resource(language: str | None, use_baml: bool) -> Iter
 
 
 @dlt.resource(name="appm_alp_items", write_disposition="merge", primary_key=["item_id"])
-def _appm_alp_items_resource(use_baml: bool) -> Iterator[dict[str, Any]]:
+def _appm_alp_items_resource(use_structured: bool) -> Iterator[dict[str, Any]]:
     """APPM HL (ALP) items."""
-    for row in _appm_past_papers_resource(language="en", use_baml=use_baml):
+    for row in _appm_past_papers_resource(language="en", use_structured=use_structured):
         paper = row.get("paper")
         if not paper:
             continue
@@ -178,9 +178,9 @@ def _appm_alp_items_resource(use_baml: bool) -> Iterator[dict[str, Any]]:
 
 
 @dlt.resource(name="appm_glp_items", write_disposition="merge", primary_key=["item_id"])
-def _appm_glp_items_resource(use_baml: bool) -> Iterator[dict[str, Any]]:
+def _appm_glp_items_resource(use_structured: bool) -> Iterator[dict[str, Any]]:
     """APPM OL (GLP) items (rare — APPM is HL-only)."""
-    for row in _appm_past_papers_resource(language="en", use_baml=use_baml):
+    for row in _appm_past_papers_resource(language="en", use_structured=use_structured):
         paper = row.get("paper")
         if not paper:
             continue

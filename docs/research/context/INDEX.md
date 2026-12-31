@@ -26,7 +26,7 @@ Project identity, constraints, and specifications.
 | File | Description |
 |------|-------------|
 | `CLAUDE.md` | Complete project identity, directory map, modification rules |
-| `CONSTRAINTS.md` | Critical database safety, embedding batching, BAML validation |
+| `CONSTRAINTS.md` | Critical database safety, embedding batching, Pydantic v2 Structured Output validation |
 | `PROJECT_SPEC.md` | Capability areas and naming conventions |
 
 ### 01-patterns/ (7 files)
@@ -38,7 +38,7 @@ Consolidated implementation patterns - **highest value for context**.
 | `AGENTS.md` | 282 | ADK routing, SequentialAgent, Agno teams, Stagehand |
 | `STORAGE.md` | 587 | SerialDatabaseExecutor, HNSW management, DuckLake CDC |
 | `EMBEDDINGS.md` | 637 | Batching strategies, model selection, chunking |
-| `BAML.md` | 570 | Type-safe extraction, multimodal, curriculum entities |
+| `Pydantic v2 Structured Output.md` | 570 | Type-safe extraction, multimodal, curriculum entities |
 | `WEB.md` | 621 | TanStack Start, AG-UI protocol, SSE streaming |
 | `OBSERVABILITY.md` | 584 | Datadog LLMObs, MLflow, Langfuse, Ragas |
 
@@ -115,7 +115,7 @@ Claude skill definitions for key technologies.
 |-------|-------|
 | `oideachas-pipeline.md` | Celtic education curriculum pipeline |
 | `celtic-language-ai.md` | Irish, Welsh, Scottish Gaelic, Manx NLP |
-| `baml.md` | Type-safe LLM extraction |
+| `structured-output.md` | Type-safe LLM extraction |
 | `cocoindex.md` | ETL flows for embeddings |
 | `dlt.md` | Data ingestion pipelines |
 | `dagster.md` | Orchestration and asset management |
@@ -152,7 +152,7 @@ From `00-core/CONSTRAINTS.md`:
 | **Embeddings** | Batch minimum 100 (100x performance difference) |
 | **HNSW Index** | DROP before bulk >50 rows, RECREATE after |
 | **Irish Language** | Use specialized models (UCCIX, GaBERT, Qwen2.5-Math) |
-| **BAML** | Schema validation REQUIRED before LLM calls |
+| **Pydantic v2 Structured Output** | Schema validation REQUIRED before LLM calls |
 
 ---
 

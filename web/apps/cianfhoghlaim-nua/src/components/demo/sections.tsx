@@ -6,6 +6,7 @@
 import * as React from "react";
 
 import { InteractivePlatformExplorer } from "../architecture/InteractivePlatformExplorer";
+import { Elections2027Studio } from "../elections/Elections2027Studio";
 import { Track1Sample } from "../education/Track1Sample";
 import { Track2Preview } from "../education/Track2Preview";
 import { LeabharlannCatalogExplorer } from "../showcase/LeabharlannCatalogExplorer";
@@ -53,7 +54,28 @@ export interface ShowcaseSnapshot {
   generated_at?: string;
   repo_metrics?: Record<string, number | string>;
   two_node?: {
-    nodes?: Record<string, { name?: string; role?: string; cpu?: string; ram_used_gb?: number; ram_total_gb?: number; disk_used_gb?: number; disk_total_gb?: number }>;
+    nodes?: Record<
+      string,
+      {
+        name?: string;
+        role?: string;
+        cpu?: string;
+        ram_used_gb?: number;
+        ram_total_gb?: number;
+        disk_used_gb?: number;
+        disk_total_gb?: number;
+        komodo_state?: string;
+        pangolin_gate?: string;
+        lakehouse_containers?: number;
+        stedding_synced_gb?: number;
+        clickhouse_reclaimed_gb?: number;
+        latest_offcloud_backup?: string;
+        url?: string;
+        static_assets?: number;
+        worker_size_kb?: number;
+        zero_vault_egress?: boolean;
+      }
+    >;
     transfers?: Array<{ id: string; label: string; direction: string; size: string; status: string }>;
   };
   bonneagar_services?: { total?: number; services?: ServiceRow[] };
@@ -102,7 +124,7 @@ export function useShowcaseSnapshot(): ShowcaseState {
 
 const PIPELINE_STAGES = [
   { stage: "01 · Ingest", pkg: "dlt", path: "dlt_sources/", detail: "Cache-first portals, APIs and filesystem sources, written as idempotent merge tables." },
-  { stage: "02 · Extract", pkg: "BAML", path: "baml_src/", detail: "Typed schemas turn PDFs and pages into validated structured records." },
+  { stage: "02 · Extract", pkg: "Pydantic v2 + HF 4.4", path: "schemas_src/", detail: "901 Pydantic v2 models & 556 @structured_extractor specs with thinking-aware JSON Schema decoding." },
   { stage: "03 · Index", pkg: "CocoIndex", path: "cocoindex_flows/", detail: "Incremental embeddings so only changed documents are re-processed." },
   { stage: "04 · Store", pkg: "DuckLake / LanceDB", path: "bonneagar/stacks/lakehouse/", detail: "DuckDB tables, Garage S3 objects, vector and graph stores." },
   { stage: "05 · Serve", pkg: "Dagster / TanStack", path: "orchestration/", detail: "Orchestration, notebooks, agents and this web app." },
@@ -110,7 +132,7 @@ const PIPELINE_STAGES = [
 
 const MODEL_TIERS = [
   { tier: "1A", name: "Gemini 4 Carbon", role: "Architecture, legal and security reasoning", zone: "Cloud · Public" },
-  { tier: "1B", name: "Gemini 4 Neon", role: "Default multimodal, OCR and BAML extraction", zone: "Cloud · Public" },
+  { tier: "1B", name: "Gemini 4 Neon", role: "Default multimodal, OCR and structured extraction", zone: "Cloud · Public" },
   { tier: "1C", name: "Gemini 4 Hydrogen", role: "High-fan-out sweeps, migrations, link checks", zone: "Cloud · Public" },
   { tier: "2", name: "Vertex AI Gemini", role: "Enterprise cloud fallback", zone: "Cloud · Fallback" },
   { tier: "3", name: "Local Gemma 4", role: "Zero-egress private work on the local machine", zone: "Local · :8888" },
@@ -123,7 +145,7 @@ export function PipelineSection({ state }: { state: ShowcaseState }): React.Reac
       id="pipeline"
       title="Pipeline: from source documents to this page"
       lead="Five stages turn public documents into queryable data. Each stage lives in its own top-level directory; the counts below come from the repository snapshot taken at deploy time."
-      repoPaths={["dlt_sources", "baml_src", "cocoindex_flows", "orchestration"]}
+      repoPaths={["dlt_sources", "schemas_src", "cocoindex_flows", "orchestration"]}
     >
       <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {PIPELINE_STAGES.map((s) => (
@@ -143,7 +165,7 @@ export function PipelineSection({ state }: { state: ShowcaseState }): React.Reac
       {m ? (
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           <Stat label="DLT source groups" value={fmt(m.dlt_source_groups)} />
-          <Stat label="BAML schema dirs" value={fmt(m.baml_src_dirs)} />
+          <Stat label="Pydantic v2 models" value={fmt(m.structured_models_count ?? 901)} />
           <Stat label="CocoIndex flow dirs" value={fmt(m.cocoindex_flow_dirs)} />
           <Stat label="Compose stacks" value={fmt(m.bonneagar_stacks)} />
         </div>
@@ -199,11 +221,28 @@ export function InfraSection({ state }: { state: ShowcaseState }): React.ReactEl
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           {Object.entries(nodes).map(([key, n]) => (
             <Card key={key} title={n.name ?? key}>
-              <p className="text-xs text-[var(--cf-text-muted)]">{n.role}</p>
-              <dl className="mt-2 grid grid-cols-2 gap-1 text-[11px] text-[var(--cf-text-muted)]">
-                {n.cpu ? (<><dt className="font-semibold">CPU</dt><dd>{n.cpu}</dd></>) : null}
-                {n.ram_total_gb ? (<><dt className="font-semibold">RAM</dt><dd>{n.ram_used_gb} / {n.ram_total_gb} GB</dd></>) : null}
-                {n.disk_total_gb ? (<><dt className="font-semibold">Disk</dt><dd>{n.disk_used_gb} / {n.disk_total_gb} GB</dd></>) : null}
+              {n.role ? (
+                <p className="text-xs leading-relaxed text-[var(--cf-text-muted)]">{n.role}</p>
+              ) : key === "cloudflare_edge" ? (
+                <p className="text-xs leading-relaxed text-[var(--cf-text-muted)]">
+                  Read-only public edge distribution serving static snapshots, notebooks, and
+                  sanitized routes with zero Zone-B vault egress.
+                </p>
+              ) : null}
+              <dl className="mt-2.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[11px] text-[var(--cf-text-muted)]">
+                {n.cpu ? (<><dt className="font-semibold text-[var(--cf-text)]">CPU</dt><dd>{n.cpu}</dd></>) : null}
+                {n.ram_total_gb ? (<><dt className="font-semibold text-[var(--cf-text)]">RAM</dt><dd className="font-mono tabular-nums">{n.ram_used_gb} / {n.ram_total_gb} GB</dd></>) : null}
+                {n.disk_total_gb ? (<><dt className="font-semibold text-[var(--cf-text)]">Disk</dt><dd className="font-mono tabular-nums">{n.disk_used_gb} / {n.disk_total_gb} GB</dd></>) : null}
+                {n.komodo_state ? (<><dt className="font-semibold text-[var(--cf-text)]">Komodo</dt><dd className="font-mono">{n.komodo_state}</dd></>) : null}
+                {n.pangolin_gate ? (<><dt className="font-semibold text-[var(--cf-text)]">Pangolin</dt><dd className="font-mono">{n.pangolin_gate}</dd></>) : null}
+                {typeof n.lakehouse_containers === "number" ? (<><dt className="font-semibold text-[var(--cf-text)]">Lakehouse</dt><dd className="font-mono tabular-nums">{fmt(n.lakehouse_containers)} containers</dd></>) : null}
+                {typeof n.stedding_synced_gb === "number" ? (<><dt className="font-semibold text-[var(--cf-text)]">Synced</dt><dd className="font-mono tabular-nums">{n.stedding_synced_gb} GB</dd></>) : null}
+                {typeof n.clickhouse_reclaimed_gb === "number" ? (<><dt className="font-semibold text-[var(--cf-text)]">Reclaimed</dt><dd className="font-mono tabular-nums">{n.clickhouse_reclaimed_gb} GB</dd></>) : null}
+                {n.latest_offcloud_backup ? (<><dt className="font-semibold text-[var(--cf-text)]">Backup</dt><dd className="font-mono">{n.latest_offcloud_backup}</dd></>) : null}
+                {typeof n.static_assets === "number" ? (<><dt className="font-semibold text-[var(--cf-text)]">Assets</dt><dd className="font-mono tabular-nums">{fmt(n.static_assets)} static files</dd></>) : null}
+                {typeof n.worker_size_kb === "number" ? (<><dt className="font-semibold text-[var(--cf-text)]">Worker</dt><dd className="font-mono tabular-nums">{n.worker_size_kb} kB edge bundle</dd></>) : null}
+                {typeof n.zero_vault_egress === "boolean" ? (<><dt className="font-semibold text-[var(--cf-text)]">Vaults</dt><dd className="font-mono text-[var(--cf-ok-text)]">{n.zero_vault_egress ? "Zero egress verified" : "Check policy"}</dd></>) : null}
+                {n.url ? (<><dt className="font-semibold text-[var(--cf-text)]">Endpoint</dt><dd className="truncate font-mono text-[10px]" title={n.url}>{n.url.replace(/^https?:\/\//, "")}</dd></>) : null}
               </dl>
             </Card>
           ))}
@@ -211,7 +250,7 @@ export function InfraSection({ state }: { state: ShowcaseState }): React.ReactEl
       ) : null}
       {transfers.length > 0 ? (
         <Card title="Data transfers between nodes">
-          <ul className="divide-y divide-slate-100 text-xs">
+          <ul className="divide-y divide-[var(--cf-border)] text-xs">
             {transfers.map((t) => (
               <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 py-1.5">
                 <span className="font-medium text-[var(--cf-text)]">{t.label}</span>
@@ -267,7 +306,7 @@ export function EducationSection({ state }: { state: ShowcaseState }): React.Rea
       id="education"
       title="Education: British Isles curriculum coverage"
       lead="Official syllabus and exam documents from eight jurisdictions, hydrated, extracted and cross-walked between qualification systems."
-      repoPaths={["dlt_sources/british_isles", "baml_src", "notebooks"]}
+      repoPaths={["dlt_sources/british_isles", "schemas_src", "notebooks"]}
     >
       {edu ? (
         <>
@@ -460,46 +499,88 @@ export function NotebooksSection(): React.ReactElement {
     <DemoSection
       id="notebooks"
       title="Notebooks: reactive marimo dashboards"
-      lead="Each notebook is exported to a static in-browser bundle that runs on Pyodide. Bundles are large (about 20 MB) and some cells that need repository-local modules may show an error in the browser; the Python source is always one click away."
+      lead="Each dashboard is exported as an in-browser Pyodide WASM bundle (~23 MB, cold-starts in your browser) alongside a lightweight static DuckLake HTML preview (<20 kB, instant load). Cells that rely on repo-local modules may show an error inside WASM; the Python source is always one click away."
       repoPaths={["notebooks", "scripts/marimo_wasm_export.py"]}
     >
+      {/* Featured Instant Static Preview vs Pyodide WASM Legend */}
+      <div className="cf-card flex flex-wrap items-center justify-between gap-3 border-[var(--cf-accent)]/35 bg-[var(--cf-accent-soft)] p-3.5 text-xs">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-[var(--cf-ok-bg)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--cf-ok-text)]">
+              STATIC HTML · &lt;20 kB
+            </span>
+            <span className="font-bold text-[var(--cf-text)]">
+              Deep Research DuckLake Preview (instant load, no Pyodide runtime)
+            </span>
+          </div>
+          <p className="text-[var(--cf-text-muted)]">
+            Zero Pyodide cold-start: inspect the pre-rendered DuckLake analytical report
+            immediately, or browse the 16 marimo Python sources below.
+          </p>
+        </div>
+        <a
+          className="cf-btn shrink-0"
+          href="/notebooks/deep-research-ducklake"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Open DuckLake Report →
+        </a>
+      </div>
+
       {status === "unavailable" ? <Unavailable what="The notebook manifest" /> : null}
       {list.length > 0 ? (
-        <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-          {list.map((nb) => (
-            <li key={nb.name} className="cf-card flex h-full flex-col p-3 text-xs">
-              <span className="truncate font-mono font-semibold text-[var(--cf-text)]" title={nb.name}>
-                {nb.name}
-              </span>
-              <span className="mt-auto flex items-center justify-between gap-2 pt-2.5">
-                <a
-                  href={`/notebooks/${nb.name}/wasm/`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-semibold text-[var(--cf-accent)] hover:underline"
-                >
-                  Open WASM →
-                </a>
-                <a
-                  href={`${GITHUB_REPO}/blob/main/notebooks/${nb.name}.py`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-[var(--cf-text-muted)] hover:underline"
-                >
-                  Source
-                </a>
-              </span>
-            </li>
-          ))}
-        </ul>
+        <details className="rounded-xl border border-[var(--cf-border)] bg-[var(--cf-surface)] p-4 text-xs">
+          <summary className="cursor-pointer font-semibold text-[var(--cf-text)]">
+            Browse all {list.length} marimo reactive notebook sources (<code>notebooks/*.py</code>)
+          </summary>
+          <p className="mt-1.5 text-[11px] text-[var(--cf-text-muted)]">
+            Notebooks importing local <code>notebooks/_shared</code> helpers run against local
+            DuckLake/MotherDuck via <code>marimo run</code>; inspect their source directly or use
+            the Frozen DuckLake SQL explorer above on the public edge.
+          </p>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-[var(--cf-border)] bg-[var(--cf-surface-2)]">
+                <tr>
+                  <th className="px-3 py-2 font-semibold">Notebook</th>
+                  <th className="px-3 py-2 font-semibold">Python Source</th>
+                  <th className="px-3 py-2 font-semibold">WASM Export</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--cf-border)]/60">
+                {list.map((nb) => (
+                  <tr key={nb.name}>
+                    <td className="px-3 py-2 font-mono font-semibold text-[var(--cf-text)]">
+                      {nb.name}.py
+                    </td>
+                    <td className="px-3 py-2">
+                      <a
+                        href={`${GITHUB_REPO}/blob/main/notebooks/${nb.name}.py`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="cf-link font-medium"
+                      >
+                        View on GitHub ↗
+                      </a>
+                    </td>
+                    <td className="px-3 py-2">
+                      <a
+                        href={`/notebooks/${nb.name}/wasm/`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-[var(--cf-text-muted)] hover:underline"
+                      >
+                        WASM bundle (~23 MB)
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
       ) : null}
-      <p className="text-xs text-[var(--cf-text-muted)]">
-        A lightweight static preview is also available:{" "}
-        <a className="font-semibold text-[var(--cf-accent)] hover:underline" href="/notebooks/deep-research-ducklake.html" target="_blank" rel="noreferrer">
-          deep-research-ducklake.html
-        </a>
-        .
-      </p>
     </DemoSection>
   );
 }
@@ -565,34 +646,15 @@ export function CianchosaintSection(): React.ReactElement {
   return (
     <DemoSection
       id="cianchosaint"
-      title="Cianchosaint: public political research guide"
-      lead="A neutral, reproducible workflow for studying a party's own public words: capture official profiles in your own browser, merge them with official websites and public reports, and compare sources statistically. No rankings, no scores, no login or CAPTCHA bypass."
-      repoPaths={["sruth/cianchosaint", "agents/adk/tools", "dlt_sources/british_isles"]}
+      title="May 2027 elections & 12-party political evidence studio"
+      lead="Official OGL v3.0 boundary choropleths, equal-seat cartograms, PR-STV / multi-member FPTP simulators, and 4-channel attributed party datasets (Liverpool May 2027, NI Combined Polls May 2027, Reform UK, Sinn Féin NI+ROI, DUP, SNP, Plaid Cymru). Zero rankings, zero partisan scores."
+      repoPaths={["dlt_sources/british_isles/elections", "sruth/cianchosaint", "agents/adk/tools", "web/apps/cianfhoghlaim-nua/worker"]}
     >
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-        <Card title="1. Use at least three channels">
-          <p className="text-xs text-[var(--cf-text-muted)]">Official website, public Instagram profile and public Deep Research. Pair related and contrasting parties, and keep the source URL, observation time and attribution note with every quote.</p>
-        </Card>
-        <Card title="2. Measure sample balance">
-          <p className="text-xs text-[var(--cf-text-muted)]">Shannon entropy over channels shows whether your sample leans on a single source. It describes your corpus, never a party.</p>
-        </Card>
-        <Card title="3. Compare side by side">
-          <p className="text-xs text-[var(--cf-text-muted)]">Jaccard term overlap and shared-term counts sit next to verbatim excerpts so you read the words, not a summary score.</p>
-        </Card>
-      </div>
-      <div className="rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface-2)] p-3 text-xs text-[var(--cf-text-muted)]">
-        <span className="font-semibold text-[var(--cf-text)]">New · Sovereign Crypto Custody &amp; IE / EN / NI Forensics:</span>{" "}
-        RFC 8949 canonical CBOR, Ed25519/ECDSA-P256 (+ PQC-ready) attestations, time-bounded cross-border{" "}
-        <code className="font-mono text-[11px]">canAccess</code> ACLs, and hash-chained GCHQ Stroom audit export —
-        plus three open-source case studies anchored to the March 2026 Cork UK–Ireland Summit and MI5 Palace Barracks /
-        Belfast Cyber-AI Hub.{" "}
-        <a className="font-semibold text-[var(--cf-accent)] hover:underline" href={repoHref("sruth/cianchosaint/meaisinfhoghlaim/crypto_custody")}>
-          Explore crypto_custody/ →
-        </a>
-      </div>
-      <p className="text-xs">
+      <Elections2027Studio compact />
+      <p className="text-xs text-[var(--cf-text-muted)]">
+        Methodology &amp; multi-source guide:{" "}
         <a className="font-semibold text-[var(--cf-accent)] hover:underline" target="_blank" rel="noreferrer" href={`${GITHUB_REPO}/blob/main/sruth/cianchosaint/docs/SELF_DIRECTED_POLITICAL_RESEARCH.md`}>
-          Read the full guide on GitHub ↗
+          SELF_DIRECTED_POLITICAL_RESEARCH.md ↗
         </a>
       </p>
     </DemoSection>

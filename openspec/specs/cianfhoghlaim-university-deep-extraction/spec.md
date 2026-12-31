@@ -10,8 +10,8 @@ template is general-purpose for any future university (Edinburgh,
 Cambridge, Cardiff, QUB, IoM, etc.).
 
 The pipeline ingests a single university's course catalogue + module
-catalogue + programme pages, structures them via BAML
-`university_extraction.baml` (4 classes + 4 functions + 3
+catalogue + programme pages, structures them via Pydantic v2 Structured Output
+`university_extraction.py` (4 classes + 4 functions + 3
 deterministic evals), embeds them via 2 new v1 CocoIndex Apps
 (`UniversityCoursesApp` + `UniversityModulesApp`), and joins the
 extracted artefacts to the leabharlann corpus via 1 new Cognee
@@ -21,7 +21,7 @@ The corresponding source code lives at:
 
 - `cianfhoghlaim/dlt/british_isles/ireland/university/uog/` (the case-study DLT source)
 - `cianfhoghlaim/dlt/british_isles/_university_deep_factory.py` (the reusable factory)
-- `cianfhoghlaim/baml/education/university_extraction.baml`
+- `cianfhoghlaim/schemas_src/british_isles/university_extraction.py`
 - `cianfhoghlaim/cocoindex/university_courses_embedding.py` + `university_modules_embedding.py`
 - 5 Dagster assets `uog_{pre_research,bulk_scrape,extract_courses,extract_modules,extract_programmes}`
 ## Requirements
@@ -98,10 +98,10 @@ The `handbook_pdfs` resource SHALL scrape `config.handbook_root_path` for academ
 - **THEN** the resource SHALL scrape every school-subdomain URL matching `config.school_subdomain_paths` (e.g. `/schools/computer-science/**`)
 - **AND** the row's `school_slug` column SHALL be derived from the URL path (e.g. `computer-science`)
 
-### Requirement: BAML course + module + programme + reading-list extraction
+### Requirement: Pydantic v2 Structured Output course + module + programme + reading-list extraction
 
-The system SHALL provide 4 BAML extraction functions in
-`cianfhoghlaim/core/baml/_cianfhoghlaim_src/university_extraction.baml`:
+The system SHALL provide 4 Pydantic v2 Structured Output extraction functions in
+`cianfhoghlaim/schemas_src/_cianfhoghlaim_src/university_extraction.py`:
 
 1. `ExtractCourseDescriptor(course_page_markdown, course_url) -> CourseDescriptor`
 2. `ExtractModuleDescriptor(module_page_markdown, module_url) -> ModuleDescriptor`
@@ -109,7 +109,7 @@ The system SHALL provide 4 BAML extraction functions in
 4. `ExtractReadingList(module_page_markdown, module_url) -> ReadingListItem[]`
 
 All 4 functions SHALL route through the canonical `ExtractEn` LiteLLM
-client (per the `cianfhoghlaim-baml-schemas` spec). The BAML classes SHALL
+client (per the `cianfhoghlaim-structured-schemas` spec). The Pydantic v2 Structured Output classes SHALL
 include all fields the marimo notebook needs: course code, NFQ level,
 school, ECTS, module count, lecturer names + email + profile URL, and
 recommended-reading ISBN-13 + DOI + URL.
@@ -153,7 +153,7 @@ The DLT source SHALL use the canonical 3-stage pattern (per
 
 1. **Pre-research** — one-time Firecrawl `/agent` (2 credits) with Crawl4AI free fallback per the existing `BackendRouter.pre_research` method
 2. **Bulk-scrape** — Crawl4AI primary (`prefer_free=True`), Firecrawl `/scrape` paid fallback (1 credit per page) per the existing `BackendRouter.bulk_scrape` method
-3. **Condense** — BAML `ExtractCourseDescriptor` / `ExtractModuleDescriptor` / `ExtractProgrammeDescriptor` on the bulk-scrape markdown
+3. **Condense** — Pydantic v2 Structured Output `ExtractCourseDescriptor` / `ExtractModuleDescriptor` / `ExtractProgrammeDescriptor` on the bulk-scrape markdown
 
 #### Scenario: Static UoG course page is scraped free
 
@@ -161,7 +161,7 @@ The DLT source SHALL use the canonical 3-stage pattern (per
 - **WHEN** `bulk_scrape` runs over the catalogue page
 - **THEN** Crawl4AI is used
 - **AND** 0 Firecrawl credits are charged
-- **AND** the BAML extraction runs on the resulting markdown
+- **AND** the Pydantic v2 Structured Output extraction runs on the resulting markdown
 
 #### Scenario: JS-heavy UoG module page falls back to Firecrawl
 
@@ -169,7 +169,7 @@ The DLT source SHALL use the canonical 3-stage pattern (per
 - **WHEN** `bulk_scrape` runs over the module page
 - **THEN** Firecrawl `/scrape` is used
 - **AND** 1 Firecrawl credit is charged
-- **AND** the BAML extraction runs on the resulting markdown
+- **AND** the Pydantic v2 Structured Output extraction runs on the resulting markdown
 
 #### Scenario: Credit budget exhausted — free fallback
 
@@ -186,12 +186,12 @@ The system SHALL provide 5 Dagster assets in
 
 1. `uog_pre_research` (group `university_deep_extraction`, compute_kind `scrape`)
 2. `uog_bulk_scrape` (group `university_deep_extraction`, compute_kind `scrape`)
-3. `uog_extract_courses` (group `university_deep_extraction`, compute_kind `baml`)
-4. `uog_extract_modules` (group `university_deep_extraction`, compute_kind `baml`)
-5. `uog_extract_programmes` (group `university_deep_extraction`, compute_kind `baml`)
+3. `uog_extract_courses` (group `university_deep_extraction`, compute_kind `structured-output`)
+4. `uog_extract_modules` (group `university_deep_extraction`, compute_kind `structured-output`)
+5. `uog_extract_programmes` (group `university_deep_extraction`, compute_kind `structured-output`)
 
 The first 2 mirror `official_media_pre_research` + `official_media_bulk_scrape`
-(per the `author-archive-pipeline` spec). The last 3 invoke the BAML
+(per the `author-archive-pipeline` spec). The last 3 invoke the Pydantic v2 Structured Output
 extraction functions and persist results to DuckLake
 (`cianfhoghlaim.education.ie.university_courses` / `university_modules` /
 `university_programmes`).
@@ -209,7 +209,7 @@ extraction functions and persist results to DuckLake
 - **WHEN** `uog_extract_modules` runs
 - **THEN** it SHALL invoke `b.ExtractModuleDescriptor(markdown, url)` for each row
 - **AND** persist the resulting `ModuleDescriptor` records to `cianfhoghlaim.education.ie.university_modules` (DuckLake)
-- **AND** the BAML call SHALL be memoised on `(url, content_hash)` so re-materialisation is idempotent
+- **AND** the Pydantic v2 Structured Output call SHALL be memoised on `(url, content_hash)` so re-materialisation is idempotent
 
 ### Requirement: CocoIndex v1 App for course + module embeddings
 
@@ -292,4 +292,4 @@ against the lakehouse, not against a local Parquet.
 
 ## Migrated from (2026-07-06)
 
-- `author-archive-uog-coursework` — the UoG coursework BAML extraction (Subject enum + module-specific functions like `ExtractUoGMathModule`) is now the per-university UoG case study here
+- `author-archive-uog-coursework` — the UoG coursework Pydantic v2 Structured Output extraction (Subject enum + module-specific functions like `ExtractUoGMathModule`) is now the per-university UoG case study here

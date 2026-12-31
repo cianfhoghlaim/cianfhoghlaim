@@ -9,11 +9,11 @@ pangolin:
       owner: tuatha
       criticality: medium
 
-    - name: tuatha-media-intel-baml-codegen
+    - name: tuatha-media-intel-schema-codegen
       kind: Service
       labels:
         - tuatha-media-intel
-        - baml-codegen
+        - schema-codegen
       visibility: internal
       owner: tuatha
       criticality: low

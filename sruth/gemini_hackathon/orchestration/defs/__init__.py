@@ -3,14 +3,14 @@
 Per the 5-layer defs/ tree in the canonical cianfhoghlaim orchestration
 platform, layer 3 holds the **model-lifecycle** assets — every
 training/finetune/extraction/embedding step that produces a downstream
-artifact (the LCM model, a BAML extraction, a CocoIndex index).
+artifact (the LCM model, a Pydantic v2 extraction, a CocoIndex index).
 
 This package holds the assets introduced by the
 `2026-08-31-*` batch (UK NCCE learning graphs + cross-jurisdiction
 equivalency graph + pedagogy overlay):
 
   - `uk_ncce_learning_graphs.py`
-      Change A — 11 OFFICIAL_DOC_COLUMNS rows × per-jurisdiction BAML
+      Change A — 11 OFFICIAL_DOC_COLUMNS rows × per-jurisdiction Pydantic v2
       extractions + embeddings.
   - `uk_ncce_learning_graph_equivalencies.py`
       Change B — 42 cross-walk assets (7 target jurisdictions × 6

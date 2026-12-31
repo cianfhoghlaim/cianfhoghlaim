@@ -23,7 +23,7 @@ BIPP v2 ingests from the **87 Gemini Deep Research PDFs** in `leabharlann/gemini
 Per the user's request on 2026-08-24:
 > "using those output documents to show via cianchosaint how gardai can selfhost develop prompts take advantage of langfuse evals type agentic ai analytics of the official sources based on themese and utilising the gemini_deep_research/politics topics"
 
-The 87 PDFs in `leabharlann/gemini_deep_research/politics/` are the canonical source-of-truth for every BIPP v2 thematic cohort. They are **read-only context** for the BAML extraction functions (per the canonical cianchosaint OSINT ceiling).
+The 87 PDFs in `leabharlann/gemini_deep_research/politics/` are the canonical source-of-truth for every BIPP v2 thematic cohort. They are **read-only context** for the Pydantic v2 Structured Output extraction functions (per the canonical cianchosaint OSINT ceiling).
 
 The previous cianchosaint pipeline (BIPP v1 / BIDP v1 / BIIP v1 / BIPP v2) covered:
 - BIPP v1 — British Isles Policing Pipeline (53 forces × 7 domains = ~371 cohorts)
@@ -35,7 +35,7 @@ BIPP v2 (this spec) is **distinct from** the existing `cianchosaint-political-pa
 
 The composite-pilot pattern follows `cianchosaint-reform-uk-pilot-workflow` (per `openspec/changes/archive/2026-08-23-cianchosaint-reform-uk-pilot-workflow-v1/specs/cianchosaint-reform-uk-pilot-workflow/spec.md`). The Reform UK accountability cohort (#1 above) extends the existing Reform UK pilot to multi-party + multi-jurisdiction dossiers.
 
-The Langfuse prompt management foundation (per `openspec/specs/cianchosaint-langfuse-prompt-management/spec.md`) provides the load-bearing infrastructure for all 7 BIPP v2 BAML extraction functions. Every BIPP v2 BAML function uses the `LangfusePromptResolver` pattern.
+The Langfuse prompt management foundation (per `openspec/specs/cianchosaint-langfuse-prompt-management/spec.md`) provides the load-bearing infrastructure for all 7 BIPP v2 Pydantic v2 Structured Output extraction functions. Every BIPP v2 Pydantic v2 Structured Output function uses the `LangfusePromptResolver` pattern.
 
 ## Requirements
 
@@ -57,13 +57,13 @@ The system SHALL provide the 50 cohort DLT source modules (~7 cohorts × 6-8 jur
 - **WHEN** the operator runs `mise run lint:license`
 - **THEN** the CI gate SHALL pass (every URL is on `dlt_sources/cianchosaint/common/osint_allowlist.yaml`)
 
-### Requirement: The 7 BAML extraction schemas
+### Requirement: The 7 Pydantic v2 Structured Output extraction schemas
 
-The system SHALL provide the 7 BIPP v2 BAML extraction functions (one per cohort), each using the `LangfusePromptResolver` pattern.
+The system SHALL provide the 7 BIPP v2 Pydantic v2 Structured Output extraction functions (one per cohort), each using the `LangfusePromptResolver` pattern.
 
-#### Scenario: Every BAML function uses the LangfusePromptResolver
+#### Scenario: Every Pydantic v2 Structured Output function uses the LangfusePromptResolver
 
-- **WHEN** the operator inspects any `.baml` file in `baml_src/cianchosaint/politics/bipp_v2/`
+- **WHEN** the operator inspects any `schemas_src/*.py` file in `schemas_src/cianchosaint/politics/bipp_v2/`
 - **THEN** the file SHALL declare `resolver "langfuse"` + `resolver_args { prompt_name "<canonical>" }` for every function
 
 ### Requirement: The 7 CocoIndex flows
@@ -136,9 +136,9 @@ The system SHALL provide the 7th cohort (`cross_cutting_intelligence_cybersecuri
 
 #### Scenario: The 7th cohort has 11 leabharlann PDFs
 
-- **WHEN** the operator inspects `baml_src/cianchosaint/politics/bipp_v2/extract_intelligence_cybersecurity_dossier.baml`
+- **WHEN** the operator inspects `schemas_src/cianchosaint/politics/bipp_v2/extract_intelligence_cybersecurity_dossier.py`
 - **THEN** the file SHALL cite the 11 PDFs listed in §Purpose cohort 7
-- **AND** the BAML function SHALL extract entity relationships + propaganda patterns + cyber indicators
+- **AND** the Pydantic v2 Structured Output function SHALL extract entity relationships + propaganda patterns + cyber indicators
 
 ### Requirement: The politicians cohort layer
 

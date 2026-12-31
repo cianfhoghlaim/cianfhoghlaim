@@ -95,7 +95,7 @@ Per `scripts/audit/PACKAGE_TO_SKILL_MAP.md`:
 | dagster | dagster/SKILL.md + dagster-asset-sync/SKILL.md |
 | dagster-dlt + dagster-dbt | dlthub/SKILL.md + dlthub-router/SKILL.md + dlt-sync/SKILL.md |
 | cocoindex | cocoindex/SKILL.md + notebooks-sync/SKILL.md |
-| baml-py | baml/SKILL.md + baml-schema-sync/SKILL.md |
+| pydantic | structured/SKILL.md + structured-schema-sync/SKILL.md |
 | dlt | dlt/SKILL.md + dlt-sync/SKILL.md + dlthub/SKILL.md |
 | duckdb | duckdb/SKILL.md + ducklake/SKILL.md + iceberg-lakekeeper/SKILL.md |
 | motherduck | motherduck/SKILL.md + ducklake/SKILL.md |

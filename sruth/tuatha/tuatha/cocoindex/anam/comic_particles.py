@@ -1,7 +1,7 @@
 """Comic particle extractor — CocoIndex v1 App.
 
 Watches s3://cianfhoghlaim-tuatha-raw/comic/<issue_id>/page-*.jpg
-emitted by tuatha-comic-ingest. Extracts ComicParticleFrame via BAML,
+emitted by tuatha-comic-ingest. Extracts ComicParticleFrame via Pydantic v2,
 embeds the motion description, writes the multimodal fat row.
 
 shippable=false invariant: the row stores the description + thumb only;
@@ -59,10 +59,10 @@ async def _downscale(raw: bytes, max_side: int = 768) -> bytes:
     return buf.getvalue()
 
 
-async def _baml_extract_comic_particle(
+async def _structured_extract_comic_particle(
     thumb: bytes, issue_id: str, page_number: int
 ) -> dict[str, Any]:
-    from baml_client.sync_client import b  # type: ignore[import-not-found]
+    from schemas_src import extractors as b  # type: ignore[import-not-found]
 
     issue_context = f"Issue {issue_id}, page {page_number}"
     result = b.ExtractComicParticle(
@@ -103,7 +103,7 @@ async def process_comic_page(
     raw = await file.read()
     issue_id, page_number = _panel_id_from_path(file.file_path.path)
     thumb = await _downscale(raw)
-    frame = await _baml_extract_comic_particle(thumb, issue_id, page_number)
+    frame = await _structured_extract_comic_particle(thumb, issue_id, page_number)
     desc = f"{frame['particle_form']} {frame['motion_description']} {frame['character_attribution']}"
     vec = await coco.use_context(EMBEDDER).embed(desc)
     table.declare_row(

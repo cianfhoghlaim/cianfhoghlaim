@@ -1,7 +1,7 @@
 # celtic-language-pipeline Specification
 
 ## Purpose
-The Celtic-language pipeline surface covers Irish + Welsh + Scottish + Manx + Cornish + Breton across the Cianfhoghlaim monorepo. It defines 9 invariants: the canonical Gaois + Celtic language source paths (Logainm, Téarma, Ainm, Gaois, Dúchas, Canúint), the 6-language support matrix, the British Isles education connection (cymraeg for Wales LC, gaidhlig for Scotland LC, gaelg for Isle of Man, kernewek for Cornwall, brezhoneg for Brittany cross-border), the per-language BAML extraction templates, the BAML ensemble fallback chain, the canonical cross-corpus knowledge graph edges, the per-language cognitive layer rules, the per-language Cognee cluster naming, and the per-language marimo notebook convention.
+The Celtic-language pipeline surface covers Irish + Welsh + Scottish + Manx + Cornish + Breton across the Cianfhoghlaim monorepo. It defines 9 invariants: the canonical Gaois + Celtic language source paths (Logainm, Téarma, Ainm, Gaois, Dúchas, Canúint), the 6-language support matrix, the British Isles education connection (cymraeg for Wales LC, gaidhlig for Scotland LC, gaelg for Isle of Man, kernewek for Cornwall, brezhoneg for Brittany cross-border), the per-language Pydantic v2 Structured Output extraction templates, the Pydantic v2 Structured Output ensemble fallback chain, the canonical cross-corpus knowledge graph edges, the per-language cognitive layer rules, the per-language Cognee cluster naming, and the per-language marimo notebook convention.
 
 ## Requirements
 ### Requirement: Canonical Gaois + Celtic language pipeline path contract
@@ -35,9 +35,9 @@ at `cianfhoghlaim.language.<group>_chunks`).
 ### Requirement: 7 source groups ship the full 5-layer pipeline
 
 The system MUST provide, for each of the 7 source groups, all 5 pipeline
-layers (DLT → BAML → CocoIndex v1 → MotherDuck Dive → marimo notebook):
+layers (DLT → Pydantic v2 Structured Output → CocoIndex v1 → MotherDuck Dive → marimo notebook):
 
-| # | Group | DLT path | BAML fns ≥ | CocoIndex App | MotherDuck Dive | Marimo |
+| # | Group | DLT path | Pydantic v2 Structured Output fns ≥ | CocoIndex App | MotherDuck Dive | Marimo |
 |:--|:--|:--|--:|:--|:--|:--|
 | 1 | Gaois APIs | `dlt/language/gaois/` | 6 | `cocoindex/gaois_embedding.py` | `gaois_terminology_dive` | `01_gaois_terminology_explorer.py` |
 | 2 | Dúchas | `dlt/language/duchas/` | 3 | `cocoindex/duchas_embedding.py` (with bboxes) | `duchas_folklore_dive` | `02_duchas_folklore_with_bboxes.py` |
@@ -60,13 +60,13 @@ Dives + 7 marimo notebooks = **41 new files**.
 - **AND** the MotherDuck Dive MUST aggregate to page-level summaries
   (NOT 74M row word-level data)
 
-### Requirement: BAML extraction per group
+### Requirement: Pydantic v2 Structured Output extraction per group
 
-The system MUST provide a BAML extraction function for each source group,
+The system MUST provide a Pydantic v2 Structured Output extraction function for each source group,
 routed through the canonical OCR/VLM registry
 (`meaisinfhoghlaim.models.registry`):
 
-| Group | Primary BAML function | LlamaSwap routing |
+| Group | Primary Pydantic v2 Structured Output function | LlamaSwap routing |
 |:--|:--|:--|
 | Gaois APIs | `ExtractTearmaTerm` + `ExtractLogainmPlace` + `ExtractAinmBiography` | `uccix-mistral-24b` (Irish) / `gemma-4-26B-A4B` (English) |
 | Dúchas | `ExtractDuchasManuscript` + `ExtractDuchasImageBoundingBox` + `ExtractDuchasTranscription` | `molmo2-8b` (diagram pointing) + `dots-ocr` (layout) |
@@ -78,19 +78,19 @@ routed through the canonical OCR/VLM registry
 
 #### Scenario: Irish-language routing uses UCCIX
 
-- **WHEN** a BAML extraction function is invoked with `language="ga"`
+- **WHEN** a Pydantic v2 Structured Output extraction function is invoked with `language="ga"`
 - **THEN** the dispatcher MUST route to `uccix-mistral-24b` (the canonical
   modern Irish-language model per `meaisinfhoghlaim.models.registry`)
 - **AND** for non-Irish Celtic (Scottish/Welsh/Breton/Manx) the dispatcher
   MUST route to `gemma-4-26B-A4B` (the multilingual MoE with 6+ Celtic langs)
 
-### Requirement: Re-activate the 2 archived BAML files
+### Requirement: Re-activate the 2 archived Pydantic v2 Structured Output files
 
-The system MUST re-activate `baml/celtic/grammar_patterns.baml` +
-`baml/celtic/morphology.baml` (which were archived 2026-06-24 with no
+The system MUST re-activate `structured-output/celtic/grammar_patterns.py` +
+`structured-output/celtic/morphology.py` (which were archived 2026-06-24 with no
 consumer) by:
 
-- Moving both files back from `baml/celtic/_archive/` to `baml/celtic/`
+- Moving both files back from `structured-output/celtic/_archive/` to `structured-output/celtic/`
 - Removing the ARCHIVED header from the top
 - Adding the canonical consumer agents:
   - `meaisinfhoghlaim/agents/celtic_grammar.py` (calls `ExtractCelticGrammar`)
@@ -127,7 +127,7 @@ pattern (per the Irish education pipeline):
 
 ```
 orchestration/defs/1_ingestion/language/<group>/defs.yaml
-orchestration/defs/2_materials/baml_extraction/language/<group>/_assets.py
+orchestration/defs/2_materials/structured_extraction/language/<group>/_assets.py
 orchestration/defs/3_model_lifecycle/cocoindex_v1/<group>_embedding/defs.yaml
 ```
 
@@ -136,7 +136,7 @@ orchestration/defs/3_model_lifecycle/cocoindex_v1/<group>_embedding/defs.yaml
 - **WHEN** `dg launch --job duchas_full_pipeline` is invoked
 - **THEN** the L1 ingestion asset MUST run `duchas_source()` and write to
   DuckLake `cianfhoghlaim.celtic.duchas.manuscripts`
-- **AND** the L2 BAML asset MUST run `ExtractDuchasManuscript` over the
+- **AND** the L2 Pydantic v2 Structured Output asset MUST run `ExtractDuchasManuscript` over the
   ingested rows and write to DuckLake `cianfhoghlaim.celtic.duchas.bboxes`
 - **AND** the L3 CocoIndex App MUST mount
   `cianfhoghlaim.language.duchas_chunks` and `cianfhoghlaim.language.duchas_bboxes`

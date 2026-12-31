@@ -3,7 +3,7 @@ MediaDescriptor pipeline.
 
 Adopts the `academic_history_agent.py` shape:
 - @dataclass Tool registry (11 tools: 6 per-medium extractors + 5 corpus tools)
-- _BAML_AVAILABLE graceful degradation via `from baml_client import b`
+- _STRUCTURED_AVAILABLE graceful degradation via `from schemas_src import extractors as b`
 - Model resolution via `MODEL_REGISTRY` (no hardcoded model strings)
 - _build_wire() factory returning `media_descriptor_agent_wire`
 - bilingual EN/GA summary surface
@@ -26,15 +26,15 @@ from google.adk.tools import FunctionTool
 from .records import make_media_descriptor_record
 
 # ============================================================================
-# Graceful degradation: BAML client + LanceDB corpus surface
+# Graceful degradation: Pydantic v2 client + LanceDB corpus surface
 # ============================================================================
 
 try:
-    from baml_client import b  # type: ignore[import-not-found]
+    from schemas_src import extractors as b  # type: ignore[import-not-found]
 
-    _BAML_AVAILABLE = True
+    _STRUCTURED_AVAILABLE = True
 except Exception:
-    _BAML_AVAILABLE = False
+    _STRUCTURED_AVAILABLE = False
     b = None  # type: ignore[assignment]
 
 try:
@@ -82,7 +82,7 @@ class SubjectAgentWiring:
     ncca_subject: str = "media_descriptor"
     module_slug: str = "media_descriptor"
     display_name: str = "Media-Intel Descriptor"
-    baml_prefix: str = "MediaDesc"
+    schema_prefix: str = "MediaDesc"
     langfuse_trace_name: str = "agent.media_descriptor.<verb>"
     cognee_dataset: str = "oideachais_media_descriptors"
     tuatha_de: str = "Cian"
@@ -97,7 +97,7 @@ class WireSubjectAgent:
     memory_backend_kind: str | None = None
     langfuse_wired: bool = False
     cognee_wired: bool = False
-    baml_prefix: str | None = None
+    schema_prefix: str | None = None
 
 
 # In-process descriptor cache populated by extractor calls & merged with LanceDB
@@ -142,13 +142,13 @@ def _record_descriptor(record: dict[str, Any]) -> dict[str, Any]:
     return checked
 
 
-async def _call_baml(fn_name: str, **kwargs: Any) -> Any:
-    """Invoke `b.<fn_name>(**kwargs)` cleanly whether `baml_client.b` is async or sync."""
-    if not _BAML_AVAILABLE or b is None:
-        raise RuntimeError("baml_client is unavailable")
+async def _call_structured(fn_name: str, **kwargs: Any) -> Any:
+    """Invoke `b.<fn_name>(**kwargs)` cleanly whether `structured_client.b` is async or sync."""
+    if not _STRUCTURED_AVAILABLE or b is None:
+        raise RuntimeError("structured_client is unavailable")
     fn = getattr(b, fn_name, None)
     if fn is None:
-        raise AttributeError(f"baml_client.b has no function {fn_name!r}")
+        raise AttributeError(f"structured_client.b has no function {fn_name!r}")
     res = fn(**kwargs)
     if inspect.isawaitable(res):
         return await res
@@ -198,7 +198,7 @@ async def extract_comic_descriptor_tool(
 ) -> dict[str, Any]:
     """Extract a 7-axis MediaDescriptor from a Hickman comic panel."""
     try:
-        descriptor = await _call_baml(
+        descriptor = await _call_structured(
             "ExtractComicDescriptor",
             image=image_url or None,
             caption_text=caption_text,
@@ -238,7 +238,7 @@ async def extract_prose_descriptor_tool(
 ) -> dict[str, Any]:
     """Extract a 7-axis MediaDescriptor from a Wheel of Time passage."""
     try:
-        descriptor = await _call_baml(
+        descriptor = await _call_structured(
             "ExtractProseDescriptor",
             text=text,
             source_url=source_url,
@@ -280,7 +280,7 @@ async def extract_animation_descriptor_tool(
 ) -> dict[str, Any]:
     """Extract a 7-axis MediaDescriptor from an ATLA + Korra + Aang-film frame."""
     try:
-        descriptor = await _call_baml(
+        descriptor = await _call_structured(
             "ExtractAnimationDescriptor",
             image=image_url or None,
             audio=audio,
@@ -322,7 +322,7 @@ async def extract_gameplay_descriptor_tool(
 ) -> dict[str, Any]:
     """Extract a 7-axis MediaDescriptor from a Hades + WoW + Golden Sun + Pokémon screenshot."""
     try:
-        descriptor = await _call_baml(
+        descriptor = await _call_structured(
             "ExtractGameplayDescriptor",
             image=image_url or None,
             session_log=session_log,
@@ -363,7 +363,7 @@ async def extract_official_document_descriptor_tool(
 ) -> dict[str, Any]:
     """Extract a 7-axis MediaDescriptor from an official document page."""
     try:
-        descriptor = await _call_baml(
+        descriptor = await _call_structured(
             "ExtractOfficialDocumentDescriptor",
             pdf_page=pdf_page_url or None,
             metadata=metadata,
@@ -405,7 +405,7 @@ async def extract_xmen_descriptor_tool(
 ) -> dict[str, Any]:
     """Extract a 7-axis MediaDescriptor from an X-Men: Evolution scene frame (Class F animation)."""
     try:
-        scene = await _call_baml("ExtractXmenScene", image=frame_url or None)
+        scene = await _call_structured("ExtractXmenScene", image=frame_url or None)
         return _record_descriptor(
             make_media_descriptor_record(
                 work=work,
@@ -697,7 +697,7 @@ TOOLS: list[Tool] = [
     ),
     Tool(
         name="summarise_corpus",
-        description="Return a per-class coverage summary (counts + BAML-typed bilingual EN/GA snapshot).",
+        description="Return a per-class coverage summary (counts + Pydantic v2-typed bilingual EN/GA snapshot).",
         fn=summarise_corpus,
     ),
     Tool(
@@ -735,7 +735,7 @@ def _build_wire() -> WireSubjectAgent:
         ncca_subject="media_descriptor",
         module_slug="media_descriptor",
         display_name="Media-Intel Descriptor",
-        baml_prefix="MediaDesc",
+        schema_prefix="MediaDesc",
         langfuse_trace_name="agent.media_descriptor.<verb>",
         cognee_dataset="oideachais_media_descriptors",
         tuatha_de="Cian",
@@ -744,7 +744,7 @@ def _build_wire() -> WireSubjectAgent:
     return WireSubjectAgent(
         subject=wiring,
         memory_backend_kind="lancedb" if _LANCEDB_AVAILABLE else None,
-        baml_prefix="MediaDesc",
+        schema_prefix="MediaDesc",
     )
 
 

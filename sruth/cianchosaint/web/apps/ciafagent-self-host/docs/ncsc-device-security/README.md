@@ -55,8 +55,8 @@ profiles are out of scope for this integration.
    - Cross-references the device's posture against the NCSC guidance
      (stored as a vendor-agnostic YAML in `policies/` — derived from the
      wholesale CSV/MD files).
-   - Emits a `NCSCConfigStatus` BAML record (see
-     `baml_src/cianchosaint/processing/ncsc_device_security_extraction.baml`).
+   - Emits a `NCSCConfigStatus` Pydantic v2 + HF Transformers record (see
+     `schemas_src/cianchosaint/processing/ncsc_device_security_extraction.py`).
 3. If `status == "compliant"` the script issues a signed certificate
    (per the BUSL-1.1 v2 licence posture — signature is local to the host
    and only proves the host passed the check at this moment).

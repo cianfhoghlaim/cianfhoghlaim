@@ -4,7 +4,7 @@ from __future__ import annotations
 import dagster as dg
 from dagster import AssetExecutionContext
 
-BAML_LABELS_KEY = dg.AssetKey(["ciandlithe", "materials", "ciandlithe_baml_vault_labels"])
+STRUCTURED_LABELS_KEY = dg.AssetKey(["ciandlithe", "materials", "ciandlithe_structured_vault_labels"])
 EMAIL_BACKFILL_KEY = dg.AssetKey(["ciandlithe", "ingestion", "vault", "ciandlithe_email_chronology_backfill"])
 NI_PUBLIC_LAW_KEYS: list[dg.AssetKey] = [
     dg.AssetKey(["ciandlithe", "ingestion", "ni_public_law", f"ciandlithe_ni_public_law_{name}"])
@@ -16,7 +16,7 @@ NI_PUBLIC_LAW_KEYS: list[dg.AssetKey] = [
     name="ciandlithe_cocoindex_vault_exhibits",
     key_prefix=["ciandlithe", "model_lifecycle"],
     group_name="ciandlithe_model_lifecycle",
-    deps=[BAML_LABELS_KEY],
+    deps=[STRUCTURED_LABELS_KEY],
     description="CocoIndex v1.4 zero-egress LanceDB hybrid vector/FTS RRF flow for private vault exhibits.",
     metadata={
         "zone": "B_private_vault",
@@ -69,7 +69,7 @@ def ciandlithe_cocoindex_ni_public_law(context) -> dg.MaterializeResult:
     name="ciandlithe_graphiti_temporal_kg",
     key_prefix=["ciandlithe", "model_lifecycle"],
     group_name="ciandlithe_model_lifecycle",
-    deps=[BAML_LABELS_KEY, EMAIL_BACKFILL_KEY],
+    deps=[STRUCTURED_LABELS_KEY, EMAIL_BACKFILL_KEY],
     description="Local Graphiti bi-temporal knowledge graph and date-contradiction detector (zero cloud egress).",
     metadata={
         "zone": "B_private_vault",

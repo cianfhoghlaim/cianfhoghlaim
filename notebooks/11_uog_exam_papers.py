@@ -5,7 +5,7 @@
   1. **M.Sc. AI past papers** — pre-filtered to `programme_code=MSCAI`.
      Lists every row from `cianfhoghlaim.education.ie.uog_exam_papers`,
      with a Bloom-level histogram and a "co-occurring LOs" panel that
-     drives directly off the BAML `MapUoGExamQuestionsToLOs` output.
+     drives directly off the Pydantic v2 `MapUoGExamQuestionsToLOs` output.
   2. **All UoG schools past papers** — every module across every
      school, with module_code + academic_year + sitting + total_marks
      + VLM-extracted question count. Searches by school_slug,

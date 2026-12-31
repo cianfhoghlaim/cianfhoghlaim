@@ -2,7 +2,7 @@
 
 Replaces the 40 inert template stubs that yielded `{}`. Reads from
 the rung-1 DuckDB table populated by sources/ireland_fetcher.py
-and emits derived records (rung 3) — the BAML extraction will
+and emits derived records (rung 3) — the Pydantic v2 extraction will
 further enrich to rung 4.
 
 Design:

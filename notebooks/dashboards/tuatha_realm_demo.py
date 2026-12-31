@@ -87,7 +87,7 @@ def _realm_summary() -> None:
         | 4 | FIBO 2D diagram (celtic-art window) | ✅ Done |
         | 5 | Lakehouse ↔ ML ↔ web (LanceDB → DuckLake) | ✅ Done |
         | 6 | Cognee + visual assets (entity-asset) | ✅ Done |
-        | 7 | Celtic bilingual (6 languages × BAML) | ✅ Done |
+        | 7 | Celtic bilingual (6 languages × Pydantic v2) | ✅ Done |
         | **8** | **Tuatha closed-loop MMO (this demo)** | **✅ Done** |
         | Stage 8 | Fresh-slate spec refactor (separate branch) | ⏸ Deferred |
 

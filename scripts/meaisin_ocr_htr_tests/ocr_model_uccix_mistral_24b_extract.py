@@ -4,7 +4,7 @@ Per the meaisinfhoghlaim v5 umbrella spec + the 2026-08-13-biep-v3-systematic-do
 
 Runs the canonical 4-path OCR ensemble for the uccix-mistral-24b OCR/VLM model.
 The 4 paths are:
-- Path 1 (BAML): Docling-serve -> text -> BAML uccix-mistral-24b
+- Path 1 (Structured): Docling-serve -> text -> Structured uccix-mistral-24b
 - Path 2 (Unstract): Docling-serve -> Unstract workflow
 - Path 3 (qwen3-vl): qwen3-vl-8b page-level image
 - Path 4 (gemma4): gemma-4-26B-A4B page-level image
@@ -44,7 +44,7 @@ def _run_4_path_ensemble() -> bool:
         extractor = EnsembledExtractor()
         result = extractor.extract(
             pdf_path=os.getenv("GARAGE_SAMPLE_PDF_URL", f"s3://garage/{os.getenv('GARAGE_BUCKET', 'cianfhoghlaim')}/sample.pdf"),
-            baml_function="b.ExtractPrimaryLearningOutcomes",
+            extractor_name="ExtractPrimaryLearningOutcomes",
             jurisdiction="ireland",
             scope="education",
             subject="sample",
@@ -55,7 +55,7 @@ def _run_4_path_ensemble() -> bool:
         logger.info(
             "Ensemble result: ragas_score=%s, paths=%s",
             getattr(result, "ragas_score", "N/A"),
-            ["baml", "unstract", "qwen3_vl", "gemma4"],
+            ["structured", "unstract", "qwen3_vl", "gemma4"],
         )
         return True
     except Exception as exc:

@@ -102,7 +102,7 @@ OpenSpec is a specification-driven development framework that separates:
 9. Deployment Orchestration (Komodo, Pangolin)
 
 **Architectural Priorities:**
-- Type safety: BAML → Pydantic/Zod
+- Type safety: Pydantic v2 Structured Output → Pydantic/Zod
 - Multi-tenancy: orgId-based isolation everywhere
 - Security: Zero-trust networking, encryption by default
 - Incremental processing: No full re-indexing
@@ -226,7 +226,7 @@ A: No. AGENTS.md explicitly states: "Do not start implementation until the propo
 ## Key Insights
 
 1. **OpenSpec is the source of truth** - Platform decisions are recorded in specs, not code comments
-2. **Type safety is mandatory** - Every API must use BAML → Pydantic/Zod
+2. **Type safety is mandatory** - Every API must use Pydantic v2 Structured Output → Pydantic/Zod
 3. **Multi-tenancy is everywhere** - Every feature needs `orgId` filtering
 4. **Scenarios = Requirements** - If it's not in a testable scenario, it doesn't exist
 5. **Validation is automatic** - CLI catches format issues immediately

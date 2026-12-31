@@ -1,4 +1,4 @@
-"""Layer 2 Materials — 5 BAML extraction assets for the media-intel 7-axis MediaDescriptor."""
+"""Layer 2 Materials — 5 Pydantic v2 extraction assets for the media-intel 7-axis MediaDescriptor."""
 from typing import Any
 
 from dagster import AssetExecutionContext, asset
@@ -6,7 +6,7 @@ from dagster import AssetExecutionContext, asset
 
 @asset(
     group_name="2_materials_media_intel_cross_comics",
-    compute_kind="baml",
+    compute_kind="structured",
     description="L2 Materials — Class A. Extracts 7-axis MediaDescriptor via ExtractComicDescriptor (3-tier MODEL_REGISTRY).",
 )
 def comic_descriptor_l2(
@@ -31,7 +31,7 @@ def comic_descriptor_l2(
 
 @asset(
     group_name="2_materials_media_intel_cross_prose",
-    compute_kind="baml",
+    compute_kind="structured",
     description="L2 Materials — Class B. Extracts 7-axis MediaDescriptor via ExtractProseDescriptor (3-tier MODEL_REGISTRY).",
 )
 def prose_descriptor_l2(
@@ -55,7 +55,7 @@ def prose_descriptor_l2(
 
 @asset(
     group_name="2_materials_media_intel_cross_animation",
-    compute_kind="baml",
+    compute_kind="structured",
     description="L2 Materials — Class C. Extracts 7-axis MediaDescriptor via ExtractAnimationDescriptor (3-tier MODEL_REGISTRY).",
 )
 def animation_descriptor_l2(
@@ -81,7 +81,7 @@ def animation_descriptor_l2(
 
 @asset(
     group_name="2_materials_media_intel_cross_games",
-    compute_kind="baml",
+    compute_kind="structured",
     description="L2 Materials — Class D. Extracts 7-axis MediaDescriptor via ExtractGameplayDescriptor (description-only).",
 )
 def gameplay_descriptor_l2(
@@ -106,7 +106,7 @@ def gameplay_descriptor_l2(
 
 @asset(
     group_name="2_materials_media_intel_cross_official",
-    compute_kind="baml",
+    compute_kind="structured",
     description="L2 Materials — Class E. Extracts 7-axis MediaDescriptor via ExtractOfficialDocumentDescriptor.",
 )
 def official_document_descriptor_l2(

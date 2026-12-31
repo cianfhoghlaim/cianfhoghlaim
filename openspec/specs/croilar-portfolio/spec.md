@@ -16,13 +16,13 @@ The system SHALL expose 9 subproject routes at the public root.
 
 #### Scenario: CV route renders
 - **WHEN** a visitor navigates to `/cv`
-- **THEN** the CV page SHALL render sections for Education, Awards, Publications, References, Teaching, all extracted from BAML schemas over the source PDFs in `author_cian_deacy_lyons_mac_an_déisigh_uí_liatháin/achievement/` and `teaching/`
+- **THEN** the CV page SHALL render sections for Education, Awards, Publications, References, Teaching, all extracted from Pydantic v2 Structured Output schemas over the source PDFs in `author_cian_deacy_lyons_mac_an_déisigh_uí_liatháin/achievement/` and `teaching/`
 - **AND** the page SHALL include a semantic search input over the extracted Markdown
 
 #### Scenario: Music route renders
 - **WHEN** a visitor navigates to `/music`
 - **THEN** the music page SHALL render embedded Spotify/SoundCloud/YouTube players for the artist's catalogue
-- **AND** the page SHALL show audio analytics (tempo, energy, danceability) extracted via BAML from DLT pipelines
+- **AND** the page SHALL show audio analytics (tempo, energy, danceability) extracted via Pydantic v2 Structured Output from DLT pipelines
 
 #### Scenario: Code route renders
 - **WHEN** a visitor navigates to `/code`
@@ -35,7 +35,7 @@ The system SHALL expose 9 subproject routes at the public root.
 
 #### Scenario: Teaching route renders
 - **WHEN** a visitor navigates to `/teaching`
-- **THEN** the teaching page SHALL render placements, student feedback, and curriculum designed, all extracted via BAML from teaching PDFs
+- **THEN** the teaching page SHALL render placements, student feedback, and curriculum designed, all extracted via Pydantic v2 Structured Output from teaching PDFs
 
 #### Scenario: Data route renders
 - **WHEN** a visitor navigates to `/data`
@@ -113,13 +113,13 @@ The system SHALL expose a `/web` portal page that shows the web-stack inventory 
 
 - **WHEN** a user opens `/web`
 - **THEN** the page SHALL show 4 tiles: `tuatha`, `oideachais`, `croilar`, `meaisínfhoghlaim`
-- **AND** each tile SHALL show route count, Convex function count, BAML schema count, and latest test status
+- **AND** each tile SHALL show route count, Convex function count, Pydantic v2 Structured Output schema count, and latest test status
 
 #### Scenario: Per-project view
 
 - **WHEN** a user opens `/web/$project`
-- **THEN** the page SHALL show 6 sections: routes, Convex functions, BAML schemas, test runs, Cloudflare, marimo notebooks
-- **AND** each section SHALL be backed by the corresponding Convex module (`tanstackRoutes`, `convexFunctions`, `bamlSchemas`, `testRuns`, `cloudflareResources`, `marimoNotebooks`)
+- **THEN** the page SHALL show 6 sections: routes, Convex functions, Pydantic v2 Structured Output schemas, test runs, Cloudflare, marimo notebooks
+- **AND** each section SHALL be backed by the corresponding Convex module (`tanstackRoutes`, `convexFunctions`, `structuredSchemas`, `testRuns`, `cloudflareResources`, `marimoNotebooks`)
 - **AND** each row SHALL have a "troubleshoot" button that opens a side drawer
 
 #### Scenario: Troubleshoot drawer
@@ -128,7 +128,7 @@ The system SHALL expose a `/web` portal page that shows the web-stack inventory 
 - **THEN** a side drawer SHALL open showing:
   - Source code link (deep link to GitHub)
   - Related Convex functions (by file path overlap)
-  - Related BAML schemas (by class/function name overlap)
+  - Related Pydantic v2 Structured Output schemas (by class/function name overlap)
   - Related marimo notebooks (by topic)
   - Recent test runs touching that file
 

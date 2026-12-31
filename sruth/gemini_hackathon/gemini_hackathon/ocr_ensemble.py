@@ -7,7 +7,7 @@ independent extraction paths concurrently, land each path's output, then
 vote a canonical winner) — verbatim on the parts worth keeping, rewritten
 on the parts that were self-hosted-container-shaped.
 
-The 4 paths (was: BAML/Docling, Unstract, qwen3-vl-8b, gemma-4-26B — 4
+The 4 paths (was: Pydantic v2/Docling, Unstract, qwen3-vl-8b, gemma-4-26B — 4
 self-hosted HTTP services with zero GCP equivalent):
 
     Path 1 (document_ai)   Document AI Layout Parser — structured text +

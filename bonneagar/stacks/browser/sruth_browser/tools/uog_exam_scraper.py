@@ -12,7 +12,7 @@ Rate-limited to 1.0 s/req (UoG acceptable-use policy is unknown; we
 start conservative and let `OOG_RATELIMIT_MS` shrink it later if we
 get an explicit OK).
 
-The scraper knows nothing about DLT, Dagster, or BAML. The DLT source
+The scraper knows nothing about DLT, Dagster, or structured schema extractors. The DLT source
 at `dlt_sources/british_isles/ireland/education/university/exam_papers/
  uog_exam_papers_source.py` wraps it.
 
@@ -79,9 +79,9 @@ class UoGExamMaterial:
     programme_codes: list[str] = field(default_factory=list)  # e.g. ["MSCAI"]
     school_slug: str | None = None
     academic_year: int = 0  # e.g. 2023
-    sitting: str = "AUTUMN"  # see baml_src UoGSitting
+    sitting: str = "AUTUMN"  # see schemas_src.types.UoGSitting
     material_type: UoGExamMaterialType = UoGExamMaterialType.PAPER
-    paper_format: str = "PDF_UPLOAD"  # see baml_src UoGPaperFormat
+    paper_format: str = "PDF_UPLOAD"  # see schemas_src.types.UoGPaperFormat
     language: str = "en"
     source_url: str = ""
     title: str | None = None
@@ -328,7 +328,7 @@ class UoGExamScraper:
         except Exception:  # noqa: BLE001
             # Without bs4 we can't reliably extract structured rows;
             # return one synthetic row using the page URL so the
-            # downstream BAML extractor still has something to chew on.
+            # downstream structured extractor still has something to chew on.
             return [
                 UoGExamMaterial(
                     module_code=module_code,

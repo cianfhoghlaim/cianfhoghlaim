@@ -1,4 +1,4 @@
-"""experiments.prompt_sweeps — sweep runner for the per-subject BAML prompt overlays.
+"""experiments.prompt_sweeps — sweep runner for the per-subject Pydantic v2 prompt overlays.
 
 Phase 6 of the multi-stage plan (see AGENTS.md). Compares the
 ``field_level_f1`` accuracy of the 5 LC6 extractions with and without
@@ -8,7 +8,7 @@ sweep harness exists so when data-informed overlays land (Phase 6
 follow-up + Phase 3 PDF pipeline output), we can measure the lift.
 
 Public API:
-  ``SUBJECT_CLIENTS`` — canonical (subject_slug, baml_client) table
+  ``SUBJECT_CLIENTS`` — canonical (subject_slug, structured_client) table
   ``build_prompt_overlay(subject_slug, behavior_version) -> str | None``
   ``sweep_one_subject(subject_slug, samples, invoker=...) -> SweepResult``
   ``sweep_all_subjects(samples, subjects=ALL_8, invoker=...) -> list[SweepResult]``
@@ -40,7 +40,7 @@ ALL_8: tuple[str, ...] = (
     "computer_science",
 )
 
-#: Canonical subject → BAML client routing table (the Phase 6 deliverable).
+#: Canonical subject → Pydantic v2 client routing table (the Phase 6 deliverable).
 SUBJECT_CLIENTS: dict[str, str] = {
     "mathematics": "BIEPV3ExtractMathematics",
     "english": "BIEPV3ExtractEnglish",
@@ -54,7 +54,7 @@ SUBJECT_CLIENTS: dict[str, str] = {
 
 
 def client_for(subject_slug: str) -> str:
-    """Return the BAML client name for a subject slug."""
+    """Return the Pydantic v2 client name for a subject slug."""
     return SUBJECT_CLIENTS.get(subject_slug, "BIEPV3Extract")
 
 
@@ -96,8 +96,8 @@ def build_prompt_overlay(
     populate this from the chunk-index lookup.
 
     The ``behavior_version`` arg lets callers bump the overlay's cache
-    key (matches BAML's ``prompt_behavior_version`` parameter so the
-    BAML client cache invalidates correctly when the overlay text
+    key (matches Pydantic v2's ``prompt_behavior_version`` parameter so the
+    Pydantic v2 client cache invalidates correctly when the overlay text
     changes).
     """
     # The baseline: no overlay. Future versions will return a
@@ -200,11 +200,11 @@ def _default_sweep_invoker(
     prompt_overlay: str | None,
     behavior_version: int,
 ) -> tuple[str, int, int]:
-    """Default invoker — deterministic stub for dev; production wires to BAML.
+    """Default invoker — deterministic stub for dev; production wires to Pydantic v2.
 
     Returns a minimal valid JSON with the ``prompt_overlay`` echoed (so
     callers can see whether the overlay was applied). Real production
-    wires this to ``baml.b.ExtractCurriculumSyllabus(pdf_text, subject,
+    wires this to ``structured.b.ExtractCurriculumSyllabus(pdf_text, subject,
     language, prompt_overlay, prompt_behavior_version)``.
     """
     import json

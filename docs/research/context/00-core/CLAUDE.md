@@ -31,10 +31,10 @@ Cianfhoghlaim (Irish: "deep learning"): Celtic language education platform with 
   - RECREATE after batch complete
 - **Minimum batch size:** 100 embeddings per API call
 
-### BAML Schema Validation
+### Pydantic v2 + HF Transformers Schema Validation
 - SCHEMA_VALIDATION_REQUIRED before LLM calls
 - Use type-safe extraction for curriculum documents
-- Test schemas in `baml_src/` before production use
+- Test schemas in `schemas_src/` before production use
 
 ### Irish Language Processing
 - Irish is <0.1% of web content (~20% model performance gap)
@@ -58,7 +58,7 @@ Cianfhoghlaim (Irish: "deep learning"): Celtic language education platform with 
 | `taighde_meaisínfhoghlaim/` | ML research | Model evaluations, training guides |
 | `taighde_teanga/` | Language research | Celtic NLP, ASR/TTS resources |
 | `taighde_new/` | New research intake | Unsorted research documents |
-| `baml_src/` | BAML schemas | Type-safe LLM extraction |
+| `schemas_src/` | Pydantic v2 + HF Transformers schemas | Type-safe LLM extraction |
 | `.claude/skills/` | 63 Claude skills | Managed skill definitions |
 
 ## SRUTH DATA FLOWS
@@ -83,7 +83,7 @@ Cianfhoghlaim (Irish: "deep learning"): Celtic language education platform with 
 
 **Document Processing (6):**
 - `document-intelligence` - VLM, OCR, PDF extraction, table parsing
-- `baml` - Type-safe LLM outputs with schema validation
+- `structured-output` - Type-safe LLM outputs with schema validation
 - `pdf`, `xlsx`, `docx`, `pptx` - Office document format handling
 
 **Data Infrastructure (12):**
@@ -153,7 +153,7 @@ cat .claude/skills/<skill>/SKILL.md # Read skill documentation
 
 - **NEVER:** Remove SerialDatabaseProvider wrapper from database code
 - **NEVER:** Add concurrent database operations
-- **NEVER:** Skip BAML schema validation for LLM extractions
+- **NEVER:** Skip Pydantic v2 + HF Transformers schema validation for LLM extractions
 - **NEVER:** Process embeddings without batching
 - **ALWAYS:** Check existing skills before implementing features
 - **ALWAYS:** Use uv for all Python operations
@@ -170,7 +170,7 @@ cat .claude/skills/<skill>/SKILL.md # Read skill documentation
 | `PATTERNS_DATA_PIPELINE.md` | ETL flows | DLT REST API, Dagster assets, CocoIndex transforms |
 | `PATTERNS_STORAGE.md` | Databases | SerialDatabaseExecutor, HNSW management, DuckLake CDC |
 | `PATTERNS_EMBEDDINGS.md` | Vector ops | Batching (min 100), model selection, chunking strategies |
-| `PATTERNS_BAML.md` | LLM extraction | Type-safe schemas, multimodal, curriculum entities |
+| `PATTERNS_DATA_PIPELINE.md` | LLM extraction | Type-safe schemas, multimodal, curriculum entities |
 | `PATTERNS_WEB.md` | Frontend | TanStack Start, AG-UI protocol, SSE streaming |
 | `PATTERNS_OBSERVABILITY.md` | Monitoring | Datadog LLMObs, MLflow, Langfuse, Ragas |
 
@@ -184,7 +184,7 @@ cat .claude/skills/<skill>/SKILL.md # Read skill documentation
 | Knowledge Base | FalkorDB + Qdrant | Hybrid vector/graph |
 | Temporal Reasoning | Graphiti | Bi-temporal data model |
 | ETL Orchestration | CocoIndex, Dagster, DLT | High-velocity pipelines |
-| Structured Extraction | BAML | Type-safe LLM outputs |
+| Structured Extraction | Pydantic v2 + HF Transformers | Type-safe LLM outputs |
 | RAG Retrieval | BGE-M3 + ColPali | Dense + sparse + visual |
 | Generation | Qwen2.5-Math-7B, UCCIX | Bilingual math/Irish |
 | Frontend | TanStack Start + Cloudflare | Edge-native rendering |
@@ -202,7 +202,7 @@ cat .claude/skills/<skill>/SKILL.md # Read skill documentation
 | Slow embeddings | Unbatched API calls | Batch minimum 100 texts |
 | HNSW timeout | Large bulk insert | Drop index before, recreate after |
 | Irish OCR failures | Model not trained on Irish | Use UCCIX or GaBERT |
-| BAML validation error | Schema mismatch | Update BAML schema first |
+| Pydantic v2 + HF Transformers validation error | Schema mismatch | Update Pydantic v2 + HF Transformers schema first |
 | AG-UI event dropped | Missing event handler | Implement all 17 AG-UI event types |
 | Stagehand timeout | Selector not found | Use observe() before act() |
 | DLT pagination fails | Wrong paginator type | Check API docs for cursor vs link header |
@@ -234,7 +234,7 @@ cat .claude/skills/<skill>/SKILL.md # Read skill documentation
 
 ### Data Flow Pattern
 ```
-Sources → DLT Ingestion → CocoIndex Transform → Vector/Graph Store → RAG Retrieval → BAML Extraction
+Sources → DLT Ingestion → CocoIndex Transform → Vector/Graph Store → RAG Retrieval → Pydantic v2 + HF Transformers Extraction
 ```
 
 ## RESOURCES

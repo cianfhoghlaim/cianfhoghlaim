@@ -218,7 +218,7 @@ def _build_safeguarding_row(
     `local_pdf_path`, `file_size_bytes`, `page_count`, and `sha256_hash`
     are left as `None — these are filled in by the downstream fetch
     pass (per the BIEP v3 spec, this pipeline is the *catalog*; the
-    actual PDF download + hash is delegated to the BAML runner).
+    actual PDF download + hash is delegated to the Pydantic v2 runner).
     """
     source_name = SAFEGUARDING_SOURCE_NAMES[source_key]
     jurisdiction = SAFEGUARDING_BODIES[source_key]

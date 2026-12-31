@@ -16,7 +16,7 @@ Per the `2026-08-14-firecrawl-corpus-and-examinations-ie-v1` change
 upstream package docs into `cianfhoghlaim.firecrawl_corpus.docs.<package>`.
 
 The 17 packages (per `notebooks/_shared/firecrawl_corpus_loader.PACKAGE_WHITELIST`):
-cocoindex, dagster, dlt, baml, motherduck, duckdb, lancedb, pydantic_ai,
+cocoindex, dagster, dlt, structured, motherduck, duckdb, lancedb, google_adk,
 fastapi, hono, tanstack_start, copilotkit, opencode, infisical, litellm,
 langfuse, firecrawl.
 

@@ -8,7 +8,7 @@
 
 ## §1 — Why this document exists
 
-The `cianfhoghlaim/ciandlithe` platform is a **new iteration of the cianfhoghlaim/cianfhoghlaim + cianfhoghlaim/cianchosaint projects**. The original Cianfhoghlaim is the British-Isles education corpus platform (8 jurisdictions × 5 stages × bilingual Goidelic + Brythonnic + 3.4 GB leabharlann source materials). Cianchosaint was created by **tangenting** Cianfhoghlaim into a domain-specific focus on **defence / policing / intelligence oversight** — same opensource stack (DLT + BAML + CocoIndex + Dagster + LanceDB + MotherDuck + Komodo + Pangolin + LiteLLM + TanStack Start + Convex + AG-UI + CopilotKit), different domain verticals (BIPP v1 / BIDP v1 / BIIP v1), different BAML schemas, different DLT sources, different licence posture. Ciandlithe was created by **further tangenting** Cianfhoghlaim + Cianchosaint into a domain-specific focus on **civil litigation / medical malpractice** — same opensource stack, single umbrella BLIP v1, 7 cohorts × 6-8 jurisdictions, 7 per-persona web apps, BUSL-1.1 v2 CIANDLITHE licence with Person-of-Interest clause + no-automated-form-submission constraint.
+The `cianfhoghlaim/ciandlithe` platform is a **new iteration of the cianfhoghlaim/cianfhoghlaim + cianfhoghlaim/cianchosaint projects**. The original Cianfhoghlaim is the British-Isles education corpus platform (8 jurisdictions × 5 stages × bilingual Goidelic + Brythonnic + 3.4 GB leabharlann source materials). Cianchosaint was created by **tangenting** Cianfhoghlaim into a domain-specific focus on **defence / policing / intelligence oversight** — same opensource stack (DLT + Pydantic v2 + HF Transformers + CocoIndex + Dagster + LanceDB + MotherDuck + Komodo + Pangolin + LiteLLM + TanStack Start + Convex + AG-UI + CopilotKit), different domain verticals (BIPP v1 / BIDP v1 / BIIP v1), different Pydantic v2 schemas (`schemas_src/`), different DLT sources, different licence posture. Ciandlithe was created by **further tangenting** Cianfhoghlaim + Cianchosaint into a domain-specific focus on **civil litigation / medical malpractice** — same opensource stack, single umbrella BLIP v1, 7 cohorts × 6-8 jurisdictions, 7 per-persona web apps, BUSL-1.1 v2 CIANDLITHE licence with Person-of-Interest clause + no-automated-form-submission constraint.
 
 This document provides the **meta-prompt template** for authoring YOUR OWN domain-specific tangent. Whether you want to fork Cianfhoghlaim, Cianchosaint, Ciandlithe, or any similar baseline (e.g. for medical / legal / financial / environmental / public health / regulatory domains), the meta-prompt gives you the 8-step structure + the structured templates + the worked examples you need.
 
@@ -24,9 +24,9 @@ Before you fork, understand the original setup.
 
 | Component | Path | What it does |
 |---|---|---|
-| `leabharlann` (external repo) | github.com/cianfhoghlaim/leabharlann | The source materials that informed every sub-agent + BAML schema + CocoIndex flow |
+| `leabharlann` (external repo) | github.com/cianfhoghlaim/leabharlann | The source materials that informed every sub-agent + Pydantic v2 + HF Transformers schema + CocoIndex flow |
 | `bonneagar` (in-repo) | `bonneagar/` | The 99 Docker Compose stacks + the deployment runbooks |
-| `baml_src` (in-repo) | `baml_src/` | The BAML extraction functions + schemas |
+| `schemas_src` (in-repo) | `schemas_src/` | The Pydantic v2 + HF Transformers extraction functions + schemas |
 | `dlt_sources` (in-repo) | `dlt_sources/` | The DLT source files + per-constituency manifest |
 | `cocoindex_flows` (in-repo) | `cocoindex_flows/` | The CocoIndex v1 Apps |
 | `agents` (in-repo) | `agents/` | The agent fleet |
@@ -40,7 +40,7 @@ Before you fork, understand the original setup.
 - cocoindex_flows/_shared/ (the 7 shared helpers)
 - agents/adk/ (the Google ADK framework)
 - agents/meaisinfhoghlaim/firecrawl_mcp/ (the browser tool client)
-- baml_src/clients.baml + baml_src/_shared/ (the 4-tier provider chain)
+- packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py + schemas_src/_shared/ (the 4-tier provider chain)
 - web/packages/{ui-kit,auth,db}/ (the 3 shared web packages)
 - bonneagar/stacks/ (the 13 compose stacks)
 - .agents/skills/ (the ~68 SKILL.md files)
@@ -51,7 +51,7 @@ Before you fork, understand the original setup.
 - The 9 Irish law DLT sources (replace with YOUR domain DLT sources)
 - The 4 Ireland/medicine DLT sources (replace with YOUR domain medicine DLT sources)
 - The 4 legislation.py stubs (replace with YOUR domain per-sub-nation legislation DLT sources)
-- The 6 Ireland/law BAML files (replace with YOUR domain BAML schemas)
+- The 6 Ireland/law Pydantic v2 + HF Transformers files (replace with YOUR domain Pydantic v2 schemas (`schemas_src/`))
 - The 14 cocoindex flows (replace with YOUR domain flows)
 - The 7 per-persona web apps (replace with YOUR personas)
 - The canonical specs (rename to your-domain-*)
@@ -67,7 +67,7 @@ Per the Cianfhoghlaim knowledge-sync-loop spec:
 4. **skills** (agent skill validation)
 5. **mcp** (Model Context Protocol server inventory)
 6. **drift-docs** (AGENTS.md number claim validation)
-7. **baml** (BAML extraction schema validation)
+7. **structured** (Pydantic v2 + HF Transformers extraction schema validation)
 8. **openspec** (change + canonical spec validation)
 9. **dlt** (DLT source URL allowlist + British-Isles body check)
 10. **cocoindex-flows** (CocoIndex flow validation)
@@ -94,7 +94,7 @@ Copy-paste the following prompt into a fresh gen AI session to fork Cianfhoghlai
 # Meta-prompt: How to fork [CIANFHOGHLAIM | CIANCHOSAINT | CIANDLITHE] into a domain-specific tangent
 
 ## Goal
-Build a new sibling repo `github.com/<your-org>/<your-repo>` that inherits the opensource stack (DLT + BAML + CocoIndex + Dagster + LanceDB + MotherDuck + Komodo + Pangolin + LiteLLM + TanStack Start + Convex + AG-UI + CopilotKit) but targets a different domain vertical.
+Build a new sibling repo `github.com/<your-org>/<your-repo>` that inherits the opensource stack (DLT + Pydantic v2 + HF Transformers + CocoIndex + Dagster + LanceDB + MotherDuck + Komodo + Pangolin + LiteLLM + TanStack Start + Convex + AG-UI + CopilotKit) but targets a different domain vertical.
 
 ## Step 1 — Pick your domain + your canonical pilot
 
@@ -131,7 +131,7 @@ The licence is the load-bearing architectural constraint. Three options:
 
 ## Step 5 — Build the 4-tier provider chain
 
-The 4-tier provider chain is the load-bearing Python module at `baml_src/_shared/provider_router.py`. Wholesale-copy verbatim + change the `LITELLM_BASE_URL` default to your domain.
+The 4-tier provider chain is the load-bearing Python module at `schemas_src/_shared/provider_router.py`. Wholesale-copy verbatim + change the `LITELLM_BASE_URL` default to your domain.
 
 ## Step 6 — Write your umbrella pipeline spec
 

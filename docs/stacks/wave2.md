@@ -15,7 +15,7 @@ The stack omits a single primary port because each sub-stack exposes its own. Co
 ## Cross-references
 
 - **Ops**: `bonneagar/stacks/wave2/` (the 6-file GOLD_STANDARD)
-- **Code**: `cianfhoghlaim/<code-path>` (if any — see the linked Dagster assets / BAML schemas / DLT sources)
+- **Code**: `cianfhoghlaim/<code-path>` (if any — see the linked Dagster assets / Pydantic v2 schemas (`schemas_src/`) / DLT sources)
 - **IaC**: registered in `bonneagar/iac/komodo/deploy-stacks.ts` with tags `host:<host>` + `tier:<tier>`
 
 ## Tags

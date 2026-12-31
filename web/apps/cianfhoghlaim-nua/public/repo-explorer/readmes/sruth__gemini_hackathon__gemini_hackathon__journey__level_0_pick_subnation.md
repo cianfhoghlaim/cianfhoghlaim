@@ -8,7 +8,7 @@
 This level adopts `docs/adk-examples/way-back-home/level_0/`'s shape
 (one-shot Python entrypoint + `#REPLACE-*` markers the participant fills
 in) but re-anchors on the **official syllabus processing pipeline**:
-the chosen subnation drives which BAML extraction function runs at Level 1
+the chosen subnation drives which Pydantic v2 + HF Transformers extraction function runs at Level 1
 (e.g. NCCA's `ExtractCurriculumSyllabus` for Ireland, WJEC's
 `ExtractWalesSyllabus` for Wales), which OCR path runs at Level 2 (CCEA
 for NI vs CCEA-sub-batches differ from SQA), and which marking-scheme
@@ -27,13 +27,13 @@ template runs at Level 3. Pick wisely — your Journey is now scoped.
 By the end of Level 0:
 - A `journeys/{event_code}/participants/{uid}` Firestore document
 - The matching subnation palette applied to the studio's CSS variables
-- Your `{subnation}` ready for Level 1's `ExtractCurriculumSyllabus` BAML call
+- Your `{subnation}` ready for Level 1's `ExtractCurriculumSyllabus` Pydantic v2 + HF Transformers call
 
 ## Prerequisites
 
 - `setup.sh` run successfully (gives you `GOOGLE_CLOUD_PROJECT` + a venv)
 - `verify.sh` ticked all 8 boxes
-- The `baml generate` step succeeded (you'll need the generated BAML client for Level 1)
+- The `structured generate` step succeeded (you'll need the generated Pydantic v2 + HF Transformers client for Level 1)
 
 ## The 3 `#REPLACE-*` markers
 

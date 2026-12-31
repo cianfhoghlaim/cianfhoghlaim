@@ -1,4 +1,3 @@
-from notebooks._shared._pep723_template import CANONICAL_DEPENDENCIES  # canonical PEP 723 template (per the 2026-11-25-mega-3c-marimo-and-integration-v1 change)
 """
 Pick-8 Ireland/law Explorer — unified marimo notebook across the 5
 Pick-8 operational-law sources:
@@ -21,6 +20,8 @@ Reference: openspec/changes/archive/2026-07-07-finalize-v4-landing/
            (Pick-8 scoped reimplementation)
 """
 from __future__ import annotations
+
+from notebooks._shared._pep723_template import CANONICAL_DEPENDENCIES  # canonical PEP 723 template (per the 2026-11-25-mega-3c-marimo-and-integration-v1 change)
 
 import marimo
 
@@ -59,9 +60,14 @@ def _connect_cell(mo):
         from notebooks._shared.db import connect_md
 
         con = connect_md()
+        engine_label = "MotherDuck (`md:cianfhoghlaim`)"
         con_status = "Connected to `md:cianfhoghlaim`"
     except Exception as exc:
         # Hard fallback to in-memory DuckDB so the notebook still renders.
+        import duckdb
+
+        con = duckdb.connect(":memory:")
+        engine_label = "Local DuckDB (`:memory:` fallback)"
         con_status = f"In-memory DuckDB (connect_md failed: {exc})"
 
     mo.md(f"**Lakehouse:** {con_status}")
@@ -72,7 +78,7 @@ def _connect_cell(mo):
 def _row_count_cell(mo, con, engine_label):
     import polars as pl
 
-    # The 7 Pick-8 IE/law DuckLake tables (L2-mirrored BAML extractions).
+    # The 7 Pick-8 IE/law DuckLake tables (L2-mirrored Pydantic v2 + HF Transformers extractions).
     # Coalesce to 0 rows when the table is missing (local fallback path).
     tables: list[tuple[str, str]] = [
         ("piab",         "cianfhoghlaim.law.ie.piab_pages"),
@@ -165,7 +171,7 @@ def _statute_linkage_cell(mo, con, engine_label):
 
         The canonical join key: the `statutes_cited` /
         `related_statutes` / `statutory_basis` arrays extracted by the
-        6 BAML functions in `cianfhoghlaim/baml/education/law/*.baml` are
+        6 Pydantic v2 functions in `cianfhoghlaim/structured/education/law/*.py` are
         joined to the canonical
         `cianfhoghlaim.education.ie.irish_statute_book.acts` table.
         """

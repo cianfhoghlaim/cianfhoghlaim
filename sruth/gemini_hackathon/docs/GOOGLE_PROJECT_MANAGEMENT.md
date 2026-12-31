@@ -19,7 +19,7 @@
 | **`docker compose`** | Local lakehouse + observability stack | The canonical containerised local dev (no Komodo, no Pangolin, no Locket) |
 | **`cloudbuild.yaml`** | Prod deploy pipeline | The canonical GCP-native CI/CD (replaces Jenkins, GitLab CI, Travis) |
 | **`cloud/terraform/{envs,modules}/`** | GCP infra-as-code | The canonical Terraform pattern for GCP (12 modules per `cloud/terraform/envs/dev/main.tf`) |
-| **`.github/workflows/ci.yml`** | CI gate on PR | The canonical Google-flavoured CI (lint + typecheck + test + baml test on Py 3.11 + 3.12) |
+| **`.github/workflows/ci.yml`** | CI gate on PR | The canonical Google-flavoured CI (lint + typecheck + test + structured test on Py 3.11 + 3.12) |
 | **Google Secret Manager** | Production secrets | GCP-native (replaces Infisical + Locket + JSON keys) |
 | **Workload Identity Federation** | Auth between CI and GCP | GCP-native (no JSON keys for Cloud Build → Cloud Run) |
 
@@ -56,9 +56,9 @@ Our `README.md` + `docs/LOCAL_DEV.md` follow the same shape.
 When the project uses GCP-native services, the canonical Google
 pattern adds 4 more pieces:
 
-1. **`cloudbuild.yaml`** at the repo root — 4 steps: baml-generate → docker build → push → deploy
+1. **`cloudbuild.yaml`** at the repo root — 4 steps: structured-generate → docker build → push → deploy
 2. **`cloud/terraform/{envs,modules}/`** tree — 12 modules per `cloud/terraform/envs/dev/main.tf`
-3. **`.github/workflows/ci.yml`** — lint + mypy + pytest + baml test on Python 3.11 + 3.12
+3. **`.github/workflows/ci.yml`** — lint + mypy + pytest + structured test on Python 3.11 + 3.12
 4. **Workload Identity Federation** for auth between CI and GCP (no JSON keys)
 
 ## What `mise` did and what replaced each task
@@ -71,7 +71,7 @@ The 47 `mise.toml` tasks collapse into 27 `Makefile` targets:
 | `lint` + `format` + `lint:format-check` | `make lint` (= `ruff check` + `ruff format --check`) | GitHub Actions |
 | `typecheck` | `make typecheck` (= `mypy gemini_hackathon/`) | GitHub Actions |
 | `test` + `test:cov` + `test:fast` | `make test` + `make test-cov` | GitHub Actions |
-| `baml:generate` + `baml:test` + `baml:coverage` + `baml:lint` | `make baml` (= generate + test) + `make baml:coverage` (TBD) | GitHub Actions |
+| `schema:check` + `schema:test` + `structured:coverage` + `structured:lint` | `make structured` (= generate + test) + `make structured:coverage` (TBD) | GitHub Actions |
 | `smoke` + `smoke:quick` + `smoke:verbose` | `make verify` (= the 8-tick gate) | GitHub Actions |
 | `setup` + `sync` + `install` | `make setup` + `make install` + `scripts/dev.sh` | `uv` |
 | `run` + `backend` + `backend:test` + `shell` | `make run` + `make backend` + `scripts/backend_smoke.py` | `uv` |
@@ -92,7 +92,7 @@ The 47 `mise.toml` tasks collapse into 27 `Makefile` targets:
 1. make install     # uv sync --all-extras
 2. cp .env.example .env
 3. make dev         # docker compose up --build (the local stack)
-4. make baml && uv run python -m cocoindex_flows.uk_ncce.learning_graphs_app
+4. make structured && uv run python -m cocoindex_flows.uk_ncce.learning_graphs_app
                     && uv run python -m dlt_pipelines.uk_ncce_learning_graphs
 5. make backend
 ```
@@ -114,7 +114,7 @@ gemini_hackathon/
 ├── scripts/
 │   ├── dev.sh                            # one-shot bootstrap
 │   └── verify.sh                         # 8-tick verify gate
-├── cloudbuild.yaml                       # 4-step GCP deploy pipeline (baml → build → push → deploy)
+├── cloudbuild.yaml                       # 4-step GCP deploy pipeline (structured → build → push → deploy)
 ├── cloud/
 │   ├── terraform/
 │   │   ├── modules/                      # 12 GCP Terraform modules
@@ -125,7 +125,7 @@ gemini_hackathon/
 ├── docker-compose.yml                    # the canonical local stack
 ├── docker-compose.local.yaml            # the observability override
 ├── .github/workflows/
-│   ├── ci.yml                            # lint + mypy + pytest + baml test
+│   ├── ci.yml                            # lint + mypy + pytest + structured test
 │   ├── dev-deploy.yml                    # dev Cloud Run push on main
 │   └── deploy-docs.yml                   # the gh-pages deploy
 └── docs/

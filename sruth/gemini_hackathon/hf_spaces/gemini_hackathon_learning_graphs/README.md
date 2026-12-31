@@ -23,7 +23,7 @@ becomes a structured row × column learning graph:
 
 1. **Render** — pick a jurisdiction, subject, and year level; view the canonical LearningGraph as a Plotly SVG heatmap with prerequisite edges overlaid.
 2. **Equivalencies** — STUB. Cell-level cross-jurisdiction equivalencies are shipped by Change B (`2026-08-31-learning-graph-equivalency-graph-v1`).
-3. **Generate from PDF** — upload a syllabus PDF, run the per-subject BAML extractor (`ExtractCSLearningGraph`, `ExtractMathsLearningGraph`, …), preview the generated grid.
+3. **Generate from PDF** — upload a syllabus PDF, run the per-subject Pydantic v2 + HF Transformers extractor (`ExtractCSLearningGraph`, `ExtractMathsLearningGraph`, …), preview the generated grid.
 4. **Pedagogy overlay** — STUB. The 12 NCCE pedagogy principles overlay is shipped by Change C (`2026-08-31-pedagogy-overlay-renderer-v1`).
 
 ## The NCCE Y8 Python showcase
@@ -39,7 +39,7 @@ outcomes to lesson columns + a prerequisite arrow graph.
 - **Repo:** https://github.com/cianfhoghlaim/gemini-hackathon
 - **Architecture:** `docs/ARCHITECTURE.md`
 - **Showcase guide:** `docs/LEARNING_GRAPH_SHOWCASE.md`
-- **BAML contract:** `baml_extracts/learning_graph.baml`
+- **Pydantic v2 + HF Transformers contract:** `schemas_src/learning_graph.py`
 
 ## Deploy
 

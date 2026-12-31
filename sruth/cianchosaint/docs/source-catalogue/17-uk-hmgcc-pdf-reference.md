@@ -23,7 +23,7 @@ exercises.
 
 The integration has 3 layers:
 
-1. **BAML extraction function** (`baml_src/cianchosaint/processing/pdf_reference_extraction.baml`)
+1. **Pydantic v2 + HF Transformers extraction function** (`schemas_src/cianchosaint/processing/pdf_reference_extraction.py`)
    — extracts a typed `PDFReference` record from the PDF text + MSIP
    label + classification banner.
 2. **FunctionTool** (`agents/cianchosaint/tools/pdf_reference_search.py`)
@@ -55,11 +55,11 @@ The integration has 3 layers:
   page repeats the OFFICIAL classification + the standard Freedom of
   Information Act 2000 (FOIA) caveat.
 
-## BAML extraction function
+## Pydantic v2 + HF Transformers extraction function
 
-The canonical BAML extraction function is `ExtractPDFReference(input)`
+The canonical Pydantic v2 + HF Transformers extraction function is `ExtractPDFReference(input)`
 → typed `PDFReference` record (see
-`baml_src/cianchosaint/processing/pdf_reference_extraction.baml`).
+`schemas_src/cianchosaint/processing/pdf_reference_extraction.py`).
 The 10-field record:
 
 | Field | Description |
@@ -87,7 +87,7 @@ the typed search-result dict and supports a `max_results` cap (default
 
 | Task | What it does |
 |---|---|
-| `mise run cianchosaint:pdf-reference:extract` | Extracts the PDF text via `pdftotext` + writes the BAML-extracted `PDFReference` record to `dlt_sources/cianchosaint/uk/intelligence_agencies/hmgcc_pdf_reference.json` |
+| `mise run cianchosaint:pdf-reference:extract` | Extracts the PDF text via `pdftotext` + writes the Pydantic v2 + HF Transformers-extracted `PDFReference` record to `dlt_sources/cianchosaint/uk/intelligence_agencies/hmgcc_pdf_reference.json` |
 | `mise run cianchosaint:pdf-reference:search` | Re-runs the extraction + invokes the FunctionTool against a default query |
 
 ## Licence
@@ -108,11 +108,11 @@ the typed search-result dict and supports a `max_results` cap (default
 ## Gaps
 
 - The PDF is a one-shot reference; there is no live feed. Future
-  HMGCC Co-Creation challenges would each need their own BAML
+  HMGCC Co-Creation challenges would each need their own Pydantic v2 + HF Transformers
   extraction + per-source policy aggregator entry.
 - The `pdf_reference_search` FunctionTool uses cheap substring
   matching rather than LLM re-ranking. A future change could wire
-  the FunctionTool through the `ExtractPDFReference` BAML function
+  the FunctionTool through the `ExtractPDFReference` Pydantic v2 + HF Transformers function
   for semantic search.
 - The PDF is in English only; the key_points extraction is
   English-only. No Irish-language / Welsh-language / Scots Gaelic

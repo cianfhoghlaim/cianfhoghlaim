@@ -4,40 +4,40 @@
 The oideachais marimo dashboards surface covers the 11 marimo notebooks for the 5 educational stages + the leabharlann full-stack demo. It defines 1 invariant: the canonical notebook prefix scheme (01_overview_setup → 26_aistear_dashboard → 28_knowledge_graph_health).
 
 ## Requirements
-### Requirement: 5 new BAML+CocoIndex tutorial notebooks render in marimo edit + dual-mode CLI
+### Requirement: 5 new Pydantic v2 Structured Output+CocoIndex tutorial notebooks render in marimo edit + dual-mode CLI
 
 The system SHALL provide 5 new marimo tutorial notebooks at
-`notebooks/13_baml_cocoindex_tutorial/{01..05}_*.py`
-covering the full BAML 0.223.0 + CocoIndex v1 + vision-model stack.
+`notebooks/13_structured_cocoindex_tutorial/{01..05}_*.py`
+covering the full Pydantic v2 Structured Output 0.223.0 + CocoIndex v1 + vision-model stack.
 The 5 notebooks SHALL be CLI-discoverable via
-`uv run cianfhoghlaim-marimo list 13_baml_cocoindex_tutorial` and
+`uv run cianfhoghlaim-marimo list 13_structured_cocoindex_tutorial` and
 SHALL render in `marimo edit` mode without error. Each notebook SHALL
 be dual-mode (marimo app + standalone CLI script via PEP 723 inline
 dependency blocks).
 
 The 5 notebooks are:
-1. `01_baml_post_v4_syntax.py` — canonical post-v4 BAML 0.223.0 syntax
-2. `02_qpack_8_subject_walkthrough.py` — the 8 `qpack_<subject>.baml` files
+1. `01_structured_post_v4_syntax.py` — canonical post-v4 Pydantic v2 Structured Output 0.223.0 syntax
+2. `02_qpack_8_subject_walkthrough.py` — the 8 `qpack_<subject>.py` files
 3. `03_education_pdf_vision_pipeline.py` — the vision+PDF pipeline with
    side-by-side `gemma-4-26B-A4B` vs `qwen3-vl-8b` comparison
-4. `04_cocoindex_baml_integration.py` — the 3 real CocoIndex+BAML patterns
+4. `04_cocoindex_structured_integration.py` — the 3 real CocoIndex+Pydantic v2 Structured Output patterns
 5. `05_post_v4_duplicate_audit_and_migration.py` — the 42-renames commit audit
 
 #### Scenario: 5 tutorial files AST-parse + CLI-discoverable
 
 - **GIVEN** the 5 follow-up tutorials exist at
-  `notebooks/13_baml_cocoindex_tutorial/{01..05}_*.py`
+  `notebooks/13_structured_cocoindex_tutorial/{01..05}_*.py`
 - **WHEN** the user runs
   `python -c "import ast; ast.parse(open(f).read())"` for each
 - **THEN** all 5 files parse without SyntaxError
-- **AND** `uv run cianfhoghlaim-marimo list 13_baml_cocoindex_tutorial`
+- **AND** `uv run cianfhoghlaim-marimo list 13_structured_cocoindex_tutorial`
   returns exactly 5 entries
 
 #### Scenario: Tutorial 3 has the side-by-side vision comparison cell
 
 - **GIVEN** the `03_education_pdf_vision_pipeline.py` tutorial renders
 - **WHEN** the user clicks the side-by-side cell
-- **THEN** the cell calls `baml_sync.ExtractSyllabusDiagram` with
+- **THEN** the cell calls `structured_sync.ExtractSyllabusDiagram` with
   `pointing_model="gemma-4-26B-A4B"` AND
   `pointing_model="qwen3-vl-8b"` on the same PDF
 - **AND** the cell emits a marimo `mo.ui.table` showing both outputs
@@ -185,22 +185,22 @@ Each Phase-3 study tool:
   `connect_biep_lakehouse()` with a graceful local-DuckDB fallback
 - Falls back to a synthetic-data corpus when the lakehouse is
   unreachable (so notebooks render meaningfully offline)
-- Invokes the per-subject `qpack_<subject>.baml` BAML functions
+- Invokes the per-subject `qpack_<subject>.py` Pydantic v2 Structured Output functions
   (`Generate<Subj>FormativeItem`, `Generate<Subj>QuestPack`) via
-  `from cianfhoghlaim.baml_client import b; b.<fn>(...)`, wrapped in
+  `from cianfhoghlaim.schemas_src import b; b.<fn>(...)`, wrapped in
   try/except so the notebook renders offline
 - Ships 5 study-tool cells per notebook (see below)
 
 The 6 Phase-3 study tools are:
 
-| # | File | Subject | Per-subject qpack BAML |
+| # | File | Subject | Per-subject qpack Pydantic v2 Structured Output |
 |:--|:--|:--|:--|
-| 01 | `mathematics.py` | Mathematics | `qpack_mathematics.baml` |
-| 02 | `chemistry.py` | Chemistry | `qpack_chemistry.baml` |
-| 03 | `geography.py` | Geography | `qpack_geography.baml` |
-| 04 | `gaeilge.py` | Gaeilge | `qpack_gaeilge.baml` |
-| 05 | `english.py` | English | `qpack_english.baml` |
-| 06 | `computer_science.py` | Computer Science | `qpack_computer_science.baml` |
+| 01 | `mathematics.py` | Mathematics | `qpack_mathematics.py` |
+| 02 | `chemistry.py` | Chemistry | `qpack_chemistry.py` |
+| 03 | `geography.py` | Geography | `qpack_geography.py` |
+| 04 | `gaeilge.py` | Gaeilge | `qpack_gaeilge.py` |
+| 05 | `english.py` | English | `qpack_english.py` |
+| 06 | `computer_science.py` | Computer Science | `qpack_computer_science.py` |
 
 The 5 study-tool cells in each Phase-3 notebook are:
 
@@ -209,7 +209,7 @@ The 5 study-tool cells in each Phase-3 notebook are:
    (`cianfhoghlaim.leaving_cert.<subject>_topics`) with bilingual EN+GA
    front/back (Gaeilge: GA-front + GA-back).
 2. **Practice questions** — three per-subject difficulty levels
-   (1=easy, 3=medium, 5=hard) via the same per-subject BAML function
+   (1=easy, 3=medium, 5=hard) via the same per-subject Pydantic v2 Structured Output function
    `Generate<Subj>FormativeItem`.
 3. **Mock exam** — queries the per-subject past exam paper ingestion
    (`cianfhoghlaim.leaving_cert.<subject>_papers`) and renders the
@@ -218,11 +218,11 @@ The 5 study-tool cells in each Phase-3 notebook are:
    synthesised from the per-subject topic frequency table
    (`cianfhoghlaim.leaving_cert.<subject>_topics`) with a `mastery_pct`
    column and `next_revision_days` column.
-5. **Per-subject BAML function** — invokes the per-subject
+5. **Per-subject Pydantic v2 Structured Output function** — invokes the per-subject
    `Generate<Subj>QuestPack` directly from
-   `qpack_<subject>.baml`, plus `Generate<Subj>FormativeItem` for a
+   `qpack_<subject>.py`, plus `Generate<Subj>FormativeItem` for a
    single-formative-item invocation (deferred for the quest pack —
-   the full quest-pack BAML call needs the full syllabus +
+   the full quest-pack Pydantic v2 Structured Output call needs the full syllabus +
    past_papers + marking_schemes inputs, which the pipeline runner
    provides).
 
@@ -232,12 +232,12 @@ The 5 study-tool cells in each Phase-3 notebook are:
 - **WHEN** the user runs `marimo edit mathematics.py` (or
   `uv run cianfhoghlaim-marimo edit 12_subject_study_tools/mathematics`)
 - **THEN** the notebook SHALL render with 5 study-tool cells
-  (flashcards, practice questions, mock exam, study plan, BAML call)
+  (flashcards, practice questions, mock exam, study plan, Pydantic v2 Structured Output call)
 - **AND** the flashcards SHALL be generated from
   `cianfhoghlaim.leaving_cert.mathematics_topics` with 10 NCCA-coded
   cards (LC-MATHS-LO-*)
-- **AND** the BAML cell SHALL invoke
-  `qpack_mathematics.baml::GenerateMathFormativeItem` wrapped in
+- **AND** the Pydantic v2 Structured Output cell SHALL invoke
+  `qpack_mathematics.py::GenerateMathFormativeItem` wrapped in
   try/except (offline-friendly)
 
 #### Scenario: Gaeilge study tool renders with Gaeilge-front flashcards
@@ -377,7 +377,7 @@ The per-group breakdown (clean count):
 | `03_leaving_cert/` | 23 | LC analysis + BIEP v1 per-subject notebooks |
 | `04_biep_motherduck/` | 11 | BIEP motherduck + leabharlann full-stack demo |
 | `05_lakehouse_inspect/` | 4 | DuckLake + lakehouse inspector |
-| `06_observability/` | 3 | BAML drift + Irish extraction quality + Cognee KG |
+| `06_observability/` | 3 | Pydantic v2 Structured Output drift + Irish extraction quality + Cognee KG |
 | `07_educational_stages/` | 7 | Aistear → Tertiary + cross-domain + analysis_plan |
 | `08_sources/` | 1 | sources loader |
 | `09_official_media/` | 7 | fediverse + cross-archive + moderation |
@@ -389,7 +389,7 @@ The per-group breakdown (clean count):
 | `12_ireland_law/` | 6 | Ireland law notebooks (PIAB + WRC + courts + …) |
 | `12_semantic_search/` | 1 | cross-corpus LanceDB HNSW search |
 | `12_subject_study_tools/` | 6 | v3 study tools (Phase 3, shipped 2026-07-16) |
-| `13_baml_cocoindex_tutorial/` | 10 | BAML+CocoIndex tutorials (5 EN + 5 GA siblings) |
+| `13_structured_cocoindex_tutorial/` | 10 | Pydantic v2 Structured Output+CocoIndex tutorials (5 EN + 5 GA siblings) |
 | `leaving_cert/` (root) | 7 | per-subject BIEP notebooks + bilingual comparison |
 | `**/*.py` (root-level) | 2 | `01_overview_setup.py` + `ie_law_explorer.py` + `nb_utils.py` |
 | `__init__.py` + `cli.py` | 2 | infrastructure (not marimo notebooks) |
@@ -404,7 +404,7 @@ non-archived changes that have already shipped):
 | `2026-07-14-cianfhoghlaim-marimo-dashboards-v1` | "11 BIEP notebooks" (refers to `04_biep_motherduck/` count, which IS accurate; the 10 v1 dashboards claim is also accurate) | spec.md Scenario 1 + Scenario 3 |
 | `2026-07-15-cianfhoghlaim-marimo-dashboards-extension-v1` | "Existing 15+10=25 notebooks still AST-parse" | spec.md line 119-127 |
 | `2026-07-16-biep-v1-lc-per-subject-marimo-study-tools-v1` | "Existing 30+10+10=50 notebooks still AST-parse" | spec.md line 104-118 |
-| `2026-07-12-baml-cocoindex-tutorials-v1` | "5 new BAML tutorials" (the 5 EN tutorials; the 5 GA siblings came from `2026-07-13-baml-cocoindex-tutorials-ga-v1`) | spec.md line 7-40 |
+| `2026-07-12-structured-cocoindex-tutorials-v1` | "5 new Pydantic v2 Structured Output tutorials" (the 5 EN tutorials; the 5 GA siblings came from `2026-07-13-structured-cocoindex-tutorials-ga-v1`) | spec.md line 7-40 |
 
 #### Scenario: `ls` returns the canonical on-disk count
 
@@ -434,7 +434,7 @@ non-archived changes that have already shipped):
 ### Requirement: 4 stage Marimo dashboards (one per stage)
 
 The system SHALL provide 4 stage Marimo dashboards that mirror the
-BAML + CocoIndex + ADK stage planes:
+Pydantic v2 Structured Output + CocoIndex + ADK stage planes:
 
 - `notebooks/19_ireland_pipeline_dashboard.py` (Leaving Cycle, existing)
 - `notebooks/19_junior_cycle_pipeline_dashboard.py` (Junior Cycle, new)
@@ -484,14 +484,14 @@ includes the canonical 9 dependencies.
 The system SHALL adopt `mo.ui.chat(..., streaming=True)` for all 6
 BIEP v3 jurisdiction dashboards + the 4 stage dashboards (10 total).
 
-The streaming chat uses the BAML `b.Extract*` functions via
-`marimo_baml.py` (per the 2026-08-18-mega-3-fast-follow-v1 change FF.2).
+The streaming chat uses the Pydantic v2 Structured Output `b.Extract*` functions via
+`marimo_structured.py` (per the 2026-08-18-mega-3-fast-follow-v1 change FF.2).
 
 #### Scenario: Every dashboard exposes a streaming chat
 
 - **WHEN** the operator opens any of the 10 BIEP v3 dashboards
 - **THEN** the dashboard exposes a `mo.ui.chat(..., streaming=True)`
-  cell that streams responses from the BAML extraction functions
+  cell that streams responses from the Pydantic v2 Structured Output extraction functions
 
 ### Requirement: Marimo `mo.ui.anywidget` for the RAGAS gauge
 

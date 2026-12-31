@@ -28,7 +28,7 @@ intelligence agency DLT source subclasses share:
 - ``AGENCY_NAME`` — the human-readable display name
 - ``SOURCE_BASE``  — the agency's official website (news / press URL)
 - ``@dlt.resource`` — ``public_statements`` (the canonical entry point
-                   that downstream BAML extracts against)
+                   that downstream Pydantic v2 extracts against)
 
 Subclasses only need to set the 3 class attributes; the base class
 yields the canonical cohort row + builds the destination pipeline.

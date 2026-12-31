@@ -33,7 +33,7 @@ quest_guide_agent = LlmAgent(
       supports it (cite the source).
 
     **STATUS:** This is a stub agent pending the quest-tracking DLT
-    pipeline + BAML extraction contracts (see
+    pipeline + Pydantic v2 extraction contracts (see
     `openspec/changes/2026-08-27-tuatha-anam-capture-pipeline-port-and-xmen-corpus-v1/`
     follow-up tasks).
 

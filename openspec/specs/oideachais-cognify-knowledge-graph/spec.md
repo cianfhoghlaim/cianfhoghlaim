@@ -22,12 +22,12 @@ requirements of the parent spec SHALL be functional:
    `GET /cross-archive-graph/{query}`).
 6. **R6 — Daily cognify cron** (the `cognee_cron_sensor`
    Dagster asset firing at 02:00 UTC).
-7. **R7 — BAML TypeBuilder dynamic schema**
+7. **R7 — Pydantic v2 Structured Output TypeBuilder dynamic schema**
    (`GenerateCognifySchema` + `ExecuteCognify({{@@dynamic}})`).
 8. **R8 — DLT → Cognee → Memgraph multi-destination fan-out**
    (4 destinations in 1 pipeline run).
 9. **R9 — Runtime evals + auto-retry loop** (the 6 deterministic
-   runtime evals + BAML auto-retry pattern).
+   runtime evals + Pydantic v2 Structured Output auto-retry pattern).
 
 The Phase 1 deliverables are:
 
@@ -116,7 +116,7 @@ The Phase 1 deliverables are:
 #### Scenario: Existing 15 notebooks still AST-parse
 
 - **GIVEN** the 15 pre-existing notebooks at
-  `notebooks/{03_leaving_cert,06_observability,07_educational_stages,09_official_media,13_baml_cocoindex_tutorial}/`
+  `notebooks/{03_leaving_cert,06_observability,07_educational_stages,09_official_media,13_structured_cocoindex_tutorial}/`
 - **WHEN** the user runs `ast.parse(open(f).read())` for each
 - **THEN** all 15 files still parse without SyntaxError
   (no regression introduced by this change)
@@ -134,7 +134,7 @@ The Phase 1 deliverables are:
     + 3 leabharlann-internal)
   - R5 — Cross-archive graph query API
   - R6 — Daily cognify cron (02:00 UTC)
-  - R7 — BAML TypeBuilder dynamic schema
+  - R7 — Pydantic v2 Structured Output TypeBuilder dynamic schema
   - R8 — DLT → Cognee → Memgraph fan-out
   - R9 — Runtime evals + auto-retry loop
 

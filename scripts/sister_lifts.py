@@ -74,7 +74,7 @@ def prepend_provenance(dst: Path, header: str) -> None:
     """Prepend the SisterLift provenance header to a Python file.
 
     Idempotent: detects an existing SisterLift header and replaces it.
-    Detects the file type by extension — .py uses # comments, .baml uses
+    Detects the file type by extension — .py uses # comments, .ts uses
     // comments, .md uses markdown header.
     """
     text = dst.read_text(encoding="utf-8")
@@ -108,7 +108,7 @@ def prepend_provenance(dst: Path, header: str) -> None:
             text = docstring + "\n\n" + header + rest
         else:
             text = header + "\n" + text
-    elif dst.suffix == ".baml":
+    elif dst.suffix in (".ts", ".tsx"):
         text = "// " + header.replace("\n# ", "\n// ").replace("\n", "\n// ") + "\n" + text
     dst.write_text(text, encoding="utf-8")
 
@@ -157,7 +157,7 @@ def add(sister: str, src_rel: str, dst_rel: str, openspec_change: str, shared_ru
         shared_rule=shared_rule,
         openspec_change=openspec_change,
     )
-    if dst.suffix in (".py", ".baml"):
+    if dst.suffix in (".py", ".ts", ".tsx"):
         prepend_provenance(dst, header)
     append_to_modifications(sister, src, dst, openspec_change)
     _append_ledger_entry(sister, src_rel, dst_rel, commit, branch_name, openspec_change)

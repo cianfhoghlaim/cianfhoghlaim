@@ -50,7 +50,7 @@ asset generation (from Plan 7) + the Cognee entity-asset linking
 - **WHEN** the operator runs the realm constructor with subject=mathematics + language=en
 - **THEN** the agent:
   1. Loads the Mathematics realm prompt (per the FIBO celtic-art window chrome per Plan 3)
-  2. Generates the per-language asset via the GenerateIrishAsset BAML function
+  2. Generates the per-language asset via the GenerateIrishAsset Pydantic v2 Structured Output function
   3. Renders the asset via the litellm gateway
   4. Stores the asset in the per-language LanceDB table
   5. Links the asset to the Mathematics Cognee entities (Dagda + Cauldron + 4 concept entities)

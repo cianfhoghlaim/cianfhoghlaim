@@ -12,7 +12,7 @@
 """
 Ireland Legal Pipeline — CocoIndex v1 App.
 
-One v1-conformant CocoIndex App that embeds the BAML-extracted content
+One v1-conformant CocoIndex App that embeds the Pydantic v2-extracted content
 from the 5 Irish legal / government DLT sources into LanceDB:
 
 - `injuries_ie`      (PIAB pages + forms)

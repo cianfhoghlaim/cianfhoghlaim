@@ -10,7 +10,7 @@ Per-module reading list extraction
 Reference surfaces:
 dlt_sources/.../tertiary/uog/reading_lists.py + 
 cocoindex_flows/.../reading_list_flow.py + 
-reading_list.baml
+reading_list.py
 
 Run with:
     uv run marimo edit notebooks/_shared/tertiary/walkthroughs/03_reading_lists.py
@@ -35,14 +35,14 @@ def _intro() -> None:
         This notebook walks through **Per-module reading list extraction** — what it is, how it works, where the docs live, and how to query the live DuckLake data.
 
         ## Reference surfaces
-\n        - dlt_sources/.../tertiary/uog/reading_lists.py\n        - cocoindex_flows/.../reading_list_flow.py\n        - reading_list.baml
+\n        - dlt_sources/.../tertiary/uog/reading_lists.py\n        - cocoindex_flows/.../reading_list_flow.py\n        - reading_list.py
 
         See:
         - `openspec/changes/2026-09-23-uog-tertiary-real-data-upgrade-v1/specs/`
         - `openspec/changes/2026-09-23-consolidate-uog-tertiary-pipeline-v1/specs/cianfhoghlaim-tertiary-pipeline/spec.md`
         - `notebooks/_shared/tertiary/students_union_adk_case_studies.py`
         - `.agents/skills/uoa-tertiary-pipeline/SKILL.md`
-        - `baml_src/british_isles/ireland/tertiary/university_extraction.baml`
+        - `schemas_src/british_isles/ireland/tertiary/university_extraction.py`
         """
     )
     return

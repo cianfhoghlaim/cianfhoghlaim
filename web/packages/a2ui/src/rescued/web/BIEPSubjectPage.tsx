@@ -129,18 +129,18 @@ export function BIEPSubjectPage({ subject, language }: BIEPSubjectPageProps) {
         </div>
       </CiTextbookPanel>
 
-      {/* ── Per-subject BAML / DLT / Notebook metadata ──────────────── */}
-      <CiTextbookPanel title="Pipeline integration (BAML + DLT + marimo)" material="ink-wash">
+      {/* ── Per-subject Pydantic v2 / DLT / Notebook metadata ──────────────── */}
+      <CiTextbookPanel title="Pipeline integration (Pydantic v2 + DLT + marimo)" material="ink-wash">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
           <div className="p-3 rounded bg-slate-900">
             <div className="text-xs uppercase tracking-wider text-emerald-400 font-bold">
-              BAML
+              Pydantic v2
             </div>
             <code className="text-xs text-slate-300 break-all">
-              {subject.client.baml.baml_path}
+              {subject.client.schemas.schema_path}
             </code>
             <ul className="mt-2 space-y-1 text-xs text-slate-400">
-              {subject.client.baml.functions.map((fn) => (
+              {subject.client.schemas.extractors.map((fn) => (
                 <li key={fn}>
                   <code>{fn}</code>
                 </li>
@@ -195,10 +195,10 @@ export function BIEPSubjectPage({ subject, language }: BIEPSubjectPageProps) {
             >
               <p className="text-slate-300 text-sm">{viz.description}</p>
               <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-                {viz.baml_function && (
+                {viz.extractor_name && (
                   <CiSemanticPill
                     kind="eiraic"
-                    label={`BAML: ${viz.baml_function}`}
+                    label={`Pydantic v2: ${viz.extractor_name}`}
                   />
                 )}
                 <CiSemanticPill

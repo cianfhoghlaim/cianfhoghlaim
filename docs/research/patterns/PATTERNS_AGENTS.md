@@ -241,7 +241,7 @@ result = deep_research_workflow("Celtic language preservation")
 | Connects To | Purpose |
 |-------------|---------|
 | **CocoIndex** | Agents query vector stores for RAG |
-| **BAML** | Type-safe extraction schemas for agent outputs |
+| **Pydantic v2 Structured Output** | Type-safe extraction schemas for agent outputs |
 | **Dagster** | Schedule agent tasks as Dagster assets |
 | **FastAPI** | Expose agents via REST/WebSocket endpoints |
 | **AG-UI Protocol** | Stream agent state to frontend |

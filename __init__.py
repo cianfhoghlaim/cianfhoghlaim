@@ -15,9 +15,9 @@ Canonical Layout
   and Unsloth training.
 * ``dlt_sources/``        — ``dlt`` 1.33+ cache-first ingestion sources and
   DuckLake/MotherDuck/filesystem destinations.
-* ``baml_src/``           — BAML 0.226.3 extraction contracts and 3-tier
-  Gemini -> Vertex -> Unsloth Gemma 4 client routing (``baml_client/``,
-  ``baml_client_ts/``).
+* ``schemas_src/``        — Pydantic v2 (`StructuredModel` / `StructuredEnum`) and
+  `@structured_extractor` contracts with 3-tier Gemini -> Vertex -> Unsloth
+  Gemma 4 / HF Transformers client routing (``cianfhoghlaim.structured_output``).
 * ``cocoindex_flows/``    — CocoIndex 1.4 vector/graph apps using
   ``google/embeddinggemma-2`` (768-d Matryoshka, ``bfloat16``) with ``BAAI/bge-m3``
   Celtic fallback.
@@ -36,7 +36,7 @@ Canonical Layout
 * ``sruth/``              — Bounded verticals (``cianchosaint``, ``ciandlithe``,
   ``ciancheiltis``, ``tuatha``, ``gemini_hackathon``); zero cross-``sruth`` imports.
 * ``_dormant_international/`` — Quarantined non-British-Isles trees excluded from
-  active BAML, Dagster, Hatch, Ruff/Mypy, and CocoIndex passes.
+  active structured-schema, Dagster, Hatch, Ruff/Mypy, and CocoIndex passes.
 """
 
 __path__ = __import__("pkgutil").extend_path(__path__, __name__)

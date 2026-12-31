@@ -145,7 +145,7 @@ export function ResearcherLandingPage(): React.ReactElement {
         <StatusCard
           componentId="lakehouse-datasets-count"
           title={`${datasets.length} Registered Datasets`}
-          message="Live DuckDB / DuckLake tables, LanceDB vector mounts & BAML extraction schemas."
+          message="Live DuckDB / DuckLake tables, LanceDB vector mounts & Pydantic v2 extraction schemas."
           status={datasets.length > 0 ? "success" : "info"}
         />
         <StatusCard

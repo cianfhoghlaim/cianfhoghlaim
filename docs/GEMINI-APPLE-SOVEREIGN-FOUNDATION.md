@@ -114,7 +114,7 @@ Google introduced **Google AI Ultra** in May 2025 and bifurcated it in May 2026 
 
 ## 7. Vertical Mapping Inside `cianfhoghlaim`
 
-- **Root `cianfhoghlaim`:** 8-subnation curriculum crosswalks, 3-tier `MODEL_REGISTRY` (`meaisinfhoghlaim/models/model_registry.py`), and `baml_src/clients.baml`.
+- **Root `cianfhoghlaim`:** 8-subnation curriculum crosswalks, 3-tier `MODEL_REGISTRY` (`meaisinfhoghlaim/models/model_registry.py`), and `packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py`.
 - **[`sruth/ciancheiltis/`](../sruth/ciancheiltis/README.md):** Addresses the Joshi et al. (2020) / **European Language Equality (ELE)** deficit across **7 languages** (`ga`, `cy`, `br`, `gd`, `kw`, `gv`, `uls`) via the 4-step neuro-symbolic pipeline (TPU v7 VLM OCR → Apertium/UD Grammatch mutation & VSO filter → M4 Max local MLX QLoRA → 4-bit GGUF).
 - **[`sruth/ciandlithe/`](../sruth/ciandlithe/README.md):** Replaces **£30k+/yr LexisNexis/Westlaw** licensing with FACTS-grounded public-law synthesis + **SEP L4 / FileVault / `:8888` zero-egress** protection for private case vaults.
 - **[`sruth/cianchosaint/`](../sruth/cianchosaint/README.md):** Operationalizes DeepMind UK DSIT/AISI provenance, **Dec 2026 Apple CVE-2026-114015 / CVE-2026-145459 fleet checks**, nearby X.509/BLE/MAC/Wi-Fi spoofing detection, offline AI image/audio triage, and OpenMined-inspired E2EE Datasites. See [`sruth/cianchosaint/docs/GEMINI-APPLE-SOVEREIGN-DEFENCE-JUSTIFICATION.md`](../sruth/cianchosaint/docs/GEMINI-APPLE-SOVEREIGN-DEFENCE-JUSTIFICATION.md).

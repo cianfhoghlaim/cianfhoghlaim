@@ -12,7 +12,7 @@ Use this skill whenever an operator asks **which Antigravity feature to use**, w
 | Need | Command / Surface | Reference |
 | :--- | :--- | :--- |
 | Clarify ambiguous scope or OpenSpec design | `/plan /grill-me` | [`docs/examples/antigravity/prompts/orchestration-recipes.md`](../../../docs/examples/antigravity/prompts/orchestration-recipes.md) |
-| Focused specialist audit (`sruth/*`, BAML, benchmark proxy) | Custom subagent in `.agents/agents/*.md` | `.agents/agents/{sruth-boundary-auditor,baml-schema-reviewer,benchmark-proxy-designer}.md` |
+| Focused specialist audit (`sruth/*`, Pydantic v2 + HF Transformers, benchmark proxy) | Custom subagent in `.agents/agents/*.md` | `.agents/agents/{sruth-boundary-auditor,structured-output-schema-reviewer,benchmark-proxy-designer}.md` |
 | Hard bug, race condition, tricky refactor | `/boost` | [`docs/ANTIGRAVITY-AND-ECOSYSTEM.md`](../../../docs/ANTIGRAVITY-AND-ECOSYSTEM.md) |
 | Deterministic fan-out across N files / stacks / `sruth/*` | `/run-workflow` | [`docs/examples/antigravity/workflows/`](../../../docs/examples/antigravity/workflows/) |
 | Broad multi-package work with live steering + `@verifier` | `/swarm` | [`docs/examples/antigravity/prompts/orchestration-recipes.md`](../../../docs/examples/antigravity/prompts/orchestration-recipes.md) |
@@ -40,4 +40,4 @@ Use this skill whenever an operator asks **which Antigravity feature to use**, w
   mise run core:lint:skills
   python3 -m pytest tests/test_antigravity_guard.py -v
   ```
-- **Model Tier Policy**: Always respect `GEMINI.md` (`Carbon` for planning/audits/boost, `Neon` for default coding/OCR/BAML, `Hydrogen` for `/run-workflow` sweeps, local Unsloth Gemma 4 on `:8888` for zero-egress `stedding/` vaults).
+- **Model Tier Policy**: Always respect `GEMINI.md` (`Carbon` for planning/audits/boost, `Neon` for default coding/OCR/Pydantic v2 + HF Transformers, `Hydrogen` for `/run-workflow` sweeps, local Unsloth Gemma 4 on `:8888` for zero-egress `stedding/` vaults).

@@ -79,7 +79,7 @@ impl AnamFormation {
     }
 }
 
-/// Serializable ANAM particle configuration bridged from CocoIndex / BAML `AnamParticle`
+/// Serializable ANAM particle configuration bridged from CocoIndex / Pydantic v2 `AnamParticle`
 /// and SpacetimeDB `anam_companion_state`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct AnamParticleConfig {

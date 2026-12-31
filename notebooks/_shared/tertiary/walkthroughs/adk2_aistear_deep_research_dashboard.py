@@ -19,7 +19,7 @@ The 4 canonical Aistear themes:
 Reference surfaces:
 - agents/workflows/aistear_deep_research.py
 - agents/meaisinfhoghlaim/educational/teachers/agents.py (downstream consumer)
-- orchestration/defs/2_materials/aistear/ (the 14 BAML-extracted apps)
+- orchestration/defs/2_materials/aistear/ (the 14 Pydantic v2-extracted apps)
 
 Run with:
     uv run marimo edit notebooks/_shared/tertiary/walkthroughs/adk2_aistear_deep_research_dashboard.py
@@ -60,7 +60,7 @@ def _intro() -> None:
         ## Reference surfaces
 
         - `agents/workflows/aistear_deep_research.py`
-        - `orchestration/defs/2_materials/aistear/` (the 14 BAML apps)
+        - `orchestration/defs/2_materials/aistear/` (the 14 Pydantic v2 apps)
         - `notebooks/_shared/marimo_patterns.py` (`run_dagster_asset_check`, `llm_chat_with_prompts`)
         """
     )

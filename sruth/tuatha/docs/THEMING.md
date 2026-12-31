@@ -12,7 +12,7 @@ canonical `cianfhoghlaim-educational-mmo` spec.
 - The 4 BIEP hackathon features (marking_grader + adaptive_tutor
   + equivalency_generator + curriculum_change_sensor)
 - The 1 media_intel pipeline (the 10-tool `media_descriptor_agent`)
-- The BAML + DLT + Dagster + CocoIndex + marimo pipeline stack
+- The Pydantic v2 + HF Transformers + DLT + Dagster + CocoIndex + marimo pipeline stack
 - The Hono + Convex + TanStack Start + CopilotKit web stack
 - The LiteLLM + Cognee + Graphiti + LanceDB + Letta memory stack
 - The educational-credential badge system (replaces the

@@ -12,7 +12,7 @@ circulars stream.
 The corresponding source code lives at:
 
 - `cianfhoghlaim/dlt/british_isles/` (NCCA + SEC + gov.ie DLT sources)
-- `cianfhoghlaim/baml/education/lc_extraction/*.baml` (the BAML extraction schemas)
+- `cianfhoghlaim/schemas_src/british_isles/lc_extraction/*.py` (the Pydantic v2 Structured Output extraction schemas)
 - `cianfhoghlaim/cocoindex/chemistry_embedding.py` + 5 sibling per-subject CocoIndex flows
 - `cianfhoghlaim/orchestration/defs/2_materials/lc_extraction/` (Dagster lc5/lc6 assets)
 - `cianfhoghlaim/notebooks/leaving_cert/` (per-subject marimo notebooks)
@@ -32,7 +32,7 @@ this spec.
 
 ### Requirement: 6 Irish LC subjects end-to-end
 
-The system SHALL provide NCCA + SEC + gov.ie DLT sources, BAML
+The system SHALL provide NCCA + SEC + gov.ie DLT sources, Pydantic v2 Structured Output
 extraction (lc5 + lc6), 6 v1 CocoIndex flows (one per subject), 42+
 Dagster assets (`lc5_<subject>_documents` + `lc5_<subject>_extract` +
 `lc6_<subject>_marking_schemes` + ... + the 2 gov.ie circular assets),
@@ -50,7 +50,7 @@ Gaeilge, English, Computer Science.
 #### Scenario: gaeilge-only syllabuses (no English sibling)
 
 - **GIVEN** Gaeilge is taught through Irish only (no `en/`-sibling per syllabus)
-- **WHEN** the BAML extraction runs
+- **WHEN** the Pydantic v2 Structured Output extraction runs
 - **THEN** the system SHALL extract Ga-classified records only
 - **AND** not raise a missing-English error
 
@@ -58,20 +58,20 @@ Gaeilge, English, Computer Science.
 
 The system SHALL ingest `gov.ie` education circulars via a DLT source at
 `cianfhoghlaim/dlt/british_isles/ireland/gov_ie_circulars.py`, extract via
-BAML `circular_extraction.baml`, embed via the 7th v1 CocoIndex App
+Pydantic v2 Structured Output `circular_extraction.py`, embed via the 7th v1 CocoIndex App
 `government_circulars`, and surface via a dedicated MotherDuck Dive.
 
 #### Scenario: New circular arrives
 
 - **WHEN** the gov.ie RSS monitor detects a new circular
-- **THEN** the BAML `ClassifyCircular` function is invoked
+- **THEN** the Pydantic v2 Structured Output `ClassifyCircular` function is invoked
 - **AND** the extracted record lands in `md:cianfhoghlaim.education.ie.circulars`
 - **AND** the `governance_circulars` CocoIndex App fires within the 60-second live-update window
 
-### Requirement: Daily MotherDuck Flight for BAML backfill
+### Requirement: Daily MotherDuck Flight for Pydantic v2 Structured Output backfill
 
 The system SHALL schedule a daily MotherDuck Flight `lc_pdf_sync_flight`
-that re-runs BAML extraction on any new PDFs landed in
+that re-runs Pydantic v2 Structured Output extraction on any new PDFs landed in
 `s3://garage/cianfhoghlaim/leaving_cert/<subject>/<lang>/<year>/<file>.pdf`.
 
 #### Scenario: PDF lands in Garage S3
@@ -106,7 +106,7 @@ The system SHALL provide 4 live MotherDuck Dives:
 
 - **WHEN** a teacher opens the `lc_syllabus_topics` Dive
 - **THEN** the chart shows topic counts grouped by subject
-- **AND** the data updates within 24h of new BAML extractions
+- **AND** the data updates within 24h of new Pydantic v2 Structured Output extractions
 
 ### Requirement: BIEP Subject Notebooks — ibis-first wiring to local lakehouse
 
@@ -143,33 +143,33 @@ contract from the `cianfhoghlaim-marimo-dashboards` spec.
 - **AND** the `ibis` skill is referenced in the per-notebook
   `## KCG patterns used` docstring
 
-### Requirement: BIEP BAML surface drift fix (5 categories)
+### Requirement: BIEP Pydantic v2 Structured Output surface drift fix (5 categories)
 
-The system SHALL compile the full BIEP BAML surface without errors. The
+The system SHALL compile the full BIEP Pydantic v2 Structured Output surface without errors. The
 following 5 drift categories SHALL be eliminated:
 
-1. **Default-value class fields** SHALL NOT exist in `baml_src/`. Class
+1. **Default-value class fields** SHALL NOT exist in `schemas_src/`. Class
    field declarations SHALL NOT carry `= "<value>"` syntax. Optional
    fields SHALL use the `field type?` syntax instead.
 2. **Unterminated strings** SHALL NOT exist in any `@description`,
    `prompt`, or `args { ... }` block.
-3. **Test block keyword** SHALL be PascalCase `Test` (not `test`). BAML
+3. **Test block keyword** SHALL be PascalCase `Test` (not `test`). Pydantic v2 Structured Output
    0.222+ requires PascalCase.
 4. **Function block `client` field** SHALL be present on every `function`
    block. The `client <Name>` line SHALL appear before `prompt #"..."`.
 5. **String-literal type references** SHALL NOT exist in class field
-   type annotations. Use bare class references (resolved by the BAML
+   type annotations. Use bare class references (resolved by the Pydantic v2 Structured Output
    type system) instead.
 
-#### Scenario: baml-cli generate succeeds
+#### Scenario: schemas_src.cli generate succeeds
 
-- **WHEN** the user runs `mise run baml:generate` (or `cic:baml:generate`)
-- **THEN** BAML SHALL generate the Python client into `baml_client/` without error
+- **WHEN** the user runs `mise run schema:generate` (or `cic:schema:generate`)
+- **THEN** Pydantic v2 Structured Output SHALL generate the Python client into `schemas_src/` without error
 - **AND THEN** exit 0
 
-#### Scenario: baml-cli test passes
+#### Scenario: schemas_src.cli test passes
 
-- **WHEN** the user runs `mise run baml:test` (or `cic:baml:test`)
+- **WHEN** the user runs `mise run schema:test` (or `cic:schema:test`)
 - **THEN** all `Test PascalCaseDescription { ... }` blocks SHALL execute
 - **AND THEN** all assertions SHALL pass
 - **AND THEN** exit 0
@@ -184,9 +184,9 @@ following 5 drift categories SHALL be eliminated:
 - **AND THEN** the legacy `ExtractEn` / `ExtractEnStrong` aliases MAY collapse to
       a single model (per the BIEP v3 consolidation rationale)
 
-#### Scenario: No `baml_src` field references latent missing types
+#### Scenario: No `schemas_src` field references latent missing types
 
-- **WHEN** any `.baml` file references a class (e.g., `GradeDescriptor`)
+- **WHEN** any `schemas_src/*.py` file references a class (e.g., `GradeDescriptor`)
 - **THEN** that class SHALL be either declared in the same file or
       imported from `_shared/` (no string-literal type references)
 
@@ -203,19 +203,19 @@ per-subject grading functions (`Grade<Subject>Response` +
 
 The per-subject deliverable surface:
 
-- 6 per-subject marking scheme BAML files at
-  `baml/education/marking/<subject>_marking.baml`
-- 6 per-subject grading BAML files at
-  `baml/education/grading/<subject>_grading.baml`
+- 6 per-subject marking scheme Pydantic v2 Structured Output files at
+  `schemas_src/british_isles/marking/<subject>_marking.py`
+- 6 per-subject grading Pydantic v2 Structured Output files at
+  `schemas_src/british_isles/grading/<subject>_grading.py`
 - 6 L1 ingestion defs YAMLs at
   `orchestration/defs/1_ingestion/marking/<subject>.yaml`
 - 6 L2 materials defs YAMLs at
   `orchestration/defs/2_materials/grading/<subject>.yaml`
 
-Each per-subject marking BAML has the `<Subject>MarkingScheme` Pydantic
+Each per-subject marking Pydantic v2 Structured Output has the `<Subject>MarkingScheme` Pydantic
 class (with `<Subject>SubjectDiscriminator`) and an
 `Extract<Subject>MarkingScheme` function. Each per-subject grading
-BAML has the `<Subject>Grade` + `<Subject>MarkingRationale` classes
+Pydantic v2 Structured Output has the `<Subject>Grade` + `<Subject>MarkingRationale` classes
 and the `Grade<Subject>Response` + `Explain<Subject>MarkingScheme`
 functions.
 
@@ -225,24 +225,24 @@ schemes update rarely), and per-subject partitions (year + paper +
 level + language).
 
 Each L2 materials defs YAML is a `CelticMaterialsComponent` with
-`baml_function = b.Grade<Subject>Response` and
-`baml_explain_function = b.Explain<Subject>MarkingScheme`. Gaeilge
+`structured_function = b.Grade<Subject>Response` and
+`structured_explain_function = b.Explain<Subject>MarkingScheme`. Gaeilge
 uses the `irish_fada` asset check (the canonical Gaeilge-side
-fidelity guard); the other 5 subjects use `baml_fidelity`.
+fidelity guard); the other 5 subjects use `structured_fidelity`.
 
-#### Scenario: 12 per-subject BAML files exist for the 6 BIEP v1 LC subjects
+#### Scenario: 12 per-subject Pydantic v2 Structured Output files exist for the 6 BIEP v1 LC subjects
 
 - **GIVEN** the BIEP v1 capspec covers the 6 priority Irish LC subjects
 - Mathematics, Chemistry, Geography, Gaeilge, English, Computer Science
-- **WHEN** the operator checks the per-subject BAML surface under
-  `baml/education/marking/` + `baml/education/grading/`
+- **WHEN** the operator checks the per-subject Pydantic v2 Structured Output surface under
+  `schemas_src/british_isles/marking/` + `schemas_src/british_isles/grading/`
 - **THEN** 12 files SHALL exist:
-  - `mathematics_marking.baml`, `mathematics_grading.baml`
-  - `chemistry_marking.baml`, `chemistry_grading.baml`
-  - `geography_marking.baml`, `geography_grading.baml`
-  - `gaeilge_marking.baml`, `gaeilge_grading.baml`
-  - `english_marking.baml`, `english_grading.baml`
-  - `computer_science_marking.baml`, `computer_science_grading.baml`
+  - `mathematics_marking.py`, `mathematics_grading.py`
+  - `chemistry_marking.py`, `chemistry_grading.py`
+  - `geography_marking.py`, `geography_grading.py`
+  - `gaeilge_marking.py`, `gaeilge_grading.py`
+  - `english_marking.py`, `english_grading.py`
+  - `computer_science_marking.py`, `computer_science_grading.py`
 
 #### Scenario: 12 per-subject defs YAMLs exist
 
@@ -253,7 +253,7 @@ fidelity guard); the other 5 subjects use `baml_fidelity`.
 - **AND** each L1 YAML SHALL be a `CelticIngestionComponent` with
   `source_id = filesystem.marking.<subject>`
 - **AND** each L2 YAML SHALL be a `CelticMaterialsComponent` with
-  `baml_function = b.Grade<Subject>Response`
+  `structured_function = b.Grade<Subject>Response`
 
 #### Scenario: per-subject grading uses per-subject discriminators (Mathematics)
 
@@ -289,13 +289,13 @@ fidelity guard); the other 5 subjects use `baml_fidelity`.
 - **AND** `subject_specific.most_common_mistake` SHALL be one of the
   `MathCommonMistake` enum values
 
-### Requirement: Per-subject NCCA syllabus ingestion + BAML extraction (6 BIEP v1 LC subjects)
+### Requirement: Per-subject NCCA syllabus ingestion + Pydantic v2 Structured Output extraction (6 BIEP v1 LC subjects)
 
 The system SHALL provide per-subject NCCA syllabus ingestion + per-subject
-BAML extraction for the 6 BIEP v1 LC subjects — Mathematics, Chemistry,
+Pydantic v2 Structured Output extraction for the 6 BIEP v1 LC subjects — Mathematics, Chemistry,
 Geography, Gaeilge, English, Computer Science — by shipping 6 per-subject
 NCCA crawl DLT sources (`ncca_<subject>.py`), verifying 6 per-subject qpack
-BAMLs (`qpack_<subject>.baml`), exposing a unified BAML extractor
+structureds (`qpack_<subject>.py`), exposing a unified Pydantic v2 Structured Output extractor
 (`ExtractLC6Syllabus(subject, text, language) -> LCSyllabus`), and wiring
 6 per-subject L1 ingestion defs YAMLs (one `CelticIngestionComponent` per
 subject, daily 04:00 UTC cron, subject × language partitions = 2
@@ -312,10 +312,10 @@ The per-subject deliverable surface:
 
 - 6 per-subject NCCA crawl DLT sources at
   `dlt/british_isles/ireland/education/ncca_<subject>.py`
-- 6 per-subject qpack BAMLs at
-  `baml/education/subjects/qpack_<subject>.baml` (EXISTING)
-- 1 unified BAML extractor at
-  `baml/education/unified_extraction.baml`
+- 6 per-subject qpack structureds at
+  `schemas_src/british_isles/subjects/qpack_<subject>.py` (EXISTING)
+- 1 unified Pydantic v2 Structured Output extractor at
+  `schemas_src/british_isles/unified_extraction.py`
 - 1 named destinations factory at
   `dlt/common/named_destinations.py`
 - 6 per-subject L1 defs YAMLs at
@@ -326,10 +326,10 @@ pattern: `@dlt.resource(name="<subject>_syllabus",
 write_disposition="merge", primary_key=["url"])`, the `named_destinations`
 factory (the `warehouse` named destination),
 `USE_LOCAL_SCRAPES=true` honour to read from
-`stedding/ingest_queue/ncca/<subject>/<lang>/`, and the `default` BAML
+`stedding/ingest_queue/ncca/<subject>/<lang>/`, and the `default` Pydantic v2 Structured Output
 client (minimax-m3 per `667635dfd`).
 
-The unified BAML extractor `ExtractLC6Syllabus(subject, text, language) -> LCSyllabus`
+The unified Pydantic v2 Structured Output extractor `ExtractLC6Syllabus(subject, text, language) -> LCSyllabus`
 exposes 6 per-subject thin wrappers
 (`ExtractMathSyllabus`, `ExtractChemSyllabus`, `ExtractGeogSyllabus`,
 `ExtractGaelSyllabus`, `ExtractEnglSyllabus`, `ExtractCompSyllabus`)
@@ -342,7 +342,7 @@ filesystem.leaving_cert.<subject>`, `automation_cron = "0 4 * * *"`
 `state_refresh_interval = "monthly"`, and per-subject partitions
 (subject × language = 2 partitions per subject).
 
-#### Scenario: 6 per-subject DLT sources + 6 qpack BAMLs + 1 unified BAML extractor + 6 defs YAMLs exist
+#### Scenario: 6 per-subject DLT sources + 6 qpack structureds + 1 unified Pydantic v2 Structured Output extractor + 6 defs YAMLs exist
 
 - **GIVEN** the BIEP v1 capspec covers the 6 priority Irish LC subjects
   — Mathematics, Chemistry, Geography, Gaeilge, English, Computer Science
@@ -354,13 +354,13 @@ filesystem.leaving_cert.<subject>`, `automation_cron = "0 4 * * *"`
   - `dlt/british_isles/ireland/education/ncca_gaeilge.py`
   - `dlt/british_isles/ireland/education/ncca_english.py`
   - `dlt/british_isles/ireland/education/ncca_computer_science.py`
-  - `baml/education/subjects/qpack_mathematics.baml`
-  - `baml/education/subjects/qpack_chemistry.baml`
-  - `baml/education/subjects/qpack_geography.baml`
-  - `baml/education/subjects/qpack_gaeilge.baml`
-  - `baml/education/subjects/qpack_english.baml`
-  - `baml/education/subjects/qpack_computer_science.baml`
-  - `baml/education/unified_extraction.baml`
+  - `schemas_src/british_isles/subjects/qpack_mathematics.py`
+  - `schemas_src/british_isles/subjects/qpack_chemistry.py`
+  - `schemas_src/british_isles/subjects/qpack_geography.py`
+  - `schemas_src/british_isles/subjects/qpack_gaeilge.py`
+  - `schemas_src/british_isles/subjects/qpack_english.py`
+  - `schemas_src/british_isles/subjects/qpack_computer_science.py`
+  - `schemas_src/british_isles/unified_extraction.py`
 - **AND** 6 per-subject L1 defs YAMLs SHALL exist at
   `orchestration/defs/1_ingestion/curriculum/lc6/`
   (`mathematics.yaml`, `chemistry.yaml`, `geography.yaml`,
@@ -375,14 +375,14 @@ filesystem.leaving_cert.<subject>`, `automation_cron = "0 4 * * *"`
   - `USE_LOCAL_SCRAPES=true` reading from
     `stedding/ingest_queue/ncca/<subject>/<lang>/`
 
-#### Scenario: Unified BAML extractor returns LCSyllabus
+#### Scenario: Unified Pydantic v2 Structured Output extractor returns LCSyllabus
 
 - **WHEN** the operator calls
   `b.ExtractLC6Syllabus(subject="mathematics", text=<pdf_text>, language="en")`
 - **THEN** the system SHALL return an `LCSyllabus` with
   `subject = LC6Subject.MATHEMATICS` and `language = LC6Language.EN`
 - **AND** the `document` field SHALL be the canonical `SyllabusDocument`
-  Pydantic class (from `baml/education/lc_extraction/curriculum_syllabus.baml`)
+  Pydantic class (from `schemas_src/british_isles/lc_extraction/curriculum_syllabus.py`)
 
 #### Scenario: Per-subject L1 defs YAMLs use CelticIngestionComponent with daily cron
 
@@ -394,30 +394,30 @@ filesystem.leaving_cert.<subject>`, `automation_cron = "0 4 * * *"`
 - **AND** `state_backed = true` + `state_refresh_interval = "monthly"`
 - **AND** `partitions` SHALL cover subject × language (2 partitions per subject)
 
-### Requirement: All 7 lc_extraction/*.baml files use v0.212+ canonical `field Type` whitespace syntax
+### Requirement: All 7 lc_extraction/*.py files use v0.212+ canonical `field Type` whitespace syntax
 
-The British-Isles Education Pipeline SHALL enforce that every `.baml` file under `baml/education/lc_extraction/` uses the BAML v0.212+ canonical `field Type` (whitespace-separated) syntax — not the legacy Pydantic-style `field: type` colon-separated syntax. The 7 lc_extraction files (`circular_extraction.baml`, `cross_linguistic.baml`, `curriculum_syllabus.baml`, `exam_paper_layout.baml`, `lc_topic_extraction.baml`, `marking_scheme.baml`, `syllabus_diagram.baml`) define the canonical BIEP v1 contract types (`MarkingScheme`, `BilingualText`, `NCCAKeyCompetency`, `CrossNationLearningOutcome`, `PastPaper`, `SyllabusDocument`, `MarkAllocation`, `GradeDescriptor`, `DiagramPayload`, etc.) and the 7 canonical extraction functions (`ExtractCurriculumSyllabus`, `ExtractExamPaperLayout`, `ExtractMarkingSchemeGuideline`, `ExtractStrandFromCatalog`, `ExtractMarkingSchemeStrand`, `ExtractCelticCurriculumComparison`, `ExtractSyllabusDiagram`).
+The British-Isles Education Pipeline SHALL enforce that every `schemas_src/*.py` file under `schemas_src/british_isles/lc_extraction/` uses the Pydantic v2 Structured Output v0.212+ canonical `field Type` (whitespace-separated) syntax — not the legacy Pydantic-style `field: type` colon-separated syntax. The 7 lc_extraction files (`circular_extraction.py`, `cross_linguistic.py`, `curriculum_syllabus.py`, `exam_paper_layout.py`, `lc_topic_extraction.py`, `marking_scheme.py`, `syllabus_diagram.py`) define the canonical BIEP v1 contract types (`MarkingScheme`, `BilingualText`, `NCCAKeyCompetency`, `CrossNationLearningOutcome`, `PastPaper`, `SyllabusDocument`, `MarkAllocation`, `GradeDescriptor`, `DiagramPayload`, etc.) and the 7 canonical extraction functions (`ExtractCurriculumSyllabus`, `ExtractExamPaperLayout`, `ExtractMarkingSchemeGuideline`, `ExtractStrandFromCatalog`, `ExtractMarkingSchemeStrand`, `ExtractCelticCurriculumComparison`, `ExtractSyllabusDiagram`).
 
-#### Scenario: all 7 lc_extraction/*.baml files use canonical syntax
+#### Scenario: all 7 lc_extraction/*.py files use canonical syntax
 
-- **GIVEN** the 2026-07-13-fix-baml-50-out-of-scope-errors-v1 change has landed
-- **WHEN** `grep -rE '^\s+[a-z_][a-zA-Z0-9_]*:\s+(string|int|float|bool|list|map|class|enum|optional)\b' baml/education/lc_extraction/` is run
+- **GIVEN** the 2026-07-13-fix-structured-50-out-of-scope-errors-v1 change has landed
+- **WHEN** `grep -rE '^\s+[a-z_][a-zA-Z0-9_]*:\s+(string|int|float|bool|list|map|class|enum|optional)\b' schemas_src/british_isles/lc_extraction/` is run
 - **THEN** the count of Pydantic-style lines is 0 across all 7 files
-- **AND** `mise run baml:generate` exits 0 against the BIEP v1 contract types
+- **AND** `mise run schema:generate` exits 0 against the BIEP v1 contract types
 
 #### Scenario: BIEP v1 contract types remain unchanged
 
-- **GIVEN** the duplicate-class renames (`MarkingScheme` → `MarkingSchemeShared` in `_shared/content_types.baml`; `BilingualText` → `BilingualTextRootPdf` in `pdfs/root_pdf_extraction.baml`; `NCCAKeyCompetency` → `NCCAKeyCompetencyRootPdf` in `pdfs/root_pdf_extraction.baml`; `CrossNationLearningOutcome` → `CrossNationLearningOutcomeIsles` in `cross_nation/isles_education.baml`)
-- **WHEN** the BIEP v1 contract types are enumerated from the regenerated `baml_client/types.py`
+- **GIVEN** the duplicate-class renames (`MarkingScheme` → `MarkingSchemeShared` in `_shared/content_types.py`; `BilingualText` → `BilingualTextRootPdf` in `pdfs/root_pdf_extraction.py`; `NCCAKeyCompetency` → `NCCAKeyCompetencyRootPdf` in `pdfs/root_pdf_extraction.py`; `CrossNationLearningOutcome` → `CrossNationLearningOutcomeIsles` in `cross_nation/isles_education.py`)
+- **WHEN** the BIEP v1 contract types are enumerated from the regenerated `schemas_src/types.py`
 - **THEN** the canonical class names `MarkingScheme`, `BilingualText`, `NCCAKeyCompetency`, `CrossNationLearningOutcome`, `PastPaper`, `MarkingSchemeSec`, `MarkingSchemeStrand`, `SyllabusDocument`, `MarkAllocation`, `GradeDescriptor`, `DiagramPayload` are all present
-- **AND** no class name collides with the renamed duplicates (the duplicate-rename is forward-compatible with the BIEP v1 contract — the canonical names stay in `lc_extraction/*.baml` and the renamed duplicates live in adjacent files)
+- **AND** no class name collides with the renamed duplicates (the duplicate-rename is forward-compatible with the BIEP v1 contract — the canonical names stay in `lc_extraction/*.py` and the renamed duplicates live in adjacent files)
 
 #### Scenario: 7 canonical BIEP v1 extraction functions still produce output
 
 - **GIVEN** the BIEP v1 contract types are unchanged
-- **WHEN** `mise run baml:test` is invoked
-- **THEN** each of the 7 canonical extraction functions (`ExtractCurriculumSyllabus`, `ExtractExamPaperLayout`, `ExtractMarkingSchemeGuideline`, `ExtractStrandFromCatalog`, `ExtractMarkingSchemeStrand`, `ExtractCelticCurriculumComparison`, `ExtractSyllabusDiagram`) has at least one test block in `lc_extraction/*.baml` or `cross_nation/*.baml` that compiles successfully
-- **AND** the `baml_client/` regeneration succeeds against the same input schemas as before this change
+- **WHEN** `mise run schema:test` is invoked
+- **THEN** each of the 7 canonical extraction functions (`ExtractCurriculumSyllabus`, `ExtractExamPaperLayout`, `ExtractMarkingSchemeGuideline`, `ExtractStrandFromCatalog`, `ExtractMarkingSchemeStrand`, `ExtractCelticCurriculumComparison`, `ExtractSyllabusDiagram`) has at least one test block in `lc_extraction/*.py` or `cross_nation/*.py` that compiles successfully
+- **AND** the `schemas_src/` regeneration succeeds against the same input schemas as before this change
 
 ### Requirement: All 6 LC subjects have working filesystem DLT source
 
@@ -454,7 +454,7 @@ spec-constitution kind (`SC-English-Spec-ENG-INT.*\.pdf`).
 - **WHEN** the `_make_subject_extraction_asset` factory loop + the 6
       explicit ingestion + 6 explicit cognify `@asset` decorators execute
 - **THEN** exactly 36 assets register under the `lc5` group_name subtree
-      (6 subjects × 6 asset groups: 1 ingestion + 4 BAML extraction +
+      (6 subjects × 6 asset groups: 1 ingestion + 4 Pydantic v2 Structured Output extraction +
       1 cognify)
 - **AND** the English asset set is `{lc5_english_ingested,
   lc5_english_syllabus_extracted, lc5_english_papers_extracted,
@@ -598,8 +598,8 @@ NCCA JC subjects:
 - **52 NCCA Junior Cycle DLT sources** at
   `dlt/british_isles/ireland/education/junior_cycle_subjects/` (18 subjects × 2 languages)
   + `dlt/british_isles/ireland/education/junior_cycle_short_courses/` (16 short courses)
-- **4 BAML extraction functions** at
-  `baml_src/british_isles/ireland/education/junior_cycle/`
+- **4 Pydantic v2 Structured Output extraction functions** at
+  `schemas_src/british_isles/ireland/education/junior_cycle/`
   (ExtractJCCurriculum, ExtractCBADescriptor, ExtractJCShortCourse, ExtractJCExamPaper)
 - **1 CocoIndex v1 App** at `cocoindex_flows/subjects/junior_cycle_embedding.py`
   producing 36 LanceDB tables `cianfhoghlaim.jc.<subject>.<year>_<lang>`
@@ -615,7 +615,7 @@ NCCA JC subjects:
 - **THEN** the 72+ JC assets materialise within minutes
 - **AND** the 36 LanceDB tables `cianfhoghlaim.jc.<subject>.<year>_<lang>` are populated
 - **AND** the `jc_curriculum_dive` MotherDuck Dive shows topic coverage per JC subject
-- **AND** the daily `jc_pdf_sync_flight` re-runs BAML extraction on any new PDFs
+- **AND** the daily `jc_pdf_sync_flight` re-runs Pydantic v2 Structured Output extraction on any new PDFs
   landed in `s3://garage/cianfhoghlaim/junior_cycle/<subject>/<lang>/<year>/`
 
 #### Scenario: JC-to-LC topic progression
@@ -633,7 +633,7 @@ The system SHALL provide a full BIEP-grade England pipeline for the
 Physics, Computer Science, History, Geography) × 2 qualification levels
 (GCSE, A-Level):
 
-- **5 new BAML extraction functions** at `baml_src/british_isles/england/education/`:
+- **5 new Pydantic v2 Structured Output extraction functions** at `schemas_src/british_isles/england/education/`:
   `ExtractAQAQualSpec`, `ExtractOCRQualSpec`, `ExtractEdexcelQualSpec`,
   `ExtractAQAExamPaper` (multi-board dispatch), `ExtractAQAMarkingScheme`
   (UMS / 9-1 grading) — plus `ExtractEnglandEnsembleConsensus` for Change 3's
@@ -646,7 +646,7 @@ Physics, Computer Science, History, Geography) × 2 qualification levels
   producing 27 LanceDB tables `cianfhoghlaim.england.<board>.<subject>.<level>`
 - **81+ Dagster assets** at
   `orchestration/defs/2_materials/england_education/{aqa,ocr,edexcel}/`
-  (27 × 3 layers: ingest → BAML extract → embed + 3 cross-board comparator assets)
+  (27 × 3 layers: ingest → Pydantic v2 Structured Output extract → embed + 3 cross-board comparator assets)
 - **3 MotherDuck Dives** (`eng_aqa_curriculum_dive`, `eng_gcse_difficulty_dive`,
   `eng_a_level_complexity_dive`) + **1 daily Flight** `eng_daily_sync_flight`
 
@@ -656,7 +656,7 @@ Physics, Computer Science, History, Geography) × 2 qualification levels
 - **THEN** the 81 England assets materialise within minutes
 - **AND** the 27 LanceDB tables `cianfhoghlaim.england.<board>.<subject>.<level>` are populated
 - **AND** the `eng_aqa_curriculum_dive` MotherDuck Dive shows topic coverage per AQA subject
-- **AND** the daily `eng_daily_sync_flight` re-runs BAML extraction on any new PDFs
+- **AND** the daily `eng_daily_sync_flight` re-runs Pydantic v2 Structured Output extraction on any new PDFs
   landed in `s3://garage/cianfhoghlaim/england/<board>/<subject>/<level>/`
 
 #### Scenario: AQA vs OCR vs Edexcel spec diff
@@ -668,7 +668,7 @@ Physics, Computer Science, History, Geography) × 2 qualification levels
 
 #### Scenario: Gaeilge/specialised subjects are deferred
 
-- **GIVEN** the Ireland-only BAML `ExtractGaeilgeCurriculum` exists in the BIEP v1 LC pipeline
+- **GIVEN** the Ireland-only Pydantic v2 Structured Output `ExtractGaeilgeCurriculum` exists in the BIEP v1 LC pipeline
 - **WHEN** a developer queries the England pipeline for `subject="gaeilge"`
 - **THEN** the system returns an empty result with the message
   "Gaeilge not offered by AQA / OCR / Edexcel — see Ireland pipeline"
@@ -757,23 +757,23 @@ underlying code state SHALL satisfy the four gates below.
       - `state_backed: true`
       - `tags: [biep, lc6, english, ingestion]`
 
-### Requirement: MarkingPoint classes are uniquely named per BAML file
+### Requirement: MarkingPoint classes are uniquely named per Pydantic v2 Structured Output file
 
-The British-Isles Education Pipeline SHALL avoid duplicate BAML class names for marking-scheme point records. The cross-stage shared marking point class in `baml/education/_shared/strand_outcome.baml` SHALL be named `MarkingPointStrand`, and the SEC marking-scheme PDF extraction class in `baml/education/pdfs/leaving_cert_marking_scheme.baml` SHALL be named `MarkingPointSec`.
+The British-Isles Education Pipeline SHALL avoid duplicate Pydantic v2 Structured Output class names for marking-scheme point records. The cross-stage shared marking point class in `schemas_src/british_isles/_shared/strand_outcome.py` SHALL be named `MarkingPointStrand`, and the SEC marking-scheme PDF extraction class in `schemas_src/british_isles/pdfs/leaving_cert_marking_scheme.py` SHALL be named `MarkingPointSec`.
 
 #### Scenario: no bare MarkingPoint class remains
 
 - **GIVEN** the duplicate-class cleanup has landed
-- **WHEN** the BAML tree is searched for exact class declarations matching `^class MarkingPoint\b`
+- **WHEN** the Pydantic v2 Structured Output tree is searched for exact class declarations matching `^class MarkingPoint\b`
 - **THEN** the count is `0`
-- **AND** `MarkingCriteria.marking_points` in `_shared/strand_outcome.baml` uses `MarkingPointStrand[]`
-- **AND** `MarkingSchemeSec.markingPoints` in `pdfs/leaving_cert_marking_scheme.baml` uses `MarkingPointSec[]`
+- **AND** `MarkingCriteria.marking_points` in `_shared/strand_outcome.py` uses `MarkingPointStrand[]`
+- **AND** `MarkingSchemeSec.markingPoints` in `pdfs/leaving_cert_marking_scheme.py` uses `MarkingPointSec[]`
 
-#### Scenario: remaining BAML diagnostics are scoped separately
+#### Scenario: remaining Pydantic v2 Structured Output diagnostics are scoped separately
 
-- **GIVEN** `mise run baml:generate` is run after this duplicate rename
-- **WHEN** BAML still reports parser diagnostics in `lc_extraction/*.baml` or other pre-existing files
-- **THEN** those diagnostics remain owned by the BIEP v1 / dedicated BAML syntax cleanup scope decision, not by this MarkingPoint duplicate fix
+- **GIVEN** `mise run schema:generate` is run after this duplicate rename
+- **WHEN** Pydantic v2 Structured Output still reports parser diagnostics in `lc_extraction/*.py` or other pre-existing files
+- **THEN** those diagnostics remain owned by the BIEP v1 / dedicated Pydantic v2 Structured Output syntax cleanup scope decision, not by this MarkingPoint duplicate fix
 
 ### Requirement: BIEP v1 Phase 6 — 6 per-subject marimo notebooks
 
@@ -799,8 +799,8 @@ Each notebook SHALL:
   (line chart), exam paper difficulty trend (bar chart), marking
   scheme complexity (heatmap), cross-linguistic mapping (for
   `gaeilge` and `06_en_vs_ga_comparison`), and an asset generator
-  via the per-subject `qpack_<subject>.baml` function
-- Invoke the canonical BAML extractors
+  via the per-subject `qpack_<subject>.py` function
+- Invoke the canonical Pydantic v2 Structured Output extractors
   `ExtractCurriculumSyllabus` + `ExtractExamPaperLayout` +
   `ExtractMarkingSchemeGuideline` + `ExtractSyllabusDiagram`
 - Be ~300–400 LOC each (the already-existing thin stubs at
@@ -812,7 +812,7 @@ Each notebook SHALL:
 #### Scenario: Teacher opens the chemistry BIEP notebook
 
 - **GIVEN** the `md:oideachais` MotherDuck lakehouse is up and the
-  chemistry BAML extraction has produced rows in
+  chemistry Pydantic v2 Structured Output extraction has produced rows in
   `cianfhoghlaim.leaving_cert.chemistry_topics`
 - **WHEN** a teacher runs
   `marimo edit notebooks/leaving_cert/chemistry.py`
@@ -821,7 +821,7 @@ Each notebook SHALL:
   scheme complexity heatmap, experiment ↔ learning outcome
   coverage, and the chemistry qpack asset generator) against
   live lakehouse data
-- **AND** the BAML extractor cells show typed Pydantic records
+- **AND** the Pydantic v2 Structured Output extractor cells show typed Pydantic records
   (not raw exceptions) for at least the chemistry syllabus PDF
 
 #### Scenario: Gaeilge notebook preserves Irish fada
@@ -998,7 +998,7 @@ required subjects are:
 
 ### Requirement: 7 British Isles nations reach Ireland parity
 
-The system MUST extend the BIEP end-to-end pipeline (DLT + BAML +
+The system MUST extend the BIEP end-to-end pipeline (DLT + Pydantic v2 Structured Output +
 CocoIndex v1 + Dagster + MotherDuck) to all 8 British Isles nations.
 Per-nation parity requires:
 
@@ -1067,17 +1067,17 @@ R19.
 
 The system MUST use the full British Isles nation name (Scotland /
 England / Wales / Northern Ireland / Isle of Man / Jersey /
-Guernsey / Ireland) in every BAML class + function name, Python
+Guernsey / Ireland) in every Pydantic v2 Structured Output class + function name, Python
 class name, docstring, Dagster `metadata.country_name`, and MotherDuck
 Dive description for the BIEP layer. The short identifiers
 (`sct`, `wls`, `en`, `ni`, `isle_of_man`, `jersey`, `guernsey`,
 `ireland`) remain in file paths, source_id strings, partition
 values, and DuckLake table names.
 
-#### Scenario: Scotland BAML class uses the full name
+#### Scenario: Scotland Pydantic v2 Structured Output class uses the full name
 
 - **WHEN** the rename change is materialised
-- **THEN** the BAML class at `baml/education/sct/education.baml`
+- **THEN** the Pydantic v2 Structured Output class at `schemas_src/british_isles/sct/education.py`
   MUST be named `class ScotlandSubjectCurriculum`
 - **AND** the function MUST be named
   `function ExtractScotlandSubjectCurriculum`
@@ -1132,7 +1132,7 @@ importers (5 in `dlt/british_isles/ireland/law/` + 5 in
 - **WHEN** the `_make_subject_extraction_asset` factory loop + the 6
       explicit ingestion + 6 explicit cognify `@asset` decorators execute
 - **THEN** exactly 36 assets register under the `lc5` group_name subtree
-      (6 subjects × 6 asset groups: 1 ingestion + 4 BAML extraction +
+      (6 subjects × 6 asset groups: 1 ingestion + 4 Pydantic v2 Structured Output extraction +
       1 cognify)
 - **AND** the English asset set is `{lc5_english_ingested,
   lc5_english_syllabus_extracted, lc5_english_papers_extracted,
@@ -1251,11 +1251,11 @@ with `CelticIngestionComponent` + `automation_cron: "0 5 * * *"` +
 ### Requirement: R3 — Phase 1.4 BIEP 6-subject foundation (per-subject NCCA syllabus ingestion)
 
 The system SHALL provide per-subject NCCA syllabus ingestion +
-per-subject BAML extraction for the 6 BIEP v1 LC subjects —
+per-subject Pydantic v2 Structured Output extraction for the 6 BIEP v1 LC subjects —
 Mathematics, Chemistry, Geography, Gaeilge, English, Computer
 Science — by shipping 6 per-subject NCCA crawl DLT sources
-(`ncca_<subject>.py`), verifying 6 per-subject qpack BAMLs
-(`qpack_<subject>.baml`), exposing a unified BAML extractor
+(`ncca_<subject>.py`), verifying 6 per-subject qpack structureds
+(`qpack_<subject>.py`), exposing a unified Pydantic v2 Structured Output extractor
 (`ExtractLC6Syllabus(subject, text, language) -> LCSyllabus`), and
 wiring 6 per-subject L1 ingestion defs YAMLs (one
 `CelticIngestionComponent` per subject, daily 04:00 UTC cron,
@@ -1273,13 +1273,13 @@ return shape.
 *(Consolidates the 1 ADDED Requirement from
 `2026-07-16-biep-v1-lc-per-subject-syllabus-ingestion-v1`.)*
 
-#### Scenario: 6 per-subject DLT sources + 6 qpack BAMLs + 1 unified BAML extractor + 6 defs YAMLs exist
+#### Scenario: 6 per-subject DLT sources + 6 qpack structureds + 1 unified Pydantic v2 Structured Output extractor + 6 defs YAMLs exist
 
 - **GIVEN** the BIEP v1 capspec covers the 6 priority Irish LC
       subjects — Mathematics, Chemistry, Geography, Gaeilge, English,
       Computer Science
 - **WHEN** the operator checks the per-subject surface
-- **THEN** 13 files SHALL exist (6 DLT + 6 qpack BAMLs + 1 unified
+- **THEN** 13 files SHALL exist (6 DLT + 6 qpack structureds + 1 unified
       extractor) AND 6 L1 defs YAMLs SHALL exist at
       `orchestration/defs/1_ingestion/curriculum/lc6/`
 
@@ -1292,14 +1292,14 @@ return shape.
       - `USE_LOCAL_SCRAPES=true` reading from
         `stedding/ingest_queue/ncca/<subject>/<lang>/`
 
-#### Scenario: Unified BAML extractor returns LCSyllabus
+#### Scenario: Unified Pydantic v2 Structured Output extractor returns LCSyllabus
 
 - **WHEN** the operator calls
       `b.ExtractLC6Syllabus(subject="mathematics", text=<pdf_text>, language="en")`
 - **THEN** the system SHALL return an `LCSyllabus` with
       `subject = LC6Subject.MATHEMATICS` and `language = LC6Language.EN`
 - **AND** the `document` field SHALL be the canonical `SyllabusDocument`
-      Pydantic class (from `baml/education/lc_extraction/curriculum_syllabus.baml`)
+      Pydantic class (from `schemas_src/british_isles/lc_extraction/curriculum_syllabus.py`)
 
 #### Scenario: Per-subject L1 defs YAMLs use CelticIngestionComponent with daily cron
 
@@ -1312,23 +1312,23 @@ return shape.
 - **AND** `partitions` SHALL cover subject × language (2 partitions
       per subject)
 
-### Requirement: R4 — Phase 4-5 BAML fix (MarkingPoint classes + v0.212+ canonical syntax in lc_extraction)
+### Requirement: R4 — Phase 4-5 Pydantic v2 Structured Output fix (MarkingPoint classes + v0.212+ canonical syntax in lc_extraction)
 
-The system SHALL avoid duplicate BAML class names for marking-scheme
-point records AND enforce that every `.baml` file under
-`baml/education/lc_extraction/` uses the BAML v0.212+
+The system SHALL avoid duplicate Pydantic v2 Structured Output class names for marking-scheme
+point records AND enforce that every `schemas_src/*.py` file under
+`schemas_src/british_isles/lc_extraction/` uses the Pydantic v2 Structured Output v0.212+
 canonical `field Type` (whitespace-separated) syntax — not the legacy
 Pydantic-style `field: type` colon-separated syntax.
 
 Specifically: the cross-stage shared marking point class in
-`baml/education/_shared/strand_outcome.baml` SHALL be
+`schemas_src/british_isles/_shared/strand_outcome.py` SHALL be
 named `MarkingPointStrand`; the SEC marking-scheme PDF extraction
-class in `baml/education/pdfs/leaving_cert_marking_scheme.baml`
+class in `schemas_src/british_isles/pdfs/leaving_cert_marking_scheme.py`
 SHALL be named `MarkingPointSec`. The 7 lc_extraction files
-(`circular_extraction.baml`, `cross_linguistic.baml`,
-`curriculum_syllabus.baml`, `exam_paper_layout.baml`,
-`lc_topic_extraction.baml`, `marking_scheme.baml`,
-`syllabus_diagram.baml`) define the canonical BIEP v1 contract types
+(`circular_extraction.py`, `cross_linguistic.py`,
+`curriculum_syllabus.py`, `exam_paper_layout.py`,
+`lc_topic_extraction.py`, `marking_scheme.py`,
+`syllabus_diagram.py`) define the canonical BIEP v1 contract types
 (`MarkingScheme`, `BilingualText`, `NCCAKeyCompetency`,
 `CrossNationLearningOutcome`, `PastPaper`, `SyllabusDocument`,
 `MarkAllocation`, `GradeDescriptor`, `DiagramPayload`, etc.) and the
@@ -1338,38 +1338,38 @@ SHALL be named `MarkingPointSec`. The 7 lc_extraction files
 `ExtractCelticCurriculumComparison`, `ExtractSyllabusDiagram`).
 
 *(Consolidates the 2 ADDED Requirements from
-`2026-07-13-baml-final-cleanup-v1` +
-`2026-07-13-fix-baml-50-out-of-scope-errors-v1`.)*
+`2026-07-13-structured-final-cleanup-v1` +
+`2026-07-13-fix-structured-50-out-of-scope-errors-v1`.)*
 
 #### Scenario: no bare MarkingPoint class remains
 
 - **GIVEN** the duplicate-class cleanup has landed
-- **WHEN** the BAML tree is searched for exact class declarations matching `^class MarkingPoint\b`
+- **WHEN** the Pydantic v2 Structured Output tree is searched for exact class declarations matching `^class MarkingPoint\b`
 - **THEN** the count is `0`
 - **AND** `MarkingCriteria.marking_points` in
-      `_shared/strand_outcome.baml` uses `MarkingPointStrand[]`
+      `_shared/strand_outcome.py` uses `MarkingPointStrand[]`
 - **AND** `MarkingSchemeSec.markingPoints` in
-      `pdfs/leaving_cert_marking_scheme.baml` uses `MarkingPointSec[]`
+      `pdfs/leaving_cert_marking_scheme.py` uses `MarkingPointSec[]`
 
-#### Scenario: all 7 lc_extraction/*.baml files use canonical syntax
+#### Scenario: all 7 lc_extraction/*.py files use canonical syntax
 
-- **GIVEN** the 2026-07-13-fix-baml-50-out-of-scope-errors-v1 change has landed
-- **WHEN** `grep -rE '^\s+[a-z_][a-zA-Z0-9_]*:\s+(string|int|float|bool|list|map|class|enum|optional)\b' baml/education/lc_extraction/` is run
+- **GIVEN** the 2026-07-13-fix-structured-50-out-of-scope-errors-v1 change has landed
+- **WHEN** `grep -rE '^\s+[a-z_][a-zA-Z0-9_]*:\s+(string|int|float|bool|list|map|class|enum|optional)\b' schemas_src/british_isles/lc_extraction/` is run
 - **THEN** the count of Pydantic-style lines is 0 across all 7 files
-- **AND** `mise run baml:generate` exits 0 against the BIEP v1
+- **AND** `mise run schema:generate` exits 0 against the BIEP v1
       contract types
 
 #### Scenario: BIEP v1 contract types remain unchanged
 
 - **GIVEN** the duplicate-class renames (`MarkingScheme` →
-      `MarkingSchemeShared` in `_shared/content_types.baml`;
+      `MarkingSchemeShared` in `_shared/content_types.py`;
       `BilingualText` → `BilingualTextRootPdf` in
-      `pdfs/root_pdf_extraction.baml`; `NCCAKeyCompetency` →
-      `NCCAKeyCompetencyRootPdf` in `pdfs/root_pdf_extraction.baml`;
+      `pdfs/root_pdf_extraction.py`; `NCCAKeyCompetency` →
+      `NCCAKeyCompetencyRootPdf` in `pdfs/root_pdf_extraction.py`;
       `CrossNationLearningOutcome` → `CrossNationLearningOutcomeIsles`
-      in `cross_nation/isles_education.baml`)
+      in `cross_nation/isles_education.py`)
 - **WHEN** the BIEP v1 contract types are enumerated from the
-      regenerated `baml_client/types.py`
+      regenerated `schemas_src/types.py`
 - **THEN** the canonical class names `MarkingScheme`, `BilingualText`,
       `NCCAKeyCompetency`, `CrossNationLearningOutcome`, `PastPaper`,
       `MarkingSchemeSec`, `MarkingSchemeStrand`, `SyllabusDocument`,
@@ -1380,14 +1380,14 @@ SHALL be named `MarkingPointSec`. The 7 lc_extraction files
 #### Scenario: 7 canonical BIEP v1 extraction functions still produce output
 
 - **GIVEN** the BIEP v1 contract types are unchanged
-- **WHEN** `mise run baml:test` is invoked
+- **WHEN** `mise run schema:test` is invoked
 - **THEN** each of the 7 canonical extraction functions
       (`ExtractCurriculumSyllabus`, `ExtractExamPaperLayout`,
       `ExtractMarkingSchemeGuideline`, `ExtractStrandFromCatalog`,
       `ExtractMarkingSchemeStrand`,
       `ExtractCelticCurriculumComparison`, `ExtractSyllabusDiagram`)
       has at least one test block that compiles successfully
-- **AND** the `baml_client/` regeneration succeeds against the same
+- **AND** the `schemas_src/` regeneration succeeds against the same
       input schemas as before this change
 
 ### Requirement: R5 — Phase 6 (6 per-subject marimo notebooks)
@@ -1406,8 +1406,8 @@ lakehouse via
 5 visualisations per notebook (topic frequency per year, exam paper
 difficulty trend, marking scheme complexity, cross-linguistic mapping
 for gaeilge + 06_en_vs_ga_comparison, asset generator via the
-per-subject `qpack_<subject>.baml` function), invoke the canonical
-BAML extractors (`ExtractCurriculumSyllabus` + `ExtractExamPaperLayout` +
+per-subject `qpack_<subject>.py` function), invoke the canonical
+Pydantic v2 Structured Output extractors (`ExtractCurriculumSyllabus` + `ExtractExamPaperLayout` +
 `ExtractMarkingSchemeGuideline` + `ExtractSyllabusDiagram`), be
 ~300–400 LOC, and preserve bilingual EN + GA UI strings.
 
@@ -1417,7 +1417,7 @@ BAML extractors (`ExtractCurriculumSyllabus` + `ExtractExamPaperLayout` +
 #### Scenario: Teacher opens the chemistry BIEP notebook
 
 - **GIVEN** the `md:oideachais` MotherDuck lakehouse is up and the
-      chemistry BAML extraction has produced rows in
+      chemistry Pydantic v2 Structured Output extraction has produced rows in
       `cianfhoghlaim.leaving_cert.chemistry_topics`
 - **WHEN** a teacher runs
       `marimo edit notebooks/leaving_cert/chemistry.py`
@@ -1426,7 +1426,7 @@ BAML extractors (`ExtractCurriculumSyllabus` + `ExtractExamPaperLayout` +
       scheme complexity heatmap, experiment ↔ learning outcome
       coverage, and the chemistry qpack asset generator) against
       live lakehouse data
-- **AND** the BAML extractor cells show typed Pydantic records
+- **AND** the Pydantic v2 Structured Output extractor cells show typed Pydantic records
       (not raw exceptions) for at least the chemistry syllabus PDF
 
 #### Scenario: Gaeilge notebook preserves Irish fada
@@ -1521,9 +1521,9 @@ classes) and by adding per-subject grading functions
 call.
 
 The per-subject deliverable surface: 6 per-subject marking scheme
-BAML files at `baml/education/marking/<subject>_marking.baml`
-+ 6 per-subject grading BAML files at
-`baml/education/grading/<subject>_grading.baml` + 6 L1
+Pydantic v2 Structured Output files at `schemas_src/british_isles/marking/<subject>_marking.py`
++ 6 per-subject grading Pydantic v2 Structured Output files at
+`schemas_src/british_isles/grading/<subject>_grading.py` + 6 L1
 ingestion defs YAMLs at
 `orchestration/defs/1_ingestion/marking/<subject>.yaml`
 + 6 L2 materials defs YAMLs at
@@ -1532,13 +1532,13 @@ ingestion defs YAMLs at
 *(Consolidates the 1 ADDED Requirement from
 `2026-07-16-biep-v1-lc-per-subject-marking-grading-v1`.)*
 
-#### Scenario: 12 per-subject BAML files exist for the 6 BIEP v1 LC subjects
+#### Scenario: 12 per-subject Pydantic v2 Structured Output files exist for the 6 BIEP v1 LC subjects
 
 - **GIVEN** the BIEP v1 capspec covers the 6 priority Irish LC
       subjects
-- **WHEN** the operator checks the per-subject BAML surface under
-      `baml/education/marking/` +
-      `baml/education/grading/`
+- **WHEN** the operator checks the per-subject Pydantic v2 Structured Output surface under
+      `schemas_src/british_isles/marking/` +
+      `schemas_src/british_isles/grading/`
 - **THEN** 12 files SHALL exist (6 marking + 6 grading, one per
       subject per surface)
 
@@ -1551,7 +1551,7 @@ ingestion defs YAMLs at
 - **AND** each L1 YAML SHALL be a `CelticIngestionComponent` with
       `source_id = filesystem.marking.<subject>`
 - **AND** each L2 YAML SHALL be a `CelticMaterialsComponent` with
-      `baml_function = b.Grade<Subject>Response`
+      `structured_function = b.Grade<Subject>Response`
 
 #### Scenario: per-subject grading uses per-subject discriminators (Mathematics)
 
@@ -1584,7 +1584,7 @@ tables: `_topics`, `_syllabus`, `_papers`, `_marking`) + the per-
 jurisdiction cohort tables + the leabharlann tables via
 `notebooks/_shared/schema.py:schema_introspect(conn)` returning
 `list[dict]` of `{table_name, schema_name, column_name, column_type,
-source: "duckdb" | "lance" | "baml"}`.
+source: "duckdb" | "lance" | "structured-output"}`.
 
 #### Scenario: schema_introspect() returns every BIEP table
 
@@ -1593,7 +1593,7 @@ source: "duckdb" | "lance" | "baml"}`.
 - **WHEN** the operator runs
   `python3 -c "from notebooks._shared.schema import schema_introspect; from notebooks._shared.db import connect_md; print(len(schema_introspect(connect_md())))"`
 - **THEN** the output is `>= 200` (24 BIEP tables × ~8 columns + 40+
-  per-jurisdiction cohort tables + LanceDB + BAML)
+  per-jurisdiction cohort tables + LanceDB + Pydantic v2 Structured Output)
 
 #### Scenario: BIEP subject panels consume schema_introspect()
 
@@ -1718,11 +1718,11 @@ The British-Isles Education Pipeline SHALL expose a marimo notebook (`notebooks/
 - **AND** `mise run lint:registry` exits 0 with no hardcoded model strings in the notebook
 - **AND** the notebook imports `from notebooks._shared.schema import list_pipelines, list_dlt_sources` for the PDF picker
 
-### Requirement: The 8 British Isles jurisdictions MUST each have a bilingual (EN + GA) Extract<Jurisdiction>SubjectSpec BAML function with a vernacular overlay class
+### Requirement: The 8 British Isles jurisdictions MUST each have a bilingual (EN + GA) Extract<Jurisdiction>SubjectSpec Pydantic v2 Structured Output function with a vernacular overlay class
 
 The Cianfhoghlaim british-isles-education-pipeline capability MUST
 expose an `Extract<Jurisdiction>SubjectSpec(pdf_text, subject_slug,
-stage, source_url)` BAML function for each of the 8 British Isles
+stage, source_url)` Pydantic v2 Structured Output function for each of the 8 British Isles
 jurisdictions:
 
 1. **IE (Ireland)** — `ExtractIrelandSubjectSpec` (already shipped)
@@ -1754,10 +1754,10 @@ vernacular overlay class (e.g. `WelshMediumOverlay`,
   - `language: "cy+en+ga"` (bilingual)
 - **AND** the `WelshMediumOverlay` class flags `welsh_medium: true`
 
-### Requirement: All 14 NCCA LC subjects MUST have a BAML marking scheme extractor
+### Requirement: All 14 NCCA LC subjects MUST have a Pydantic v2 Structured Output marking scheme extractor
 
 The Cianfhoghlaim british-isles-education-pipeline capability MUST
-expose a BAML `Extract<Subject>MarkingScheme(pdf_text, year, level)`
+expose a Pydantic v2 Structured Output `Extract<Subject>MarkingScheme(pdf_text, year, level)`
 function for each of the 14 NCCA LC subjects:
 
 - 8 NCCA LC priority: `chemistry`, `mathematics`, `geography`, `gaeilge`,
@@ -1798,7 +1798,7 @@ embeddings:
    `stedding/site_scrape_samples/primary/`
 
 Both Apps MUST have bilingual (EN + GA) fields per the canonical
-Aistear + Primary BAML schemas.
+Aistear + Primary Pydantic v2 Structured Output schemas.
 
 #### Scenario: An educator queries the aistear corpus
 
@@ -1812,10 +1812,10 @@ Aistear + Primary BAML schemas.
   the Aistear-specific `pedagogy_theme` (wellbeing /
   identity_belonging / communicating / exploring_thinking)
 
-### Requirement: The 7 vernacular BAML extraction functions MUST each be wired to a complete end-to-end pipeline
+### Requirement: The 7 vernacular Pydantic v2 Structured Output extraction functions MUST each be wired to a complete end-to-end pipeline
 
 The Cianfhoghlaim british-isles-education-pipeline capability MUST
-wire each of the 7 `Extract<Vernacular>SubjectSpec` BAML functions
+wire each of the 7 `Extract<Vernacular>SubjectSpec` Pydantic v2 Structured Output functions
 (declared in the
 `2026-09-01-cianfhoghlaim-nua-v7-vernaculars-v1` change) to a
 complete end-to-end pipeline spanning all 5 platform layers:
@@ -1828,7 +1828,7 @@ complete end-to-end pipeline spanning all 5 platform layers:
 
 Each of the 7 vernaculars MUST have all 5 layers:
 
-| Vernacular         | BAML function                       | DLT source file                                                          | CocoIndex App                      | Hono route                |
+| Vernacular         | Pydantic v2 Structured Output function                       | DLT source file                                                          | CocoIndex App                      | Hono route                |
 | ------------------ | ----------------------------------- | ------------------------------------------------------------------------ | ---------------------------------- | ------------------------- |
 | Welsh (CY)         | `ExtractWelshSubjectSpec`           | `dlt_sources/education/wales/british_isles/welsh_vernacular.py`          | `vernacular_welsh_embedding`       | `/api/copilotkit/vernacular/welsh` |
 | Scottish Gaelic (GD) | `ExtractScottishGaelicSubjectSpec` | `dlt_sources/education/scotland/british_isles/scottish_gaelic_vernacular.py` | `vernacular_scottish_gaelic_embedding` | `/api/copilotkit/vernacular/scottish_gaelic` |
@@ -1840,7 +1840,7 @@ Each of the 7 vernaculars MUST have all 5 layers:
 
 Plus the Ulster Scots (SCO, NI) companion:
 
-| Vernacular       | BAML function                    | Convex companion                | Hono route                       |
+| Vernacular       | Pydantic v2 Structured Output function                    | Convex companion                | Hono route                       |
 | ---------------- | -------------------------------- | ------------------------------- | -------------------------------- |
 | Ulster Scots (SCO) | `ExtractUlsterScotsSubjectSpec` | `web/packages/db/convex/vernacular/ulster_scots.ts` | `/api/copilotkit/vernacular/ulster_scots` |
 
@@ -1875,8 +1875,8 @@ The Convex `vernacular_documents` table (13th table of
 
 - **WHEN** `uv run pytest tests/test_phase14_vernacular_pipelines.py` runs
 - **THEN** the test suite verifies:
-  1. All 8 BAML `Extract<Vernacular>SubjectSpec` functions are
-     reachable from `baml_client.baml_client.sync_client.b`
+  1. All 8 Pydantic v2 Structured Output `Extract<Vernacular>SubjectSpec` functions are
+     reachable from `schemas_src.schemas_src.sync_client.b`
   2. All 7 `@dlt.source(name="<lang>_vernacular")` DLT sources
      importable from `dlt_sources.<jurisdiction_path>`
   3. All 7 `vernacular_<lang>_embedding` CocoIndex v1 Apps are
@@ -1921,7 +1921,7 @@ display-name fields per row:
 
 This enforces the always-bilingual invariant across the 7
 vernaculars (per the operator's direction at 2026-09-01). The
-`VernacularSubjectSpec.display_name_en` + `.display_name_ga` BAML
+`VernacularSubjectSpec.display_name_en` + `.display_name_ga` Pydantic v2 Structured Output
 fields are the canonical source.
 
 #### Scenario: A Manx school queries the Manx syllabus
@@ -1953,10 +1953,10 @@ strings and the asset decorator would otherwise reject the
   `_validate_context_type_hint` runtime check does not raise a
   `DagsterInvalidDefinitionError`
 
-### Requirement: The 7 British Isles vernacular languages MUST each have a BAML Extract<Vernacular>SubjectSpec function
+### Requirement: The 7 British Isles vernacular languages MUST each have a Pydantic v2 Structured Output Extract<Vernacular>SubjectSpec function
 
 The Cianfhoghlaim british-isles-education-pipeline capability MUST
-expose a BAML `Extract<Vernacular>SubjectSpec(pdf_text, subject_slug,
+expose a Pydantic v2 Structured Output `Extract<Vernacular>SubjectSpec(pdf_text, subject_slug,
 stage, source_url)` function for each of the 7 British Isles
 vernacular languages (beyond the canonical EN + GA pair):
 
@@ -2039,11 +2039,11 @@ The system MUST ensure that the local developer infrastructure is fully hydrated
 
 ### Requirement: Priority 5 Core Subjects End-to-End Execution
 
-The system MUST provide end-to-end ingestion, BAML extraction, LanceDB vector embedding, and Dagster orchestration for the 5 priority subjects sequenced by document processing feasibility:
+The system MUST provide end-to-end ingestion, Pydantic v2 Structured Output extraction, LanceDB vector embedding, and Dagster orchestration for the 5 priority subjects sequenced by document processing feasibility:
 
-1. **Computing**: Ingests NCCE teacher guides, learning graphs, and pedagogical patterns (PRIMM, Semantic Waves) via `baml_src/british_isles/uk_ncce/learning_graph.baml` and `cocoindex_flows/british_isles/england/ncce_computing_embedding.py`.
-2. **Chemistry**: Models the 2025/2027 NCCA 60/40 specification via `baml_src/british_isles/ireland/education/marking/chemistry_investigation_2027.baml` (`ChemistryInvestigationReport`), supporting the 40% practical coursework investigation.
-3. **Mathematics**: Extracts equation steps and step-mark rubric deductions via `baml_src/british_isles/ireland/education/marking/mathematics_marking.baml`.
+1. **Computing**: Ingests NCCE teacher guides, learning graphs, and pedagogical patterns (PRIMM, Semantic Waves) via `schemas_src/british_isles/uk_ncce/learning_graph.py` and `cocoindex_flows/british_isles/england/ncce_computing_embedding.py`.
+2. **Chemistry**: Models the 2025/2027 NCCA 60/40 specification via `schemas_src/british_isles/ireland/education/marking/chemistry_investigation_2027.py` (`ChemistryInvestigationReport`), supporting the 40% practical coursework investigation.
+3. **Mathematics**: Extracts equation steps and step-mark rubric deductions via `schemas_src/british_isles/ireland/education/marking/mathematics_marking.py`.
 4. **Irish (Gaeilge)**: Processes bilingual T1 and T2 syllabi and aural transcripts with Tearma.ie terminology validation.
 5. **Ukrainian**: Provides trilingual (`uk`, `en`, `ga`) learning and examination support connecting Irish SEC Subject 570 (`LC570ALP000EV.pdf`) and the UK AQA GCSE Ukrainian qualification.
 

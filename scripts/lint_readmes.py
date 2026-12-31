@@ -19,7 +19,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 REQUIRED_README_DIRS = [
     ".",
     "agents",
-    "baml_src",
+    "schemas_src",
+    "packages/structured-output",
     "bonneagar",
     "cocoindex_flows",
     "dlt_sources",
@@ -46,7 +47,7 @@ LINK_AUDITED_READMES = [
     "docs/ONBOARDING-AND-CHEATSHEET.md",
     "docs/MONOREPO-AND-SRUTH.md",
     "docs/ANTIGRAVITY-AND-ECOSYSTEM.md",
-    "docs/MODELS-BAML-AND-OCR.md",
+    "docs/MODELS-SCHEMAS-AND-OCR.md",
     "docs/DATA-LAKEHOUSE-AND-PIPELINES.md",
     "docs/CURRICULUM-AND-BIEP.md",
     "docs/INFRASTRUCTURE-AND-DEPLOYMENT.md",

@@ -222,7 +222,7 @@ def _actions() -> None:
         [2026-10-30 Platform Reset Saga](../../../openspec/plans/2026-10-30-platform-reset-saga-v1.md):
 
         1. **Umbrella 1** (PR #209): housekeeping + code de-sprawl — MERGEABLE
-        2. **Umbrella 2** (PR #210): BAML repair + schema-naming convergence — MERGEABLE
+        2. **Umbrella 2** (PR #210): Pydantic v2 repair + schema-naming convergence — MERGEABLE
         3. **Umbrella 3** (this one): lakehouse bridge bring-up
         4. **Umbrella 4** (PR #211): openspec backlog triage — MERGEABLE
         """

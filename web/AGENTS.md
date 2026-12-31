@@ -111,7 +111,7 @@ The earlier 5-app Wave 5/6 topology (`cianfhoghlaim`, `oideachais`, `oideachais-
 - `per-subject-coverage` *(archived/moved)* — the 60-subject coverage matrix
 - `per-subject-agents` *(archived/moved)* — the 60 per-subject agents
 - `tanstack-ai-agui-integration` *(archived/moved)* — TanStack AI + AG-UI compliance
-- `schema-driven-codegen` *(archived/moved)* — BAML → Zod → Convex → CopilotKit pipeline
+- `schema-driven-codegen` *(archived/moved)* — Pydantic v2 + HF Transformers → Zod → Convex → CopilotKit pipeline
 - [`deployment-control-panel`](../openspec/specs/deployment-control-panel/spec.md) — the web UI for `deployment-choice.yaml`
 - [`british-isles-education-pipeline-v3`](../openspec/specs/british-isles-education-pipeline-v3/spec.md) — the BIEP v3 web UI consumer
 
@@ -152,6 +152,6 @@ mise run lint:web-stack
 | [`hono`](../.agents/skills/hono/SKILL.md) | The Hono API gateway pattern |
 | [`cloudflare`](../.agents/skills/cloudflare/SKILL.md) | Workers + Pages + R2 + D1 + Vectorize |
 | [`centralized-registry`](../.agents/skills/centralized-registry/SKILL.md) | The model + schema registry |
-| [`schema-codegen`](../.agents/skills/schema-codegen/SKILL.md) | The BAML → Zod → Convex → CopilotKit codegen pipeline (NEW) |
+| [`schema-codegen`](../.agents/skills/schema-codegen/SKILL.md) | The Pydantic v2 + HF Transformers → Zod → Convex → CopilotKit codegen pipeline (NEW) |
 
 <!-- generated: 2026-07-29; updated per 2026-08-26-wave-5-web-consolidation-v2 PR (filesystem layer) -->

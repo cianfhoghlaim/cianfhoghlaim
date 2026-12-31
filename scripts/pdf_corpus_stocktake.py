@@ -6,7 +6,7 @@ mutating, moving, copying, or deleting any files. Groups PDFs into Subject
 Bundles keyed by `(jurisdiction, stage, subject, level, language, year)`,
 classifies each subject into pedagogical/extraction archetypes, tracks truthful
 processing states (`raw_only`, `classical_ocr_done`, `vlm_pending`, `vlm_done`,
-`baml_extracted`), and reports exact missing bundle slots.
+`structured_extracted`), and reports exact missing bundle slots.
 
 Generalized by `jurisdiction` (default: `"ie"` for Republic of Ireland LC/JC;
 extensible to `"ni"`, `"eng"`, `"sct"`, `"wls"`, `"im"`, `"je"`, `"gg"`).
@@ -65,7 +65,7 @@ class ProcessingState(StrEnum):
     CLASSICAL_OCR_DONE = "classical_ocr_done"
     VLM_PENDING = "vlm_pending"
     VLM_DONE = "vlm_done"
-    BAML_EXTRACTED = "baml_extracted"
+    STRUCTURED_EXTRACTED = "structured_extracted"
 
 
 _VLM_KEYWORDS = ("gemma", "vlm", "molmo", "olmocr", "internvl", "dots-ocr", "dots.ocr", "gemini")
@@ -129,7 +129,7 @@ def _load_provenance_and_processing_index(
             ProcessingState.VLM_PENDING.value: 1,
             ProcessingState.CLASSICAL_OCR_DONE.value: 2,
             ProcessingState.VLM_DONE.value: 3,
-            ProcessingState.BAML_EXTRACTED.value: 4,
+            ProcessingState.STRUCTURED_EXTRACTED.value: 4,
         }
         cur = processing_by_key.get(key, ProcessingState.RAW_ONLY.value)
         if order.get(new_state, 0) >= order.get(cur, 0):
@@ -539,7 +539,7 @@ def format_markdown(report: dict[str, Any], *, max_subjects: int = 35, check_mis
         f"| `vlm_pending` | {ps.get('vlm_pending', 0):,} | On disk, exam/lab/map/oral priority — awaiting VLM run |",
         f"| `classical_ocr_done` | {ps.get('classical_ocr_done', 0):,} | Matched in `paddleocr` / `local_lake` extraction table |",
         f"| `vlm_done` | {ps.get('vlm_done', 0):,} | Matched with a VLM backend (`gemma`, `molmo`, `olmocr`, etc.) |",
-        f"| `baml_extracted` | {ps.get('baml_extracted', 0):,} | Structured BAML extraction recorded in DuckLake |",
+        f"| `structured_extracted` | {ps.get('structured_extracted', 0):,} | Structured Pydantic v2 extraction recorded in DuckLake |",
         "",
     ]
 

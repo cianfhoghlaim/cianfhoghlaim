@@ -10,7 +10,7 @@ restructured the studio from a single-column operator into a 3-tab
 layout:
 
   1. **Upload** — `gr.File()` PDF upload + subject picker + "Review" button
-  2. **Review** — the BAML extraction result (via the syllabus extractor)
+  2. **Review** — the Pydantic v2 extraction result (via the syllabus extractor)
   3. **Export** — the "Save to Firestore" button (placeholder for the
      W12 Firestore write — Phase 5)
 
@@ -32,15 +32,15 @@ except ImportError:
     gr = None  # type: ignore[assignment]
 
 try:
-    from gemini_hackathon.syllabus.baml_extractor import BAMLSyllabusExtractor
-except ImportError as _baml_exc:
-    # Phase 5 owns the baml_extracts / per_topic_schema wiring. Until
+    from gemini_hackathon.syllabus.structured_extractor import StructuredSyllabusExtractor
+except ImportError as _structured_exc:
+    # Phase 5 owns the schemas_src / per_topic_schema wiring. Until
     # that's stable we tolerate the missing import and fall back to a
-    # stub dict from `_baml_syllabus_extract()`.
-    BAMLSyllabusExtractor = None  # type: ignore[assignment,misc]
-    _BAML_IMPORT_ERROR = _baml_exc
+    # stub dict from `_structured_syllabus_extract()`.
+    StructuredSyllabusExtractor = None  # type: ignore[assignment,misc]
+    _STRUCTURED_IMPORT_ERROR = _structured_exc
 else:
-    _BAML_IMPORT_ERROR = None
+    _STRUCTURED_IMPORT_ERROR = None
 
 from .._common import (
     GRADIO_CSS,
@@ -101,16 +101,16 @@ SUGGESTION_DURATION = int(os.getenv("SUGGESTION_DURATION", "60"))  # seconds
 EXPLANATION_DURATION = int(os.getenv("EXPLANATION_DURATION", "120"))
 
 
-def _baml_extract_or_stub(pdf_text: str, subject: str = "") -> dict:
-    """Run the BAML ExtractCurriculumSyllabus call when available; otherwise
+def _structured_extract_or_stub(pdf_text: str, subject: str = "") -> dict:
+    """Run the Pydantic v2 ExtractCurriculumSyllabus call when available; otherwise
     return a deterministic stub dict that matches the LCSyllabusDocument shape.
 
-    Mirrors `gemini_hackathon_backend/agents/ncca_panel.py:_baml_extract_or_stub`
+    Mirrors `gemini_hackathon_backend/agents/ncca_panel.py:_structured_extract_or_stub`
     so the suggestion generator stays consistent with the ADK agent's
     fallback chain.
     """
     try:
-        from baml_client.sync_client import b  # type: ignore
+        from schemas_src import extractors as b  # type: ignore
 
         return b.ExtractCurriculumSyllabus(
             pdf_text=pdf_text, subject=subject, language="en"
@@ -128,18 +128,18 @@ def _baml_extract_or_stub(pdf_text: str, subject: str = "") -> dict:
         }
 
 
-def _baml_syllabus_extract(subject: str, language: str = "EN") -> dict:
-    """Phase 4 polish — call the canonical `BAMLSyllabusExtractor`.
+def _structured_syllabus_extract(subject: str, language: str = "EN") -> dict:
+    """Phase 4 polish — call the canonical `StructuredSyllabusExtractor`.
 
-    Honours `BAML_TEST_MODE=true` for offline workshop demo. Falls back
+    Honours `STRUCTURED_TEST_MODE=true` for offline workshop demo. Falls back
     to a stub dict on any error (mirrors the `an_scrudu` pattern).
     """
-    if BAMLSyllabusExtractor is None:
+    if StructuredSyllabusExtractor is None:
         return {
             "_stub": True,
             "_stub_reason": (
-                f"BAML extractor import failed: {_BAML_IMPORT_ERROR}. "
-                f"Phase 5 owns the baml_extracts / per_topic_schema wiring."
+                f"Pydantic v2 extractor import failed: {_STRUCTURED_IMPORT_ERROR}. "
+                f"Phase 5 owns the schemas_src / per_topic_schema wiring."
             ),
             "subject": subject,
             "language": language,
@@ -147,7 +147,7 @@ def _baml_syllabus_extract(subject: str, language: str = "EN") -> dict:
             "total_learning_outcomes": 0,
         }
     try:
-        result = BAMLSyllabusExtractor().extract(
+        result = StructuredSyllabusExtractor().extract(
             subject=subject,
             level="scoil_sinsearach",
             language=language,
@@ -170,7 +170,7 @@ def _baml_syllabus_extract(subject: str, language: str = "EN") -> dict:
             "language": d.get("language"),
             "module_topics": d.get("module_topics", []),
             "total_learning_outcomes": d.get("total_learning_outcomes", 0),
-            "extraction_method": getattr(result, "extraction_method", "baml"),
+            "extraction_method": getattr(result, "extraction_method", "structured"),
         }
     return {"_stub": True, "reason": f"unknown return type {type(result).__name__}"}
 
@@ -221,7 +221,7 @@ def _save_to_firestore_stub(
             "subject": extraction.get("subject"),
             "module_topic_count": len(extraction.get("module_topics", []) or []),
             "total_learning_outcomes": extraction.get("total_learning_outcomes", 0),
-            "extraction_method": extraction.get("extraction_method", "baml"),
+            "extraction_method": extraction.get("extraction_method", "structured"),
         },
         "notes": notes[:500],
         "ts": "now",
@@ -254,7 +254,7 @@ def _on_generate_suggestion(pdf_path: str | None, subject: str) -> str:
         text = "\n".join((page.extract_text() or "") for page in reader.pages[:5])
     except Exception as exc:
         text = f"(pypdf not available: {exc})"
-    extraction = _baml_extract_or_stub(pdf_text=text[:4000], subject=subject)
+    extraction = _structured_extract_or_stub(pdf_text=text[:4000], subject=subject)
     return json.dumps(extraction, indent=2, ensure_ascii=False)
 
 
@@ -299,8 +299,8 @@ def build_app():
 ### *{t("pdf_review.subtitle")}*
 
 Human review for the 6-stage Oideachais PDF processing pipeline (W5).
-3 tabs: **Upload** (PDF + subject picker) → **Review** (BAML extraction
-via `BAMLSyllabusExtractor`) → **Export** (Save to Firestore).
+3 tabs: **Upload** (PDF + subject picker) → **Review** (Pydantic v2 extraction
+via `StructuredSyllabusExtractor`) → **Export** (Save to Firestore).
 
 The 2 in-app LLM features run on the ZeroGPU backing card via the
 `@spaces.GPU(duration=N)` decorator pattern (from `sruth/spaces/oideachais-pdf-review/`).
@@ -317,7 +317,7 @@ The 2 in-app LLM features run on the ZeroGPU backing card via the
                 gr.Markdown(
                     "**Upload a PDF + pick a subject.** The PDF is read "
                     "via `pypdf` (when installed) and the first 4000 chars "
-                    "are passed to the BAML extractor."
+                    "are passed to the Pydantic v2 extractor."
                 )
                 gr.File(
                     label="Upload PDF",
@@ -338,19 +338,19 @@ The 2 in-app LLM features run on the ZeroGPU backing card via the
             # ---- Tab 2 — Review ----
             with gr.Tab("Review", elem_classes="stage-scoil-sinsearach"):
                 gr.Markdown(
-                    "**Run the BAML syllabus extractor.** Honours "
-                    "`BAML_TEST_MODE=true` so the workshop demo runs offline."
+                    "**Run the Pydantic v2 syllabus extractor.** Honours "
+                    "`STRUCTURED_TEST_MODE=true` so the workshop demo runs offline."
                 )
                 language_dropdown = gr.Dropdown(
                     choices=["EN", "GA"],
                     value="EN",
                     label="Language",
                 )
-                review_btn = gr.Button("Run BAML extraction", variant="primary")
-                review_json = gr.JSON(label="ExtractedSyllabus (BAML or stub)")
+                review_btn = gr.Button("Run Pydantic v2 extraction", variant="primary")
+                review_json = gr.JSON(label="ExtractedSyllabus (Pydantic v2 or stub)")
 
                 review_btn.click(
-                    fn=_baml_syllabus_extract,
+                    fn=_structured_syllabus_extract,
                     inputs=[subject_box, language_dropdown],
                     outputs=[review_json],
                 )
@@ -376,7 +376,7 @@ The 2 in-app LLM features run on the ZeroGPU backing card via the
                 )
 
                 def _on_save_to_firestore(subject: str, notes: str) -> str:
-                    extraction = _baml_syllabus_extract(subject=subject)
+                    extraction = _structured_syllabus_extract(subject=subject)
                     return _save_to_firestore_stub(
                         pdf_name=subject,
                         extraction=extraction,

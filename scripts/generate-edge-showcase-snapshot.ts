@@ -46,9 +46,23 @@ function loadPublicOciBundle(): Record<string, unknown> | null {
 
 const stackCount = countDirEntries("bonneagar/stacks");
 const dltSourceGroups = countDirEntries("dlt_sources");
-const bamlFiles = countDirEntries("baml_src");
 const cocoFlows = countDirEntries("cocoindex_flows");
 const sruthVerticals = countDirEntries("sruth", (n) => !n.endsWith(".py") && !n.endsWith(".md") && n !== "__pycache__");
+let structuredManifest = { models: 900, enums: 451, extractors: 556, domains: 6 };
+try {
+  const mfPath = resolve(REPO_ROOT, "schemas_src/manifest.json");
+  if (existsSync(mfPath)) {
+    const mf = JSON.parse(readFileSync(mfPath, "utf8")) as { counts?: Record<string, number> };
+    structuredManifest = {
+      models: mf.counts?.classes ?? 900,
+      enums: mf.counts?.enums ?? 451,
+      extractors: mf.counts?.extractors ?? 556,
+      domains: mf.counts?.domains ?? 6,
+    };
+  }
+} catch {
+  // Use baseline counts
+}
 
 const publicOci = loadPublicOciBundle();
 
@@ -179,7 +193,10 @@ const snapshot = {
   repo_metrics: {
     bonneagar_stacks: stackCount,
     dlt_source_groups: dltSourceGroups,
-    baml_src_dirs: bamlFiles,
+    structured_models_count: structuredManifest.models,
+    structured_enums_count: structuredManifest.enums,
+    structured_extractors_count: structuredManifest.extractors,
+    schema_domains_count: structuredManifest.domains,
     cocoindex_flow_dirs: cocoFlows,
     sruth_verticals: sruthVerticals,
     lakehouse_containers_arm1: 11,
@@ -333,10 +350,10 @@ const snapshot = {
     ok: true,
     clearance_scope: "PUBLIC",
     title: "HMGCC Co-Creation Challenge — Counterfeit Phone Hardware Anomaly Detection",
-    source_pipeline: "Google Docs Deep Research (Infisical OAuth) → BAML Typed Extraction → DLT → arm1-oci DuckLake + LanceDB → Google ADK Specialist",
+    source_pipeline: "Google Docs Deep Research (Infisical OAuth) → Pydantic v2 Typed Extraction → DLT → arm1-oci DuckLake + LanceDB → Google ADK Specialist",
     jurisdiction_focus: "England / UK (HMGCC) with ROI & NI cross-border supply-chain applicability",
     modalities: [
-      { id: "usb-pd", name: "USB-PD & Current-Draw Fingerprinting", signal: "Boot-sequence transient current profile, PMIC negotiation timing & charge-IC ripple signatures", model: "1D-CNN / Time-Series Anomaly + BAML Report" },
+      { id: "usb-pd", name: "USB-PD & Current-Draw Fingerprinting", signal: "Boot-sequence transient current profile, PMIC negotiation timing & charge-IC ripple signatures", model: "1D-CNN / Time-Series Anomaly + Pydantic Report" },
       { id: "rf-baseband", name: "RF Baseband, IMEI & Cellular Telemetry", signal: "PA harmonic spurs, oscillator drift, TAC/IMEI mismatch vs certified RF envelope", model: "Gemini 4 Neon + RF Feature Classifier" },
       { id: "vision-bom", name: "Optical, Thermal & X-Ray BOM Diffing", signal: "Die-package geometry, solder-mask micro-texture, thermal hotspot delta vs golden reference PCB", model: "Gemini 4 Vision / Local Gemma 4 E4B (:8888)" },
       { id: "graph-provenance", name: "Supply-Chain & Component Provenance Graph", signal: "Distributor lot lineage, grey-market batch correlation & counterfeit cluster detection in FalkorDB/Memgraph", model: "Cognee 1.2.2 + Graphiti Bi-Temporal Graph" },
@@ -349,7 +366,7 @@ const snapshot = {
     jurisdictions: ["ROI", "NI", "ENG"],
     research_graph_counts: { documents: 13, sections: 112, citations: 634, graph_edges: 525, two_zone_catalog: 253 },
     domains: [
-      { id: "tdm_ai", name: "AI, Copyright & Text-and-Data Mining (TDM)", roi: "CRRA 2000 & S.I. No. 567/2021 (EU DSM Art. 3 & 4 lawful-access TDM).", ni: "UK CDPA 1988 s.29A + Windsor Framework dual-market IP interface.", eng: "UK CDPA 1988 s.29A (enforces shippable=false zero-pixel media rule).", escalation: ["1. Automated Licence & Opt-Out Check", "2. Description-Only BAML Schema Gate", "3. DuckLake Provenance Ledger"], docuseal_template: "TDM Lawful-Access & Research Compliance Record" },
+      { id: "tdm_ai", name: "AI, Copyright & Text-and-Data Mining (TDM)", roi: "CRRA 2000 & S.I. No. 567/2021 (EU DSM Art. 3 & 4 lawful-access TDM).", ni: "UK CDPA 1988 s.29A + Windsor Framework dual-market IP interface.", eng: "UK CDPA 1988 s.29A (enforces shippable=false zero-pixel media rule).", escalation: ["1. Automated Licence & Opt-Out Check", "2. Description-Only Pydantic Schema Gate", "3. DuckLake Provenance Ledger"], docuseal_template: "TDM Lawful-Access & Research Compliance Record" },
       { id: "higher_ed", name: "Higher Education, Procedural Fairness & Disability Rights", roi: "Universities Act 1997 · Equal Status Acts 2000–2018 · QA611 · Office of the Ombudsman.", ni: "Disability Discrimination Act 1995 / SENDO · NIPSO.", eng: "Higher Education and Research Act 2017 · Equality Act 2010 (s.20) · OIA.", escalation: ["1. Formal Written Request / Art. 15 SAR", "2. Internal Institutional Appeal", "3. Ombudsman / NIPSO / OIA Referral"], docuseal_template: "Reasonable Accommodation & Procedural Fairness Review" },
       { id: "constitutional_cta", name: "Constitutional, Good Friday Agreement, Windsor Framework & CTA", roi: "Bunreacht na hÉireann · ECHR Act 2003 · Common Travel Area (CTA).", ni: "Northern Ireland Act 1998 (GFA) · Windsor Framework Art. 2 (NIHRC/ECNI).", eng: "Human Rights Act 1998 · Ireland Act 1949 & CTA Instruments.", escalation: ["1. Cross-Border Rights Impact Check", "2. IHREC / NIHRC / ECNI Guidance", "3. Judicial Review Pre-Action Protocol"], docuseal_template: "Cross-Border CTA / Art. 2 Rights Inquiry Checklist" },
       { id: "disability_clinical", name: "Disability Welfare, Neurological Injury & Clinical Redress", roi: "Disability Act 2005 · DSP Disability Allowance · HSE Inquiries · UNCRPD.", ni: "HSC Trust Duties · DfC PIP · NI Appeals Service.", eng: "Care Act 2014 · DWP PIP · NICE Clinical Guidance · Cumberlege/Valproate.", escalation: ["1. Clinical Evidence Collation (Local :8888)", "2. Mandatory Reconsideration", "3. Independent Appeals Tribunal"], docuseal_template: "Medical Chronology & Functional Impact Schedule" },
@@ -389,7 +406,7 @@ const snapshot = {
       "cianchosaint",
       "codeolas",
       "dlt_sources",
-      "baml_src",
+      "schemas_src",
       "orchestration",
       "cocoindex_flows",
       "graphiti / falkordb / memgraph / cognee",

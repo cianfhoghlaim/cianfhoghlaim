@@ -203,7 +203,7 @@ LC_LANGUAGE_DIRS: tuple[str, ...] = ("en", "ga")
 
 #: Column list for the `official_documents` table produced by
 #: `official_doc_fetcher.py`. The contract is consumed downstream by
-#: `pdf_page_metadata.py` and the BAML `ExtractSourcePalette` runner.
+#: `pdf_page_metadata.py` and the Pydantic v2 `ExtractSourcePalette` runner.
 OFFICIAL_DOC_COLUMNS: tuple[str, ...] = (
     "source_key",
     "source_name",

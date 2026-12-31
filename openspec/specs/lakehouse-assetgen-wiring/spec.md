@@ -43,7 +43,7 @@ The system MUST provide a `sync_lancedb_to_iceberg(table_name, lance_db_uri)` fu
 
 ### Requirement: OTel spans for the asset-gen chain
 
-The system MUST emit OTel spans for the full DLT → BAML → CocoIndex →
+The system MUST emit OTel spans for the full DLT → Pydantic v2 Structured Output → CocoIndex →
 image-gen → LanceDB → DuckLake → Iceberg chain. Each span MUST carry:
 - `asset.asset_id`
 - `asset.subject`
@@ -54,7 +54,7 @@ image-gen → LanceDB → DuckLake → Iceberg chain. Each span MUST carry:
 
 #### Scenario: OTel collector receives the spans
 - **WHEN** `agents/adk/tools/image_generation.py:generate_2d_asset` runs
-- **THEN** the OTel collector at `otel-collector:4317` (or `http://localhost:4318` for HTTP) receives 5 spans: `dlt.load` → `baml.extract` → `cocoindex.embed` → `image_gen.litellm` → `lancedb.upsert`
+- **THEN** the OTel collector at `otel-collector:4317` (or `http://localhost:4318` for HTTP) receives 5 spans: `dlt.load` → `structured-output.extract` → `cocoindex.embed` → `image_gen.litellm` → `lancedb.upsert`
 - **AND** each span carries the `asset.*` attributes
 
 ### Requirement: Asset Lakehouse browser (marimo dashboard)

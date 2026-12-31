@@ -331,7 +331,7 @@ Source: `packages/runtime/src/v2/runtime/core/runtime.ts:111-128`.
 - [LangGraph](wiring-langgraph.md)
 - [CrewAI Crews](wiring-crewai-crews.md)
 - [CrewAI Flows](wiring-crewai-flows.md)
-- [PydanticAI](wiring-pydantic-ai.md)
+- [PydanticAI](wiring-external-agents.md)
 - [Google ADK](wiring-adk.md)
 - [LlamaIndex](wiring-llamaindex.md)
 - [Agno](wiring-agno.md)

@@ -37,7 +37,7 @@ Each notebook has a 5-layer structure:
 | [`lc_biology.ipynb`](./lc_biology.ipynb) | LC Biology — 6-step BIEP pipeline | `cianfhoghlaim/notebooks/lc/biology.py` |
 | [`lc_geography.ipynb`](./lc_geography.ipynb) | LC Geography — 6-step BIEP pipeline | `cianfhoghlaim/notebooks/lc/geography.py` |
 | [`lc_computer_science.ipynb`](./lc_computer_science.ipynb) | LC Computer Science — 6-step BIEP pipeline | `cianfhoghlaim/notebooks/lc/computer_science.py` |
-| [`leaving_cert_subject_panel.ipynb`](./leaving_cert_subject_panel.ipynb) | 7-tab grouped LC panel (Maths/Chem/Geo/Gaeilge/English/CS + EN-vs-GA + Ask BAML) | `cianfhoghlaim/notebooks/40_leaving_cert_subject_panel.py` |
+| [`leaving_cert_subject_panel.ipynb`](./leaving_cert_subject_panel.ipynb) | 7-tab grouped LC panel (Maths/Chem/Geo/Gaeilge/English/CS + EN-vs-GA + Ask Pydantic v2 + HF Transformers) | `cianfhoghlaim/notebooks/40_leaving_cert_subject_panel.py` |
 | [`biep_subject_full_pipeline.ipynb`](./biep_subject_full_pipeline.ipynb) | Parameterised 6-subject pipeline (multiselect) | `cianfhoghlaim/notebooks/10_biep_pipeline_lakehouse_07_subject_full_pipeline.py` |
 | [`marimo_patterns_tour.ipynb`](./marimo_patterns_tour.ipynb) | The 6-pillar marimo v14 demo (P1-P6) | `cianfhoghlaim/notebooks/00_marimo_patterns_tour.py` |
 | [`unsloth_vision_compare.ipynb`](./unsloth_vision_compare.ipynb) | The 10-way OCR/VLM benchmark (the "Gemini vs the world" demo) | `cianfhoghlaim/notebooks/30_unsloth_vision_compare.py` |

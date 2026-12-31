@@ -63,7 +63,7 @@ def build_alignment(jurisdiction: str, stage: str, subject: str, board=None) -> 
         "bilingual_topic_graph_builder": BilingualTopicGraphBuilder(),
         "exam_marking_aligner": ExamMarkingAligner(),
         "diagram_indexer": DiagramIndexer(),
-        "extract_cross_linguistic_handler": None,  # BAML handler is lazy-loaded
+        "extract_cross_linguistic_handler": None,  # Pydantic v2 handler is lazy-loaded
         "bilingual_concept_registry": BilingualConceptRegistry(),
         "bilingual_extraction_orchestrator": BilingualExtractionOrchestrator(),
         "bilingual_topic_edge_emitter": BilingualTopicGraphEdgeEmitter(),

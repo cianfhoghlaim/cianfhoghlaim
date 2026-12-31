@@ -125,7 +125,7 @@ def _live_llm_enabled() -> bool:
 def marvel_hickman_panel_descriptors(
     publications: list[dict[str, Any]] | None = None,
 ) -> Iterator[dict[str, Any]]:
-    """Yield description-only Hickman data-page & mutant-circuit records via `baml_client`."""
+    """Yield description-only Hickman data-page & mutant-circuit records via `structured_client`."""
     resolved_publications = _V1_PUBLICATIONS if publications is None else publications
     firecrawl_key_present = bool(os.environ.get("FIRECRAWL_API_KEY"))
 
@@ -136,7 +136,7 @@ def marvel_hickman_panel_descriptors(
         record: dict[str, Any] | None = None
         if _live_llm_enabled() and pub.get("local_image") is not None:
             try:
-                from baml_client import b
+                from schemas_src import extractors as b
 
                 descriptor = b.ExtractComicDescriptor(
                     image=pub["local_image"],

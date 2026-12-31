@@ -9,7 +9,7 @@ description: "Layer 9 of the knowledge-sync-loop — the DLT source surface vali
 
 ## Why Layer 9?
 
-The 8-layer architecture from `2026-08-15-knowledge-sync-loop-v1` (extended by `2026-08-15-retroactive-pre-v7-cleanup-v1` for path drift + Layer 6 — Dagster, `2026-08-15-baml-sync-loop-v1` for Layer 7 — BAML, `2026-08-15-stacks-sync-loop-v1` for Layer 8 — IaC stacks) covered 11 of the 14 knowledge surfaces. The next-biggest remaining gap was the **DLT sources surface** — the 1903 .py files (865 `@dlt.source` + 924 `@dlt.resource`) in 13 jurisdiction subdirs.
+The 8-layer architecture from `2026-08-15-knowledge-sync-loop-v1` (extended by `2026-08-15-retroactive-pre-v7-cleanup-v1` for path drift + Layer 6 — Dagster, `2026-08-15-structured-sync-loop-v1` for Layer 7 — Pydantic v2 + HF Transformers, `2026-08-15-stacks-sync-loop-v1` for Layer 8 — IaC stacks) covered 11 of the 14 knowledge surfaces. The next-biggest remaining gap was the **DLT sources surface** — the 1903 .py files (865 `@dlt.source` + 924 `@dlt.resource`) in 13 jurisdiction subdirs.
 
 DLT source drift is silent: when a developer adds a new `@dlt.resource(name=...)` but uses a stale `write_disposition="replace"` or references a destination that's no longer in the catalog, the breakage doesn't surface until the next pipeline run. The 13 subdirs each have their own patterns, and there's no canonical check that they all conform to the `dlt_sources/common/` helpers.
 
@@ -72,7 +72,7 @@ dlt source file modified
 ## Cross-references
 
 - `openspec/changes/2026-08-15-knowledge-sync-loop-v1/` (the foundation)
-- `openspec/changes/2026-08-15-baml-sync-loop-v1/` (Layer 7)
+- `openspec/changes/2026-08-15-structured-sync-loop-v1/` (Layer 7)
 - `openspec/changes/2026-08-15-stacks-sync-loop-v1/` (Layer 8)
 - `dlt_sources/` (the 1903 DLT source files)
 - `dlt_sources/common/` (the canonical DLT helpers)

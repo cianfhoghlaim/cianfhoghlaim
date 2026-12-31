@@ -27,7 +27,7 @@ spec:
   licence: BUSL-1.1-v2-cianchosaint
 
   # The TIER 1 packages this subapp uses.
-  # Valid values: model-registry | fleet | theming | agui-bridge | baml-helpers |
+  # Valid values: model-registry | fleet | theming | agui-bridge | structured-output |
   #               observability | db | auth | ui-kit | dlt-common
   depends_on_tier_1:
     - model-registry
@@ -37,12 +37,12 @@ spec:
     - observability
     - dlt-common
     - auth
-    - baml-helpers
+    - structured-output
     - ui-kit
     - db
 
-  # The BAML extract surfaces (in the subapp).
-  baml_surfaces:
+  # The Pydantic v2 extract surfaces (in the subapp).
+  schema_surfaces:
     - cianchosaint
 
   # The openspec change IDs to mirror (includes active/completed epic-07 + historical archived foundation changes).

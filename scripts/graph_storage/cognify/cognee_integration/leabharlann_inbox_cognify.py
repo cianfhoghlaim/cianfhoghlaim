@@ -55,7 +55,7 @@ async def cognify_inbox_rows(
     rows
         A list of dicts. For email threads, the expected shape is
         `{"thread_id": ..., "account": ..., "subject": ...,
-         "messages": [...], "baml_class": ..., "baml_urgency": ...}`.
+         "messages": [...], "structured_class": ..., "structured_urgency": ...}`.
     dataset
         Override dataset name. Defaults to `oideachais_email_inbox`.
     """
@@ -99,7 +99,7 @@ async def cognify_inbox_rows(
 
 
 def _row_to_text(row: dict[str, Any]) -> str:
-    """Serialise a BAML-extracted inbox row to a Cognee-friendly text blob."""
+    """Serialise a Pydantic v2-extracted inbox row to a Cognee-friendly text blob."""
     return json.dumps(row, default=str, sort_keys=True)
 
 

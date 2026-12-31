@@ -54,7 +54,7 @@ def analyze_codebase() -> str:
        CocoIndex Code index at ``.cocoindex_code/target_sqlite.db``.
     2. Reads ``docs/source-catalogue/README.md`` (the canonical
        coverage baseline).
-    3. Compares the BAML functions at ``baml_src/cianchosaint/``
+    3. Compares the Pydantic v2 functions at ``schemas_src/cianchosaint/``
        to the agents at ``agents/cianchosaint/`` (gap analysis).
 
     The placeholder implementation returns a static gap summary so
@@ -62,7 +62,7 @@ def analyze_codebase() -> str:
     """
     return """# Feature gaps found in the cianchosaint codebase
 
-## Gap 1: Missing BAML extraction for Royal Navy ship deployments
+## Gap 1: Missing Pydantic v2 extraction for Royal Navy ship deployments
 The catalogue covers UK military doctrine but lacks a schema for
 extracting ship deployment patterns from Royal Navy press releases.
 
@@ -123,8 +123,8 @@ constituencies.
 - 2 NEW DLT sources at
   ``dlt_sources/cianchosaint/political_parties/ni/reform_uk_ni.py`` +
   ``dlt_sources/cianchosaint/political_parties/scotland/reform_uk_scotland.py``
-- 2 NEW BAML extraction functions for NI + Scotland Reform UK
-  branches (additive to ``party.baml``)
+- 2 NEW Pydantic v2 extraction functions for NI + Scotland Reform UK
+  branches (additive to ``party.py``)
 - 1 NEW web app for each jurisdiction
 
 ## Capabilities
@@ -138,7 +138,7 @@ constituencies.
 ## Impact
 
 - 2 NEW DLT sources
-- 2 NEW BAML extraction functions
+- 2 NEW Pydantic v2 extraction functions
 - 2 NEW web apps
 
 ## Licence

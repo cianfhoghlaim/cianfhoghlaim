@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ADK BuiltInPlanner coverage lint.
 
-Per the 2026-08-26-mega-3a-baml-and-adk-v1 change (Phase 7: ADK
+Per the 2026-08-26-mega-3a-structured-and-adk-v1 change (Phase 7: ADK
 Agent Adoption): every ADK agent in `agents/adk/*.py` that uses
 `BuiltInPlanner` MUST use the canonical `agent_ui_bridge.make_planner_agent()`
 helper (from the 2026-08-18-mega-3-fast-follow-v1 change FF.3).

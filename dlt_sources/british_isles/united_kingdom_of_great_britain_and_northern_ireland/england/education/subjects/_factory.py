@@ -1,6 +1,6 @@
 """27 per-subject England DLT sources (BIEP v2).
 
-Per the 2026-07-21-biep-v2-england-aqa-ocr-baml-pipeline-v1 change.
+Per the 2026-07-21-biep-v2-england-aqa-ocr-structured-pipeline-v1 change.
 
 3 awarding bodies (AQA, OCR, Edexcel) x 9 priority subjects
 (mathematics, english_language, english_literature, chemistry,
@@ -92,7 +92,7 @@ def build_england_subject_source(
     subject: str,
     qualification_level: str,
     cache_dir: Path | None = None,
-    use_baml: bool = False,
+    use_structured: bool = False,
 ):
     """Build a DLT source for one (board, subject, qualification_level) triple.
 
@@ -158,10 +158,10 @@ def build_england_subject_source(
             m = re.search(r"(20\d{2}|19\d{2})", pdf_path.name)
             spec_year = int(m.group(1)) if m else None
             pdf_text = _extract_england_pdf_text(pdf_path)
-            baml_payload = None
-            if use_baml and pdf_text and not pdf_text.startswith("[PDF_TEXT_STUB]"):
+            structured_payload = None
+            if use_structured and pdf_text and not pdf_text.startswith("[PDF_TEXT_STUB]"):
                 try:
-                    from baml_client.sync_client import b
+                    from schemas_src import extractors as b
 
                     extracted = b.ExtractEnglandSubjectSpec(
                         document_text=pdf_text[:24000],
@@ -169,14 +169,14 @@ def build_england_subject_source(
                         exam_board=exam_board,
                         qualification_level=qualification_level,
                     )
-                    baml_payload = (
+                    structured_payload = (
                         extracted.model_dump()
                         if hasattr(extracted, "model_dump")
                         else str(extracted)
                     )
                 except Exception as exc:
                     logger.warning(
-                        "england_baml_extract_failed",
+                        "england_structured_extract_failed",
                         file=pdf_path.name,
                         error=str(exc),
                     )
@@ -201,8 +201,8 @@ def build_england_subject_source(
                     f"{exam_board}.{subject}.{qualification_level}"
                 ),
             }
-            if baml_payload is not None:
-                row["baml_extraction"] = baml_payload
+            if structured_payload is not None:
+                row["structured_extraction"] = structured_payload
             yield row
 
     @dlt.resource(

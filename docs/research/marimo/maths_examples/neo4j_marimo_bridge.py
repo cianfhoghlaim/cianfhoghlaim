@@ -63,7 +63,7 @@ def _(mo):
     ┌─────────────────┐        ┌──────────────┐        ┌──────────────────┐
     │ PDF Documents   │───────>│ Topic Nodes  │<───────│ Network Analysis │
     │ Curriculum JSON │───────>│ Relationships│<───────│ Centrality       │
-    │ BAML Extraction │───────>│ Mentions     │<───────│ Forecasting      │
+    │ Pydantic v2 Structured Output Extraction │───────>│ Mentions     │<───────│ Forecasting      │
     └─────────────────┘        └──────────────┘        └──────────────────┘
     ```
 

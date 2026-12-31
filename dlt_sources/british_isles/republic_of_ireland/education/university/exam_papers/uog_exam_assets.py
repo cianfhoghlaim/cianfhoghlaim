@@ -5,11 +5,11 @@
   1. `uog_exam_login_health`       (compute_kind="sensor")
   2. `uog_exam_module_discovery`   (compute_kind="scrape")
   3. `uog_exam_papers_download`    (compute_kind="scrape")
-  4. `uog_exam_papers_ocr_extract` (compute_kind="baml")
-  5. `uog_exam_los_map`            (compute_kind="baml")
+  4. `uog_exam_papers_ocr_extract` (compute_kind="structured")
+  5. `uog_exam_los_map`            (compute_kind="structured")
 
 The first three are the side of the pipeline that talks to Playwright
-(SSO → discover modules → download PDFs). The last two run BAML
+(SSO → discover modules → download PDFs). The last two run Pydantic v2
 extraction on the downloaded PDFs and persist results to DuckLake.
 
 Each asset materialises to a `MaterializeResult` and emits structured
@@ -309,10 +309,10 @@ def uog_exam_papers_download(context) -> MaterializeResult:
 @asset(
     key=["uog_exam", "papers_ocr_extract"],
     group_name=GROUP_NAME,
-    compute_kind="baml",
+    compute_kind="structured",
     description=(
         "For every downloaded PDF, run the canonical `ExtractUoGExamPaper` "
-        "BAML function. Persist the structured rows to "
+        "Pydantic v2 function. Persist the structured rows to "
         "`cianfhoghlaim.education.ie.uog_exam_papers` DuckLake."
     ),
     deps=[
@@ -337,16 +337,16 @@ def uog_exam_papers_ocr_extract(context) -> MaterializeResult:
     extracted = 0
     failures: list[str] = []
     try:
-        from baml_client import b as _baml_b  # type: ignore[import-not-found]
+        from schemas_src import extractors as _structured_b  # type: ignore[import-not-found]
     except ImportError:
         context.log.warning(
-            "uog_exam_papers_ocr_extract_baml_client_not_generated"
+            "uog_exam_papers_ocr_extract_structured_client_not_generated"
         )
         return MaterializeResult(
             metadata={
-                "status": "skipped_no_baml_client",
+                "status": "skipped_no_structured_client",
                 "pdf_count": len(pdfs),
-                "hint": "Run `baml generate` to produce the baml_client.",
+                "hint": "Run `structured generate` to produce the structured_client.",
             }
         )
 
@@ -363,7 +363,7 @@ def uog_exam_papers_ocr_extract(context) -> MaterializeResult:
             continue
         try:
             text = pdf.read_bytes().decode("utf-8", errors="ignore")
-            _baml_b.ExtractUoGExamPaper(
+            _structured_b.ExtractUoGExamPaper(
                 pdf_text=text[:50_000],
                 module_code=module_code,
                 academic_year=academic_year,
@@ -390,7 +390,7 @@ def uog_exam_papers_ocr_extract(context) -> MaterializeResult:
 @asset(
     key=["uog_exam", "los_map"],
     group_name=GROUP_NAME,
-    compute_kind="baml",
+    compute_kind="structured",
     description=(
         "For every `(exam, module)` pair, run `MapUoGExamQuestionsToLOs`. "
         "Persist the resulting LO → question-number mapping to "
@@ -405,15 +405,15 @@ def uog_exam_papers_ocr_extract(context) -> MaterializeResult:
 def uog_exam_los_map(context) -> MaterializeResult:
     """Join exam-paper rows with `ModuleDescriptor` rows and emit LO maps."""
     try:
-        from baml_client import b as _baml_b2  # noqa: F401  # type: ignore[import-not-found]
+        from schemas_src import extractors as _structured_b2  # noqa: F401  # type: ignore[import-not-found]
     except ImportError:
         context.log.warning(
-            "uog_exam_los_map_baml_client_not_generated"
+            "uog_exam_los_map_structured_client_not_generated"
         )
         return MaterializeResult(
             metadata={
-                "status": "skipped_no_baml_client",
-                "explanation": "Run `baml generate` to enable the BAML roundtrip.",
+                "status": "skipped_no_structured_client",
+                "explanation": "Run `structured generate` to enable the Pydantic v2 roundtrip.",
             }
         )
 

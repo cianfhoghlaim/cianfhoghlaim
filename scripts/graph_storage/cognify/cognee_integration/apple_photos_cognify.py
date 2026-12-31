@@ -76,7 +76,7 @@ async def cognify_apple_photos_rows(
     Parameters
     ----------
     rows
-        A list of dicts. The expected shape is the BAML-extracted
+        A list of dicts. The expected shape is the Pydantic v2-extracted
         row produced by `dlt_sources.local.library_export` +
         the 2 routing assets (`document_scans`, `vehicles`). For
         GPS-gated cognification, the row has `latitude` +

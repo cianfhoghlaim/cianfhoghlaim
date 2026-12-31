@@ -99,13 +99,13 @@ def test_registry_resolve_matches_schema_introspection() -> None:
     #     and return non-empty structures that span the model-families.
     dlt_sources = schema_mod.list_dlt_sources()
     cocoindex_apps = schema_mod.list_cocoindex_apps()
-    baml_classes = schema_mod.list_baml_classes()
+    structured_classes = schema_mod.list_structured_classes()
     assert isinstance(dlt_sources, list)
     assert isinstance(cocoindex_apps, list)
-    assert isinstance(baml_classes, list)
+    assert isinstance(structured_classes, list)
     # We expect the corpus to be populated for a real BIEP install;
     # if the helpers ever degrade to empty we want to notice.
-    total_introspected = len(dlt_sources) + len(cocoindex_apps) + len(baml_classes)
+    total_introspected = len(dlt_sources) + len(cocoindex_apps) + len(structured_classes)
     assert total_introspected > 0, (
         "All 3 no-DB schema-introspection helpers returned empty lists — "
         "the centralized-schema-registry may be misconfigured"

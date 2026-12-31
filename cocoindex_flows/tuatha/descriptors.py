@@ -1,6 +1,6 @@
 """CocoIndex 1.4 App: media.descriptors — 7-axis MediaDescriptor LanceDB flow.
 
-Reads BAML-extracted 7-axis MediaDescriptor rows from DuckLake
+Reads Pydantic v2-extracted 7-axis MediaDescriptor rows from DuckLake
 (`tuatha_curriculum_media_bridge.tuatha_media_syllabus_alignments` / `cianfhoghlaim.media.descriptors`),
 embeds their non-expressive visual grammar via `EMBEDDER` (`google/embeddinggemma-2`, 768-d),
 and mounts `media_descriptors_lance` with hybrid vector + FTS indices.

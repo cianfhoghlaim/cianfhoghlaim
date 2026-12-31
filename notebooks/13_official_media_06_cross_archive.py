@@ -335,16 +335,16 @@ def _df_from_rows(pd):
 
 
 @app.cell
-def _baml_extractor(mo, cross_df):
-    """BAML extractor for the cross-archive join. The BAML
+def _structured_extractor(mo, cross_df):
+    """Pydantic v2 extractor for the cross-archive join. The Pydantic v2
     `ClassifyOfficialMedia` is the upstream classifier that
     decides which official-media profiles are eligible for
     the BLPIPA / NCCA cross-archive link."""
-    baml_result: dict = {"status": "skipped", "reason": "no candidate available"}
+    structured_result: dict = {"status": "skipped", "reason": "no candidate available"}
     target_username = None
     decision_obj = None
     try:
-        from baml_client import b
+        from schemas_src import extractors as b
 
         if len(cross_df) > 0:
             target_username = cross_df.iloc[0]["ig_username"]
@@ -355,7 +355,7 @@ def _baml_extractor(mo, cross_df):
                 ),
                 ig_external_url="https://www.gov.uk",
             )
-            baml_result = {
+            structured_result = {
                 "status": "ok",
                 "ig_username": target_username,
                 "is_official_media": decision_obj.is_official_media,
@@ -363,22 +363,22 @@ def _baml_extractor(mo, cross_df):
                 "category": decision_obj.category,
             }
     except Exception as exc:  # noqa: BLE001
-        baml_result = {"status": "failed", "error": str(exc)[:200]}
+        structured_result = {"status": "failed", "error": str(exc)[:200]}
 
     mo.md(
         f"""
-        ## 🔬 BAML extractor sample
+        ## 🔬 Pydantic v2 extractor sample
 
         ```json
-        {baml_result!s}
+        {structured_result!s}
         ```
 
         The BLPIPA / NCCA cross-archive join is computed on
-        profiles that passed BAML `ClassifyOfficialMedia` — the
+        profiles that passed Pydantic v2 `ClassifyOfficialMedia` — the
         join would be empty for fan accounts or celebrity handles.
         """
     )
-    return baml_result, decision_obj, target_username
+    return structured_result, decision_obj, target_username
 
 
 @app.cell

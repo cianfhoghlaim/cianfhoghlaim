@@ -39,7 +39,7 @@ config = LocalAgentConfig(
     ),
 )
 agent = Agent(name="curriculum-architect", config=config)
-response = await agent.run("Generate BAML types for NCCA Junior Cycle specifications.")
+response = await agent.run("Generate Pydantic v2 + HF Transformers types for NCCA Junior Cycle specifications.")
 ```
 
 Or via the Cianfhoghlaim bridge (`agents/antigravity_sdk/sdk_bridge.py`):

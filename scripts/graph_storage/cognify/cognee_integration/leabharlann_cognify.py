@@ -60,7 +60,7 @@ async def cognify_leabharlann_rows(
         One of `DATASET_BOOKS`, `DATASET_ZOTERO`, `DATASET_TAKEOUT`.
     rows
         A list of dicts. For books/zotero/takeout, the expected shape is
-        the BAML-extracted row produced by
+        the Pydantic v2-extracted row produced by
         `oideachais.cianfhoghlaim.dlt.leabharlann.{leabharlann_books,zotero,takeout_v1}.py`.
 
     Returns
@@ -112,7 +112,7 @@ async def cognify_leabharlann_rows(
 
 
 def _row_to_text(row: dict[str, Any]) -> str:
-    """Serialise a BAML-extracted row to a Cognee-friendly text blob.
+    """Serialise a Pydantic v2-extracted row to a Cognee-friendly text blob.
 
     Used by the `cross_archive_edges` rule pass to compute deterministic
     edge keys (e.g. `module_title` normalisation for `TEACHES` matches).

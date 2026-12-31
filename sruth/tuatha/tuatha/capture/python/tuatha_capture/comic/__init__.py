@@ -9,7 +9,7 @@ For each .cbz in cbz_dir:
 
 shippable=false invariant: page PNGs go to the private Pangolin-backed
 out_dir only; the metadata JSONL is what the CocoIndex flow consumes.
-The BAML ExtractComicParticle function then operates on a downsampled
+The Pydantic v2 ExtractComicParticle function then operates on a downsampled
 ≤768px thumb from the same per-page PNG.
 """
 from __future__ import annotations

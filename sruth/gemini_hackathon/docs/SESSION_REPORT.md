@@ -1,7 +1,7 @@
 # Session Report — 2026-08-31
 
 > Two-lane parallel build session that wired the BIEP v3 end-to-end substrate
-> (DLT + CocoIndex + BAML + Gemini 3.5 + Gemma 4) for the 139 lifted Leaving
+> (DLT + CocoIndex + Pydantic v2 + HF Transformers + Gemini 3.5 + Gemma 4) for the 139 lifted Leaving
 > Cert PDFs + the 5 NCCA policy PDFs + the 4 NCCE learning-graph PDFs.
 
 ## TL;DR
@@ -46,7 +46,7 @@
    - `editorial_studio` — full `CertificatePipeline` per stage tab
    - `anam_education` — 7 features wired to DuckDB / SQLite / Reportlab / Plotly
    - `oideachais_mission_control` — 5 operator tabs + 5 stage DuckDB dataframes
-   - `oideachais_pdf_review` — 3-tab Upload/Review/Export with BAML extraction + Firestore stub
+   - `oideachais_pdf_review` — 3-tab Upload/Review/Export with Pydantic v2 + HF Transformers extraction + Firestore stub
    - `journey_studio` — 6-level orchestrator + SourcingCopilot + Run Whole Journey
    - `an_scrudu` — LC past-paper topic × marks heatmap
    - `an_learning_graph` — 4-tab NCCE showcase (Render/Equivalencies/Generate/Pedagogy)
@@ -56,7 +56,7 @@
 
 ### Env updates
 
-- `.env.example` extended from 100 → **~190 lines** (added data-plane, OTEL, web SPA, HF Spaces, GCP deploy, BAML, notebook sections)
+- `.env.example` extended from 100 → **~190 lines** (added data-plane, OTEL, web SPA, HF Spaces, GCP deploy, Pydantic v2 + HF Transformers, notebook sections)
 - `.env` mirrors the new structure
 
 ## Files changed (uncommitted)

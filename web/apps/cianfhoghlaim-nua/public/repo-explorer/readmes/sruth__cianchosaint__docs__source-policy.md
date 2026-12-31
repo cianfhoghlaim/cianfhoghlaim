@@ -22,7 +22,7 @@ the 8 canonical per-source fields:
 | `body` | The publishing authority (e.g. "UK Home Office") |
 | `osint_ceiling` | What is in-scope vs out-of-scope (per the BUSL-1.1 v2 licence) |
 | `gaps` | What is intentionally NOT covered (sourced from the `## Gaps` sections of `docs/source-catalogue/`) |
-| `baml_function` | The BAML extraction function that processes the source's raw data (per the `cianchosaint-baml-schemas` spec) |
+| `extractor_function` | The Pydantic v2 + HF Transformers extraction function that processes the source's raw data (per the `cianchosaint-structured-schemas` spec) |
 | `milestone_gate` | The milestone gate that depends on this source (e.g. `BIPP v1 m2`) |
 
 ## Why we ship it
@@ -31,7 +31,7 @@ Before this capability was added, the per-source policy context was
 scattered across 5 places: the per-source DLT source file's docstring,
 the OSINT allowlist entries, the per-source policy documentation
 under `docs/source-catalogue/`, the per-constituency cohort registry,
-and the BAML extraction function catalog.
+and the Pydantic v2 + HF Transformers extraction function catalog.
 
 There was no single place where an operator could ask "what is the
 policy for source X?" or where an analyst could read "what does
@@ -54,8 +54,8 @@ single human-readable mirror that the per-source policy index + the
   [`openspec/specs/cianchosaint-source-policy/spec.md`](../../openspec/specs/cianchosaint-source-policy/spec.md)
 - The CocoIndex v1 App that builds the per-source policy index:
   [`cocoindex_flows/cianchosaint/source_policy_aggregator.py`](../../cocoindex_flows/cianchosaint/source_policy_aggregator.py)
-- The BAML extraction function:
-  [`baml_src/cianchosaint/processing/source_policy_extraction.baml`](../../baml_src/cianchosaint/processing/source_policy_extraction.baml)
+- The Pydantic v2 + HF Transformers extraction function:
+  [`schemas_src/cianchosaint/processing/source_policy_extraction.py`](../../schemas_src/cianchosaint/processing/source_policy_extraction.py)
 - The AG-UI event type:
   [`web/packages/ui-kit/src/source-policy-view.ts`](../../web/packages/ui-kit/src/source-policy-view.ts)
 - The Convex table:
@@ -72,8 +72,8 @@ single human-readable mirror that the per-source policy index + the
   [`dlt_sources/cianchosaint/common/osint_allowlist.yaml`](../../dlt_sources/cianchosaint/common/osint_allowlist.yaml)
 - The cohort registry:
   [`dlt_sources/cianchosaint/_cross/per_constituency_cohort_registry.py`](../../dlt_sources/cianchosaint/_cross/per_constituency_cohort_registry.py)
-- The BAML schemas spec:
-  [`openspec/specs/cianchosaint-baml-schemas/spec.md`](../../openspec/specs/cianchosaint-baml-schemas/spec.md)
+- The Pydantic v2 schemas (`schemas_src/`) spec:
+  [`openspec/specs/cianchosaint-structured-schemas/spec.md`](../../openspec/specs/cianchosaint-structured-schemas/spec.md)
 - The AG-UI events spec:
   [`openspec/specs/cianchosaint-ag-ui-event-types/spec.md`](../../openspec/specs/cianchosaint-ag-ui-event-types/spec.md)
 - The Convex schemas spec:

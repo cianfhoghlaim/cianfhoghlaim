@@ -45,8 +45,8 @@ The composite pilot workflow consumes three input layers, in order of increasing
 ### Layer 1 — The leabharlann PDF (read-only context)
 For each pilot party, the canonical leabharlann PDF is the source-of-truth. The FunctionTool NEVER modifies the PDF; it only references the PDF's URL in the `source_pdf_urls` field of the `CompositePilotDossier` record.
 
-### Layer 2 — The BAML extraction (`ExtractCompositePilotDossier`)
-The `baml_src/ciandlithe/case_studies/reform_civil_suit_dossier.baml` file defines:
+### Layer 2 — The Pydantic v2 + HF Transformers extraction (`ExtractCompositePilotDossier`)
+The `schemas_src/ciandlithe/case_studies/reform_civil_suit_dossier.py` file defines:
 - `CompositePilotDossier` (the umbrella record)
 - `CaseParty` (with `is_public_official: bool` for the PoI clause)
 - `TimelineEvent`
@@ -112,11 +112,11 @@ Per the OSINT ceiling + the no-auto-submit constraint + the PoI clause, the comp
 
 1. The leabharlann PDFs cited in `source_pdf_urls` are the canonical source-of-truth for the pilot party (the pilot does NOT generate new factual claims from the PDFs).
 
-2. The `statute_references` + `precedent_judgments` cited are from the BAML extraction (which itself cites the OSINT-allowlisted British-Isles official sources).
+2. The `statute_references` + `precedent_judgments` cited are from the Pydantic v2 + HF Transformers extraction (which itself cites the OSINT-allowlisted British-Isles official sources).
 
 3. The `parties[*].is_public_official` flag is correctly set (per the PoI clause).
 
-4. The `next_steps` are appropriate for the cohort (e.g. for `MedicalMalpractice` in NI, the next steps are: "Read the leabharlann PDF for full procedural detail; Identify the relevant court (District / Circuit / High / Tribunal); Generate the Statement of Claim / WRC complaint / HSE complaint / PIAB form using the BAML Extract functions; Manual review by a qualified solicitor or barrister before filing").
+4. The `next_steps` are appropriate for the cohort (e.g. for `MedicalMalpractice` in NI, the next steps are: "Read the leabharlann PDF for full procedural detail; Identify the relevant court (District / Circuit / High / Tribunal); Generate the Statement of Claim / WRC complaint / HSE complaint / PIAB form using the Pydantic v2 + HF Transformers Extract functions; Manual review by a qualified solicitor or barrister before filing").
 
 5. The dossier's `analyst_review_required = True` flag is respected — no automated downstream action is taken without human sign-off.
 
@@ -131,7 +131,7 @@ The pilot validates the workflow end-to-end before any expansion. A follow-up `c
 ## Dependencies
 
 `Blocked by: ciandlithe-repo-foundation-v1` (must archive first; archived 2026-08-24).
-`Blocked by: ciandlithe-baml-schemas-v1` (must archive first; lands 2026-09).
+`Blocked by: ciandlithe-structured-schemas-v1` (must archive first; lands 2026-09).
 `Blocked by: ciandlithe-blip-v1` (must archive first; lands 2026-09).
 `Affected repos: ciandlithe.` (Cianfhoghlaim + Cianchosaint + leabharlann are unchanged — the leabharlann PDFs are read-only context.)
 

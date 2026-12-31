@@ -3,7 +3,7 @@
 Organised into numbered layers under `orchestration/defs/`:
 - `0_foundation/`       : Canonical partitions & registry change-detection sensors
 - `1_ingestion/`        : CelticIngestionComponent (DLT sources -> DuckLake)
-- `2_materials/`        : CelticMaterialsComponent (Docling / BAML typed extraction)
+- `2_materials/`        : CelticMaterialsComponent (Docling / Pydantic v2 typed extraction)
 - `3_model_lifecycle/`  : CelticModelLifecycleComponent (CocoIndex 1.4 Apps & sync_health)
 - `4_asset_generation/` : CelticAssetGenerationComponent (Marimo, thesis figures, web routes)
 - `4_budget/` & `4_memory/` : Nightly budget & polyglot memory sync

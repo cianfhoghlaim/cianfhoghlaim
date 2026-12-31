@@ -4,7 +4,7 @@ Run in Antigravity via:
     /run-workflow Run docs/examples/antigravity/workflows/hydrate_deep_research_case_studies.py
 
 Fans out across all 7 Deep Research case-study pipelines in parallel on `flash_lite`
-(Gemini 4 Hydrogen) to verify DLT sources, BAML schemas, DuckLake targets, and
+(Gemini 4 Hydrogen) to verify DLT sources, Pydantic v2 structured schemas (`schemas_src/`), DuckLake targets, and
 `sruth/*` boundary isolation, then aggregates a single health table.
 """
 
@@ -16,7 +16,7 @@ CASE_STUDIES = [
         "title": "Ad-Free Instagram VLM & 5-Nation 14-Party Leadership Timeline",
         "paths": [
             "dlt_sources/official_media/instagram_adfree_collector.py",
-            "baml_src/processing/instagram_vlm.baml",
+            "schemas_src/extractors/processing.py",
             "sruth/cianchosaint/dlt_sources/cianchosaint/politicians/british_isles_party_hydrator.py",
             "sruth/cianchosaint/dlt_sources/cianchosaint/bipp_v2/reform_uk_accountability.py",
         ],
@@ -33,7 +33,7 @@ CASE_STUDIES = [
         "title": "HMGCC CH-2026-001 Road-Forensics & Apple Edge Gemma 4",
         "paths": [
             "sruth/cianchosaint/dlt_sources/road_safety/multi_jurisdiction_road_ontology.py",
-            "baml_src/sruth/cianchosaint/processing/road_forensics_ontology.baml",
+            "schemas_src/extractors/sruth.py",
         ],
     },
     {
@@ -41,7 +41,7 @@ CASE_STUDIES = [
         "title": "Northern Ireland Full-Lifecycle Education (Stages A-D + Directed Time)",
         "paths": [
             "dlt_sources/british_isles/northern_ireland/education/ni_full_lifecycle_sources.py",
-            "baml_src/british_isles/northern_ireland/ni_education_lifecycle.baml",
+            "schemas_src/extractors/british_isles.py",
         ],
     },
     {
@@ -49,7 +49,7 @@ CASE_STUDIES = [
         "title": "Tuatha Graphic Novel & Animation Curriculum Mapping (shippable=false)",
         "paths": [
             "dlt_sources/tuatha_media_intel/curriculum_media_bridge.py",
-            "baml_src/processing/tuatha_curriculum_media.baml",
+            "schemas_src/extractors/tuatha.py",
         ],
     },
     {
@@ -57,7 +57,7 @@ CASE_STUDIES = [
         "title": "Bonneagar Navidrome/Beets Stack & Gemma 4 Vision Screenshot-to-ISRC",
         "paths": [
             "dlt_sources/api_sources/music_screenshot_isrc_pipeline.py",
-            "baml_src/processing/music_curation.baml",
+            "schemas_src/extractors/processing.py",
             "bonneagar/stacks/navidrome/compose.yaml",
         ],
     },
@@ -66,7 +66,7 @@ CASE_STUDIES = [
         "title": "Read-Only Leabharlann Transnational Politics & Legal Pluralism",
         "paths": [
             "sruth/ciandlithe/dlt_sources/transnational_political_corpus.py",
-            "baml_src/sruth/ciandlithe/transnational_jurisprudence.baml",
+            "schemas_src/extractors/sruth.py",
         ],
     },
 ]

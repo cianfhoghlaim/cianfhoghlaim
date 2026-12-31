@@ -22,7 +22,7 @@ def cao_courses():
     """CAO course listings, per year.
 
     Real extraction fires b.ExtractCAOCourseList against the
-    baml_subjects/baml_context/tertiary.baml system prompt.
+    structured_subjects/structured_context/tertiary.py system prompt.
     """
     if not TERTIARY_CACHE_DIR.exists():
         return

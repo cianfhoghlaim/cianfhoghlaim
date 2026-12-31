@@ -21,7 +21,7 @@ This is the canonical template for the 60 per-subject marimo notebooks
 
 The template runs the canonical 6-step BIEP pipeline per subject:
   1. DLT: Read the official PDFs from the canonical directories
-  2. BAML: Call the canonical per-subject extraction function
+  2. Pydantic v2: Call the canonical per-subject extraction function
   3. CocoIndex: Embed the canonical per-subject chunks (BAAI/bge-m3 1024-d)
   4. Cognee: Add the canonical per-subject knowledge graph nodes
   5. RAGAS: Evaluate the canonical per-subject extraction consensus
@@ -71,7 +71,7 @@ def _():
         This notebook runs the canonical 6-step BIEP pipeline for
         **English Language**:
           1. **DLT** (Phase 5): Read the official PDFs from the canonical directories
-          2. **BAML** (Phase 4): Call the canonical per-subject extraction function
+          2. **Pydantic v2** (Phase 4): Call the canonical per-subject extraction function
           3. **CocoIndex** (Phase 6): Embed the canonical per-subject chunks (BAAI/bge-m3 1024-d)
           4. **Cognee** (Phase 5): Add the canonical per-subject knowledge graph nodes
           5. **RAGAS**: Evaluate the canonical per-subject extraction consensus
@@ -92,7 +92,7 @@ def _():
         ## Pipeline (canonical 6 steps)
 
         ```
-        DLT -> BAML -> CocoIndex -> Cognee -> RAGAS -> Marimo
+        DLT -> Pydantic v2 -> CocoIndex -> Cognee -> RAGAS -> Marimo
         ```
         """
     )
@@ -135,7 +135,7 @@ def _(df_pdfs, mo):
 def _(mo):
     mo.md(
         r"""
-        ## Step 2: BAML (per-subject extraction)
+        ## Step 2: Pydantic v2 (per-subject extraction)
         """
     )
     return
@@ -143,22 +143,22 @@ def _(mo):
 
 @app.cell
 async def _():
-    # Step 2: BAML — Call the canonical per-subject extraction function
-    # (consumed from baml_src/british_isles/{stage}_extraction/)
+    # Step 2: Pydantic v2 — Call the canonical per-subject extraction function
+    # (consumed from schemas_src/british_isles/{stage}_extraction/)
     try:
-        from baml_client.sync_client import b
-        baml_result = await b.ExtractCurriculumSyllabus(
+        from schemas_src import extractors as b
+        structured_result = await b.ExtractCurriculumSyllabus(
             pdf_text="Sample syllabus text...",
             subject="english_language",
         )
     except ImportError:
-        baml_result = {"stub": True, "subject": "english_language", "stage": "gcse"}
-    return baml_result,
+        structured_result = {"stub": True, "subject": "english_language", "stage": "gcse"}
+    return structured_result,
 
 
 @app.cell
-def _(baml_result, mo):
-    mo.md(f"**BAML result:** {baml_result}")
+def _(structured_result, mo):
+    mo.md(f"**Pydantic v2 result:** {structured_result}")
     return
 
 
@@ -249,7 +249,7 @@ def _():
 @app.cell
 def _(alt, mo, pd):
     df_pipeline = pd.DataFrame({
-        "step": ["DLT", "BAML", "CocoIndex", "Cognee", "RAGAS", "Marimo"],
+        "step": ["DLT", "Pydantic v2", "CocoIndex", "Cognee", "RAGAS", "Marimo"],
         "value": [144, 134, 1024, 8, 0.85, 1],
         "status": ["complete", "complete", "complete", "complete", "0.85", "active"],
     })

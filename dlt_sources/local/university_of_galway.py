@@ -13,7 +13,7 @@ Yields 6 resources:
    `software_development/` subdir).
 5. `handwritten_pages` — files that need OCR (`.pages`, `.heic`, scanned PDF,
    or anything in `mata/` or `past/`).
-6. `extraction_metadata` — memoised BAML extraction rows (one per `file_hash`).
+6. `extraction_metadata` — memoised Pydantic v2 extraction rows (one per `file_hash`).
 
 Reference: openspec/changes/author-archive-gemini-and-uos-ingestion/specs/author-archive-filesystem/spec.md
 """
@@ -79,24 +79,24 @@ def _uog_grammar(base_path: Path) -> PathGrammar:
     )
 
 
-def _baml_extraction_row(
+def _structured_extraction_row(
     file_info: dict[str, Any],
-    baml_function: str = "ExtractUoGArtifact",
+    structured_function: str = "ExtractUoGArtifact",
 ) -> dict[str, Any]:
     """
-    Build a BAML extraction row, memoised by (file_hash, baml_function_name).
+    Build a Pydantic v2 extraction row, memoised by (file_hash, structured_function_name).
 
-    If the BAML client is not generated, the row's `status` is set to
+    If the Pydantic v2 client is not generated, the row's `status` is set to
     `skipped_no_client` and the asset materialisation still succeeds.
     """
     file_hash = file_info.get("file_hash", "")
     row: dict[str, Any] = {
         "id": hashlib.sha256(
-            f"{file_hash}:{baml_function}".encode()
+            f"{file_hash}:{structured_function}".encode()
         ).hexdigest()[:16],
         "file_hash": file_hash,
         "file_path": file_info.get("file_path"),
-        "baml_function": baml_function,
+        "structured_function": structured_function,
         "status": "pending",
         "extracted_at": None,
         "result": None,
@@ -108,7 +108,7 @@ def _baml_extraction_row(
     row["extraction_text_chars"] = len(text)
 
     try:
-        from baml_client import b  # type: ignore[import-not-found]
+        from schemas_src import extractors as b  # type: ignore[import-not-found]
     except ImportError:
         row["status"] = "skipped_no_client"
         return row
@@ -118,7 +118,7 @@ def _baml_extraction_row(
         return row
 
     try:
-        if baml_function == "ExtractUoGArtifact":
+        if structured_function == "ExtractUoGArtifact":
             result = b.ExtractUoGArtifact(
                 pdf_text=text[:50_000],
                 file_name=file_info.get("file_name", ""),
@@ -128,7 +128,7 @@ def _baml_extraction_row(
             row["status"] = "skipped_unknown_function"
             return row
 
-        # BAML objects are pydantic models; serialise via .model_dump().
+        # Pydantic v2 objects are pydantic models; serialise via .model_dump().
         if hasattr(result, "model_dump"):
             row["result"] = result.model_dump()
         else:
@@ -136,9 +136,9 @@ def _baml_extraction_row(
         row["status"] = "success"
     except Exception as e:
         logger.warning(
-            "baml_extraction_failed",
+            "structured_extraction_failed",
             file_path=row["file_path"],
-            function=baml_function,
+            function=structured_function,
             error=str(e),
         )
         row["status"] = "error"
@@ -156,7 +156,7 @@ def university_of_galway_source(
     base_path: str | Path = DEFAULT_UOG_PATH,
     max_files: int | None = None,
     include_extraction: bool = False,
-    run_baml_extraction: bool = False,
+    run_structured_extraction: bool = False,
 ):
     """
     DLT source for `author_cian_deacy_lyons_mac_an_déisigh_uí_liatháin/university_of_galway/`.
@@ -165,7 +165,7 @@ def university_of_galway_source(
         base_path: Root directory to walk.
         max_files: Cap on rows yielded (testing).
         include_extraction: If True, extract text content with pymupdf/python-docx.
-        run_baml_extraction: If True, invoke `b.ExtractUoGArtifact` for each row
+        run_structured_extraction: If True, invoke `b.ExtractUoGArtifact` for each row
             and emit an `extraction_metadata` resource.
     """
     base_path = Path(base_path)
@@ -260,11 +260,11 @@ def university_of_galway_source(
     @dlt.resource(
         name="extraction_metadata",
         write_disposition="merge",
-        primary_key=["file_hash", "baml_function"],
+        primary_key=["file_hash", "structured_function"],
     )
     def extraction_metadata() -> Iterator[dict[str, Any]]:
-        """BAML extraction rows (one per file_hash x function)."""
-        if not run_baml_extraction:
+        """Pydantic v2 extraction rows (one per file_hash x function)."""
+        if not run_structured_extraction:
             return
         for row in scan_directory(
             base_path=base_path,
@@ -274,7 +274,7 @@ def university_of_galway_source(
             max_files=max_files,
             include_extraction=True,
         ):
-            yield _baml_extraction_row(row, baml_function="ExtractUoGArtifact")
+            yield _structured_extraction_row(row, structured_function="ExtractUoGArtifact")
 
     return (
         all_documents,

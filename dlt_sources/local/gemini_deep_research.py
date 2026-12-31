@@ -223,8 +223,8 @@ def _infer_component_layer(text: str) -> str:
     low = text.lower()
     if any(k in low for k in ("bonneagar", "compose.yaml", "navidrome", "pangolin", "browser")):
         return "bonneagar_stack"
-    if any(k in low for k in ("baml", "schema", "ontology")):
-        return "baml_schema"
+    if any(k in low for k in ("structured", "schema", "ontology")):
+        return "structured_schema"
     if any(k in low for k in ("cocoindex", "lancedb", "vector", "embedding")):
         return "cocoindex_flow"
     if any(k in low for k in ("dagster", "orchestration", "sensor")):
@@ -526,7 +526,7 @@ def gemini_deep_research_source(
     max_files: int | None = None,
     include_extraction: bool = False,
     include_citations: bool = True,
-    run_baml_extraction: bool = False,
+    run_structured_extraction: bool = False,
 ):
     """Legacy-compatible DLT source upgraded to support both `.pdf` and `.docx`."""
     base_path = Path(base_path)

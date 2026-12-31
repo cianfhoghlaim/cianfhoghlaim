@@ -4,7 +4,7 @@
 -- canonical S3 path:
 --   s3://garage/cianfhoghlaim/england/<board>/<subject>/<level>/<year>/<file>.pdf
 --
--- Per the 2026-07-21-biep-v2-england-aqa-ocr-baml-pipeline-v1 change.
+-- Per the 2026-07-21-biep-v2-england-aqa-ocr-structured-pipeline-v1 change.
 
 CREATE FLIGHT eng_daily_sync_flight
 SCHEDULE '0 3 * * *'  -- 03:00 UTC daily
@@ -29,7 +29,7 @@ ensemble_outputs AS (
     SELECT
         s3_uri,
         unnest([
-            :baml_canonical, :unstract_json, :qwen3_vl, :gemma4
+            :structured_canonical, :unstract_json, :qwen3_vl, :gemma4
         ]) AS path
     FROM new_pdfs
 ),

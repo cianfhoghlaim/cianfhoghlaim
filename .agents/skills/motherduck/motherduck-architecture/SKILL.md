@@ -129,7 +129,7 @@ content is captured in this section.
 [DuckLake raw]                    (Parquet on S3, append-only)
    ↓ dlt source → dlt resource
 [DuckLake staging]                (typed, deduped, partitioned)
-   ↓ BAML extraction (optional)
+   ↓ Pydantic v2 + HF Transformers extraction (optional)
 [DuckLake analytics]              (denormalised, joined, aggregated)
    ↓ MotherDuck Dive / marimo
 [Consumer surface]                (dashboard, notebook, agent)

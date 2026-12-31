@@ -90,7 +90,7 @@ notebooks/
 ├── 12_corpus_overview_02_leabharlann.py                             # Leabharlann corpus overview
 ├── 12_corpus_overview_03_cognee.py                                  # Cognee knowledge graph
 ├── 12_corpus_overview_04_embedding_coverage.py                      # Embedding coverage
-├── 12_corpus_overview_05_baml_extraction_log.py                     # BAML extraction log
+├── corpus_overview.py                     # Pydantic v2 + HF Transformers extraction log
 ├── 12_corpus_overview_06_university_matrix.py                      # University matrix
 ├── 12_corpus_overview_07_gaeilge_language_coverage.py               # Gaeilge coverage
 ├── 12_corpus_overview_08_cocoindex_v1_conformance.py                # CocoIndex v1 conformance
@@ -112,7 +112,7 @@ notebooks/
 ├── 14_dev_env_tools_05_openspec_list.py                             # OpenSpec list
 ├── 14_dev_env_tools_06_mise_lint_skills.py                          # mise lint:skills
 │
-├── 15_observability_01_baml_drift_audit.py                          # 3 of 3 — Observability (BAML drift audit)
+├── sync_health.py                          # 3 of 3 — Observability (Pydantic v2 + HF Transformers drift audit)
 ├── 15_observability_02_irish_extraction_quality.py                   # Irish extraction quality
 ├── 15_observability_03_cognee_kg.py                                 # Cognee knowledge graph
 │
@@ -152,10 +152,10 @@ notebooks/
 | `08_` | OCR ensemble audit | 1 |
 | `10_biep_pipeline_lakehouse_` | BIEP lakehouse (curriculum_educator / ducklake_explorer / knowledge_graph / lakehouse_inspector / syllabus_visualizer / all_nations / dlt_pipeline_overview / cocoindex_embedding_coverage / university_courses / marking_scheme_analyzer / exam_papers_explorer / subject_full_pipeline / leabharlann_full_stack_demo / pipeline_e2e_test / leabharlarn_descriptive / dpre_lag_analysis / semantic_search) | 17 |
 | `11_irish_law_` | Irish law (personal_injury / courts / WRC / citizensinformation / gov_ie_legal / unified_cross_source) | 6 |
-| `12_corpus_overview_` | Corpus overview (BIEP / Leabharlann / Cognee / embedding_coverage / BAML_extraction_log / university_matrix / QQI_NFQ / Gaeilge_coverage / CocoIndex_v1_conformance / ... + 1 shared) | 21 |
+| `12_corpus_overview_` | Corpus overview (BIEP / Leabharlann / Cognee / embedding_coverage / Pydantic v2 + HF Transformers_extraction_log / university_matrix / QQI_NFQ / Gaeilge_coverage / CocoIndex_v1_conformance / ... + 1 shared) | 21 |
 | `13_official_media_` | Official media (official_media / email_inbox_triage / post_trends / mention_network / fediverse_coverage / cross_archive / moderation_sentiment) | 7 |
 | `14_dev_env_tools_` | Dev-env tools (ccc_search / drift_detect / firecrawl_refactor / hf_best_model / openspec_list / mise_lint_skills / model_registry) | 7 |
-| `15_observability_` | Observability (BAML_drift_audit / Irish_extraction_quality / Cognee_KG) | 3 |
+| `15_observability_` | Observability (Pydantic v2 + HF Transformers_drift_audit / Irish_extraction_quality / Cognee_KG) | 3 |
 | `16_speedrun_mmo_` | SpeedRunEthereum challenges (12 numbered + 1 shared) | 12 |
 | `17_academic_history_` | Academic history (UoG maths + module map + Stats labs) | 9 |
 | `18_` | Subject registry (the 544 Ireland rows) | 1 |
@@ -201,16 +201,16 @@ from notebooks._shared.db import (
 )
 ```
 
-`_shared/schema.py` (NEW 2026-08-15) is the canonical **lakehouse introspection** home — 5 helpers that walk the BIEP + LanceDB + BAML surface:
+`_shared/schema.py` (NEW 2026-08-15) is the canonical **lakehouse introspection** home — 5 helpers that walk the BIEP + LanceDB + Pydantic v2 + HF Transformers surface:
 
 ```python
 from notebooks._shared.schema import (
     schema_introspect,               # every BIEP DuckDB table + column metadata
     schema_introspect_table,         # the canonical column metadata for any table
-    schema_introspect_full,          # DuckDB + LanceDB + BAML union (Tab 3 in 00_control_panel)
+    schema_introspect_full,          # DuckDB + LanceDB + Pydantic v2 + HF Transformers union (Tab 3 in 00_control_panel)
     list_dlt_sources,                # all 920 @dlt.source decorated functions + their primary keys
     list_cocoindex_apps,             # all 94+ CocoIndex Apps + their LanceDB mount targets
-    list_baml_classes,               # all 838 BAML class definitions + their parent files
+    list_structured_classes,               # all 838 Pydantic v2 + HF Transformers class definitions + their parent files
     read_deployment_choice,          # read deployment-choice.yaml (atomic + fcntl.flock)
     write_deployment_choice,         # write deployment-choice.yaml (atomic + fcntl.flock)
     deployment_choice_path,          # canonical path to deployment-choice.yaml
@@ -329,7 +329,7 @@ If you move a notebook outside `14_dev_env_tools_*`, update that reference too.
 - [`AGENTS.md`](../AGENTS.md) — the agents sub-package overview
 - [`../openspec/specs/oideachais-marimo-dashboards/spec.md`](../openspec/specs/oideachais-marimo-dashboards/spec.md) — the canonical spec
 - [`../.agents/skills/dlt/SKILL.md`](../.agents/skills/dlt/SKILL.md) — DLT conventions used by notebooks
-- [`../.agents/skills/baml/SKILL.md`](../.agents/skills/baml/SKILL.md) — BAML extraction patterns
+- [`../.agents/skills/structured-output/SKILL.md`](../.agents/skills/structured-output/SKILL.md) — Pydantic v2 + HF Transformers extraction patterns
 - [`../.agents/skills/cocoindex/SKILL.md`](../.agents/skills/cocoindex/SKILL.md) — CocoIndex embedding patterns
 - [`../.agents/skills/motherduck/SKILL.md`](../.agents/skills/motherduck/SKILL.md) — MotherDuck Dives + Flights
 - [`../.agents/skills/marimo/SKILL.md`](../.agents/skills/marimo/SKILL.md) — marimo reactive notebooks
@@ -338,5 +338,5 @@ If you move a notebook outside `14_dev_env_tools_*`, update that reference too.
 - [`../motherduck/README.md`](../motherduck/README.md) — the MotherDuck Dives + Flights (consumed by `10_biep_pipeline_lakehouse_03_dlt_pipeline_overview.py`)
 - [`../orchestration/README.md`](../orchestration/README.md) — the Dagster orchestration layer (consumed by `10_biep_pipeline_lakehouse_09_pipeline_e2e_test.py`)
 - [`./colab/README.md`](./colab/README.md) — the 9-notebook Google Colab suite (`00`–`08`, including [`08_jurisdiction_vlm_vs_ocr_comparison.ipynb`](./colab/08_jurisdiction_vlm_vs_ocr_comparison.ipynb))
-- [`../docs/MODELS-BAML-AND-OCR.md`](../docs/MODELS-BAML-AND-OCR.md) — local Unsloth Studio Gemma 4 (`:8888`) guide for MacBook M4 Max, PDF corpus inventory & VLM-vs-OCR workbench
+- [`../docs/MODELS-SCHEMAS-AND-OCR.md`](../docs/MODELS-SCHEMAS-AND-OCR.md) — local Unsloth Studio Gemma 4 (`:8888`) guide for MacBook M4 Max, PDF corpus inventory & VLM-vs-OCR workbench
 - [`../scripts/pdf_corpus_stocktake.py`](../scripts/pdf_corpus_stocktake.py) — CLI stocktake script for the PDF corpus

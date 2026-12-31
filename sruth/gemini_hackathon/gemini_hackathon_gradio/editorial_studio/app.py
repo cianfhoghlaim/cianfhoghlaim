@@ -237,26 +237,26 @@ def _on_extract_certificate(
     return markdown, json_payload
 
 
-def _baml_extract_curriculum(pdf_text: str, subject: str) -> dict:
-    """Call the BAML ExtractCurriculumSyllabus function with a stub fallback.
+def _structured_extract_curriculum(pdf_text: str, subject: str) -> dict:
+    """Call the Pydantic v2 ExtractCurriculumSyllabus function with a stub fallback.
 
-    Mirrors the pattern in `gemini_hackathon_backend/agents/ncca_panel.py:_baml_extract_or_stub`
-    — try the real BAML client, fall back to a deterministic stub dict when
+    Mirrors the pattern in `gemini_hackathon_backend/agents/ncca_panel.py:_structured_extract_or_stub`
+    — try the real Pydantic v2 client, fall back to a deterministic stub dict when
     the client is broken or the credentials aren't set (the case in the
     dev env).
 
     Returns a JSON-friendly dict shaped like
-    `baml_src/gemini_hackathon/MarkingSchemeExtraction`.
+    `schemas_src/gemini_hackathon/MarkingSchemeExtraction`.
     """
     try:
-        from baml_client.sync_client import b  # type: ignore
+        from schemas_src import extractors as b  # type: ignore
 
         result = b.ExtractCurriculumSyllabus(pdf_text=pdf_text, subject=subject, language="en")
         if hasattr(result, "model_dump"):
             return result.model_dump()
         return dict(result)
     except Exception as exc:
-        _log.info("BAML unavailable (%s); returning stub extraction", exc)
+        _log.info("Pydantic v2 unavailable (%s); returning stub extraction", exc)
         return {
             "_stub": True,
             "_stub_reason": str(exc)[:200],
@@ -300,10 +300,10 @@ def build_workflow_canvas():
     Mirrors the `blog/gradio-workflow-guide.md` Image Editor pattern.
     Nodes:
 
-      1. extract_syllabus     — BAML → typed SyllabusDocument
-      2. decompose_outcomes   — BAML → DecomposerOutput (Pillar 3 dynamic)
-      3. extract_exam_paper   — BAML → ExamPaper, Question, QuestionSection
-      4. extract_marking      — BAML → MarkingScheme, MarkAllocation
+      1. extract_syllabus     — Pydantic v2 → typed SyllabusDocument
+      2. decompose_outcomes   — Pydantic v2 → DecomposerOutput (Pillar 3 dynamic)
+      3. extract_exam_paper   — Pydantic v2 → ExamPaper, Question, QuestionSection
+      4. extract_marking      — Pydantic v2 → MarkingScheme, MarkAllocation
       5. search_official      — RAG over the 5 NCCA PDFs (W2)
       6. generate_certificate — Flux background + PIL compositing (W14)
       7. save_to_provenance   — Firestore + the mastery-vector store (W9)
@@ -326,18 +326,18 @@ def build_workflow_canvas():
     def extract_syllabus(learner_id: str, subject_slug: str) -> dict:
         """Stage 1 — extract the LC/JC syllabus structure for the given subject.
 
-        Returns a typed SyllabusDocument record (the BAML extraction),
-        or a stub dict when the BAML client is unavailable.
+        Returns a typed SyllabusDocument record (the Pydantic v2 extraction),
+        or a stub dict when the Pydantic v2 client is unavailable.
         """
         # The real workflow would read the source PDF from Firestore and
-        # call into the BAML client. For the workshop demo we fabricate a
+        # call into the Pydantic v2 client. For the workshop demo we fabricate a
         # short PDF-text snippet + call the extractor.
         pdf_text = (
             f"{subject_slug.upper()} syllabus — sample text for learner {learner_id}. "
             "Module 1 introduces the foundational concepts. "
             "Module 2 covers applied techniques."
         )
-        return _baml_extract_curriculum(pdf_text=pdf_text, subject=subject_slug)
+        return _structured_extract_curriculum(pdf_text=pdf_text, subject=subject_slug)
 
     def decompose_outcomes(syllabus_doc: dict) -> list[dict]:
         """Stage 2 — decompose the syllabus into learning outcomes (Pillar 3 dynamic)."""
@@ -472,17 +472,17 @@ compose the certificate end-to-end.""",
                 label="LC subject",
             )
 
-        # --- Real operator (calls the BAML extractor with stub fallback) ---
+        # --- Real operator (calls the Pydantic v2 extractor with stub fallback) ---
         with gr.Group():
             gr.Markdown("### extract_syllabus (operator)")
             with gr.Row():
                 learner_input = gr.Textbox(value="demo-learner-001", label="Learner ID")
                 subject_input = gr.Textbox(value="mathematics", label="Subject slug")
             extract_btn = gr.Button("Run extract_syllabus", variant="primary")
-            extract_output = gr.JSON(label="SyllabusDocument (BAML or stub)")
+            extract_output = gr.JSON(label="SyllabusDocument (Pydantic v2 or stub)")
 
             def _on_extract(learner_id: str, subject_slug: str) -> dict:
-                return _baml_extract_curriculum(
+                return _structured_extract_curriculum(
                     pdf_text=f"{subject_slug} syllabus text for {learner_id}",
                     subject=subject_slug,
                 )

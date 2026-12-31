@@ -150,7 +150,7 @@ if COCOINDEX_AVAILABLE:
     ) -> JuniorCycleChunk:
         """Embed one Junior Cycle specification into the per-subject per-year per-language LanceDB table.
 
-        The DAG materialisation calls this function once per BAML-extracted
+        The DAG materialisation calls this function once per Pydantic v2-extracted
         `JCCurriculumSpec` row from
         `orchestration/defs/2_materials/junior_cycle/`.
         """

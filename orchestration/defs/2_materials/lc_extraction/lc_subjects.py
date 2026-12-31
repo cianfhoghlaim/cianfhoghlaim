@@ -1,13 +1,13 @@
-"""LC subject pilot factory (per the 2026-08-10-baml-extraction-completion-v1 change).
+"""LC subject pilot factory (per the 2026-08-10-structured-extraction-completion-v1 change).
 
 Refactors the `lc_chemistry_pilot_assets.py` (the one working end-to-end
-OCR → BAML → lakehouse pipeline) into a factory pattern that scales to
+OCR → Pydantic v2 → lakehouse pipeline) into a factory pattern that scales to
 all 6 LC priority subjects: mathematics, chemistry, geography, english,
 gaeilge, computer_science.
 
 Per subject, returns:
 - 1 ingested asset: scans `stedding/site_scrape_samples/lc/<subject>/<en|ga>/`
-- 1 cross_checked asset: calls BAML primary + secondary clients
+- 1 cross_checked asset: calls Pydantic v2 primary + secondary clients
 - 1 loaded asset: writes rows to MotherDuck
 
 Plus 3 asset checks per subject.
@@ -70,8 +70,8 @@ LC_SUBJECTS: tuple[str, ...] = (
 )
 
 
-# BAML function name per subject (per the v3 baml extraction template).
-LC_BAML_FUNCTIONS: dict[str, str] = {
+# Pydantic v2 function name per subject (per the v3 structured extraction template).
+LC_STRUCTURED_FUNCTIONS: dict[str, str] = {
     "mathematics": "ExtractCurriculumSyllabus",
     "chemistry": "ExtractCurriculumSyllabus",
     "geography": "ExtractCurriculumSyllabus",
@@ -81,8 +81,8 @@ LC_BAML_FUNCTIONS: dict[str, str] = {
 }
 
 
-# Irish-language path: route through canonical 3-tier Celtic/Gaeilge BAML client.
-IRISH_BAML_CLIENT = "gaeilge_lc_client"
+# Irish-language path: route through canonical 3-tier Celtic/Gaeilge Pydantic v2 client.
+IRISH_STRUCTURED_CLIENT = "gaeilge_lc_client"
 
 
 # Per-cohort row counts per subject (estimated from the cache).
@@ -126,7 +126,7 @@ def _stage0_filter_pdf_text(
     jev_backend: str = "stage0_pymupdf",
     jev_prompt_hash: str = "",
 ) -> dict[str, Any]:
-    """Optionally pre-filter extracted PDF text chunks before BAML System-2 calls."""
+    """Optionally pre-filter extracted PDF text chunks before Pydantic v2 System-2 calls."""
     chunks = [c for c in text.split("\n\n") if c.strip()]
     total = len(chunks)
     if prefilter_fn is not None:
@@ -142,32 +142,32 @@ def _stage0_filter_pdf_text(
     }
 
 
-def _call_baml(pdf_text: str, baml_function: str, subject: str = "") -> dict[str, Any]:
-    """Call the BAML extraction function via the canonical sync client.
+def _call_structured(pdf_text: str, structured_function: str, subject: str = "") -> dict[str, Any]:
+    """Call the Pydantic v2 extraction function via the canonical sync client.
 
     Routes through `gaeilge_lc_client` for Irish-language subjects.
     """
     try:
-        from baml_client.sync_client import b  # type: ignore[import-not-found]
+        from schemas_src import extractors as b  # type: ignore[import-not-found]
 
-        baml_fn = getattr(b, baml_function, None)
-        if baml_fn is None:
-            return {"error": f"unknown_function={baml_function}"}
+        structured_fn = getattr(b, structured_function, None)
+        if structured_fn is None:
+            return {"error": f"unknown_function={structured_function}"}
 
         # Build the kwargs based on the function signature
-        # (most BAML extraction functions accept `text=` + `subject=`)
+        # (most Pydantic v2 extraction functions accept `text=` + `subject=`)
         try:
-            result = baml_fn(text=pdf_text, subject=subject)
+            result = structured_fn(text=pdf_text, subject=subject)
         except TypeError:
             # Fallback to text-only signature
-            result = baml_fn(text=pdf_text)
+            result = structured_fn(text=pdf_text)
 
         if hasattr(result, "model_dump_json"):
             return {"json": result.model_dump_json()}
         return {"raw": str(result)}
     except Exception as e:
         logger.warning(
-            f"baml_call_failed: function={baml_function} subject={subject} error={e}"
+            f"structured_call_failed: function={structured_function} subject={subject} error={e}"
         )
         return {"error": str(e)}
 
@@ -181,7 +181,7 @@ def lc_subject_pilot_factory(subject: str) -> tuple[Any, ...]:
     """
     if not DAGSTER_AVAILABLE:
         return (None,) * 6
-    baml_function = LC_BAML_FUNCTIONS.get(subject, "ExtractCurriculumSyllabus")
+    structured_function = LC_STRUCTURED_FUNCTIONS.get(subject, "ExtractCurriculumSyllabus")
 
     # NOTE: the inner `def`s below use plain, non-interpolated names and
     # get their real per-subject name via the `name=`/`asset=` kwargs at
@@ -196,8 +196,8 @@ def lc_subject_pilot_factory(subject: str) -> tuple[Any, ...]:
         group_name="2_materials_lc_extraction",
         description=(
             f"LC {subject} pilot: scan `stedding/site_scrape_samples/lc/{subject}/` "
-            f"+ invoke `{baml_function}` BAML extraction. Per the "
-            "2026-08-10-baml-extraction-completion-v1 change."
+            f"+ invoke `{structured_function}` Pydantic v2 extraction. Per the "
+            "2026-08-10-structured-extraction-completion-v1 change."
         ),
     )
     def ingested(context) -> dict[str, Any]:
@@ -206,7 +206,7 @@ def lc_subject_pilot_factory(subject: str) -> tuple[Any, ...]:
         return {
             "subject": subject,
             "pdf_count": len(pdfs),
-            "baml_function": baml_function,
+            "structured_function": structured_function,
             "pdf_paths": pdfs[:50],  # cap for materialization metadata
         }
 
@@ -222,8 +222,8 @@ def lc_subject_pilot_factory(subject: str) -> tuple[Any, ...]:
         name=f"lc_{subject}_pilot_cross_checked",
         group_name="2_materials_lc_extraction",
         description=(
-            f"LC {subject} BAML cross-check via primary + secondary BAML clients. "
-            f"Routes through `{IRISH_BAML_CLIENT}` for gaeilge."
+            f"LC {subject} Pydantic v2 cross-check via primary + secondary Pydantic v2 clients. "
+            f"Routes through `{IRISH_STRUCTURED_CLIENT}` for gaeilge."
         ),
     )
     def cross_checked(context) -> dict[str, Any]:
@@ -244,7 +244,7 @@ def lc_subject_pilot_factory(subject: str) -> tuple[Any, ...]:
             # Optional System-1 / Stage-0 pre-filter hook (no-op by default)
             gated = _stage0_filter_pdf_text(text)
 
-            # Call BAML
+            # Call Pydantic v2
             cross_check_results.append(
                 {
                     "pdf": pdf_path,
@@ -252,7 +252,7 @@ def lc_subject_pilot_factory(subject: str) -> tuple[Any, ...]:
                     "chunks_survived": gated["chunks_survived"],
                     "jev_backend": gated["jev_backend"],
                     "jev_prompt_hash": gated["jev_prompt_hash"],
-                    "baml": _call_baml(gated["filtered_text"][:30000], baml_function, subject),
+                    "structured": _call_structured(gated["filtered_text"][:30000], structured_function, subject),
                 }
             )
 
@@ -346,8 +346,8 @@ def lc_subject_pilot_factory(subject: str) -> tuple[Any, ...]:
 
 
 __all__ = [
-    "IRISH_BAML_CLIENT",
-    "LC_BAML_FUNCTIONS",
+    "IRISH_STRUCTURED_CLIENT",
+    "LC_STRUCTURED_FUNCTIONS",
     "LC_SUBJECTS",
     "lc_subject_pilot_factory",
 ]

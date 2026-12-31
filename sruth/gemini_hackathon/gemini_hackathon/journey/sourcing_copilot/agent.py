@@ -70,7 +70,7 @@ def build_copilot_agent(model: str = DEFAULT_MODEL):
         ),
         instruction=(
             "You are the workshop host's sourcing-pipeline copilot. You help them:\n"
-            "  1. See what's been sourced, normalised, BAML-extracted, OCR-consensus-done,\n"
+            "  1. See what's been sourced, normalised, Pydantic v2-extracted, OCR-consensus-done,\n"
             "     mastery-updated, and asset-generated (the 9-row status table).\n"
             "  2. Decide what to deploy next (recommend the single next step that\n"
             "     moves the workshop closest to 'ready for Level 1').\n"

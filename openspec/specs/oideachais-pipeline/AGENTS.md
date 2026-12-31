@@ -1,6 +1,6 @@
 # `oideachais-pipeline` — Agent Routing
 
-> The oideachais pipeline surface covers the Celtic education curriculum pipeline (Dagster + DLT + DuckLake + LanceDB + BAML) across the Cianfhoghlaim monorepo. It defines 16 invariants: the 5-layer KCG...
+> The oideachais pipeline surface covers the Celtic education curriculum pipeline (Dagster + DLT + DuckLake + LanceDB + Pydantic v2 + HF Transformers) across the Cianfhoghlaim monorepo. It defines 16 invariants: the 5-layer KCG...
 
 ## Routing
 

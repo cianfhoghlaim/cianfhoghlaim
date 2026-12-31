@@ -22,9 +22,9 @@ You don't need to be a senior platform engineer to use cianchosaint. The 4-tier 
 
 | Skill | How the platform abstracts it |
 |---|---|
-| OpenAI-compatible API key management | LiteLLM abstracts it — see baml_src/_shared/provider_router.py |
+| OpenAI-compatible API key management | LiteLLM abstracts it — see schemas_src/_shared/provider_router.py |
 | Docker orchestration debugging | The 6-file GOLD_STANDARD pattern (compose.yaml + sidecar.yaml + secrets.env + pangolin.yaml + blueprint.yaml + .env.example) |
-| VLM / OCR model selection | BAML abstracts it — see baml_src/cianchosaint/processing/*.baml |
+| VLM / OCR model selection | Pydantic v2 + HF Transformers abstracts it — see schemas_src/cianchosaint/processing/*.py |
 | Vector embedding | LanceDB + BAAI/bge-m3 abstracts it — see cocoindex_flows/_shared/_lifespan.py |
 | Knowledge graph construction | Cognee + Graphiti abstracts it — see agents/meaisinfhoghlaim/firecrawl_mcp/memory/ |
 | Browser automation | Stagehand + Crawl4AI + headless Chrome abstracts it |
@@ -38,7 +38,7 @@ You only need to:
 1. Run `mise run core` (the full bootstrap)
 2. Open the AG-UI chat window
 3. Use the per-source context-aware UI
-4. For new feature requests: edit osint_allowlist.yaml + the relevant DLT source + the relevant BAML extraction + the relevant agent FunctionTool
+4. For new feature requests: edit osint_allowlist.yaml + the relevant DLT source + the relevant Pydantic v2 + HF Transformers extraction + the relevant agent FunctionTool
 
 If you're already comfortable with Docker + Git + YAML + Python, the entire setup takes ~1 hour for the self-hosted citizen footprint or ~2 days for the full public-sector analyst footprint.
 
@@ -97,7 +97,7 @@ Per the Q32 change, every per-constituency DLT source + political party + UK int
 | **Jurisdiction badge** | The jurisdiction (ireland / uk / ni / scotland / wales / jersey / guernsey / iom) |
 | **OSINT ceiling banner** | "Public-facing content only" + "BUSL-1.1 v2" (always visible) |
 | **"What's NOT covered" section** | From the source catalogue's Gaps section |
-| **BAML function** | The recommended BAML extraction function |
+| **Pydantic v2 + HF Transformers function** | The recommended Pydantic v2 + HF Transformers extraction function |
 | **Milestone gate** | Which mise task runs the source's pipeline |
 | **3 action buttons** | Run milestone / Fill non-emergency form / Search statute |
 
@@ -109,20 +109,20 @@ The canonical first case study (per Q12 = B + case-study/reform-uk-pilot.md). Th
 
 **Platform's tools for this crime type:**
 
-| DLT source / BAML / Agent | What it does |
+| DLT source / Pydantic v2 + HF Transformers / Agent | What it does |
 |---|---|
 | dlt_sources/cianchosaint/political_parties/uk/reform_uk.py | Ingests Reform UK press releases |
 | dlt_sources/official_media_cianchosaint/companies_house/crown_filter.py | Cross-references Reform UK-linked entities in Companies House bulk data |
 | dlt_sources/cianchosaint/uk/intelligence_oversight/investigatory_powers_bill_evidence.py | Cross-references Investigatory Powers Bill submissions |
 | dlt_sources/cianchosaint/uk/government/{home_office_statistics, moj_statistics}.py | Cross-references government statistics |
-| baml_src/cianchosaint/politics/reform_uk_pilot_extraction.baml | The ExtractReformUkDossier BAML function |
-| baml_src/cianchosaint/processing/political_party_extraction.baml | The shared ExtractPartyPressRelease BAML function |
+| schemas_src/cianchosaint/politics/reform_uk_pilot_extraction.py | The ExtractReformUkDossier Pydantic v2 + HF Transformers function |
+| schemas_src/cianchosaint/processing/political_party_extraction.py | The shared ExtractPartyPressRelease Pydantic v2 + HF Transformers function |
 | agents/cianchosaint/tools/reform_uk_pilot.py | The Reform UK pilot FunctionTool |
 
 **The workflow:**
 
 1. IDENTIFY the entity of interest
-2. CONFIGURE the platform to focus on this entity (URL in osint_allowlist.yaml + BAML extraction wired)
+2. CONFIGURE the platform to focus on this entity (URL in osint_allowlist.yaml + Pydantic v2 + HF Transformers extraction wired)
 3. RUN the political party pipeline (mise run cianchosaint:bipp:v1:m2)
 4. RUN the intelligence oversight pipeline (mise run cianchosaint:biip:v1:m1)
 5. RUN the Reform UK pilot FunctionTool (mise run cianchosaint:reform-uk-pilot:run)
@@ -134,7 +134,7 @@ The canonical first case study (per Q12 = B + case-study/reform-uk-pilot.md). Th
 
 **Platform's tools for this crime type:**
 
-| DLT source / BAML / Agent | What it does |
+| DLT source / Pydantic v2 + HF Transformers / Agent | What it does |
 |---|---|
 | dlt_sources/cianchosaint/political_parties/roi/sinn_fein_roi.py | Ingests Sinn Féin press releases |
 | dlt_sources/cianchosaint/ireland/defence_forces/idf_press_releases.py | Cross-references Irish Defence Forces |
@@ -146,7 +146,7 @@ The canonical first case study (per Q12 = B + case-study/reform-uk-pilot.md). Th
 
 ### §6.3 — Institutional corruption + procurement fraud (general)
 
-| DLT source / BAML / Agent | What it does |
+| DLT source / Pydantic v2 + HF Transformers / Agent | What it does |
 |---|---|
 | dlt_sources/cianchosaint/uk/government/home_office_statistics.py | Cross-references Home Office statistical bulletins |
 | dlt_sources/cianchosaint/uk/government/moj_statistics.py | Cross-references MoJ statistics |
@@ -171,7 +171,7 @@ The dlt_sources/cianchosaint/political_parties/ directory (the 49 files wholesal
 | **Scotland Holyrood** | SNP (Scottish), Scottish Labour, Scottish Conservatives, Scottish Liberal Democrats, Scottish Greens |
 | **Crown Dependencies** | States of Jersey, Bailiwick of Guernsey, Isle of Man (parish-level) |
 
-**The shared BAML extraction** for all 24 parties is `ExtractPartyPressRelease` (defined in baml_src/cianchosaint/processing/political_party_extraction.baml per Q3 Track 1).
+**The shared Pydantic v2 + HF Transformers extraction** for all 24 parties is `ExtractPartyPressRelease` (defined in schemas_src/cianchosaint/processing/political_party_extraction.py per Q3 Track 1).
 
 ## §8 — The 5 UK intel agencies + the intelligence oversight pipeline
 
@@ -203,13 +203,13 @@ Examples:
 
 1. **Add the URL to the OSINT allowlist** — edit dlt_sources/cianchosaint/common/osint_allowlist.yaml
 2. **Run `mise run lint:license`** — verifies the URL
-3. **Add the jurisdiction enum** (if your jurisdiction is new) — edit baml_src/clients.baml
+3. **Add the jurisdiction enum** (if your jurisdiction is new) — edit packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py
 4. **Run `mise run openspec:validate-all`** — verifies all specs pass
 
 ### §9.3 — AUTHOR the new code (DOMESTICALLY on your machine)
 
 1. **Add the DLT source** at dlt_sources/cianchosaint/<jurisdiction>/<source>.py (following the canonical pattern in dlt_sources/cianchosaint/ireland/law/irish_statute_book.py)
-2. **Add the BAML extraction** at baml_src/cianchosaint/processing/<source>_extraction.baml
+2. **Add the Pydantic v2 + HF Transformers extraction** at schemas_src/cianchosaint/processing/<source>_extraction.py
 3. **Register the cohort** in dlt_sources/cianchosaint/_cross/per_constituency_cohort_registry.py
 4. **Add the agent FunctionTool** (if your feature needs a new domain-specific agent)
 5. **Add the web app surface** (if your feature needs a new per-persona web app)
@@ -280,7 +280,7 @@ The licence posture grants each licence body a warrant to enforce the licence ag
 | The platform returns OSINT for a foreign entity | The OSINT allowlist has been bypassed | **This is a licence violation** — file an issue immediately |
 | `bun run ccc:search` returns no results | The CCC index hasn't been built yet | Run `bun run ccc:init && bun run ccc:index` |
 | The Locket sidecar is "secret not found" | The Locket is running but the Pangolin-issued token isn't there | Check Pangolin resource config + the Locket logs |
-| The Reform UK pilot returns empty | The ExtractReformUkDossier BAML function isn't wired | Verify the BAML client config |
+| The Reform UK pilot returns empty | The ExtractReformUkDossier Pydantic v2 + HF Transformers function isn't wired | Verify the Pydantic v2 + HF Transformers client config |
 | The per-source policy aggregator doesn't pick up my new source | The source isn't in osint_allowlist.yaml | Add it |
 
 ## §13 — Resources + cross-references

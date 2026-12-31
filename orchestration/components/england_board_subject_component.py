@@ -22,7 +22,7 @@ class EnglandBoardSubjectComponent(BIEPSubjectComponent):
     build_defs() via the registry query, not via a subject_slug the YAML
     never actually sets — so subject_slug/qualification_level are optional
     here, and the richer BIEP-v2-era descriptive fields the YAML carries
-    (baml_function, source_asset, partition_strategy, asset_check_kind,
+    (structured_function, source_asset, partition_strategy, asset_check_kind,
     namespace_pattern, cocoindex_app, cognify_dataset, automation_cron,
     dagster_group_name_prefix) are accepted and stored for forward
     compatibility but not yet consumed by build_defs() — deliberately not
@@ -35,7 +35,7 @@ class EnglandBoardSubjectComponent(BIEPSubjectComponent):
         exam_board: str | None = None,
         subject_slug: str | None = None,
         qualification_level: str = "gcse",
-        baml_function: str | None = None,
+        structured_function: str | None = None,
         source_asset: str | None = None,
         source_assets: list[str] | None = None,
         partition_strategy: str | None = None,
@@ -69,7 +69,7 @@ class EnglandBoardSubjectComponent(BIEPSubjectComponent):
         self.grouping = grouping
         self.subject_slug = subject_slug
         self.qualification_level = qualification_level
-        self.baml_function = baml_function
+        self.structured_function = structured_function
         self.source_asset = source_asset
         self.source_assets = source_assets
         self.partition_strategy = partition_strategy

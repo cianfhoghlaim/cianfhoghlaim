@@ -1,6 +1,6 @@
 # `sruth/` — Bounded Domain Verticals
 
-`sruth/` houses the strictly isolated domain streams that share the root Cianfhoghlaim data, ML, web, and infrastructure substrate (`packages/*`, `baml_src/_shared/`, `web/packages/*`, `bonneagar/`) without coupling to one another.
+`sruth/` houses the strictly isolated domain streams that share the root Cianfhoghlaim data, ML, web, and infrastructure substrate (`packages/*`, `schemas_src/_shared/`, `web/packages/*`, `bonneagar/`) without coupling to one another.
 
 ## Active Verticals
 
@@ -15,7 +15,7 @@
 
 ## Isolation Contract
 
-1. **No Cross-`sruth` Imports**: Code inside `sruth/<flow_A>/` **must never** import directly from `sruth/<flow_B>/`. Promote shared types or helpers into `baml_src/_shared/`, `packages/*`, or `web/packages/*`.
+1. **No Cross-`sruth` Imports**: Code inside `sruth/<flow_A>/` **must never** import directly from `sruth/<flow_B>/`. Promote shared types or helpers into `schemas_src/_shared/`, `packages/*`, or `web/packages/*`.
 2. **Per-Vertical `GEMINI.md`**: Every vertical maintains a concise `GEMINI.md` (`< 24 KB`), validated by `python3 scripts/_antigravity_validate.py`.
 3. **Zero-Egress Vaults**: Private vault corpora in `stedding/{identity,dlithe_vault,chosaint_vault}/` must route exclusively to Local Unsloth Studio Gemma 4 (`http://localhost:8888/v1`).
 

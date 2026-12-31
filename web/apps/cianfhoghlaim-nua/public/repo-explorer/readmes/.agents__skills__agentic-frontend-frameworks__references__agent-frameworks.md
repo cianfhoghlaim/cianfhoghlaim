@@ -2,13 +2,13 @@
 title: "Agent Documentation — Canonical Index"
 domain: agents
 status: stable
-description: "Consolidated canonical index of all agent-related documentation: frameworks, browser automation, BAML extraction, and MCP servers."
+description: "Consolidated canonical index of all agent-related documentation: frameworks, browser automation, Pydantic v2 + HF Transformers extraction, and MCP servers."
 supersedes:
   - docs/CURRICULUM-AND-BIEP.md
 entities:
   - AgentFramework
   - BrowserAutomation
-  - BAMLSchema
+  - StructuredSchema
   - MCPServer
 related_skills:
   - .agents/skills/agno/SKILL.md
@@ -23,7 +23,7 @@ ccc_query_hints:
   - "agent framework documentation"
   - "agent orchestration patterns"
   - "browser automation Stagehand"
-  - "BAML schema Irish education"
+  - "Pydantic v2 + HF Transformers schema Irish education"
   - "MCP server setup"
 last_reviewed: 2026-06-06
 truth: partial
@@ -38,9 +38,9 @@ This directory contains the consolidated canonical documentation for all agent-r
 
 | File | Description |
 |---|---|
-| [agent-frameworks.md](./agent-frameworks.md) | Agno, Google ADK, CopilotKit, Convex, Pydantic AI, durable execution (Restate/DBOS), A2UI, and the Irish Education Platform blueprint |
+| [agent-frameworks.md](./agent-frameworks.md) | Agno, Google ADK, CopilotKit, Convex, Google ADK + google-genai, durable execution (Restate/DBOS), A2UI, and the Irish Education Platform blueprint |
 | [browser-automation.md](./browser-automation.md) | Browserbase, Stagehand V3, Smolagents+Firecrawl deep research, CDP screenshot capture, multi-agent scraping pipelines |
-| [baml-extraction.md](./baml-extraction.md) | BAML fundamentals, Irish education schemas (Primary/Junior/Senior Cycle), DuckDB/Dragonfly integration, dynamic TypeBuilder, self-healing pipelines |
+| [pydantic-structured-extraction.md](./pydantic-structured-extraction.md) | Pydantic v2 + HF Transformers fundamentals, Irish education schemas (Primary/Junior/Senior Cycle), DuckDB/Dragonfly integration, dynamic TypeBuilder, self-healing pipelines |
 | [mcp-servers.md](./mcp-servers.md) | MCP protocol specification, Python/TypeScript SDKs, Claude Code integration, x402 payments, Better Auth, MCP-UI/Gradio/Evidence, security best practices |
 
 ## Entity Map
@@ -50,16 +50,16 @@ AgentFramework ──┬── Agno (AgentOS, A2A, Teams)
                  ├── Google ADK (Sequential, Loop, Parallel, Coordinator)
                  ├── CopilotKit (useCopilotAction, useCoAgent, AG-UI)
                  ├── Convex (Agent component, MCP server)
-                 ├── Pydantic AI (AG-UI, Gateway, Logfire)
+                 ├── Google ADK + google-genai (AG-UI, Gateway, Logfire)
                  └── DurableExecution (Restate, DBOS)
 
 BrowserAutomation ──┬── Browserbase (CDP, stealth, proxies)
                     ├── Stagehand V3 (act, extract, observe, agent)
                     └── Firecrawl (agent API, MCP tools)
 
-BAMLSchema ──┬── IrishEducation (Primary, Junior Cycle, Senior Cycle)
+StructuredSchema ──┬── IrishEducation (Primary, Junior Cycle, Senior Cycle)
              ├── DynamicTypeBuilder (runtime schema generation)
-             └── SelfHealingPipeline (Cognee → BAML generation)
+             └── SelfHealingPipeline (Cognee → Pydantic v2 + HF Transformers generation)
 
 MCPServer ──┬── Protocol (JSON-RPC 2.0, transports, auth)
             ├── Integrations (Claude, Agno, Dagger, x402)

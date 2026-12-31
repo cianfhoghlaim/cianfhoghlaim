@@ -7,7 +7,7 @@ I just shipped my submission to the **Google All Things Agentic Hackathon 2026**
 
 ## What it does
 
-The headline: the **LC/JC certificate pipeline** takes a learner_id + subject + stage and produces a 1200×850 NCCA-cited certificate via a 7-stage pipeline (BAML extract → decompose outcomes → pull exam paper + marking scheme → RAG over the NCCA policy corpus via LanceDB + FalkorDB → FIBO background → PIL compose → save to MasteryLedger).
+The headline: the **LC/JC certificate pipeline** takes a learner_id + subject + stage and produces a 1200×850 NCCA-cited certificate via a 7-stage pipeline (Pydantic v2 + HF Transformers extract → decompose outcomes → pull exam paper + marking scheme → RAG over the NCCA policy corpus via LanceDB + FalkorDB → FIBO background → PIL compose → save to MasteryLedger).
 
 The bonus: a **280-cell asset-comparison leaderboard** that compares 7 image-gen backends (FIBO + DiffusionGemma + FLUX.1-schnell + FLUX.2-dev + Gemini 2.5 Flash Image + Imagen 3 + Imagen 4) on 8 NCCA LC subjects × 5 topics each.
 
@@ -20,7 +20,7 @@ The bonus: a **280-cell asset-comparison leaderboard** that compares 7 image-gen
 - **Imagen 3** + **Imagen 4** (Vertex AI)
 - **FLUX.1-schnell** + **FLUX.2-dev** (InvokeAI)
 - **FIBO** (JSON-native ComfyUI)
-- **BAML** (structured extraction)
+- **Pydantic v2 + HF Transformers** (structured extraction)
 - **CocoIndex** + **LanceDB** + **FalkorDB** (MasteryLedger 4-backend)
 - **DuckDB** + **MotherDuck**
 - **Convex** (13 tables)
@@ -45,4 +45,4 @@ The notebooks ARE the demo. Each walks through a specific pipeline + the Google 
 - **Cloud Run**: <live URL goes here>
 - **5 HF Spaces**: https://huggingface.co/cianfhoghlaim
 
-#AllThingsAgenticHackathon #GoogleADK #Gemini #Gemma4 #DiffusionGemma #FLUX #FIBO #Imagen4 #BAML #CocoIndex #LanceDB #FalkorDB #DuckDB #Convex #TanStack #CopilotKit #AGUI #CloudRun #HuggingFace
+#AllThingsAgenticHackathon #GoogleADK #Gemini #Gemma4 #DiffusionGemma #FLUX #FIBO #Imagen4 #Pydantic v2 + HF Transformers #CocoIndex #LanceDB #FalkorDB #DuckDB #Convex #TanStack #CopilotKit #AGUI #CloudRun #HuggingFace

@@ -12,7 +12,7 @@
 
 Connects to `data/bi_ep/extracted_syllabi.sqlite` (the `processed_inscope`
 table written by `scripts/process_inscope_pdfs.py`) and visualises the
-end-to-end Docling → → BAML → → embedding chain over the 97 in-scope PDFs.
+end-to-end Docling → → Pydantic v2 → → embedding chain over the 97 in-scope PDFs.
 
 Run the processor first:
   uv run python scripts/process_inscope_pdfs.py --all
@@ -36,7 +36,7 @@ def _intro() -> None:
         87 LC English + 1 sample). Each row is one PDF that ran through:
 
         1. **Docling** — PDF → Markdown (preserves NCCE row × column grids)
-        2. **BAML** — `ExtractCurriculumSyllabus` / `ExtractMathsSyllabus` /
+        2. **Pydantic v2** — `ExtractCurriculumSyllabus` / `ExtractMathsSyllabus` /
            `ExtractCSLearningGraph` / `ExtractPedagogyPrinciples` (per subject)
         3. **Embedding** — `BAAI/bge-m3` (1024-d, offline)
 
@@ -47,7 +47,7 @@ def _intro() -> None:
 
         - **Layout**: Docling
         - **OCR fallback**: `gemma-4-26b-a4b-vision` (llama-swap)
-        - **BAML extraction**: `gemini-3.5-flash` (Vertex AI)
+        - **Pydantic v2 extraction**: `gemini-3.5-flash` (Vertex AI)
         - **Embedding**: `BAAI/bge-m3` (1024-d)
         """
     )
@@ -62,15 +62,15 @@ def _connect(mo) -> None:
     db_path = pathlib.Path("data/bi_ep/extracted_syllabi.sqlite")
     if not db_path.exists():
         mo.md(
-            f"**No SQLite DB at `{db_path}`. Run `make baml` + `scripts/process_inscope_pdfs.py --all` first.**"
+            f"**No SQLite DB at `{db_path}`. Run `make structured` + `scripts/process_inscope_pdfs.py --all` first.**"
         )
         return None, None
     con = sqlite3.connect(str(db_path))
     rows = con.execute(
-        "SELECT pdf_path, jurisdiction, subject, baml_function, "
+        "SELECT pdf_path, jurisdiction, subject, extractor_function, "
         "processing_ms, extracted_at FROM processed_inscope ORDER BY processing_ms DESC"
     ).fetchall()
-    cols = ["pdf_path", "jurisdiction", "subject", "baml_function", "processing_ms", "extracted_at"]
+    cols = ["pdf_path", "jurisdiction", "subject", "extractor_function", "processing_ms", "extracted_at"]
     con.close()
     return rows, cols
 
@@ -89,7 +89,7 @@ def _scatter(mo, rows) -> None:
     if not rows:
         return
     by_subject: dict[str, list[float]] = {}
-    for pdf_path, jurisdiction, subject, _baml, ms, _at in rows:
+    for pdf_path, jurisdiction, subject, _structured, ms, _at in rows:
         by_subject.setdefault(subject or "?", []).append(ms)
     fig = go.Figure()
     for subject, mss in sorted(by_subject.items()):
@@ -107,7 +107,7 @@ def _counts(mo, rows) -> None:
     if not rows:
         return
     counts: dict[str, int] = {}
-    for _pdf_path, jurisdiction, _subject, _baml, _ms, _at in rows:
+    for _pdf_path, jurisdiction, _subject, _structured, _ms, _at in rows:
         counts[jurisdiction] = counts.get(jurisdiction, 0) + 1
     mo.md(
         "## Counts by jurisdiction\n\n"

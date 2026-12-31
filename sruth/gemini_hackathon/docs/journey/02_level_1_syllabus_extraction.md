@@ -1,6 +1,6 @@
 # Level 1 — Syllabus extraction
 
-> **BAML `ExtractCurriculumSyllabus` → Vertex AI embeddings → Firestore
+> **Pydantic v2 + HF Transformers `ExtractCurriculumSyllabus` → Vertex AI embeddings → Firestore
 > `FindNearest`.** The 4-node Workflow runs end-to-end and writes the
 > subject's learning outcomes into your Vector Search index.
 
@@ -8,7 +8,7 @@ The 4-node ADK 2 Workflow (per `adk2-tutorial/L1_graph_basics/workflow.py`
 + `gemini_hackathon/agents/workflows/pillar1_grading.py`):
 
 ```
-START -> fetch_syllabus_pdf -> extract_baml -> embed_chunks -> upsert_vector
+START -> fetch_syllabus_pdf -> extract_structured -> embed_chunks -> upsert_vector
 ```
 
 The 2 `#REPLACE-*` markers a workshop participant fills in are inside
@@ -37,7 +37,7 @@ The 2 `#REPLACE-*` markers a workshop participant fills in are inside
 
 | Concept | Source |
 |---|---|
-| **BAML extraction** | The canonical pattern for typed LLM extraction |
+| **Pydantic v2 + HF Transformers extraction** | The canonical pattern for typed LLM extraction |
 | **Vertex AI embeddings** | `gemini-embedding-001` (1536-d, multilingual EN/GA) |
 | **Firestore `FindNearest`** | The Phase 2 dual-backed VectorTarget — Firestore is the default; Vertex AI Vector Search via `VECTOR_BACKEND=vertex` |
 | **Workflow graph** | `Workflow(edges=[(START, fn1, fn2, ..., agent)])` per `adk2-tutorial/L1_graph_basics` |
@@ -54,7 +54,7 @@ By the end of Level 1:
 
 - `setup.sh` run successfully (`GOOGLE_CLOUD_PROJECT` + a venv)
 - `verify.sh` ticked all 8 boxes (incl. the "factory has >=100 Apps" tick)
-- `mise run baml:generate` succeeded (you'll need the BAML client)
+- `mise run schema:check` succeeded (you'll need the Pydantic v2 + HF Transformers client)
 - The corpus has been ingested — run `mise run journey:bootstrap-corpus`
   (offline stub) OR `mise run gcp:ingest-corpus` (real GCS)
 
@@ -82,13 +82,13 @@ python -m journey.scripts.progress \\
 # 5. Move to Level 2 once you see N total_learning_outcomes + chunks_embedded
 ```
 
-## BAML schema (read this before filling in REPLACE-1)
+## Pydantic v2 + HF Transformers schema (read this before filling in REPLACE-1)
 
-The BAML function `b.ExtractCurriculumSyllabus(pdf_text, subject, language)`
-returns an `LCSyllabusDocument` (in `baml_extracts_education/stages/
-leaving_cycle.baml`):
+The Pydantic v2 + HF Transformers function `b.ExtractCurriculumSyllabus(pdf_text, subject, language)`
+returns an `LCSyllabusDocument` (in `schemas_src/extractors/stages/
+leaving_cycle.py`):
 
-```baml
+```python
 class LCSyllabusDocument {
   subject LCSubjectSlug
   language string @description("EN | GA | EN_AND_GA")
@@ -102,7 +102,7 @@ class LCSyllabusDocument {
 
 The `module_topics[].learning_outcomes[]` is what gets chunked + embedded.
 A real codelab participant would:
-  1. Call `b.ExtractCurriculumSyllabus` in `extract_baml` (this is the
+  1. Call `b.ExtractCurriculumSyllabus` in `extract_structured` (this is the
      "agent node" — the only step with an LLM call).
   2. Loop over `module_topics` and embed each LO with the Vertex embedder.
   3. Upsert each embedded chunk via `VectorTarget.upsert_batch`.

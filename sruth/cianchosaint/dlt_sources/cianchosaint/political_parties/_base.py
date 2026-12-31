@@ -37,7 +37,7 @@ source subclasses share:
                            under the Electoral Reform Act 2022 register
                            transition period)
 - ``@dlt.resource``      — ``press_releases`` (the canonical entry point
-                           that downstream BAML extracts against)
+                           that downstream Pydantic v2 extracts against)
 
 Subclasses only need to set the 5 class attributes; the base class
 yields the canonical cohort row + builds the destination pipeline.
@@ -58,15 +58,17 @@ Example::
 from __future__ import annotations
 
 import hashlib
+import json
+import os
 from collections.abc import Iterator
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any, ClassVar
 
 import dlt
 import structlog
 
-import dlt_sources
-from dlt_sources.common.destinations_cianchosaint import get_dlt_destination
+from ...common.destinations_cianchosaint import get_dlt_destination
 
 logger = structlog.get_logger(__name__)
 
@@ -191,12 +193,33 @@ class PoliticalPartyPipelineBase:
     # ----- generator hook -----
 
     def _iter_press_releases(self) -> Iterator[dict[str, Any]]:
-        """Default generator — yields a single seed row.
+        """Default generator — reads cached offline JSONL scrapes first, else yields seed row.
 
-        Subclasses override this to yield the per-party press releases
-        (typically by calling ``self.party_to_row(record)`` over a list
-        of raw records from ``dlt_sources.common.site_crawler``).
+        Checks ``stedding/ingest_queue/politics/party_web/<party_id>/press_releases.jsonl``
+        when present so ``USE_LOCAL_SCRAPES=true`` replays real scraped press releases.
         """
+        party_id = self._require("PARTY_ID")
+        repo_root = Path(__file__).resolve().parents[5]
+        dev_root = repo_root.parent
+        queue_candidates = [
+            dev_root / "stedding" / "ingest_queue" / "politics" / "party_web" / party_id / "press_releases.jsonl",
+            repo_root / "stedding" / "ingest_queue" / "politics" / "party_web" / party_id / "press_releases.jsonl",
+        ]
+        for qpath in queue_candidates:
+            if qpath.exists():
+                yielded = 0
+                for line in qpath.read_text(encoding="utf-8").splitlines():
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        rec = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    yield self.party_to_row(rec)
+                    yielded += 1
+                if yielded > 0:
+                    return
         yield self.party_to_row({
             "source_url": self.SOURCE_BASE,
             "title": f"{self.PARTY_NAME} — seed record",

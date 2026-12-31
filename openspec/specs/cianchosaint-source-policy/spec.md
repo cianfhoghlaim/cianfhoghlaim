@@ -6,9 +6,9 @@
 **per-source context-aware UI** for the cianchosaint platform. It
 aggregates every per-source policy surface (DLT source file +
 OSINT allowlist entry + source-catalogue doc + cohort registry +
-BAML extraction function) into a single unified index keyed by
+Pydantic v2 Structured Output extraction function) into a single unified index keyed by
 `(jurisdiction, source_id)` → `{category, body, jurisdiction,
-OSINT_ceiling, gaps, BAML_function, milestone_gate, last_updated}`.
+OSINT_ceiling, gaps, structured_function, milestone_gate, last_updated}`.
 
 The index is embedded via the canonical `BAAI/bge-m3` (Tier 1)
 embedder, surfaced via the AG-UI `source-policy-view` event,
@@ -24,14 +24,14 @@ British Isles public-sector bodies (per the
 + [`cianchosaint-political-party-pipeline`](../cianchosaint-political-party-pipeline/spec.md)
 + [`cianchosaint-intelligence-agency-pipeline`](../cianchosaint-intelligence-agency-pipeline/spec.md)
 specs). Each source has a unique policy context: jurisdiction,
-category, body, OSINT ceiling, gaps, BAML extraction function,
+category, body, OSINT ceiling, gaps, Pydantic v2 Structured Output extraction function,
 and milestone gate.
 
 Before this capability, the per-source policy context was
 scattered across 5 places: the per-source DLT source file's
 docstring, the OSINT allowlist entries, the per-source policy
 documentation under `docs/source-catalogue/`, the per-constituency
-cohort registry, and the BAML extraction function catalog. There
+cohort registry, and the Pydantic v2 Structured Output extraction function catalog. There
 was no single place where an operator could ask "what is the policy
 for source X?" or where an analyst could read "what does cianchosaint
 NOT cover for source X?".
@@ -48,7 +48,7 @@ The system SHALL provide a per-source policy index that aggregates
 every DLT source + every OSINT allowlist entry + every
 source-catalogue doc into a single unified index keyed by
 `(jurisdiction, source_id)` → `{category, body, jurisdiction,
-OSINT_ceiling, gaps, BAML_function, milestone_gate, last_updated}`.
+OSINT_ceiling, gaps, structured_function, milestone_gate, last_updated}`.
 
 The system SHALL implement this index via:
 
@@ -64,13 +64,13 @@ The system SHALL implement this index via:
    `cocoindex_flows/_shared/_lifespan.py`, and mounts to a new
    LanceDB table `cianchosaint.source_policy_index`.
 
-2. **1 BAML file (the 9th)** at
-   `baml_src/cianchosaint/processing/source_policy_extraction.baml`
+2. **1 Pydantic v2 Structured Output file (the 9th)** at
+   `schemas_src/cianchosaint/processing/source_policy_extraction.py`
    that defines `class SourcePolicy` (jurisdiction, source_id, body,
-   category, osint_ceiling, gaps, baml_function, milestone_gate,
+   category, osint_ceiling, gaps, structured_function, milestone_gate,
    last_updated) + `function ExtractSourcePolicy(input: string) -> SourcePolicy`.
    The function SHALL use the canonical `Primary` named client from
-   `baml_src/clients.baml` (the 4-tier client chain) and SHALL
+   `schemas_src/clients.py` (the 4-tier client chain) and SHALL
    include the conservative-posture fields.
 
 #### Scenario: The source_policy_aggregator reads every DLT source file
@@ -108,13 +108,13 @@ The system SHALL implement this index via:
   `dlt_sources/cianchosaint/_cross/per_constituency_cohort_registry.py`
 - **THEN** the App SHALL extract every `(jurisdiction, vertical,
   source, cohort_id, milestone_gate, extraction_function)` tuple
-- **AND** SHALL populate the `milestone_gate` and `baml_function`
+- **AND** SHALL populate the `milestone_gate` and `structured_function`
   fields of the corresponding `SourcePolicy` row
 
-#### Scenario: The ExtractSourcePolicy BAML function uses the 4-tier client chain
+#### Scenario: The ExtractSourcePolicy Pydantic v2 Structured Output function uses the 4-tier client chain
 
 - **WHEN** the operator inspects
-  `baml_src/cianchosaint/processing/source_policy_extraction.baml`
+  `schemas_src/cianchosaint/processing/source_policy_extraction.py`
 - **THEN** the `ExtractSourcePolicy` function SHALL declare
   `client "openai/o4-mini"` (or a named variant of the 4-tier chain)
 - **AND** SHALL NOT declare a new client
@@ -127,7 +127,7 @@ The system SHALL define the per-source UI contract as:
    `web/packages/ui-kit/src/source-policy-view.ts` — the
    `SourcePolicyView` interface with 10 fields (`type`,
    `timestamp`, `jurisdiction`, `source_id`, `body`, `category`,
-   `osint_ceiling`, `gaps`, `baml_function`, `milestone_gate`). The
+   `osint_ceiling`, `gaps`, `structured_function`, `milestone_gate`). The
    existing `AGUIEvent` union type in
    `web/packages/ui-kit/src/ag-ui-events.ts` SHALL be extended to
    include `SourcePolicyView` (the 5th canonical AG-UI event).
@@ -136,7 +136,7 @@ The system SHALL define the per-source UI contract as:
    `web/packages/db/src/source-policy-schemas.ts` — the
    `sourcePolicyIndex` table with 9 fields (`jurisdiction`,
    `source_id`, `body`, `category`, `osint_ceiling`, `gaps`,
-   `baml_function`, `milestone_gate`, `last_updated`) + the
+   `structured_function`, `milestone_gate`, `last_updated`) + the
    `by_jurisdiction_source` index. The existing default
    `defineSchema({...})` export in `schemas.ts` SHALL be extended to
    register the new table.
@@ -211,7 +211,7 @@ The system SHALL provide per-source documentation at
   policy index
 - **AND** SHALL list every per-source doc
 - **AND** SHALL cross-reference the canonical sources
-  (CocoIndex App + BAML file + AG-UI event + Convex table +
+  (CocoIndex App + Pydantic v2 Structured Output file + AG-UI event + Convex table +
   React component)
 
 #### Scenario: The uk-policing.md covers all 5 UK policing sources
@@ -220,7 +220,7 @@ The system SHALL provide per-source documentation at
 - **THEN** the doc SHALL include a section per source (5 sections
   total) with the 8 per-source fields per section
 - **AND** SHALL cross-reference the corresponding DLT source file +
-  the corresponding BAML extraction function + the corresponding
+  the corresponding Pydantic v2 Structured Output extraction function + the corresponding
   milestone gate
 
 #### Scenario: The political-parties.md covers all 24 political party sources
@@ -229,7 +229,7 @@ The system SHALL provide per-source documentation at
 - **THEN** the doc SHALL include a section per party (24 sections
   total) with the 8 per-source fields per section
 - **AND** SHALL cross-reference the corresponding DLT source file +
-  the corresponding BAML extraction function + the corresponding
+  the corresponding Pydantic v2 Structured Output extraction function + the corresponding
   milestone gate
 
 ## Cross-references
@@ -241,7 +241,7 @@ The system SHALL provide per-source documentation at
 - [`../cianchosaint-per-constituency-dlt-sources/spec.md`](../cianchosaint-per-constituency-dlt-sources/spec.md) — the per-constituency DLT sources
 - [`../cianchosaint-political-party-pipeline/spec.md`](../cianchosaint-political-party-pipeline/spec.md) — the political party pipeline
 - [`../cianchosaint-intelligence-agency-pipeline/spec.md`](../cianchosaint-intelligence-agency-pipeline/spec.md) — the intelligence agency pipeline
-- [`../cianchosaint-baml-schemas/spec.md`](../cianchosaint-baml-schemas/spec.md) — the 8 per-vertical BAML files
+- [`../cianchosaint-structured-schemas/spec.md`](../cianchosaint-structured-schemas/spec.md) — the 8 per-vertical Pydantic v2 Structured Output files
 - [`../cianchosaint-ag-ui-event-types/spec.md`](../cianchosaint-ag-ui-event-types/spec.md) — the 4 canonical AG-UI event types
 - [`../cianchosaint-convex-schemas/spec.md`](../cianchosaint-convex-schemas/spec.md) — the 6 canonical Convex tables
 - [`../cianchosaint-source-catalogue/spec.md`](../cianchosaint-source-catalogue/spec.md) — the 17-domain British Isles source catalogue

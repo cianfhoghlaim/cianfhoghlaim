@@ -6,7 +6,7 @@ Wraps `student_secondary_workflow` (Pillar 1, ADK 2): homework_tracker → cba_p
 Reference surfaces:
 - agents/workflows/student_secondary_workflow.py
 - dlt_sources/british_isles/ireland/junior_cycle/
-- baml_src/british_isles/ireland/k12/jc_subject_extraction.baml
+- schemas_src/british_isles/ireland/k12/jc_subject_extraction.py
 
 Run with:
     uv run marimo edit notebooks/_shared/k12/walkthroughs/student_jc_dashboard.py

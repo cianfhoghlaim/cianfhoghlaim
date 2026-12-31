@@ -46,21 +46,21 @@ deployed path.
 - **THEN** the App SHALL use the Vertex AI embedder (the production path)
 - **AND** if Vertex AI creds are missing, the App SHALL fail loudly with a descriptive error
 
-### Requirement: BAML extract chain SHALL be runnable offline via `BAML_TEST_MODE=true`
-The system SHALL meet the requirement: BAML extract chain SHALL be runnable offline via `BAML_TEST_MODE=true`.
+### Requirement: Pydantic v2 Structured Output extract chain SHALL be runnable offline via `structured_TEST_MODE=true`
+The system SHALL meet the requirement: Pydantic v2 Structured Output extract chain SHALL be runnable offline via `structured_TEST_MODE=true`.
 
-The BAML client SHALL honour the `BAML_TEST_MODE=true` env var. When
+The Pydantic v2 Structured Output client SHALL honour the `structured_TEST_MODE=true` env var. When
 set, the client SHALL use the canonical `TestMock` client (already
-wired in `baml_extracts/clients.baml`) so the 5 LC6 extraction
+wired in `structured_extracts/clients.py`) so the 5 LC6 extraction
 functions (`ExtractCurriculumSyllabus`, `ExtractExamPaperLayout`,
 `ExtractMarkingSchemeGuideline`, `ExtractCrossLinguisticConcept`,
 `ExtractSyllabusDiagram`) return deterministic stub-shaped output.
 The downstream App (`cocoindex_flows.education.lc6_extraction_app`)
 SHALL write the extracted rows to `data/bi_ep/extracted_syllabi.sqlite`.
 
-#### Scenario: `BAML_TEST_MODE=true uv run python -m cocoindex_flows.education.lc6_extraction_app --subject mathematics --language en`
+#### Scenario: `structured_TEST_MODE=true uv run python -m cocoindex_flows.education.lc6_extraction_app --subject mathematics --language en`
 
-- **WHEN** the user runs the LC6 extraction App with `BAML_TEST_MODE=true`
+- **WHEN** the user runs the LC6 extraction App with `structured_TEST_MODE=true`
 - **THEN** the App SHALL run end-to-end without raising
 - **AND** `data/bi_ep/extracted_syllabi.sqlite` SHALL contain ≥1 row in `extracted_syllabi`
 - **AND** no network egress SHALL be required
@@ -83,8 +83,8 @@ The 3 tests SHALL be:
    `EMBED_BACKEND=sentence_transformers`, runs
    `junior_cycle_embedding` once, and asserts the LanceDB table
    exists at `data/lancedb/gemini_hackathon.lance`.
-3. `tests/baml/test_extract_chain_offline.py` — sets
-   `BAML_TEST_MODE=true`, runs `lc6_extraction_app` for
+3. `tests/structured-output/test_extract_chain_offline.py` — sets
+   `structured_TEST_MODE=true`, runs `lc6_extraction_app` for
    `mathematics/en`, and asserts the SQLite output has ≥1 row.
 
 When the optional deps (`lancedb`, `sentence-transformers`) are not
@@ -101,7 +101,7 @@ pytest skip message — not fail.
 The system SHALL meet the requirement: `docs/LOCAL_DEV.md` SHALL document the Local data plane section.
 
 The `docs/LOCAL_DEV.md` SHALL contain a "Local data plane" section
-that documents the 3 data-plane caveats (DuckDB, LanceDB, BAML
+that documents the 3 data-plane caveats (DuckDB, LanceDB, Pydantic v2 Structured Output
 offline) and the 3 `make` targets (`dlt-smoke-all`,
 `cocoindex-update`, `ncce-extract`) operators use to verify the
 pipeline end-to-end.

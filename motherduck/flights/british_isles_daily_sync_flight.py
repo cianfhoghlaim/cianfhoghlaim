@@ -1,6 +1,6 @@
 """MotherDuck Flight: british_isles_daily_sync_flight.
 
-Daily BAML backfill for the British Isles parity layer
+Daily Pydantic v2 backfill for the British Isles parity layer
 (Scotland / Wales / England / Northern Ireland + 3 Crown Dependencies).
 """
 from __future__ import annotations
@@ -15,7 +15,7 @@ FLIGHT_TIMEZONE = "UTC"
 
 
 def build_british_isles_daily_sync_flight() -> None:
-    """Daily BAML backfill for the BIEP parity layer."""
+    """Daily Pydantic v2 backfill for the BIEP parity layer."""
     run_flight(
         name=FLIGHT_NAME,
         cron=FLIGHT_CRON,

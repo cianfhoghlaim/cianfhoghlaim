@@ -10,7 +10,7 @@ The Irish Junior Cycle (NCCA, 2014 + Framework 2024 refresh)
 covers ~21 subjects (English, Gaeilge, Mathematics, Science,
 History, Geography, CSPE, SPHE, PE, + ~12 optional subjects)
 across 3 years (1st Year → 3rd Year / JCPA). This adapter
-cognifies the BAML-extracted ``JCLearningOutcome`` rows into
+cognifies the Pydantic v2-extracted ``JCLearningOutcome`` rows into
 the ``oideachais_junior_cycle`` Cognee dataset with 6 edge
 types:
 
@@ -67,12 +67,12 @@ async def cognify_junior_cycle_rows(
     *,
     locale: str = "en",
 ) -> dict[str, Any]:
-    """Cognify a batch of BAML-extracted JCLearningOutcome rows.
+    """Cognify a batch of Pydantic v2-extracted JCLearningOutcome rows.
 
     Parameters
     ----------
     rows
-        A list of dicts. Expected shape is the BAML-extracted
+        A list of dicts. Expected shape is the Pydantic v2-extracted
         ``JCLearningOutcome`` row produced by
         ``cianfhoghlaim.dlt.british_isles.ireland.education.stages.junior_cycle``.
     locale

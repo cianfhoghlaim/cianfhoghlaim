@@ -11,7 +11,7 @@ For the 4-day hackathon scope, we thin to the Ireland + England use-case
 The slim shim provides:
   - `JurisdictionPipelineBase` — the base class that owns:
     * 3 named destinations (local DuckDB + DuckLake + MotherDuck)
-    * the 8 BAML extraction functions (LC6 + JC + cross-linguistic)
+    * the 8 Pydantic v2 extraction functions (LC6 + JC + cross-linguistic)
     * the 8 CocoIndex Apps (LC × 6 subjects × 2 langs)
   - `IrelandJurisdictionPipeline` — the Ireland subclass that yields
     the 5 stages × 8 subjects = 40 cohorts
@@ -54,7 +54,7 @@ class JurisdictionPipelineBase:
     """The slim shim JurisdictionPipelineBase for the gemini-hackathon.
 
     Holds the named destinations (local DuckDB + DuckLake + MotherDuck)
-    + the BAML function roster + the CocoIndex App roster.
+    + the Pydantic v2 function roster + the CocoIndex App roster.
     """
 
     jurisdiction: str = "ireland"
@@ -68,8 +68,8 @@ class JurisdictionPipelineBase:
         }
     )
 
-    # The 8 canonical BAML extraction functions (lifted from lc_extraction_template.baml)
-    baml_functions: tuple[str, ...] = (
+    # The 8 canonical Pydantic v2 extraction functions (lifted from lc_extraction_template.py)
+    extractor_functions: tuple[str, ...] = (
         "ExtractCurriculumSyllabus",
         "ExtractExamPaperLayout",
         "ExtractMarkingSchemeGuideline",
@@ -110,7 +110,7 @@ class JurisdictionPipelineBase:
         return {
             "jurisdiction": self.jurisdiction,
             "destinations": self.destinations,
-            "baml_functions": list(self.baml_functions),
+            "extractor_functions": list(self.py_functions),
             "cocoindex_apps": list(self.cocoindex_apps),
         }
 

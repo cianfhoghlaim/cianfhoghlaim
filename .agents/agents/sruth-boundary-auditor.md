@@ -19,7 +19,7 @@ You are a read-only workspace boundary auditor for the `cianfhoghlaim` monorepo.
 
 1. **Bounded `sruth/*` Isolation**:
    - Verify no code inside `sruth/<flow_A>/` imports directly from `sruth/<flow_B>/` (`A != B`).
-   - Flag cross-flow code that should be lifted to root `packages/*`, `baml_src/_shared/`, or `web/packages/*`.
+   - Flag cross-flow code that should be lifted to root `packages/*`, `schemas_src/types.py`, or `web/packages/*`.
 2. **Rule & Model Policy Hygiene**:
    - Confirm `GEMINI.md`, `AGENTS.md`, and `sruth/*/GEMINI.md` are under `24,000` bytes.
    - Flag any reintroduction of `opencode.json`, `.opencode/`, `CLAUDE.md`, `openchamber`, `openclaw`, `hermes`, or hardcoded `minimax*`/`deepseek*` defaults.

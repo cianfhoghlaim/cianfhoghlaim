@@ -2,7 +2,7 @@
 
 Class B 0-pixel prose source (`shippable = false`): pulls Wikisource / local
 cache passages via `site_crawler` (`USE_LOCAL_SCRAPES=true` supported) and
-extracts typed prose descriptors via `baml_client` (`ExtractProseDescriptor`).
+extracts typed prose descriptors via `structured_client` (`ExtractProseDescriptor`).
 """
 from __future__ import annotations
 
@@ -72,7 +72,7 @@ def _use_local_scrapes() -> bool:
 )
 def wheel_of_time_passage_descriptors(
     passages: Sequence[dict[str, Any]] | None = None,
-    use_baml: bool = False,
+    use_structured: bool = False,
 ) -> Iterator[dict[str, Any]]:
     """Yield one typed prose descriptor row per Wheel of Time passage."""
     selected = tuple(passages) if passages is not None else _V1_PASSAGES
@@ -85,9 +85,9 @@ def wheel_of_time_passage_descriptors(
         excerpt = (page.markdown or f"Passage: {passage['title']}")[:4000]
 
         record: dict[str, Any] | None = None
-        if use_baml and not _use_local_scrapes():
+        if use_structured and not _use_local_scrapes():
             try:
-                from baml_client.sync_client import b
+                from schemas_src import extractors as b
 
                 extract_fn = getattr(b, "ExtractProseDescriptor", None)
                 if callable(extract_fn):
@@ -134,10 +134,10 @@ def wheel_of_time_passage_descriptors(
 @dlt.source(name="wheel_of_time_prose")
 def wheel_of_time_prose_source(
     passages: Sequence[dict[str, Any]] | None = None,
-    use_baml: bool = False,
+    use_structured: bool = False,
 ):
     """Canonical `@dlt.source` wrapper for Wheel of Time prose descriptors."""
-    return wheel_of_time_passage_descriptors(passages=passages, use_baml=use_baml)
+    return wheel_of_time_passage_descriptors(passages=passages, use_structured=use_structured)
 
 
 __all__ = [

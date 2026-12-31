@@ -15,6 +15,6 @@
 
 ## Downstream Wiring
 
-- **Extraction & Crosswalks:** `baml_src/` typed extractors + `meaisinfhoghlaim/` PDF/OCR factory + `cocoindex_flows/` incremental embedding flows.
+- **Extraction & Crosswalks:** `schemas_src/` typed extractors + `meaisinfhoghlaim/` PDF/OCR factory + `cocoindex_flows/` incremental embedding flows.
 - **Orchestration & Storage:** `orchestration/` Dagster L1–L3 assets → DuckLake / DuckDB + LanceDB (offline-first `USE_LOCAL_SCRAPES=true`, idempotent `write_disposition="merge"`).
 - **Public Demo:** Feeds `/demo#education` (8-subnation coverage & cross-jurisdiction crosswalks) and `/repo?path=dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland`.

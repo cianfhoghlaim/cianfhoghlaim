@@ -7,13 +7,13 @@ that loads from the gemini_hackathon data lake (W5), not from a
 hardcoded dictionary.
 
 Assets:
-  - fibo_configs: Generate FIBO JSON from curriculum concepts (BAML-driven)
+  - fibo_configs: Generate FIBO JSON from curriculum concepts (Pydantic v2-driven)
   - generated_images: Generate images from FIBO JSON configs (Flux + Unsloth + LiteLLM)
   - fibo_configs_from_syllabus_diagrams: Generate FIBO JSON from REAL
     extracted SyllabusDiagram records (see its own docstring below)
   - generated_certificate: LC/JC certificate background (W14 — the showcase)
 
-The real lifecycle (OCR → BAML extract → CocoIndex embed → FIBO generate
+The real lifecycle (OCR → Pydantic v2 extract → CocoIndex embed → FIBO generate
 → validate → push to HF Hub) is wired in W5 (data pipeline) + W10
 (FIBO image gen) + W14 (certificate pipeline).
 

@@ -1,4 +1,4 @@
-"""4-stage BAML -> CocoIndex 1.4 extraction & 768-d EmbeddingGemma 2 vector writer."""
+"""4-stage Pydantic v2 -> CocoIndex 1.4 extraction & 768-d EmbeddingGemma 2 vector writer."""
 
 from __future__ import annotations
 
@@ -8,11 +8,11 @@ from typing import Any
 from .._shared.embedder import EmbedderConfig, EmbeddingGemma2Embedder
 
 try:
-    from baml_client import b
+    from schemas_src import extractors as b
 
-    _HAS_BAML = True
+    _HAS_STRUCTURED_SCHEMAS = True
 except ImportError:
-    _HAS_BAML = False
+    _HAS_STRUCTURED_SCHEMAS = False
     b = None  # type: ignore[assignment]
 
 
@@ -37,8 +37,8 @@ async def lc_extract_chunk(
     target_table: Any | None = None,
 ) -> dict[str, Any]:
     """Extract an LC chunk via `b.ExtractCurriculumSyllabus` and embed via EmbeddingGemma 2."""
-    if not _HAS_BAML:
-        return {"error": "baml-py not installed"}
+    if not _HAS_STRUCTURED_SCHEMAS:
+        return {"error": "cianfhoghlaim-structured-output not installed"}
 
     try:
         result = b.ExtractCurriculumSyllabus(
@@ -85,11 +85,11 @@ async def jc_extract_chunk(
     target_table: Any | None = None,
 ) -> dict[str, Any]:
     """Extract a JC chunk via `b.ExtractJuniorCycleCurriculum` and embed via EmbeddingGemma 2."""
-    if not _HAS_BAML:
-        return {"error": "baml-py not installed"}
+    if not _HAS_STRUCTURED_SCHEMAS:
+        return {"error": "cianfhoghlaim-structured-output not installed"}
 
     try:
-        from baml_client.types import JCSubjectSlug
+        from schemas_src.types import JCSubjectSlug
 
         try:
             subject_arg: Any = JCSubjectSlug[subject.upper()]
@@ -141,11 +141,11 @@ async def alevel_extract_chunk(
     target_table: Any | None = None,
 ) -> dict[str, Any]:
     """Extract an A-Level chunk via `b.ExtractALevelCurriculumSyllabus` and embed via EmbeddingGemma 2."""
-    if not _HAS_BAML:
-        return {"error": "baml-py not installed"}
+    if not _HAS_STRUCTURED_SCHEMAS:
+        return {"error": "cianfhoghlaim-structured-output not installed"}
 
     try:
-        from baml_client.types import ALevelExamBoard, ALevelSubjectSlug
+        from schemas_src.types import ALevelExamBoard, ALevelSubjectSlug
 
         try:
             subject_arg: Any = ALevelSubjectSlug[subject.upper()]
@@ -204,11 +204,11 @@ async def gcse_extract_chunk(
     target_table: Any | None = None,
 ) -> dict[str, Any]:
     """Extract a GCSE chunk via `b.ExtractGCSECurriculumSyllabus` and embed via EmbeddingGemma 2."""
-    if not _HAS_BAML:
-        return {"error": "baml-py not installed"}
+    if not _HAS_STRUCTURED_SCHEMAS:
+        return {"error": "cianfhoghlaim-structured-output not installed"}
 
     try:
-        from baml_client.types import GCSEExamBoard, GCSESubjectSlug
+        from schemas_src.types import GCSEExamBoard, GCSESubjectSlug
 
         try:
             subject_arg: Any = GCSESubjectSlug[subject.upper()]

@@ -6,7 +6,7 @@
 asset generation pipeline that turns canonical curriculum concepts
 into per-language visual assets. Each of the 6 Celtic languages
 (gaeilge + cymraeg + gaidhlig + gaelg + kernewek + brezhoneg) has its
-own BAML `GenerateXxxAsset` function + its own CocoIndex flow + its own
+own Pydantic v2 Structured Output `GenerateXxxAsset` function + its own CocoIndex flow + its own
 LanceDB table.
 
 Per the 2026-10-07-bilingual-celtic-asset-pipeline-v1 saga change
@@ -14,10 +14,10 @@ Per the 2026-10-07-bilingual-celtic-asset-pipeline-v1 saga change
 
 ## Requirements
 
-### Requirement: 6 BAML GenerateXxxAsset functions (one per Celtic language)
+### Requirement: 6 Pydantic v2 Structured Output GenerateXxxAsset functions (one per Celtic language)
 
-The system MUST provide 6 BAML asset-generation functions in
-`baml_src/british_isles/_cross/asset_generation.baml` (one per Celtic
+The system MUST provide 6 Pydantic v2 Structured Output asset-generation functions in
+`schemas_src/british_isles/_cross/asset_generation.py` (one per Celtic
 language):
 
 1. `GenerateIrishAsset(prompt, role, language="ga")` — Irish (gaeilge)
@@ -33,7 +33,7 @@ fields: `asset_id`, `subject`, `language`, `title`, `prompt`, `palette_hex`,
 
 #### Scenario: Irish asset generated
 - **WHEN** the operator runs `uv run python scripts/celtic_assets.py --lang gaeilge --prompt "An Irish round tower at sunset"`
-- **THEN** `GenerateIrishAsset` is called via BAML
+- **THEN** `GenerateIrishAsset` is called via Pydantic v2 Structured Output
 - **AND** the asset lands in `lance://media.image_gen_chunks_gaeilge`
 - **AND** the marimo notebook at `notebooks/dashboards/gaeilge/asset_browser.py` shows it
 

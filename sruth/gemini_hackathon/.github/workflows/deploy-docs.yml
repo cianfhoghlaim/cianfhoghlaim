@@ -8,7 +8,7 @@ on:
       - "docs/**"
       - "pyproject.toml"
       - "uv.lock"
-      - "baml_extracts/**"
+      - "schemas_src/**"
       - ".github/workflows/deploy-docs.yml"
   workflow_dispatch:
 
@@ -41,8 +41,8 @@ jobs:
       - name: Sync dependencies
         run: uv sync --all-groups --python 3.12
 
-      - name: Generate BAML client (needed by some notebooks)
-        run: uv run baml-cli generate
+      - name: Generate Pydantic v2 client (needed by some notebooks)
+        run: uv run python -m schemas_src.cli check
 
       - name: Export marimo notebooks to static HTML
         # `--no-show-code` keeps the notebooks readable on mobile.

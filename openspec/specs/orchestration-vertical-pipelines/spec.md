@@ -34,7 +34,7 @@ A `PipelineFactoryComponent` SHALL be available at
   read the actual column types and row counts
 - **AND** the Component SHALL generate a 5-stage asset graph:
   - 1 dlt asset (loads the source)
-  - 1 BAML extraction asset (L2 materials)
+  - 1 Pydantic v2 Structured Output extraction asset (L2 materials)
   - 1 cocoindex flow asset (L3 model lifecycle)
   - 1 marimo dashboard asset (L4 asset generation)
   - Asset checks (NULL constraints, row counts, etc.)
@@ -64,7 +64,7 @@ Eight handler classes SHALL be available at
 | `OfficialDocsHandler` | `official_docs_handler.py` | University module pages + student union |
 | `ComicsHandler` | `comics_handler.py` | Comics (VLM via cognee) |
 | `CryptoHandler` | `crypto_handler.py` | Chain indexer for crypteolas sources |
-| `PdfHandler` | `pdf_handler.py` | OCR + BAML extraction |
+| `PdfHandler` | `pdf_handler.py` | OCR + Pydantic v2 Structured Output extraction |
 | `MediaHandler` | `media_handler.py` | Codec probe + thumbnail + embeddings |
 
 Each handler SHALL implement a `process_pipeline(defs, ctx) -> list[dg.AssetDefinition]`

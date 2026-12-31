@@ -8,45 +8,45 @@ from __future__ import annotations
 
 from pathlib import Path
 
-# Subject name mapping: (subject_key, baml_qpack_function, baml_extract_function, partition_levels)
+# Subject name mapping: (subject_key, structured_qpack_function, structured_extract_function, partition_levels)
 SUBJECTS = {
     "biology": {
         "title": "Biology",
         "code": "biol",
-        "baml_qpack": "GenerateBiologyQuestPack",
-        "baml_extract": "ExtractLeavingCertSyllabus",
+        "structured_qpack": "GenerateBiologyQuestPack",
+        "structured_extract": "ExtractLeavingCertSyllabus",
         "levels": ["hl", "ol"],
         "langs": ["en", "ga"],
     },
     "business": {
         "title": "Business",
         "code": "bus",
-        "baml_qpack": "GenerateBusinessQuestPack",
-        "baml_extract": "ExtractLeavingCertSyllabus",
+        "structured_qpack": "GenerateBusinessQuestPack",
+        "structured_extract": "ExtractLeavingCertSyllabus",
         "levels": ["hl", "ol"],
         "langs": ["en", "ga"],
     },
     "french": {
         "title": "French",
         "code": "fren",
-        "baml_qpack": "GenerateFrenchQuestPack",
-        "baml_extract": "ExtractLeavingCertSyllabus",
+        "structured_qpack": "GenerateFrenchQuestPack",
+        "structured_extract": "ExtractLeavingCertSyllabus",
         "levels": ["hl", "ol"],
         "langs": ["en", "fr", "ga"],
     },
     "technology": {
         "title": "Technology",
         "code": "tech",
-        "baml_qpack": "GenerateTechnologyQuestPack",
-        "baml_extract": "ExtractLeavingCertSyllabus",
+        "structured_qpack": "GenerateTechnologyQuestPack",
+        "structured_extract": "ExtractLeavingCertSyllabus",
         "levels": ["hl", "ol"],
         "langs": ["en", "ga"],
     },
     "ukrainian": {
         "title": "Ukrainian",
         "code": "ukr",
-        "baml_qpack": "GenerateUkrainianQuestPack",
-        "baml_extract": "ExtractLeavingCertSyllabus",
+        "structured_qpack": "GenerateUkrainianQuestPack",
+        "structured_extract": "ExtractLeavingCertSyllabus",
         "levels": ["hl", "ol"],
         "langs": ["en", "uk", "ga"],
     },
@@ -59,8 +59,8 @@ def generate_assets_file(subject: str, info: dict) -> str:
     code = info["code"]
     levels = info["levels"]
     langs = info["langs"]
-    baml_qpack = info["baml_qpack"]
-    baml_extract = info["baml_extract"]
+    structured_qpack = info["structured_qpack"]
+    structured_extract = info["structured_extract"]
 
     partitions_list = ", ".join(f'"{lv}_{ln}"' for lv in levels for ln in langs)
     levels_list = ", ".join(f'"{lv}"' for lv in levels)
@@ -133,15 +133,15 @@ def {subject}_syllabus_raw(context: dg.AssetExecutionContext) -> dg.MaterializeR
 @dg.asset(
     group_name="{subject}",
     partitions_def={code}_partitions,
-    description="BAML ExtractLeavingCertSyllabus per {title} PDF",
-    compute_kind="baml",
+    description="Pydantic v2 ExtractLeavingCertSyllabus per {title} PDF",
+    compute_kind="structured",
 )
 def {subject}_syllabus_structured(
     context: dg.AssetExecutionContext,
     {subject}_syllabus_raw: dict[str, Any],
 ) -> dg.MaterializeResult:
-    """Run BAML extraction on each raw PDF row."""
-    from cianfhoghlaim.baml_client import b
+    """Run Pydantic v2 extraction on each raw PDF row."""
+    from schemas_src import extractors as b
 
     level = context.partition_key.keys_by_dimension["level"]
     language = context.partition_key.keys_by_dimension["language"]
@@ -150,10 +150,10 @@ def {subject}_syllabus_structured(
     for raw_row in {subject}_syllabus_raw.get("rows", []):
         text = raw_row.get("text", "")
         try:
-            result = b.{baml_extract}(pdf_text=text)
+            result = b.{structured_extract}(pdf_text=text)
             rows.append({{"sha256": raw_row["sha256"], "level": level, "language": language, "syllabus": result.model_dump()}})
         except Exception as e:
-            logger.warning(f"BAML extract failed for {{raw_row.get('sha256')}}: {{e}}")
+            logger.warning(f"Pydantic v2 extract failed for {{raw_row.get('sha256')}}: {{e}}")
 
     return dg.MaterializeResult(metadata={{"rows": rows, "row_count": len(rows)}})
 
@@ -162,15 +162,15 @@ def {subject}_syllabus_structured(
 @dg.asset(
     group_name="{subject}",
     partitions_def={code}_full_partitions,
-    description=f"BAML {{baml_qpack}} per {{title}} level",
-    compute_kind="baml",
+    description=f"Pydantic v2 {{structured_qpack}} per {{title}} level",
+    compute_kind="structured",
 )
 def {subject}_quest_pack(
     context: dg.AssetExecutionContext,
     {subject}_syllabus_structured: dict[str, Any],
 ) -> dg.MaterializeResult:
     """Generate a quest pack for the syllabus."""
-    from cianfhoghlaim.baml_client import b
+    from schemas_src import extractors as b
 
     level_full = context.partition_key
     level = level_full.replace(f"_{langs[0]}", "") if "_" in level_full else level_full
@@ -183,7 +183,7 @@ def {subject}_quest_pack(
     rows = []
     for struct_row in {subject}_syllabus_structured.get("rows", []):
         try:
-            pack = b.{baml_qpack}(
+            pack = b.{structured_qpack}(
                 syllabus=struct_row["syllabus"],
                 past_papers=[],
                 marking_schemes=[],

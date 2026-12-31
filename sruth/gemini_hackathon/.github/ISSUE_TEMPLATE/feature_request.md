@@ -37,7 +37,7 @@ feature better?
 If the feature affects the per-source theming, please include:
 
 - Which palettes does it affect?
-- Does it require a new BAML function (e.g. a new
+- Does it require a new Pydantic v2 function (e.g. a new
   `ExtractSourcePalette` extension)?
 - Does it require a new Convex table (e.g. `palette_history`)?
 

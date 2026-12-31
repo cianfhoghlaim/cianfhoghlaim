@@ -35,45 +35,44 @@ if str(_REPO_ROOT) not in sys.path:
 LIFT_PATCHES = (
     ("bonneagar", "bonneagar-iac-gcp-mirror-lift-v1.md"),
     ("tuatha", "tuatha-adk-pipecat-lift-v1.md"),
-    ("ciancheiltis", "ciancheiltis-celtic-baml-lift-v1.md"),
-    ("ciandlithe", "ciandlithe-legal-baml-lift-v1.md"),
-    ("cianchosaint", "cianchosaint-defence-baml-lift-v1.md"),
+    ("ciancheiltis", "ciancheiltis-celtic-structured-lift-v1.md"),
+    ("ciandlithe", "ciandlithe-legal-structured-lift-v1.md"),
+    ("cianchosaint", "cianchosaint-defence-structured-lift-v1.md"),
     ("gemini_hackathon", "gemini-hackathon-oss-substrate-lift-v1.md"),
 )
 
-# All 22 source files referenced across the 6 lift patches (relative
+# Canonical source files referenced across the 6 lift patches (relative
 # to the cianfhoghlaim repo root).
 SOURCE_FILES = (
-    # bonneagar (B.1 + B.3 + B.4; B.2 is already in bonneagar; B.5 stays behind)
-    "baml_src/british_isles/_shared/study_plan.baml",
+    # bonneagar
+    "schemas_src/types.py",
     "web/packages/db/convex/schema.ts",
     "meaisinfhoghlaim/certificate/pipeline.py",
-    # tuatha (T.1-T.5)
+    # tuatha
     "agents/adk/voice_agent.py",
     "agents/api/_cianfhoghlaim_api/services/pipecat_client.py",
     "agents/api/_cianfhoghlaim_api/services/tts_router.py",
     "agents/adk/subjects/lc/planner.py",
     "agents/adk/subjects/lc/chemistry.py",
-    # ciancheiltis (C.1-C.5)
-    "baml_src/celtic/sources.baml",
-    "baml_src/british_isles/_cross/vernacular_languages.baml",
-    "baml_src/celtic/morphology.baml",
-    "baml_src/celtic/grammar_patterns.baml",
-    "baml_src/celtic/gaois/duchas.baml",
-    # ciandlithe (L.1-L.5)
-    "baml_src/british_isles/republic_of_ireland/law/courts.baml",
-    "baml_src/british_isles/republic_of_ireland/law/judgements.baml",
-    "baml_src/british_isles/republic_of_ireland/law/shared_legal_enums.baml",
-    "baml_src/british_isles/republic_of_ireland/law/piab.baml",
-    "baml_src/british_isles/republic_of_ireland/law/court_rules.baml",
-    # cianchosaint (D.1-D.5)
-    "baml_src/british_isles/republic_of_ireland/law/legal_aid.baml",
-    "baml_src/british_isles/republic_of_ireland/education/_shared/eiraic_treasures.baml",
+    # ciancheiltis
+    "schemas_src/extractors/ciancheiltis.py",
+    "schemas_src/extractors/british_isles.py",
+    "schemas_src/extractors/_shared.py",
+    "schemas_src/_shared/clients.py",
+    "schemas_src/_shared/dltq_naming.py",
+    # ciandlithe
+    "schemas_src/extractors/sruth.py",
+    "schemas_src/extractors/sruth_cta_disability_welfare.py",
+    "schemas_src/extractors/sruth_ni_primary_care_mchp.py",
+    "schemas_src/extractors/processing.py",
+    "schemas_src/cli.py",
+    # cianchosaint
+    "schemas_src/extractors/tuatha.py",
+    "schemas_src/british_isles/republic_of_ireland/education/_shared/strand_schema_builder.py",
     "cocoindex_flows/_shared/_docling_grid_segmenter.py",
-    # gemini_hackathon (G.1-G.5)
-    "baml_src/british_isles/uk_ncce/learning_graph.baml",
-    "baml_src/british_isles/uk_ncce/equivalencies.baml",
-    "baml_src/british_isles/republic_of_ireland/education/certification.baml",
+    # gemini_hackathon
+    "schemas_src/__init__.py",
+    "schemas_src/extractors/__init__.py",
     "cocoindex_flows/uk_ncce/learning_graphs_app.py",
 )
 

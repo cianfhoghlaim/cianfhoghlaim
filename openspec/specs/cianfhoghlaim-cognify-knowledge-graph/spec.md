@@ -138,16 +138,16 @@ cron at 02:00 UTC.
 - **THEN** the sensor fires 4 `RunRequest`s (3 cognify + 1 cross-archive)
   with `run_key` derived from the date
 
-### Requirement: BAML TypeBuilder dynamic schema (cognify-friendly)
+### Requirement: Pydantic v2 Structured Output TypeBuilder dynamic schema (cognify-friendly)
 
-The system SHALL use BAML `@@dynamic` classes + `TypeBuilder.add_baml(...)`
+The system SHALL use Pydantic v2 Structured Output `@@dynamic` classes + `TypeBuilder.add_structured(...)`
 for cognify-time extraction when the source schema is not known at
-`.baml` authoring time (e.g. for ad-hoc corpus ingestion).
+`schemas_src/*.py` authoring time (e.g. for ad-hoc corpus ingestion).
 
 #### Scenario: Dynamic cognify
 
-- **GIVEN** a BAML function `GenerateCognifySchema(content) -> Schema`
-  that describes the schema in BAML source, plus an
+- **GIVEN** a Pydantic v2 Structured Output function `GenerateCognifySchema(content) -> Schema`
+  that describes the schema in Pydantic v2 Structured Output source, plus an
   `ExecuteCognify(content, { tb: TypeBuilder }) -> Response` function
   with `class Response { @@dynamic }`
 - **WHEN** the cognify pipeline runs against an ad-hoc source
@@ -183,11 +183,11 @@ only sees valid records.
 
 #### Scenario: Eval-failing input is re-extracted, not cognified
 
-- **GIVEN** a BAML extraction of a receipt where the grand total
+- **GIVEN** a Pydantic v2 Structured Output extraction of a receipt where the grand total
   fails the eval (sum + tax ≠ grand_total)
 - **WHEN** the eval loop runs
 - **THEN** the extraction is retried (max 1 retry) per the
-  BAML auto-retry pattern
+  Pydantic v2 Structured Output auto-retry pattern
 - **AND** if both attempts fail the eval, the record is logged
   and skipped — it is NEVER fed to `cognee.add(...)`
 - **AND** the cognify dataset is guaranteed to contain only

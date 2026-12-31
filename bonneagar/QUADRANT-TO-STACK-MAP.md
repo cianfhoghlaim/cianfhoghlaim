@@ -44,7 +44,7 @@ counterpart is produced by the audit scripts under
 |:--|:--|:--|:--|:--|
 | croilar-convex (Convex backend + dashboard) | `bonneagar/stacks/croilar-convex/` | 3210-3211, 6791 | (none — BaaS) | none (internal Convex) |
 | croilar-dagster | `bonneagar/stacks/croilar-dagster/` | per Komodo | `croilar/definitions.py` (broken — see `croilar/README.md` §Known issues) | none |
-| croilar-hono-api (Hono + BAML on Bun) | `bonneagar/stacks/croilar-hono-api/` | per Komodo | (none — API) | none |
+| croilar-hono-api (Hono + Structured Output on Bun) | `bonneagar/stacks/croilar-hono-api/` | per Komodo | (none — API) | none |
 | croilar-marimo | `bonneagar/stacks/croilar-marimo/` | per Komodo | (none — notebooks) | none |
 | croilar-web (TanStack Start + Convex auth) | `bonneagar/stacks/croilar-web/` | per Komodo | (none — SPA) | per Komodo |
 | croilar-postgres | `bonneagar/stacks/croilar-postgres/` | 5432-5434 | (none — DB) | none |

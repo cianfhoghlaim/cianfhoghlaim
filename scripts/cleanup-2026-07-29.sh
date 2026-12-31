@@ -140,17 +140,17 @@ for id in \
   2026-07-15-upstream-package-monitoring-v1 \
   2026-07-14-oideachais-marimo-dashboards-v1 \
   2026-07-14-oideachais-cognify-knowledge-graph-v1 \
-  2026-07-14-ireland-primary-jc-dlt-baml-v1 \
+  2026-07-14-ireland-primary-jc-dlt-structured-v1 \
   2026-07-13-official-media-marimo-v1 \
-  2026-07-13-fix-baml-50-out-of-scope-errors-v1 \
+  2026-07-13-fix-structured-50-out-of-scope-errors-v1 \
   2026-07-13-cocoindex-v1-non-priority-flows-v1 \
-  2026-07-13-baml-cocoindex-tutorials-ga-v1 \
-  2026-07-12-baml-type-builder-ncca-v1 \
-  2026-07-12-baml-cocoindex-tutorials-v1 \
-  2026-07-12-baml-cli-test-ci-gate-v1 \
+  2026-07-13-structured-cocoindex-tutorials-ga-v1 \
+  2026-07-12-structured-type-builder-ncca-v1 \
+  2026-07-12-structured-cocoindex-tutorials-v1 \
+  2026-07-12-structured-cli-test-ci-gate-v1 \
   2026-07-10-wire-english-lc5-and-resolve-ie-duplicates-v1 \
   2026-07-10-cleanup-ie-to-ireland-namespace-v1 \
-  2026-07-10-fix-baml-codegen-v4-syntax-v1 \
+  2026-07-10-fix-structured-codegen-v4-syntax-v1 \
   2026-07-16-biep-v1-lc-per-subject-web-surface-v1 \
   2026-07-14-t1-docs-stacks-and-secrets-env-v1; do
   archive_change "$id" ""
@@ -210,7 +210,7 @@ log_step "Step 3: Archive BIEP v2 cluster"
 
 for id in \
   2026-07-20-biep-v2-junior-cycle-extraction-v1 \
-  2026-07-21-biep-v2-england-aqa-ocr-baml-pipeline-v1 \
+  2026-07-21-biep-v2-england-aqa-ocr-structured-pipeline-v1 \
   2026-07-22-biep-v2-ocr-vlm-pipeline-convergence-v1 \
   2026-07-23-biep-v2-marimo-portal-v1 \
   2026-07-24-biep-v2-gov-uk-change-detection-v1; do
@@ -248,13 +248,13 @@ for id in \
   2026-07-15-oideachais-university-deep-extraction-v1 \
   2026-07-15-pipeline-architecture-clarity-v1 \
   2026-07-13-biep-v1-phase-1-1-english-wiring-v1 \
-  2026-07-13-baml-final-cleanup-v1 \
+  2026-07-13-structured-final-cleanup-v1 \
   2026-07-16-biep-v1-lc-per-subject-agent-workflows-v1 \
   2026-07-16-biep-v1-lc-per-subject-marimo-study-tools-v1 \
-  2026-07-17-fix-per-subject-marimo-baml-calls-v1 \
+  2026-07-17-fix-per-subject-marimo-structured-calls-v1 \
   2026-07-17-restore-ocr-python-package-v1 \
   2026-07-13-storage-memory-facade-v1 \
-  2026-07-17-fix-dagster-group-name-bug-and-baml-blocker-v1 \
+  2026-07-17-fix-dagster-group-name-bug-and-structured-blocker-v1 \
   2026-07-13-biep-v1-phases-6-7-unblock-v1 \
   2026-07-19-fix-cianchoghlaim-typo-v1; do
   archive_change "$id" "/tmp/cleanup-2026-07-29/shipped-in-code.md"

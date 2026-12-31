@@ -40,7 +40,7 @@ applied_mathematics_agent = SubjectAgentBase(
     spec_code="",
     languages=("en", "ga"),
     board="",
-    baml_function="ExtractCurriculumSyllabus(text, subject='applied_mathematics')",
+    structured_function="ExtractCurriculumSyllabus(text, subject='applied_mathematics')",
     cocoindex_app="ireland_lc_applied_mathematics_untiered_en_embedding",
     notebook_path="notebooks/lc/applied_mathematics.py",
     web_integration={

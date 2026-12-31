@@ -20,7 +20,7 @@ numbered stage directories under `orchestration/defs/`:
 ```
 0_foundation/       canonical partitions (`partitions.py`) + 18 change-detection & registry sensors (`sensors/`)
 1_ingestion/        DLT sources → DuckLake raw (incl. tertiary, media_intel L1 & instagram_case_study)
-2_materials/        BAML/Docling extraction → typed structures (including tertiary & media_intel L2)
+2_materials/        Pydantic v2 + HF Transformers/Docling extraction → typed structures (including tertiary & media_intel L2)
 3_model_lifecycle/  CocoIndex 1.4 embedding + Cognee cognify + `sync_health` (`sync_assets.py`)
 4_asset_generation/ marimo dashboards + thesis figures + TanStack pages + oRPC routes
 4_budget/           nightly scraping budget tracking

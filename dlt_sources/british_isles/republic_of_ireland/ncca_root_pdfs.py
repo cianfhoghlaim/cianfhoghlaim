@@ -1,7 +1,7 @@
 """DLT source for the 5 NCCA root-level programme PDFs.
 
 Reads the 5 root-level PDFs from `cianfhoghlaim/leaving_certificate/*.pdf`
-and emits a `ncca_root_pdfs` DLT resource. The BAML extraction is wired
+and emits a `ncca_root_pdfs` DLT resource. The Pydantic v2 extraction is wired
 in `dagster/defs/2_materials/root_pdf_assets.py`.
 
 Per `openspec/changes/rewrite-cianfhoghlaim-leaving-cert-v2/specs/

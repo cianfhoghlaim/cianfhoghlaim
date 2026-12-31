@@ -3,7 +3,7 @@
 ## **1\. Executive Summary and Theoretical Framework**
 
 The preservation and digital activation of low-resource languages, particularly those characterized by complex morphological structures and deep cultural significance such as Irish (*Gaeilge*), necessitates a fundamental paradigm shift from traditional stochastic machine translation to architecturally robust, neuro-symbolic systems. This research report delineates the technical specifications for the "Neuro-Symbolic Gaeilge Engine," a sovereign AI system designed to facilitate high-fidelity English-to-Irish translation of technical educational materials. The proposed system utilizes the Leaving Certificate Chemistry and Computer Science curriculum specifications as a foundational bilingual dataset. These documents, rich in domain-specific taxonomy and hierarchical pedagogical structures, serve as the ground truth for training a next-generation generative model. The core innovation of this blueprint lies in the integration of the 'InkSpire' diffusion model architecture—originally designed for stylized handwriting synthesis—adapted here to unify source semantic content (English technical specifications) and target linguistic features (Irish syntax and orthography) within a shared latent space.1  
-To achieve this, the system employs a sophisticated "Cognitive Federation" of infrastructure components: Agno for high-performance agentic orchestration, Cocoindex for immutable incremental dataflow, Cognee for semantic knowledge graph construction, and BAML (Boundary AI Markup Language) for rigorous schema compliance and ontology enforcement. This report provides an exhaustive technical analysis of how these components converge to prepare structured data for training a Masked Conditional Flow Matching (CFM) diffusion model, capable of generating Irish technical documentation that preserves both semantic precision and cultural authenticity.
+To achieve this, the system employs a sophisticated "Cognitive Federation" of infrastructure components: Agno for high-performance agentic orchestration, Cocoindex for immutable incremental dataflow, Cognee for semantic knowledge graph construction, and Pydantic v2 Structured Output (Boundary AI Markup Language) for rigorous schema compliance and ontology enforcement. This report provides an exhaustive technical analysis of how these components converge to prepare structured data for training a Masked Conditional Flow Matching (CFM) diffusion model, capable of generating Irish technical documentation that preserves both semantic precision and cultural authenticity.
 
 ### **1.1 The Sovereign AI Imperative**
 
@@ -29,7 +29,7 @@ To manage the complexity of the bilingual dataset effectively, Agno orchestrates
 
 * **The Chief Examiner (Orchestrator):** This agent acts as the primary entry point for the system. It receives the raw PDF documents (e.g., LC-Computer-Science-specification-updated.pdf) and decomposes the ingestion task into sub-processes using Agno’s AgentTeam class.1 The Chief Examiner analyzes the document structure, identifying the boundaries between the "Introduction," "Strands," and "Assessment" sections. It determines whether a specific section requires visual parsing (for diagrams and tables) or textual extraction and delegates the task accordingly to the specialized sub-agents.  
 * **The Palaeographer (Vision Specialist):** While standard Optical Character Recognition (OCR) is sufficient for plain text, the Leaving Certificate specifications contain complex visual elements that carry significant semantic weight. For instance, the Chemistry specification contains molecular structures and reaction diagrams 1, while the Computer Science specification includes logic gate diagrams and flowcharts.1 The Palaeographer utilizes the **Z.ai GLM-4.6v** model via a custom **Model Context Protocol (MCP)** client to visually perceive and interpret these elements.1 This agent does not merely transcribe text; it generates a semantic description of the visual data, ensuring that the "visual semantics" of the source material—such as the spatial arrangement of a logic gate—are captured alongside the text.  
-* **The Ontologist (Structure Specialist):** This agent is responsible for mapping raw extracted text into the strict ontology defined by the Irish State Examinations Commission (SEC). It utilizes **BAML** tools to parse text into strictly typed JSON objects, ensuring that a "Learning Outcome" in English is correctly associated with its Irish equivalent (*Toradh Foghlama*).1 The Ontologist ensures that the hierarchical relationship between a "Strand" (*Snáithe*) and its constituent "Key Concepts" (*Príomhchoincheapa*) is preserved in the data structure.
+* **The Ontologist (Structure Specialist):** This agent is responsible for mapping raw extracted text into the strict ontology defined by the Irish State Examinations Commission (SEC). It utilizes **Pydantic v2 Structured Output** tools to parse text into strictly typed JSON objects, ensuring that a "Learning Outcome" in English is correctly associated with its Irish equivalent (*Toradh Foghlama*).1 The Ontologist ensures that the hierarchical relationship between a "Strand" (*Snáithe*) and its constituent "Key Concepts" (*Príomhchoincheapa*) is preserved in the data structure.
 
 ### **2.3 Custom Model Integration via MCP**
 
@@ -83,13 +83,13 @@ By structuring the curriculum as a graph, Cognee enables the system to perform c
 
 ## ---
 
-**5\. Logical Guardrails: BAML Implementation**
+**5\. Logical Guardrails: Pydantic v2 Structured Output Implementation**
 
-**BAML** (Boundary AI Markup Language) serves as the deterministic enforcement layer that governs the non-deterministic outputs of the LLMs. In a system designed for educational standards, accuracy is non-negotiable. BAML ensures that the data entering the training pipeline is rigorously structured and schema-compliant.
+**Pydantic v2 Structured Output** (Boundary AI Markup Language) serves as the deterministic enforcement layer that governs the non-deterministic outputs of the LLMs. In a system designed for educational standards, accuracy is non-negotiable. Pydantic v2 Structured Output ensures that the data entering the training pipeline is rigorously structured and schema-compliant.
 
 ### **5.1 Strict Structured Output and Ontology Definition**
 
-BAML addresses the inherent "probabilistic" nature of LLMs by enforcing strict output schemas. It defines the **Leaving Certificate Ontology** in .baml files, specifying the exact hierarchy of the documents.1 This ontology defines:
+Pydantic v2 Structured Output addresses the inherent "probabilistic" nature of LLMs by enforcing strict output schemas. It defines the **Leaving Certificate Ontology** in schemas_src/*.py files, specifying the exact hierarchy of the documents.1 This ontology defines:
 
 * **Paper Level:** Metadata such as Year (e.g., 2023, 2025), Level (Ordinary/Higher), and Subject (Chemistry/Computer Science).  
 * **Section Level:** Distinctions between structural elements like "Strand 1: Practices and Principles" (*Cleachtais agus prionsabail*) and "Strand 2: Core Concepts" (*Príomhchoincheapa*).  
@@ -97,10 +97,10 @@ BAML addresses the inherent "probabilistic" nature of LLMs by enforcing strict o
 
 ### **5.2 Schema-Aligned Parsing (SAP)**
 
-BAML compiles these definitions into a parser that sits between the LLM and the application logic. It performs **Schema-Aligned Parsing (SAP)** on the raw token stream generated by the Agno agents.1
+Pydantic v2 Structured Output compiles these definitions into a parser that sits between the LLM and the application logic. It performs **Schema-Aligned Parsing (SAP)** on the raw token stream generated by the Agno agents.1
 
-* **Real-time Validation:** As the LLM generates tokens, BAML validates them against the defined schema in real-time. If the LLM attempts to output a string where an integer is required (e.g., for a mark allocation), or if it hallucinates a field that doesn't exist in the ontology, BAML detects the error immediately.  
-* **Correction Strategies:** Crucially, BAML can apply heuristic correction strategies on the fly, steering the LLM back to the correct format. This guarantees that the JSON data exported to the Knowledge Graph is "pristine" and free from the formatting errors, hallucinations, or markdown artifacts that often plague LLM-based data extraction.1 This clean data is essential for the stability of the subsequent diffusion model training.
+* **Real-time Validation:** As the LLM generates tokens, Pydantic v2 Structured Output validates them against the defined schema in real-time. If the LLM attempts to output a string where an integer is required (e.g., for a mark allocation), or if it hallucinates a field that doesn't exist in the ontology, Pydantic v2 Structured Output detects the error immediately.  
+* **Correction Strategies:** Crucially, Pydantic v2 Structured Output can apply heuristic correction strategies on the fly, steering the LLM back to the correct format. This guarantees that the JSON data exported to the Knowledge Graph is "pristine" and free from the formatting errors, hallucinations, or markdown artifacts that often plague LLM-based data extraction.1 This clean data is essential for the stability of the subsequent diffusion model training.
 
 ## ---
 
@@ -212,9 +212,9 @@ The following technical outline details the end-to-end workflow of how the infra
 
 1. **Source Acquisition:** The system monitors a secure repository for the PDF specifications (SC-Chemistry-Specification-EN.pdf, LC-Computer-Science-specification-updated.pdf, and their Irish counterparts).  
 2. **Cocoindex Orchestration:** Cocoindex detects new files. It utilizes PyMuPDF to render each page as a high-resolution image (for visual training data) and extracts the text layer (for semantic alignment).  
-3. **Agentic Extraction (Agno/BAML):**  
+3. **Agentic Extraction (Agno/Pydantic v2 Structured Output):**  
    * The **Palaeographer Agent** (GLM-4.6v) scans the images to identify layout blocks (Headers, Paragraphs, Diagrams). It creates bounding box annotations for every text element.  
-   * The **Ontologist Agent** uses BAML to classify these text elements according to the curriculum ontology (e.g., classifying a block as "Strand 2 Learning Outcome").  
+   * The **Ontologist Agent** uses Pydantic v2 Structured Output to classify these text elements according to the curriculum ontology (e.g., classifying a block as "Strand 2 Learning Outcome").  
 4. **Graph Construction (Cognee):** Cognee consumes this metadata to build the Knowledge Graph. It links the English node for "Atomic Structure" to the Irish node for "Struchtúr Adamhach", establishing the ground truth alignment for the training dataset.
 
 ### **Phase 2: Latent Space Preparation (The "Unified" Step)**
@@ -241,7 +241,7 @@ The following technical outline details the end-to-end workflow of how the infra
 
 ## **10\. Conclusion**
 
-The integration of the **InkSpire** diffusion architecture with the **Sovereign AI** neuro-symbolic blueprint represents a transformative approach to low-resource language technology. By moving beyond text-only translation and embracing a multimodal, visual-latent approach, this system honors the "spatial logic" and cultural integrity of Irish educational materials. The rigorous orchestration provided by Agno, Cocoindex, and BAML ensures that the data feeding this sophisticated model is accurate, structured, and compliant, creating a sustainable ecosystem for the digital preservation and activation of the Irish language. This architecture not only solves the immediate challenge of translating technical specifications but establishes a replicable framework for the preservation of any low-resource language rich in cultural and structural nuance.
+The integration of the **InkSpire** diffusion architecture with the **Sovereign AI** neuro-symbolic blueprint represents a transformative approach to low-resource language technology. By moving beyond text-only translation and embracing a multimodal, visual-latent approach, this system honors the "spatial logic" and cultural integrity of Irish educational materials. The rigorous orchestration provided by Agno, Cocoindex, and Pydantic v2 Structured Output ensures that the data feeding this sophisticated model is accurate, structured, and compliant, creating a sustainable ecosystem for the digital preservation and activation of the Irish language. This architecture not only solves the immediate challenge of translating technical specifications but establishes a replicable framework for the preservation of any low-resource language rich in cultural and structural nuance.
 
 #### **Works cited**
 

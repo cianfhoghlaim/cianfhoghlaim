@@ -1,7 +1,7 @@
 """tuatha.agents.hackathon.equivalency_generator — the Cross-Jurisdiction Equivalency Generator.
 
 Compare LC ↔ A-Level ↔ GCSE topics side-by-side. Uses
-`BAML EquivalencyTable` + the per-jurisdiction syllabus lookup
+`Pydantic v2 EquivalencyTable` + the per-jurisdiction syllabus lookup
 tools.
 """
 from __future__ import annotations
@@ -15,7 +15,7 @@ _wire = build_wire(
     ncca_subject="equivalency_generator",
     module_slug="equivalency_generator",
     display_name="Equivalency Generator",
-    baml_prefix="EquivGen",
+    schema_prefix="EquivGen",
     langfuse_trace_name="agent.equivalency_generator.<verb>",
     cognee_dataset="cianfhoghlaim_equivalency_generator",
     letta_agent_id="cianfhoghlaim-equivalency-generator-agent",
@@ -29,7 +29,7 @@ equivalency_generator_agent = LlmAgent(
     model=config.litellm.resolve_model("text_llm", "hackathon_agent"),
     description=(
         "Cross-Jurisdiction Equivalency Generator. Compare "
-        "LC ↔ A-Level ↔ GCSE topics side-by-side. Uses the BAML "
+        "LC ↔ A-Level ↔ GCSE topics side-by-side. Uses the Pydantic v2 "
         "EquivalencyTable + the per-jurisdiction syllabus lookup tools."
     ),
     instruction=(

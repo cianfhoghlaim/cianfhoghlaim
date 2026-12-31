@@ -49,7 +49,7 @@ model_list:
       api_key: os.environ["GEMINI_API_KEY"]
     model_info:
       tier: 1
-      description: "Tier 1 lite. Low-cost high-volume extraction (NCCE BAML sweeps)."
+      description: "Tier 1 lite. Low-cost high-volume extraction (NCCE Pydantic v2 sweeps)."
       capabilities: ["chat", "json_mode"]
 
   - model_name: gemini-3.5-pro
@@ -79,7 +79,7 @@ model_list:
       api_key: os.environ["GEMINI_API_KEY"]
     model_info:
       tier: 1
-      description: "Tier 1 embeddings. Replaces the prior BGE-M3 default for the BAML ExtractCrossLinguisticConcept text path."
+      description: "Tier 1 embeddings. Replaces the prior BGE-M3 default for the Pydantic v2 ExtractCrossLinguisticConcept text path."
       capabilities: ["embed"]
 
   # =========================================================================
@@ -265,26 +265,26 @@ model_list:
       capabilities: ["text_to_image"]
 
   # =========================================================================
-  # BAML-call aliases — the 4 documented in MODEL_POLICY.md
+  # Pydantic v2-call aliases — the 4 documented in MODEL_POLICY.md
   # =========================================================================
 
-  - model_name: ocr       # BAML ExtractCurriculumSyllabus default
+  - model_name: ocr       # Pydantic v2 ExtractCurriculumSyllabus default
     litellm_params:
       model: openai/gemma-4-26b-a4b-vision
       api_base: http://llama-swap:8080/v1
       api_key: os.environ["LLAMA_SWAP_API_KEY"]
     model_info:
       tier: 2
-      description: "Alias → gemma-4-26b-a4b-vision (the BAML OCR workhorse)."
+      description: "Alias → gemma-4-26b-a4b-vision (the Pydantic v2 OCR workhorse)."
 
-  - model_name: extract   # BAML ExtractCrossLinguisticConcept default
+  - model_name: extract   # Pydantic v2 ExtractCrossLinguisticConcept default
     litellm_params:
       model: vertex_ai/gemini-3.5-flash
       vertex_project: os.environ["GOOGLE_CLOUD_PROJECT"]
       vertex_location: os.environ["GOOGLE_CLOUD_LOCATION"]
     model_info:
       tier: 1
-      description: "Alias → gemini-3.5-flash (the BAML structured-extraction default)."
+      description: "Alias → gemini-3.5-flash (the Pydantic v2 structured-extraction default)."
 
   - model_name: default   # Any-call default
     litellm_params:

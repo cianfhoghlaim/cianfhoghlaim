@@ -10,7 +10,7 @@
 | **Maintainer** | Cian Mac an Déisigh Uí Liatháin | Reviews + merges PRs. Manages the 14-layer knowledge sync loop. Manages the openspec workflow. Manages the MotherDuck + Lakehouse + LanceDB stack. |
 | **OpenSpec Change Author** | Any contributor | Authors openspec changes per the workflow at `openspec/AGENTS.md`. Includes `proposal.md` + `tasks.md` + `cross-repo-sync.md` (if multi-repo) + `specs/<spec>/spec.md` delta. |
 | **DLT Source Author** | Any contributor | Adds new DLT sources under `dlt_sources/ciandlithe/<cohort>/<sub-nation>/<source>.py`. Must add the URL to `osint_allowlist.yaml` first via openspec change. |
-| **BAML Schema Author** | Any contributor | Adds new BAML extraction functions under `baml_src/ciandlithe/<cohort>/<file>.baml`. Must include `osint_ceiling_enforced: bool = True` in every return schema. |
+| **Pydantic v2 + HF Transformers Schema Author** | Any contributor | Adds new Pydantic v2 + HF Transformers extraction functions under `schemas_src/ciandlithe/<cohort>/<file>.py`. Must include `osint_ceiling_enforced: bool = True` in every return schema. |
 | **CocoIndex Flow Author** | Any contributor | Adds new CocoIndex flows under `cocoindex_flows/ciandlithe/<cohort>_<sub_nation>_flow.py`. |
 | **Per-Persona Web App Author** | Any contributor | Adds new per-persona web apps under `web/apps/ciandlithe-<persona>/`. Must offer "Download dossier" button. Must NOT offer "Submit to court" affordance. |
 | **FunctionTool Author** | Any contributor | Adds new FunctionTools under `agents/ciandlithe/tools/<cohort>_tool.py`. Must include `osint_ceiling_enforced: True` + `analyst_review_required: True` flags. |

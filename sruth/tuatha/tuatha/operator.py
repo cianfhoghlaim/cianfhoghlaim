@@ -70,8 +70,8 @@ class CianfhoghlaimOperator:
         else:
             raise ValueError(f"unknown kind: {request.kind!r}")
 
-        # Per the BAML / Letta graceful-degradation pattern: this
-        # is the canonical mount point. The actual BAML function
+        # Per the Pydantic v2 / Letta graceful-degradation pattern: this
+        # is the canonical mount point. The actual Pydantic v2 function
         # call is implemented in the per-subject / per-educational
         # / per-hackathon module (in `tuatha/subjects/` etc.).
         return OperatorResponse(

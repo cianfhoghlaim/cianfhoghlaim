@@ -4,7 +4,7 @@
 -- Surfaces which topics are assessed at higher cognitive demands across
 -- the 18 GCSE cohorts (3 boards × 9 subjects × 2 levels).
 --
--- Per openspec/changes/2026-07-21-biep-v2-england-aqa-ocr-baml-pipeline-v1/.
+-- Per openspec/changes/2026-07-21-biep-v2-england-aqa-ocr-structured-pipeline-v1/.
 
 CREATE DIVE eng_gcse_difficulty_dive AS
 SELECT

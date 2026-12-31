@@ -7,7 +7,7 @@
 - `register_all_agents_with_copilotkit()` — calls `register_adk_agent(agent, name=name)` for every entry in `AGENT_FACTORY_REGISTRY`
 - `collect_all_agui_events()` — collects the registration events emitted by `ag-ui-adk`
 - `build_copilotkit_runtime_config()` — produces the canonical CopilotKit runtime configuration
-- `BAMLFunctionTool(func)` — wraps any `async def` BAML function as a Google ADK `FunctionTool`
+- `structuredFunctionTool(func)` — wraps any `async def` Pydantic v2 Structured Output function as a Google ADK `FunctionTool`
 
 ## Requirements
 
@@ -31,19 +31,19 @@ The system SHALL provide a module at `agents/integrations/agent_registry_runtime
 - **THEN** the returned dict SHALL contain `agents` (every registered agent), `tools` (every FunctionTool wrapper), `metadata` (the runtime metadata)
 - **AND** the structure SHALL be compatible with the cianfhoghlaim-style CopilotKit runtime
 
-### Requirement: The BAMLFunctionTool wrapper
+### Requirement: The structuredFunctionTool wrapper
 
-The system SHALL provide a `BAMLFunctionTool(func)` wrapper in `agents/integrations/baml_function_tool.py` that takes any `async def` BAML function and exposes it as a Google ADK `FunctionTool`.
+The system SHALL provide a `structuredFunctionTool(func)` wrapper in `agents/integrations/structured_function_tool.py` that takes any `async def` Pydantic v2 Structured Output function and exposes it as a Google ADK `FunctionTool`.
 
-#### Scenario: Every async BAML function is wrapped
+#### Scenario: Every async Pydantic v2 Structured Output function is wrapped
 
-- **WHEN** the operator calls `BAMLFunctionTool(some_async_function)`
+- **WHEN** the operator calls `structuredFunctionTool(some_async_function)`
 - **THEN** the returned wrapper SHALL have `.name` (the function name), `.description` (the docstring), and `.parameters` (the type signature)
-- **AND** calling `await wrapper.run_async(**kwargs)` SHALL execute the BAML function and return its result
+- **AND** calling `await wrapper.run_async(**kwargs)` SHALL execute the Pydantic v2 Structured Output function and return its result
 
 #### Scenario: The LangfusePromptResolver hook is preserved
 
-- **WHEN** the BAMLFunctionTool wrapper is created
+- **WHEN** the structuredFunctionTool wrapper is created
 - **THEN** the wrapper SHALL register with the LangfusePromptResolver (per `cianchosaint-langfuse-prompt-management-v1`) so the Langfuse prompt name is the canonical lookup key
 
 ### Requirement: Backward compatibility with CianchosaintAgentBase

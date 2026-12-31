@@ -26,7 +26,7 @@ Use when you need to:
   long-running operations"
 - "DLT → LanceDB pipeline in a notebook (with `RRFReranker`)"
 - "Deploy a marimo notebook to Cloudflare Workers + Container"
-- "Wire a marimo chat to Pydantic AI / Agno / OpenAI"
+- "Wire a marimo chat to Google ADK + google-genai / Agno / OpenAI"
 - "Add a `mo.ui.chat` with `allow_attachments=[...]`"
 
 ## Mental model
@@ -293,7 +293,7 @@ def register_mcp_tool():
 `@app.setup` runs once at notebook load. Use it for `load_dotenv()`,
 DB connection setup, MCP tool registration, etc.
 
-## `mo.ui.chat` with Pydantic AI / Agno
+## `mo.ui.chat` with Google ADK + google-genai / Agno
 
 ```python
 @app.cell
@@ -446,14 +446,14 @@ def _(result):
   `notebooks/`.
 - **Federated SQL** — `duckdb.connect("md:cianfhoghlaim")` reads
   DuckLake tables AND LanceDB tables via `lance_scan()` in the
-  same SQL query (so a single notebook joins BAML-extracted
+  same SQL query (so a single notebook joins Pydantic v2 + HF Transformers-extracted
   syllabus topics with vector-search retrieval).
 - **Bilingual UI** — the Gaeilge dashboard uses Gaeilge
   strings for the `mo.ui.dropdown` labels and the cell output
-  (the `ExtractCrossLinguisticConcept` BAML function aligns
+  (the `ExtractCrossLinguisticConcept` Pydantic v2 + HF Transformers function aligns
   terminology across the two languages).
 - **42 lc5/lc6 assets → 6 notebooks** — each notebook reads
-  from 7 DuckLake tables (one per BAML stage × subject);
+  from 7 DuckLake tables (one per Pydantic v2 + HF Transformers stage × subject);
   the 7th per-subject table is `gov_circulars_archive` for
   the `government_circulars` partition.
 - **Asset checks** — each notebook has a Dagster asset

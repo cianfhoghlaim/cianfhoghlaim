@@ -57,7 +57,7 @@ DEFAULT_PIPELINE_ALLOCATIONS: dict[str, int] = {
     "corpus:build:cocoindex": 10,
     "corpus:build:dagster": 17,
     "corpus:build:dlt": 8,
-    "corpus:build:baml": 4,
+    "corpus:build:structured": 4,
     "corpus:build:motherduck": 5,
     "corpus:build:duckdb": 15,
     "corpus:build:lancedb": 4,

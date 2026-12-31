@@ -35,7 +35,7 @@ All active flows in this monorepo target **`cocoindex>=1.4.0,<2.0.0`** (verified
 
 ## v7 flattening migration notes (added 2026-07-19)
 
-Per openspec/changes/2026-07-14-fix-foundation-v7-flattening-and-baml-drift-v1:
+Per openspec/changes/2026-07-14-fix-foundation-v7-flattening-and-schema-drift-v1:
 
 - CocoIndex Apps are now under `cianfhoghlaim.cocoindex.<subdir>` (NOT
   `cianfhoghlaim.cocoindex_flows.<subdir>`)
@@ -139,7 +139,7 @@ Use when users request:
 - "Build a vector search index for my documents" → use `lancedb` or `qdrant` target
 - "Create an embedding pipeline for code/PDFs/images" → use `code_embedding`,
   `pdf_embedding`, `image_search` patterns
-- "Extract structured information using LLMs" → use `baml_extraction` or
+- "Extract structured information using LLMs" → use `structured_extraction` or
   `dspy_extraction` patterns
 - "Build a knowledge graph from documents" → use `knowledge_graph_build` pattern
 - "Set up live document indexing" → use `live_updates` pattern with `-L` flag
@@ -162,7 +162,7 @@ Ask clarifying questions to understand:
 
 - What processing is needed? (chunking, embedding, extraction, etc.)
 - Which embedding model? (sentence-transformers, OpenAI, Cohere, etc.)
-- Any custom logic? (filtering, parsing, enrichment, BAML extraction)
+- Any custom logic? (filtering, parsing, enrichment, Pydantic v2 + HF Transformers extraction)
 
 **Target:**
 
@@ -506,8 +506,8 @@ image["embedding"] = image["img_bytes"].transform(
 
 ### LLM Extraction
 
-**BAML** — see [`references/baml-extraction.md`](references/baml-extraction.md).
-BAML functions return typed Python objects via `baml_py`.
+**Pydantic v2 + HF Transformers** — see [`references/pydantic-structured-extraction.md`](references/pydantic-structured-extraction.md).
+Pydantic v2 + HF Transformers functions return typed Python objects via `cianfhoghlaim.structured_output`.
 
 **DSPy** — see [`references/dspy-extraction.md`](references/dspy-extraction.md).
 DSPy signatures + `dspy.ChainOfThought` work in v1 via `@coco.fn` wrapping
@@ -645,7 +645,7 @@ rows in LanceDB.
 - **App**: `cocoindex_flows/docs_skills_consolidation.py`
 - **Dagster assets**: `orchestration/defs/4_asset_generation/docs_skills_assets.py`
   (groups `docs_skills` + `codebase`)
-- **BAML schema**: `baml/docs_skills_consolidation.baml`
+- **Pydantic v2 + HF Transformers schema**: `schemas_src/extractors/processing.py`
 - **OpenSpec change**: `openspec/changes/docs-skills-consolidation-pipeline/`
 - **Run catch-up**: `bun run docs:consolidate` (or `mise docs:consolidate`)
 - **Run live**:    `bun run docs:consolidate:live`
@@ -768,13 +768,13 @@ For the full changelog, see <https://cocoindex.io/blogs/changelog-101-107/>.
   `cianfhoghlaim-cocoindex-v1` skill for the full 14-App registry.
 - **`upstream_api_surface` App** — the 15th v1 App
   (`cocoindex_flows/upstream_api_surface.py`). Watches
-  the 5 canonical cocoindex docs URLs + `llms-full.txt` and BAML-extracts
+  the 5 canonical cocoindex docs URLs + `llms-full.txt` and Pydantic v2 + HF Transformers-extracts
   `ApiChange` records via `ExtractCocoIndexApiChange`. See
   `openspec/changes/upstream-package-monitoring/proposal.md`.
 - **`upstream_blog_monitor` App** — the 16th v1 App
   (`cocoindex_flows/upstream_blog_monitor.py`).
   Reads Firecrawl-monitor payloads from
-  `s3://cianfhoghlaim-upstream-webhooks/<package>/...`, BAML-extracts
+  `s3://cianfhoghlaim-upstream-webhooks/<package>/...`, Pydantic v2 + HF Transformers-extracts
   `BlogPostMetadata` via `ExtractBlogPostMetadata`, embeds chunks, and
   writes `BlogPostNode` + `PackageNode` + `PUBLISHED_BY` edges to the
   `upstream_packages_graph` FalkorDB graph.
@@ -899,8 +899,8 @@ conformance contract (`R1`–`R4` from
 
 Cross-references:
 - [`.agents/skills/dlt/SKILL.md`](../dlt/SKILL.md) — the DLT
-  sources that produce the BAML rows the Apps embed
-- [`.agents/skills/baml/SKILL.md`](../baml/SKILL.md) — the
+  sources that produce the Pydantic v2 + HF Transformers rows the Apps embed
+- [`.agents/skills/structured-output/SKILL.md`](../structured-output/SKILL.md) — the
   `ExtractCurriculumSyllabus` + 4 sibling functions
 - [`.agents/skills/motherduck/SKILL.md`](../motherduck/SKILL.md) —
   the 4 Dives

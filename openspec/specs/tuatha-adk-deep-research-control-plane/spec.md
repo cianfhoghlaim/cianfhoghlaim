@@ -22,7 +22,7 @@ accept queries keyed by the 5 safeguarding bodies + 9 jurisdictions
 ### Requirement: Evidence ladder rung-3 integration
 The Gemini Deep Research `interactions` field MUST be treated as
 rung-3 evidence in the 5-rung evidence ladder. Each `interaction`
-adds one `baml_function` entry with `prompt_version` + `confidence`.
+adds one `structured_function` entry with `prompt_version` + `confidence`.
 
 #### Scenario: Rung-3 evidence row
 - **WHEN** a Deep Research invocation completes

@@ -67,21 +67,21 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# 2. BAML — generate + test
+# 2. Pydantic v2 — generate + test
 # ---------------------------------------------------------------------------
 
-_section "2. BAML"
+_section "2. Pydantic v2"
 
-if uv run baml-cli generate >/dev/null 2>&1; then
-    _ok "baml-cli generate"
+if uv run python -m schemas_src.cli check >/dev/null 2>&1; then
+    _ok "python -m schemas_src.cli check"
 else
-    _fail "baml-cli generate failed (check baml_extracts/*.baml syntax)"
+    _fail "python -m schemas_src.cli check failed (check schemas_src/*.py syntax)"
 fi
 
-if BAML_TEST_MODE=true uv run baml-cli test >/dev/null 2>&1; then
-    _ok "baml-cli test"
+if STRUCTURED_TEST_MODE=true uv run schemas_src.cli test >/dev/null 2>&1; then
+    _ok "schemas_src.cli test"
 else
-    _skip "baml-cli test (requires network; CI sets BAML_TEST_MODE=true + OPENAI_API_KEY)"
+    _skip "schemas_src.cli test (requires network; CI sets STRUCTURED_TEST_MODE=true + OPENAI_API_KEY)"
 fi
 
 # ---------------------------------------------------------------------------

@@ -2,7 +2,7 @@
 
 Watches s3://cianfhoghlaim-tuatha-raw/hades/<run_id>/{keyframes,bursts}/
 emitted by the Swift tuatha-capture daemon. Downscales frames to 1024px,
-extracts typed HadesBoon via BAML, embeds the description, writes the
+extracts typed HadesBoon via Pydantic v2, embeds the description, writes the
 multimodal fat row to the Lance table.
 
 Phase 1: manual capture (you play Hades; the daemon watches the window).
@@ -68,11 +68,11 @@ async def _downscale(raw: bytes, max_side: int = 1024) -> bytes:
     return buf.getvalue()
 
 
-async def _baml_extract_hades_boon(thumb: bytes) -> dict[str, Any]:
-    """Run the BAML ExtractHadesBoon function. Imported lazily so the
-    CocoIndex build step doesn't require the baml_client to be installed
+async def _structured_extract_hades_boon(thumb: bytes) -> dict[str, Any]:
+    """Run the Pydantic v2 ExtractHadesBoon function. Imported lazily so the
+    CocoIndex build step doesn't require the structured_client to be installed
     in CI environments that only want to lint the graph."""
-    from baml_client.sync_client import b  # type: ignore[import-not-found]
+    from schemas_src import extractors as b  # type: ignore[import-not-found]
 
     result = b.ExtractHadesBoon(image=thumb)
     return {
@@ -102,10 +102,10 @@ async def process_hades_keyframe(
     file: FileLike,
     table: lancedb.TableTarget,
 ) -> None:
-    """Per-keyframe: downscale → BAML extract → embed → row."""
+    """Per-keyframe: downscale → Pydantic v2 extract → embed → row."""
     raw = await file.read()
     thumb = await _downscale(raw)
-    boon = await _baml_extract_hades_boon(thumb)
+    boon = await _structured_extract_hades_boon(thumb)
     desc_text = f"{boon['god']} {boon['tier']} {boon['slot']}: {boon['effect_text']} — {boon['particle_motion']}"
     vec = await coco.use_context(EMBEDDER).embed(desc_text)
     table.declare_row(

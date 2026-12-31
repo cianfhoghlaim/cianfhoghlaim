@@ -1,7 +1,7 @@
 """UoG exam-papers pipeline package.
 
 Wraps the authenticated University of Galway past-exam-paper
-corpus through BAML extraction and CocoIndex embeddings. Exports the
+corpus through Pydantic v2 extraction and CocoIndex embeddings. Exports the
 canonical entry points:
 
   - `uog_exam_papers_source` (DLT source, 5 resources)

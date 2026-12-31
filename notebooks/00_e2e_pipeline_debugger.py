@@ -10,7 +10,7 @@ Traces all 7 funnel stages in one reactive Marimo screen:
   2. Corpus Manifest DuckDB (`british_isles_corpus_manifest.duckdb`)
   3. Garage S3 (`:3900`)
   4. DuckLake Postgres (`:5433/ducklake_cianfhoghlaim`)
-  5. BAML Extracted Schemas & Tuatha Workbench (`tuatha_workbench.duckdb`)
+  5. Pydantic v2 Extracted Schemas & Tuatha Workbench (`tuatha_workbench.duckdb`)
   6. LanceDB Vector Chunks (`data/lancedb`)
   7. RAGAS Evaluations & HITL Approvals (`observability_lineage.duckdb` + `hitl_reviews.duckdb`)
 
@@ -79,7 +79,7 @@ def funnel_overview(
     mo.vstack(
         [
             mo.md(
-                "# End-to-End Pipeline Debugger (Disk → Manifest → Garage S3 → DuckLake → BAML → LanceDB → RAGAS)\n\n"
+                "# End-to-End Pipeline Debugger (Disk → Manifest → Garage S3 → DuckLake → Pydantic v2 → LanceDB → RAGAS)\n\n"
                 f"**Sync Gap**: `{smap['sync_gap_note']}`  \n"
                 f"**DuckLake Active Tables (`:5433`)**: `{len(smap['ducklake_tables'])}` | "
                 f"**HITL Approvals**: `{obs.get('hitl_counts', {})}`"

@@ -12,7 +12,7 @@ The 60 subjects are:
 Each SubjectAgent is a factory-generated subclass that:
 - Inherits from SubjectAgentBase
 - Provides 13 CopilotKit actions (per-subject queries)
-- Wires through DuckLake + CocoIndex + BAML extraction
+- Wires through DuckLake + CocoIndex + Pydantic v2 extraction
 - Routes via MODEL_REGISTRY (the 5 image_gen + 1 text_llm + ...)
 - Has a per-subject mcp_cursor_agent binding (the 60 subject agents)
 - Has a per-subject marimo notebook (Phase 9)
@@ -43,7 +43,7 @@ class SubjectAgentBase:
         spec_code: The England spec code (e.g. "8462" for AQA GCSE Maths)
         languages: The languages this subject is offered in
         board: The England awarding board (for GCSE + A-Level only)
-        baml_function: The canonical BAML extraction function
+        structured_function: The canonical Pydantic v2 extraction function
         cocoindex_app: The canonical CocoIndex v1 App name
         notebook_path: The per-subject marimo notebook path
         web_integration: The web_integration binding (per Phase M)
@@ -56,7 +56,7 @@ class SubjectAgentBase:
     spec_code: str = ""
     languages: tuple[str, ...] = ("en",)
     board: str = ""
-    baml_function: str = ""
+    structured_function: str = ""
     cocoindex_app: str = ""
     notebook_path: str = ""
     web_integration: dict[str, Any] = field(default_factory=dict)

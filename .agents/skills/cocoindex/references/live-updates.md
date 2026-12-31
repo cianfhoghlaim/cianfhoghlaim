@@ -49,7 +49,7 @@ file_path, file_mtime)` to decide whether to re-run.
 
 ## Failure isolation
 
-A file that fails BAML extraction is logged and skipped. The
+A file that fails Pydantic v2 + HF Transformers extraction is logged and skipped. The
 flow continues. Check the asset check report for the count of
 skipped files (see `orchestration/defs/docs_skills_assets.py`).
 

@@ -19,10 +19,10 @@ from orchestration.automation.biep_scheduling import (
 )
 
 try:
-    from baml_client import b
-    BAML_AVAILABLE = True
+    from schemas_src import extractors as b
+    STRUCTURED_EXTRACTORS_AVAILABLE = True
 except ImportError:
-    BAML_AVAILABLE = False
+    STRUCTURED_EXTRACTORS_AVAILABLE = False
     b = None  # type: ignore[assignment]
 
 logger = logging.getLogger(__name__)
@@ -59,13 +59,13 @@ def manx_vernacular_documents_ingested(context) -> dict[str, Any]:
 @asset(
     group_name=MANX_EXTRACTION_GROUP,
     description=(
-        "Manx (Gaelg) BAML extraction (Phase 14). "
+        "Manx (Gaelg) Pydantic v2 extraction (Phase 14). "
         "Calls ``b.ExtractManxSubjectSpec``."
     ),
     automation_condition=make_yearly_education_automation(),
 )
 def manx_vernacular_extractions(context) -> dict[str, Any]:
-    if not BAML_AVAILABLE:
+    if not STRUCTURED_EXTRACTORS_AVAILABLE:
         return {"rows_extracted": 0}
     fn = getattr(b, "ExtractManxSubjectSpec", None)
     rows_extracted = 0
@@ -80,7 +80,7 @@ def manx_vernacular_extractions(context) -> dict[str, Any]:
             rows_extracted = 1 if spec is not None else 0
         except Exception as e:
             context.log.warning("ExtractManxSubjectSpec soft-fail: %s", e)
-    return {"rows_extracted": rows_extracted, "baml_function": "ExtractManxSubjectSpec"}
+    return {"rows_extracted": rows_extracted, "structured_function": "ExtractManxSubjectSpec"}
 
 
 @asset(

@@ -7,7 +7,7 @@ tuatha may touch, and in which direction.
 ## The two roles
 
 **cianfhoghlaim manufactures content.** It fetches NCCA/SEC/AQA/SQA
-documents, runs BAML extraction over them, embeds the results, and
+documents, runs Pydantic v2 extraction over them, embeds the results, and
 maintains rungs 1–4 of the Evidence Ladder. It owns the education
 corpus.
 

@@ -1,7 +1,7 @@
 # Cianchosaint Langfuse Prompt Catalogue
 
 > **Generated:** 2026-09-13 19:36 UTC  
-> **Source:** `baml_src/_shared/langfuse_prompt_resolver.py` + `scripts/sync_langfuse_prompts.py`  
+> **Source:** `schemas_src/_shared/langfuse_prompt_resolver.py` + `scripts/sync_langfuse_prompts.py`  
 > **Spec:** `openspec/specs/cianchosaint-langfuse-prompt-management/spec.md`  
 > **Guide:** [`./langfuse-prompt-management.md`](./langfuse-prompt-management.md)
 
@@ -13,17 +13,17 @@ Do not edit by hand — re-run the mise task to regenerate.
 ## 1. The 7 thematic cohorts (BIPP v2)
 
 The 7 thematic cohorts are the canonical scope of the prompt management capability. 
-Every cohort BAML file declares `resolver "langfuse"` + `resolver_args { prompt_name "<canonical>" }`.
+Every cohort Pydantic v2 + HF Transformers file declares `resolver "langfuse"` + `resolver_args { prompt_name "<canonical>" }`.
 
-| Prompt name | BAML function | Source file |
+| Prompt name | Pydantic v2 + HF Transformers function | Source file |
 |---|---|---|
-| `extract_intelligence_cybersecurity_dossier` | `ExtractIntelligenceCybersecurityDossier` | `baml_src/cianchosaint/politics/bipp_v2/extract_cross_cutting_intelligence_cybersecurity_dossier.baml` |
-| `extract_ni_political_dossier` | `ExtractNiPoliticalAccountabilityDossier` | `baml_src/cianchosaint/politics/bipp_v2/extract_ni_political_dossier.baml` |
-| `extract_reform_uk_devolved_dossier` | `ExtractReformUkDevolvedDossier` | `baml_src/cianchosaint/politics/bipp_v2/extract_reform_uk_devolved_dossier.baml` |
-| `extract_reform_uk_dossier` | `ExtractReformUkAccountabilityDossier` | `baml_src/cianchosaint/politics/bipp_v2/extract_reform_uk_dossier_v2.baml` |
-| `extract_roi_political_dossier` | `ExtractRoiPoliticalAccountabilityDossier` | `baml_src/cianchosaint/politics/bipp_v2/extract_roi_political_dossier.baml` |
-| `extract_scottish_political_dossier` | `ExtractScottishPoliticalAccountabilityDossier` | `baml_src/cianchosaint/politics/bipp_v2/extract_scottish_political_dossier.baml` |
-| `extract_welsh_london_dossier` | `ExtractWelshLondonPoliticalAccountabilityDossier` | `baml_src/cianchosaint/politics/bipp_v2/extract_welsh_london_dossier.baml` |
+| `extract_intelligence_cybersecurity_dossier` | `ExtractIntelligenceCybersecurityDossier` | `schemas_src/cianchosaint/politics/bipp_v2/extract_cross_cutting_intelligence_cybersecurity_dossier.py` |
+| `extract_ni_political_dossier` | `ExtractNiPoliticalAccountabilityDossier` | `schemas_src/cianchosaint/politics/bipp_v2/extract_ni_political_dossier.py` |
+| `extract_reform_uk_devolved_dossier` | `ExtractReformUkDevolvedDossier` | `schemas_src/cianchosaint/politics/bipp_v2/extract_reform_uk_devolved_dossier.py` |
+| `extract_reform_uk_dossier` | `ExtractReformUkAccountabilityDossier` | `schemas_src/cianchosaint/politics/bipp_v2/extract_reform_uk_dossier_v2.py` |
+| `extract_roi_political_dossier` | `ExtractRoiPoliticalAccountabilityDossier` | `schemas_src/cianchosaint/politics/bipp_v2/extract_roi_political_dossier.py` |
+| `extract_scottish_political_dossier` | `ExtractScottishPoliticalAccountabilityDossier` | `schemas_src/cianchosaint/politics/bipp_v2/extract_scottish_political_dossier.py` |
+| `extract_welsh_london_dossier` | `ExtractWelshLondonPoliticalAccountabilityDossier` | `schemas_src/cianchosaint/politics/bipp_v2/extract_welsh_london_dossier.py` |
 
 ---
 
@@ -31,23 +31,23 @@ Every cohort BAML file declares `resolver "langfuse"` + `resolver_args { prompt_
 
 This is the registry that `scripts/sync_langfuse_prompts.py` bulk-pushes to Langfuse.
 
-| Prompt name | BAML function | Source file | Shared cross-sruth? |
+| Prompt name | Pydantic v2 + HF Transformers function | Source file | Shared cross-sruth? |
 |---|---|---|:--:|
-| `extract_composite_pilot_dossier` | `ExtractCompositePilotDossier` | `baml_src/sruth/_shared_sruth_types.baml` | ✓ |
-| `extract_court_judgment` | `ExtractCourtJudgment` | `baml_src/cianchosaint/processing/irish_legal_extraction.baml` |  |
-| `extract_foia_request` | `ExtractFOIARequest` | `baml_src/cianchosaint/processing/irish_legal_extraction.baml` |  |
-| `extract_ipb_evidence` | `ExtractInvestigatoryPowersBillEvidence` | `baml_src/cianchosaint/processing/intelligence_oversight_extraction.baml` |  |
-| `extract_ipco_report` | `ExtractIPCOReport` | `baml_src/cianchosaint/processing/intelligence_oversight_extraction.baml` |  |
-| `extract_ipt_decision` | `ExtractIPTDecision` | `baml_src/cianchosaint/processing/intelligence_oversight_extraction.baml` |  |
-| `extract_ireland_defence_forces` | `ExtractIrelandDefenceForces` | `baml_src/cianchosaint/processing/ireland_defence_forces_extraction.baml` |  |
-| `extract_isc_report` | `ExtractISCReport` | `baml_src/cianchosaint/processing/intelligence_oversight_extraction.baml` |  |
-| `extract_met_police_record` | `ExtractMetPoliceRecord` | `baml_src/cianchosaint/processing/met_police_extraction.baml` |  |
-| `extract_political_party_dossier` | `ExtractPoliticalPartyDossier` | `baml_src/cianchosaint/political_parties/political_party_extraction.baml` |  |
-| `extract_psni_record` | `ExtractPSNIRecord` | `baml_src/cianchosaint/processing/psni_extraction.baml` |  |
-| `extract_reform_uk_dossier` | `ExtractReformUkDossier` | `baml_src/sruth/cianchosaint/politics/reform_uk_dossier_extraction.baml` |  |
-| `extract_source_policy` | `ExtractSourcePolicy` | `baml_src/cianchosaint/processing/source_policy_extraction.baml` |  |
-| `extract_statute_reference` | `ExtractStatuteReference` | `baml_src/cianchosaint/processing/irish_legal_extraction.baml` |  |
-| `extract_uk_military_publication` | `ExtractUKMilitaryPublication` | `baml_src/cianchosaint/processing/uk_military_extraction.baml` |  |
+| `extract_composite_pilot_dossier` | `ExtractCompositePilotDossier` | `schemas_src/sruth/_shared_sruth_types.py` | ✓ |
+| `extract_court_judgment` | `ExtractCourtJudgment` | `schemas_src/cianchosaint/processing/irish_legal_extraction.py` |  |
+| `extract_foia_request` | `ExtractFOIARequest` | `schemas_src/cianchosaint/processing/irish_legal_extraction.py` |  |
+| `extract_ipb_evidence` | `ExtractInvestigatoryPowersBillEvidence` | `schemas_src/cianchosaint/processing/intelligence_oversight_extraction.py` |  |
+| `extract_ipco_report` | `ExtractIPCOReport` | `schemas_src/cianchosaint/processing/intelligence_oversight_extraction.py` |  |
+| `extract_ipt_decision` | `ExtractIPTDecision` | `schemas_src/cianchosaint/processing/intelligence_oversight_extraction.py` |  |
+| `extract_ireland_defence_forces` | `ExtractIrelandDefenceForces` | `schemas_src/cianchosaint/processing/ireland_defence_forces_extraction.py` |  |
+| `extract_isc_report` | `ExtractISCReport` | `schemas_src/cianchosaint/processing/intelligence_oversight_extraction.py` |  |
+| `extract_met_police_record` | `ExtractMetPoliceRecord` | `schemas_src/cianchosaint/processing/met_police_extraction.py` |  |
+| `extract_political_party_dossier` | `ExtractPoliticalPartyDossier` | `schemas_src/cianchosaint/political_parties/political_party_extraction.py` |  |
+| `extract_psni_record` | `ExtractPSNIRecord` | `schemas_src/cianchosaint/processing/psni_extraction.py` |  |
+| `extract_reform_uk_dossier` | `ExtractReformUkDossier` | `schemas_src/sruth/cianchosaint/politics/reform_uk_dossier_extraction.py` |  |
+| `extract_source_policy` | `ExtractSourcePolicy` | `schemas_src/cianchosaint/processing/source_policy_extraction.py` |  |
+| `extract_statute_reference` | `ExtractStatuteReference` | `schemas_src/cianchosaint/processing/irish_legal_extraction.py` |  |
+| `extract_uk_military_publication` | `ExtractUKMilitaryPublication` | `schemas_src/cianchosaint/processing/uk_military_extraction.py` |  |
 
 ---
 
@@ -55,7 +55,7 @@ This is the registry that `scripts/sync_langfuse_prompts.py` bulk-pushes to Lang
 
 This is the registry that `LangfusePromptResolver.canonical_prompt_names()` returns. 
 
-| Prompt name | Canonical BAML function (documented) |
+| Prompt name | Canonical Pydantic v2 + HF Transformers function (documented) |
 |---|---|
 | `extract_court_judgment` | `ExtractCourtJudgment` |
 | `extract_cross_jurisdiction_finding` | `ExtractCrossJurisdictionFinding` |
@@ -82,11 +82,11 @@ This is the registry that `LangfusePromptResolver.canonical_prompt_names()` retu
 
 ## 4. The full intersection
 
-The resolver registry ∩ the sync registry ∩ the actual BAML resolver declarations.
+The resolver registry ∩ the sync registry ∩ the actual Pydantic v2 + HF Transformers resolver declarations.
 
 Total unique prompt names across all 3 sources: **29**.
 
-| Prompt name | In resolver registry | In sync registry | Declared by BAML |
+| Prompt name | In resolver registry | In sync registry | Declared by Pydantic v2 + HF Transformers |
 |---|:--:|:--:|:--:|
 | `extract_adjacent_context_from_pdf` |  |  | ✓ |
 | `extract_adjacent_context_from_web_page` |  |  | ✓ |
@@ -120,7 +120,7 @@ Total unique prompt names across all 3 sources: **29**.
 
 ---
 
-## 5. RAGAS metrics (per `baml_src/_shared/langfuse_client.py`)
+## 5. RAGAS metrics (per `schemas_src/_shared/langfuse_client.py`)
 
 The 5 canonical RAGAS metrics tracked by `report_ragas_scores()`:
 

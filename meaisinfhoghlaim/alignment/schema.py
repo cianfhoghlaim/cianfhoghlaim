@@ -7,7 +7,7 @@ Provides the canonical typed schemas for:
   - TopicGraphEdge          (UC 3: subject topic graph edges)
   - DiagramIndexEntry       (UC 8: diagram-to-topic indexer)
   - BilingualConcept        (UC 7: EN<->GA concept pair registry)
-  - CrossLinguisticConcept  (UC 7: BAML ExtractCrossLinguisticConcept output)
+  - CrossLinguisticConcept  (UC 7: Pydantic v2 ExtractCrossLinguisticConcept output)
   - BilingualTopicEdge      (UC 7 + UC 3: bilingual topic graph edges with language_pair dimension)
   - BilingualCoverageAudit  (UC 7 + UC 10: per-cohort bilingual coverage audit)
 
@@ -144,16 +144,16 @@ class TopicGraphEdge(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# UC 7: CrossLinguisticConcept (BAML ExtractCrossLinguisticConcept output)
+# UC 7: CrossLinguisticConcept (Pydantic v2 ExtractCrossLinguisticConcept output)
 # ---------------------------------------------------------------------------
 
 
 class CrossLinguisticConcept(BaseModel):
-    """The canonical cross-linguistic concept (EN<->GA) extracted by BAML.
+    """The canonical cross-linguistic concept (EN<->GA) extracted by Pydantic v2.
 
-    Per the 2026-08-15 plan (Plan 2, UC 7): produced by the BAML
-    ExtractCrossLinguisticConcept function (in baml_src/british_isles/
-    ireland/education/lc_extraction/cross_linguistic.baml).
+    Per the 2026-08-15 plan (Plan 2, UC 7): produced by the Pydantic v2
+    ExtractCrossLinguisticConcept function (in schemas_src/british_isles/
+    ireland/education/lc_extraction/cross_linguistic.py).
     """
 
     model_config = ConfigDict(frozen=True, slots=True)
@@ -183,7 +183,7 @@ class BilingualConcept(BaseModel):
     """The canonical EN<->GA concept pair registry entry (Plan 2 bilingual).
 
     This is the unified schema for the bilingual_concept_registry; one row
-    per concept pair. Bridges the BAML ExtractCrossLinguisticConcept
+    per concept pair. Bridges the Pydantic v2 ExtractCrossLinguisticConcept
     output + the manual operator-curated entries.
     """
 
@@ -200,7 +200,7 @@ class BilingualConcept(BaseModel):
     topic_id: str = Field(..., description="The topic this concept belongs to")
     confidence: float = Field(..., ge=0.0, le=1.0, description="Extraction / curation confidence (0-1)")
     source_url: str | None = Field(default=None)
-    extraction_method: Literal["baml", "operator_curated", "hybrid"] = Field(default="baml")
+    extraction_method: Literal["structured", "operator_curated", "hybrid"] = Field(default="structured")
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
@@ -242,7 +242,7 @@ class BilingualTopicEdge(BaseModel):
 class DiagramIndexEntry(BaseModel):
     """The canonical diagram index entry (Plan 2 UC 8).
 
-    One row per diagram in the syllabus PDFs (extracted by BAML
+    One row per diagram in the syllabus PDFs (extracted by Pydantic v2
     ExtractSyllabusDiagram). Stored in LanceDB for semantic search.
     """
 
@@ -251,7 +251,7 @@ class DiagramIndexEntry(BaseModel):
     entry_id: str = Field(..., description="Canonical UUID")
     cohort_key: str = Field(..., description="Canonical cohort key")
     page_number: int = Field(..., ge=1)
-    caption: str = Field(..., description="The diagram caption (BAML extraction)")
+    caption: str = Field(..., description="The diagram caption (Pydantic v2 extraction)")
     diagram_role: Literal["concept_map", "flowchart", "diagram", "table", "image"] = Field(default="diagram")
     related_topic_id: str | None = Field(default=None)
     related_lo_id: str | None = Field(default=None)
@@ -615,11 +615,11 @@ class DatasetConfig(BaseModel):
     syllabus_pdf_urls: list = Field(default_factory=list)
     exam_pdf_urls: list = Field(default_factory=list)
     dlt_source_name: str = Field(default="", description="The dlt source module to invoke")
-    baml_functions: list = Field(
+    structured_functions: list = Field(
         default_factory=list,
-        description="The BAML ExtractXxx functions to call",
+        description="The Pydantic v2 ExtractXxx functions to call",
     )
-    parallel_extractions: int = Field(default=4, description="Max parallel BAML calls (BIEP v3 default = 4)")
+    parallel_extractions: int = Field(default=4, description="Max parallel Pydantic v2 calls (BIEP v3 default = 4)")
     ocr_backend: str = Field(default="olmmocr", description="The OCR backend for the PDF pre-processing")
     ragas_threshold: float = Field(default=0.95, description="BIEP v3 faithfulness gate")
     bilingual_coverage_threshold: float = Field(default=0.95, description="BIEP v3 bilingual coverage gate")

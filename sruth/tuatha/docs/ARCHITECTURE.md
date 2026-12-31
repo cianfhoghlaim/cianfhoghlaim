@@ -6,9 +6,9 @@ The 5-layer architecture for the new tuatha/ sub-project.
 
 1. **L1 Ingestion** (DLT): the 40 per-subject DLT sources
    (8 subjects × 5 categories) at `tuatha/dlt/`
-2. **L2 Materials** (BAML): the 13 BAML contracts
-   (8 qpack_<subject>.baml + 3 hackathon + 1 media_descriptor +
-   1 clients) at `tuatha/baml/`
+2. **L2 Materials** (Pydantic v2 + HF Transformers): the 13 Pydantic v2 + HF Transformers contracts
+   (8 qpack_<subject>.py + 3 hackathon + 1 media_descriptor +
+   1 clients) at `tuatha/structured/`
 3. **L3 Model Lifecycle** (CocoIndex v1): the 4 CocoIndex apps
    (per_subject + cross_subject + hackathon + media_intel)
 4. **L4 Asset Generation** (marimo): the 4 marimo notebooks
@@ -30,7 +30,7 @@ The 5-layer architecture for the new tuatha/ sub-project.
 
 ## The 7 orchestrator modules (at `tuatha/tuatha/`)
 
-- `config.py` — LiteLLM + Langfuse + Cognee + Letta + BAML clients
+- `config.py` — LiteLLM + Langfuse + Cognee + Letta + Pydantic v2 + HF Transformers clients
 - `routing.py` — the SubjectAgentWiring factory + 3 wire registries
 - `orchestrator.py` — the TuathaOrchestrator (parallel dispatch)
 - `operator.py` — the CianfhoghlaimOperator (single-user)

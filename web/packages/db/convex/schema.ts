@@ -68,7 +68,7 @@ export const agents = defineTable({
     v.literal("adk"),
     v.literal("crewai"),
     v.literal("langgraph"),
-    v.literal("pydantic-ai"),
+    v.literal("google-adk"),
     v.literal("mastra"),
     v.literal("claude-sdk"),
   ),
@@ -149,7 +149,7 @@ export const runs = defineTable({
   openspec_change: v.optional(v.string()),
   // OTel semantic conventions per Wave 7
   db_system: v.optional(v.string()),  // "duckdb"
-  gen_ai_system: v.optional(v.string()),  // "baml"
+  gen_ai_system: v.optional(v.string()),  // "google-genai"
   object_store_system: v.optional(v.string()),  // "s3"
   started_at: v.number(),
   completed_at: v.optional(v.number()),
@@ -267,7 +267,7 @@ export const subject_caches = defineTable({
 // (Phase 4 of the cianfhoghlaim-nua v6 era plan). One row per
 // extracted NCCE learning graph (the 5 NCCE PDF artefacts lifted
 // from the gemini_hackathon sister repo + the 6 per-subject
-// extractors in baml_src/british_isles/uk_ncce/learning_graph.baml).
+// extractors in schemas_src/british_isles/uk_ncce/learning_graph.py).
 
 export const ncce_learning_graphs = defineTable({
   subject: v.string(),  // "computer_science", "mathematics", "english", "gaeilge", "geography"
@@ -329,7 +329,7 @@ export const study_plans = defineTable({
   oral_study_plan_id: v.optional(v.id("oral_study_plans")),
   // Langfuse trace id for cross-service correlation
   langfuse_trace_id: v.optional(v.string()),
-  // The optional stub_reason from the planner (populated when BAML
+  // The optional stub_reason from the planner (populated when Pydantic v2
   // is unavailable or the call fails — used for observability)
   stub_reason: v.optional(v.string()),
   created_at: v.number(),
@@ -353,7 +353,7 @@ export const quest_packs = defineTable({
   language: v.union(v.literal("en"), v.literal("ga"), v.literal("en_and_ga")),
   // The NCCA LO codes covered by this pack
   lo_codes: v.array(v.string()),
-  // Serialised SubjectQuestPack (the qpack_template.baml response shape)
+  // Serialised SubjectQuestPack (the schemas_src.types.SubjectQuestPack response shape)
   items_json: v.array(v.record(v.string(), v.any())),
   // Total marks across all items
   total_marks: v.number(),
@@ -369,7 +369,7 @@ export const quest_packs = defineTable({
 // Per the 2026-09-01-cianfhoghlaim-nua-end-to-end-showcase-v1 change
 // (Phase 1, §3.1). One row per oral study plan; Phase 1 ships the
 // schema + an empty audio_segments[] stub from
-// `baml_src/british_isles/_shared/oral_study_plan.baml`; Phase 6
+// `schemas_src/types.py` (OralStudyPlan); Phase 6
 // fills the audio_segments[] via the wired Pipecat + Chatterbox
 // dispatch.
 
@@ -401,7 +401,7 @@ export const oral_study_plans = defineTable({
 // ─── 11. formative_attempts (student responses to quest-pack items) ───────
 //
 // Per the 2026-09-01-cianfhoghlaim-nua-end-to-end-showcase-v1 change
-// (Phase 1, §3.1). Phase 1 ships the schema; Phase 5 (BAML/CocoIndex
+// (Phase 1, §3.1). Phase 1 ships the schema; Phase 5 (Pydantic v2/CocoIndex
 // hardening) wires the population.
 
 export const formative_attempts = defineTable({
@@ -448,7 +448,7 @@ export const audio_segments = defineTable({
 //
 // Per the 2026-09-01-cianfhoghlaim-nua-v7-vernaculars-pipelines-v1
 // change (Phase 14 of the cianfhoghlaim-nua v6 era plan). One row per
-// BAML-extracted ``VernacularSubjectSpec`` across the 7 British
+// Pydantic v2-extracted ``VernacularSubjectSpec`` across the 7 British
 // Isles vernacular languages (beyond the canonical EN + GA pair):
 //
 //   1. Welsh             (CY)     — Wales
@@ -459,7 +459,7 @@ export const audio_segments = defineTable({
 //   6. Jersey French     (FR_JE)  — Jersey
 //   7. Guernsey French   (FR_GG)  — Guernsey
 //
-// Note: ``ulster_scots`` is not its own BAML function; it shares the
+// Note: ``ulster_scots`` is not its own Pydantic v2 function; it shares the
 // ExtractUlsterScotsSubjectSpec function and is grouped under the
 // ``ni`` (Northern Ireland) jurisdiction code.
 
@@ -497,7 +497,7 @@ export const vernacular_documents = defineTable({
   year: v.optional(v.number()),
   page: v.optional(v.number()),
   // Provenance:
-  baml_function: v.string(),        // "ExtractWelshSubjectSpec", etc.
+  extractor_name: v.string(),        // "ExtractWelshSubjectSpec", etc.
   dlt_source: v.string(),           // "dlt_sources.education.wales.british_isles.welsh_vernacular"
   cocoindex_app: v.string(),        // "vernacular_welsh_embedding"
   dagster_asset: v.string(),        // "welsh_vernacular_extractions"

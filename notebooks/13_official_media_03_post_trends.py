@@ -270,20 +270,20 @@ def _viz_engagement_heatmap(alt, mo, posts_df, pd, CategoricalDtype):
 
 
 @app.cell
-def _baml_extractor(mo, posts_df):
-    """Invoke the BAML `ClassifyOfficialMedia` fallback on a sampled
-    profile. Demonstrates the BAML wiring required by the spec (R1's
-    "verified via BAML ClassifyOfficialMedia extraction" clause)."""
-    baml_result: dict = {"status": "skipped", "reason": "no candidate available"}
+def _structured_extractor(mo, posts_df):
+    """Invoke the Pydantic v2 `ClassifyOfficialMedia` fallback on a sampled
+    profile. Demonstrates the Pydantic v2 wiring required by the spec (R1's
+    "verified via Pydantic v2 ClassifyOfficialMedia extraction" clause)."""
+    structured_result: dict = {"status": "skipped", "reason": "no candidate available"}
     decision_obj = None
     target_username = None
 
     try:
-        from baml_client import b
+        from schemas_src import extractors as b
 
         if len(posts_df) > 0:
             # Pick the lowest-engagement profile (most likely to be
-            # ambiguous) and run it through the BAML classifier.
+            # ambiguous) and run it through the Pydantic v2 classifier.
             target_username = (
                 posts_df.groupby("ig_username", as_index=False)["engagement_likes"]
                 .sum()
@@ -298,7 +298,7 @@ def _baml_extractor(mo, posts_df):
                 ),
                 ig_external_url="https://www.gov.uk",
             )
-            baml_result = {
+            structured_result = {
                 "status": "ok",
                 "ig_username": target_username,
                 "is_official_media": decision_obj.is_official_media,
@@ -307,17 +307,17 @@ def _baml_extractor(mo, posts_df):
                 "reason": decision_obj.reason,
             }
     except Exception as exc:  # noqa: BLE001
-        baml_result = {"status": "failed", "error": str(exc)[:200]}
+        structured_result = {"status": "failed", "error": str(exc)[:200]}
 
     mo.md(
         f"""
-        ## 🔬 BAML extractor sample
+        ## 🔬 Pydantic v2 extractor sample
 
         ```json
-        {baml_result!s}
+        {structured_result!s}
         ```
 
-        The BAML `ClassifyOfficialMedia` function is the Stage-2
+        The Pydantic v2 `ClassifyOfficialMedia` function is the Stage-2
         fallback classifier — invoked when an Instagram handle is not
         in the curated 4-allowlist set but its bio + external URL
         "look official" (verified badge, ``.gov``/``.ie``/``.uk``/``.ac``
@@ -325,7 +325,7 @@ def _baml_extractor(mo, posts_df):
         "ministry", "police" in the bio).
         """
     )
-    return baml_result, decision_obj, target_username
+    return structured_result, decision_obj, target_username
 
 
 @app.cell

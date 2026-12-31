@@ -38,9 +38,9 @@ Canonical database: `stedding/lakehouse/british_isles_politics.duckdb` (hydrator
 
 ---
 
-## 3. Non-Partisan BAML Provenance Contract
+## 3. Non-Partisan Pydantic v2 + HF Transformers Provenance Contract
 
-Defined in [`baml_src/sruth/cianchosaint/politics/british_isles_political_provenance.baml`](../../../baml_src/sruth/cianchosaint/politics/british_isles_political_provenance.baml) (auto-discovered by `notebooks/_shared/schema.py:list_baml_classes()`):
+Defined in [`schemas_src/sruth/cianchosaint/politics/british_isles_political_provenance.py`](../../../schemas_src/sruth/cianchosaint/politics/british_isles_political_provenance.py) (auto-discovered by `notebooks/_shared/schema.py:list_structured_classes()`):
 
 - `PoliticalJurisdiction`: `IE | NI | ENG | SC | WL | BI_SHARED`
 - `PoliticalSourceProvenance`: `doc_id`, `title`, `jurisdiction`, `year`, `origin_surface`, `source_url_or_path`, `sha256`

@@ -19,8 +19,8 @@ Mathematical foundations from:
 - /Users/cliste/dev/mata/ST311 - Applied Statistics 1/ (Regression, Inference)
 - /Users/cliste/dev/mata/ST312 - Applied Statistics 2/ (ANOVA, Distribution Fitting)
 
-BAML schema reference:
-- GradeBoundary, GradeDistribution, MarkAllocation from gaeilge/baml_src/classes.baml
+Pydantic v2 Structured Output schema reference:
+- GradeBoundary, GradeDistribution, MarkAllocation from gaeilge/schemas_src/classes.py
 """
 
 import marimo
@@ -71,7 +71,7 @@ def _(mo):
 @app.cell
 def _(np, pd):
     """
-    Simulated grade distribution data based on BAML schema.
+    Simulated grade distribution data based on Pydantic v2 Structured Output schema.
 
     In production, this would come from:
     - GradeDistribution class extractions
@@ -162,7 +162,7 @@ def _(distributions_df, mo):
     over **{distributions_df['year'].nunique()} years**.
 
     *In production, this data would be extracted from exam statistics using the
-    GradeDistribution BAML class.*
+    GradeDistribution Pydantic v2 Structured Output class.*
     """)
     return
 

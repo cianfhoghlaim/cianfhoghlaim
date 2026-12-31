@@ -5,7 +5,7 @@ Promoted into `packages/fleet` with zero cross-`sruth` imports. Provides the
 12 evidence-based computing/STEM pedagogy principles (`PRIMM`, `Dual Coding`,
 `Semantic Waves`, `Pair programming`, `Worked examples`, `Lead with concepts`,
 `Live coding`, `Formative assessment`, `Talking points`, `Unplugged first`,
-`Spaced retrieval`, `Interleaving`) and deterministic + BAML-backed cell overlay.
+`Spaced retrieval`, `Interleaving`) and deterministic + Pydantic v2-backed cell overlay.
 """
 from __future__ import annotations
 
@@ -160,14 +160,14 @@ def apply_pedagogy_overlay(
 
     if os.environ.get("LIVE_LLM", "").lower() in {"1", "true", "yes"}:
         try:
-            from baml_client import b
+            from schemas_src import extractors as b
 
             if hasattr(b, "ApplyPedagogyPrinciples"):
                 res = b.ApplyPedagogyPrinciples(graph=graph, principles=resolved_principles)  # type: ignore[arg-type]
                 if hasattr(res, "model_dump"):
                     return res.model_dump(mode="json")
         except Exception as exc:
-            logger.debug("pedagogy_overlay live BAML fallback: %s", exc)
+            logger.debug("pedagogy_overlay live Pydantic v2 fallback: %s", exc)
 
     cells = graph.get("cells") or []
     valid_ids = {p["id"] for p in resolved_principles if isinstance(p, dict) and p.get("id")}

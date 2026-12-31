@@ -39,7 +39,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 # between `dlt_sources.british_isles._cross.registry_api` and
 # `dlt_sources.british_isles._cross.registry_loader`).
 TARGET_DIRS = [
-    "dlt_sources", "orchestration", "baml_src", "motherduck",
+    "dlt_sources", "orchestration", "schemas_src", "motherduck",
     "cocoindex_flows", "meaisinfhoghlaim", "agents", "notebooks",
     "scripts", "tests",
 ]

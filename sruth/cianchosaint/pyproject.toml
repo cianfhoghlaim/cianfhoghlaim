@@ -19,7 +19,6 @@ keywords = [
     "intelligence-oversight",
     "osint",
     "dlt",
-    "baml",
     "dagster",
     "cocoindex",
     "motherduck",
@@ -48,7 +47,6 @@ dependencies = [
     "dagster>=1.13.32,<2.0",
     "dagster-dlt>=0.29,<1.0",
     "dagster-dbt>=0.29,<1.0",
-    "baml-py>=0.226.3,<1.0",
     "cocoindex>=1.4.0,<2.0",
     "google-adk>=2.16.0,<3.0",
     "lancedb>=0.42.1,<1.0",
@@ -94,7 +92,7 @@ packages = ["agents", "cocoindex_flows", "dlt_sources", "meaisinfhoghlaim", "orc
 #
 # Cianchosaint is a STANDALONE iteration of the project. It does NOT
 # consume any files from Cianfhoghlaim at runtime. The relevant
-# Cianfhoghlaim assets (DLT sources + BAML schemas + CocoIndex flows +
+# Cianfhoghlaim assets (DLT sources + Pydantic v2 schemas + CocoIndex flows +
 # agents framework + web framework + IaC stacks + skills) are wholesale-
 # copied into Cianchosaint via the
 # `openspec/changes/cianchosaint-repo-bootstrap-v2` openspec change,

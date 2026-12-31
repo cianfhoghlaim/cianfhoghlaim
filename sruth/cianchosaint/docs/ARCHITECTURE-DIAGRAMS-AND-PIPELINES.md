@@ -18,7 +18,7 @@ flowchart TD
         R_PKG["packages/ (shared Python substrate and model registry)"]
         R_INFRA["bonneagar/ (self-hosted IaC stacks: Unsloth, LiteLLM, Garage, Bailo, Gaffer, Stroom)"]
         R_PROC["meaisinfhoghlaim/ (shared file processing and model routing)"]
-        R_DATA["dlt_sources/ + orchestration/ + cocoindex_flows/ + baml_src/"]
+        R_DATA["dlt_sources/ + orchestration/ + cocoindex_flows/ + schemas_src/"]
         R_WEB["web/ + notebooks/ + observability/ + openspec/"]
     end
 
@@ -34,7 +34,7 @@ flowchart TD
         OV["intranet_sources_overlay.yaml (gitignored internal endpoints and DPIA refs)"]
         DB["DurableIntranetCaseStore (SQLite WAL on local encrypted vault)"]
         G4["Local Sovereign Gemma 4 (26B-A4B, E4B, E2B, embeddinggemma-2)"]
-        TG["Self-Directed Agency Tangents (OpenSpec + BAML + DLT + Tool + Test)"]
+        TG["Self-Directed Agency Tangents (OpenSpec + Pydantic v2 + HF Transformers + DLT + Tool + Test)"]
     end
 
     ROOT --> V_CS
@@ -333,7 +333,7 @@ flowchart TD
         VER["verify-airgap --wheelhouse ./wheelhouse --models-manifest manifest.json"]
         OVL["validate-overlay --overlay ./intranet_sources_overlay.yaml (gitignored, BUSL-1.1-v2, egress=false)"]
         SCAF["scaffold-tangent --agency SLUG --tangent-name NAME --jurisdiction JUR --clearance CLR"]
-        KIT["Generated Tangent Kit: openspec/, baml_src/ (UnslothGemma4), dlt_sources/, tools/ (no auto-submit), tests/"]
+        KIT["Generated Tangent Kit: openspec/, schemas_src/ (UnslothGemma4), dlt_sources/, tools/ (no auto-submit), tests/"]
     end
 
     BOM --> DIODE
@@ -349,4 +349,4 @@ flowchart TD
 | `export-bundle-manifest` | Generates deterministic data-diode transfer BoM JSON | Lists 9 air-gap stacks (`infisical`, `lakehouse-garage`, `unsloth-serve-gemma4`, `litellm-local-only`, `bailo`, `gaffer`, `stroom`, `crawl4ai-intranet`, `pangolin-internal`) and excludes SaaS (`motherduck`, external Gemini API, hosted CI, external PyPI). |
 | `verify-airgap` | Checks zero-egress readiness offline | Verifies `INTRANET_AIRGAP_MODE=1`, `MOTHERDUCK_TOKEN` unset, Bailo allows local Gemma 4 & blocks cloud Gemini, optional wheelhouse & GGUF SHA-256s. |
 | `validate-overlay` | Validates private `intranet_sources_overlay.yaml` | Enforces `BUSL-1.1-v2-british-isles`, `external_egress_allowed: false`, valid British Isles jurisdiction, `https://` (or loopback) URLs, and mandatory `dpia_ref`. |
-| `scaffold-tangent` | Generates a self-directed agency tangent kit | Emits OpenSpec delta, BAML pinned to `UnslothGemma4`, overlay-reading DLT loader, HITL-ready tool (`auto_submitted: False`, `allow_cloud_egress: False`), pytest smoke test, and example overlay. |
+| `scaffold-tangent` | Generates a self-directed agency tangent kit | Emits OpenSpec delta, Pydantic v2 + HF Transformers pinned to `UnslothGemma4`, overlay-reading DLT loader, HITL-ready tool (`auto_submitted: False`, `allow_cloud_egress: False`), pytest smoke test, and example overlay. |

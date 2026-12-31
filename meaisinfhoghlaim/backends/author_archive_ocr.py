@@ -13,7 +13,7 @@ select the right back-end:
 
 The runner degrades gracefully: if a back-end is unavailable, the row is
 emitted with `text=""`, `latex=""`, `confidence=0.0`, `backend="unavailable"`
-and the BAML extractor returns an empty list. The asset materialisation
+and the Pydantic v2 extractor returns an empty list. The asset materialisation
 NEVER fails on missing OCR back-ends.
 
 Re-uses:
@@ -248,7 +248,7 @@ class AuthorArchiveOCRRunner:
     ) -> AuthorArchiveOCRResult:
         """VLM-backed equation extraction. Falls back to empty on error."""
         try:
-            from baml_client import b  # type: ignore[import-not-found]
+            from schemas_src import extractors as b  # type: ignore[import-not-found]
 
             # Resolve the canonical VLM model from MODEL_REGISTRY (post-2026-08-16).
             # On a registry miss, the resolver falls back to the hardcoded

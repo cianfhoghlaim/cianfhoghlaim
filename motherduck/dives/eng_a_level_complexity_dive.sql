@@ -4,7 +4,7 @@
 -- Surfaces the mark-allocation distribution (and the implied cognitive
 -- demand) of A-Level questions across the 9 A-Level subjects × 3 boards.
 --
--- Per openspec/changes/2026-07-21-biep-v2-england-aqa-ocr-baml-pipeline-v1/.
+-- Per openspec/changes/2026-07-21-biep-v2-england-aqa-ocr-structured-pipeline-v1/.
 
 CREATE DIVE eng_a_level_complexity_dive AS
 SELECT

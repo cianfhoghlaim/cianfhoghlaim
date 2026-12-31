@@ -7,7 +7,7 @@
 -- Per the 2026-07-20-biep-v2-junior-cycle-extraction-v1 change.
 --
 -- For each new PDF, runs the 4-path OCR/VLM ensemble (Change 3):
---   1. BAML ExtractJCCurriculum
+--   1. Pydantic v2 ExtractJCCurriculum
 --   2. Unstract workflow
 --   3. qwen3-vl-8b raw response
 --   4. gemma-4-26B-A4B raw response
@@ -39,7 +39,7 @@ ensemble_outputs AS (
     SELECT
         s3_uri,
         unnest([
-            :baml_canonical, :unstract_json, :qwen3_vl, :gemma4
+            :structured_canonical, :unstract_json, :qwen3_vl, :gemma4
         ]) AS path
     FROM new_pdfs
 ),

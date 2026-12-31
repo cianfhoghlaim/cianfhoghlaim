@@ -169,4 +169,4 @@ spec) + 7 oversight / adjacent bodies.
 - The OSINT allowlist:
   [`dlt_sources/cianchosaint/common/osint_allowlist.yaml`](../../../dlt_sources/cianchosaint/common/osint_allowlist.yaml)
 - The 4-tier provider chain:
-  [`baml_src/_shared/provider_router.py`](../../../baml_src/_shared/provider_router.py)
+  [`schemas_src/_shared/provider_router.py`](../../../schemas_src/_shared/provider_router.py)

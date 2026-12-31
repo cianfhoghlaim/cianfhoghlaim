@@ -20,7 +20,7 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
-from ..syllabus.baml_extractor import BAMLSyllabusExtractor
+from ..syllabus.structured_extractor import StructuredSyllabusExtractor
 from ..syllabus.per_topic_schema import (
     SUBJECT_SPECIALITIES,
     CurriculumConcept,
@@ -150,7 +150,7 @@ def run_asset_comparison(
 
     started = time.monotonic()
     results: list[AssetComparisonRow] = []
-    BAMLSyllabusExtractor()  # for the reference syllabus
+    StructuredSyllabusExtractor()  # for the reference syllabus
 
     for subject in subjects:
         topics = topics_per_subject.get(subject, ())

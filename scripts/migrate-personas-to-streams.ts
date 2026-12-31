@@ -80,8 +80,8 @@ function walk(dir: string, out: string[] = []): string[] {
 
 const tracked = [
   ...walk(join(CROILAR, "pipelines")),
-  ...walk(join(CROILAR, "baml")),
-  ...walk(join(CROILAR, "baml_src")),
+  ...walk(join(CROILAR, "structured")),
+  ...walk(join(CROILAR, "schemas_src")),
   ...walk(join(CROILAR, "dagster_assets")),
   ...walk(join(CROILAR, "_shared")),
   ...walk(join(CROILAR, "tests")),

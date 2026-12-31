@@ -16,7 +16,7 @@ meaisin_bilingual_coverage Dagster asset.
 
 Architecture:
   - TopicGraphBuilder builds the monolingual topic graph (UC 3) from a
-    cohort's syllabus documents + BAML ExtractCurriculumSyllabus output
+    cohort's syllabus documents + Pydantic v2 ExtractCurriculumSyllabus output
   - BilingualTopicGraphBuilder extends the monolingual builder with the
     language_pair dimension + the bilingual_concept_registry anchors
     (UC 7 + Plan 2)
@@ -51,11 +51,11 @@ class TopicGraphBuilder:
         cohort_key: str,
         syllabus_doc: dict[str, Any],
     ) -> list[TopicGraphEdge]:
-        """Build the topic graph edges from a BAML ExtractCurriculumSyllabus output.
+        """Build the topic graph edges from a Pydantic v2 ExtractCurriculumSyllabus output.
 
         Args:
             cohort_key: the canonical cohort key
-            syllabus_doc: the BAML ExtractCurriculumSyllabus output dict
+            syllabus_doc: the Pydantic v2 ExtractCurriculumSyllabus output dict
                 (has module_topics array)
 
         Returns:

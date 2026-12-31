@@ -6,7 +6,7 @@
  *
  * All 7 sibling files re-export the single canonical
  * ``vernacular_documents`` table from ``../schema`` (with the
- * appropriate literal). One row per BAML-extracted
+ * appropriate literal). One row per Pydantic v2-extracted
  * ``VernacularSubjectSpec`` across the 7 British Isles vernacular
  * languages (beyond the canonical EN + GA pair).
  */

@@ -2,7 +2,7 @@
 
 Tests:
   1. ``SUBJECT_CLIENTS`` has 8 entries (one per LC subject).
-  2. ``client_for`` returns the right BAML client per subject.
+  2. ``client_for`` returns the right Pydantic v2 client per subject.
   3. ``build_prompt_overlay`` returns ``None`` in the Phase 6 baseline.
   4. ``sweep_one_subject`` returns the canonical SweepResult shape.
   5. ``sweep_one_subject`` measures lift correctly (0 when overlay is None).

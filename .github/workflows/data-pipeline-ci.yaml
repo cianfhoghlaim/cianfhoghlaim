@@ -5,11 +5,13 @@ on:
     paths:
       - "dlt_sources/**"
       - "orchestration/**"
-      - "baml_src/**"
+      - "schemas_src/**"
       - "scripts/deep_research/**"
       - "docs/examples/antigravity/prompts/deep_research/**"
       - "bonneagar/stacks/dagster/**"
       - "bonneagar/stacks/lakehouse/**"
+      - "bonneagar/stacks/risingwave/**"
+      - "bonneagar/stacks/backrest/**"
       - "bonneagar/stacks/logfire/**"
       - "bonneagar/stacks/mlflow/**"
       - "bonneagar/stacks/langfuse/**"
@@ -19,11 +21,13 @@ on:
     paths:
       - "dlt_sources/**"
       - "orchestration/**"
-      - "baml_src/**"
+      - "schemas_src/**"
       - "scripts/deep_research/**"
       - "docs/examples/antigravity/prompts/deep_research/**"
       - "bonneagar/stacks/dagster/**"
       - "bonneagar/stacks/lakehouse/**"
+      - "bonneagar/stacks/risingwave/**"
+      - "bonneagar/stacks/backrest/**"
       - "bonneagar/stacks/logfire/**"
       - "bonneagar/stacks/mlflow/**"
       - "bonneagar/stacks/langfuse/**"
@@ -75,6 +79,14 @@ jobs:
               assert doc["extensions"]["health_check"]["endpoint"] != "0.0.0.0:8888", f"Port 8888 collision in {p}"
               print("OK:", p)
           PY
+
+      - name: Lakehouse stack-doctor & RisingWave/OLake lint gates
+        run: |
+          bash scripts/lakehouse-stack-doctor.sh
+          uv run --no-sync python scripts/verify/lint_risingwave_and_olake.py
+
+      - name: Unit tests (HotSwapLakehouseRouter, OLake ops_cdc & 3-2-1 backup)
+        run: uv run --no-sync pytest tests/dlt_sources/test_hot_swap_and_tri_vertical_lakehouse.py tests/dlt_sources/test_streaming_and_321_gitops.py -v
 
       - name: Ruff check (changed pipeline modules)
         run: uv run --no-sync ruff check scripts/deep_research orchestration/defs/1_ingestion/deep_research

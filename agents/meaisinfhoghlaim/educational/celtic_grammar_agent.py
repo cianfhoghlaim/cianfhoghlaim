@@ -3,7 +3,7 @@
 Added 2026-07-17 by the
 `openspec/changes/2026-07-17-gaois-celtic-language-pipeline-v1/`
 change. Re-activates the 6 archived grammar functions in
-`baml/celtic/grammar_patterns.baml` by providing a canonical Python
+`structured/celtic/grammar_patterns.py` by providing a canonical Python
 consumer entrypoint.
 
 Per-language routing via the shared `routing.py` module:
@@ -28,13 +28,13 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
-# BAML client (graceful degradation)
+# Pydantic v2 client (graceful degradation)
 try:
-    from baml_client import b  # type: ignore[import-not-found]
+    from schemas_src import extractors as b  # type: ignore[import-not-found]
 
-    _BAML_AVAILABLE = True
+    _STRUCTURED_EXTRACTORS_AVAILABLE = True
 except Exception:
-    _BAML_AVAILABLE = False
+    _STRUCTURED_EXTRACTORS_AVAILABLE = False
     b = None  # type: ignore[assignment]
 
 
@@ -57,7 +57,7 @@ class CelticGrammarAgentWiring:
     Parallels `SubjectAgentWiring` in `tuatha/wiring.py`.
     """
 
-    baml_prefix: str = "Grammar"
+    structured_prefix: str = "Grammar"
     cognee_dataset: str = "cianfhoghlaim_celtic_grammar"
     langfuse_trace_name: str = "agent.celtic_grammar.<verb>"
     tuatha_de: str = "Cian"
@@ -86,15 +86,15 @@ def extract_grammar_patterns(
         - patterns: list of CelticGrammarPattern dicts
         - language: the input language
         - routing: the LlamaSwap routing decision
-        - error: if BAML is unavailable
+        - error: if Pydantic v2 is unavailable
     """
-    if not _BAML_AVAILABLE or b is None:
-        logger.warning("baml_unavailable: celtic_grammar.extract_grammar_patterns")
+    if not _STRUCTURED_EXTRACTORS_AVAILABLE or b is None:
+        logger.warning("structured_unavailable: celtic_grammar.extract_grammar_patterns")
         return {
             "patterns": [],
             "language": language,
             "routing": None,
-            "error": "BAML client not available",
+            "error": "Pydantic v2 client not available",
         }
 
     routing = route_language("celtic_curriculum", language) if _ROUTING_AVAILABLE else None
@@ -141,8 +141,8 @@ def extract_irish_copula(sentence: str) -> dict[str, Any]:
     Convenience wrapper around `ExtractPossession` (one of the 6
     re-activated grammar functions) that filters to copula patterns.
     """
-    if not _BAML_AVAILABLE or b is None:
-        return {"copula_form": None, "english_translation": None, "error": "BAML not available"}
+    if not _STRUCTURED_EXTRACTORS_AVAILABLE or b is None:
+        return {"copula_form": None, "english_translation": None, "error": "Pydantic v2 not available"}
 
     try:
         result = b.ExtractPossession(sentence=sentence)
@@ -163,8 +163,8 @@ def extract_mutation_triggers(text: str, language: str) -> dict[str, Any]:
     Wraps `DocumentMutationTriggers` (another of the 6 re-activated
     grammar functions).
     """
-    if not _BAML_AVAILABLE or b is None:
-        return {"triggers": [], "language": language, "error": "BAML not available"}
+    if not _STRUCTURED_EXTRACTORS_AVAILABLE or b is None:
+        return {"triggers": [], "language": language, "error": "Pydantic v2 not available"}
 
     try:
         triggers = b.DocumentMutationTriggers(language=language, text=text)
@@ -196,12 +196,12 @@ def _build_celtic_grammar_agent() -> Any:
 
         return make_litellm_agent(
             name="celtic_grammar_agent",
-            description="BAML-backed Celtic grammar pattern, Irish copula, and initial mutation specialist.",
+            description="Pydantic v2-backed Celtic grammar pattern, Irish copula, and initial mutation specialist.",
             model_alias=None,
             temperature=0.2,
             instruction=(
                 "You are the Cianfhoghlaim Celtic Grammar Agent covering Irish, Scottish Gaelic, "
-                "Welsh, Manx, Cornish, and Breton. Use the 4 BAML grammar extraction tools."
+                "Welsh, Manx, Cornish, and Breton. Use the 4 Pydantic v2 grammar extraction tools."
             ),
             tools=tools,
         )

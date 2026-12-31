@@ -189,9 +189,9 @@ export function emitTableZodSchema(
  * Mirrors the 6 subjects × 4 tables = 24 tables declared in
  * `web/apps/cianfhoghlaim-leaving-cert/apps/web/src/lib/bi-ep.ts::BASE_BIEP_TABLES`.
  *
- * The columns are inferred from the per-subject BAML schemas
- * (`baml_src/british_isles/ireland/education/lc_extraction/curriculum_syllabus.baml`,
- * `exam_paper_layout.baml`, `marking_scheme.baml`) plus the per-subject
+ * The columns are inferred from the per-subject Pydantic v2 schemas
+ * (`schemas_src/british_isles/ireland/education/lc_extraction/curriculum_syllabus.py`,
+ * `exam_paper_layout.py`, `marking_scheme.py`) plus the per-subject
  * CocoIndex embedding metadata (`lance_chunk_id`, `embedded_at`).
  */
 export function buildBiepV1StaticTables(): DuckDBTable[] {

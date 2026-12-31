@@ -30,7 +30,7 @@
 | `orchestration/cli.py` | 69 | Stub CLI; not on the agent hot path. |
 | `orchestration/components/__init__.py` | 109 | Re-exports all 5 Cianfhoghlaim Components + 5 jurisdiction/topic-scoped Components (BIEP, England boards, Junior Cycle, Cianfhoghlaim cognify, OCR ensemble, Federated OCR). |
 | `orchestration/components/layer1_ingestion.py` | 324 | `CelticIngestionComponent` + `CelticFederatedOcrComponent`. StateBackedComponent support + `defs_state` resolution. |
-| `orchestration/components/layer2_materials.py` | 255 | `CelticMaterialsComponent` — wraps BAML extraction as partitioned `@asset` + `@asset_check`. |
+| `orchestration/components/layer2_materials.py` | 255 | `CelticMaterialsComponent` — wraps Pydantic v2 Structured Output extraction as partitioned `@asset` + `@asset_check`. |
 | `orchestration/components/layer3_model_lifecycle.py` | 648 | `CelticModelLifecycleComponent` — emits `is_virtual=True` `@asset` per CocoIndex App. R1-R4 conformance check at execute time. |
 | `orchestration/components/layer4_asset_generation.py` | 145 | `CelticAssetGenerationComponent` — wraps marimo/TanStack/oRPC/Hono dashboards. |
 | `orchestration/components/layer5_agent_ops.py` | 340 | `CelticAgentOpsComponent` — emits 5 assets per agent (health, routing, memory, event, trace). |
@@ -40,14 +40,14 @@
 | `orchestration/components/england_cross_board_comparator_component.py` | 78 | England cross-board comparator. |
 | `orchestration/components/junior_cycle_subject_component.py` | 204 | JC CBA/ShortCourse/Subject Component. |
 | `orchestration/components/kcg_cognify_component.py` | 374 | KCGCognifyComponent + CognifyIngestSensorsComponent + KCGSubjectPilotFactoryComponent. |
-| `orchestration/resources.py` | 868 | **22 `ConfigurableResource` subclasses**: DuckDB / LanceDB / IcebergCatalog / LanceNamespace / GeoParquet / Memgraph / Neo4j / FalkorDB / TemporalGraph / CogneeMemory / DuckLake / Firecrawl / Browserbase / AgenticCrawler / OCRModelRegistry / GaelicMetrics / UnslothTraining / BAMLGeneration / ImageGeneration / Translation / Terminology / ProgressTracker / LiteLLM. |
+| `orchestration/resources.py` | 868 | **22 `ConfigurableResource` subclasses**: DuckDB / LanceDB / IcebergCatalog / LanceNamespace / GeoParquet / Memgraph / Neo4j / FalkorDB / TemporalGraph / CogneeMemory / DuckLake / Firecrawl / Browserbase / AgenticCrawler / OCRModelRegistry / GaelicMetrics / UnslothTraining / structuredGeneration / ImageGeneration / Translation / Terminology / ProgressTracker / LiteLLM. |
 | `orchestration/partitions.py` | 551 | **Legacy** partition definitions (208 / 780 partition schemes — DEPRECATED per the v2 comment). |
 | `orchestration/partitions_v2.py` | 326 | **Canonical** partitions: `ireland_curriculum_partitions` (4) + `biep_v3_scope_year_partition` (2-axis scope×year). |
 | `orchestration/storage/ducklake_client.py` | 178 | **DEPRECATED** — kept only for backwards compat. Canonical impl is `dlt_sources.common.destinations_cianfhoghlaim`. |
 | `orchestration/dbt_translator.py` | 91 | dbt → DuckLake bridge for BIEP v3. |
 | `orchestration/verification.py` | 212 | Store-backed asset-check helpers. THE RULE: "An asset check queries the destination. It never asserts against the upstream asset's return value." Returns `None` on failure → check must fail. |
 | `orchestration/defs.yaml` | 28 | Root `DefsFolderComponent`. |
-| `orchestration/automation/sync_schedules.py` | 90 | 3 cron schedules: `sync_health_every_4h` / `dagster_sync_health_every_4h` / `baml_sync_health_every_4h`. |
+| `orchestration/automation/sync_schedules.py` | 90 | 3 cron schedules: `sync_health_every_4h` / `dagster_sync_health_every_4h` / `structured_sync_health_every_4h`. |
 | `orchestration/automation/biep_daily_automation.py` | 68 | BIEP daily automations. |
 | `orchestration/automation/biep_scheduling.py` | 187 | BIEP cron wiring. |
 | `orchestration/automation/subject_backfill.py` | 27 | Backfill helper. |
@@ -61,7 +61,7 @@
 | Layer | Path | Asset count | Style | Notes |
 |---|---|--:|---|---|
 | **1_ingestion** | `defs/1_ingestion/` | 2 dirs (apple_photos, cognee_health, curriculum, law, _layer) | **Hybrid** — dirs exist but mostly empty | The hand-rolled `@asset` files from `_base/` are intentionally disabled (see `definitions.py:189`); the BIEP sources live in `2_materials/` instead. |
-| **2_materials** | `defs/2_materials/` | 41 dirs (`_base/`, `baml_extraction/`, `biep_v3/`, `crown_dependencies_education/`, `endpoint_health/`, `england_education/`, `eu_multilingual/`, `filesystem_pipelines/`, `grading/`, `guernsey_education/`, `heritage_pipelines/`, `ie_law/`, `ireland_education/`, `isle_of_man_education/`, `jersey_education/`, `junior_cycle/`, `language_pipelines/`, `lc_extraction/`, `meaisin_*/`, `northern_ireland_education/`, `official_media/`, `pdf_processing/`, `portal_eval/`, `root_pdf_assets.py`, `scotland_education/`, `sct_wls_ni_education/`, `tg4_foghlaim/`, `wales_education/`) | **Mixed** — BIEP uses Components via `defs.yaml`; the 33 per-subject/per-jurisdiction Python `@asset` modules are still hand-rolled (the legacy v4 path). |
+| **2_materials** | `defs/2_materials/` | 41 dirs (`_base/`, `structured_extraction/`, `biep_v3/`, `crown_dependencies_education/`, `endpoint_health/`, `england_education/`, `eu_multilingual/`, `filesystem_pipelines/`, `grading/`, `guernsey_education/`, `heritage_pipelines/`, `ie_law/`, `ireland_education/`, `isle_of_man_education/`, `jersey_education/`, `junior_cycle/`, `language_pipelines/`, `lc_extraction/`, `meaisin_*/`, `northern_ireland_education/`, `official_media/`, `pdf_processing/`, `portal_eval/`, `root_pdf_assets.py`, `scotland_education/`, `sct_wls_ni_education/`, `tg4_foghlaim/`, `wales_education/`) | **Mixed** — BIEP uses Components via `defs.yaml`; the 33 per-subject/per-jurisdiction Python `@asset` modules are still hand-rolled (the legacy v4 path). |
 | **3_model_lifecycle** | `defs/3_model_lifecycle/` | 5 dirs (`cocoindex_v1/`, `cognify/`, `cross_archive/`, `federated_ocr/`, `lc_cognify/`, `legal_research/`) + `defs.yaml` | **Modern Components** — 96 `cocoindex_v1/<name>/defs.yaml` files, each backed by `CelticModelLifecycleComponent`. The `_schedules/defs.yaml.planned` is intentionally disabled (it tried to use `dagster.schedule` which is NOT a Component). |
 | **4_asset_generation** | `defs/4_asset_generation/` | 5 dirs (`_layer/`, `education_asset_assets.py`, `marimo_dashboards/`, `orpc_routes/`, `secrets/`, `tanstack_pages/`) | **Hybrid** — the marimo_dashboards uses Components (`CelticAssetGenerationComponent`) but the rest is hand-rolled. |
 | **4_budget** | `defs/4_budget/` | 1 file `firecrawl_budget_asset.py` | **Hand-rolled** — Firecrawl budget tracking asset. |
@@ -79,8 +79,8 @@
 | `orchestration/defs/uog_students_union.py` | 75 | 2 Students' Union assets | Hand-rolled `@asset` |
 | `orchestration/defs/nui_federation.py` | 93 | NUI 3-asset federation (audit + scrape + archive) | Hand-rolled `@asset` |
 | `orchestration/defs/british_isles_tertiary.py` | 111 | QUB/Ulster factory (5 assets, **off-by-default** via `pyproject.toml` opt-in) | Hand-rolled `@asset` |
-| `orchestration/defs/media_intel.py` | 809 | **The big one** — 5-layer media-intel spine (5 L1 DLT + 8 official sub-buckets + 5 L2 BAML + 2 L3 CocoIndex + 2 L4 marimo + 1 L5 ADK + 1 asset_check) | Hand-rolled, multi-group |
-| `orchestration/defs/sync_assets.py` | 1,092 | The canonical sync_health / dagster_sync_health / baml_sync_health jobs (Layer 6/7) | Hand-rolled + `define_asset_job` |
+| `orchestration/defs/media_intel.py` | 809 | **The big one** — 5-layer media-intel spine (5 L1 DLT + 8 official sub-buckets + 5 L2 Pydantic v2 Structured Output + 2 L3 CocoIndex + 2 L4 marimo + 1 L5 ADK + 1 asset_check) | Hand-rolled, multi-group |
+| `orchestration/defs/sync_assets.py` | 1,092 | The canonical sync_health / dagster_sync_health / structured_sync_health jobs (Layer 6/7) | Hand-rolled + `define_asset_job` |
 
 **Observation:** the 2026-08-23 batch (UoG exam, official-docs, personal-archive, NUI federation, BI tertiary, media-intel) **bypasses the 5-layer Component architecture** in favour of hand-rolled `@asset` per module. This is a regression for consistency — the file format diverges from the rest of the L3.
 
@@ -121,7 +121,7 @@ The `resources.py` file holds 22 `ConfigurableResource` subclasses. The cluster 
 - **Graph backends**: `MemgraphResource`, `Neo4jResource` (legacy), `FalkorDBResource` (primary), `TemporalGraphResource`, `CogneeMemoryResource` (falkordb primary → memgraph fallback).
 - **Crawler stack**: `FirecrawlResource`, `BrowserbaseResource`, `AgenticCrawlerResource`.
 - **OCR/Training**: `OCRModelRegistry`, `GaelicMetricsResource`, `UnslothTrainingResource`.
-- **Generation**: `BAMLGenerationResource`, `ImageGenerationResource`, `TranslationResource`, `TerminologyResource`.
+- **Generation**: `structuredGenerationResource`, `ImageGenerationResource`, `TranslationResource`, `TerminologyResource`.
 - **Orchestration**: `LiteLLMResource`, `ProgressTrackerResource`.
 
 > **Issue: `all_resources` dict is dead code.** The comment at `definitions.py:259` notes that `all_resources` was never wired into any `Definitions`; only the explicit `defs = dg.Definitions.merge(defs, dg.Definitions(resources={"dlt": DagsterDltResource()}))` line is what actually supplies the `dlt` resource key.
@@ -278,7 +278,7 @@ The OTel semantic conventions (1.44.0) define attributes for `db.*`, `messaging.
 **Recommended alignment:**
 - `db.system: duckdb` / `db.namespace: cianfhoghlaim` for all DuckDB / DuckLake queries.
 - `object_store.system: s3` + `object_store.bucket.name: ducklake` for Garage writes.
-- `gen_ai.system: baml` for BAML extraction calls.
+- `gen_ai.system: structured-output` for Pydantic v2 Structured Output extraction calls.
 - `gen_ai.request.model: BAAI/bge-m3` for CocoIndex embedding calls.
 
 ### C.6 Verdict
@@ -385,7 +385,7 @@ The 6 legacy namespaces are scheduled for consolidation into `ducklake_cianfhogh
 | Layer | What it should hold | What's actually there |
 |---|---|---|
 | **1_ingestion** | DLT sources only | DLT sources + 2 Apple-Photos + 1 cognee_health check + 4 hand-rolled dirs. The `CelticIngestionComponent` is defined but never instantiated. |
-| **2_materials** | BAML extractions + dbt + filesystem raw | 33 per-subject Python `@asset` files + 41 dirs of mixed concerns + the `root_pdf_assets.py` (which is a raw-PDF walker, not BAML). |
+| **2_materials** | Pydantic v2 Structured Output extractions + dbt + filesystem raw | 33 per-subject Python `@asset` files + 41 dirs of mixed concerns + the `root_pdf_assets.py` (which is a raw-PDF walker, not Pydantic v2 Structured Output). |
 | **3_model_lifecycle** | CocoIndex v1 Apps + Cognify | 96 cocoindex_v1 defs.yaml (✅) + `cognify/` + `cross_archive/` + `federated_ocr/` + `legal_research/` (hand-rolled). |
 | **4_asset_generation** | marimo + TanStack + oRPC | 2 marimo dirs + `education_asset_assets.py` + `secrets/` (which is config, not asset gen) + `orpc_routes/` + `tanstack_pages/` (no defs.yaml in any of these). |
 | **4_budget** | budget tracking | 1 file |
@@ -423,7 +423,7 @@ The `orchestration/AGENTS.md` says **199 assets + 31 jobs + 6 schedules + 16 sen
 - Schedules: 3 sync + 1 BIEP daily + 1 BIEP nightly + 1 UoG exam + others = **~8** (slightly over)
 - Sensors: 11 + 2 defs/sensors = **13** (under the documented 16)
 - Asset checks: 22 (matches)
-- Jobs: 31 (matches — includes 1 BIEP + 1 sync_health + 1 dagster_sync_health + 1 baml_sync_health + UoG + others)
+- Jobs: 31 (matches — includes 1 BIEP + 1 sync_health + 1 dagster_sync_health + 1 structured_sync_health + UoG + others)
 
 **Verdict:** the AGENTS.md count is a 2026-07-29 estimate; the 2026-08-23 batch has added ~30 assets + ~1 job + ~1 schedule without updating AGENTS.md. The `mise run lint:drift-docs` check should catch this — if not, the AGENTS.md is stale.
 
@@ -446,7 +446,7 @@ When DLT sources change (e.g. a new jurisdiction factory is added or a source's 
    │ orchestration/         │  ← L1 re-mount via CelticIngestionComponent
    │  components/           │     (or hand-rolled @asset for legacy)
    │  defs/1_ingestion/     │
-   │  + defs/2_materials/   │  ← BAML extraction re-run via CelticMaterialsComponent
+   │  + defs/2_materials/   │  ← Pydantic v2 Structured Output extraction re-run via CelticMaterialsComponent
    └───────────┬────────────┘
                │
                ▼
@@ -569,10 +569,10 @@ The CocoIndex v1 migration is **a separate workstream** that can run in parallel
 
 | Workstream | Owner | Effort | Risk |
 |---|---|---|---|
-| Convert `leabharlann_embedding.py` to `LocalComponent` with `localfs.walk_dir(live=True).items()` | `baml` / `cocoindex` subagent | 1 week | High — touches the largest CocoIndex App |
-| Wrap `upstream_blog_monitor` + `upstream_api_surface` in `coco.auto_refresh(interval=6h)` | `baml` subagent | 3 days | Low |
+| Convert `leabharlann_embedding.py` to `LocalComponent` with `localfs.walk_dir(live=True).items()` | `structured-output` / `cocoindex` subagent | 1 week | High — touches the largest CocoIndex App |
+| Wrap `upstream_blog_monitor` + `upstream_api_surface` in `coco.auto_refresh(interval=6h)` | `structured-output` subagent | 3 days | Low |
 | Convert `apple_photos_geospatial` to `LiveComponent` with osxphotos watcher | `agents` subagent | 1 week | Medium — depends on osxphotos change-event API |
-| Convert `unified_embedding.py` to target-state declarative API | `baml` subagent | 3 days | Medium — schema-evolution behaviour |
+| Convert `unified_embedding.py` to target-state declarative API | `structured-output` subagent | 3 days | Medium — schema-evolution behaviour |
 | Convert `code_embedding.py` + `codebase_graph.py` to `localfs.LiveMapView` (replaces CCC cron) | `cocoindex` subagent | 3 days | Low |
 
 ### G.3 DuckLake v1.0 hardening (post-Wave-0)
@@ -590,7 +590,7 @@ The CocoIndex v1 migration is **a separate workstream** that can run in parallel
 
 | Workstream | Owner | Effort |
 |---|---|---|
-| Add OTel semantic-convention enforcement: `db.system: duckdb` / `gen_ai.system: baml` / `object_store.system: s3` | `agent-platform` subagent | 1 week |
+| Add OTel semantic-convention enforcement: `db.system: duckdb` / `gen_ai.system: structured-output` / `object_store.system: s3` | `agent-platform` subagent | 1 week |
 | Standardise the 3 backend integrations behind the `TracingBackend` ABC (currently Datadog is the only concrete) | `agent-platform` subagent | 1 week |
 | Add `mise run sync:drift-docs` enforcement that the 192 asset count matches the actual YAML count | `dagster` subagent | 3 days |
 
@@ -638,7 +638,7 @@ orchestration/
 │   │   ├── nui_federation/defs.yaml
 │   │   ├── british_isles_tertiary/defs.yaml
 │   │   └── media_intel_l1/defs.yaml
-│   ├── 2_materials/                       # L2: BAML extraction via CelticMaterialsComponent
+│   ├── 2_materials/                       # L2: Pydantic v2 Structured Output extraction via CelticMaterialsComponent
 │   │   ├── _layer/
 │   │   ├── ireland_education/
 │   │   │   ├── mathematics/defs.yaml
@@ -648,7 +648,7 @@ orchestration/
 │   │   ├── england_education/
 │   │   ├── scotland_education/
 │   │   ├── ... (10 jurisdictions)
-│   │   ├── baml_extraction/
+│   │   ├── structured_extraction/
 │   │   ├── biep_v3/
 │   │   └── ... (per-domain)
 │   ├── 3_model_lifecycle/
@@ -763,7 +763,7 @@ The **biggest gaps** are:
 
 - `openspec/specs/dagster-5-layer-component-architecture/spec.md` — the 5-layer model this package implements
 - `openspec/specs/centralized-model-registry/spec.md` — the 76-entry model registry (post 2026-08-15)
-- `openspec/specs/centralized-schema-registry/spec.md` — BAML → Pydantic/Zod codegen
+- `openspec/specs/centralized-schema-registry/spec.md` — Pydantic v2 Structured Output → Pydantic/Zod codegen
 - `openspec/specs/indexing-and-cognition/spec.md` — CCC + Cognee + OpenCode registry
 - `openspec/specs/knowledge-sync-loop/spec.md` — the 7-layer sync architecture
 - `openspec/specs/agent-memory-systems/spec.md` — Cognee + Graphiti + LanceDB + FalkorDB + Memgraph

@@ -2,13 +2,13 @@
 
 ## Purpose
 
-`cianchosaint-garda-prompt-workflow` provides the canonical 6-step Garda self-hosted prompt development workflow. It orchestrates the Langfuse prompt management + RAGAS eval pipeline + BAML extraction schema iteration into a single closed-loop workflow for the An Garda Síochána analyst use case.
+`cianchosaint-garda-prompt-workflow` provides the canonical 6-step Garda self-hosted prompt development workflow. It orchestrates the Langfuse prompt management + RAGAS eval pipeline + Pydantic v2 Structured Output extraction schema iteration into a single closed-loop workflow for the An Garda Síochána analyst use case.
 
 ## Background
 
 Per the user's request: *"how gardai can selfhost develop prompts take advantage of langfuse evals type agentic ai analytics"*. The 6 steps are:
 
-1. **Draft prompt** in BAML (per `cianchosaint-baml-schemas-v1`)
+1. **Draft prompt** in Pydantic v2 Structured Output (per `cianchosaint-structured-schemas-v1`)
 2. **Sync to Langfuse** via `scripts/sync_langfuse_prompts.py --push`
 3. **Run RAGAS eval** on the gold-standard dataset (per `cianchosaint-ragas-eval-pipeline-v1`)
 4. **Compare to baseline** + identify regressions
@@ -45,8 +45,8 @@ The system SHALL provide a `GardaPromptWorkflowResult` dataclass with the per-st
 ## Cross-references
 
 - [`../../agents/cianchosaint/tools/garda_prompt_workflow.py`](../../agents/cianchosaint/tools/garda_prompt_workflow.py) — the canonical workflow
-- [`../../baml_src/_shared/langfuse_prompt_resolver.py`](../../baml_src/_shared/langfuse_prompt_resolver.py) — the LangfusePromptResolver (Step 2)
-- [`../../baml_src/_shared/ragas_evaluator.py`](../../baml_src/_shared/ragas_evaluator.py) — the RAGASEvaluator (Step 3)
+- [`../../schemas_src/_shared/langfuse_prompt_resolver.py`](../../schemas_src/_shared/langfuse_prompt_resolver.py) — the LangfusePromptResolver (Step 2)
+- [`../../schemas_src/_shared/ragas_evaluator.py`](../../schemas_src/_shared/ragas_evaluator.py) — the RAGASEvaluator (Step 3)
 - [`../../scripts/sync_langfuse_prompts.py`](../../scripts/sync_langfuse_prompts.py) — the sync script (Steps 2 + 5)
 - [`../../openspec/specs/cianchosaint-langfuse-prompt-management/spec.md`](../../openspec/specs/cianchosaint-langfuse-prompt-management/spec.md) — the Langfuse prompt management spec
 - [`../../openspec/specs/cianchosaint-ragas-eval-pipeline/spec.md`](../../openspec/specs/cianchosaint-ragas-eval-pipeline/spec.md) — the RAGAS eval pipeline spec

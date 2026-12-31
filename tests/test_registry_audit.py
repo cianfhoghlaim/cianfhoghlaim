@@ -184,7 +184,7 @@ def test_audit_filters_by_path(tmp_path: Path) -> None:
 
     Even if ``tests/`` contains a hardcoded model string, the
     audit's fixed list of audited directories
-    (``agents/``, ``baml_src/``, ``notebooks/``, ``web/``,
+    (``agents/``, ``schemas_src/``, ``notebooks/``, ``web/``,
     ``orchestration/``, ``spaces/``, ``meaisinfhoghlaim/``)
     excludes ``tests/``, so findings == 0.
     """

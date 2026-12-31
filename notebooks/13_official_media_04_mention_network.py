@@ -254,16 +254,16 @@ def _viz_top_mentions(alt, edges_df, mo):
 
 
 @app.cell
-def _baml_extractor(edges_df, mo):
-    """Invoke the BAML `ClassifyOfficialMedia` fallback on a sampled
-    cross-platform mention pair. Demonstrates the BAML wiring required
-    by the spec (R2's "verified via BAML" clause)."""
-    baml_result: dict = {"status": "skipped", "reason": "no edges available"}
+def _structured_extractor(edges_df, mo):
+    """Invoke the Pydantic v2 `ClassifyOfficialMedia` fallback on a sampled
+    cross-platform mention pair. Demonstrates the Pydantic v2 wiring required
+    by the spec (R2's "verified via Pydantic v2" clause)."""
+    structured_result: dict = {"status": "skipped", "reason": "no edges available"}
     decision_obj = None
     sampled_pair = None
 
     try:
-        from baml_client import b
+        from schemas_src import extractors as b
 
         if len(edges_df) > 0:
             row = edges_df.iloc[0]
@@ -278,7 +278,7 @@ def _baml_extractor(edges_df, mo):
                 ),
                 ig_external_url=f"https://{row['target_platform']}.example/{row['target_username']}",
             )
-            baml_result = {
+            structured_result = {
                 "status": "ok",
                 "pair": sampled_pair,
                 "target_is_official": decision_obj.is_official_media,
@@ -286,23 +286,23 @@ def _baml_extractor(edges_df, mo):
                 "category": decision_obj.category,
             }
     except Exception as exc:  # noqa: BLE001
-        baml_result = {"status": "failed", "error": str(exc)[:200]}
+        structured_result = {"status": "failed", "error": str(exc)[:200]}
 
     mo.md(
         f"""
-        ## 🔬 BAML extractor sample
+        ## 🔬 Pydantic v2 extractor sample
 
         ```json
-        {baml_result!s}
+        {structured_result!s}
         ```
 
-        The BAML `ClassifyOfficialMedia` re-classifies the
+        The Pydantic v2 `ClassifyOfficialMedia` re-classifies the
         cross-platform target to ensure the mention is genuinely
         between two official-media accounts (and not, e.g., a fan
         account cross-mentioning an official one).
         """
     )
-    return baml_result, decision_obj, sampled_pair
+    return structured_result, decision_obj, sampled_pair
 
 
 @app.cell

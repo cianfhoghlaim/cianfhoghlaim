@@ -208,7 +208,7 @@ class ImageGenRouter:
         """Generate an image using the model registered for `role`.
 
         Args:
-            prompt: The image-gen prompt (FIBO template, BAML
+            prompt: The image-gen prompt (FIBO template, Pydantic v2
                 output, etc.).
             role: The image-gen role to dispatch to. Defaults
                 to `"fibo"` (the curriculum-asset role).

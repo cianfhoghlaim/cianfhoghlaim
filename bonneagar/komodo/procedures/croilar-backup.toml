@@ -4,7 +4,7 @@
 # Backs up the croilar data plane to Garage S3 (encrypted):
 #   - croilar-postgres (pg_dump to encrypted archive)
 #   - DuckDB file (data/croilar.duckdb)
-#   - BAML extraction cache
+#   - Structured extraction cache
 #   - SOPS-encrypted credentials archive
 #
 # Runs daily at 03:00 Dublin time (set in komodo resource-sync schedule).
@@ -15,7 +15,7 @@
 
 [[procedure]]
 name = "croilar-backup"
-description = "Backup croilar Postgres + DuckDB + BAML cache to Garage S3 (encrypted)"
+description = "Backup croilar Postgres + DuckDB + structured extraction cache to Garage S3 (encrypted)"
 
 [[procedure.config.stages]]
 name = "backup-postgres"

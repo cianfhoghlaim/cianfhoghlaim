@@ -132,7 +132,7 @@ def fs_with_one_seeded_artefact(tmp_path, monkeypatch):
         "page_count": 1,
         "fetched_at": "2026-08-29T18:00:00+00:00",
         "normalised_at": None,
-        "baml_extracted": False,
+        "structured_extracted": False,
         "ocr_consensus_done": False,
         "mastery_done": False,
         "asset_done": False,
@@ -214,9 +214,9 @@ def test_step_ready_counts_reflect_artefact_flags(fs_with_one_seeded_artefact):
     counts = step_ready(project_id=None)
 
     # The artefact is normalised+excluded. `ready` should exclude it
-    # (the contract: ready = normalised AND baml_extracted AND not excluded).
-    # Our seed has baml_extracted=False, normalised_at set, excluded=True.
+    # (the contract: ready = normalised AND structured_extracted AND not excluded).
+    # Our seed has structured_extracted=False, normalised_at set, excluded=True.
     # So `normalised` and `excluded` both equal 1, but `ready` must be 0.
     assert counts["excluded"] == 1
     assert counts["ready"] == 0
-    assert counts["baml_extracted"] == 0
+    assert counts["structured_extracted"] == 0

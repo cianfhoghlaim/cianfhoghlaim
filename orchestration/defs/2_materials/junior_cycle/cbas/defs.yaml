@@ -9,7 +9,7 @@
 type: orchestration.components.JuniorCycleCBAComponent
 
 attributes:
-  baml_function: ExtractCBADescriptor
+  structured_function: ExtractCBADescriptor
   source_asset: 1_ingestion_curriculum_jc/ireland/education/junior_cycle_cbas
   partition_strategy: by_cba
   asset_check_kind: row_count

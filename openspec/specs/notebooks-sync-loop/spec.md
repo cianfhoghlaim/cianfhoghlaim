@@ -14,7 +14,7 @@ The 10-layer architecture (Layers 1–10) covered 13 of the 14 knowledge surface
 | 4 | sync:skills | 157 skills |
 | 5 | sync:mcp | MCP servers |
 | 6 | sync:dagster | Dagster assets |
-| 7 | sync:baml | 320 .baml files |
+| 7 | sync:structured | 320 schemas_src/*.py files |
 | 8 | sync:stacks | 87 IaC stacks |
 | 9 | sync:dlt | 1903 DLT sources |
 | 10 | sync:agents | 188 agent files |

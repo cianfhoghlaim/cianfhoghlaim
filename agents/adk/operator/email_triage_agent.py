@@ -1,6 +1,6 @@
 """Email Triage Agent for the leabharlann email-inbox pipeline (`agents.adk.operator.email_triage_agent`).
 
-Exposes 4 read-only tools against DuckLake + LanceDB + BAML (`ClassifyEmail`,
+Exposes 4 read-only tools against DuckLake + LanceDB + Pydantic v2 (`ClassifyEmail`,
 `ExtractEmailThread`, `LinkEmailToResearch`) routed strictly via `MODEL_REGISTRY`.
 """
 from __future__ import annotations
@@ -48,7 +48,7 @@ def _email_triage_model() -> str:
 
 
 class EmailClassificationResult(BaseModel):
-    """BAML `ClassifyEmail` result — 9-label enum + confidence + urgency."""
+    """Pydantic v2 `ClassifyEmail` result — 9-label enum + confidence + urgency."""
 
     class_label: str = Field(
         description=(
@@ -64,7 +64,7 @@ class EmailClassificationResult(BaseModel):
 
 
 class EmailThreadSummary(BaseModel):
-    """BAML `ExtractEmailThread` result — typed thread metadata."""
+    """Pydantic v2 `ExtractEmailThread` result — typed thread metadata."""
 
     participants: list[str] = Field(description="Distinct human participants")
     topic_summary: str = Field(description="1-2 sentence topic summary")
@@ -75,7 +75,7 @@ class EmailThreadSummary(BaseModel):
 
 
 class ResearchLink(BaseModel):
-    """BAML `LinkEmailToResearch` result — a single Gemini PDF link."""
+    """Pydantic v2 `LinkEmailToResearch` result — a single Gemini PDF link."""
 
     linked_pdf_id: str = Field(description="The `pdf_id` of the linked Gemini PDF")
     link_reason: str = Field(description="1-sentence reason for the link")
@@ -89,7 +89,7 @@ class ThreadSummary(BaseModel):
     thread_id: str = Field(description="Canonical thread id (account/thread-...)")
     account: str = Field(description="Email account key (dkit_ie, gmail_personal, ...)")
     subject: str = Field(description="Thread subject (normalised)")
-    baml_class: str = Field(description="BAML `class_label` from ClassifyEmail")
+    structured_class: str = Field(description="Pydantic v2 `class_label` from ClassifyEmail")
     urgency_score: float = Field(description="Max urgency across thread messages")
     last_message_at: str = Field(description="ISO 8601 timestamp of last message")
     days_idle: int = Field(description="Days since the user last replied")
@@ -98,12 +98,12 @@ class ThreadSummary(BaseModel):
 
 
 try:
-    from baml_client import b as baml
+    from schemas_src import extractors as structured_extractors
 
-    HAS_BAML = True
+    HAS_STRUCTURED_SCHEMAS = True
 except ImportError:
-    baml = None  # type: ignore[assignment]
-    HAS_BAML = False
+    structured = None  # type: ignore[assignment]
+    HAS_STRUCTURED_SCHEMAS = False
 
 
 def _open_duckdb(read_only: bool = True) -> Any:
@@ -136,13 +136,13 @@ def _load_thread_rows(conn: Any, thread_id: str) -> list[dict[str, Any]]:
         "subject",
         "date_iso",
         "body_excerpt",
-        "baml_class",
-        "baml_urgency",
+        "structured_class",
+        "structured_urgency",
     )
     for table in ("ducklake_cianfhoghlaim.inbox_index", "lake.cianfhoghlaim.inbox_index", "inbox_index"):
         sql = (
             "SELECT account, thread_id, message_id, sender, recipients, "
-            "       subject, date_iso, body_excerpt, baml_class, baml_urgency "
+            "       subject, date_iso, body_excerpt, structured_class, structured_urgency "
             f"FROM {table} WHERE thread_id = ? ORDER BY date_iso ASC"
         )
         try:
@@ -168,28 +168,28 @@ async def classify_email_thread(thread_id: str) -> EmailClassificationResult:
     first = rows[0]
     sender_domain = (first.get("sender") or "").split("@")[-1] or "unknown"
     recipient_domain = (first.get("recipients") or "").split("@")[-1] or "unknown"
-    if not HAS_BAML or baml is None:
+    if not HAS_STRUCTURED_SCHEMAS or structured is None:
         return EmailClassificationResult(
-            class_label=first.get("baml_class") or "other",
+            class_label=first.get("structured_class") or "other",
             confidence=0.5,
-            urgency_score=float(first.get("baml_urgency") or 0.0),
-            summary_5_words="(baml offline)",
-            suggested_action="Run `mise run baml:generate` to enable BAML classification",
+            urgency_score=float(first.get("structured_urgency") or 0.0),
+            summary_5_words="(structured offline)",
+            suggested_action="Run `uv run python -m schemas_src.cli lint` to enable Pydantic v2 classification",
         )
     try:
-        result = baml.ClassifyEmail(
+        result = structured_extractors.ClassifyEmail(
             email_subject=first.get("subject") or "",
             email_body=first.get("body_excerpt") or "",
             sender_domain=sender_domain,
             recipient_domain=recipient_domain,
         )
     except Exception as exc:
-        logger.warning("BAML ClassifyEmail failed for %s: %s", thread_id, exc)
+        logger.warning("Pydantic v2 ClassifyEmail failed for %s: %s", thread_id, exc)
         return EmailClassificationResult(
             class_label="other",
             confidence=0.0,
             urgency_score=0.0,
-            summary_5_words="baml error",
+            summary_5_words="structured error",
             suggested_action=str(exc)[:200],
         )
     label = getattr(result, "class_label", "other")
@@ -324,7 +324,7 @@ async def summarise_thread(
     *,
     use_system1_prefilter: bool = False,
 ) -> str:
-    """Summarise an email thread via BAML `ExtractEmailThread`."""
+    """Summarise an email thread via Pydantic v2 `ExtractEmailThread`."""
     conn = _open_duckdb()
     rows = _load_thread_rows(conn, thread_id)
     if not rows:
@@ -340,20 +340,20 @@ async def summarise_thread(
                 f"class={gate['email_class']}, p={gate['p_actionable']:.2f}, "
                 f"backend={gate['jev_backend']})"
             )
-    if not HAS_BAML or baml is None:
-        return f"Thread {thread_id}: {len(rows)} message(s); BAML ExtractEmailThread offline."
+    if not HAS_STRUCTURED_SCHEMAS or structured is None:
+        return f"Thread {thread_id}: {len(rows)} message(s); Pydantic v2 ExtractEmailThread offline."
     messages = [
         f"From: {r.get('sender', '')}\nDate: {r.get('date_iso', '')}\nBody: {str(r.get('body_excerpt', ''))[:2000]}"
         for r in rows
     ]
     try:
-        thread = baml.ExtractEmailThread(
+        thread = structured_extractors.ExtractEmailThread(
             thread_messages=messages,
             thread_subject=rows[0].get("subject") or "",
         )
     except Exception as exc:
-        logger.warning("BAML ExtractEmailThread failed for %s: %s", thread_id, exc)
-        return f"(BAML error: {exc})"
+        logger.warning("Pydantic v2 ExtractEmailThread failed for %s: %s", thread_id, exc)
+        return f"(Pydantic v2 error: {exc})"
     topic = getattr(thread, "topic_summary", "") or ""
     actions = getattr(thread, "action_items", []) or []
     action_str = "; ".join(actions[:3]) if actions else ""
@@ -362,10 +362,10 @@ async def summarise_thread(
 
 
 async def link_thread_to_research(thread_id: str, k: int = 5) -> list[ResearchLink]:
-    """Link an email thread to the top-k Gemini Deep Research PDFs via LanceDB + BAML."""
+    """Link an email thread to the top-k Gemini Deep Research PDFs via LanceDB + Pydantic v2."""
     conn = _open_duckdb()
     rows = _load_thread_rows(conn, thread_id)
-    if not rows or not HAS_BAML or baml is None:
+    if not rows or not HAS_STRUCTURED_SCHEMAS or structured is None:
         return []
     body_excerpt = str(rows[0].get("body_excerpt") or "").strip()
     if not body_excerpt:
@@ -402,12 +402,12 @@ async def link_thread_to_research(thread_id: str, k: int = 5) -> list[ResearchLi
     if not candidates:
         return []
     try:
-        results = baml.LinkEmailToResearch(
+        results = structured_extractors.LinkEmailToResearch(
             email_body=body_excerpt[:8000],
             candidate_pdfs=candidates,
         )
     except Exception as exc:
-        logger.warning("BAML LinkEmailToResearch failed for %s: %s", thread_id, exc)
+        logger.warning("Pydantic v2 LinkEmailToResearch failed for %s: %s", thread_id, exc)
         return []
     return [
         ResearchLink(
@@ -429,7 +429,7 @@ async def find_loose_threads(account: str, days_idle_min: int = 7) -> list[Threa
         "thread_id",
         "account",
         "subject",
-        "baml_class",
+        "structured_class",
         "urgency_score",
         "last_message_at",
         "message_count",
@@ -438,8 +438,8 @@ async def find_loose_threads(account: str, days_idle_min: int = 7) -> list[Threa
     for prefix in ("ducklake_cianfhoghlaim", "lake.cianfhoghlaim"):
         sql = (
             "SELECT t.thread_id, t.account, t.subject, "
-            "       MAX(i.baml_class) AS baml_class, "
-            "       MAX(i.baml_urgency) AS urgency_score, "
+            "       MAX(i.structured_class) AS structured_class, "
+            "       MAX(i.structured_urgency) AS urgency_score, "
             "       MAX(i.date_iso) AS last_message_at, "
             "       COUNT(DISTINCT i.message_id) AS message_count "
             f"FROM {prefix}.inbox_threads t "
@@ -470,7 +470,7 @@ async def find_loose_threads(account: str, days_idle_min: int = 7) -> list[Threa
                 thread_id=str(d.get("thread_id") or ""),
                 account=str(d.get("account") or account),
                 subject=str(d.get("subject") or ""),
-                baml_class=str(d.get("baml_class") or "other"),
+                structured_class=str(d.get("structured_class") or "other"),
                 urgency_score=float(d.get("urgency_score") or 0.0),
                 last_message_at=last_iso,
                 days_idle=(today - last_date).days,
@@ -529,7 +529,7 @@ __all__ = [
     "EMAIL_CLASSES",
     "EMAIL_SYSTEM1_LOCAL_URL",
     "EMAIL_SYSTEM2_LOCAL_URL",
-    "HAS_BAML",
+    "HAS_STRUCTURED_SCHEMAS",
     "EmailClassificationResult",
     "EmailThreadSummary",
     "ResearchLink",

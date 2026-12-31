@@ -131,11 +131,11 @@ ACADEMIC_DOMAINS: tuple[AcademicDomain, ...] = (
         source_modules=("zotero",),
         cianfhoghlaim_targets=(
             "meaisinfhoghlaim/",
-            "baml_src/",
+            "schemas_src/",
             "dlt_sources/british_isles/",
             "orchestration/defs/2_materials/",
         ),
-        related_skills=("baml", "tuatha-asset-generation", "centralized-registry"),
+        related_skills=("structured", "tuatha-asset-generation", "centralized-registry"),
     ),
     AcademicDomain(
         domain_id="irish_and_low_resource_nlp",

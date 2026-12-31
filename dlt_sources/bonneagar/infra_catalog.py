@@ -1,4 +1,4 @@
-"""dlt_sources/infrastructure/infra_catalog.py — Centralised Lakehouse Catalog for bonneagar/,
+"""dlt_sources/bonneagar/infra_catalog.py — Centralised Lakehouse Catalog for bonneagar/,
 upstream sources, and cross-domain iPad/Apple Pencil document workflows.
 
 Produces 3 DuckLake / DuckDB tables under schema `infra`:
@@ -13,8 +13,8 @@ Produces 3 DuckLake / DuckDB tables under schema `infra`:
                                   pipelines across Comics, Education, Courts/Legal, and Policing/Defence.
 
 Usage:
-    uv run python -m dlt_sources.infrastructure.infra_catalog --dry-run
-    uv run python -m dlt_sources.infrastructure.infra_catalog --write-duckdb
+    uv run python -m dlt_sources.bonneagar.infra_catalog --dry-run
+    uv run python -m dlt_sources.bonneagar.infra_catalog --write-duckdb
 """
 from __future__ import annotations
 
@@ -109,7 +109,7 @@ DOCUMENT_WORKFLOWS: list[dict[str, Any]] = [
         "privacy_tier": "team_education",
         "llm_tier": "tier1_gemini_neon",
         "acquire_tool": "dlt_sources/british_isles/{england,wales,scotland,northern_ireland}",
-        "enrich_tool": "meaisinfhoghlaim/document_factory/pdf_factory.py + BAML",
+        "enrich_tool": "meaisinfhoghlaim/document_factory/pdf_factory.py + Pydantic v2",
         "storage_root": "stedding/education/uk",
         "serving_tools": ["webdav-ipad", "paperless-ngx", "stirling-pdf"],
         "pangolin_urls": [

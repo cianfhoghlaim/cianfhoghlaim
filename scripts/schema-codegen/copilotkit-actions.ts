@@ -6,7 +6,7 @@
  * change, Phase O).
  *
  * Emits CopilotKit v2 + AG-UI action files from the per-subject
- * Zod schemas emitted by step 1 (`baml-to-ts.ts`).
+ * Zod schemas emitted by step 1 (`pydantic-to-zod.ts`).
  *
  * For each (stage, subject) pair, this step writes:
  *   - web/hono-api/src/routes/copilotkit/<stage>/<subject>.ts
@@ -102,7 +102,7 @@ const ACTIONS: ReadonlyArray<CopilotKitAction> = [
   },
   {
     name: "extract_syllabus_from_pdf",
-    description: "Extract structured syllabus from a PDF URL (BAML extraction).",
+    description: "Extract structured syllabus from a PDF URL (Pydantic v2 + HF extraction).",
     parameters: [
       { name: "pdf_url", type: "string", description: "PDF URL", required: true },
     ],
@@ -155,7 +155,7 @@ const ACTIONS: ReadonlyArray<CopilotKitAction> = [
   },
   {
     name: "extract_learning_outcome",
-    description: "Extract a learning outcome from text (BAML extraction).",
+    description: "Extract a learning outcome from text (Pydantic v2 + HF extraction).",
     parameters: [
       { name: "text", type: "string", description: "input text", required: true },
     ],

@@ -58,7 +58,7 @@ cross-jurisdiction dossiers.
 
 The OSINT ceiling posture is enforced at every layer: the source
 URL allowlist at the DLT source layer, the schema validation at the
-BAML extraction layer, the conservative flags at the FunctionTool
+Pydantic v2 + HF Transformers extraction layer, the conservative flags at the FunctionTool
 layer, and the per-persona UI at the web app layer. The pilot is
 **not** a "search the entire web for Reform UK corruption" exercise
 — it is a narrowly-scoped, allowlist-bounded, analyst-reviewed
@@ -97,7 +97,7 @@ The source crawls `https://www.reformparty.uk/news` (max 50 pages,
 max depth 3) and yields a `reform_uk_press_releases` resource (merge
 write disposition, `natural_key` primary key). Each record carries
 the `party_id`, `party_name`, `jurisdiction`, and
-`electoral_commission_id` fields, which downstream BAML extraction
+`electoral_commission_id` fields, which downstream Pydantic v2 + HF Transformers extraction
 uses to enrich the dossier.
 
 **Layer 2 — Investigatory Powers Bill evidence submissions (the
@@ -145,8 +145,8 @@ as inputs — they are read for context but are NOT in the
 
 The pilot output is a single structured `ReformUkDossier` dict
 returned by the `reform_uk_pilot_tool` FunctionTool. The dict has 13
-canonical fields, defined in the BAML schema at
-`baml_src/cianchosaint/politics/reform_uk_pilot_extraction.baml`:
+canonical fields, defined in the Pydantic v2 + HF Transformers schema at
+`schemas_src/cianchosaint/politics/reform_uk_pilot_extraction.py`:
 
 | Field | Type | Description |
 |:--|:--|:--|
@@ -171,10 +171,10 @@ agent invokes the FunctionTool with the 3 default parameters
 `jurisdiction="uk_hoc"`) and the dossier is returned as JSON for
 the analyst to inspect.
 
-The BAML extraction function (`ExtractReformUkDossier`) is invoked
+The Pydantic v2 + HF Transformers extraction function (`ExtractReformUkDossier`) is invoked
 against the cross-referenced input (the Reform UK press releases
 plus the IPB evidence submissions that mention Reform UK). The
-function uses the 4-tier client chain from `baml_src/clients.baml`:
+function uses the 4-tier client chain from `packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py`:
 `Primary` (Unsloth Studio) → `Fallback` (LiteLLM) → `Emergency`
 (MiniMax Token Plan) → `Gemini`. The router dynamically picks the
 active provider based on circuit-breaker state, latency, and
@@ -201,7 +201,7 @@ The pilot validates the workflow end-to-end BEFORE any expansion.
 The 5-step validation chain is:
 
 1. The FunctionTool returns a valid `ReformUkDossier` dict (Python
-   type-check + BAML schema validation).
+   type-check + Pydantic v2 + HF Transformers schema validation).
 2. The 3 conservative flags are present and correctly set
    (`osint_ceiling_enforced: true`, `licence_posture` matches the
    literal, `analyst_review_required: true`).
@@ -303,7 +303,7 @@ The Reform UK pilot workflow respects all 4 components at every
 layer:
 
 - The DLT source layer respects component 4 (the OSINT allowlist).
-- The BAML extraction layer respects components 1, 2, and 4 (the
+- The Pydantic v2 + HF Transformers extraction layer respects components 1, 2, and 4 (the
   function never invents new factual claims that would extend the
   scope beyond the British Isles).
 - The FunctionTool layer respects component 3 (the FunctionTool
@@ -329,8 +329,8 @@ referencing (v3) — each gated by its own follow-up openspec change.
   `openspec/specs/cianchosaint-reform-uk-pilot-workflow/AGENTS.md`
 - The FunctionTool:
   `agents/cianchosaint/tools/reform_uk_pilot.py`
-- The BAML extraction:
-  `baml_src/cianchosaint/politics/reform_uk_pilot_extraction.baml`
+- The Pydantic v2 + HF Transformers extraction:
+  `schemas_src/cianchosaint/politics/reform_uk_pilot_extraction.py`
 - The political party pipeline (upstream, Change 4):
   `openspec/specs/cianchosaint-political-party-pipeline/spec.md`
 - The intelligence agency pipeline (upstream, Change 3):

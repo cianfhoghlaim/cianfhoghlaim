@@ -29,7 +29,7 @@ def scots_curriculum_source(max_pages: int = 100):
                     "stage": row.stage,
                     "display_name_en": row.display_name_en,
                     "display_name_sco": row.display_name_local,
-                    "baml_function": row.baml_function,
+                    "structured_function": row.structured_function,
                     "language": "sco",
                     "jurisdiction": "scotland",
                     "subnation_slug": "sct",

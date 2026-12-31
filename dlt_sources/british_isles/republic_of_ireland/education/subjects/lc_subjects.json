@@ -1,7 +1,7 @@
 {
   "$schema": "https://cianfhoghlaim.ie/schemas/lc_subjects.schema.json",
   "version": "1.0.0",
-  "description": "Leaving Certificate subjects (50+) with bilingual names and rubric styles. Mirrors the baml_src/curriculum_extraction.baml LeavingCertSubject enum.",
+  "description": "Leaving Certificate subjects (50+) with bilingual names and rubric styles. Mirrors the schemas_src/curriculum_extraction.py LeavingCertSubject enum.",
   "subjects": [
     {
       "slug": "mathematics",

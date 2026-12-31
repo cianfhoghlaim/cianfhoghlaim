@@ -1,7 +1,7 @@
 """Upstream Open-Source Package Blog & Changelog Monitor DLT Source (`dlt_sources.api_sources.upstream_blog`).
 
 Ingests upstream package release & blog updates (dltHub, Dagster, CocoIndex,
-DuckDB/DuckLake, BAML, Google ADK, Pangolin) from `stedding/ingest_queue/upstream_blog/`
+DuckDB/DuckLake, Pydantic v2, Google ADK, Pangolin) from `stedding/ingest_queue/upstream_blog/`
 when `USE_LOCAL_SCRAPES=true` or live Crawl4AI `0.9.6` (`site_crawler.scrape_url`) when online.
 """
 from __future__ import annotations
@@ -24,7 +24,7 @@ UPSTREAM_BLOG_FEEDS: tuple[dict[str, str], ...] = (
     {"package": "dagster", "url": "https://dagster.io/blog"},
     {"package": "cocoindex", "url": "https://cocoindex.io/blogs"},
     {"package": "duckdb", "url": "https://duckdb.org/news/"},
-    {"package": "baml", "url": "https://boundaryml.com/blog"},
+    {"package": "structured", "url": "https://huggingface.co/blog"},
 )
 
 

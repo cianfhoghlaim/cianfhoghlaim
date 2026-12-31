@@ -216,7 +216,7 @@ def _cop_status_md() -> str:
             "sourced_fail",
             "excluded",
             "normalised",
-            "baml_extracted",
+            "structured_extracted",
             "ocr_consensus_done",
             "mastery_done",
             "asset_done",
@@ -227,13 +227,13 @@ def _cop_status_md() -> str:
     # Recommendation
     s = counts.get("sourced_ok", 0) or 0
     n = counts.get("normalised", 0) or 0
-    b = counts.get("baml_extracted", 0) or 0
+    b = counts.get("structured_extracted", 0) or 0
     if s == 0:
         body += "\n**Recommendation:** run `python -m gemini_hackathon.journey.sourcing.pipeline --step=sourced`\n"
     elif n < s:
         body += f"\n**Recommendation:** run `--step=normalised` ({n}/{s} docs normalised)\n"
     elif b < n:
-        body += f"\n**Recommendation:** run `--step=extract-baml` ({b}/{n} docs BAML-extracted)\n"
+        body += f"\n**Recommendation:** run `--step=extract-structured` ({b}/{n} docs Pydantic v2-extracted)\n"
     else:
         body += "\n**Recommendation:** ready for Level 1 (the Journey orchestrator)\n"
     return body
@@ -278,7 +278,7 @@ def build_app():
         gr.Markdown(
             "# British Isles Journey\n"
             "## A 6-level immersive progressive educational experience\n\n"
-            "Drive the official syllabus processing pipeline (BAML → Vertex "
+            "Drive the official syllabus processing pipeline (Pydantic v2 → Vertex "
             "embeddings → Document AI OCR → Firestore/Vector Search RAG → 4-path "
             "OCR consensus → MasteryLedger 4-backend fan-out → FIBO asset "
             "generation) across all 8 British Isles subnations."
@@ -399,7 +399,7 @@ def build_app():
                 "## The workshop host's sourcing-pipeline copilot\n\n"
                 "Drive the official syllabus processing pipeline (Phase 2 of the GCP-first\n"
                 "refactor). The 9-row status table below is the canonical view of what's\n"
-                "been sourced, normalised, and ready for the BAML extraction step.\n\n"
+                "been sourced, normalised, and ready for the Pydantic v2 extraction step.\n\n"
                 "Three tabs:\n\n"
                 "  1. **Status** — live counts per step (sourced_ok / normalised / etc.)\n"
                 "  2. **Exclude** — paste a sha256 + reason to mark a document out of scope\n"

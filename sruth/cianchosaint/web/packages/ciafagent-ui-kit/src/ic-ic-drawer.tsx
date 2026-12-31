@@ -11,7 +11,7 @@
  * Used by:
  *   - the per-source policy drawer (click a row → open the drawer with
  *     the per-source policy context)
- *   - the BAML extraction form drawer (trigger from chat → fill NER
+ *   - the Pydantic v2 extraction form drawer (trigger from chat → fill NER
  *     fields without leaving the AG-UI window)
  *   - the milestone-gate status drawer (open the run history)
  *

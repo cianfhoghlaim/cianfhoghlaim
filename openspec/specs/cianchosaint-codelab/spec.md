@@ -14,7 +14,7 @@ The system SHALL provide a `codelab/politician-pipeline.md` that walks a new ana
 
 - Setup (clone + venv + .env + the canonical 5 mise tasks)
 - The 7 case-study politicians
-- The BAML `ExtractPoliticianFromWebPage` function (per `cianchosaint-politician-schema-v1`)
+- The Pydantic v2 Structured Output `ExtractPoliticianFromWebPage` function (per `cianchosaint-politician-schema-v1`)
 - The 4 FunctionTools (`politician_account_resolver`, `adjacent_context_resolver`, `funder_network_graph`, `wikipedia_bridge`)
 - The 3 workflow graphs (`politician_resolver_graph`, `funder_network_graph`, `wikipedia_bridge_graph`)
 - The RAGAS eval + GEPA optimizer (per `cianchosaint-ragas-eval-dataset-v1` + `cianchosaint-ragas-prompt-optimizer-v1`)

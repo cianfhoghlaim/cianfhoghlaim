@@ -768,11 +768,11 @@ results = (
   `(subject, level, language)` partition, plus
   `cianfhoghlaim.education.ie.gov_circulars` for the `gov.ie`
   circulars. Each table holds 1024-d `BAAI/bge-m3` vectors
-  over BAML-extracted chunks.
+  over Pydantic v2 + HF Transformers-extracted chunks.
 - **Bilingual RAG** — the `BAAI/bge-m3` embedder is
   multilingual, so a single query in English retrieves both
   English and Gaeilge chunks (ranked via the
-  `BAML ExtractCrossLinguisticConcept` mapping).
+  `Pydantic v2 + HF Transformers ExtractCrossLinguisticConcept` mapping).
 - **`lance_scan()` from DuckDB** — the marimo notebooks
   join `lance_scan('s3://garage/lance/cianfhoghlaim.lc.<subject>.*')`
   against the DuckLake `curriculum_syllabus` tables in a single
@@ -790,7 +790,7 @@ results = (
 
 Cross-references:
 - [`.agents/skills/dlt/SKILL.md`](../dlt/SKILL.md) — the DLT
-  sources that produce the BAML rows
+  sources that produce the Pydantic v2 + HF Transformers rows
 - [`.agents/skills/cocoindex/SKILL.md`](../cocoindex/SKILL.md) —
   the canonical `mount_table_target` pattern (v1 conformance R4)
 - [`.agents/skills/motherduck/SKILL.md`](../motherduck/SKILL.md) —
@@ -799,5 +799,5 @@ Cross-references:
   `lance_scan()` federated SQL layer
 - [`.agents/skills/marimo/SKILL.md`](../marimo/SKILL.md) — the 6
   per-subject notebooks that join DuckLake + LanceDB
-- [`.agents/skills/baml/SKILL.md`](../baml/SKILL.md) — the
+- [`.agents/skills/structured-output/SKILL.md`](../structured-output/SKILL.md) — the
   `ExtractCrossLinguisticConcept` cross-linguistic alignment

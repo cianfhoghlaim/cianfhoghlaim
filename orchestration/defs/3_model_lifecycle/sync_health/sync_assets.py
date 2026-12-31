@@ -2,7 +2,7 @@
 
 Per the 2026-08-15-knowledge-sync-loop-v1 change (Day 2) + the
 2026-08-15-retroactive-pre-v7-cleanup-v1 change (Layer 6) + the
-2026-08-15-baml-sync-loop-v1 change (Layer 7) + the
+2026-08-15-structured-schema-sync-loop-v1 change (Layer 7) + the
 2026-08-15-cascading-registry-integration-v2 spec delta (Layer 9).
 
 The 8 assets + 1 sensor + 1 op + 1 job (in 5 layers of the sync
@@ -17,9 +17,9 @@ health surface):
 - dagster_sync_health: reads the latest stedding/sync-reports/dagster-{date}.md
   (Layer 6)
 - dagster_sync_alert: triggers when dagster_sync_health's broken_asset_count > 0
-- baml_sync_health: reads the latest stedding/sync-reports/baml-{date}.md
+- structured_sync_health: reads the latest stedding/sync-reports/schemas-{date}.md
   (Layer 7)
-- baml_sync_alert: triggers when baml_sync_health's drift_count > 0
+- structured_sync_alert: triggers when structured_sync_health's drift_count > 0
 - registry_drift_alert (Layer 9): surfaces the count of hardcoded
   model strings detected by scripts/registry_audit.py via Dagster
   metadata (drift_count + drift_files + last_check timestamp).
@@ -348,21 +348,21 @@ dagster_sync_health_job = define_asset_job(
 
 
 # =============================================================================
-# Layer 7 — BAML Schema Sync (per the 2026-08-15-baml-sync-loop-v1 change)
+# Layer 7 — Pydantic v2 Schema Sync (per the 2026-08-15-structured-schema-sync-loop-v1 change)
 # =============================================================================
 
-def _latest_baml_report() -> Path | None:
-    """Find the most recent stedding/sync-reports/baml-{date}.md."""
+def _latest_structured_report() -> Path | None:
+    """Find the most recent stedding/sync-reports/schemas-{date}.md."""
     if not REPORTS_DIR.is_dir():
         return None
-    reports = sorted(REPORTS_DIR.glob("baml-*.md"), reverse=True)
+    reports = sorted(REPORTS_DIR.glob("schemas-*.md"), reverse=True)
     return reports[0] if reports else None
 
 
-def _parse_baml_report(report: Path) -> dict:
-    """Extract the 4 BAML sync metrics from a sync:baml report."""
+def _parse_structured_report(report: Path) -> dict:
+    """Extract the 4 Pydantic v2 sync metrics from a sync:schemas report."""
     metrics = {
-        "baml_file_count": 0,
+        "structured_file_count": 0,
         "function_count": 0,
         "class_count": 0,
         "client_count": 0,
@@ -372,9 +372,9 @@ def _parse_baml_report(report: Path) -> dict:
     if not report.is_file():
         return metrics
     text = report.read_text()
-    m = re.search(r"Total \.baml files:\s+(\d+)", text)
+    m = re.search(r"Total \.py files:\s+(\d+)", text)
     if m:
-        metrics["baml_file_count"] = int(m.group(1))
+        metrics["structured_file_count"] = int(m.group(1))
     m = re.search(r"Total functions:\s+(\d+)", text)
     if m:
         metrics["function_count"] = int(m.group(1))
@@ -453,28 +453,28 @@ def _get_registry_drift_files() -> list[str]:
 @asset(
     group_name="3_model_lifecycle/sync_health",
     description=(
-        "Reads the latest stedding/sync-reports/baml-{date}.md (Layer 7) "
-        "and emits Dagster metadata (baml_file_count, function_count, "
+        "Reads the latest stedding/sync-reports/schemas-{date}.md (Layer 7) "
+        "and emits Dagster metadata (structured_file_count, function_count, "
         "class_count, client_count, test_block_count, drift_count). Per the "
-        "2026-08-15-baml-sync-loop-v1 change. Fires on every .baml file "
-        "change via the baml_assets_sensor + a 0 */4 * * * cron."
+        "2026-08-15-structured-schema-sync-loop-v1 change. Fires on every .py file "
+        "change via the structured_assets_sensor + a 0 */4 * * * cron."
     ),
 )
-def baml_sync_health(context) -> dict:
-    """The BAML schema health asset (Layer 7 of the sync loop)."""
-    report = _latest_baml_report()
+def structured_sync_health(context) -> dict:
+    """The Pydantic v2 schema health asset (Layer 7 of the sync loop)."""
+    report = _latest_structured_report()
     if not report:
-        context.log.warning(f"No baml sync reports found in {REPORTS_DIR}")
+        context.log.warning(f"No structured sync reports found in {REPORTS_DIR}")
         return {"status": "missing", "report": None}
 
-    metrics = _parse_baml_report(report)
+    metrics = _parse_structured_report(report)
     mtime = datetime.fromtimestamp(report.stat().st_mtime, tz=UTC)
 
     context.add_asset_metadata(
         {
             "report_path": MetadataValue.path(str(report)),
             "report_modified": MetadataValue.text(mtime.isoformat()),
-            "baml_file_count": MetadataValue.int(metrics["baml_file_count"]),
+            "structured_file_count": MetadataValue.int(metrics["structured_file_count"]),
             "function_count": MetadataValue.int(metrics["function_count"]),
             "class_count": MetadataValue.int(metrics["class_count"]),
             "client_count": MetadataValue.int(metrics["client_count"]),
@@ -494,17 +494,17 @@ def baml_sync_health(context) -> dict:
 @asset(
     group_name="3_model_lifecycle/sync_health",
     description=(
-        "Triggers when baml_sync_health's drift_count > 0 OR when the "
-        "baml_file_count drops below the expected baseline. Logs a warning "
-        "+ opens a follow-up sync:baml run."
+        "Triggers when structured_sync_health's drift_count > 0 OR when the "
+        "structured_file_count drops below the expected baseline. Logs a warning "
+        "+ opens a follow-up sync:schemas run."
     ),
 )
-def baml_sync_alert(context) -> dict:
-    """The BAML schema degradation alert."""
-    baml_health = baml_sync_health(context.op_context)  # type: ignore
-    drift = baml_health.get("drift_count", 0)
+def structured_sync_alert(context) -> dict:
+    """The Pydantic v2 schema degradation alert."""
+    structured_health = structured_sync_health(context.op_context)  # type: ignore
+    drift = structured_health.get("drift_count", 0)
     if drift > 0:
-        context.log.warning(f"BAML degraded: drift_count={drift}")
+        context.log.warning(f"Pydantic v2 degraded: drift_count={drift}")
     return {
         "drift": drift,
         "alert": drift > 0,
@@ -512,27 +512,27 @@ def baml_sync_alert(context) -> dict:
 
 
 @sensor(
-    job_name="baml_sync_health_refresh",
+    job_name="structured_sync_health_refresh",
     minimum_interval_seconds=3600,
     description=(
-        "Fires when a new stedding/sync-reports/baml-{date}.md is created "
-        "(i.e. after 'mise run sync:baml') OR when a file under baml_src/ "
-        "changes. Triggers the baml_sync_health asset to re-materialize."
+        "Fires when a new stedding/sync-reports/schemas-{date}.md is created "
+        "(i.e. after 'mise run sync:schemas') OR when a file under schemas_src/ "
+        "changes. Triggers the structured_sync_health asset to re-materialize."
     ),
 )
-def baml_assets_sensor(
+def structured_assets_sensor(
     context: SensorEvaluationContext,
 ) -> None:
-    """Sensor that fires on new baml sync reports OR .baml file changes."""
-    latest = _latest_baml_report()
+    """Sensor that fires on new structured sync reports OR .py file changes."""
+    latest = _latest_structured_report()
     if not latest:
         return
-    yield RunRequest(run_key=f"baml_sync_health_{latest.name}")
+    yield RunRequest(run_key=f"structured_sync_health_{latest.name}")
 
 
-baml_sync_health_job = define_asset_job(
-    name="baml_sync_health_refresh",
-    selection=AssetSelection.assets(baml_sync_health),
+structured_sync_health_job = define_asset_job(
+    name="structured_sync_health_refresh",
+    selection=AssetSelection.assets(structured_sync_health),
 )
 
 

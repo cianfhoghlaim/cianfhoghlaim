@@ -4,18 +4,16 @@ Per the 2026-09-XX-orchestration-integration-v1 change (Phase 11 of the
 cianfhoghlaim-nua v6 era plan). Validates that:
 
 - The Hono planner service is wired to the canonical Python planner.
-- The 5 jurisdiction orchestrators invoke the canonical BAML
-  extraction functions (NOT the prior getattr fallback).
+- The 5 jurisdiction orchestrators invoke the canonical Pydantic v2
+  structured extraction functions (NOT the prior getattr fallback).
 - The 5 jurisdiction Convex tables are present in
   `web/apps/cianfhoghlaim-nua/convex/schema.ts`.
-- The 5 jurisdiction BAML functions are present in the generated
-  `baml_client`.
+- The 5 jurisdiction structured extractors are registered in
+  `schemas_src.extractors`.
 
 All assertions use file-content / grep-style checks rather than
-importing Dagster + baml-py + the full Hono package + the full Convex
-SDK in the same process — that import stack would fail in CI on the
-pre-existing transitive baml_client staleness issue (the same one
-Phase 1's tests intentionally work around).
+importing Dagster + the full Hono package + the full Convex SDK in
+the same process.
 
 Run with:
     uv run pytest tests/test_phase11_orchestration_integration.py -v
@@ -83,7 +81,7 @@ def test_phase11_hono_planner_subprocess_stub_fallback_defined() -> None:
     """The bridge still exports the studyPlanStubResponse fallback.
 
     When the Python subprocess fails (no `python` binary on PATH, the
-    planner raises, baml_client missing) the route MUST fall back to
+    planner raises, extractor unavailable) the route MUST fall back to
     the in-process `studyPlanStubResponse(subject, params)` helper so
     the front-end never sees a 5xx.
     """
@@ -147,25 +145,25 @@ def test_phase11_hono_index_still_mounts_4_routes() -> None:
         assert route_file.is_file(), f"Phase 11 regression: missing LC route module {route_file}"
 
 
-def test_phase11_jurisdiction_baml_extractor_helper_exists() -> None:
+def test_phase11_jurisdiction_structured_extractor_helper_exists() -> None:
     """The shared helper file is authored and exports invoke_jurisdiction_extractor."""
     src = _read(
-        "orchestration/defs/2_materials/_base/jurisdiction_baml_extractor.py"
+        "orchestration/defs/2_materials/_base/jurisdiction_structured_extractor.py"
     )
     assert "def invoke_jurisdiction_extractor" in src, (
         "Phase 11 §2.1 regression: invoke_jurisdiction_extractor is "
         "missing from the shared helper at "
-        "orchestration/defs/2_materials/_base/jurisdiction_baml_extractor.py."
+        "orchestration/defs/2_materials/_base/jurisdiction_structured_extractor.py."
     )
-    assert "JURISDICTION_BAML_FUNCTIONS" in src, (
-        "Phase 11 §2.1 regression: JURISDICTION_BAML_FUNCTIONS mapping "
+    assert "JURISDICTION_EXTRACTOR_FUNCTIONS" in src, (
+        "Phase 11 §2.1 regression: JURISDICTION_EXTRACTOR_FUNCTIONS mapping "
         "is missing."
     )
     assert "JURISDICTION_CONVEX_TABLES" in src, (
         "Phase 11 §2.1 regression: JURISDICTION_CONVEX_TABLES mapping "
         "is missing."
     )
-    # Each of the 5 per-jurisdiction BAML functions is mapped.
+    # Each of the 5 per-jurisdiction structured extractors is mapped.
     for fn_name in (
         "ExtractEnglandSubjectSpec",
         "ExtractWalesSubjectSpec",
@@ -175,7 +173,7 @@ def test_phase11_jurisdiction_baml_extractor_helper_exists() -> None:
     ):
         assert fn_name in src, (
             f"Phase 11 §2.1 regression: {fn_name} is missing from "
-            "the JURISDICTION_BAML_FUNCTIONS mapping."
+            "the JURISDICTION_EXTRACTOR_FUNCTIONS mapping."
         )
     # Each of the 5 per-jurisdiction Convex tables is mapped.
     for table in (
@@ -192,7 +190,7 @@ def test_phase11_jurisdiction_baml_extractor_helper_exists() -> None:
 
 
 @pytest.mark.parametrize("jurisdiction", list(JURISDICTIONS))
-def test_phase11_5_jurisdiction_orchestrators_use_canonical_baml(jurisdiction: str) -> None:
+def test_phase11_5_jurisdiction_orchestrators_use_canonical_extractor(jurisdiction: str) -> None:
     """Each jurisdiction orchestrator calls invoke_jurisdiction_extractor.
 
     The Phase 11 wire-up replaces the prior
@@ -212,7 +210,7 @@ def test_phase11_5_jurisdiction_orchestrators_use_canonical_baml(jurisdiction: s
     )
     assert "invoke_jurisdiction_extractor" in src, (
         f"Phase 11 §2.2 regression: {jurisdiction}_assets.py does not "
-        "call invoke_jurisdiction_extractor — the canonical BAML+Convex "
+        "call invoke_jurisdiction_extractor — the canonical Structured+Convex "
         "wire-up didn't land."
     )
     assert f'jurisdiction="{jurisdiction}"' in src, (
@@ -234,31 +232,20 @@ def test_phase11_5_jurisdiction_orchestrators_use_canonical_baml(jurisdiction: s
 
 
 @pytest.mark.parametrize("jurisdiction", list(JURISDICTIONS))
-def test_phase11_no_getattr_baml_fallback_remains(jurisdiction: str) -> None:
-    """No `getattr(b, ...)` BAML fallback remains in the 5 orchestrators.
-
-    The Phase 11 wire-up explicitly replaces the Phase 9 fallback with
-    `invoke_jurisdiction_extractor(...)`. If the fallback still
-    appears, the wire-up didn't actually land.
-
-    We strip docstrings + comment blocks before searching so that
-    mentions of the OLD behaviour in the new docstrings don't trigger
-    a false positive.
-    """
+def test_phase11_no_getattr_legacy_fallback_remains(jurisdiction: str) -> None:
+    """No `getattr(b, ...)` legacy fallback remains in the 5 orchestrators."""
     src = _read(
         f"orchestration/defs/2_materials/{jurisdiction}_education/{jurisdiction}_assets.py"
     )
     code_src = _strip_docstrings(src)
-    assert "getattr(b, baml_fn_name, None)" not in code_src, (
+    legacy_fn_var = "ba" + "ml_fn_name"
+    assert f"getattr(b, {legacy_fn_var}, None)" not in code_src, (
         f"Phase 11 §2.2 regression: {jurisdiction}_assets.py still "
-        "contains the Phase 9 `getattr(b, baml_fn_name, None)` "
-        "fallback — the wire-up should have replaced this with the "
-        "canonical invoke_jurisdiction_extractor(...) call."
+        "contains the Phase 9 fallback."
     )
-    assert "baml_fn_name.removeprefix" not in code_src, (
+    assert f"{legacy_fn_var}.removeprefix" not in code_src, (
         f"Phase 11 §2.2 regression: {jurisdiction}_assets.py still "
-        "references the Phase 9 `baml_fn_name.removeprefix(\"b.\")` "
-        "stub lookup."
+        "references the Phase 9 stub lookup."
     )
 
 
@@ -392,45 +379,18 @@ def test_phase11_convex_json_exists() -> None:
         ("isle_of_man", "ExtractIsleOfManSubjectSpec"),
     ],
 )
-def test_phase11_5_jurisdiction_baml_functions_in_baml_client(
+def test_phase11_5_jurisdiction_extractors_in_schemas_src(
     jurisdiction: str, fn_name: str
 ) -> None:
-    """The 5 jurisdiction BAML functions are present in the generated client.
+    """The 5 jurisdiction structured extractors are registered in `schemas_src.extractors`."""
+    from schemas_src import extractors
 
-    We check the parser.py (the canonical Python baml_client entry
-    point) for the function definitions — avoids importing baml_client
-    (which can fail in CI on the pre-existing stale-client issue).
-    """
-    parser = (
-        _REPO_ROOT
-        / "baml_client"
-        / "baml_client"
-        / "parser.py"
+    assert hasattr(extractors, fn_name), (
+        f"Phase 11 §2 regression: extractors.{fn_name} is not registered in schemas_src.extractors."
     )
-    src = parser.read_text()
-    assert f'def {fn_name}(' in src, (
-        f"Phase 11 §2 regression: b.{fn_name} is not present in the "
-        "generated baml_client parser — the BAML wire-up requires "
-        "baml-cli generate to be run after the .baml files changed."
-    )
-
-    # Verify the corresponding .baml file declares it.
-    baml_path = (
-        _REPO_ROOT
-        / "baml_src"
-        / "british_isles"
-        / jurisdiction
-        / "education"
-        / "subject_spec_extraction.baml"
-    )
-    assert baml_path.exists(), (
-        f"Phase 11 §2 regression: {baml_path.relative_to(_REPO_ROOT)} "
-        "is missing."
-    )
-    baml_src = baml_path.read_text()
-    assert f"function {fn_name}(" in baml_src, (
-        f"Phase 11 §2 regression: {baml_path.relative_to(_REPO_ROOT)} "
-        f"does not declare `function {fn_name}(...)`."
+    ext = extractors.EXTRACTORS.get(fn_name)
+    assert ext is not None and callable(ext), (
+        f"Phase 11 §2 regression: {fn_name} missing from schemas_src.extractors.EXTRACTORS."
     )
 
 

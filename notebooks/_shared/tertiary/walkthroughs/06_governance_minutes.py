@@ -10,7 +10,7 @@ UoG governance minutes extraction
 Reference surfaces:
 dlt_sources/.../tertiary/uog/governance_minutes.py + 
 cocoindex_flows/.../governance_flow.py + 
-governance_minute.baml
+governance_minute.py
 
 Run with:
     uv run marimo edit notebooks/_shared/tertiary/walkthroughs/06_governance_minutes.py
@@ -35,14 +35,14 @@ def _intro() -> None:
         This notebook walks through **UoG governance minutes extraction** — what it is, how it works, where the docs live, and how to query the live DuckLake data.
 
         ## Reference surfaces
-\n        - dlt_sources/.../tertiary/uog/governance_minutes.py\n        - cocoindex_flows/.../governance_flow.py\n        - governance_minute.baml
+\n        - dlt_sources/.../tertiary/uog/governance_minutes.py\n        - cocoindex_flows/.../governance_flow.py\n        - governance_minute.py
 
         See:
         - `openspec/changes/2026-09-23-uog-tertiary-real-data-upgrade-v1/specs/`
         - `openspec/changes/2026-09-23-consolidate-uog-tertiary-pipeline-v1/specs/cianfhoghlaim-tertiary-pipeline/spec.md`
         - `notebooks/_shared/tertiary/students_union_adk_case_studies.py`
         - `.agents/skills/uoa-tertiary-pipeline/SKILL.md`
-        - `baml_src/british_isles/ireland/tertiary/university_extraction.baml`
+        - `schemas_src/british_isles/ireland/tertiary/university_extraction.py`
         """
     )
     return

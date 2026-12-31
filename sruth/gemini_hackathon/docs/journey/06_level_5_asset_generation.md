@@ -11,7 +11,7 @@ The 3-node ADK 2 Workflow:
 
 ```
 START -> search_syllabus_node (Firestore Vector Search over L1's output)
-       -> baml_extract_asset_request (BAML ExtractCurriculumSyllabus re-call)
+       -> structured_extract_asset_request (Pydantic v2 + HF Transformers ExtractCurriculumSyllabus re-call)
        -> fibo_generate_node (FIBO JSON-native image gen -> GCS upload)
 ```
 
@@ -26,11 +26,11 @@ The 2 `#REPLACE-*` markers a workshop participant fills in are inside
     matches = await v.find_nearest("biep_lc_mathematics_en_chunks", query_vector, k=3)
     ```
     The stub returns 3 deterministic synthetic outcomes from the offline
-    sample so the search → BAML → FIBO flow still exercises end-to-end.
+    sample so the search → Pydantic v2 + HF Transformers → FIBO flow still exercises end-to-end.
 
-  - **REPLACE-2** (in `baml_extract_asset_request`) — wire the BAML call:
+  - **REPLACE-2** (in `structured_extract_asset_request`) — wire the Pydantic v2 + HF Transformers call:
     ```python
-    from baml_client import b
+    from schemas_src import b
     from gemini_hackathon_assets_fibo.models import EducationAssetRequest
 
     request_dict = b.ExtractEducationAssetRequest(
@@ -46,7 +46,7 @@ The 2 `#REPLACE-*` markers a workshop participant fills in are inside
 
 | Concept | Source |
 |---|---|
-| **BAML re-call for asset generation** | `AI Syllabus to JSON Schema.md` + `AI Chemistry Education Image Generation.md` |
+| **Pydantic v2 + HF Transformers re-call for asset generation** | `AI Syllabus to JSON Schema.md` + `AI Chemistry Education Image Generation.md` |
 | **FIBO JSON-native image gen** | `gemini_hackathon_assets_fibo` |
 | **GCS upload + provenance** | `gs://<project>-biep-assets/journey/<file>.png` |
 | **Per-subject prompt bank** | `gemini_hackathon_assets_fibo.education_prompts` (14 subjects x 5 stages) |
@@ -100,7 +100,7 @@ python -m gemini_hackathon.journey.level_5_asset_generation.app --port 7865
 
 ## What's the asset, exactly?
 
-Per the BAML contract, the generated asset is a `EducationAssetRequest`
+Per the Pydantic v2 + HF Transformers contract, the generated asset is a `EducationAssetRequest`
 that the FIBO pipeline (or, in the offline stub, a placeholder PNG)
 renders. The request captures:
 
@@ -131,6 +131,6 @@ $ ./journey/scripts/verify.sh
 ```
 
 The OCR consensus tick (#7) ensures the 4-path OCR fan-out (used by
-Level 2, which Level 5's BAML re-call depends on for any historical
+Level 2, which Level 5's Pydantic v2 + HF Transformers re-call depends on for any historical
 PDFs) is healthy. The journey config tick (#8) ensures the workshop's
 event code is wired correctly.

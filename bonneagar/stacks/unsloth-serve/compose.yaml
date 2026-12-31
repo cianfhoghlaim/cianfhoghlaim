@@ -6,7 +6,7 @@
 #
 # NOTE FOR APPLE SILICON (`bunchloch` M4 Max):
 #   Native macOS `unsloth studio -p 8888` is strongly preferred on `bunchloch`
-#   for direct Apple Metal GPU acceleration! LiteLLM and BAML connect to native
+#   for direct Apple Metal GPU acceleration! LiteLLM and StructuredClientRegistry connect to native
 #   Unsloth Studio at `http://localhost:8888/v1` (host) and
 #   `http://host.docker.internal:8888/v1` (containers).
 #

@@ -695,7 +695,7 @@ class HitlReviewStore:
 
         conn = self._connect()
         try:
-            if domain in ("education", "education_baml_ragas", "syllabus_provenance"):
+            if domain in ("education", "education_structured_ragas", "syllabus_provenance"):
                 rows = conn.execute(
                     "SELECT annotation_id, source_path, page_number, bbox_norm_json, region_kind, raw_ocr_text, edited_text, cer_delta "
                     "FROM hitl_review.region_annotations WHERE domain IN ('syllabus_provenance', 'ipad_exams') AND status = 'approved'"
@@ -713,7 +713,7 @@ class HitlReviewStore:
                     }
                     for r in rows
                 ]
-                target = out_root / "education_baml_ragas.jsonl"
+                target = out_root / "education_structured_ragas.jsonl"
             elif domain in ("zotero", "zotero_highlights"):
                 rows = conn.execute(
                     "SELECT annotation_id, paper_name, page_number, semantic_tag, highlighted_text, author_comment, synthesis_note "
@@ -988,7 +988,7 @@ def seed_hitl_demo_workspace(
         frames_captured=6,
         keyframes_kept=3,
         vlm_model_key="gemma-4-e4b",
-        baml_function="ExtractMediaPowerDescriptor",
+        structured_function="ExtractMediaPowerDescriptor",
         descriptors_emitted=2,
         shippable_enforced=True,
         mean_delta_e=4.2,
@@ -1430,9 +1430,9 @@ def get_architecture_topology_and_explanations() -> dict[str, Any]:
         },
         {
             "id": "data_engineering",
-            "title": "3. Data Engineering: Códeolas + DLT + BAML + CocoIndex + Dagster",
+            "title": "3. Data Engineering: Códeolas + DLT + Pydantic v2 + CocoIndex + Dagster",
             "summary": "15 upstream blog/gov feeds (MotherDuck Jev System-1, DLT, CocoIndex, DeepMind, CLARIN-UK, Gaois, HMGCC, PSNI, Garda, gov.ie/gov.uk), 8 British Isles subnations (5,194 PDFs), Zotero, iPad exams, Dúchas HTR & CocoIndex 1.4 EmbeddingGemma-2 flows.",
-            "paths": ["packages/codeolas/", "dlt_sources/", "baml_src/", "cocoindex_flows/", "orchestration/definitions.py"],
+            "paths": ["packages/codeolas/", "dlt_sources/", "schemas_src/", "cocoindex_flows/", "orchestration/definitions.py"],
             "cli": "mise run data:pipeline:verify",
             "probes": [
                 {"name": "Dagster Webserver", "port": 3335, "up": _probe_tcp("127.0.0.1", 3335)},
@@ -1443,7 +1443,7 @@ def get_architecture_topology_and_explanations() -> dict[str, Any]:
             "id": "ai_vlm_models",
             "title": "4. 3-Tier Gemini 4 + Air-Gapped Local Gemma 4 (bunchloch M4 Max)",
             "summary": "Tier-1 Gemini 4 (Carbon/Neon/Hydrogen + Interactions/Decisions/Live APIs), Tier-2 Vertex EU, and Tier-3 Local Unsloth Studio Gemma 4 (:8888) + LiteLLM (:4000) strictly isolating stedding/ vaults (dlithe_vault, chosaint_vault, identity).",
-            "paths": ["meaisinfhoghlaim/models/model_registry.py", "baml_src/clients.baml"],
+            "paths": ["meaisinfhoghlaim/models/model_registry.py", "schemas_src/clients.py"],
             "cli": "unsloth studio -p 8888",
             "probes": [
                 {"name": "Unsloth Gemma 4 VLM", "port": 8888, "up": _probe_tcp("127.0.0.1", 8888)},
@@ -1475,7 +1475,7 @@ def get_architecture_topology_and_explanations() -> dict[str, Any]:
     ]
     edges = [
         {"from": "bonneagar_edge", "to": "unified_lakehouse", "label": "Komodo v2.4 PQ-PKI + Pangolin + Infisical"},
-        {"from": "data_engineering", "to": "unified_lakehouse", "label": "Códeolas + DLT + BAML + LanceDB Vectors"},
+        {"from": "data_engineering", "to": "unified_lakehouse", "label": "Códeolas + DLT + Pydantic v2 + LanceDB Vectors"},
         {"from": "ai_vlm_models", "to": "data_engineering", "label": "Tier-1 Gemini 4 / Tier-3 Zero-Egress Gemma 4"},
         {"from": "data_engineering", "to": "observability_eval", "label": "RunLineageRecorder + RAGAS + Bombadil LTL"},
         {"from": "unified_lakehouse", "to": "tuatha_mmo", "label": "Staging Lakehouse API + Edge Snapshots"},

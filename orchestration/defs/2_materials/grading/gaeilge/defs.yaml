@@ -8,8 +8,8 @@
 # 2026-07-16-biep-v1-lc-per-subject-marking-grading-v1.
 type: orchestration.components.CelticMaterialsComponent
 attributes:
-  baml_function: b.GradeGaeilgeResponse
-  baml_explain_function: b.ExplainGaeilgeMarkingScheme
+  structured_function: b.GradeGaeilgeResponse
+  structured_explain_function: b.ExplainGaeilgeMarkingScheme
   source_asset: 1_ingestion/marking/ie/education
   partition_strategy: by_subject
   asset_check_kind: irish_fada

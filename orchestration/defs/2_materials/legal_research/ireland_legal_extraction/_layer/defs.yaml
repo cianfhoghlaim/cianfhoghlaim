@@ -1,8 +1,8 @@
 # defs/2_materials/legal_research/ireland_legal_extraction/defs.yaml
 #
 # L2 CelticMaterialsComponent for the Ireland Legal Pipeline.
-# 9 BAML extraction functions in
-# cianfhoghlaim/baml_src/processing/ireland_legal_extraction.baml:
+# 9 Pydantic v2 extraction functions in
+# cianfhoghlaim/schemas_src/processing/ireland_legal_extraction.py:
 #
 #   - b.ExtractPIABPage             → cianfhoghlaim.law.ie.piab_pages
 #   - b.ExtractCourtForm            → cianfhoghlaim.law.ie.courts_forms
@@ -22,7 +22,7 @@
 # Per openspec/changes/2026-07-06-ireland-legal-pipeline/.
 type: orchestration.components.CelticMaterialsComponent
 attributes:
-  baml_function: b.ExtractPIABPage
+  structured_function: b.ExtractPIABPage
   source_asset: 1_ingestion/law/ie/injuries_board
   partition_strategy: by_nation
   asset_check_kind: row_count

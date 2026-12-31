@@ -168,7 +168,7 @@ def _(mo):
     Total: 24 tables (4 × 6). The init-db.sql at
     ``bonneagar/stacks/lakehouse/init-db.sql`` creates the
     ``ducklake_<namespace>`` databases on first boot; the actual
-    tables are created by the BAML extraction flow (see
+    tables are created by the Pydantic v2 structured extraction flow (see
     `openspec/changes/2026-07-06-british-isles-education-pipeline-v1`).
     """)
     return

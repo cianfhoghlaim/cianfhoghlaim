@@ -191,7 +191,7 @@ class BatchAssetResponse(BaseModel):
 
 
 class LiteLLMConfig(BaseModel):
-    """LiteLLM gateway configuration (per the W3 _common/baml_client.py).
+    """LiteLLM gateway configuration (per the W3 _common/structured_client.py).
 
     Lifted from sruth/tuath/asset_generation/service.py:LiteLLMConfig.
     """

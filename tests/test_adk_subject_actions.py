@@ -33,16 +33,15 @@ def test_phase1_planner_importable():
     """The canonical Phase 1 planner module exists and exports generate_study_plan.
 
     Validated by reading the planner source directly (avoids triggering
-    `agents.adk.__init__` which validates BAML functions against the
-    baml_client and fails on the pre-existing stale-client issue).
+    `agents.adk.__init__` package side-effects).
     """
     src = (_REPO_ROOT / "agents/adk/subjects/lc/planner.py").read_text()
     assert "async def generate_study_plan" in src, (
         "Phase 1 §1.2 regression: planner.py missing `async def "
         "generate_study_plan`."
     )
-    assert "from baml_client import b as baml_client" in src, (
-        "Phase 1 §1.2 regression: planner.py doesn't import baml_client."
+    assert "schemas_src" in src and "extractors" in src, (
+        "Phase 1 §1.2 regression: planner.py doesn't import schemas_src.extractors."
     )
     assert "_stub_response" in src, (
         "Phase 1 §1.2 regression: planner.py missing _stub_response fallback."
@@ -50,8 +49,8 @@ def test_phase1_planner_importable():
 
 
 def test_phase1_planner_returns_canonical_shape():
-    """The planner returns the canonical Phase 1 stub shape (works without
-    a generated baml_client).
+    """The planner returns the canonical Phase 1 stub shape (works offline
+    without live LLM credentials).
     """
     src = (_REPO_ROOT / "agents/adk/subjects/lc/planner.py").read_text()
     # The response shape contract — Phase 1 stub returns these fields.
@@ -73,8 +72,8 @@ def test_phase1_planner_returns_canonical_shape():
 def test_phase1_mathematics_handler_uses_shared_planner():
     """Mathematics get_study_plan handler imports from the shared planner.
 
-    Validated by file-content check (avoids importing agents.adk which
-    triggers the pre-existing baml_client staleness issue).
+    Validated by file-content check (avoids importing agents.adk package
+    side-effects).
     """
     src = (_REPO_ROOT / "agents/adk/subjects/lc/mathematics.py").read_text()
     assert "from agents.adk.subjects.lc.planner import generate_study_plan" in src
@@ -152,7 +151,7 @@ def test_phase1_hybrid_search_router_re_exported():
     Validated by file-content check (avoids importing FastAPI which
     has its own transitive issues).
     """
-    src = (_REPO_ROOT / "agents/api/routes/routes/search.py").read_text()
+    src = (_REPO_ROOT / "agents/api/_cianfhoghlaim_api/routes/search.py").read_text()
     # Strip the comment block that mentions the legacy import (the test
     # assertion only checks the live import statement).
     lines = [
@@ -164,8 +163,8 @@ def test_phase1_hybrid_search_router_re_exported():
         "Phase 1 §2.2 regression: the broken knowledge_graph import is "
         "still present."
     )
-    assert "MemoryRouter" in src, (
-        "Phase 1 §2.2 regression: search.py doesn't reference MemoryRouter."
+    assert "open_lance_store" in src or "MemoryRouter" in src, (
+        "Phase 1 §2.2 regression: search.py doesn't reference open_lance_store or MemoryRouter."
     )
 
 
@@ -173,7 +172,7 @@ def test_phase1_voice_agent_process_audio_not_a_pass():
     """Regression test for Phase 1 §2.4: the `pass # TODO` body of
     `agents/adk/voice_agent.py::process_audio` is gone.
     """
-    src = (_REPO_ROOT / "agents/adk/voice_agent.py").read_text()
+    src = (_REPO_ROOT / "agents/adk/media/voice_agent.py").read_text()
     assert "pass  # TODO: Pipecat SDK integration" not in src, (
         "Phase 1 §2.4 regression: voice_agent.process_audio still has the "
         "`pass # TODO: Pipecat SDK integration` stub body."
@@ -188,16 +187,16 @@ def test_phase1_dispatch_study_plan_delegates_to_planner():
     no longer returns the hardcoded stub; it delegates to the canonical
     planner via `agents.adk.subjects.lc.planner.generate_study_plan`.
     """
-    from agents import _workflow_handlers
+    from agents.core import dispatchers
 
-    src = Path(_workflow_handlers.__file__).read_text()
-    assert "delegates to the canonical Phase 1 planner" in src, (
+    src = Path(dispatchers.__file__).read_text()
+    assert "generate_study_plan" in src, (
         "Phase 1 §2.5 regression: dispatch_study_plan doesn't reference the "
         "shared planner."
     )
 
 
-def test_phase1_quest_pack_assets_calls_consolidated_baml():
+def test_phase1_quest_pack_assets_calls_consolidated_extractor():
     """Regression test for Phase 1 §2.1:
     `orchestration/defs/2_materials/lc_extraction/quest_pack_assets.py`
     no longer calls `getattr(b, f"Generate{prefix}QuestPack")` (the

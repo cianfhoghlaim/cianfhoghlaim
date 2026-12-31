@@ -1,4 +1,4 @@
-# defs.yaml — LC subject pilot factory (per the 2026-08-10-baml-extraction-completion-v1 change)
+# defs.yaml — LC subject pilot factory (per the 2026-08-10-structured-extraction-completion-v1 change)
 #
 # Registers 6 LC subjects × 3 assets + 3 checks = 36 Dagster objects via
 # `lc_subjects_assets.py:get_lc_subject_assets` + `get_lc_subject_asset_checks`.

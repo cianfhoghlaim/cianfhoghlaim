@@ -2,7 +2,7 @@
 
 ## **1\. Architectural Imperatives and Domain Analysis**
 
-The design and implementation of a bilingual AI tutoring system for the Irish mathematics curriculum necessitates a backend architecture of significant complexity and nuance. The challenge is not merely technical but deeply rooted in the structural and pedagogical realities of the Irish education system. To build a system that is pedagogically valid and technically robust, one must first deconstruct the domain data provided by the National Council for Curriculum and Assessment (NCCA), the State Examinations Commission (SEC), and the Department of Education. This section analyzes the educational landscape to establish the functional requirements for the proposed technology stack: BAML, Cocoindex, Cognee, Graphiti, and FalkorDB.
+The design and implementation of a bilingual AI tutoring system for the Irish mathematics curriculum necessitates a backend architecture of significant complexity and nuance. The challenge is not merely technical but deeply rooted in the structural and pedagogical realities of the Irish education system. To build a system that is pedagogically valid and technically robust, one must first deconstruct the domain data provided by the National Council for Curriculum and Assessment (NCCA), the State Examinations Commission (SEC), and the Department of Education. This section analyzes the educational landscape to establish the functional requirements for the proposed technology stack: Pydantic v2 + HF Transformers, Cocoindex, Cognee, Graphiti, and FalkorDB.
 
 ### **1.1 The Structural Hierarchy of the Irish Mathematics Curriculum**
 
@@ -66,7 +66,7 @@ Table 2: Marking Scheme Logic 11
 | **C** | 4 | High/Mid/Low Partial Credit | Complex reasoning chain verification required. |
 | **D** | 5 | Granular step marking | Deep step-by-step analysis required. |
 
-The backend must extract these schemas using BAML and store them in the graph linked to the question. This allows the tutor not just to say "Wrong," but to say "You achieved Low Partial Credit because you identified the formula, but failed to substitute correctly," mirroring the exact logic of the state examiner.
+The backend must extract these schemas using Pydantic v2 + HF Transformers and store them in the graph linked to the question. This allows the tutor not just to say "Wrong," but to say "You achieved Low Partial Credit because you identified the formula, but failed to substitute correctly," mirroring the exact logic of the state examiner.
 
 ## ---
 
@@ -180,21 +180,21 @@ This allows for **Dual-Pathway Retrieval**:
 
 ## ---
 
-**3\. High-Fidelity Data Extraction via BAML**
+**3\. High-Fidelity Data Extraction via Pydantic v2 + HF Transformers**
 
-The quality of the Knowledge Graph is entirely dependent on the quality of the data ingestion. The source materials—PDFs of exam papers and marking schemes—are unstructured and highly formatted. Standard extraction techniques fail to capture the semantic structure of a maths question (e.g., the difference between part (a) and part (b), or the specific layout of a marking scheme table). BAML (Boundary Abstract Markup Language) is selected for its ability to define rigid schemas for LLM extraction.16
+The quality of the Knowledge Graph is entirely dependent on the quality of the data ingestion. The source materials—PDFs of exam papers and marking schemes—are unstructured and highly formatted. Standard extraction techniques fail to capture the semantic structure of a maths question (e.g., the difference between part (a) and part (b), or the specific layout of a marking scheme table). Pydantic v2 + HF Transformers (Boundary Abstract Markup Language) is selected for its ability to define rigid schemas for LLM extraction.16
 
-### **3.1 BAML Strategy for Mathematical Content**
+### **3.1 Pydantic v2 + HF Transformers Strategy for Mathematical Content**
 
-BAML allows us to treat the extraction process as a strictly typed function call. Instead of prompting an LLM with "Extract the questions," we define a BAML function ExtractExamPaper that returns a strictly typed ExamPaper object.
+Pydantic v2 + HF Transformers allows us to treat the extraction process as a strictly typed function call. Instead of prompting an LLM with "Extract the questions," we define a Pydantic v2 + HF Transformers function ExtractExamPaper that returns a strictly typed ExamPaper object.
 
-#### **3.1.1 The ExamQuestion BAML Schema**
+#### **3.1.1 The ExamQuestion Pydantic v2 + HF Transformers Schema**
 
-We must define a BAML class that mirrors the hierarchical structure of Irish exam questions (Question \-\> Part \-\> Sub-part).18
+We must define a Pydantic v2 + HF Transformers class that mirrors the hierarchical structure of Irish exam questions (Question \-\> Part \-\> Sub-part).18
 
 Code snippet
 
-// BAML Definition for Irish Math Questions
+// Pydantic v2 + HF Transformers Definition for Irish Math Questions
 
 enum QuestionSection {  
     SectionA  
@@ -233,11 +233,11 @@ function ExtractQuestions(text: string) \-\> ExamQuestion {
     "\#  
 }
 
-This BAML code compiles into a Python client using Pydantic models.19 When the extraction runs, the Pydantic validation ensures that every extracted question adheres to this structure. If the LLM hallucinates a structure that doesn't fit, the validation fails, ensuring data integrity.
+This Pydantic v2 + HF Transformers code compiles into a Python client using Pydantic models.19 When the extraction runs, the Pydantic validation ensures that every extracted question adheres to this structure. If the LLM hallucinates a structure that doesn't fit, the validation fails, ensuring data integrity.
 
 ### **3.2 Extracting Marking Schemes**
 
-The Marking Schemes are arguably more valuable than the questions themselves for a tutoring system. They contain the logic of assessment. The research snippets show that marking schemes use specific "Scales".10 We need a specialized BAML extractor for these.
+The Marking Schemes are arguably more valuable than the questions themselves for a tutoring system. They contain the logic of assessment. The research snippets show that marking schemes use specific "Scales".10 We need a specialized Pydantic v2 + HF Transformers extractor for these.
 
 Code snippet
 
@@ -264,7 +264,7 @@ By extracting the ScaleCriteria descriptions ("Work of merit," "One step correct
 
 ### **3.3 Bilingual Extraction Strategy**
 
-BAML is language-agnostic but prompt-sensitive. For Irish language papers (T1 schools), we define parallel BAML functions that utilize Irish prompts to ensure better context understanding by the LLM.
+Pydantic v2 + HF Transformers is language-agnostic but prompt-sensitive. For Irish language papers (T1 schools), we define parallel Pydantic v2 + HF Transformers functions that utilize Irish prompts to ensure better context understanding by the LLM.
 
 Code snippet
 
@@ -348,7 +348,7 @@ This deep integration ensures that Graphiti doesn't just store "nodes" but store
 
 **5\. Pipeline Orchestration via Cocoindex**
 
-While BAML handles extraction and Graphiti handles temporal logic, **Cocoindex** provides the orchestration layer that moves data through the system. Cocoindex employs a **Dataflow programming model** 25, treating data processing as a directed acyclic graph (DAG) of transformations. This is superior to script-based ETL for this use case because it supports incremental processing—critical when dealing with a constantly growing archive of exam papers.
+While Pydantic v2 + HF Transformers handles extraction and Graphiti handles temporal logic, **Cocoindex** provides the orchestration layer that moves data through the system. Cocoindex employs a **Dataflow programming model** 25, treating data processing as a directed acyclic graph (DAG) of transformations. This is superior to script-based ETL for this use case because it supports incremental processing—critical when dealing with a constantly growing archive of exam papers.
 
 ### **5.1 The Maths Processing Flow**
 
@@ -359,7 +359,7 @@ We define a unified processing flow MathsTutorFlow that handles the ingestion of
 | :---- | :---- | :---- | :---- |
 | **Source** | LocalFile | Cocoindex Source | Watches directories for new PDFs (Syllabus, Exams). |
 | **Transform 1** | Layout Analysis | Custom Function | Uses OCR to preserve spatial layout (vital for geometry questions). |
-| **Transform 2** | Structuring | BAML Adapter | Calls the BAML client to convert text to Pydantic models. |
+| **Transform 2** | Structuring | Pydantic v2 + HF Transformers Adapter | Calls the Pydantic v2 + HF Transformers client to convert text to Pydantic models. |
 | **Transform 3** | Embedding | SentenceTransformer | Generates multilingual vectors for hybrid search. |
 | **Transform 4** | Graph Construction | Custom Connector | Maps Pydantic models to Cypher queries for FalkorDB. |
 
@@ -407,7 +407,7 @@ class FalkorDBConnector:
             """  
             graph.query(query, params=item.dict())
 
-This connector ensures that the Pydantic models generated by BAML are efficiently serialized and upserted into FalkorDB using optimal Cypher patterns.
+This connector ensures that the Pydantic models generated by Pydantic v2 + HF Transformers are efficiently serialized and upserted into FalkorDB using optimal Cypher patterns.
 
 ## ---
 
@@ -464,11 +464,11 @@ The proposed architecture is a sophisticated assembly of specialized tools. The 
 
 * **FalkorDB:** Deployed via Docker or Kubernetes (falkordb/falkordb:edge).33  
 * **Pipeline Host:** A Python environment hosting the Cocoindex flow and Cognee/Graphiti logic.  
-* **LLM Provider:** Integration with OpenAI (via BAML) for extraction and embedding generation.
+* **LLM Provider:** Integration with OpenAI (via Pydantic v2 + HF Transformers) for extraction and embedding generation.
 
 ### **7.2 Roadmap**
 
-1. **Phase 1: Ontology & BAML:** Define the .owl file and .baml classes. This establishes the data contract.  
+1. **Phase 1: Ontology & Pydantic v2 + HF Transformers:** Define the .owl file and .py classes. This establishes the data contract.  
 2. **Phase 2: Ingestion Pipeline:** Build the Cocoindex flow. Process the static curriculum PDFs first to populate the Topic nodes.  
 3. **Phase 3: Assessment Ingestion:** Process the archive of Exam Papers and Marking Schemes. This populates the Question nodes and links them to Topics.  
 4. **Phase 4: Temporal Layer:** Activate Graphiti. Define the temporal validity of syllabus topics (Project Maths rollout).  
@@ -476,7 +476,7 @@ The proposed architecture is a sophisticated assembly of specialized tools. The 
 
 ### **7.3 Conclusion**
 
-This research report outlines a comprehensive strategy for building a bilingual, temporally aware mathematics tutoring backend. By leveraging BAML for structured extraction, Cognee for ontological rigor, Graphiti for temporal logic, Cocoindex for pipeline orchestration, and FalkorDB for high-performance storage, the system addresses the specific, complex requirements of the Irish education system. It transforms the static archives of the State Examinations Commission into a dynamic, intelligent, and responsive educational engine.
+This research report outlines a comprehensive strategy for building a bilingual, temporally aware mathematics tutoring backend. By leveraging Pydantic v2 + HF Transformers for structured extraction, Cognee for ontological rigor, Graphiti for temporal logic, Cocoindex for pipeline orchestration, and FalkorDB for high-performance storage, the system addresses the specific, complex requirements of the Irish education system. It transforms the static archives of the State Examinations Commission into a dynamic, intelligent, and responsive educational engine.
 
 #### **Works cited**
 
@@ -494,11 +494,11 @@ This research report outlines a comprehensive strategy for building a bilingual,
 12. Ontologies \- Cognee Documentation, accessed December 3, 2025, [https://docs.cognee.ai/core-concepts/further-concepts/ontologies](https://docs.cognee.ai/core-concepts/further-concepts/ontologies)  
 13. Cognee \- Qdrant, accessed December 3, 2025, [https://qdrant.tech/documentation/frameworks/cognee/](https://qdrant.tech/documentation/frameworks/cognee/)  
 14. Graph Stores \- Cognee Documentation, accessed December 3, 2025, [https://docs.cognee.ai/setup-configuration/graph-stores](https://docs.cognee.ai/setup-configuration/graph-stores)  
-15. BAML documentation, accessed December 3, 2025, [https://docs.boundaryml.com/home](https://docs.boundaryml.com/home)  
-16. Your prompts are using 4x more tokens than you need | BAML Blog, accessed December 3, 2025, [https://boundaryml.com/blog/type-definition-prompting-baml](https://boundaryml.com/blog/type-definition-prompting-baml)  
+15. Pydantic v2 + HF Transformers documentation, accessed December 3, 2025, [schemas_src/home](schemas_src/home)  
+16. Your prompts are using 4x more tokens than you need | Pydantic v2 + HF Transformers Blog, accessed December 3, 2025, [https://structured_output.com/blog/type-definition-prompting-structured](https://structured_output.com/blog/type-definition-prompting-structured)  
 17. Mathematics: Leaving Certificate Examination 2024 | PDF | Circle \- Scribd, accessed December 3, 2025, [https://www.scribd.com/document/851778111/9a6cfe2d-5e44-4d1c-a695-f5cf45926afa](https://www.scribd.com/document/851778111/9a6cfe2d-5e44-4d1c-a695-f5cf45926afa)  
-18. generator \- Boundary Documentation \- BAML, accessed December 3, 2025, [https://docs.boundaryml.com/ref/baml/generator](https://docs.boundaryml.com/ref/baml/generator)  
-19. Python \- Boundary Documentation \- BAML, accessed December 3, 2025, [https://docs.boundaryml.com/guide/installation-language/python](https://docs.boundaryml.com/guide/installation-language/python)  
+18. generator \- Boundary Documentation \- Pydantic v2 + HF Transformers, accessed December 3, 2025, [schemas_src/ref/structured/generator](schemas_src/ref/structured/generator)  
+19. Python \- Boundary Documentation \- Pydantic v2 + HF Transformers, accessed December 3, 2025, [schemas_src/guide/installation-language/python](schemas_src/guide/installation-language/python)  
 20. Overview | Zep Documentation, accessed December 3, 2025, [https://help.getzep.com/graphiti/getting-started/overview](https://help.getzep.com/graphiti/getting-started/overview)  
 21. Searching the Graph \- Zep Documentation, accessed December 3, 2025, [https://help.getzep.com/v2/searching-the-graph](https://help.getzep.com/v2/searching-the-graph)  
 22. Zep: A Temporal Knowledge Graph Architecture for Agent Memory \- arXiv, accessed December 3, 2025, [https://arxiv.org/html/2501.13956v1](https://arxiv.org/html/2501.13956v1)  

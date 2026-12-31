@@ -206,7 +206,7 @@ The 10 user types are listed below in the order you should read them. Each maps 
 | `dlt_sources/cianchosaint/ireland/garda/` | Garda PULSE DLT sources |
 | `agents/cianchosaint/ga_specialists/courts_ie_agent.py` | courts.ie specialist |
 | `agents/cianchosaint/ga_specialists/foia_requests_agent.py` | FOI requests (per Ireland's FOI Act 2014) |
-| `schemas_src/cianchosaint/processing/irish_legal_extraction.baml` | ExtractCourtJudgment / ExtractFOIARequest |
+| `schemas_src/cianchosaint/processing/irish_legal_extraction.py` | ExtractCourtJudgment / ExtractFOIARequest |
 | `tests/agents/cianchosaint/test_agent_factory.py` | verifies the factory pattern works |
 
 **Example case study:** You're investigating a fraud case involving a Dublin-based construction company that allegedly bribed a UK politician. Run:
@@ -228,7 +228,7 @@ print('Funder network ready:', graph_f is not None)
 - Try `agents/cianchosaint/tools/funder_network_graph.py` for cross-source donor discovery
 - **Run Roads Policing, Warrant-Gated Phone Forensics, TLU Location Wizard & CNI Drop-In Today:** Use `predict_epicentre_cascade()`, `verify_driver_phone_forensics()`, `build_statutory_location_request_wizard(force="garda", ...)`, and `build_cni_protective_atlas()` wired directly on `ga_root_agent.py` — see [`garda-psni-geospatial-phone-and-checkpoint-5-case-studies.md`](docs/case-study/garda-psni-geospatial-phone-and-checkpoint-5-case-studies.md) and [`epicentre-cascade-5g-mast-and-cni-protective-atlas-case-studies.md`](docs/case-study/epicentre-cascade-5g-mast-and-cni-protective-atlas-case-studies.md)
 - **Spin off a private Garda intranet tangent (< 30 mins):** Follow [`SECURE-INTRANET-CLONE-AND-TANGENTS-PLAYBOOK.md`](docs/SECURE-INTRANET-CLONE-AND-TANGENTS-PLAYBOOK.md) (`scaffold-tangent --agency garda --jurisdiction ie`)
-- Read `schemas_src/cianchosaint/processing/irish_legal_extraction.baml` to understand the canonical FOI extraction pattern
+- Read `schemas_src/cianchosaint/processing/irish_legal_extraction.py` to understand the canonical FOI extraction pattern
 - Extend `dlt_sources/cianchosaint/ireland/garda/` with a new PULSE table you need
 - **Hardware + dev environment:** See [§11](#11--hardware-footprint--cloud-options) — recommended: **M4 Max 48 GB** + Oracle ARM 24 GB (PAYG) + 3-tier Google AI Ultra / Vertex / Unsloth Gemma 4; see [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise) for the OpenSpec + Antigravity (`agy`) / Paseo + mise workflow
 
@@ -250,7 +250,7 @@ print('Funder network ready:', graph_f is not None)
 | `dlt_sources/cianchosaint/ni/justice_ni.py` | NI Justice (DOJ) |
 | `dlt_sources/cianchosaint/ni/policing_board_ni.py` | NI Policing Board oversight |
 | `agents/cianchosaint/psni_specialists/` | 5 PSNI specialist agents |
-| `schemas_src/cianchosaint/processing/irish_legal_extraction.baml` | ExtractNICTSJudgment |
+| `schemas_src/cianchosaint/processing/irish_legal_extraction.py` | ExtractNICTSJudgment |
 
 **Example case study:** You're investigating a cross-border smuggling case. Run:
 
@@ -330,7 +330,7 @@ print(result)
 |---|---|
 | `dlt_sources/cianchosaint/ireland/defence_forces/idf_press_releases.py` | IDF press releases |
 | `dlt_sources/cianchosaint/ireland/defence_forces/idf_white_paper.py` | White Paper on Defence 2015 |
-| `schemas_src/cianchosaint/processing/ireland_defence_forces_extraction.baml` | ExtractIDFPressRelease |
+| `schemas_src/cianchosaint/processing/ireland_defence_forces_extraction.py` | ExtractIDFPressRelease |
 | `agents/cianchosaint/idf_specialists/` | 5 IDF specialist agents (wholesale-copied) |
 | `tests/agents/cianchosaint/test_workflow_graphs.py` | verifies the workflow graphs |
 
@@ -372,7 +372,7 @@ print(result)
 | `dlt_sources/cianchosaint/uk/military/jsp_doctrine.py` | JSP doctrine PDFs |
 | `dlt_sources/cianchosaint/uk/military/jdp_doctrine.py` | JDP doctrine PDFs |
 | `agents/cianchosaint/tools/cyberchef_execute.py` | CyberChef recipe execution |
-| `schemas_src/cianchosaint/processing/uk_military_extraction.baml` | ExtractMODPressRelease |
+| `schemas_src/cianchosaint/processing/uk_military_extraction.py` | ExtractMODPressRelease |
 | `agents/cianchosaint/plugins/panel_plugin.py` | narrates tool calls (per T4.4) |
 
 **Example case study:** You're researching how doctrine evolved on a specific conflict scenario. Run:
@@ -412,7 +412,7 @@ print(result)
 | `dlt_sources/cianchosaint/uk/intelligence_oversight/isc_reports.py` | ISC annual reports |
 | `dlt_sources/cianchosaint/uk/intelligence_oversight/ipco_reports.py` | IPCO annual reports |
 | `dlt_sources/cianchosaint/uk/intelligence_oversight/ipt_decisions.py` | IPT decisions |
-| `schemas_src/cianchosaint/processing/intelligence_oversight_extraction.baml` | ExtractISCReport + ExtractIPCOReport + ExtractIPTDecision |
+| `schemas_src/cianchosaint/processing/intelligence_oversight_extraction.py` | ExtractISCReport + ExtractIPCOReport + ExtractIPTDecision |
 | `agents/cianchosaint/tools/ncsc_device_security_status.py` | NCSC device security checks |
 | `agents/cianchosaint/tools/cyberchef_execute.py` | CyberChef operations |
 
@@ -444,7 +444,7 @@ print(result)
 
 1. `agents/cianchosaint/ni_justice_root_agent.py` — your entry point (NI Justice root agent)
 2. `dlt_sources/cianchosaint/ni/justice_ni.py` — the NICTS judgments DLT source
-3. `schemas_src/cianchosaint/processing/irish_legal_extraction.baml` — for the canonical ExtractNICTSJudgment Pydantic v2 + HF Transformers function
+3. `schemas_src/cianchosaint/processing/irish_legal_extraction.py` — for the canonical ExtractNICTSJudgment Pydantic v2 + HF Transformers function
 
 **Which files matter:**
 
@@ -470,7 +470,7 @@ print(result)
 - Try `dlt_sources/cianchosaint/ni/justice_ni.py` for direct NICTS judgment queries
 - Try `agents/cianchosaint/tools/politician_account_resolver.py` for the judge's background
 - Extend `dlt_sources/cianchosaint/ni/justice_ni.py` with new NICTS case types
-- Read `schemas_src/cianchosaint/processing/irish_legal_extraction.baml` to understand the canonical extraction pattern
+- Read `schemas_src/cianchosaint/processing/irish_legal_extraction.py` to understand the canonical extraction pattern
 
 - **Hardware + dev environment:** See [§11](#11--hardware-footprint--cloud-options) and [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise) for the 3-tier Google AI Ultra / Vertex / Unsloth Gemma 4 + OpenSpec + Antigravity (`agy`) / Paseo + mise workflow.
 
@@ -626,7 +626,7 @@ bash scripts/setup_ncsc_device_security.sh
 - Try `agents/cianchosaint/tools/ncsc_device_security_status.py` for ongoing compliance checks
 - Try `agents/cianchosaint/ga_root_agent.py` for general public-policy Q&A
 - Extend `web/apps/cianchosaint-self-host/` with new self-host functionality
-- Read `schemas_src/cianchosaint/processing/ncsc_device_security_extraction.baml` to understand the canonical extraction pattern
+- Read `schemas_src/cianchosaint/processing/ncsc_device_security_extraction.py` to understand the canonical extraction pattern
 
 ---
 
@@ -648,8 +648,8 @@ Every file in this repo follows a canonical naming convention. Once you learn it
 | `dlt_sources/cianchosaint/<domain>/<source>.py` | `dlt_sources/cianchosaint/uk/policing/data_police_uk.py` | A DLT source |
 | `dlt_sources/cianchosaint/<domain>/<body>/<source>.py` | `dlt_sources/cianchosaint/uk/intelligence_oversight/isc_reports.py` | A nested DLT source |
 | `dlt_sources/cianchosaint/common/osint_allowlist.yaml` | (canonical) | The OSINT compliance gate |
-| `schemas_src/cianchosaint/processing/<vertical>_extraction.baml` | `schemas_src/cianchosaint/processing/uk_military_extraction.baml` | The Pydantic v2 + HF Transformers extraction functions for a vertical |
-| `schemas_src/cianchosaint/politics/<flow>.baml` | `schemas_src/cianchosaint/politics/bipp_v2_narrative.baml` | The Pydantic v2 + HF Transformers extraction for a politics flow |
+| `schemas_src/cianchosaint/processing/<vertical>_extraction.py` | `schemas_src/cianchosaint/processing/uk_military_extraction.py` | The Pydantic v2 + HF Transformers extraction functions for a vertical |
+| `schemas_src/cianchosaint/politics/<flow>.py` | `schemas_src/cianchosaint/politics/bipp_v2_narrative.py` | The Pydantic v2 + HF Transformers extraction for a politics flow |
 | `tests/<category>/<flow>.py` | `tests/evals/politician/walk.py` | The smoke test for a flow |
 | `tests/agents/<persona>/<flow>.py` | `tests/agents/cianchosaint/test_plugin.py` | The smoke test for a persona flow |
 | `scripts/<flow>.py` | `scripts/politician_optimize.py` | A canonical script |
@@ -668,7 +668,7 @@ Cianchosaint has 7 pipelines (3 flagship + 4 added in the Tier 1-4 refactor). Ea
 
 - **Per-persona agent:** `agents/cianchosaint/met_root_agent.py` (covers all 43 UK territorial forces via data.police.uk)
 - **DLT ingestion:** `dlt_sources/cianchosaint/uk/policing/data_police_uk.py`
-- **Pydantic v2 + HF Transformers extraction:** `schemas_src/cianchosaint/processing/met_police_extraction.baml`
+- **Pydantic v2 + HF Transformers extraction:** `schemas_src/cianchosaint/processing/met_police_extraction.py`
 - **Cohorts:** 392 (14 forces × 7 domains × ~4 quarters)
 - **Tools:** `agents/cianchosaint/met_specialists/` (5 specialists including stop_and_search_agent + crime_statistics_agent + met_press_releases_agent)
 
@@ -676,21 +676,21 @@ Cianchosaint has 7 pipelines (3 flagship + 4 added in the Tier 1-4 refactor). Ea
 
 - **Per-persona agent:** `agents/cianchosaint/mod_root_agent.py` (covers UK MoD + doctrine + NAO)
 - **DLT ingestion:** `dlt_sources/cianchosaint/uk/military/` (mod_press_releases + jsp_doctrine + jdp_doctrine)
-- **Pydantic v2 + HF Transformers extraction:** `schemas_src/cianchosaint/processing/uk_military_extraction.baml`
+- **Pydantic v2 + HF Transformers extraction:** `schemas_src/cianchosaint/processing/uk_military_extraction.py`
 - **Cohorts:** 64 (4 UK services + Irish DF + UK MoD + 2 doctrine series + procurement + 8 service-level categories)
 
 ### 3. British Isles Intelligence Oversight Pipeline (BIIP v1)
 
 - **Per-persona agent:** `agents/cianchosaint/intel_root_agent.py` (covers MI5/SIS/GCHQ engineer)
 - **DLT ingestion:** `dlt_sources/cianchosaint/uk/intelligence_oversight/` (isc + ipco + ipt + ipb)
-- **Pydantic v2 + HF Transformers extraction:** `schemas_src/cianchosaint/processing/intelligence_oversight_extraction.baml`
+- **Pydantic v2 + HF Transformers extraction:** `schemas_src/cianchosaint/processing/intelligence_oversight_extraction.py`
 - **Cohorts:** 48 (6 oversight bodies × 8 document kinds)
 
 ### 4. Political Accountability Pipeline (BIPP v2) — Tier 1.1 added
 
 - **Per-persona agent:** `agents/cianchosaint/politicians/` (one per case-study politician)
 - **DLT ingestion:** `dlt_sources/cianchosaint/politician/politician_account_resolver.py`
-- **Pydantic v2 + HF Transformers extraction:** `schemas_src/cianchosaint/politics/politician_extraction.baml`
+- **Pydantic v2 + HF Transformers extraction:** `schemas_src/cianchosaint/politics/politician_extraction.py`
 - **Workflow graph:** `agents/cianchosaint/workflows/politician_resolver_graph.py` (per T2.2)
 - **Cohorts:** ~50 (7 case-study politicians × 5 jurisdictions)
 
@@ -744,7 +744,7 @@ Cianchosaint has 7 pipelines (3 flagship + 4 added in the Tier 1-4 refactor). Ea
 │  ─────────────────                                                    │
 │  - agent_registry_runtime.py  (canonical AGENT_FACTORY_REGISTRY)    │
 │  - agent_ui_bridge.py          (register_adk_agent helper)            │
-│  - baml_function_tool.py      (Pydantic v2 + HF TransformersFunctionTool wrapper)             │
+│  - structured_function_tool.py      (Pydantic v2 + HF TransformersFunctionTool wrapper)             │
 │                                                                            │
 │  ↑                                                                   │
 │  │ ADK Workflow graphs (T2.2) + LongRunningFunctionTool nodes (T1.3) │
@@ -778,7 +778,7 @@ Cianchosaint has 7 pipelines (3 flagship + 4 added in the Tier 1-4 refactor). Ea
 │  ──────────────────────────────────────────────────────────────────────── │
 │  - Centralised MODEL_REGISTRY (`meaisinfhoghlaim/models/model_registry.py`)│
 │  - `ClearanceScope` zero-egress RBAC (`internal`/`restricted` -> Gemma 4)│
-│  - Typed cross-sruth contract in `schemas_src/sruth/_shared_sruth_types.baml`│
+│  - Typed cross-sruth contract in `schemas_src/sruth/_shared_sruth_types.py`│
 ├────────────────────────────────────────────────────────────────────────────┤
 │                                                                            │
 │  DLT sources (per vertical) + CocoIndex embedding + LanceDB storage  │
@@ -852,7 +852,7 @@ print(result)
 - Try `agents/cianchosaint/tools/wikipedia_bridge.py` for the canonical Wikidata lookup
 - Try `dlt_sources/cianchosaint/politician/` for the canonical politician ingestion
 - Extend `tests/evals/politician/world.py::POLITICIANS` with new politicians
-- Read `schemas_src/cianchosaint/politics/politician_extraction.baml` to understand the canonical extraction pattern
+- Read `schemas_src/cianchosaint/politics/politician_extraction.py` to understand the canonical extraction pattern
 
 - **Dev environment:** See [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise). To extend this case study, follow the `cianchosaint-<vertical>-v1` openspec pattern (`proposal.md` + `tasks.md` + `spec.md` delta).
 
@@ -862,7 +862,7 @@ print(result)
 
 **Files:**
 - `dlt_sources/cianchosaint/uk/intelligence_oversight/` (the oversight body DLT sources)
-- `schemas_src/cianchosaint/processing/intelligence_oversight_extraction.baml` (the Pydantic v2 + HF Transformers extraction)
+- `schemas_src/cianchosaint/processing/intelligence_oversight_extraction.py` (the Pydantic v2 + HF Transformers extraction)
 - `agents/cianchosaint/tools/ncsc_device_security_status.py` (for device-compliance)
 - `agents/cianchosaint/memory_bank/` (for cross-session learning)
 
@@ -883,7 +883,7 @@ print(result)
 - Try `dlt_sources/cianchosaint/uk/intelligence_oversight/isc_reports.py` for direct ISC ingestion
 - Try `agents/cianchosaint/memory_bank/` for cross-session learning (per T2.3)
 - Extend `dlt_sources/cianchosaint/uk/intelligence_oversight/` with new oversight bodies
-- Read `schemas_src/cianchosaint/processing/intelligence_overs_extraction.baml` to understand the canonical extraction pattern
+- Read `schemas_src/cianchosaint/processing/intelligence_overs_extraction.py` to understand the canonical extraction pattern
 
 - **Dev environment:** See [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise). To extend this case study, follow the `cianchosaint-<vertical>-v1` openspec pattern (`proposal.md` + `tasks.md` + `spec.md` delta).
 
@@ -893,7 +893,7 @@ print(result)
 
 **Files:**
 - `dlt_sources/cianchosaint/uk/military/jsp_doctrine.py` + `jdp_doctrine.py`
-- `schemas_src/cianchosaint/processing/uk_military_extraction.baml`
+- `schemas_src/cianchosaint/processing/uk_military_extraction.py`
 - `agents/cianchosaint/tools/cyberchef_execute.py` (for deobfuscating redacted PDFs)
 
 **Commands:**
@@ -937,7 +937,7 @@ bash scripts/setup_ncsc_device_security.sh
 - Try `agents/cianchosaint/tools/ncsc_device_security_status.py` for ongoing compliance
 - Try `agents/cianchosaint/ga_root_agent.py` for general public-policy Q&A
 - Extend `web/apps/cianchosaint-self-host/` with new self-host functionality
-- Read `schemas_src/cianchosaint/processing/ncsc_device_security_extraction.baml` to understand the canonical extraction pattern
+- Read `schemas_src/cianchosaint/processing/ncsc_device_security_extraction.py` to understand the canonical extraction pattern
 
 - **Dev environment:** See [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise). To extend this case study, follow the `cianchosaint-<vertical>-v1` openspec pattern (`proposal.md` + `tasks.md` + `spec.md` delta).
 
@@ -975,7 +975,7 @@ PYTHONPATH=. python3 scripts/politician_reward_hacking_study.py --runs=4
 **Files:**
 - `dlt_sources/cianchosaint/ni/justice_ni.py`
 - `agents/cianchosaint/psni_specialists/ni_justice_agent.py`
-- `schemas_src/cianchosaint/processing/irish_legal_extraction.baml`
+- `schemas_src/cianchosaint/processing/irish_legal_extraction.py`
 
 **Commands:**
 
@@ -992,7 +992,7 @@ print(result)
 - Try `dlt_sources/cianchosaint/ni/justice_ni.py` for direct NICTS queries
 - Try `agents/cianchosaint/tools/politician_account_resolver.py` for judge background
 - Extend `dlt_sources/cianchosaint/ni/justice_ni.py` with new NICTS case types
-- Read `schemas_src/cianchosaint/processing/irish_legal_extraction.baml` to understand the canonical extraction pattern
+- Read `schemas_src/cianchosaint/processing/irish_legal_extraction.py` to understand the canonical extraction pattern
 
 - **Dev environment:** See [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise). To extend this case study, follow the `cianchosaint-<vertical>-v1` openspec pattern (`proposal.md` + `tasks.md` + `spec.md` delta).
 
@@ -1096,7 +1096,7 @@ gh pr create --base main --title "fix(cianchosaint): <description>" --body "..."
 ```
 dlt_sources/cianchosaint/uk/welsh/<welsh-source>.py
 agents/cianchosaint/welsh_root_agent.py
-schemas_src/cianchosaint/processing/welsh_extraction.baml
+schemas_src/cianchosaint/processing/welsh_extraction.py
 cocoindex_flows/cianchosaint/welsh/<welsh-flow>.py
 tests/evals/welsh/<welsh-walk>.py
 tests/agents/cianchosaint/test_welsh_pipeline.py
@@ -1153,7 +1153,7 @@ gh pr create --base main --title "feat(cianchosaint): add Welsh pipeline"
 | `agents/integrations/agent_registry_runtime.py` | `build_copilotkit_runtime_config()` | T1.2 runtime |
 | `agents/integrations/agent_ui_bridge.py` | `register_adk_agent(...)` | T1.2 bridge |
 | `agents/integrations/agent_ui_bridge.py` | `make_planner_agent(...)` | T1.2 bridge |
-| `agents/integrations/baml_function_tool.py` | `Pydantic v2 + HF TransformersFunctionTool(...)` | T1.2 Pydantic v2 + HF Transformers wrapper |
+| `agents/integrations/structured_function_tool.py` | `Pydantic v2 + HF TransformersFunctionTool(...)` | T1.2 Pydantic v2 + HF Transformers wrapper |
 | `agents/cianchosaint/tools/long_running.py` | `LongRunningFunctionTool` | T1.3 |
 | `agents/cianchosaint/tools/long_running.py` | `LongRunningStore` | T1.3 |
 | `agents/cianchosaint/tools/long_running.py` | `staleness_before_tool_callback(...)` | T1.3 |
@@ -1196,8 +1196,8 @@ gh pr create --base main --title "feat(cianchosaint): add Welsh pipeline"
 | `dlt_sources/cianchosaint/common/osint_allowlist.yaml` | the OSINT compliance gate | (canonical) |
 | `meaisinfhoghlaim/models/model_registry.py` | the unified `MODEL_REGISTRY` (monorepo source of truth) | (centralised-registry) |
 | `meaisinfhoghlaim/models/llama_swap_config.yaml` | the llama-swap GGUF config (local Tier 3 inference server) | (centralised-registry) |
-| `schemas_src/sruth/_shared_sruth_types.baml` | `ExtractCompositePilotDossier` + shared cross-`sruth` Pydantic v2 + HF Transformers types | (BIPP v2 ↔ BLIG v1 contract) |
-| `openspec/changes/cianchosaint-baml-centralised-model-registry-v1/` | the openspec change that centralises Pydantic v2 + HF Transformers model choice | (centralised-registry) |
+| `schemas_src/sruth/_shared_sruth_types.py` | `ExtractCompositePilotDossier` + shared cross-`sruth` Pydantic v2 + HF Transformers types | (BIPP v2 ↔ BLIG v1 contract) |
+| `openspec/changes/cianchosaint-structured-centralised-model-registry-v1/` | the openspec change that centralises Pydantic v2 + HF Transformers model choice | (centralised-registry) |
 
 ---
 
@@ -1340,7 +1340,7 @@ A per-pipeline table showing deployment targets across local hardware and the 3-
 | BIPP v1 (policing) | ✓ local | ✓ local | ✓ local | ✓ public | ✓ public | ✓ public | ✓ local/air-gapped |
 | BIDP v1 (defence — `INTERNAL`) | ✓ local | ✓ Gemma E4B | ✗ | ✗ (air-gapped) | ✗ (no egress) | ✗ (no egress) | ✓ mandatory |
 | BIIP v1 (oversight — `RESTRICTED`) | ✓ local | ✓ Gemma E4B | ✗ | ✗ (air-gapped) | ✗ (no egress) | ✗ (no egress) | ✓ mandatory |
-| BIPP v2 ↔ BLIG v1 (`_shared_sruth_types.baml`) | ✓ local | ✓ local | ✗ | ⚠ tight | ✓ public | ✓ public | ✓ local |
+| BIPP v2 ↔ BLIG v1 (`_shared_sruth_types.py`) | ✓ local | ✓ local | ✗ | ⚠ tight | ✓ public | ✓ public | ✓ local |
 | Memory Bank | ✓ (no LLM) | ✓ | ✓ | ✓ | n/a | n/a | ✓ |
 | Workflow Graph | ✓ (orchestration) | ✓ | ✓ | ✓ | n/a | n/a | ✓ |
 | 3am Workflow | ✓ local trigger | ✓ local trigger | ✓ local trigger | ✓ gateway | ✓ Cloud Run | n/a | ✓ |
@@ -1422,7 +1422,7 @@ openspec archive <change-id> --yes
 
 **Why it matters for police/Garda/intel:** every change is auditable in a way that matches what a public-sector records office needs (BUSL-1.1 v2 compliant). The `openspec list --specs` + `openspec validate --all --strict` + `openspec archive` workflow gives the audit trail the warrant-to-enforce clause requires.
 
-**Concrete example:** the new `cianchosaint-baml-centralised-model-registry-v1` change ships the canonical Pydantic v2 + HF Transformers `ClientRegistry` pattern (per the 2026-09-26 Firecrawl Pydantic v2 + HF Transformers research). The change directory is `openspec/changes/cianchosaint-baml-centralised-model-registry-v1/` with `proposal.md` (the why) + `tasks.md` (the 8-phase checklist) + `specs/cianchosaint-baml-centralised-model-registry/spec.md` (the 4 ADDED Requirements + 2 MODIFIED Requirements + 0 REMOVED Requirements).
+**Concrete example:** the new `cianchosaint-structured-centralised-model-registry-v1` change ships the canonical Pydantic v2 + HF Transformers `ClientRegistry` pattern (per the 2026-09-26 Firecrawl Pydantic v2 + HF Transformers research). The change directory is `openspec/changes/cianchosaint-structured-centralised-model-registry-v1/` with `proposal.md` (the why) + `tasks.md` (the 8-phase checklist) + `specs/cianchosaint-structured-centralised-model-registry/spec.md` (the 4 ADDED Requirements + 2 MODIFIED Requirements + 0 REMOVED Requirements).
 
 Cross-link to `openspec/AGENTS.md` for the full workflow + the 6-file change bundle convention.
 
@@ -1493,7 +1493,7 @@ OpenSpec change: [`2026-12-27-cianchosaint-crypto-cyber-forensics-v1`](../../ope
 
 - **Pillar A — Sovereign Cryptographic Custody (`meaisinfhoghlaim/crypto_custody/`)**: Zero-dependency RFC 8949 Core Deterministic CBOR with bounded decoding (`canonical_cbor.py`), sorted-leaf Merkle proofs, algorithm-agile `Ed25519` / `ECDSA-P256` (+ reserved `ml-dsa-65` PQC hint) `CustodyAttestation` with replay protection (`nonce`, used-signature registry, `<= 1h` expiry), fail-closed context-scoped `HMAC-SHA256` commitments, append-only versioned `CustodyLedger` (`cap = 50`, paginated reads), and `CollaborationWorkspaceManager` time-bounded revocable `canAccess` grants + hash-chained **GCHQ Stroom** JSONL audit export. See [`meaisinfhoghlaim/crypto_custody/README.md`](meaisinfhoghlaim/crypto_custody/README.md).
 - **Pillar B — Tri-Jurisdictional (`IE` · `EN` · `NI`) Regulatory OSINT & Forensics Tools**:
-  - Pydantic v2 + HF Transformers extractors: [`schemas_src/sruth/cianchosaint/processing/crypto_cyber_forensics_extraction.baml`](../../schemas_src/extractors/sruth.py)
+  - Pydantic v2 + HF Transformers extractors: [`schemas_src/sruth/cianchosaint/processing/crypto_cyber_forensics_extraction.py`](../../schemas_src/extractors/sruth.py)
   - Allowlisted regulators (`centralbank.ie`, `fca.org.uk`, `nationalcrimeagency.gov.uk`, `electoralcommission.org.uk`, `octf.gov.uk`) in `dlt_sources/cianchosaint/common/osint_allowlist.yaml` + offline-first DLT source `dlt_sources/cianchosaint/crypto_forensics/tri_jurisdiction_crypto_osint.py`
   - Forensic tools (`agents/cianchosaint/tools/crypto_cyber_forensics.py`) wired into `ga_root_agent` (`IE`), `psni_root_agent` (`NI`), `met_root_agent` (`EN`), and `intel_root_agent` (`NI` Palace Barracks / UKIC oversight)
 - **Three Reproducible Open-Source Case Studies**:
@@ -1512,7 +1512,7 @@ OpenSpec change: [`2026-12-27-cianchosaint-openmined-federated-datasite-v1`](../
 - **Tools, Pydantic v2 + HF Transformers & Case Study**:
   - Upgraded `collaboration_workspace.py` (singleton manager + Datasite/Twin/RDS methods) and `cross_jurisdiction_query.py` (live `FedRAG` routing)
   - New `federated_datasite_tools.py` wired into all 6 root agents (`ga`, `psni`, `met`, `intel`, `mod`, `idf`)
-  - Pydantic v2 + HF Transformers schema: [`schemas_src/sruth/cianchosaint/processing/federated_datasite_governance.baml`](../../schemas_src/extractors/sruth.py)
+  - Pydantic v2 + HF Transformers schema: [`schemas_src/sruth/cianchosaint/processing/federated_datasite_governance.py`](../../schemas_src/extractors/sruth.py)
   - Case study: [`tri-national-openmined-federated-datasite.md`](docs/case-study/tri-national-openmined-federated-datasite.md)
 
 ---

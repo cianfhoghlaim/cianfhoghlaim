@@ -82,9 +82,9 @@ bottom:
 5. **API gateway** — Hono + oRPC (per
    `.agents/skills/hono/` + `.agents/skills/orpc/`)
 6. **Agent backend** — Pydantic AI / Agno / Google ADK /
-   BAML (4 backend options) per
+   Pydantic v2 Structured Output (4 backend options) per
    `.agents/skills/pydantic-ai/`, `.agents/skills/agno/`,
-   `.agents/skills/google-adk/`, `.agents/skills/baml/`
+   `.agents/skills/google-adk/`, `.agents/skills/structured-output/`
 7. **LLM gateway** — LiteLLM (per
    `.agents/skills/litellm/`) on the `bunchloch` M4 Max
 
@@ -104,11 +104,11 @@ references live at
   `.agents/skills/frontend-topology/SKILL.md`
 - **THEN** the developer sees:
   - The 7-layer stack (TanStack Start + CopilotKit + AG-UI
-    + Convex + Hono + oRPC + BAML)
+    + Convex + Hono + oRPC + Pydantic v2 Structured Output)
   - The 4 canonical surfaces (cianfhoghlaim/web, cianfhoghlaim/apps/
     web, cianfhoghlaim/apps/portal, cianfhoghlaim/ui)
   - The 4 backend options (Pydantic AI / Agno / Google
-    ADK / BAML)
+    ADK / Pydantic v2 Structured Output)
   - The 3 auth models (no-auth, OAuth + SIWE + 2FA,
     Pocket ID OIDC SSO)
 - **AND** the developer can wire the new persona surface
@@ -125,7 +125,7 @@ references live at
   State)
 - **AND** the SSE streaming pattern (CopilotChat
   consumes the stream from any backend: Pydantic AI /
-  Agno / Google ADK / BAML)
+  Agno / Google ADK / Pydantic v2 Structured Output)
 - **AND** the typed tool-call pattern via
   `useCopilotAction({ parameters: z.object(...) })`
 - **AND** the chat can be wired end-to-end
@@ -302,19 +302,19 @@ For each of the 6 subjects, the system SHALL ship:
   `schema.ts`, `createSession.ts`, `getSession.ts`,
   `updateSession.ts`, `generateStudyPlan.ts`,
   `discussExamPaper.ts` (36 files total).
-- 1 per-subject BAML backend file at
-  `baml/education/web/<subject>_web.baml` exposing the functions
+- 1 per-subject Pydantic v2 Structured Output backend file at
+  `schemas_src/british_isles/web/<subject>_web.py` exposing the functions
   `WebStudyPlan`, `WebExamPaperDiscussion`, and
   `WebMarkingSchemeExplanation` (6 files total).
 
 Total: 30 + 36 + 6 = 72 per-subject source files.
 
 The per-subject Convex `generateStudyPlan` action SHALL call into the
-per-subject BAML `WebStudyPlan` function. The per-subject Convex
-`discussExamPaper` action SHALL call into the per-subject BAML
-`WebExamPaperDiscussion` function. The per-subject BAML backend files
+per-subject Pydantic v2 Structured Output `WebStudyPlan` function. The per-subject Convex
+`discussExamPaper` action SHALL call into the per-subject Pydantic v2 Structured Output
+`WebExamPaperDiscussion` function. The per-subject Pydantic v2 Structured Output backend files
 SHALL delegate to the existing per-subject foundation at
-`baml/education/subjects/qpack_<subject>.baml`.
+`schemas_src/british_isles/subjects/qpack_<subject>.py`.
 
 Per-subject route trees are added alongside (not replacing) the
 existing flat `apps/.../routes/en/subjects/<subject>.tsx` files so
@@ -356,8 +356,8 @@ existing book-marks resolve to the new per-subject directories.
 
 - **GIVEN** the user is on `/en/subjects/geography/marking-schemes`
 - **WHEN** they select the 2023 LC Geography OL paper
-- **THEN** the per-subject BAML `WebMarkingSchemeExplanation` function
-  (at `baml/education/web/geography_web.baml`) returns a
+- **THEN** the per-subject Pydantic v2 Structured Output `WebMarkingSchemeExplanation` function
+  (at `schemas_src/british_isles/web/geography_web.py`) returns a
   `GeographyWebMarkingSchemeExplanationResponse` with sections +
   questions + PCLM patterns
 - **AND** the response renders in the UI without writing to Convex
@@ -370,7 +370,7 @@ existing book-marks resolve to the new per-subject directories.
 - **WHEN** they press "Start studying" with `language="ga"`
 - **THEN** the per-subject Convex action accepts the Gaeilge language
   flag
-- **AND** the per-subject BAML backend responds in Gaeilge
+- **AND** the per-subject Pydantic v2 Structured Output backend responds in Gaeilge
   (or bilingual EN+GA where Gaeilge is the primary)
 - **AND** the `study_plans.plan_json` row is tagged `language="ga"`
 
@@ -384,13 +384,13 @@ existing book-marks resolve to the new per-subject directories.
 - **AND** the session's `message_count` and `last_active_at` are
   patched in the `study_sessions` table
 
-#### Scenario: Computer Science per-subject BAML delegation
+#### Scenario: Computer Science per-subject Pydantic v2 Structured Output delegation
 
-- **GIVEN** the `baml/education/web/computer_science_web.baml` backend
+- **GIVEN** the `schemas_src/british_isles/web/computer_science_web.py` backend
 - **WHEN** any of `WebStudyPlan`, `WebExamPaperDiscussion`, or
   `WebMarkingSchemeExplanation` is invoked
 - **THEN** the function delegates to the foundation at
-  `baml/education/subjects/qpack_computer_science.baml` for the
+  `schemas_src/british_isles/subjects/qpack_computer_science.py` for the
   per-subject syllabus + past-paper grounding
 
 ### Requirement: 5th-surface lock — no 6th surface without a separate openspec change

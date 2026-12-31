@@ -192,7 +192,7 @@ app surfaces the Langfuse dashboard via iframe.
 6. The smoke test `scripts/smoke_test.py` step 3 ("Exclusion guard") and
    step 11 ("pyproject metadata sanity") both still pass.
 
-Never hardcode model strings in `call_llm.py`, in a BAML file, or in the
+Never hardcode model strings in `call_llm.py`, in a Pydantic v2 + HF Transformers file, or in the
 web app. They must always come from the registry via
 `model_for(family, role, profile=...)`.
 

@@ -186,7 +186,7 @@ def _actions() -> None:
         ## What to do next
 
         - **Dirty tree > 10**: run `git status --short` and triage each
-          item. Most are pre-existing CI files (`docs/baml/ai-that-works`,
+          item. Most are pre-existing CI files (`docs/structured/ai-that-works`,
           `docs/cocoindex`, `docs/copilotkit`, `docs/marimo-examples`).
         - **Tracked `.DS_Store` > 0**: run `mise run housekeeping:autofix`
           to untrack them.
@@ -210,7 +210,7 @@ def _actions() -> None:
         [2026-10-30 Platform Reset Saga](../../../openspec/plans/2026-10-30-platform-reset-saga-v1.md):
 
         1. **Umbrella 1** (this one): housekeeping + code de-sprawl
-        2. **Umbrella 2**: BAML full repair (21 → 0 pre-existing errors)
+        2. **Umbrella 2**: Pydantic v2 full repair (21 → 0 pre-existing errors)
         3. **Umbrella 3**: lakehouse bridge bring-up (12 services)
         4. **Umbrella 4**: openspec backlog triage (49 archives + 30 KEEP stubs)
         """

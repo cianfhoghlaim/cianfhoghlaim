@@ -54,7 +54,7 @@ REPORT="stedding/sync-reports/stacks-$(date +%Y-%m-%d).md"
   echo ""
   echo "## The 12 Cognee Clusters"
   echo ""
-  for c in docs-cognee docs-platform docs-data-platform docs-agents docs-models docs-web docs-ci openspec_changes openspec_specs agent_skills baml_schemas stacks_catalog; do
+  for c in docs-cognee docs-platform docs-data-platform docs-agents docs-models docs-web docs-ci openspec_changes openspec_specs agent_skills structured_schemas stacks_catalog; do
     echo "- $c (pending cognify)"
   done
   echo ""

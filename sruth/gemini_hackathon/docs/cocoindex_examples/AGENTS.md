@@ -60,7 +60,7 @@ cocoindex update -L main      # live mode: catch up, then watch for changes (whe
 Use the example's README as the source of truth. Known exceptions:
 
 - `multi_codebase_summarization`, `audio_to_text`,
-  `patient_intake_extraction_baml`, `patient_intake_extraction_dspy`:
+  `patient_intake_extraction_structured`, `patient_intake_extraction_dspy`:
   `cocoindex update main.py`
 - `conversation_to_knowledge`: `cocoindex update conv_knowledge.app`
 - `image_search`, `image_search_colpali`: start the API with
@@ -73,7 +73,7 @@ Use the example's README as the source of truth. Known exceptions:
 
 Some examples expose a query/CLI demo via `python main.py "<query>"`; check the
 example's `README.md`. Examples that need extra services or a code-gen step
-(e.g. `baml generate`) say so in their README.
+(e.g. `structured generate`) say so in their README.
 
 ## Environment / credentials
 
@@ -121,11 +121,11 @@ A walkthrough URL means there's a step-by-step guide at
 - `audio_to_text` — transcribe audio with LiteLLM → Postgres.
 - `slides_to_speech` — slides → vision-LLM notes → Pocket TTS narration → LanceDB semantic search. *(walkthrough: slides-to-speech)*
 
-### Structured extraction (LLM / BAML / DSPy)
+### Structured extraction (LLM / Pydantic v2 + HF Transformers / DSPy)
 - `multi_codebase_summarization` — LLM per-file summaries across many repos. *(walkthrough: multi-codebase-summarization)*
 - `hn_trending_topics` — scrape HackerNews → LLM topic extraction → Postgres.
 - `manuals_llm_extraction` — PDF manuals → Markdown (docling) → typed module records → Postgres. *(walkthrough: manuals-llm-extraction)*
-- `patient_intake_extraction_baml` / `patient_intake_extraction_dspy` — structured PDF extraction with BAML / DSPy (Gemini vision).
+- `patient_intake_extraction_structured` / `patient_intake_extraction_dspy` — structured PDF extraction with Pydantic v2 + HF Transformers / DSPy (Gemini vision).
 
 ### Knowledge graphs
 - `conversation_to_knowledge` — YouTube podcasts → SurrealDB knowledge graph. *(walkthrough: podcast-to-knowledge-graph)*

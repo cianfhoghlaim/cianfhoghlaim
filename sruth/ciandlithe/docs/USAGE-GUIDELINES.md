@@ -15,7 +15,7 @@ The platform MAY ONLY ingest source content from URLs and endpoints listed in `d
 **Enforcement:**
 
 - `mise run lint:license` (the canonical CI gate) verifies every DLT source URL is in the OSINT Allowlist.
-- Every BAML extraction function MUST include `osint_ceiling_enforced: bool = True` in its return schema.
+- Every Pydantic v2 + HF Transformers extraction function MUST include `osint_ceiling_enforced: bool = True` in its return schema.
 - Every FunctionTool at `agents/ciandlithe/tools/*.py` MUST include `osint_ceiling_enforced: True` in its response.
 
 ### 1.2 — Person-of-Interest clause (per `LICENSE.md §5.2`)
@@ -24,7 +24,7 @@ The platform MAY NOT be used to ingest, store, retrieve, or surface data of any 
 
 **Enforcement:**
 
-- Every BAML extraction function MUST check the `is_public_official` flag on every `CaseParty` record (per `baml_src/ciandlithe/case_studies/reform_civil_suit_dossier.baml`).
+- Every Pydantic v2 + HF Transformers extraction function MUST check the `is_public_official` flag on every `CaseParty` record (per `schemas_src/ciandlithe/case_studies/reform_civil_suit_dossier.py`).
 - Any extraction naming a non-public individual MUST set `analyst_review_required: True` and MUST NOT auto-render the name in any shared view.
 - The composite pilot's FunctionTool response uses `[redacted per PoI clause]` placeholders for non-public individuals.
 
@@ -38,7 +38,7 @@ The platform NEVER directly submits forms to courts.ie / irishstatutebook.ie / n
 - Every per-persona web app at `web/apps/ciandlithe-<persona>/` MUST offer a "Download dossier (PDF + JSON)" button and MUST NOT offer any "Submit to court" / "File on my behalf" / "Send to court registry" affordance.
 - The FunctionTool wrapper around `composite_pilot_tool` (`agents/ciandlithe/tools/composite_pilot.py`) enforces this at the Python layer.
 
-### 1.4 — 4-tier model provider chain (per `baml_src/_shared/provider_router.py`)
+### 1.4 — 4-tier model provider chain (per `schemas_src/_shared/provider_router.py`)
 
 Every LLM-touching surface in ciandlithe routes through `ModelProviderRouter` with a 30-second timeout per provider and a 3-strike circuit-breaker:
 
@@ -103,7 +103,7 @@ For detailed step-by-step demos, see [`DEMO-PATHS.md`](DEMO-PATHS.md). Quick ori
 1. **Do NOT submit forms to courts.ie / irishstatutebook.ie / nidirect.gov.uk / scotcourts.gov.uk / judiciary.uk / courtserve.net or any other British-Isles court / tribunal / regulator endpoint.** The platform is read-only + manual-review-only for these endpoints. Per `LICENSE.md §3.8`.
 2. **Do NOT ingest URLs not on the OSINT Allowlist.** Per `LICENSE.md §5.1`. Add new URLs to `dlt_sources/ciandlithe/common/osint_allowlist.yaml` via PR + openspec change FIRST.
 3. **Do NOT surface the names of non-public individuals in any shared view** (without analyst review). Per `LICENSE.md §5.2`. Use the `[redacted per PoI clause]` placeholder pattern from the composite pilot FunctionTool.
-4. **Do NOT bypass the 4-tier provider chain.** Per `baml_src/_shared/provider_router.py`. The 4 tiers are the only source of truth for LLM calls. Adding a 5th provider requires a separate openspec change.
+4. **Do NOT bypass the 4-tier provider chain.** Per `schemas_src/_shared/provider_router.py`. The 4 tiers are the only source of truth for LLM calls. Adding a 5th provider requires a separate openspec change.
 5. **Do NOT modify `LICENSE.md` without an openspec change.** Per the licence being the load-bearing architectural constraint.
 6. **Do NOT commit secrets.** All secrets resolve via `infisical://dev-baile/ciandlithe/...` template refs (per `.infisical.env`). The CI gate enforces this.
 7. **Do NOT commit private case-study evidence.** The `stedding/private_case_evidence/` folder is gitignored. Only the leabharlann PDFs (read-only context) appear in the open repo.

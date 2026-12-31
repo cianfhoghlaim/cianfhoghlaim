@@ -117,7 +117,7 @@ participants/{uid}` — the same event tree, different sub-collection.
 
 ## Why this design
 
-DLT best practices the pipeline follows (per `docs/ideas/BAML, DLT,
+DLT best practices the pipeline follows (per `docs/ideas/Pydantic v2 + HF Transformers, DLT,
 and AI Workflow Integration.md`):
 - `primary_key` on every resource so re-runs are idempotent.
 - `write_disposition="replace"` for the static catalog; `merge` for the

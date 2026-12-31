@@ -5,7 +5,7 @@ change. The factory takes a single `dlt_source` Python import path +
 `pipeline_kind` string and auto-generates:
 
 1. **L1 dlt asset** — loads the source into DuckLake
-2. **L2 BAML extraction asset** — extracts structured fields
+2. **L2 Pydantic v2 extraction asset** — extracts structured fields
 3. **L3 CocoIndex v1 flow asset** — embeds into LanceDB
 4. **L4 marimo dashboard asset** — renders dashboards
 5. **L4 AG-UI auto-generation asset** — generates UI schema
@@ -31,7 +31,7 @@ Usage (in a defs.yaml):
       pipeline_kind: exam_papers
       embedding_model: BAAI/bge-large-en-v1.5
       destinations: [ducklake_cianfhoghlaim]
-      processing: [baml_extraction, cocoindex_live_update, marimo_dashboard]
+      processing: [structured_extraction, cocoindex_live_update, marimo_dashboard]
       schedules: [{cron: "0 3 * * *", timezone: UTC}]
       sensors: [upstream_change]
 """
@@ -102,7 +102,7 @@ class PipelineFactoryComponent(Component, Resolvable):
         self.embedding_model = embedding_model
         self.destinations = destinations or ["ducklake_cianfhoghlaim"]
         self.processing = processing or [
-            "baml_extraction", "cocoindex_live_update", "marimo_dashboard"
+            "structured_extraction", "cocoindex_live_update", "marimo_dashboard"
         ]
         self.schedules = schedules or []
         self.sensors = sensors or []
@@ -223,7 +223,7 @@ class PipelineFactoryComponent(Component, Resolvable):
         source_name: str,
         columns: dict[str, dict[str, Any]],
     ) -> list:
-        """Generate the 5-stage base assets: dlt, BAML, cocoindex, marimo, AG-UI."""
+        """Generate the 5-stage base assets: dlt, Pydantic v2, cocoindex, marimo, AG-UI."""
         import dagster as dg
 
         assets = []
@@ -242,18 +242,18 @@ class PipelineFactoryComponent(Component, Resolvable):
                 "destination": self.destinations[0],
             })
 
-        # Stage 2: BAML extraction (if requested)
-        if "baml_extraction" in self.processing:
+        # Stage 2: Pydantic v2 extraction (if requested)
+        if "structured_extraction" in self.processing:
             @dg.asset(
-                name=f"{source_name}_baml_extract",
+                name=f"{source_name}_structured_extract",
                 group_name=f"pipeline_{source_name}",
-                compute_kind="baml",
-                description=f"L2 BAML extraction for {source_name}.",
+                compute_kind="structured",
+                description=f"L2 Pydantic v2 extraction for {source_name}.",
             )
-            def baml_extract(context) -> dg.MaterializeResult:
+            def structured_extract(context) -> dg.MaterializeResult:
                 return dg.MaterializeResult(metadata={"source": source_name})
 
-            assets.append(baml_extract)
+            assets.append(structured_extract)
 
         # Stage 3: CocoIndex v1 flow (if requested)
         if "cocoindex_live_update" in self.processing:

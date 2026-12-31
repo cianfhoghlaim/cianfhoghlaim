@@ -18,7 +18,7 @@ bun run ccc:index
 # Search by meaning
 bun run ccc:search "Dagster asset partition definition"
 bun run ccc:search "Pangolin private resource Traefik label"
-bun run ccc:search "BAML extraction function"
+bun run ccc:search "Pydantic v2 + HF Transformers extraction function"
 ```
 
 ### MCP Server
@@ -145,7 +145,7 @@ flow = Flow("visual_docs")
                      │
             ┌────────▼────────┐
             │   Agent Query   │
-            │ "find how BAML  │
+            │ "find how Pydantic v2 + HF Transformers  │
             │  extraction is  │
             │  implemented"   │
             └────────┬────────┘

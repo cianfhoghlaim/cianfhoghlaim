@@ -6,11 +6,11 @@ Per the 2026-07-31-biep-v3-crown-dependencies-v1 change +
 120 IoM cohorts (30 subjects x 4 levels: GCSE + A-Level + IB + Local).
 
 Phase 11 (the 2026-09-XX-orchestration-integration-v1 change) replaces
-the prior ``getattr(b, baml_fn_name, None)`` fallback with the canonical
+the prior ``getattr(b, structured_fn_name, None)`` fallback with the canonical
 ``b.ExtractIsleOfManSubjectSpec(...)`` invocation defined in
-``baml_src/british_isles/im/education/im_extraction.baml``. The Manx
+``schemas_src/british_isles/im/education/im_extraction.py``. The Manx
 (``gv``) ``Bunscoill Gaelgagh`` vernacular overlay (defined as
-``ManxOverlay`` in the same BAML file) is available for the IoM's
+``ManxOverlay`` in the same Pydantic v2 file) is available for the IoM's
 Manx-medium primary schools.
 
 YEARLY automation (1st September 00:00 UTC) per the BIEP v3 scheduling.
@@ -28,10 +28,10 @@ from dagster import (
 from orchestration.automation.biep_scheduling import make_yearly_education_automation
 
 try:
-    from baml_client import b
-    BAML_AVAILABLE = True
+    from schemas_src import extractors as b
+    STRUCTURED_EXTRACTORS_AVAILABLE = True
 except ImportError:
-    BAML_AVAILABLE = False
+    STRUCTURED_EXTRACTORS_AVAILABLE = False
     b = None  # type: ignore[assignment]
 
 
@@ -42,7 +42,7 @@ def _get_jurisdiction_extractor():
     """
     import importlib
     return importlib.import_module(
-        "orchestration.defs.2_materials._base.jurisdiction_baml_extractor"
+        "orchestration.defs.2_materials._base.jurisdiction_structured_extractor"
     )
 
 
@@ -89,7 +89,7 @@ def isle_of_man_documents_ingested(context) -> dict[str, Any]:
 @asset(
     group_name=ISLE_OF_MAN_EXTRACTION_GROUP,
     description=(
-        "Generic IoM BAML extraction (BIEP v3). "
+        "Generic IoM Pydantic v2 extraction (BIEP v3). "
         "Phase 11: invokes b.ExtractIsleOfManSubjectSpec for each cohort's "
         "canonical PDF (vs the prior getattr fallback)."
     ),
@@ -98,9 +98,9 @@ def isle_of_man_documents_ingested(context) -> dict[str, Any]:
 def isle_of_man_extractions(context) -> dict[str, Any]:
     """Phase 11: invoke canonical ``b.ExtractIsleOfManSubjectSpec``.
 
-    Replaces the Phase 9 ``getattr(b, baml_fn_name, None)`` fallback.
+    Replaces the Phase 9 ``getattr(b, structured_fn_name, None)`` fallback.
     """
-    if not BAML_AVAILABLE:
+    if not STRUCTURED_EXTRACTORS_AVAILABLE:
         return {"rows_extracted": 0, "ragas_scores": {}, "convex_written": 0}
     from dlt_sources.british_isles._cross.registry_api import query_by_jurisdiction
     subjects = query_by_jurisdiction("isle_of_man")

@@ -4,7 +4,7 @@
 # → LanceDB). 100-row upsert batch minimum per the embedding-pipeline skill.
 type: orchestration.components.CelticMaterialsComponent
 attributes:
-  baml_function: embed.bge_large_en_v1_5
+  structured_function: embed.bge_large_en_v1_5
   source_asset: 1_ingestion/curriculum/ie/education
   partition_strategy: by_cycle
   asset_check_kind: row_count

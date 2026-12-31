@@ -129,7 +129,7 @@ def run(
       - ``data/ireland/ncca_policy`` — the 5 NCCA policy PDFs (the
         certificate source-of-truth lifted in W2 of the refactor)
       - ``data/syllabi`` — the 1 sample LC Maths PDF used by the
-        ``notebooks/16_baml_extraction_visualisation.py`` smoke test
+        ``notebooks/16_structured_extraction_visualisation.py`` smoke test
 
     Outputs from extra roots are written under ``<md_root>/extra/<rel>``
     so the canonical layout under ``<md_root>/uk_ncce/...`` stays

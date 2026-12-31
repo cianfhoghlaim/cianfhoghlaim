@@ -1,26 +1,26 @@
 ---
 name: pydantic
-description: Master router for Pydantic AI type-safe agents, agent harnesses, and Pydantic Logfire OpenTelemetry instrumentation, SQL querying, and trace UI analysis across Cianfhoghlaim.
+description: Master router for pure Pydantic v2 structured extraction/validation and Pydantic Logfire OpenTelemetry instrumentation, SQL querying, and trace UI analysis across Cianfhoghlaim. (Agent orchestration uses Google ADK + google-genai, NOT google-adk.)
 ---
 
-# Pydantic AI & Logfire — Master Router Skill
+# Pydantic v2 Structured Extraction & Logfire — Master Router Skill
 
-Canonical entry point for building type-safe Python agents with **Pydantic AI** and instrumenting/querying OpenTelemetry traces via **Pydantic Logfire** (alongside Langfuse OTLP).
+Canonical entry point for **Pydantic v2 structured validation/extraction** (`schemas_src/`, `packages/structured-output/`) and **Pydantic Logfire OpenTelemetry observability** (`packages/observability/src/cianfhoghlaim/observability/logfire_config.py`).
+
+> **Agent Split:** Use **Google ADK (`google-adk`) + `google-genai`** for agents and workflows — do **not** introduce `google-adk` agent harnesses.
 
 ## Sub-Skills Index
 
-Select the specialized sub-skill under `.agents/skills/pydantic/`:
-
 | Sub-Skill | Path | When to Use |
 |---|---|---|
-| **Building Pydantic AI Agents** | `.agents/skills/pydantic/building-pydantic-ai-agents/SKILL.md` | Typed `Agent[Deps, Output]`, tool decorators, dependency injection, streaming, model fallbacks, and structured validation |
-| **Pydantic AI Harness** | `.agents/skills/pydantic/pydantic-ai-harness/SKILL.md` | Long-running agent harnesses, evaluation suites, deterministic replay, and multi-turn state management |
-| **Logfire Instrumentation** | `.agents/skills/pydantic/logfire-instrumentation/SKILL.md` | Instrumenting Python services, Pydantic AI, Google ADK, `google-genai`, FastAPI, and LiteLLM with OpenTelemetry spans |
-| **Logfire Query** | `.agents/skills/pydantic/logfire-query/SKILL.md` | Writing SQL / DataFusion queries against Logfire trace tables to diagnose latency, token budgets, and errors |
+| **Pydantic Structured Extraction** | `.agents/skills/pydantic/pydantic-structured-extraction/SKILL.md` | Pure Pydantic v2 `BaseModel`, `TypeAdapter`, `create_model`, `pydantic_core.from_json(..., allow_partial="trailing-strings")`, and `google-genai` `response_json_schema` |
+| **Logfire Instrumentation** | `.agents/skills/pydantic/logfire-instrumentation/SKILL.md` | Configuring `logfire_config.py` (`configure()` before `instrument_*()`, Zone-B fail-closed air-gap) and `@pydantic/logfire-cf-workers` |
+| **Logfire Query** | `.agents/skills/pydantic/logfire-query/SKILL.md` | Writing SQL / DataFusion queries against Logfire trace tables |
 | **Logfire UI** | `.agents/skills/pydantic/logfire-ui/SKILL.md` | Navigating Logfire live trace views, dashboards, alerts, and span waterfalls |
 
-## Cianfhoghlaim Platform Integration
-
-- **Model Resolution**: Resolve model IDs from `cianfhoghlaim.model_registry` (`MODEL_REGISTRY` / `FALLBACK_CHAIN_TEXT_LLM`), routing to Gemini 4 (Carbon / Neon / Flash), Vertex AI Gemini, or local Unsloth Studio Gemma 4 (`26B-A4B` MoE and `E4B` multimodal).
-- **Dual OTLP Observability**: Emit OpenTelemetry traces to self-hosted Langfuse (`bonneagar/stacks/langfuse/`) and Logfire where configured.
-- **Related Skills**: `.agents/skills/antigravity-sdk/SKILL.md`, `.agents/skills/google-adk/SKILL.md`, `.agents/skills/baml/SKILL.md`, `.agents/skills/agent-observability/SKILL.md`.
+## Related Skills
+- `.agents/skills/structured-output/SKILL.md`
+- `.agents/skills/structured-schema-sync/SKILL.md`
+- `.agents/skills/google-adk/SKILL.md`
+- `.agents/skills/antigravity-sdk/SKILL.md`
+- `.agents/skills/agent-observability/SKILL.md`

@@ -41,9 +41,9 @@ Generated: 2026-03-28
 - examples/integrations/microsoft-agent-framework/ (Python: ChatAgent with @ai_function, AgentFrameworkAgent, predict_state_config)
 - examples/integrations/microsoft-agent-framework-dotnet/ (.NET: AddAGUI, MapAGUI, SharedStateAgent, AIFunctionFactory)
 
-## integrations/pydantic-ai.md
+## google-adk.md
 
-- examples/integrations/pydantic-ai/ (PydanticAI with StateDeps, agent.to_ag_ui(), StateSnapshotEvent for state sync)
+- examples/integrations/google-adk/ (PydanticAI with StateDeps, agent.to_ag_ui(), StateSnapshotEvent for state sync)
 
 ## integrations/strands.md
 

@@ -9,12 +9,12 @@
 
 """Notebook 18 — Gaeilge / English bilingual syllabus view.
 
-Two-column marimo layout that surfaces the Gaeilge BAML extraction on
+Two-column marimo layout that surfaces the Gaeilge Pydantic v2 extraction on
 the left and the English equivalent on the right. Both columns align
 on `topic_id` so the operator can spot translation drift at a glance.
 
-The current BAML rows in `data/bi_ep/extracted_syllabi.sqlite` are all
-stubs (the BAML client isn't connected), so the notebook falls back to
+The current Pydantic v2 rows in `data/bi_ep/extracted_syllabi.sqlite` are all
+stubs (the Pydantic v2 client isn't connected), so the notebook falls back to
 a metadata-only display showing the PDF path + extracted_at + the
 `pdf_text_chars` count from each row.
 """
@@ -33,14 +33,14 @@ def _intro() -> None:
         """
         # Notebook 18 — Gaeilge / English Bilingual View
 
-        Side-by-side view of the Gaeilge (left) and English (right) BAML
+        Side-by-side view of the Gaeilge (left) and English (right) Pydantic v2
         syllabus extractions. Both columns align on `topic_id` so the
         operator can verify the translation didn't drop learning
         outcomes.
 
         Each row of the canonical `extracted_syllabi` table holds one
-        `output_json` with the BAML extraction for a single PDF. Today
-        all rows are stubs (the BAML client isn't wired), so the
+        `output_json` with the Pydantic v2 extraction for a single PDF. Today
+        all rows are stubs (the Pydantic v2 client isn't wired), so the
         columns show the metadata + `pdf_text_chars` count.
         """
     )
@@ -58,7 +58,7 @@ def _connect(mo) -> None:
         return None, None
     con = sqlite3.connect(str(db_path))
     rows = con.execute(
-        "SELECT id, pdf_path, baml_function, output_json FROM extracted_syllabi ORDER BY id"
+        "SELECT id, pdf_path, extractor_function, output_json FROM extracted_syllabi ORDER BY id"
     ).fetchall()
     con.close()
     return rows, db_path
@@ -66,11 +66,11 @@ def _connect(mo) -> None:
 
 @app.cell
 def _split(rows) -> None:
-    # The BAML client has 6 distinct `baml_function` values — split them
+    # The Pydantic v2 client has 6 distinct `extractor_function` values — split them
     # by what they extract. "Gaeilge"-equivalent rows are the LC syllabus
     # extractions; "English"-equivalent rows are the same with the
     # `language` field set. Since the DB has no `language` column we
-    # derive one from the baml_function + pdf_path.
+    # derive one from the extractor_function + pdf_path.
     gaeilge_rows = []
     english_rows = []
     for r in rows:
@@ -112,7 +112,7 @@ def _layout(mo, gaeilge_rows, english_rows) -> None:
         return (
             f"### `{side}` row {rid}\n"
             f"- **pdf:** `{path.split('/')[-1] if path else '?'}`\n"
-            f"- **baml_function:** `{func}`\n"
+            f"- **extractor_function:** `{func}`\n"
             f"- **stub:** {'yes' if is_stub else 'no'}\n"
             f"- **pdf_text_chars:** {text_chars}\n"
             f"- _stub reason: {reason}_\n"

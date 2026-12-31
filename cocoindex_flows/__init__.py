@@ -3,7 +3,7 @@
 Consolidates all CocoIndex 1.4 flows across 10 clean domain sub-trees:
   - `_shared/`           — shared `@coco.lifespan` (`EMBEDDER`, `LANCE_DB`), `EmbeddingGemma2Embedder` (768-d default), DuckLake reader, RRF query API, CLI
   - `_factory/`          — unified `FlowSpec` / `build_corpus_app` factory
-  - `curriculum/`        — British Isles primary, secondary, tertiary, 4-stage BAML, OCR syllabus, government circulars, and Irish law flows
+  - `curriculum/`        — British Isles primary, secondary, tertiary, 4-stage Pydantic v2, OCR syllabus, government circulars, and Irish law flows
   - `languages/`         — Irish (`gaeilge`, `caighdean`, `canuint`, `gaois`, `tg4_foghlaim`), cross-Celtic, and 10 insular vernacular flows
   - `cultural_heritage/` — heritage sites, cultural claims, Duchas folklore, Hidden Heritages, Celtic mythology
   - `corpus/`            — `ducklake_extracted`, `deep_research`, `leabharlann_corpora`, `leabharlann_archives`, `local_documents`, `root_pdfs`, `unified_code`

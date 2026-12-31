@@ -12,7 +12,7 @@ Design principles:
 - **Parameterized by ``jurisdiction``** (default ``"ie"``, cleanly extensible to
   ``"ni"``, ``"eng"``, ``"sct"``, ``"wls"``, ``"im"``, ``"je"``, ``"gg"``).
 - **Model IDs aligned with ``MODEL_REGISTRY``** and
-  ``docs/MODELS-BAML-AND-OCR.md``.
+  ``docs/MODELS-Pydantic v2-AND-OCR.md``.
 """
 
 from __future__ import annotations
@@ -316,7 +316,7 @@ ENGINE_REGISTRY: dict[str, ExtractionEngineSpec] = {
         strengths=(
             "Strong DocTags / TableFormer layout reconstruction",
             "Clean reading order across multi-column syllabi",
-            "First-class BAML `DoclingEnsembleClient` wiring",
+            "First-class Pydantic v2 `DoclingEnsembleClient` wiring",
         ),
         limitations=(
             "4 GB Docker image; capped at 8G RAM in compose.yaml",
@@ -379,13 +379,13 @@ ENGINE_REGISTRY: dict[str, ExtractionEngineSpec] = {
         license_or_tier="AGPL / Docker Compose",
         strengths=(
             "Prompt Studio workflow orchestration for structured JSON",
-            "Wired into `baml_src/clients/ocr_ensemble.baml`",
+            "Wired into `schemas_src/clients/ocr_ensemble.py`",
             "Good for repeatable administrative circular forms",
         ),
         limitations=(
             "Requires upstream LLM credentials inside Prompt Studio",
             "Slower end-to-end pipeline vs single-pass VLM",
-            "Port note: `:8000` in BAML vs `:8002` in CLASSICAL_OCR",
+            "Port note: `:8000` in Pydantic v2 vs `:8002` in CLASSICAL_OCR",
         ),
         is_local_zero_egress=True,
         spec_capability_prior={
@@ -497,7 +497,7 @@ ENGINE_REGISTRY: dict[str, ExtractionEngineSpec] = {
     ),
     "gemini-4-neon-aistudio": ExtractionEngineSpec(
         engine_id="gemini-4-neon-aistudio",
-        display_name="Gemini 4 Neon (Google AI Studio / BAML)",
+        display_name="Gemini 4 Neon (Google AI Studio / Pydantic v2)",
         track="vlm_cloud",
         provider_model_id="gemini-4-neon-aistudio",
         registry_key="MODEL_REGISTRY.gemini-4-neon-aistudio",
@@ -508,7 +508,7 @@ ENGINE_REGISTRY: dict[str, ExtractionEngineSpec] = {
         license_or_tier="Google AI Ultra Cloud (Zone-A public ONLY)",
         strengths=(
             "Gold-reference multimodal fidelity on PDFs, maps, & diagrams",
-            "Native structured outputs via `baml_client` + PDF bytes",
+            "Native structured outputs via `schemas_src` + PDF bytes",
             "Zero local RAM/disk pressure; ideal teacher for silver labels",
         ),
         limitations=(
@@ -1170,7 +1170,7 @@ def run_engine_benchmark(
         )
 
     # Endpoint/key is live, but actual VLM page-image inference is invoked explicitly
-    # via baml_client / Unsloth Studio / Docling REST hook so notebooks stay deterministic & low-cost.
+    # via schemas_src / Unsloth Studio / Docling REST hook so notebooks stay deterministic & low-cost.
     return ExtractionBenchmarkResult(
         engine_id=engine_id,
         track=spec.track,
@@ -1192,7 +1192,7 @@ def run_engine_benchmark(
         scores=_empty_scores(),
         note=(
             f"Endpoint/key reachable ({probe['note']}). Run the opt-in live hook "
-            f"(e.g., `baml_client` / `POST {spec.default_endpoint}`) to populate measured scores."
+            f"(e.g., `schemas_src` / `POST {spec.default_endpoint}`) to populate measured scores."
         ),
         model_version_or_probe=probe["status"],
     )

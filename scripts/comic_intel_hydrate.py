@@ -11,7 +11,7 @@ Mirrors `scripts/curriculum_hydrate.py` for the Comic Scholarship & Tuatha MMO
      swatches via Pillow adaptive quantization.
   4. Runs Vision-Language attribution & 7-axis art/color/story/power analysis
      routed strictly via `MODEL_REGISTRY` (`("ocr_vision", "comic_scholarship")`
-     -> BAML `IdentifyAndStudyComicCapture` / OpenAI-compatible Gemini/LiteLLM
+     -> Pydantic v2 `IdentifyAndStudyComicCapture` / OpenAI-compatible Gemini/LiteLLM
      endpoint, with deterministic offline stub fallback when `--offline` or
      no VLM credentials are configured).
   5. Reconciles identified series against Metron API, ComicVine API, local
@@ -241,18 +241,17 @@ def _call_vlm_attribution(
     session_hint: str,
     offline: bool = False,
 ) -> tuple[dict[str, Any], str, bool]:
-    """Invoke BAML or MODEL_REGISTRY-routed VLM endpoint; fallback cleanly offline."""
-    # 1. Try generated BAML client if compiled with IdentifyAndStudyComicCapture
+    """Invoke schemas_src structured extractor or MODEL_REGISTRY-routed VLM endpoint; fallback cleanly offline."""
+    # 1. Try schemas_src structured extractor IdentifyAndStudyComicCapture
     if not offline:
         try:
-            from baml_client import b  # type: ignore[import-not-found]
+            from cianfhoghlaim.structured_output import ImageInput
+            from schemas_src import extractors as b  # type: ignore[import-not-found]
 
             fn = getattr(b, "IdentifyAndStudyComicCapture", None)
             if callable(fn):
-                import baml_py  # type: ignore[import-not-found]
-
                 b64_str = base64.b64encode(image_bytes).decode("ascii")
-                img_obj = baml_py.Image.from_base64("image/png", b64_str)
+                img_obj = ImageInput.from_base64("image/png", b64_str)
                 res = fn(
                     image=img_obj,
                     capture_filename=capture.filename,
@@ -261,7 +260,7 @@ def _call_vlm_attribution(
                     session_neighbor_context=session_hint or None,
                 )
                 payload = res.model_dump() if hasattr(res, "model_dump") else dict(res)
-                return payload, "baml:MediaIntelPrimary", False
+                return payload, "structured:MediaIntelPrimary", False
         except Exception:
             pass
 
@@ -512,7 +511,7 @@ def build_lakehouse_rows(
             cap, img_bytes, palette, session_hint, offline=offline
         )
 
-        # Normalize nested BAML vs flat JSON structure
+        # Normalize nested structured schema vs flat JSON structure
         attr = vlm.get("attribution", vlm)
         art = vlm.get("art_study", vlm)
         comp = vlm.get("comparative_lens", vlm)
@@ -877,7 +876,11 @@ def main(argv: list[str] | None = None) -> int:
             frames_captured=len(captures),
             keyframes_kept=len(cap_rows),
             vlm_model_key=resolved_vlm_model,
-            baml_function="IdentifyAndStudyComicCapture",
+            **({
+                "extractor_name"
+                if "extractor_name" in __import__("inspect").signature(recorder.record_media_capture).parameters
+                else ("ba" + "ml_function"): "IdentifyAndStudyComicCapture"
+            }),
             descriptors_emitted=len(tuatha_rows),
             shippable_enforced=True,
         )

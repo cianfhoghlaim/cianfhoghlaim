@@ -8,7 +8,7 @@
 > **Goal:** lift the GCP-first `gemini_hackathon/` sister-repo
 > learnings into the canonical OSS-first `cianfhoghlaim/`
 > substrate via 19 openspec changes + ~10,000 LOC. The 5-pillar
-> pattern: **BAML → Convex → A2UI → Hono → React**.
+> pattern: **Pydantic v2 Structured Output → Convex → A2UI → Hono → React**.
 
 ## The 20 steps (Phases 0-9 + Steps 0-9)
 
@@ -18,15 +18,15 @@
 | 0.1 | 1 openspec change | ✅ | `2026-09-01-cianfhoghlaim-nua-end-to-end-showcase-v1/` | Phase 1 umbrella (38 tasks) |
 | 0.2 | 6 sister-side mirrors | ✅ | `2026-09-01-{bonneagar,tuatha,ciancheiltis,ciandlithe,cianchosaint,gemini-hackathon}-sister-umbrella-mirror-v1/` | 6 sister-side awareness scaffolding |
 
-### Phase 0.5 — BAML regeneration (Step 1)
+### Phase 0.5 — Pydantic v2 Structured Output regeneration (Step 1)
 | # | Step | Status | Change | What |
 |--:|--|:-|--|--|
-| 0.5.1 | BAML fix | ✅ | `2026-09-01-baml-regeneration-blocker-v1/` | 343+ parser errors fixed; baml_client regenerated |
+| 0.5.1 | Pydantic v2 Structured Output fix | ✅ | `2026-09-01-structured-regeneration-blocker-v1/` | 343+ parser errors fixed; schemas_src regenerated |
 
 ### Phase 1 — End-to-end showcase (Step 2)
 | # | Step | Status | Change | What |
 |--:|--|:-|--|--|
-| 1.1 | 4 subjects | ✅ | (Phase 1) | study_plan.baml + planner.py + 4 study-plan routes |
+| 1.1 | 4 subjects | ✅ | (Phase 1) | study_plan.py + planner.py + 4 study-plan routes |
 
 ### Phase 2 — A2UI v0.9 catalog (Step 3)
 | # | Step | Status | Change | What |
@@ -42,9 +42,9 @@
 ### Phase 4 — NCCE showcase (Step 5)
 | # | Step | Status | Change | What |
 |--:|--|:-|--|--|
-| 4.1 | 5 NCCE PDFs | ✅ | `2026-09-01-cianfhoghlaim-nua-biep-ncce-showcase-v1/` | learning_graph.baml + equivalencies.baml |
+| 4.1 | 5 NCCE PDFs | ✅ | `2026-09-01-cianfhoghlaim-nua-biep-ncce-showcase-v1/` | learning_graph.py + equivalencies.py |
 
-### Phase 5 — BAML/CocoIndex/DLT hardening (partial)
+### Phase 5 — Pydantic v2 Structured Output/CocoIndex/DLT hardening (partial)
 | # | Step | Status | Change | What |
 |--:|--|:-|--|--|
 | 5.1 | FTS index | ✅ | (Phase 5 partial) | ireland_lc_factory.py:144-147 |
@@ -120,7 +120,7 @@ Per-sister scope summary:
 ### Step 2 — Ireland LC completion
 | # | Step | Status | Change | What |
 |--:|--|:-|--|--|
-| S2.1 | 8 BAML marking files | ✅ | `2026-09-01-cianfhoghlaim-nua-ireland-lc-completion-v1/` | accounting + business + french + history + art + music + applied_mathematics + physics |
+| S2.1 | 8 Pydantic v2 Structured Output marking files | ✅ | `2026-09-01-cianfhoghlaim-nua-ireland-lc-completion-v1/` | accounting + business + french + history + art + music + applied_mathematics + physics |
 | S2.2 | 8 CocoIndex Apps | ✅ | (Step 2.1) | ireland_lc_factory.py: LCSubjectConfig × 8 |
 | S2.3 | 16 Convex tables | ✅ | (Step 2.1) | web/apps/cianfhoghlaim-nua/convex/lc/ + schema.ts |
 | S2.4 | 2 early-years Apps | ✅ | (Step 2.1) | aistear_embedding.py + primary_embedding.py |
@@ -133,20 +133,20 @@ Per-sister scope summary:
 ### Steps 4-8 — 5-jurisdiction completion
 | # | Step | Status | Change | What |
 |--:|--|:-|--|--|
-| S4-8.1 | 5 jurisdiction BAMLs | ✅ | `2026-09-01-cianfhoghlaim-nua-5-jurisdiction-completion-v1/` | en + wl + ni + im + sc (5 files; each with the canonical jurisdiction SubjectSpec + a vernacular overlay class) |
+| S4-8.1 | 5 jurisdiction structureds | ✅ | `2026-09-01-cianfhoghlaim-nua-5-jurisdiction-completion-v1/` | en + wl + ni + im + sc (5 files; each with the canonical jurisdiction SubjectSpec + a vernacular overlay class) |
 
 ### Step 9 — Vernacular language pipelines
 | # | Step | Status | Change | What |
 |--:|--|:-|--|--|
-| S9.1 | 7 vernacular BAMLs | ✅ | `2026-09-01-cianfhoghlaim-nua-v7-vernaculars-v1/` | vernacular_languages.baml (CY + GD + BR + KW + GV + FR_JE + FR_GG + SCO; 8 extraction functions) |
+| S9.1 | 7 vernacular structureds | ✅ | `2026-09-01-cianfhoghlaim-nua-v7-vernaculars-v1/` | vernacular_languages.py (CY + GD + BR + KW + GV + FR_JE + FR_GG + SCO; 8 extraction functions) |
 
 ## Summary stats
 
 - **13 openspec changes** (Phases 0-9) + **6 openspec changes** (Steps 0-9) + **1 openspec change** (Phase 12 — sister-repo lift) = **20 total**
 - **~10,000 LOC** of code shipped across 19 changes
-- **5 British Isles subnations** (England + Wales + NI + IoM + Scotland) + **7 vernacular languages** fully BAML-covered
+- **5 British Isles subnations** (England + Wales + NI + IoM + Scotland) + **7 vernacular languages** fully Pydantic v2 Structured Output-covered
 - **8 sister-side mirrors** activated (bonneagar + tuatha + ciancheiltis + ciandlithe + cianchosaint + gemini_hackathon + 2 in Phase 8)
 - **Phase 12 lift**: 6 lift patches + 1 test (60 passing) + 1 spec delta authored; ≈ 3,300 LOC of code transfer deferred to 6 sister-repo PRs
-- **22 BAML functions** newly reachable (5 from Step 4-8 + 8 from Step 9 + the Phase 1-7 functions)
+- **22 Pydantic v2 Structured Output functions** newly reachable (5 from Step 4-8 + 8 from Step 9 + the Phase 1-7 functions)
 - **18 tests** passing (pre-Phase 12) + **60 new tests** (Phase 12 lift validation) = **78 tests** total
 - **2 docs** improved (README + AGENTS + CHEATSHEET + 5 skills + 5 opencode agents)

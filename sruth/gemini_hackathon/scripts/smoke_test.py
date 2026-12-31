@@ -226,7 +226,7 @@ def step_cli(verbose: bool) -> None:
                     "theme",
                     "extract",
                     "pipeline",
-                    "baml",
+                    "structured",
                     "compare",
                     "serve",
                 }, f"got {subcommands}"
@@ -343,14 +343,14 @@ def step_compare(verbose: bool, quick: bool) -> None:
         os.unlink(pdf)
 
 
-def step_baml_client_generated() -> None:
-    _section("11. BAML clients are generated")
-    baml_py = REPO_ROOT / "baml_client" / "baml_client" / "__init__.py"
-    baml_ts = REPO_ROOT / "web" / "baml_client" / "baml_client" / "index.ts"
-    assert baml_py.exists(), f"missing: {baml_py}"
-    assert baml_ts.exists(), f"missing: {baml_ts}"
-    print(f"  [OK]   Python client at {baml_py.relative_to(REPO_ROOT)}")
-    print(f"  [OK]   TypeScript client at {baml_ts.relative_to(REPO_ROOT)}")
+def step_structured_client_generated() -> None:
+    _section("11. Pydantic v2 clients are generated")
+    cianfhoghlaim.structured_output = REPO_ROOT / "structured_client" / "structured_client" / "__init__.py"
+    structured_ts = REPO_ROOT / "web" / "structured_client" / "structured_client" / "index.ts"
+    assert cianfhoghlaim.structured_output.exists(), f"missing: {cianfhoghlaim.structured_output}"
+    assert structured_ts.exists(), f"missing: {structured_ts}"
+    print(f"  [OK]   Python client at {cianfhoghlaim.structured_output.relative_to(REPO_ROOT)}")
+    print(f"  [OK]   TypeScript client at {structured_ts.relative_to(REPO_ROOT)}")
 
 
 def step_palette_json_sanity() -> None:
@@ -418,7 +418,7 @@ def main() -> int:
         ("observability", lambda: step_observability(verbose)),
         ("compare", lambda: step_compare(verbose, quick)),
         ("palette_json", step_palette_json_sanity),
-        ("baml_client", step_baml_client_generated),
+        ("structured_client", step_structured_client_generated),
         ("pyproject", lambda: step_pyproject_sanity(verbose)),
     ]
 

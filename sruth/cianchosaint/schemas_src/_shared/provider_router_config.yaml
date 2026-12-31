@@ -1,0 +1,69 @@
+# CIANCHOSAINT per-deployment ModelProviderRouter config.
+#
+# Per openspec/changes/cianchosaint-provider-router-v1/spec.md,
+# Requirement: Per-deployment config (YAML-driven).
+#
+# Licence: BUSL-1.1 (per LICENSE.md)
+
+provider_order:
+  - unsloth_studio
+  - litellm
+  - minimax_token_plan
+  - gemini_api
+
+provider_overrides:
+  unsloth_studio:
+    base_url: http://unsloth-serve:8889/api/v1
+    model: "{{ registry.text_llm.default }}"
+    timeout_seconds: 30.0
+    enabled: true
+  litellm:
+    base_url: https://litellm.cianchosaint.ie
+    model: "{{ registry.text_llm.default }}"
+    timeout_seconds: 30.0
+    enabled: true
+  minimax_token_plan:
+    base_url: https://api.minimax.io/v1
+    model: "{{ registry.text_llm.token_plan_primary }}"
+    timeout_seconds: 30.0
+    enabled: true
+  gemini_api:
+    base_url: https://generativelanguage.googleapis.com/v1beta
+    model: "{{ registry.text_llm.strong_hosted }}"
+    timeout_seconds: 30.0
+    enabled: true
+
+per_force_overrides:
+  metropolitan:
+    preferred_tier: unsloth_studio
+    timeout_seconds: 20.0
+  city_of_london:
+    preferred_tier: unsloth_studio
+    timeout_seconds: 20.0
+  nca_national_crime_agency:
+    preferred_tier: litellm
+    timeout_seconds: 60.0
+
+per_jurisdiction_overrides:
+  UK:
+    preferred_tier: unsloth_studio
+  IRELAND:
+    preferred_tier: litellm
+  NI:
+    preferred_tier: litellm
+  SCOTLAND:
+    preferred_tier: litellm
+  WALES:
+    preferred_tier: litellm
+  JERSEY:
+    preferred_tier: gemini_api
+  GUERNSEY:
+    preferred_tier: gemini_api
+  IOM:
+    preferred_tier: gemini_api
+
+conservative_posture:
+  enabled: true
+  licence_posture: BUSL-1.1_v2_British_Isles_only
+  osint_ceiling_enforced: true
+  analyst_review_required: true

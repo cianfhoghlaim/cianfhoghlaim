@@ -3,7 +3,7 @@
 Lifted from cianfhoghlaim/notebooks/_shared/ for the .ipynb conversion:
   - marimo_stub.py        (the marimo runtime replacement — lets .ipynb execute)
   - db_stub.py            (DuckDB connection helper — no MotherDuck)
-  - baml_stub.py          (BAML client lookup — returns no-op when unavailable)
+  - structured_stub.py          (Pydantic v2 client lookup — returns no-op when unavailable)
   - schema_stub.py        (introspection helpers)
 
 When `marimo export ipynb` runs against the cianfhoghlaim per-subject

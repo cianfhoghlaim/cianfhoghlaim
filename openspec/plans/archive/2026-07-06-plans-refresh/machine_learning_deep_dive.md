@@ -8,7 +8,7 @@ last_touched: 2026-06-13
 
 # Machine Learning & Agent Layers Deep Dive
 
-This document details the Machine Learning and Agent Development Kit (ADK) pipelines within the `education` workspace, specifically focusing on how models are orchestrated, OCR capabilities, BAML standardization, and the ADK/MCP agent layer.
+This document details the Machine Learning and Agent Development Kit (ADK) pipelines within the `education` workspace, specifically focusing on how models are orchestrated, OCR capabilities, Pydantic v2 Structured Output standardization, and the ADK/MCP agent layer.
 
 ## 1. Machine Learning Pipelines & AI Routing
 
@@ -37,13 +37,13 @@ The OCR pipeline (`education/machine_learning/ocr/model_registry.py` and `vision
   - `UCCIX-Llama2-13B`: Fine-tuned specifically for Gaelic OCR and processing.
 - **Vision Comparison Tooling**: An async benchmark suite (`vision_comparison.py`) allows parallel evaluation of multiple vision models against specific prompts (e.g., standard layout, tables only, Irish fadas, math equations).
 
-## 2. BAML for Outcome Standardization
+## 2. Pydantic v2 Structured Output for Outcome Standardization
 
-BAML is a critical piece of the data engineering and ML pipeline for enforcing type-safe, structured extraction from unorganized curriculum text and exam papers.
+Pydantic v2 Structured Output is a critical piece of the data engineering and ML pipeline for enforcing type-safe, structured extraction from unorganized curriculum text and exam papers.
 
-- **Curriculum Parsing**: In `cocoindex_flows/curriculum_specification_extraction.py`, BAML acts as the primary validation layer. It parses raw DuckDB pages into strict `CurriculumSpecification` models, catching `ExamPaperStructure`, `MarkingScheme`, and `ExaminerReportInsights`.
-- **Relationship Graphs**: In `cocoindex_flows/learning_outcome_graph.py`, BAML is used to enforce `LearningOutcomeRelation` extractions, ensuring that semantic links between English and Irish curriculum standards match specific ontology constraints.
-- **Resilience**: The extractors lazy-load the BAML client. If schema validation fails or BAML is unavailable, the pipeline falls back to standard LLM JSON extraction using `claude-3-5-sonnet-20241022` or `gemini-1.5-flash` with robust fallback parsing.
+- **Curriculum Parsing**: In `cocoindex_flows/curriculum_specification_extraction.py`, Pydantic v2 Structured Output acts as the primary validation layer. It parses raw DuckDB pages into strict `CurriculumSpecification` models, catching `ExamPaperStructure`, `MarkingScheme`, and `ExaminerReportInsights`.
+- **Relationship Graphs**: In `cocoindex_flows/learning_outcome_graph.py`, Pydantic v2 Structured Output is used to enforce `LearningOutcomeRelation` extractions, ensuring that semantic links between English and Irish curriculum standards match specific ontology constraints.
+- **Resilience**: The extractors lazy-load the Pydantic v2 Structured Output client. If schema validation fails or Pydantic v2 Structured Output is unavailable, the pipeline falls back to standard LLM JSON extraction using `claude-3-5-sonnet-20241022` or `gemini-1.5-flash` with robust fallback parsing.
 
 ## 3. The ADK (Agent Development Kit) & MCP Servers
 
@@ -65,7 +65,7 @@ The ADK delegates specialized tasks to Model Context Protocol (MCP) servers:
 
 ## Summary
 
-The `education` layer is highly modular. The **ML Pipeline** provides raw capabilities (routing, circuit-breaking, and specialized Gaelic OCR), **BAML** enforces strict schemas over the unstructured data these models produce, and the **ADK/MCP Agent** orchestrates these tools into a unified system that can intelligently scrape, index, parse, and compare curriculums internationally.
+The `education` layer is highly modular. The **ML Pipeline** provides raw capabilities (routing, circuit-breaking, and specialized Gaelic OCR), **Pydantic v2 Structured Output** enforces strict schemas over the unstructured data these models produce, and the **ADK/MCP Agent** orchestrates these tools into a unified system that can intelligently scrape, index, parse, and compare curriculums internationally.
 
 ---
 

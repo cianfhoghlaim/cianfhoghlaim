@@ -2,7 +2,7 @@
 # ============================================================================
 # gemini-hackathon — multi-stage Docker image.
 #
-# Stage 1 (builder): uv-based build that compiles deps + the baml client
+# Stage 1 (builder): uv-based build that compiles deps + the structured client
 #                    into a frozen .venv.
 # Stage 2 (runtime): minimal python:3.11-slim image with only the .venv +
 #                    the application code, running as a non-root user.
@@ -34,11 +34,11 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=uv.lock,target=uv.lock \
     uv sync --frozen --no-install-project --no-dev --no-group docs
 
-# Now install the project itself (includes themes/, baml_extracts/, etc).
+# Now install the project itself (includes themes/, schemas_src/, etc).
 COPY . /app
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --no-group docs && \
-    uv run baml-cli generate
+    uv run python -m schemas_src.cli check
 
 # ---------------------------------------------------------------------------
 # Stage 2 — runtime
@@ -70,8 +70,8 @@ WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
 COPY --from=builder /app/gemini_hackathon /app/gemini_hackathon
 COPY --from=builder /app/themes /app/themes
-COPY --from=builder /app/baml_extracts /app/baml_extracts
-COPY --from=builder /app/baml_client /app/baml_client
+COPY --from=builder /app/schemas_src /app/schemas_src
+COPY --from=builder /app/structured_client /app/structured_client
 COPY --from=builder /app/dlt_pipelines /app/dlt_pipelines
 
 # Non-root user (UID 10001) for runtime safety.

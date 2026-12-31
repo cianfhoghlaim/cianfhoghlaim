@@ -7,7 +7,7 @@ Per the centralized-registry contract:
 - Cognee dataset naming follows the cianfhoghlaim_<jurisdiction>_<subject>
   pattern
 - Letta agent IDs follow the cianfhoghlaim-<subject>-agent pattern
-- BAML client naming follows the MediaDesc + <Subject> patterns
+- Pydantic v2 client naming follows the MediaDesc + <Subject> patterns
 
 This module exposes the 5 config dataclasses that all the
 agents + orchestrator + operator import.
@@ -162,14 +162,14 @@ class LettaConfig:
         return self.agent_id_pattern.format(subject=subject)
 
 
-# ── BAML clients configuration ───────────────────────────────────
+# ── Pydantic v2 clients configuration ───────────────────────────────────
 
 
 @dataclass(frozen=True)
-class BamlClientsConfig:
-    """The canonical BAML clients configuration.
+class StructuredClientsConfig:
+    """The canonical Pydantic v2 clients configuration.
 
-    Per the centralized-schema-registry contract: BAML is the
+    Per the centralized-schema-registry contract: Pydantic v2 is the
     single source of truth; Pydantic + Zod + Convex + DuckLake
     DDL are all codegen.
 
@@ -179,16 +179,16 @@ class BamlClientsConfig:
     hackathon clients + the 3 educational agent clients.
     """
 
-    baml_cli_path: str = field(
+    structured_cli_path: str = field(
         default_factory=lambda: os.environ.get(
-            "BAML_CLI_PATH", "tuatha/baml"
+            "STRUCTURED_CLI_PATH", "tuatha/structured"
         )
     )
     client_timeout: int = 60  # seconds
-    max_concurrent: int = 8  # parallel BAML function calls
+    max_concurrent: int = 8  # parallel Pydantic v2 function calls
 
     def resolve_client(self, family: str) -> str:
-        """Resolve a BAML client by family (e.g., 'media_descriptor',
+        """Resolve a Pydantic v2 client by family (e.g., 'media_descriptor',
         'qpack_mathematics', 'marking_grader', etc.).
         """
         return f"{family}_client"
@@ -215,7 +215,7 @@ class TuathaConfig:
     langfuse: LangfuseConfig = field(default_factory=LangfuseConfig)
     cognee: CogneeConfig = field(default_factory=CogneeConfig)
     letta: LettaConfig = field(default_factory=LettaConfig)
-    baml: BamlClientsConfig = field(default_factory=BamlClientsConfig)
+    structured: StructuredClientsConfig = field(default_factory=StructuredClientsConfig)
 
     @classmethod
     def from_env(cls) -> TuathaConfig:
@@ -231,12 +231,12 @@ class TuathaConfig:
             langfuse=LangfuseConfig(),
             cognee=CogneeConfig(),
             letta=LettaConfig(),
-            baml=BamlClientsConfig(),
+            structured=StructuredClientsConfig(),
         )
 
 
 __all__ = [
-    "BamlClientsConfig",
+    "StructuredClientsConfig",
     "CogneeConfig",
     "LangfuseConfig",
     "LettaConfig",

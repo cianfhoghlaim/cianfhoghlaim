@@ -1,6 +1,6 @@
 # Level 3 — Mark an answer
 
-> **Per-criterion graders (one BAML `ExtractMarkingSchemeGuideline` call per
+> **Per-criterion graders (one Pydantic v2 + HF Transformers `ExtractMarkingSchemeGuideline` call per
 > marking criterion) run in parallel via `ParallelAgent`. `JoinNode`
 > aggregates into the strategy agent's input.** A real past-paper mark
 > attempt — the same Pillar-1 pattern that powers `gemini_hackathon/
@@ -24,7 +24,7 @@ paragraph + cites the NCCA policy PDFs.
 |---|---|
 | **Pillar-1 parallel grading** | `gemini_hackathon/agents/workflows/pillar1_grading.py` |
 | **ParallelAgent + JoinNode** | `adk2-tutorial/L2a_parallel_join/workflow.py` |
-| **BAML marking extraction** | `baml_extracts/subjects/<sub>.baml`'s marking functions |
+| **Pydantic v2 + HF Transformers marking extraction** | `schemas_src/subjects/<sub>.py`'s marking functions |
 | **Strategy synthesis** | one Agent node after the JoinNode (per `adk2-tutorial/L1_graph_basics`) |
 
 ## What you'll build
@@ -39,7 +39,7 @@ By the end of Level 3:
 
 - Level 0 completed (subject + subnation)
 - A real student answer to mark (or use the default sine-rule demo answer)
-- Optional: `baml-cli generate` has produced the BAML client
+- Optional: `python -m schemas_src.cli check` has produced the Pydantic v2 + HF Transformers client
 
 ## Quickstart
 

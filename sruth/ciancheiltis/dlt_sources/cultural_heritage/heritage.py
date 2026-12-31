@@ -20,8 +20,8 @@ Both resources are loaded lazily (the file system is not touched at
 import time); the asset pipeline reads them via the standard DLT
 `@dlt.resource` generator pattern.
 
-The schema is enforced by the BAML `ExtractCultureClaims` function
-defined in `baml/processing/culture_extraction.baml`.
+The schema is enforced by the Pydantic v2 `ExtractCultureClaims` function
+defined in `structured/processing/culture_extraction.py`.
 
 Reference: openspec/changes/ingest-culture-heritage/proposal.md
 """
@@ -78,7 +78,7 @@ def ie_culture_heritage_source(
         """Walk *pdfs_dir* and yield one row per PDF.
 
         The row schema is intentionally minimal — the heavy lifting
-        (BAML extraction, embedding, cognify) happens downstream in the
+        (Pydantic v2 extraction, embedding, cognify) happens downstream in the
         Dagster asset graph.
         """
         if not pdfs_dir.exists():

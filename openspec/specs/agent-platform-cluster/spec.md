@@ -1074,7 +1074,7 @@ archived as part of Mega-1 Phase 4).
 
 #### Scenario: Real action passes the lint
 
-- **WHEN** the action returns real data from a BAML call, DuckLake
+- **WHEN** the action returns real data from a Pydantic v2 Structured Output call, DuckLake
   query, or Convex lookup
 - **THEN** the lint exits 0
 

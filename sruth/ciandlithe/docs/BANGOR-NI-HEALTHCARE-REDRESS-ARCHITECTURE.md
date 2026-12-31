@@ -12,7 +12,7 @@ Legacy aliases (`belfast_castle_park`, `belfast_dufferin_avenue`, `belfast_bango
 
 ## 2. Core Components
 - **Allowlisted Zone-A DLT Source**: `sruth/ciandlithe/dlt_sources/ciandlithe/northern_ireland/medicine/ni_primary_care_welfare.py` (19 statutory entries including `S.R. 2004/140` body + Sch. 5, `S.R. 2004/149`, `S.R. 2008/434`, `S.R. 2010/376`, `S.R. 2010/222`, `S.R. 2022/109`, `DDA 1995`, `2016 c. 4 (N.I.)`, `DPA 2018`, `S.I. 2012/1916` Reg. 225, `S.R. 1976/175`, `S.R. 2016/216-221`, `S.R. 2019/77`, `S.I. 1988/1990`).
-- **Zero-Egress BAML Schema**: `baml_src/sruth/ciandlithe/ni_primary_care_and_mchp_enforcement.baml` pinned to loopback `UnslothVaultOnly` (`http://127.0.0.1:8888/v1`).
+- **Zero-Egress Pydantic v2 + HF Transformers Schema**: `schemas_src/sruth/ciandlithe/ni_primary_care_and_mchp_enforcement.py` pinned to loopback `UnslothVaultOnly` (`http://127.0.0.1:8888/v1`).
 - **Deterministic Verifier**: `sruth/ciandlithe/agents/verifiers/mchp_lexical_firewall.py` (1 Jan 2026 HSC MCHP lexical firewall, `ProbityForkEvaluator` Branch A/B + SPPG vs NIMDTA RO routing, `(act_date + 6 months) - 1 day` DDA s. 25 deadline, 6 April 2026 Ninth Addendum *Vento* bands).
 - **Clinical Forensics & Evidentiary Graph**: `sruth/ciandlithe/case_studies/bangor_clinical_forensics.py` (`clinical_forensics` schema + Views A & B + embedded property graph).
 - **3-Compartment & Dual-Track Dossiers**: `sruth/ciandlithe/case_studies/bangor_cluster_pipeline.py`.

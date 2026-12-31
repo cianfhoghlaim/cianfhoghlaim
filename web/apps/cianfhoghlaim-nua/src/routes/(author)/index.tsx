@@ -1,5 +1,5 @@
 // routes/(author)/index.tsx — Author audience landing page:
-// Curriculum & BAML Quest Pack authoring studio powered by TanStack Form.
+// Curriculum & Pydantic Quest Pack authoring studio powered by TanStack Form.
 
 import { CurriculumCard, LearningOutcome } from "@cianfhoghlaim/a2ui";
 import { useForm } from "@tanstack/react-form";
@@ -59,17 +59,17 @@ export function AuthorLandingPage(): React.ReactElement {
   return (
     <section className="space-y-6">
       <header>
-        <h2 className="text-2xl font-bold text-slate-900">
-          Author — Curriculum & BAML Quest Pack Studio
+        <h2 className="cf-display text-2xl font-bold text-[var(--cf-text)]">
+          Author — Curriculum &amp; Structured Quest Pack Studio
         </h2>
-        <p className="mt-2 max-w-3xl text-slate-600">
+        <p className="mt-2 max-w-3xl text-[var(--cf-text-muted)]">
           Design bilingual formative-assessment quest packs aligned to NCCA,
-          WJEC, SQA, CCEA, and DfE learning outcomes. Validated schemas compile
-          directly to <code>b.GenerateSubjectQuestPack(...)</code> and persist to
+          WJEC, SQA, CCEA, and DfE learning outcomes. Validated Pydantic v2 / Zod v4 schemas
+          bind directly to <code>schemas_src.extractors</code> and persist to
           the Convex <code>quest_packs</code> table.
         </p>
       </header>
-      <p className="cf-muted text-xs">Build: author bilingual quest packs that compile from BAML schemas.</p>
+      <p className="cf-muted text-xs">Build: author bilingual quest packs backed by Pydantic v2 + Transformers.js 4.4 schemas.</p>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <form
@@ -78,10 +78,10 @@ export function AuthorLandingPage(): React.ReactElement {
             e.stopPropagation();
             void form.handleSubmit();
           }}
-          className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+          className="cf-card space-y-4 p-5"
         >
-          <h3 className="text-base font-semibold text-slate-900">
-            New BAML Quest Pack Specification
+          <h3 className="text-base font-semibold text-[var(--cf-text)]">
+            New Structured Quest Pack Specification
           </h3>
 
           <form.Field name="title">

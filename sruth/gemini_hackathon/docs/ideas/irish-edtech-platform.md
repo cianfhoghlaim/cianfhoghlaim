@@ -1,6 +1,6 @@
 # Irish EdTech Platform: Consolidated Architecture Document
 
-> **Consolidated from**: Celtic Education Policy Data, Platform Architecture, Data Architecture, Frontend Stack, AI/ML Pipeline, Subject Implementations, and BAML Schema specifications.
+> **Consolidated from**: Celtic Education Policy Data, Platform Architecture, Data Architecture, Frontend Stack, AI/ML Pipeline, Subject Implementations, and Pydantic v2 + HF Transformers Schema specifications.
 
 ---
 
@@ -142,7 +142,7 @@ The Irish education system presents a **tripartite data landscape**:
 | Knowledge Base | FalkorDB + Qdrant | Hybrid vector/graph storage |
 | Temporal Reasoning | Graphiti | Bi-temporal data model |
 | ETL Orchestration | CocoIndex | High-velocity pipelines |
-| Structured Extraction | BAML | Type-safe LLM outputs |
+| Structured Extraction | Pydantic v2 + HF Transformers | Type-safe LLM outputs |
 | RAG Retrieval | BGE-M3 + ColPali | Dense + sparse + visual |
 | Generation | Qwen2.5-Math-7B (fine-tuned) | Bilingual math reasoning |
 | Frontend | TanStack Start + Cloudflare | Edge-native rendering |
@@ -347,7 +347,7 @@ Full interactivity available
 │  ├── Diagrams -> ColPali -> Visual embeddings                  │
 │  └── Tables -> Granite-Docling -> Structured extraction        │
 │  ↓                                                              │
-│  BAML Structured Extraction -> Metadata + JSON                  │
+│  Pydantic v2 + HF Transformers Structured Extraction -> Metadata + JSON                  │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
@@ -510,7 +510,7 @@ Timestamped Error Feedback
 
 ### 6.6 Subject-Specific Tech Stack
 
-| Subject | BAML Focus | Visualization | Special Requirements |
+| Subject | Pydantic v2 + HF Transformers Focus | Visualization | Special Requirements |
 |---------|-----------|---------------|---------------------|
 | Mathematics | LaTeX, Formulas | MathBox.js, Mafs | Step-based grading |
 | Physics | Units, Dimensions | R3F simulations | Math cross-references |
@@ -524,11 +524,11 @@ Timestamped Error Feedback
 
 ---
 
-## Part 7: BAML Schema Specifications
+## Part 7: Pydantic v2 + HF Transformers Schema Specifications
 
 ### 7.1 Primary Curriculum
 
-```baml
+```python
 enum PrimaryStage {
   Stage1_JuniorSeniorInfants
   Stage2_FirstSecondClass
@@ -565,7 +565,7 @@ class PrimaryCurriculumArea {
 
 ### 7.2 Junior Cycle Science (Transverse Links)
 
-```baml
+```python
 class ScienceOutcome {
   id: string @description("e.g., 'CW4', 'NoS1'")
   strand_type: "Contextual" | "Unifying"
@@ -590,7 +590,7 @@ class JuniorCycleScienceSpec {
 
 ### 7.3 Senior Cycle Marking Schemes
 
-```baml
+```python
 class PenaltyRule {
   type: string @description("'Arithmetic Slip', 'Chemical Error'")
   deduction: float
@@ -631,7 +631,7 @@ function ExtractMarkingScheme(text: string) -> QuestionPartSchema[] {
 
 ### 7.4 Qualitative Rubrics (Arts & Humanities)
 
-```baml
+```python
 enum AchievementLevel {
   Exceptional
   AboveExpectations
@@ -655,7 +655,7 @@ class AssessmentTask {
 
 ### 7.5 LCA/LCVP Vocational Pathways
 
-```baml
+```python
 class PortfolioItem {
   title: string @description("e.g., 'Curriculum Vitae', 'Career Investigation'")
   core_items: boolean @description("True if mandatory")
@@ -679,7 +679,7 @@ class KeyAssignment {
 
 ### 7.6 Policy Circulars
 
-```baml
+```python
 enum CircularStatus {
   NewPolicy
   Amendment
@@ -721,7 +721,7 @@ function ExtractCircularMeta(text: string) -> CircularMetadata {
 
 ### 7.7 Universal Polymorphic Schema
 
-```baml
+```python
 enum SubjectType {
   Math
   Science
@@ -760,7 +760,7 @@ class AssessmentItem {
 
 ### 8.1 CocoIndex Flow Strategy
 
-| Flow | Source | Frequency | BAML Strategy | Graphiti Action |
+| Flow | Source | Frequency | Pydantic v2 + HF Transformers Strategy | Graphiti Action |
 |------|--------|-----------|---------------|-----------------|
 | CurriculumFlow | curriculumonline.ie | Annual | ExtractPrimaryFramework | Upsert (Stable) |
 | EvidenceFlow | examinations.ie | Annual bursts | ExtractMarkingScheme | Append Episodes |
@@ -840,7 +840,7 @@ class AssessmentItem {
 | Modal compute | $100-200 | $500-1000 |
 | Qdrant Cloud | $25 | $100 |
 | Storage (R2/S3) | $10-20 | $50 |
-| API calls (BAML) | $50-100 | $200-500 |
+| API calls (Pydantic v2 + HF Transformers) | $50-100 | $200-500 |
 | **Total** | ~$200-350 | ~$900-1750 |
 
 ---

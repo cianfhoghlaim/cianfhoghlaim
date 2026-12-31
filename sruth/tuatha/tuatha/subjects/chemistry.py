@@ -1,6 +1,6 @@
 """tuatha.subjects.chemistry — the Chemistry ADK agent.
 
-One of 8 NCCA subject agents. BAML prefix: Chem.
+One of 8 NCCA subject agents. Pydantic v2 prefix: Chem.
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ _wire = build_wire(
     ncca_subject="chemistry",
     module_slug="chem",
     display_name="Chemistry",
-    baml_prefix="Chem",
+    schema_prefix="Chem",
     langfuse_trace_name="agent.chemistry.<verb>",
     cognee_dataset="cianfhoghlaim_lc_chemistry",
     letta_agent_id="cianfhoghlaim-chemistry-agent",
@@ -28,7 +28,7 @@ config = TuathaConfig.from_env()
 
 # The 5 per-subject tools, bound via bind_subject_tools. The
 # underlying functions are wrapped below with ``@trace_agent``
-# so every BAML call site emits the canonical
+# so every Pydantic v2 call site emits the canonical
 # ``agent.chemistry.extract`` Langfuse trace.
 _bound_tools = bind_subject_tools("chemistry")
 
@@ -91,8 +91,8 @@ chem_agent = LlmAgent(
     instruction=(
         "You are the Chemistry specialist agent for the new "
         "tuatha/ project. Route keyword-level traffic to your 5 "
-        "per-subject tools and emit typed BAML responses per the "
-        "`qpack_chemistry.baml` contract.\n\n"
+        "per-subject tools and emit typed Pydantic v2 responses per the "
+        "`qpack_chemistry.py` contract.\n\n"
         "THE 5 TOOLS — WHEN TO USE EACH:\n"
         "- syllabus_lookup: typed SyllabusChunk rows with provenance\n"
         "- past_paper_lookup: typed ExamPaperChunk rows\n"

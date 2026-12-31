@@ -232,40 +232,40 @@ else
 fi
 
 # ============================================================================
-# Gate 8: sync:baml (Layer 7 — BAML schema surface validation)
-# Per the 2026-08-15-baml-sync-loop-v1 change
+# Gate 8: sync:schemas (Layer 7 — Pydantic v2 schema surface validation)
+# Per the 2026-08-15-structured-sync-loop-v1 change
 # ============================================================================
-section "Gate 8: sync:baml (Layer 7)"
+section "Gate 8: sync:schemas (Layer 7)"
 
-if mise tasks ls 2>&1 | grep -qE "^sync:baml"; then
-    pass "sync:baml task registered"
+if mise tasks ls 2>&1 | grep -qE "^sync:schemas"; then
+    pass "sync:schemas task registered"
 else
-    fail "sync:baml task not registered"
+    fail "sync:schemas task not registered"
 fi
-if [ -f "scripts/sync/baml.sh" ]; then
-    pass "scripts/sync/baml.sh exists"
+if [ -f "scripts/sync/schemas.sh" ]; then
+    pass "scripts/sync/schemas.sh exists"
 else
-    fail "scripts/sync/baml.sh missing"
+    fail "scripts/sync/schemas.sh missing"
 fi
-if [ -f "scripts/sync/baml-drift.sh" ] && [ -f "scripts/sync/baml-ccc.sh" ] && [ -f "scripts/sync/baml-cognee.sh" ] && [ -f "scripts/sync/baml-test.sh" ] && [ -f "scripts/sync/baml-lint.sh" ]; then
-    pass "All 5 sync:baml sub-layer scripts exist (drift + ccc + cognee + test + lint)"
+if [ -f "scripts/sync/schemas-drift.sh" ] && [ -f "scripts/sync/schemas-ccc.sh" ] && [ -f "scripts/sync/schemas-cognee.sh" ] && [ -f "scripts/sync/schemas-test.sh" ] && [ -f "scripts/sync/schemas-lint.sh" ]; then
+    pass "All 5 sync:schemas sub-layer scripts exist (drift + ccc + cognee + test + lint)"
 else
-    fail "One or more sync:baml sub-layer scripts missing"
+    fail "One or more sync:schemas sub-layer scripts missing"
 fi
-if [ -d ".agents/skills/baml-schema-sync" ]; then
-    pass "baml-schema-sync skill directory exists"
+if [ -d ".agents/skills/structured-schema-sync" ]; then
+    pass "structured-schema-sync skill directory exists"
 else
-    fail "baml-schema-sync skill directory missing"
+    fail "structured-schema-sync skill directory missing"
 fi
-if [ -f "notebooks/26_baml_sync_dashboard.py" ]; then
-    pass "notebooks/26_baml_sync_dashboard.py exists"
+if [ -f "notebooks/26_schema_sync_dashboard.py" ]; then
+    pass "notebooks/26_schema_sync_dashboard.py exists"
 else
-    fail "notebooks/26_baml_sync_dashboard.py missing"
+    fail "notebooks/26_schema_sync_dashboard.py missing"
 fi
-if [ -f "scripts/cognee_ingest_baml_schemas.py" ]; then
-    pass "scripts/cognee_ingest_baml_schemas.py exists"
+if [ -f "scripts/cognee_ingest_structured_schemas.py" ]; then
+    pass "scripts/cognee_ingest_structured_schemas.py exists"
 else
-    fail "scripts/cognee_ingest_baml_schemas.py missing"
+    fail "scripts/cognee_ingest_structured_schemas.py missing"
 fi
 
 # ============================================================================

@@ -18,7 +18,6 @@ keywords = [
     "medical-malpractice",
     "osint",
     "dlt",
-    "baml",
     "dagster",
     "cocoindex",
     "motherduck",
@@ -53,7 +52,6 @@ classifiers = [
 dependencies = [
     "dlt[duckdb]>=1.33.0",
     "dagster>=1.13.32",
-    "baml-py>=0.226.3",
     "cocoindex>=1.4.0",
     "google-adk>=2.16.0,<3.0",
     "lancedb>=0.42.1",
@@ -140,7 +138,7 @@ packages = ["agents", "cocoindex_flows", "dlt_sources", "orchestration"]
 #
 # Ciandlithe is a STANDALONE iteration of the project. It does NOT
 # consume any files from Cianfhoghlaim or Cianchosaint at runtime.
-# The relevant Cianfhoghlaim + Cianchosaint assets (DLT sources + BAML
+# The relevant Cianfhoghlaim + Cianchosaint assets (DLT sources + Pydantic v2
 # schemas + CocoIndex flows + agents framework + web framework + IaC
 # stacks + skills) are wholesale-copied into Ciandlithe via the
 # `openspec/changes/ciandlithe-repo-foundation-v1` openspec change,

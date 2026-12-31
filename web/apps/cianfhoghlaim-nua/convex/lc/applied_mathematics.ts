@@ -26,7 +26,7 @@ export const applied_mathematics = defineTable({
     v.literal("en"),
     v.literal("ga"),
   ),
-  // Per-subject BAML-extracted fields:
+  // Per-subject Pydantic v2-extracted fields:
   syllabus_topic_code: v.string(),
   syllabus_topic_title: v.string(),
   learning_outcome_code: v.string(),
@@ -39,8 +39,8 @@ export const applied_mathematics = defineTable({
     v.literal("evaluate"),
     v.literal("create"),
   ),
-  // BAML mathematicsPayload fields (the structured extraction output).
-  // The BAML payload shape is a discriminated union of 4 extraction outputs
+  // Pydantic v2 mathematicsPayload fields (the structured extraction output).
+  // The Pydantic v2 payload shape is a discriminated union of 4 extraction outputs
   // and has no generated Convex validator record, so it is stored opaquely.
   // The compile-time shape is `applied_mathematicsType` in ./mathematics.types.
   payload: v.any(),

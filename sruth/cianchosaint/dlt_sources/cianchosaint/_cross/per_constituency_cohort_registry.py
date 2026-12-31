@@ -12,9 +12,9 @@
 # cohort_id) tuple for the 26 per-constituency DLT source files
 # shipped under dlt_sources/cianchosaint/<jurisdiction>/<vertical>/.
 # The cohort registry integrates with the 5-stage pipeline runner at
-# dlt_sources/_cross/5_stage_runner.py + the BAML extraction functions
-# defined in baml_src/cianchosaint/processing/<vertical>.baml (per the
-# follow-up cianchosaint-baml-schemas-v1 change).
+# dlt_sources/_cross/5_stage_runner.py + the Pydantic v2 extraction functions
+# defined in schemas_src/cianchosaint/processing/<vertical>.py (per the
+# follow-up cianchosaint-structured-schemas-v1 change).
 #
 # Per the cianchosaint-pipeline spec § Requirement: The per-constituency
 # DLT source manifest, the cohort grid maps:
@@ -336,20 +336,20 @@ COHORTS: tuple[Cohort, ...] = (
 
 
 def get_extraction_function(cohort_id: str) -> str:
-    """Return the BAML extraction function name for the given cohort_id.
+    """Return the Pydantic v2 extraction function name for the given cohort_id.
 
     Per the spec § Requirement: The per-constituency cohort registry,
-    Scenario: Each cohort has a BAML extraction function. The
+    Scenario: Each cohort has a Pydantic v2 extraction function. The
     extraction function is defined in
-    `baml_src/cianchosaint/processing/<vertical>.baml` (per the
-    follow-up `cianchosaint-baml-schemas-v1` change).
+    `schemas_src/cianchosaint/processing/<vertical>.py` (per the
+    follow-up `cianchosaint-structured-schemas-v1` change).
 
     Args:
         cohort_id: The cohort identifier (e.g.
             "uk.policing.data_police_uk").
 
     Returns:
-        The BAML extraction function name (e.g. "ExtractCrimeStatistics").
+        The Pydantic v2 extraction function name (e.g. "ExtractCrimeStatistics").
 
     Raises:
         KeyError: If the cohort_id is not registered.
@@ -381,7 +381,7 @@ def get_cohorts_by_jurisdiction(jurisdiction: str) -> tuple[Cohort, ...]:
 # (dlt_sources/_cross/5_stage_runner.py):
 #
 #   1. Ingestion   — DLT source (this module's referenced file)
-#   2. Extraction  — BAML (get_extraction_function returns the name)
+#   2. Extraction  — Pydantic v2 (get_extraction_function returns the name)
 #   3. Embedding   — CocoIndex v1 (per the centralised-registry spec)
 #   4. ibis logging — the ibis-to-MotherDuck observability layer
 #   5. Analytics   — the marimo dashboard layer

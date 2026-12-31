@@ -4,11 +4,11 @@
 
 `cianchosaint-langfuse-prompt-management` is the canonical Langfuse v3 prompt management capability for the cianchosaint platform. It enables:
 
-1. **Versioned prompts** — every BAML extraction function's prompt is stored in Langfuse with semantic versioning + labels (`staging`, `production`, etc.)
+1. **Versioned prompts** — every Pydantic v2 Structured Output extraction function's prompt is stored in Langfuse with semantic versioning + labels (`staging`, `production`, etc.)
 2. **A/B testing** — the `tag_experiment()` helper tags Langfuse traces with experiment markers + variant labels
 3. **RAGAS score reporting** — the `report_ragas_scores()` helper records per-extraction RAGAS metrics (faithfulness, answer-relevancy, context-recall, context-precision) to the Langfuse scores API
-4. **Graceful fallback** — when Langfuse is unavailable (circuit-breaker open, credentials missing, network failure), the resolver falls back to the inline BAML prompt
-5. **Bulk sync** — the `scripts/sync_langfuse_prompts.py` script reads every canonical BAML prompt + bulk-pushes to Langfuse
+4. **Graceful fallback** — when Langfuse is unavailable (circuit-breaker open, credentials missing, network failure), the resolver falls back to the inline Pydantic v2 Structured Output prompt
+5. **Bulk sync** — the `scripts/sync_langfuse_prompts.py` script reads every canonical Pydantic v2 Structured Output prompt + bulk-pushes to Langfuse
 
 ## Background
 
@@ -17,11 +17,11 @@ Per the cianchosaint-platform reads (`docs/USAGE-GUIDELINES.md` + `docs/HOW-BRIT
 > "analyse the history of prompts ... using those output documents to show via cianchosaint how gardai can selfhost develop prompts take advantage of langfuse evals type agentic ai analytics of the official sources based on themeses and utilising the gemini_deep_research/politics topics"
 
 The current state (before this spec):
-- Every BAML extraction function in `baml_src/cianchosaint/**/*.baml` hardcodes its prompt inline
+- Every Pydantic v2 Structured Output extraction function in `schemas_src/cianchosaint/**/*.py` hardcodes its prompt inline
 - No versioning, no A/B testing, no per-prompt observability, no per-extraction score reporting
 - The Garda self-hosted prompt development workflow is impossible without this foundation
 
-The LangfusePromptResolver (per `baml_src/_shared/langfuse_prompt_resolver.py`) + the LangfuseClient (per `baml_src/_shared/langfuse_client.py`) + the sync script (per `scripts/sync_langfuse_prompts.py`) implement this capability.
+The LangfusePromptResolver (per `schemas_src/_shared/langfuse_prompt_resolver.py`) + the LangfuseClient (per `schemas_src/_shared/langfuse_client.py`) + the sync script (per `scripts/sync_langfuse_prompts.py`) implement this capability.
 
 The wholesale-copy pattern from cianfhoghlaim's `.agents/skills/langfuse/references/` (per the deepened skill deepening wholesale-copy in this change) provides the canonical Langfuse v3 reference materials.
 
@@ -29,7 +29,7 @@ The wholesale-copy pattern from cianfhoghlaim's `.agents/skills/langfuse/referen
 
 ### Requirement: The LangfusePromptResolver class
 
-The system SHALL provide a `LangfusePromptResolver` class at `baml_src/_shared/langfuse_prompt_resolver.py` that resolves every BAML function's prompt via Langfuse with a graceful fallback to the inline BAML prompt.
+The system SHALL provide a `LangfusePromptResolver` class at `schemas_src/_shared/langfuse_prompt_resolver.py` that resolves every Pydantic v2 Structured Output function's prompt via Langfuse with a graceful fallback to the inline Pydantic v2 Structured Output prompt.
 
 #### Scenario: Resolver returns the Langfuse prompt when Langfuse is configured
 
@@ -39,7 +39,7 @@ The system SHALL provide a `LangfusePromptResolver` class at `baml_src/_shared/l
 - **THEN** the resolver SHALL call `client.get_prompt("extract_isc_report").compile(**variables)`
 - **AND** SHALL return a `LangfusePromptHit` with `fallback_used=False` + `prompt_version=<int>` + `langfuse_host=<str>`
 
-#### Scenario: Resolver falls back to the inline BAML prompt when Langfuse is unconfigured
+#### Scenario: Resolver falls back to the inline Pydantic v2 Structured Output prompt when Langfuse is unconfigured
 
 - **WHEN** the operator invokes `resolver.resolve(prompt_name="extract_isc_report")`
 - **AND** LANGFUSE_PUBLIC_KEY is empty
@@ -56,7 +56,7 @@ The system SHALL provide a `LangfusePromptResolver` class at `baml_src/_shared/l
 
 ### Requirement: The LangfuseClient + RAGAS score reporting
 
-The system SHALL provide a `get_langfuse_client()` singleton at `baml_src/_shared/langfuse_client.py` that returns the canonical Langfuse v3 client instance.
+The system SHALL provide a `get_langfuse_client()` singleton at `schemas_src/_shared/langfuse_client.py` that returns the canonical Langfuse v3 client instance.
 
 #### Scenario: `report_ragas_scores()` records every RAGAS metric to Langfuse
 
@@ -74,14 +74,14 @@ The system SHALL provide a `get_langfuse_client()` singleton at `baml_src/_share
 
 ### Requirement: The sync script
 
-The system SHALL provide a `scripts/sync_langfuse_prompts.py` script that bulk-pushes every canonical BAML prompt to Langfuse.
+The system SHALL provide a `scripts/sync_langfuse_prompts.py` script that bulk-pushes every canonical Pydantic v2 Structured Output prompt to Langfuse.
 
 #### Scenario: `--push` uploads every canonical prompt
 
 - **WHEN** the operator invokes `python3 scripts/sync_langfuse_prompts.py --push`
 - **THEN** the script SHALL iterate over the 13 canonical prompt mappings (per `CANONICAL_PROMPTS`)
-- **AND** SHALL extract the inline prompt text from the .baml file via `extract_baml_prompt_text()`
-- **AND** SHALL call `client.create_prompt(name=..., prompt=..., labels=["staging"], tags=["cianchosaint", "baml", "v1"])`
+- **AND** SHALL extract the inline prompt text from the schemas_src/*.py file via `extract_structured_prompt_text()`
+- **AND** SHALL call `client.create_prompt(name=..., prompt=..., labels=["staging"], tags=["cianchosaint", "structured-output", "v1"])`
 - **AND** SHALL log `sync_complete` with `extra={"success": <int>, "failed": <int>, "dry_run": False}`
 - **AND** SHALL exit 0 if `failed == 0`, else 1
 
@@ -105,9 +105,9 @@ The system SHALL provide a `scripts/sync_langfuse_prompts.py` script that bulk-p
 
 ### Requirement: The 20 canonical prompt names
 
-The system SHALL declare 20 canonical prompt names in `baml_src/_shared/langfuse_prompt_resolver.py:CANONICAL_PROMPT_NAMES` mapping every BAML function in cianchosaint + ciandlithe to its canonical Langfuse prompt name.
+The system SHALL declare 20 canonical prompt names in `schemas_src/_shared/langfuse_prompt_resolver.py:CANONICAL_PROMPT_NAMES` mapping every Pydantic v2 Structured Output function in cianchosaint + ciandlithe to its canonical Langfuse prompt name.
 
-#### Scenario: The CANONICAL_PROMPT_NAMES dict covers every BAML function
+#### Scenario: The CANONICAL_PROMPT_NAMES dict covers every Pydantic v2 Structured Output function
 
 - **WHEN** the operator runs ` `LangfusePromptResolver.canonical_prompt_names()`
 - **THEN** the result SHALL include at least the following 20 names:
@@ -115,12 +115,12 @@ The system SHALL declare 20 canonical prompt names in `baml_src/_shared/langfuse
 
 ### Requirement: The mirror resolver in ciandlithe
 
-The system SHALL provide a mirror `LangfusePromptResolver` at `ciandlithe/baml_src/_shared/langfuse_prompt_resolver.py` with the same graceful-fallback pattern + 15 canonical ciandlithe prompt names (per the ciandlithe BAML extraction functions).
+The system SHALL provide a mirror `LangfusePromptResolver` at `ciandlithe/schemas_src/_shared/langfuse_prompt_resolver.py` with the same graceful-fallback pattern + 15 canonical ciandlithe prompt names (per the ciandlithe Pydantic v2 Structured Output extraction functions).
 
 #### Scenario: The ciandlithe mirror resolver uses the ciandlithe-specific 15 canonical prompt names
 
 - **WHEN** the operator runs `LangfusePromptResolver.canonical_prompt_names()` in the ciandlithe repo
-- **THEN** the result SHALL include the 15 ciandlithe-specific names (per `baml_src/ciandlithe/case_studies/reform_civil_suit_dossier.baml` + the per-cohort extraction schemas)
+- **THEN** the result SHALL include the 15 ciandlithe-specific names (per `schemas_src/ciandlithe/case_studies/reform_civil_suit_dossier.py` + the per-cohort extraction schemas)
 - **AND** SHALL NOT include the cianchosaint-specific names
 
 ### Requirement: The wholesale-copy of skill reference files
@@ -131,7 +131,7 @@ The system SHALL wholesale-copy the `references/` subdirectory of every cianchos
 
 - **WHEN** the operator runs `find .agents/skills -type f | wc -l` in cianchosaint
 - **THEN** the count SHALL be >= 4500 (was 36 before this change)
-- **AND** SHALL include references/ subdirectories for: ag-ui, agent-observability, agentic-frontend-frameworks, agno, baml, better-auth, ccc, cloudflare, cocoindex, cognee, convex, crawl4ai, dagster, dignified-python, dlt, duckdb, ducklake, hono, huggingface, ibis, komodo, lancedb, langfuse, litellm, marimo, memgraph, mlflow, motherduck, pangolin, risingwave, tanstack-start
+- **AND** SHALL include references/ subdirectories for: ag-ui, agent-observability, agentic-frontend-frameworks, agno, structured-output, better-auth, ccc, cloudflare, cocoindex, cognee, convex, crawl4ai, dagster, dignified-python, dlt, duckdb, ducklake, hono, huggingface, ibis, komodo, lancedb, langfuse, litellm, marimo, memgraph, mlflow, motherduck, pangolin, risingwave, tanstack-start
 
 ### Requirement: The 4 mise tasks
 
@@ -150,7 +150,7 @@ The system SHALL declare 4 new mise tasks at `mise.toml` for the Langfuse prompt
 #### Scenario: `cianchosaint:langfuse:health-check` pings Langfuse
 
 - **WHEN** the operator runs `mise run cianchosaint:langfuse:health-check`
-- **THEN** the mise task SHALL execute `python3 -m baml_src._shared.langfuse_client`
+- **THEN** the mise task SHALL execute `python3 -m schemas_src._shared.langfuse_client`
 - **AND** SHALL print the JSON health table
 
 #### Scenario: `cianchosaint:langfuse:prompts:dry-run` shows the would-push list
@@ -160,8 +160,8 @@ The system SHALL declare 4 new mise tasks at `mise.toml` for the Langfuse prompt
 
 ## Cross-references
 
-- [`../../baml_src/_shared/langfuse_prompt_resolver.py`](../../baml_src/_shared/langfuse_prompt_resolver.py) — the canonical resolver
-- [`../../baml_src/_shared/langfuse_client.py`](../../baml_src/_shared/langfuse_client.py) — the canonical client wrapper
+- [`../../schemas_src/_shared/langfuse_prompt_resolver.py`](../../schemas_src/_shared/langfuse_prompt_resolver.py) — the canonical resolver
+- [`../../schemas_src/_shared/langfuse_client.py`](../../schemas_src/_shared/langfuse_client.py) — the canonical client wrapper
 - [`../../scripts/sync_langfuse_prompts.py`](../../scripts/sync_langfuse_prompts.py) — the bulk sync script
 - [`../../docs/USAGE-GUIDELINES.md`](../../docs/USAGE-GUIDELINES.md) — usage guidelines (updated by this change)
 - [`../../docs/HOW-BRITISH-ISLES-INTELLIGENCE-DEFENCE-POLICING-ENTITIES-USE-CIANCHOSAINT.md`](../../docs/HOW-BRITISH-ISLES-INTELLIGENCE-DEFENCE-POLICING-ENTITIES-USE-CIANCHOSAINT.md) — audience-targeted use guide (updated by this change)

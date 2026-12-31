@@ -37,7 +37,7 @@ stages (Aistear, Primary, Junior Cycle, Senior Cycle, Tertiary).
 
 The system SHALL provide a Marimo notebook that visualises the
 end-to-end leabharlann pipeline (1 UoG + 1 Zotero sample PDF →
-BAML extraction → CocoIndex update → LanceDB insert → Cognee add →
+Pydantic v2 Structured Output extraction → CocoIndex update → LanceDB insert → Cognee add →
 DuckDB metadata write).
 
 #### Scenario: Full-stack demo renders

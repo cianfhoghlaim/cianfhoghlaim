@@ -7,7 +7,7 @@ This script consumes:
 - The 60-subject factory at `agents/adk/subjects/_factory.py:ALL_SUBJECT_AGENTS`
   (94 instances: 14 LC + 8 JC + 27 GCSE + 15 A-Level)
 - The canonical template at `notebooks/_templates/per_subject_pipeline.py`
-- The 4-stage BAML files (Phase 4)
+- The 4-stage Pydantic v2 files (Phase 4)
 - The 4-stage DLT registry (Phase 5)
 - The 4-stage CocoIndex factory (Phase 6)
 
@@ -23,7 +23,7 @@ Total: 14 + 8 + 9 + 15 = 46 unique subject notebooks (matching the
 
 Each generated notebook:
 - Inherits from the canonical per-subject template
-- Has the canonical 6-step BIEP pipeline (DLT -> BAML -> CocoIndex ->
+- Has the canonical 6-step BIEP pipeline (DLT -> Pydantic v2 -> CocoIndex ->
   Cognee -> RAGAS -> Marimo)
 - Wires through the canonical BAAI/bge-m3 1024-d embedder
 - Surfaces the canonical per-subject dashboard

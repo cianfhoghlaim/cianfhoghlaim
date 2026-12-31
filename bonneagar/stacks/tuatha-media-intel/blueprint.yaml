@@ -1,7 +1,7 @@
 komodo:
   blueprint_name: tuatha-media-intel
   description: |
-    CocoIndex + BAML + RAGAS pipeline for the British Isles Formative
+    CocoIndex + Pydantic v2 Structured Output + RAGAS pipeline for the British Isles Formative
     Assessment MMO. Drives the 4 v1 CocoIndex flows (hades_boons,
     comic_particles, gba_magic, anam_particles) and runs nightly RAGAS
     quality gates on the anam_particles_v1 asset.
@@ -19,7 +19,7 @@ komodo:
       retries: 3
   rollback:
     on_healthcheck_failure: true
-    on_baml_codegen_failure: false  # tolerated — codegen is non-critical
+    on_schema_codegen_failure: false  # tolerated — codegen is non-critical
   resources:
     cpu: 2
     memory_mb: 8192

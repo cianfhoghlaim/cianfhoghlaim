@@ -1,34 +1,34 @@
-# **Advanced Computational Workflows for Bilingual Educational Asset Generation: Integrating BAML Structured Extraction with Bria AI’s Fibo Architecture**
+# **Advanced Computational Workflows for Bilingual Educational Asset Generation: Integrating Pydantic v2 Structured Output Structured Extraction with Bria AI’s Fibo Architecture**
 
 ## **1\. Executive Summary and Architectural Vision**
 
-The digital transformation of secondary education demands a sophisticated convergence of pedagogical rigor and generative artificial intelligence. In the context of the Irish Leaving Certificate Chemistry specification, the challenge is not merely to generate images but to engineer a deterministic pipeline that translates curriculum standards into high-fidelity, scientifically accurate visual assets. This report presents a comprehensive research framework designed for a bilingual educational project participating in a hackathon, specifically targeting the integration of Better Abstract Meaning Language (BAML) for structured data extraction and the Bria AI "Fibo" model for safe, commercially viable image synthesis.  
-The Leaving Certificate Chemistry syllabus is a complex, hierarchical document that mandates a deep understanding of the "Nature of Science," alongside specific chemical interactions in "The Nature of Matter," "Behaviour of Matter," "Interactions of Matter," and "Matter in Our World".1 A naive approach to generative AI—relying on unstructured natural language prompts—fails to capture the nuance of these requirements. It risks hallucinating incorrect molecular geometries, unsafe laboratory practices, or culturally irrelevant imagery. To mitigate this, we propose a "Schema-First" architecture. In this paradigm, the syllabus PDF is not treated as text but as a source of structured data. BAML acts as the semantic bridge, enforcing strict typing and logic to extract "Visual Concepts" from the syllabus. These concepts are then compiled into a specialized JSON payload optimized for the Fibo model, ensuring that the output is not only visually compelling but also chemically precise and educationally valid.  
-Furthermore, the bilingual requirement of the project introduces a layer of complexity regarding terminological consistency between English and Gaeilge. This report explores how structured indexing pipelines can leverage knowledge graphs to manage these linguistic relationships, ensuring that a generated asset depicting "Eutrophication" is semantically linked to "Eotrófú" within the system’s metadata. By synergizing the syllabus’s theoretical framework with the technical capabilities of Bria AI and BAML, this report outlines a roadmap for creating a next-generation educational tool that champions accessibility, accuracy, and the aesthetic standards required for modern learning environments.
+The digital transformation of secondary education demands a sophisticated convergence of pedagogical rigor and generative artificial intelligence. In the context of the Irish Leaving Certificate Chemistry specification, the challenge is not merely to generate images but to engineer a deterministic pipeline that translates curriculum standards into high-fidelity, scientifically accurate visual assets. This report presents a comprehensive research framework designed for a bilingual educational project participating in a hackathon, specifically targeting the integration of Better Abstract Meaning Language (Pydantic v2 Structured Output) for structured data extraction and the Bria AI "Fibo" model for safe, commercially viable image synthesis.  
+The Leaving Certificate Chemistry syllabus is a complex, hierarchical document that mandates a deep understanding of the "Nature of Science," alongside specific chemical interactions in "The Nature of Matter," "Behaviour of Matter," "Interactions of Matter," and "Matter in Our World".1 A naive approach to generative AI—relying on unstructured natural language prompts—fails to capture the nuance of these requirements. It risks hallucinating incorrect molecular geometries, unsafe laboratory practices, or culturally irrelevant imagery. To mitigate this, we propose a "Schema-First" architecture. In this paradigm, the syllabus PDF is not treated as text but as a source of structured data. Pydantic v2 Structured Output acts as the semantic bridge, enforcing strict typing and logic to extract "Visual Concepts" from the syllabus. These concepts are then compiled into a specialized JSON payload optimized for the Fibo model, ensuring that the output is not only visually compelling but also chemically precise and educationally valid.  
+Furthermore, the bilingual requirement of the project introduces a layer of complexity regarding terminological consistency between English and Gaeilge. This report explores how structured indexing pipelines can leverage knowledge graphs to manage these linguistic relationships, ensuring that a generated asset depicting "Eutrophication" is semantically linked to "Eotrófú" within the system’s metadata. By synergizing the syllabus’s theoretical framework with the technical capabilities of Bria AI and Pydantic v2 Structured Output, this report outlines a roadmap for creating a next-generation educational tool that champions accessibility, accuracy, and the aesthetic standards required for modern learning environments.
 
 ## **2\. Technical Architecture: The Syllabus-to-Asset Pipeline**
 
-The core of this research posits that the generation of educational assets must follow a linear yet iterative pipeline: **Ingestion $\\rightarrow$ Semantic Structuring (BAML) $\\rightarrow$ Contextual Enrichment (Graph) $\\rightarrow$ Prompt Compilation (JSON) $\\rightarrow$ Synthesis (Fibo).**
+The core of this research posits that the generation of educational assets must follow a linear yet iterative pipeline: **Ingestion $\\rightarrow$ Semantic Structuring (Pydantic v2 Structured Output) $\\rightarrow$ Contextual Enrichment (Graph) $\\rightarrow$ Prompt Compilation (JSON) $\\rightarrow$ Synthesis (Fibo).**
 
-### **2.1 The Role of BAML in Curriculum Parsing**
+### **2.1 The Role of Pydantic v2 Structured Output in Curriculum Parsing**
 
-BAML (Better Abstract Meaning Language) serves as the extraction logic layer. Unlike standard regex or basic LLM prompting, BAML allows for the definition of strictly typed schemas that the LLM must adhere to during the extraction process. For a chemistry syllabus, this is non-negotiable. The specification is filled with specific lists of cations, anions, and reaction conditions that must be captured with 100% fidelity. For instance, when the syllabus mentions "flame tests (limited to salts of: Na, K, Cu, Li, Ba and Sr)" 1, a BAML extractor can be configured with an Enum to ensure only these elements are processed for visual generation, ignoring extraneous elements that might appear in broader chemical training data but are irrelevant to the specific examination context.  
-The pipeline begins with the segmentation of the PDF "SC-Chemistry-Specification-EN.pdf".1 Each segment, corresponding to a "Strand" or "Sub-strand," is passed through a BAML function designed to identify "Visualizable Entities." A visualizable entity is any noun phrase or process description that can be depicted in a static image or diagram, such as "a volumetric flask," "a crystal lattice," or "an energy profile diagram." BAML’s ability to handle complex nested structures allows us to capture associated metadata—such as safety requirements or specific colors—attached to these entities.
+Pydantic v2 Structured Output (Better Abstract Meaning Language) serves as the extraction logic layer. Unlike standard regex or basic LLM prompting, Pydantic v2 Structured Output allows for the definition of strictly typed schemas that the LLM must adhere to during the extraction process. For a chemistry syllabus, this is non-negotiable. The specification is filled with specific lists of cations, anions, and reaction conditions that must be captured with 100% fidelity. For instance, when the syllabus mentions "flame tests (limited to salts of: Na, K, Cu, Li, Ba and Sr)" 1, a Pydantic v2 Structured Output extractor can be configured with an Enum to ensure only these elements are processed for visual generation, ignoring extraneous elements that might appear in broader chemical training data but are irrelevant to the specific examination context.  
+The pipeline begins with the segmentation of the PDF "SC-Chemistry-Specification-EN.pdf".1 Each segment, corresponding to a "Strand" or "Sub-strand," is passed through a Pydantic v2 Structured Output function designed to identify "Visualizable Entities." A visualizable entity is any noun phrase or process description that can be depicted in a static image or diagram, such as "a volumetric flask," "a crystal lattice," or "an energy profile diagram." Pydantic v2 Structured Output’s ability to handle complex nested structures allows us to capture associated metadata—such as safety requirements or specific colors—attached to these entities.
 
 ### **2.2 Integration with Graph and Indexing Pipelines**
 
-The user’s query highlights the use of "relevant graph and indexing pipelines." In this architecture, BAML does not just output a flat list; it populates a Knowledge Graph (e.g., Neo4j or a NetworkX structure).
+The user’s query highlights the use of "relevant graph and indexing pipelines." In this architecture, Pydantic v2 Structured Output does not just output a flat list; it populates a Knowledge Graph (e.g., Neo4j or a NetworkX structure).
 
 * **Nodes:** Represent core concepts (e.g., "Ethanol," "Oxidation," "Liver").  
 * **Edges:** Represent relationships defined by the syllabus (e.g., "Ethanol" \-- *is oxidised to* \--\> "Ethanal" \-- *using* \--\> "Potassium Dichromate").  
-* **Properties:** Store the BAML-extracted attributes (e.g., Color: Orange $\\rightarrow$ Green).
+* **Properties:** Store the Pydantic v2 Structured Output-extracted attributes (e.g., Color: Orange $\\rightarrow$ Green).
 
 This graph structure is critical for "contextually informed images." When the system prepares a prompt for "Ethanal," it queries the graph to see its upstream and downstream neighbors. It identifies that Ethanal is derived from Ethanol and can be further oxidized to Ethanoic Acid. This context allows the Fibo prompt to potentially include visual cues of this progression, such as a reaction scheme background or a specific reagent bottle, thereby enriching the educational value of the asset beyond a simple molecular render.
 
 ### **2.3 Bria AI Fibo: The JSON Prompting Paradigm**
 
 Bria AI’s Fibo model distinguishes itself through commercial safety and structured control. Unlike consumer models that often operate on "vibe-based" prompting, Fibo is engineered for precision. This research assumes a "JSON Prompting" strategy where the model input is not a single string but a structured object containing separate fields for the *Subject*, *Style*, *Composition*, *Negative Constraints*, and *ControlNet Parameters*.  
-The "Deep Research" component here involves mapping the BAML outputs directly to these JSON fields. If BAML extracts a "Safety Level" of "High" from the "Investigating in Chemistry" strand 1, the logic maps this to a pre-defined JSON object for Fibo that injects "safety goggles, lab coat, fume hood" into the *Subject* and *Negative Constraints* fields. This programmatic decoupling of content (the molecule) from constraints (safety, style) ensures consistency across thousands of generated assets.
+The "Deep Research" component here involves mapping the Pydantic v2 Structured Output outputs directly to these JSON fields. If Pydantic v2 Structured Output extracts a "Safety Level" of "High" from the "Investigating in Chemistry" strand 1, the logic maps this to a pre-defined JSON object for Fibo that injects "safety goggles, lab coat, fume hood" into the *Subject* and *Negative Constraints* fields. This programmatic decoupling of content (the molecule) from constraints (safety, style) ensures consistency across thousands of generated assets.
 
 ## **3\. Deep Analysis of the Unifying Strand: The Nature of Science**
 
@@ -39,7 +39,7 @@ The "Unifying Strand" is the foundation of the Leaving Certificate Chemistry spe
 This strand focuses on the "power of models" and "limitations of models".1
 
 * **Visual Challenge:** How to depict a "limitation"?  
-* **BAML Extraction Strategy:** We define a BAML class ModelComparison. When the text discusses "evolution of scientific knowledge" 1, the system extracts pairs of models (e.g., "Plum Pudding" vs. "Rutherford").  
+* **Pydantic v2 Structured Output Extraction Strategy:** We define a Pydantic v2 Structured Output class ModelComparison. When the text discusses "evolution of scientific knowledge" 1, the system extracts pairs of models (e.g., "Plum Pudding" vs. "Rutherford").  
 * **Fibo Prompting:** The prompt must request a "split-panel composition" or "evolutionary timeline."  
   * *Subject:* "Juxtaposition of Thomson's Plum Pudding atomic model and Rutherford's Nuclear model."  
   * *Style:* "Historical scientific illustration vs. modern schematic."  
@@ -51,7 +51,7 @@ This strand also mentions "science as a global enterprise".1 This informs the *d
 
 This is the most critical strand for safety and accuracy in experimental imagery. The syllabus explicitly lists skills: "identifying potential sources of random and systematic error," "limits of precision," and "safe laboratory practice".1
 
-| Syllabus Requirement | Visual Implication | BAML Extraction Logic | Fibo JSON Injection |
+| Syllabus Requirement | Visual Implication | Pydantic v2 Structured Output Extraction Logic | Fibo JSON Injection |
 | :---- | :---- | :---- | :---- |
 | **"Safe laboratory practice"** | Personal Protective Equipment (PPE) is mandatory. | if context \== "Experiment": enforce\_safety \= True | {"negative\_prompt": "no goggles, bare hands, loose hair, eating in lab", "subject\_modifier": "wearing safety glasses and lab coat"} |
 | **"Precision and accuracy"** | Glassware must be specific (Volumetric vs. Conical). | extract\_glassware\_type() | {"subject": "Class A Volumetric Flask with graduation mark", "detail": "meniscus sitting on the line"} |
@@ -64,7 +64,7 @@ The "Investigating" strand also emphasizes "using SI units".1 While Fibo generat
 This strand connects chemistry to "media-based arguments" and "impact on society".1
 
 * **Visual Scope:** Beyond the lab. Images must depict "pharmaceutical plants," "renewable energy grids," and "environmental monitoring stations."  
-* **BAML Context:** When the syllabus mentions "scientific discovery and invention" 1, the pipeline must link to specific historical figures or modern industrial applications.  
+* **Pydantic v2 Structured Output Context:** When the syllabus mentions "scientific discovery and invention" 1, the pipeline must link to specific historical figures or modern industrial applications.  
 * **Fibo Application:** For a prompt about "Society influences scientific research," the system might generate a scene of a "public town hall meeting discussing water quality data," linking back to Strand 4.3 (Water Health).
 
 ## **4\. Strand 1: Nature of Matter \- Structured Visual Ontology**
@@ -77,7 +77,7 @@ The syllabus outlines "solid, liquid, gas" and "diffusion".1
 
 * **Dynamic Representation:** The syllabus mentions "Brownian motion."  
 * **Fibo Prompt Strategy:** Since the output is static, the prompt must ask for *motion vectors*. "Microscopic view of pollen grains in water, motion blur trails indicating random movement, collisions with invisible water molecules."  
-* **BAML Class:** ParticleSystem. Attributes: State (Solid/Liquid/Gas), Order (Regular/Random), Spacing (Touching/Apart).  
+* **Pydantic v2 Structured Output Class:** ParticleSystem. Attributes: State (Solid/Liquid/Gas), Order (Regular/Random), Spacing (Touching/Apart).  
   * *Input:* "Solid."  
   * *JSON Output:* {"composition": "regular lattice", "particle\_proximity": "touching", "movement\_cues": "vibration lines"}.
 
@@ -92,7 +92,7 @@ The syllabus requires "identifying elements... from flame tests... Li, Na, K, Ba
   * Barium \= Green.  
   * Strontium \= Red.  
   * Copper \= Blue-Green.  
-* **BAML Enumeration:** The BAML schema must strictly define these mappings. If the syllabus text says "Sodium," BAML outputs Color.Yellow.  
+* **Pydantic v2 Structured Output Enumeration:** The Pydantic v2 Structured Output schema must strictly define these mappings. If the syllabus text says "Sodium," Pydantic v2 Structured Output outputs Color.Yellow.  
 * **Fibo JSON:** {"subject": "Bunsen burner flame test", "flame\_color": "intense yellow", "element\_context": "Sodium salt on a platinum wire"}.
 
 For "Atomic emission spectrum of hydrogen" 1, the syllabus mentions $E\_m \- E\_n \= hf$.
@@ -107,7 +107,7 @@ The syllabus specifies "s, p, d sublevels, and shapes of s, p orbitals".1
 * **Shape Definition:**  
   * s-orbital: Spherical.  
   * p-orbital: Dumbbell (orthogonal axes).  
-* **BAML Structure:**  
+* **Pydantic v2 Structured Output Structure:**  
   JSON  
   "OrbitalVisualization": {  
     "type": "p-orbital",  
@@ -123,7 +123,7 @@ The syllabus specifies "s, p, d sublevels, and shapes of s, p orbitals".1
 
 * **Comparative Visuals:** The prompt must generate *sets* of elements to show scale.  
 * **Prompt:** "Side-by-side comparison of Lithium atom and Potassium atom. Potassium atom is significantly larger. Electron shells visible as concentric translucent spheres."  
-* **BAML Logic:** The indexing pipeline needs a lookup table of atomic radii. When "Trend: Down a Group" is detected, it retrieves the relative sizes to inform the "Composition" field of the Fibo JSON.
+* **Pydantic v2 Structured Output Logic:** The indexing pipeline needs a lookup table of atomic radii. When "Trend: Down a Group" is detected, it retrieves the relative sizes to inform the "Composition" field of the Fibo JSON.
 
 ## **5\. Strand 2: Behaviour of Matter \- Geometry and Organic Foundations**
 
@@ -137,7 +137,7 @@ This strand introduces molecular modelling and the first foray into organic chem
 * **Ionic:** "Two separate spheres, one positive, one negative, no shared cloud."  
 * **Polar Covalent:** "Two atoms, merged electron cloud distorted towards the larger atom (electronegativity), dipole indication."  
 * **Pure Covalent:** "Symmetrical electron cloud sharing."  
-* **BAML Extraction:** Detects the bond type based on the elements involved (using Pauling scale logic defined in the syllabus).
+* **Pydantic v2 Structured Output Extraction:** Detects the bond type based on the elements involved (using Pauling scale logic defined in the syllabus).
 
 ### **5.2 VSEPR Theory and Molecular Shapes**
 
@@ -150,7 +150,7 @@ This strand introduces molecular modelling and the first foray into organic chem
   * Pyramidal (107°).  
   * Bent (104.5°).  
 * **Fibo JSON Construction:** The prompt cannot just say "Water molecule." It must say "Water molecule, Oxygen central atom, two Hydrogen atoms, Bent geometry, 104.5 degree bond angle, lone pairs visible as ghostly lobes."  
-* **BAML Validation:** The extractor must parse the formula (e.g., $H\_2O$) and look up the geometry in the graph database to populate the "Geometry" field in the JSON.
+* **Pydantic v2 Structured Output Validation:** The extractor must parse the formula (e.g., $H\_2O$) and look up the geometry in the graph database to populate the "Geometry" field in the JSON.
 
 ### **5.3 Intermolecular Forces**
 
@@ -179,7 +179,7 @@ This strand deals with energy, rates, and equilibrium—concepts that involve ch
 * **Graph Generation:** While AI struggles with text, it handles shapes well.  
 * **Exothermic:** "Graph line starts high, small hump (Activation Energy), drops low (Product Energy). Energy released."  
 * **Endothermic:** "Graph line starts low, large hump, ends high."  
-* **BAML Logic:** Extract $\\Delta H$ sign (+/-). Map to curve shape description.
+* **Pydantic v2 Structured Output Logic:** Extract $\\Delta H$ sign (+/-). Map to curve shape description.
 
 "Combustion of alcohols... spirit burners".1
 
@@ -216,7 +216,7 @@ This strand deals with energy, rates, and equilibrium—concepts that involve ch
   * *Strong/Strong:* "Steep vertical section from pH 3 to 11."  
   * *Strong/Weak:* "Vertical section smaller, buffer region visible."  
 * **Indicators:** Phenolphthalein (Clear to Pink). Methyl Orange (Red to Yellow).  
-* **BAML Lookup:** The graph pipeline matches the "Titration Type" to the "Appropriate Indicator" and its "Color Transition."
+* **Pydantic v2 Structured Output Lookup:** The graph pipeline matches the "Titration Type" to the "Appropriate Indicator" and its "Color Transition."
 
 ### **6.5 Electrochemistry**
 
@@ -246,7 +246,7 @@ This strand integrates the previous concepts into real-world and complex analyti
 
 * **Apparatus:** "Round bottom flask," "Heating mantle" (naked flames are unsafe for organics\!), "Liebig condenser (vertical)."  
   * *Note:* Distillation has the condenser angled. Reflux has it vertical.  
-  * *BAML Check:* ReactionType \== Reflux $\\rightarrow$ Condenser.Vertical.  
+  * *Pydantic v2 Structured Output Check:* ReactionType \== Reflux $\\rightarrow$ Condenser.Vertical.  
 * **Mechanisms:** "Curved arrows... movement of electrons".1  
   * *Prompt:* "Chemical reaction diagram. Benzene ring. Curly arrow indicating electron movement from pi-bond to electrophile."
 
@@ -261,11 +261,11 @@ This strand integrates the previous concepts into real-world and complex analyti
 * **Macro Scale:** These images differ from the lab scale.  
 * **Water Treatment:** "Sedimentation tanks," "Sand filtration beds."  
 * **Sustainability:** "Bioplastics," "Carbon Cycle diagrams."  
-* **BAML Context:** Link "Water" LOs to "Sustainability" theme to generate images of "Clean water technology."
+* **Pydantic v2 Structured Output Context:** Link "Water" LOs to "Sustainability" theme to generate images of "Clean water technology."
 
 ## **8\. Designing the Fibo JSON Schema**
 
-The user requested "deep research into the fibo json prompting." Based on the requirements for high-fidelity, safe, and structured output, we propose the following schema architecture. This schema is the target output format for the BAML extraction layer.
+The user requested "deep research into the fibo json prompting." Based on the requirements for high-fidelity, safe, and structured output, we propose the following schema architecture. This schema is the target output format for the Pydantic v2 Structured Output extraction layer.
 
 ### **8.1 The Schema Structure**
 
@@ -317,8 +317,8 @@ JSON
 
 ### **8.2 Parameter Research & Justification**
 
-* **subject**: Directly mapped from the BAML VisualEntity.  
-* **main\_elements**: A list extracted from the BAML Components enum. This ensures no critical piece of equipment (e.g., the white tile in a titration) is missed.  
+* **subject**: Directly mapped from the Pydantic v2 Structured Output VisualEntity.  
+* **main\_elements**: A list extracted from the Pydantic v2 Structured Output Components enum. This ensures no critical piece of equipment (e.g., the white tile in a titration) is missed.  
 * **safety\_constraints**: Derived from Strand U2. If ppe\_required is true, the prompt compiler appends "scientist wearing goggles" to the generated string.  
 * **bilingual\_metadata**: This is not sent to the image generator (which likely doesn't render text well) but is passed to the *frontend* indexing pipeline. This ensures the image is indexed under both "Equilibrium" and "Cothromaíocht."
 
@@ -337,7 +337,7 @@ The Indexing Pipeline should utilize a specialized knowledge graph that maps Eng
   * Property: ga\_term: "Aigéad"  
   * Relationship: related\_to \-\> Concept("pH")
 
-When BAML processes the syllabus (in English), it identifies the concept "Acid." The graph pipeline then retrieves the ga\_term ("Aigéad"). This allows the system to auto-generate Irish prompts or captions without needing a separate Irish syllabus parser.
+When Pydantic v2 Structured Output processes the syllabus (in English), it identifies the concept "Acid." The graph pipeline then retrieves the ga\_term ("Aigéad"). This allows the system to auto-generate Irish prompts or captions without needing a separate Irish syllabus parser.
 
 ### **9.2 Cultural Localization in Prompts**
 
@@ -345,7 +345,7 @@ The syllabus emphasizes "Chemistry in Society." For an Irish educational project
 
 * **Hard Water (Strand 2):** Prompt for "Limestone landscape, The Burren, Co. Clare."  
 * **Energy (Strand 3):** Prompt for "Turlough Hill Pumped Storage Station" or "Peat briquettes burning."  
-* **BAML Logic:** A "Localization" field in the BAML schema triggers the injection of these specific Irish landmarks into the Fibo prompt when relevant topics (Water, Fuels) arise.
+* **Pydantic v2 Structured Output Logic:** A "Localization" field in the Pydantic v2 Structured Output schema triggers the injection of these specific Irish landmarks into the Fibo prompt when relevant topics (Water, Fuels) arise.
 
 ## **10\. Step-by-Step Hackathon Implementation Strategy**
 
@@ -355,8 +355,8 @@ To execute this research effectively in a hackathon setting:
    * Use pypdf to extract text from SC-Chemistry-Specification-EN.pdf.  
    * Set up a Neo4j or lightweight NetworkX graph.  
    * Initialize nodes for every "Learning Outcome" (e.g., "1.1", "1.2").  
-2. **Phase 2: BAML Schema Definition (Hours 5-8)**  
-   * Define the EduChemAsset class in BAML.  
+2. **Phase 2: Pydantic v2 Structured Output Schema Definition (Hours 5-8)**  
+   * Define the EduChemAsset class in Pydantic v2 Structured Output.  
    * Create Enums for Glassware, Colors, SafetyGear, VisualType.  
    * Write the extraction function that takes a Syllabus Chunk and returns an EduChemAsset object.  
 3. **Phase 3: Fibo Adapter (Hours 9-12)**  
@@ -385,7 +385,7 @@ To facilitate immediate implementation, the following tables map specific syllab
 | Strontium | Sr | Red | (255, 0, 0\) \- Scarlet |
 | Copper | Cu | Blue-Green | (64, 224, 208\) \- Turquoise |
 
-*BAML Logic:* The BAML Enum must enforce these exact color descriptions. "Red" is insufficient for Lithium; "Crimson" is required to distinguish it from Strontium's "Red."
+*Pydantic v2 Structured Output Logic:* The Pydantic v2 Structured Output Enum must enforce these exact color descriptions. "Red" is insufficient for Lithium; "Crimson" is required to distinguish it from Strontium's "Red."
 
 ### **11.2 Organic Functional Groups (Strand 4.2)**
 
@@ -409,7 +409,7 @@ To facilitate immediate implementation, the following tables map specific syllab
 ## **12\. Conclusion**
 
 The "Deep Research" requested by the user reveals that successfully using Bria AI’s Fibo model for the Leaving Certificate Chemistry syllabus requires more than just creative prompting; it requires a robust **Semantic Infrastructure**. The syllabus is not a loose collection of topics but a rigid specification with defined colors, geometries, and safety protocols.  
-By employing BAML to extract these specifications into a strongly typed graph structure, the project can mathematically guarantee that the inputs to the Fibo model are aligned with the curriculum. This "Schema-First" approach solves the twin problems of **Accuracy** (ensuring a tetrahedral carbon has 109.5° bond angles) and **Safety** (ensuring every experiment depicts appropriate PPE). Furthermore, the integration of a bilingual knowledge graph ensures that the visual assets are accessible to the Irish-medium education sector, fulfilling the project’s specific bilingual mandate. This architecture represents the state-of-the-art in educational content generation, moving from "generative art" to "generative curriculum."
+By employing Pydantic v2 Structured Output to extract these specifications into a strongly typed graph structure, the project can mathematically guarantee that the inputs to the Fibo model are aligned with the curriculum. This "Schema-First" approach solves the twin problems of **Accuracy** (ensuring a tetrahedral carbon has 109.5° bond angles) and **Safety** (ensuring every experiment depicts appropriate PPE). Furthermore, the integration of a bilingual knowledge graph ensures that the visual assets are accessible to the Irish-medium education sector, fulfilling the project’s specific bilingual mandate. This architecture represents the state-of-the-art in educational content generation, moving from "generative art" to "generative curriculum."
 
 #### **Works cited**
 

@@ -3,11 +3,11 @@ from notebooks._shared._pep723_template import CANONICAL_DEPENDENCIES  # canonic
 
 Per the 2026-08-15-knowledge-sync-loop-v1 change (Day 2) +
 the 2026-08-15-retroactive-pre-v7-cleanup-v1 change (Phase 8.1 — adds Layer 6) +
-the 2026-08-15-baml-sync-loop-v1 change (Phase 6 — adds Layer 7 / BAML) +
+the 2026-08-15-structured-schema-sync-loop-v1 change (Phase 6 — adds Layer 7 / Pydantic v2) +
 the 2026-08-15-stacks-sync-loop-v1 change (Layer 8 — adds stacks) +
 the 2026-08-15-agent-definitions-sync-loop-v1 change (Layer 10 — adds agents).
 Consumes stedding/sync-reports/all-{date}.md and surfaces:
-- The 11 sync layer statuses (paths / ccc / cognee / skills / mcp / dagster / baml / stacks / agents / notebooks / drfit-docs)
+- The 11 sync layer statuses (paths / ccc / cognee / skills / mcp / dagster / structured / stacks / agents / notebooks / drfit-docs)
 - The 14 MCP server health
 - The 70+ model names (from the model-registry change)
 - The 472 CocoIndex Apps
@@ -44,7 +44,7 @@ def _intro(mo):
 
         The **sync health + model registry + schema + stacks** dashboard.
 
-        **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['baml_class_count']} BAML)
+        **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['structured_class_count']} Pydantic v2)
         **Default LLM**: `{_ctx['default_llm']}` ({_ctx['enabled_models']} enabled)
 
         ## Run modes
@@ -116,11 +116,11 @@ def _sync_statuses(mo, text):
     else:
         statuses["dagster"] = "fail"
 
-    # Layer 7: BAML (per 2026-08-15-baml-sync-loop-v1)
-    if "OK:" in text and ".baml files registered across the 7 clusters" in text:
-        statuses["baml"] = "ok"
+    # Layer 7: Pydantic v2 (per 2026-08-15-structured-schema-sync-loop-v1)
+    if "OK:" in text and ".py files registered across the 7 clusters" in text:
+        statuses["structured"] = "ok"
     else:
-        statuses["baml"] = "fail"
+        statuses["structured"] = "fail"
 
     # Layer 8: Stacks (per 2026-08-15-stacks-sync-loop-v1)
     if "OK:" in text and ("stacks registered across the 87-stack catalog" in text or "stacks registered across the" in text):
@@ -161,7 +161,7 @@ def _status_grid(mo, statuses):
         f"- **skills**: {statuses.get('skills', '?')} {'✅' if statuses.get('skills') == 'ok' else '❌'}\n"
         f"- **mcp**: {statuses.get('mcp', '?')} (informational)\n"
         f"- **dagster**: {statuses.get('dagster', '?')} {'✅' if statuses.get('dagster') == 'ok' else '❌'} (Layer 6)\n"
-        f"- **baml**: {statuses.get('baml', '?')} {'✅' if statuses.get('baml') == 'ok' else '❌'} (Layer 7)\n"
+        f"- **structured**: {statuses.get('structured', '?')} {'✅' if statuses.get('structured') == 'ok' else '❌'} (Layer 7)\n"
         f"- **stacks**: {statuses.get('stacks', '?')} {'✅' if statuses.get('stacks') == 'ok' else '❌'} (Layer 8)\n"
         f"- **agents**: {statuses.get('agents', '?')} {'✅' if statuses.get('agents') == 'ok' else '❌'} (Layer 10)\n\n"
         f"**Summary**: {pass_count} pass / {fail_count} fail / {info_count} info\n"
@@ -197,7 +197,7 @@ def _status_grid(mo, statuses):
         "Status Grid": mo.md(grid_md),
         "MCP Servers": mo.md(mcp_md),
         "Skills": mo.md(skills_md),
-        "🤖 Ask BAML": _llm_tab(mo),  # P3 — LLM tab
+        "🤖 Ask Pydantic v2": _llm_tab(mo),  # P3 — LLM tab
     })
     tabs
 
@@ -217,7 +217,7 @@ def _llm_tab(mo):
             "💡 Show me the most recent 5 sync reports.",
             "💡 Which MCP servers are unhealthy?",
             "💡 How many models are enabled in deployment-choice.yaml?",
-            "💡 What's the status of the BAML schema sync?",
+            "💡 What's the status of the Pydantic v2 schema sync?",
         ],
     )
     mo.vstack([mo.md("## 🤖 Ask the Deployment Control Panel (via litellm)"), _chat])
@@ -283,7 +283,7 @@ def classify_sync_report_entry(
                 "paths": "Pre-v7 path drift checks",
                 "skills": "Agent skill validation",
                 "dagster": "Dagster asset registry",
-                "baml": "BAML schema sync",
+                "structured": "Pydantic v2 schema sync",
                 "stacks": "Docker Compose stacks",
                 "other": "Other or multiple layers",
             },

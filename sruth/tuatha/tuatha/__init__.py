@@ -17,7 +17,7 @@ The 4 agent types:
   `tuatha.agents.media_intel.*`
 
 The 7 orchestrator modules (this package):
-- `tuatha.config` — LiteLLM + Langfuse + Cognee + Letta + BAML
+- `tuatha.config` — LiteLLM + Langfuse + Cognee + Letta + Pydantic v2
   clients config
 - `tuatha.routing` — the SubjectAgentWiring factory
 - `tuatha.orchestrator` — the TuathaOrchestrator
@@ -39,13 +39,13 @@ except ImportError:
     MODEL_REGISTRY = None  # type: ignore[assignment, misc]
     model_for = None  # type: ignore[assignment, misc]
 
-# Per the centralized-schema-registry contract: BAML is the
+# Per the centralized-schema-registry contract: Pydantic v2 is the
 # single source of truth.
 try:
-    from baml_client import b  # type: ignore[import-not-found]
-    _BAML_AVAILABLE = True
+    from schemas_src import extractors as b  # type: ignore[import-not-found]
+    _STRUCTURED_AVAILABLE = True
 except ImportError:
-    _BAML_AVAILABLE = False
+    _STRUCTURED_AVAILABLE = False
     b = None  # type: ignore[assignment]
 
 __all__ = [
@@ -57,7 +57,7 @@ __all__ = [
 
 # Lazy-import pattern: the 4 agent types + the 7 orchestrator
 # modules are NOT imported at package load time (per the
-# BAML / model-registry graceful-degradation pattern). Callers
+# Pydantic v2 / model-registry graceful-degradation pattern). Callers
 # use the explicit sub-imports:
 #
 #   from tuatha.subjects.mathematics import math_agent

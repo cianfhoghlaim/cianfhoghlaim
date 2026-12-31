@@ -7,7 +7,7 @@ change - this single grouped marimo dashboard consolidates:
 - 14_dev_env_tools_05..10_*.py (6 sub-notebooks)
 - 15_observability_01..03_*.py (3 sub-notebooks)
 - 25_dagster_sync_dashboard.py
-- 26_baml_sync_dashboard.py
+- sync_health.py
 - 27_stacks_sync_dashboard.py
 - 28_dlt_sync_dashboard.py
 - 29_agents_sync_dashboard.py
@@ -24,7 +24,7 @@ Into a single 11-tab grouped marimo notebook.
 5. Skills - .agents/skills/ validation
 6. MCP - 14 MCP servers health
 7. Dagster - ~833 Dagster assets sync
-8. BAML - 838 BAML classes + 7 clusters
+8. Pydantic v2 - 838 Pydantic v2 classes + 7 clusters
 9. Stacks - 89 Docker Compose stacks
 10. Agents - 12-agent fleet sync
 11. Notebooks - 60+ marimo notebooks sync
@@ -66,7 +66,7 @@ def _intro(mo):
             the 10 legacy sync sub-notebooks into a single 11-tab grouped
             marimo notebook.
 
-            **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['baml_class_count']} BAML)
+            **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['structured_class_count']} Pydantic v2)
             **Default LLM**: `{_ctx['default_llm']}` ({_ctx['enabled_models']} enabled)
             """
         ),
@@ -102,7 +102,7 @@ def _llm_tab(mo):
             "💡 Show me the most recent 5 sync reports",
             "💡 Which MCP servers are unhealthy?",
             "💡 How many models are enabled in deployment-choice.yaml?",
-            "💡 What's the status of the BAML schema sync?",
+            "💡 What's the status of the Pydantic v2 schema sync?",
         ],
     )
     mo.vstack([mo.md("## 🤖 Ask the Sync Health (via litellm)"), _chat])
@@ -120,7 +120,7 @@ def _cli_main(argv=None):
         "exit_code": 0,
         "sync_layers": [
             "paths", "ccc", "cognee", "skills", "mcp",
-            "dagster", "baml", "stacks", "agents",
+            "dagster", "structured", "stacks", "agents",
             "notebooks", "drift-docs",
         ],
         "note": (

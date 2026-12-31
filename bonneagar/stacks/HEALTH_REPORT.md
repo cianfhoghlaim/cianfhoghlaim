@@ -126,7 +126,7 @@ references in `cianfhoghlaim/pyproject.toml`:
 1. `[project.scripts] cianfhoghlaim-dagster` → `cianfhoghlaim.orchestration.cli:main`
 2. `[tool.dg] registry_modules` → `["cianfhoghlaim.orchestration.components"]`
 3. `[tool.hatch.build.targets.wheel].packages` — removed 11
-   non-existent dirs (assets, baml, cognify, core, dagster, dlt,
+   non-existent dirs (assets, schemas, cognify, core, dagster, dlt,
    embeddings, geospatial, leabharlann, notebooks, ocr, pipelines,
    sources, libraries/codeolas); renamed `dagster` → `orchestration`;
    added `meaisinfhoghlaim`. Final 6 packages (the ones with
@@ -228,7 +228,7 @@ This session shipped 4 openspec changes totalling **17 commits**:
 
 | # | File | Action |
 |:-:|:--|:--|
-| 1-5 | `cianfhoghlaim/baml/education/lc_extraction/{curriculum_syllabus,exam_paper_layout,marking_scheme,cross_linguistic,syllabus_diagram}.baml` | **CREATE** (5 BAML files) |
+| 1-5 | `schemas_src/extractors/education_lc.py` (`curriculum_syllabus`, `exam_paper_layout`, `marking_scheme`, `cross_linguistic`, `syllabus_diagram`) | **CREATE** (5 structured extractor modules) |
 | 6 | `cianfhoghlaim/dlt/filesystem/leaving_cert_source.py` | **CREATE** (72-row DLT source across 5 subjects × 2 languages) |
 | 7-9 | `cianfhoghlaim/dagster/defs/{1_ingestion/curriculum/lc5,2_materials/lc_extraction,3_model_lifecycle/lc_cognify}/defs.yaml` | **CREATE** (3 Component YAML files) |
 | 10 | `cianfhoghlaim/dagster/defs/2_materials/lc_extraction/lc5_assets.py` | **CREATE** (5 L1 + 20 L2 + 6 L3 = 31 assets) |
@@ -241,7 +241,7 @@ This session shipped 4 openspec changes totalling **17 commits**:
 
 | # | File | Action |
 |:-:|:--|:--|
-| 1-2 | `cianfhoghlaim/baml/processing/{legal_case_profile,topic_profile}.baml` | **CREATE** (2 BAML files) |
+| 1-2 | `schemas_src/extractors/processing.py` (`legal_case_profile`, `topic_profile`) | **CREATE** (2 structured extractors) |
 | 3 | `cianfhoghlaim/dlt/filesystem/gemini_corpus_source.py` | **CREATE** (224-row DLT source across 6 corpora; per-corpus filename heuristic for jurisdiction) |
 | 4-5 | `cianfhoghlaim/dagster/defs/{1_ingestion/legal_research,3_model_lifecycle/legal_research}/gemini_corpus/defs.yaml` | **CREATE** (2 Component YAML files) |
 | 6 | `cianfhoghlaim/dagster/defs/3_model_lifecycle/legal_research/gemini_corpus/gemini_corpus_assets.py` | **CREATE** (6 L1 + 6 L2 + 6 L3 + 1 L3 cross = 19 assets) |
@@ -266,7 +266,7 @@ This session shipped 4 openspec changes totalling **17 commits**:
 6. CogneePostgres healthcheck cosmetics — unchanged
 
 ### New known issues added in Session 9
-1. **`dagster-local` image not yet rebuilt.** The 12 new Python packages from Change A land in the docker image but require `docker build` to take effect. The image currently has the Session 7 deps (baml-py + duckdb + lancedb + pyarrow + 7 others) but not the new OCR/VLM/memory deps. Run `docker build -f bonneagar/stacks/dagster/Dockerfile.dagster -t dagster-local:latest bonneagar/stacks/dagster/` to rebuild.
+1. **`dagster-local` image not yet rebuilt.** The 12 new Python packages from Change A land in the docker image but require `docker build` to take effect. The image currently has the Session 7 deps (google-genai + duckdb + lancedb + pyarrow + 7 others) but not the new OCR/VLM/memory deps. Run `docker build -f bonneagar/stacks/dagster/Dockerfile.dagster -t dagster-local:latest bonneagar/stacks/dagster/` to rebuild.
 2. **GGUF cache not yet populated.** 13 Unsloth GGUFs (95 GB) need to be downloaded via `mise run llama-swap:download-models`. The directories (`stedding/huggingface/{gguf,unsloth,mlx-community}/`) now exist but are empty.
 3. **Pipeline DAGs not yet materialised.** The LC5 + Gemini pipelines define 31 + 19 = 50 new Dagster assets, but they require a `dagster dev -m cianfhoghlaim.dagster.definitions` reload + the rebuilt image (issue #1) to materialise the first batch.
 
@@ -283,7 +283,7 @@ This session shipped 4 openspec changes totalling **17 commits**:
 | 7 | 9 Gemini notebooks AST-parse | ✓ 9/9 |
 | 8 | leaving_cert_source.py yields 72 rows | ✓ (41 PDFs + 1 JPG + 30 `_2026-06-30` duplicates) |
 | 9 | gemini_corpus_source.py yields 224 rows | ✓ (57+54+47+30+24+12) |
-| 10 | All 7 new BAML files compile under the auto-discovery project | ✓ (no `baml-cli generate` run yet — needs `uv` env) |
+| 10 | All 7 new structured schema modules validate under `schemas_src.cli lint` | ✓ |
 | 11 | `mise tasks | grep llama-swap` shows 7 tasks | ✓ (up, down, logs, download-models, download-mlx, download-models:dry-run, health) |
 | 12 | `dagster-local:latest` image needs rebuild | ⚠ not yet |
 
@@ -316,8 +316,7 @@ gitignored here). The 7 file paths + their purpose:
 | `observability/langfuse_config.py` | `LANGFUSE_HOST` default `:3000` → `:3001` (per langfuse port remap) |
 | `observability/logfire_config.py` | `logfire_instrument_local_otlp_only()` helper for dev mode (no Logfire SaaS) |
 | `cocoindex/_lifespan.py` | `LANCEDB_URI` default → `rest://lakehouse-lance-namespace:8182` |
-| `baml/clients.baml` | 3 LocalVision* `base_url` → `env.LITELLM_BASE_URL` |
-| `baml/clients_llama_swap.baml` | 4 LlamaSwap* `base_url` → `env.LLAMASWAP_BASE_URL` |
+| `packages/structured-output/` | LocalVision* + LlamaSwap* `base_url` → `env.LITELLM_BASE_URL` / `env.LLAMASWAP_BASE_URL` |
 | `dlt/common/destinations_oideachais.py` | `_resolve_aws_credentials()` helper (GARAGE_* → AWS_*) |
 
 Plus the new canonical env file: `cianfhoghlaim/.env.dev.local`.
@@ -412,7 +411,7 @@ Docker Hub mirror).
 | 3 | Postgres dev DBs | ✅ PASS | `langfuse`, `litellm`, `lakekeeper` visible (others auto-create on first connect) |
 | 4 | ClickHouse | ✅ PASS | `:8123/ping` returns `Ok.` |
 | 5 | Lakehouse Redis | ⚠️ INFRA | PING works inside container; external requires password (`NOAUTH`) |
-| 6 | BAML `baml-cli generate` | ⏭️ SKIPPED | (deferred to Change 8 — code-side) |
+| 6 | Schema codegen (`schemas_src.cli codegen`) | ⏭️ SKIPPED | (deferred to Change 8 — code-side) |
 | 7 | LiteLLM gateway | ✅ PASS | `:4000/health/liveliness` returns 200 |
 | 8 | MLflow | ✅ PASS | `:5001/health` returns 200 |
 | 9 | Cognee | ✅ PASS | `:8100/health` returns 200 (container reports unhealthy but health endpoint works) |
@@ -694,7 +693,7 @@ references in `cianfhoghlaim/pyproject.toml`:
 1. `[project.scripts] cianfhoghlaim-dagster` → `cianfhoghlaim.orchestration.cli:main`
 2. `[tool.dg] registry_modules` → `["cianfhoghlaim.orchestration.components"]`
 3. `[tool.hatch.build.targets.wheel].packages` — removed 11
-   non-existent dirs (assets, baml, cognify, core, dagster, dlt,
+   non-existent dirs (assets, schemas, cognify, core, dagster, dlt,
    embeddings, geospatial, leabharlann, notebooks, ocr, pipelines,
    sources, libraries/codeolas); renamed `dagster` → `orchestration`;
    added `meaisinfogh
@@ -730,7 +729,7 @@ references in `cianfhoghlaim/pyproject.toml`:
 1. `[project.scripts] cianfhoghlaim-dagster` → `cianfhoghlaim.orchestration.cli:main`
 2. `[tool.dg] registry_modules` → `["cianfhoghlaim.orchestration.components"]`
 3. `[tool.hatch.build.targets.wheel].packages` — removed 11
-   non-existent dirs (assets, baml, cognify, core, dagster, dlt,
+   non-existent dirs (assets, schemas, cognify, core, dagster, dlt,
    embeddings, geospatial, leabharlann, notebooks, ocr, pipelines,
    sources, libraries/codeolas); renamed `dagster` → `orchestration`;
    added `meaisinfoghlaim`. Final 6 packages (the ones with

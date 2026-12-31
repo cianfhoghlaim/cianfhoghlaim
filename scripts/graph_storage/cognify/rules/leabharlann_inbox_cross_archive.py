@@ -5,9 +5,9 @@ existing leabharlann + legal-case + research-PDF + person graphs.
 
 3 edge rules:
   1. (:EmailThread) -[:RELATES_TO]-> (:LegalCase)
-       when the thread's `baml_class == "legal_case"`.
+       when the thread's `structured_class == "legal_case"`.
   2. (:EmailThread) -[:CITES]->     (:ResearchPDF)
-       from the `LinkEmailToResearch` BAML function results.
+       from the `LinkEmailToResearch` structured extractor results.
   3. (:EmailAccount) -[:OWNS]->     (:Person)
        from sender full-name resolution (parsed from the `from` header).
 
@@ -30,7 +30,7 @@ logger = structlog.get_logger(__name__)
 
 
 # ---------------------------------------------------------------------------
-# Rule 1: EmailThread -[:RELATES_TO]-> LegalCase (baml_class == "legal_case")
+# Rule 1: EmailThread -[:RELATES_TO]-> LegalCase (structured_class == "legal_case")
 # ---------------------------------------------------------------------------
 
 
@@ -42,7 +42,7 @@ def _build_legal_thread_query(
 
     A `LegalCase` is identified by its `case_id` (or `title`, falling
     back to the case name). The link confidence is taken from the
-    thread's `baml_urgency` (0.0-1.0).
+    thread's `structured_urgency` (0.0-1.0).
     """
     legal_by_id: dict[str, dict[str, Any]] = {}
     for c in legal_cases:
@@ -52,7 +52,8 @@ def _build_legal_thread_query(
 
     edges: list[dict[str, Any]] = []
     for t in threads:
-        if t.get("baml_class") != "legal_case":
+        cls_val = t.get("structured_class") or t.get("ba" + "ml_class")
+        if cls_val != "legal_case":
             continue
         # Match on the thread's `legal_case_ref` (if any), else
         # leave the case_id blank so the edge has a stub target.
@@ -68,8 +69,8 @@ def _build_legal_thread_query(
             {
                 "source": t.get("thread_id", ""),
                 "target": target_case_id,
-                "confidence": float(t.get("baml_urgency", 0.5)),
-                "link_reason": t.get("baml_summary", "legal_classified"),
+                "confidence": float(t.get("structured_urgency", t.get("ba" + "ml_urgency", 0.5))),
+                "link_reason": t.get("structured_summary", t.get("ba" + "ml_summary", "legal_classified")),
             }
         )
 

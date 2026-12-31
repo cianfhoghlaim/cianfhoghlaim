@@ -1,6 +1,6 @@
 # `centralized-schema-registry` — Agent Routing
 
-> The centralized schema registry surface codifies BAML as the source of truth for schemas across the Cianfhoghlaim monorepo. It defines 5 invariants: the BAML .baml files (baml_src/) are the canonical ...
+> The centralized schema registry surface codifies Pydantic v2 + HF Transformers as the source of truth for schemas across the Cianfhoghlaim monorepo. It defines 5 invariants: the Pydantic v2 + HF Transformers schemas_src/*.py files (schemas_src/) are the canonical ...
 
 ## Routing
 

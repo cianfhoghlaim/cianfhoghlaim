@@ -57,7 +57,7 @@ class CrossQualificationTopicAligner:
         # 1. Find common concepts between topic_a + topic_b
         # by looking up the bilingual_registry for concepts in either topic.
         # (Simplified heuristic for Plan 3 v1; a real implementation would
-        # use BAML ExtractCrossLinguisticConcept + topic embedding similarity.)
+        # use Pydantic v2 ExtractCrossLinguisticConcept + topic embedding similarity.)
         concepts_a = self.bilingual_registry.get(jurisdiction_a, qualification_a.value)
         concepts_b = self.bilingual_registry.get(jurisdiction_b, qualification_b.value)
         common_pairs = []

@@ -11,7 +11,7 @@
 | [Statistical Inference, Regression & Comparative Analytics](#statistical-inference-and-modelling) | 69 | 43 | `agents/adk/tools/party_discourse_statistics.py`, `agents/adk/tools/british_isles_party_analytics.py`, `motherduck/`, `notebooks/` | `duckdb`, `ibis`, `marimo`, `ragas` |
 | [Dynamical Systems, Numerical Methods & Simulation](#dynamical-systems-and-simulation) | 256 | 109 | `sruth/tuatha/`, `sruth/cianchosaint/`, `notebooks/`, `dlt_sources/geospatial/` | `tuatha`, `duckdb`, `marimo` |
 | [Complex Networks, Graph Theory & Knowledge Graphs](#networks-and-knowledge-graphs) | 87 | 43 | `cocoindex_flows/`, `orchestration/defs/3_model_lifecycle/`, `agents/adk/`, `sruth/tuatha/` | `memgraph`, `graphiti`, `cognee`, `falkordb`, `agent-memory-systems` |
-| [OCR, Handwriting Recognition & Document AI (Zotero)](#ocr-htr-and-document-ai) | 15 | 14 | `meaisinfhoghlaim/`, `baml_src/`, `dlt_sources/british_isles/`, `orchestration/defs/2_materials/` | `baml`, `tuatha-asset-generation`, `centralized-registry` |
+| [OCR, Handwriting Recognition & Document AI (Zotero)](#ocr-htr-and-document-ai) | 15 | 14 | `meaisinfhoghlaim/`, `schemas_src/`, `dlt_sources/british_isles/`, `orchestration/defs/2_materials/` | `structured-output`, `tuatha-asset-generation`, `centralized-registry` |
 | [Irish, Celtic & Low-Resource NLP (Zotero)](#irish-and-low-resource-nlp) | 42 | 42 | `sruth/ciancheiltis/`, `sruth/tuatha/`, `dlt_sources/british_isles/` | `cianfhoghlaim-nua-v6-era`, `unsloth`, `huggingface` |
 | [LLM Systems, Agents, RAG & General CS Literature (Zotero)](#llm-systems-agents-and-federated) | 106 | 104 | `agents/adk/`, `cocoindex_flows/`, `dlt_sources/`, `observability/` | `google-adk`, `cocoindex`, `ragas`, `mlflow`, `langfuse` |
 
@@ -482,8 +482,8 @@ Complex network topology, centrality, community structure (CS4423), graph algori
 
 Academic literature on handwritten text recognition (HTR), layout understanding, multimodal VLMs, and structured exam/PDF extraction.
 
-- **Informs:** `meaisinfhoghlaim/`, `baml_src/`, `dlt_sources/british_isles/`, `orchestration/defs/2_materials/`
-- **Skills:** `baml`, `tuatha-asset-generation`, `centralized-registry`
+- **Informs:** `meaisinfhoghlaim/`, `schemas_src/`, `dlt_sources/british_isles/`, `orchestration/defs/2_materials/`
+- **Skills:** `structured-output`, `tuatha-asset-generation`, `centralized-registry`
 - **Source modules:** `zotero`
 
 | File | Local Copy | Source Collection | Type | Size (KB) | Year |

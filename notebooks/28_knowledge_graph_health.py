@@ -8,7 +8,7 @@ A marimo notebook surfacing Cognee ingestion timestamps for the
 3. Junior Cycle
 4. Senior Cycle (Leaving Cert)
 5. Cross-stage (the 8 EDGE_DEFINITIONS)
-6. BAML schemas (sourced from the baml_schemas_sensor)
+6. Pydantic v2 schemas (sourced from the structured_schemas_sensor)
 7. Agent definitions (sourced from the agent_definitions_sensor)
 8. Skill metadata (sourced from the skills_sensor)
 
@@ -44,7 +44,7 @@ def _(mo):
         **Sources:**
         - Aistear / Primary / JC / SC: cognify adapters in `scripts/graph_storage/cognify/cognee_integration/`
         - Cross-stage: `cross_stage_cognify.py` + the 8 `EDGE_DEFINITIONS`
-        - BAML schemas: `cognee_ingest_baml_schemas.py` (sensors per C2)
+        - Pydantic v2 schemas: `cognee_ingest_structured_schemas.py` (sensors per C2)
         - Agent definitions: `cognee_ingest_agent_definitions.py` (sensors per C2)
         - Skill metadata: `cognee_ingest_skills.py` (sensors per C2)
         """
@@ -59,7 +59,7 @@ def _():
 
     DATASETS = [
         "aistear", "primary", "junior_cycle", "senior_cycle",
-        "cross_stage", "baml_schemas", "agent_definitions", "agent_skills",
+        "cross_stage", "structured_schemas", "agent_definitions", "agent_skills",
     ]
 
     async def _get_timestamps():

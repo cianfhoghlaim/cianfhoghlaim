@@ -237,15 +237,15 @@ def test_palette_css_variables(sample_palette: dict) -> None:
 
 
 # ---------------------------------------------------------------------------
-# BAML extraction stub
+# Pydantic v2 extraction stub
 # ---------------------------------------------------------------------------
 
 
 def test_extract_source_palette_from_pdf_stub(tmp_themes_dir: object) -> None:
-    """The BAML extraction stub returns the canonical ``status=stub`` payload.
+    """The Pydantic v2 extraction stub returns the canonical ``status=stub`` payload.
 
     Per the theming module: in production this delegates to the
-    BAML ``ExtractSourcePalette`` function (which uses the 4-path
+    Pydantic v2 ``ExtractSourcePalette`` function (which uses the 4-path
     OCR/VLM ensemble). In the stub, the function returns a dict
     with ``status="stub"`` + the echoed ``pdf_path`` / ``source_name``.
     """

@@ -10,7 +10,7 @@
 type: orchestration.components.JuniorCycleShortCourseComponent
 
 attributes:
-  baml_function: ExtractJCShortCourse
+  structured_function: ExtractJCShortCourse
   source_asset: 1_ingestion_curriculum_jc/ireland/education/junior_cycle_short_courses
   partition_strategy: by_short_course
   asset_check_kind: row_count

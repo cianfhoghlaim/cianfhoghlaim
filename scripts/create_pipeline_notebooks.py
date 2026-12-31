@@ -5,7 +5,7 @@ R7.2: pdf_ocr_model_comparison.py
 R7.3: pdf_extraction_quality.py
 R7.4: pdf_processing_benchmark.py
 R7.5: irish_extraction_quality.py
-R7.6: baml_drift_audit.py
+R7.6: schema_drift_audit.py
 R7.7: dlt_pipeline_overview.py
 R7.8: cocoindex_embedding_coverage.py
 R7.9: cianfhoghlaim_mmo_progress.py
@@ -94,7 +94,7 @@ def __():
 
 @app.cell
 def __():
-    """Run Ragas eval comparing the 5 OCR converters' output against the ground-truth BAML extraction."""
+    """Run Ragas eval comparing the 5 OCR converters' output against the ground-truth Pydantic v2 extraction."""
     from cianfhoghlaim.meaisinfhoghlaim.evaluation.ragas_pipeline import run_ragas_eval
     return run_ragas_eval,
 
@@ -125,7 +125,7 @@ def __():
 
 @app.cell
 def __():
-    """Benchmark the 5 OCR converters + the BAML extraction pipeline on a 10-PDF sample."""
+    """Benchmark the 5 OCR converters + the Pydantic v2 extraction pipeline on a 10-PDF sample."""
     from cianfhoghlaim.meaisinfhoghlaim.evaluation.compare import compare_runtime
     return compare_runtime,
 
@@ -166,12 +166,12 @@ if __name__ == "__main__":
 ''',
     ),
     (
-        "baml_drift_audit.py",
+        "schema_drift_audit.py",
         "observability",
         '''#!/usr/bin/env python3
-"""Audit all BAML functions vs actual usage in dlt/, dagster/, cocoindex/, agents/.
+"""Audit all Pydantic v2 functions vs actual usage in dlt/, dagster/, cocoindex/, agents/.
 
-Per R7.6: BAML drift audit.
+Per R7.6: Pydantic v2 drift audit.
 """
 import marimo
 
@@ -187,9 +187,9 @@ def __():
 
 @app.cell
 def __():
-    """Compare the 250+ BAML functions in baml/education/ + baml/celtic/ + baml/processing/ against actual usages found via ccc search."""
+    """Compare the 250+ Pydantic v2 functions in structured/education/ + structured/celtic/ + structured/processing/ against actual usages found via ccc search."""
     import ccc
-    # Pseudocode: for each BAML function, count callers
+    # Pseudocode: for each Pydantic v2 function, count callers
     return ccc,
 
 

@@ -1,7 +1,7 @@
 # european-nations-ukraine-pipeline Specification
 
 ## Purpose
-The Ukraine pipeline surface provides British-Isles parity per-subject depth for the Cianfhoghlaim monorepo. It defines 12 invariants: the canonical european_nations/ukraine/ directory path, the ZNO (ЗНО) national testing curriculum, the NMT (НМТ) university admission pipeline, the Ukrainian + Russian + English language handling, the per-subject (11 LC subjects + 9 ZNO subjects) coverage matrix, the per-region sub-state convention (24 oblasts + Crimea + Kyiv), the per-grade (primary + secondary + lyceum) source mapping, the cross-corpus knowledge graph edges, the BAML extraction templates for Ukrainian-language syllabi, the cognitive layer rules for Ukrainian history + literature, the marimo notebook convention, and the public-data integration with the Ukrainian Ministry of Education.
+The Ukraine pipeline surface provides British-Isles parity per-subject depth for the Cianfhoghlaim monorepo. It defines 12 invariants: the canonical european_nations/ukraine/ directory path, the ZNO (ЗНО) national testing curriculum, the NMT (НМТ) university admission pipeline, the Ukrainian + Russian + English language handling, the per-subject (11 LC subjects + 9 ZNO subjects) coverage matrix, the per-region sub-state convention (24 oblasts + Crimea + Kyiv), the per-grade (primary + secondary + lyceum) source mapping, the cross-corpus knowledge graph edges, the Pydantic v2 Structured Output extraction templates for Ukrainian-language syllabi, the cognitive layer rules for Ukrainian history + literature, the marimo notebook convention, and the public-data integration with the Ukrainian Ministry of Education.
 
 ## Requirements
 
@@ -138,9 +138,9 @@ of the 6 pilot countries, totalling 30 DLT sources.
 
 ### Requirement: Per-nation curriculum extraction
 
-The system MUST provide a BAML extraction function
+The system MUST provide a Pydantic v2 Structured Output extraction function
 `ExtractNationCurriculumSpec(country_code, language, text) -> NationCurriculumSpec`
-at `baml/european_nations/<iso3>/education.baml` that
+at `structured-output/european_nations/<iso3>/education.py` that
 extracts the canonical per-nation curriculum specification from any
 national education document.
 
@@ -148,7 +148,7 @@ national education document.
 
 - **WHEN** the Ukrainian education DLT source yields a new
   curriculum framework document
-- **THEN** the L2 BAML extraction asset MUST call
+- **THEN** the L2 Pydantic v2 Structured Output extraction asset MUST call
   `b.ExtractNationCurriculumSpec(country_code="ukr", language=<lang>,
    text=<text>)`
 - **AND** the resulting `NationCurriculumSpec` MUST carry
@@ -157,15 +157,15 @@ national education document.
 
 ### Requirement: Per-nation law extraction
 
-The system MUST provide a BAML extraction function
+The system MUST provide a Pydantic v2 Structured Output extraction function
 `ExtractNationStatute(country_code, language, text) -> NationStatute`
-at `baml/european_nations/<iso3>/law.baml` that extracts
+at `structured-output/european_nations/<iso3>/law.py` that extracts
 the canonical per-nation statute record.
 
 #### Scenario: A French statute is extracted
 
 - **WHEN** the French law DLT source yields a new Légifrance statute
-- **THEN** the L2 BAML extraction asset MUST call
+- **THEN** the L2 Pydantic v2 Structured Output extraction asset MUST call
   `b.ExtractNationStatute(country_code="fra", language="fr",
    text=<text>)`
 - **AND** the resulting `NationStatute` MUST carry `nor` (the
@@ -174,16 +174,16 @@ the canonical per-nation statute record.
 
 ### Requirement: Per-nation medicine extraction
 
-The system MUST provide a BAML extraction function
+The system MUST provide a Pydantic v2 Structured Output extraction function
 `ExtractNationHealthGuidance(country_code, language, text) -> NationHealthGuidance`
-at `baml/european_nations/<iso3>/medicine.baml` that
+at `structured-output/european_nations/<iso3>/medicine.py` that
 extracts the canonical per-nation public-health guidance.
 
 #### Scenario: A German RKI guidance is extracted
 
 - **WHEN** the German medicine DLT source yields a new RKI
   epidemiological bulletin
-- **THEN** the L2 BAML extraction asset MUST call
+- **THEN** the L2 Pydantic v2 Structured Output extraction asset MUST call
   `b.ExtractNationHealthGuidance(country_code="deu", language="de",
    text=<text>)`
 - **AND** the resulting `NationHealthGuidance` MUST carry
@@ -214,7 +214,7 @@ The system MUST provide:
 - 1 MotherDuck Dive: `eu_nation_curriculum_matrix` — cross-nation
   curriculum coverage matrix for the 6 pilot countries
 - 1 daily MotherDuck Flight: `eu_nation_daily_sync_flight` — daily
-  BAML backfill for the 30 per-nation sources
+  Pydantic v2 Structured Output backfill for the 30 per-nation sources
 
 #### Scenario: A new Ukrainian curriculum row lands
 
@@ -238,8 +238,8 @@ Per-country depth requires:
   `dlt/european_nations/<iso3>/education/subjects/<subject>.py`
 - 5 baseline DLT sources (1 per canonical domain) at
   `dlt/european_nations/<iso3>/{law,medicine,statistics,government}/`
-- 3 BAML files at
-  `baml/european_nations/<iso3>/{education,law,medicine}.baml`
+- 3 Pydantic v2 Structured Output files at
+  `structured-output/european_nations/<iso3>/{education,law,medicine}.py`
   with per-country extraction functions
 - 1 CocoIndex v1 App per nation (R1–R4 conformance)
 - 6 L1 + 1 L3 Dagster defs
@@ -255,8 +255,8 @@ Per-country depth requires:
 - **AND** the `european_nations_deu_education_embedding` CocoIndex v1
   App MUST embed every per-subject row into the shared LanceDB
   table `cianfhoghlaim.lc.european_nations.deu.education_chunks`
-- **AND** the 3 BAML files at
-  `baml/european_nations/deu/{education,law,medicine}.baml` MUST
+- **AND** the 3 Pydantic v2 Structured Output files at
+  `structured-output/european_nations/deu/{education,law,medicine}.py` MUST
   define `ExtractDEU<Domain>Document(germany, language, text)`
   functions
 
@@ -273,14 +273,14 @@ appearing first.
 - **THEN** the `language` partition MUST list
   `["nl", "fr", "de"]` (Dutch primary + French + German)
 - **AND** the per-subject sources MUST honour all 3 languages
-- **AND** the BAML extraction functions MUST carry the same
+- **AND** the Pydantic v2 Structured Output extraction functions MUST carry the same
   3-language partition
 
 ### Requirement: UK GCSE and Ireland Leaving Certificate Ukrainian Harmonization
 
 The system MUST cross-reference and harmonize Ukrainian language curriculum standards between the Republic of Ireland (State Examinations Commission Subject 570) and the United Kingdom (AQA GCSE Ukrainian qualification):
 
-1. The `UkraineEducationDocument` BAML schema MUST support cross-referencing UK GCSE Modern Foreign Language criteria (listening, speaking, reading, writing) and Irish Leaving Certificate Ordinary & Higher Level rubrics.
+1. The `UkraineEducationDocument` Pydantic v2 Structured Output schema MUST support cross-referencing UK GCSE Modern Foreign Language criteria (listening, speaking, reading, writing) and Irish Leaving Certificate Ordinary & Higher Level rubrics.
 2. Ingestion pipelines MUST process both the SEC deferred exam paper (`LC570ALP000EV.pdf`) and upstream AQA/DfE specification releases.
 3. Formative assessment items MUST be generated trilingually (`uk`, `en`, `ga`).
 

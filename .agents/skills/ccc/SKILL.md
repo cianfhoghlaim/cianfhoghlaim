@@ -251,7 +251,7 @@ flow = Flow("visual_docs")
 **CCC + Cognee complementarity** is the key architectural
 insight: CCC searches code (returns implementation files);
 Cognee searches docs (returns architecture + patterns). An
-agent asking "find how BAML extraction is implemented" gets
+agent asking "find how Pydantic v2 + HF Transformers extraction is implemented" gets
 code from CCC and architecture from Cognee, then merges.
 
 **Performance**:
@@ -310,7 +310,7 @@ position):
 
 | Query | Top hit | Score |
 |:--|:--|--:|
-| "BAML extraction patterns for Irish education" | `docs/meaisínfhoghlaim/model-ecosystem.md` | 0.774 |
+| "Pydantic v2 + HF Transformers extraction patterns for Irish education" | `docs/meaisínfhoghlaim/model-ecosystem.md` | 0.774 |
 | "Dagster asset partition definition" | `docs/data_engineering/dagster-comprehensive.md` | 0.701 |
 | "Convex schema design" | `openspec/.../convex/schema/spec.md` (spec beats docs) | 0.721 |
 | "Firecrawl pipeline configuration" | `docs/old/...firecrawl-openapi-research.md` (dup w/ bonneagar, tuatha) | 0.688 |
@@ -349,7 +349,7 @@ duplicate content (Gap — 4+ copies), index size
 highest ROI, (3) deduplicate before consolidating (remove
 `docs/old/` + nested `docs/legacy/tuatha/agents/tuatha/` first), (4) create
 a `guides.yml` for cross-cutting concept guides
-("BAML extraction end-to-end", "Tuath MMO x402 payment
+("Pydantic v2 + HF Transformers extraction end-to-end", "Tuath MMO x402 payment
 flow"), (5) standardize on `--path docs/` for agent
 queries that need documentation context, (6) run
 `ccc index` after each major consolidation batch.

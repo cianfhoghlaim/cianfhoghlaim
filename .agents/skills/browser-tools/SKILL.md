@@ -160,7 +160,7 @@ are registered (per the `defs/browser/auth_assets.py` pattern).
   (v4 worktree split; bug fixes need 2 PRs)
 - The new Dagster Component: `cianfhoghlaim/assets/_cianfhoghlaim_dagster_defs/defs/browser/`
   (DltLoadCollectionComponent + crawl4ai_defs + firecrawl_defs + auth_defs)
-- The BAML extraction: `cianfhoghlaim/core/baml/_cianfhoghlaim_src/author_archive.baml`
+- The Pydantic v2 + HF Transformers extraction: `schemas_src/extractors/processing.py`
   (calls ScrapeStrategist for site map + bulk scrape)
 - The DAG asset groups that use this: `author_archive_assets.py`,
   `leabharlann_inbox_assets.py`, `croilar_cv_extraction.py`,

@@ -372,7 +372,7 @@ def _extract_marking_scheme_guidelines(doc_id: str, subnation: str, subject: str
         "title": title[:240],
         "total_marks": int(total_marks),
         "rubric_sections_json": json.dumps(headings or ["General Marking Principles"]),
-        "extraction_mode": "local_offline_baml_compatible",
+        "extraction_mode": "local_offline_pydantic_compatible",
         "extracted_at": datetime.now(UTC).isoformat(),
     }
 

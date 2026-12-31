@@ -2,7 +2,7 @@
 
 ## Purpose
 
-`cianchosaint-ragas-prompt-optimizer` provides the canonical RAGAS-driven prompt optimization + reward-hacking study + production-traffic loop for the politician BAML extraction. Mirrors cianfhoghlaim's `loop-lab-table/{03_optimize, 04_reward_hacking, 06_refuel}`:
+`cianchosaint-ragas-prompt-optimizer` provides the canonical RAGAS-driven prompt optimization + reward-hacking study + production-traffic loop for the politician Pydantic v2 Structured Output extraction. Mirrors cianfhoghlaim's `loop-lab-table/{03_optimize, 04_reward_hacking, 06_refuel}`:
 
 - **`adk optimize` (GEPA)** rewrites the agent's instruction from its own scored failures
 - **`reflection_minibatch_size=3`** drives the reflection loop

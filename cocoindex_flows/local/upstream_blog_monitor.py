@@ -5,7 +5,7 @@ The 13th CocoIndex v1 App in `cianfhoghlaim/cocoindex_flows/`. Consumes
 Firecrawl `monitor.page` webhook payloads (dropped by the n8n
 workflow at `engineering/n8n/workflows/upstream-blog-monitor.json`
 into a local mirror at `${OIDEACHAIS_UPSTREAM_PAYLOADS_ROOT:-stedding/upstream_blog_payloads/}`),
-runs BAML `ExtractBlogPostMetadata`, declares LanceDB rows in
+runs Pydantic v2 `ExtractBlogPostMetadata`, declares LanceDB rows in
 `upstream_blog_chunks` (HNSW on `embedding`), and declares
 FalkorDB nodes + edges in the `upstream_packages_graph` graph.
 
@@ -121,7 +121,7 @@ def evaluate_upstream_blog_system1_gate(
     noul_no_max: float = 0.30,
     noul_yes_min: float = 0.70,
 ) -> dict[str, Any]:
-    """Optional System-1 pre-gate before BAML ``ExtractBlogPostMetadata``.
+    """Optional System-1 pre-gate before Pydantic v2 ``ExtractBlogPostMetadata``.
 
     Evaluates ``is_substantive_release_or_api_change`` (tri-band ``noul``) and
     ``change_kind`` (``breaking_change | feature_release | benchmark | minor_edit``).
@@ -133,7 +133,7 @@ def evaluate_upstream_blog_system1_gate(
 
     if system1_gate_fn is None:
         return {
-            "admit_to_baml": True,
+            "admit_to_structured": True,
             "is_substantive_release_or_api_change": None,
             "change_kind": "unscreened",
             "zone_b_enforced": zone_b,
@@ -172,7 +172,7 @@ def evaluate_upstream_blog_system1_gate(
     admit = p_sub > noul_no_max
     escalated = noul_no_max < p_sub < noul_yes_min
     return {
-        "admit_to_baml": admit,
+        "admit_to_structured": admit,
         "is_substantive_release_or_api_change": round(p_sub, 4),
         "change_kind": change_kind,
         "zone_b_enforced": zone_b,
@@ -188,7 +188,7 @@ def evaluate_upstream_blog_system1_gate(
 
 @dataclass
 class UpstreamBlogChunk:
-    """One embedded chunk of a BAML-extracted upstream blog post."""
+    """One embedded chunk of a Pydantic v2-extracted upstream blog post."""
 
     id: int
     url_sha256: str
@@ -248,8 +248,8 @@ if COCOINDEX_AVAILABLE:
     def parse_firecrawl_payload(payload_json: str) -> dict[str, Any]:
         """Parse a Firecrawl `monitor.page` JSON payload.
 
-        Returns a flat dict compatible with BAML
-        `ExtractBlogPostMetadata`. The actual BAML call lives in
+        Returns a flat dict compatible with Pydantic v2
+        `ExtractBlogPostMetadata`. The actual Pydantic v2 call lives in
         `process_blog_payload`; this function is memoised on the
         raw JSON so we don't re-parse.
         """
@@ -273,7 +273,7 @@ if COCOINDEX_AVAILABLE:
         kg_db: Any,
         system1_gate_fn: Any = None,
     ) -> None:
-        """Read one JSONL payload, run optional System-1 gate + BAML extraction, declare graph + row."""
+        """Read one JSONL payload, run optional System-1 gate + Pydantic v2 extraction, declare graph + row."""
         try:
             raw = await file.read_text()
             parsed = parse_firecrawl_payload(raw)
@@ -287,7 +287,7 @@ if COCOINDEX_AVAILABLE:
                 source_path=file.file_path,
                 system1_gate_fn=system1_gate_fn,
             )
-            if not gate["admit_to_baml"]:
+            if not gate["admit_to_structured"]:
                 logger.info(
                     "upstream_blog_skipped_by_system1",
                     path=str(file.file_path),
@@ -296,20 +296,20 @@ if COCOINDEX_AVAILABLE:
                 )
                 return
 
-        # The BAML client is invoked via a subprocess wrapper in the
+        # The Pydantic v2 client is invoked via a subprocess wrapper in the
         # production deployment (the upstream_blog_monitor_ingest
-        # Dagster asset pre-extracts via the BAML CLI). For in-flow
+        # Dagster asset pre-extracts via the Pydantic v2 CLI). For in-flow
         # execution, we call the Python client directly.
         try:
-            from baml_client.sync_client import b as baml_sync  # type: ignore[import-not-found]
+            from schemas_src import extractors as structured_sync  # type: ignore[import-not-found]
 
-            meta = baml_sync.ExtractBlogPostMetadata(  # type: ignore[attr-defined]
+            meta = structured_sync.ExtractBlogPostMetadata(  # type: ignore[attr-defined]
                 content=parsed["markdown"] or parsed["summary"],
                 url=parsed["url"],
             )
         except ImportError:
             # Fallback: build a minimal metadata record from the
-            # parsed JSON so the App still runs even if BAML isn't
+            # parsed JSON so the App still runs even if Pydantic v2 isn't
             # generated yet (useful for CI conformance checks).
             from dataclasses import dataclass as _dc
             from dataclasses import field as _field

@@ -38,7 +38,7 @@ class GenerationConfig(Config):
 @asset(
     group_name="fibo_generation",
     description="Generate FIBO JSON configurations for curriculum concepts",
-    compute_kind="baml",
+    compute_kind="structured",
 )
 async def fibo_json_configs(
     context: AssetExecutionContext,
@@ -343,16 +343,16 @@ async def generated_images(
 # file present (the normal case), it falls back to a small hardcoded
 # SAMPLE_CONCEPTS dict ("Covalent Bonding", "Ionic Bonding", ...) baked
 # into the function itself. This asset closes that loop: it calls the
-# real `ExtractSyllabusDiagram` BAML function
-# (baml_src/british_isles/ireland/education/lc_extraction/
-# syllabus_diagram.baml) against the actual NCCA syllabus PDF text for a
+# real `ExtractSyllabusDiagram` Pydantic v2 function
+# (schemas_src/british_isles/ireland/education/lc_extraction/
+# syllabus_diagram.py) against the actual NCCA syllabus PDF text for a
 # subject, and turns each genuinely-detected diagram into a FIBO config
 # — never a fabricated concept.
 #
 # Per the 2026-08-08-lakehouse-extensive-hydration-v1 change:
 # `ExtractSyllabusDiagram` now accepts an optional `image: image[]?`
-# param (baml_src/british_isles/ireland/education/lc_extraction/
-# syllabus_diagram.baml), closing the gap this comment used to document
+# param (schemas_src/british_isles/ireland/education/lc_extraction/
+# syllabus_diagram.py), closing the gap this comment used to document
 # ("declared client BIEPV3Vision but takes no image parameter"). This
 # asset now renders the syllabus PDF's first few pages via
 # `meaisinfhoghlaim.document_factory.pdf_to_image_bridge` and passes
@@ -435,7 +435,7 @@ class SyllabusDiagramGenerationConfig(Config):
         "with genuinely extracted content for subjects with a real "
         "syllabus PDF in the corpus."
     ),
-    compute_kind="baml",
+    compute_kind="structured",
 )
 async def fibo_configs_from_syllabus_diagrams(
     context: AssetExecutionContext,
@@ -447,18 +447,18 @@ async def fibo_configs_from_syllabus_diagrams(
 
     Returns a materialised-but-empty result (0 configs, not a Failure)
     when the subject has no English-medium syllabus PDF, no extractable
-    text layer, or the BAML client isn't available — a subject with no
+    text layer, or the Pydantic v2 client isn't available — a subject with no
     diagrams (e.g. gaeilge, mostly prose) or an environment without
-    BAML configured is an expected, documented outcome, not an error.
+    Pydantic v2 configured is an expected, documented outcome, not an error.
     """
     try:
-        from baml_client import b  # type: ignore[import-not-found]
+        from schemas_src import extractors as b  # type: ignore[import-not-found]
     except ImportError:
         try:
-            from baml_client.sync_client import b  # type: ignore[import-not-found]
+            from schemas_src import extractors as b  # type: ignore[import-not-found]
         except ImportError:
             context.log.warning(
-                "fibo_configs_from_syllabus_diagrams: baml_client not importable; skipping"
+                "fibo_configs_from_syllabus_diagrams: structured_client not importable; skipping"
             )
             return MaterializeResult(metadata={"configs_generated": MetadataValue.int(0)})
 
@@ -496,11 +496,11 @@ async def fibo_configs_from_syllabus_diagrams(
     rendered_images = []
     try:
         from meaisinfhoghlaim.document_factory.pdf_to_image_bridge import (
-            pdf_page_to_baml_image,
+            pdf_page_to_image_input,
         )
 
         for page_number in range(1, image_page_count + 1):
-            img = pdf_page_to_baml_image(syllabus_pdf, page_number)
+            img = pdf_page_to_image_input(syllabus_pdf, page_number)
             if img is not None:
                 rendered_images.append(img)
     except ImportError:

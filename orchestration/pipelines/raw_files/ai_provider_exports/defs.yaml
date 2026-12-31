@@ -6,7 +6,7 @@
 #
 # Privacy & secrets contract:
 #   - Default privacy tier: `zero_egress_stedding` (fail-closed; never routed
-#     to MotherDuck, cloud BAML, or external APIs).
+#     to MotherDuck, cloud Pydantic v2, or external APIs).
 #   - Secrets (if any Phase 2 connectors are enabled): Infisical-only via
 #     `infisical://dev-baile/cianfhoghlaim/...` (no hardcoded credentials).
 #

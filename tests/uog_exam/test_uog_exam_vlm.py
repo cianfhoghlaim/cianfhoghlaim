@@ -54,21 +54,20 @@ def test_pdf_to_images_returns_empty_when_pymupdf_missing(monkeypatch, uog_fake_
     assert images == []
 
 
-def test_run_vlm_eval_returns_skip_when_baml_client_missing(monkeypatch, uog_fake_pdf):
-    """GIVEN the baml_client has not been generated
+def test_run_vlm_eval_returns_skip_when_structured_extractors_missing(monkeypatch, uog_fake_pdf):
+    """GIVEN schemas_src.extractors is unavailable
     WHEN run_vlm_eval is called
-    THEN it returns a `baml_client_missing` row, not raise."""
-    # Hide baml_client.
+    THEN it returns a `structured_client_missing` row, not raise."""
     import sys
 
-    monkeypatch.setitem(sys.modules, "baml_client", None)
-    # Force pdf_to_images to return something.
+    monkeypatch.setitem(sys.modules, "schemas_src.extractors", None)
+    monkeypatch.setitem(sys.modules, "schemas_src", None)
     monkeypatch.setattr(
         "dlt_sources.british_isles.republic_of_ireland.education.university.exam_papers.uog_exam_vlm.pdf_to_images",
         lambda *_, **__: [b"%PNG-fake"],
     )
     result = run_vlm_eval(uog_fake_pdf, module_code="CT516", academic_year=2023)
-    assert result["status"] == "baml_client_missing"
+    assert result["status"] == "structured_client_missing"
     assert result["module_code"] == "CT516"
 
 

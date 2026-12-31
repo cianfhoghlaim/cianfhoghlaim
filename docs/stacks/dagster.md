@@ -11,7 +11,7 @@ Runs on bunchloch as part of the lakehouse data plane (Dagster + DuckLake + Lanc
 ## Cross-references
 
 - **Ops**: `bonneagar/stacks/dagster/` (the 6-file GOLD_STANDARD)
-- **Code**: `cianfhoghlaim/<code-path>` (if any — see the linked Dagster assets / BAML schemas / DLT sources)
+- **Code**: `cianfhoghlaim/<code-path>` (if any — see the linked Dagster assets / Pydantic v2 schemas (`schemas_src/`) / DLT sources)
 - **IaC**: registered in `bonneagar/iac/komodo/deploy-stacks.ts` with tags `host:bunchloch` + `tier:data-engineering`
 - - **Pangolin**: `https://dagster.cianfhoghlaim.ie` (if exposed)
 

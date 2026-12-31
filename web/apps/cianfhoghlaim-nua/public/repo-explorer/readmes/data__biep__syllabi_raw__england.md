@@ -41,7 +41,7 @@ England education sources (per the Firecrawl MCP investigation):
 ## Existing DLT coverage
 
 England already has:
-- 6 BAML functions (`curriculum_syllabus` + `exam_paper_layout` + `marking_scheme` + 3 board-specific)
+- 6 Pydantic v2 + HF Transformers functions (`curriculum_syllabus` + `exam_paper_layout` + `marking_scheme` + 3 board-specific)
 - 3 CocoIndex Apps (aqa + ocr + edexcel)
 - 6 DLT sources (`education/england/british_isles/{gcse,a_level}/england_*_sources.py`)
 - 9 Dagster assets (`england_assets.py` + `generic_england_assets.py` + 3 aqa/ocr/edexcel/comparators subdirs)

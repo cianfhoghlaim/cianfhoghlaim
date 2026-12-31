@@ -42,7 +42,7 @@ Please delete options that are not relevant.
 
 Please describe the tests you ran to verify your changes:
 
-- [ ] `mise run lint` (Python + TypeScript + BAML + Markdown + YAML)
+- [ ] `mise run lint` (Python + TypeScript + Pydantic v2 + Markdown + YAML)
 - [ ] `mise run py:typecheck` (mypy + pyright on
       `gemini_hackathon/`)
 - [ ] `mise run turbo typecheck` (TypeScript on `web/` + `backend/`)
@@ -76,7 +76,7 @@ If this PR affects the 3-tier model policy, please describe:
 ## Checklist
 
 - [ ] My code follows the project's style guidelines (dignified
-      Python 3.11+, strict TypeScript ESM, BAML 0.223.0 syntax)
+      Python 3.11+, strict TypeScript ESM, Pydantic v2 0.223.0 syntax)
 - [ ] I have added tests that prove my fix / feature works
 - [ ] I have updated the relevant documentation (README,
       ARCHITECTURE, docs/)

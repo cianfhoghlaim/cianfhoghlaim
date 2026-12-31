@@ -11,7 +11,7 @@ Gemini Deep Research sub-corpora (224 PDFs):
 Pipeline stages (per openspec/changes/2026-07-03-gemini-6-corpus-pipeline/):
 
   Layer 1 (Ingestion):  6 per-corpus dlt assets
-  Layer 2 (Materials):  6 BAML extraction assets (1 per corpus)
+  Layer 2 (Materials):  6 Pydantic v2 extraction assets (1 per corpus)
   Layer 3 (Lifecycle):  6 cognify + 6 Graphiti streams + 1 cross-corpus graph
 
 Each PDF's `event_time` for the Graphiti stream is extracted from
@@ -25,15 +25,15 @@ from typing import Any
 from dagster import asset
 
 try:
-    from baml_client import b
-    BAML_AVAILABLE = True
+    from schemas_src import extractors as b
+    STRUCTURED_EXTRACTORS_AVAILABLE = True
 except ImportError:
-    BAML_AVAILABLE = False
+    STRUCTURED_EXTRACTORS_AVAILABLE = False
     b = None
 
 try:
     from dlt_sources.local.gemini_corpus_source import (
-        CORPUS_BAML_FUNCTIONS,
+        CORPUS_EXTRACTOR_FUNCTIONS,
         GEMINI_CORPORA,
         gemini_documents,
     )
@@ -41,7 +41,7 @@ try:
 except ImportError:
     DLT_AVAILABLE = False
     GEMINI_CORPORA = ("law", "medical", "politics", "culture", "technology", "other")
-    CORPUS_BAML_FUNCTIONS = {}
+    CORPUS_EXTRACTOR_FUNCTIONS = {}
     gemini_documents = None
 
 try:
@@ -59,8 +59,8 @@ except ImportError:
     Graphiti = None
 
 
-# The 6 corpora + their BAML function (must match CORPUS_BAML_FUNCTIONS)
-CORPUS_BAML_DEFAULT = {
+# The 6 corpora + their Pydantic v2 function (must match CORPUS_EXTRACTOR_FUNCTIONS)
+CORPUS_EXTRACTOR_DEFAULT = {
     "law": "ExtractLegalCaseProfile",
     "medical": "ExtractMedicalCaseProfile",
     "politics": "ExtractPoliticalTopicProfile",
@@ -119,28 +119,28 @@ def gemini_other_ingested(context) -> dict[str, Any]:
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Layer 2: BAML extraction (6 per-corpus assets)
+# Layer 2: Pydantic v2 extraction (6 per-corpus assets)
 # ─────────────────────────────────────────────────────────────────────────────
 
 
-def _make_corpus_baml_asset(corpus: str, baml_function: str):
+def _make_corpus_structured_asset(corpus: str, structured_function: str):
     @asset(
-        name=f"gemini_{corpus}_baml_extracted",
-        group_name=f"2_materials_gemini_baml_gemini_corpus_{corpus}",
-        description=f"BAML {baml_function} for the {corpus} corpus",
+        name=f"gemini_{corpus}_structured_extracted",
+        group_name=f"2_materials_gemini_structured_gemini_corpus_{corpus}",
+        description=f"Pydantic v2 {structured_function} for the {corpus} corpus",
     )
-    def gemini_baml_asset(context) -> dict[str, Any]:
-        if not BAML_AVAILABLE:
-            return {"rows": 0, "corpus": corpus, "baml_function": baml_function}
-        # Real call: b.<baml_function>(source_pdf=..., corpus=corpus, jurisdiction=...)
-        return {"rows": 0, "corpus": corpus, "baml_function": baml_function}
-    gemini_baml_asset.__name__ = f"gemini_{corpus}_baml_extracted"
-    return gemini_baml_asset
+    def gemini_structured_asset(context) -> dict[str, Any]:
+        if not STRUCTURED_EXTRACTORS_AVAILABLE:
+            return {"rows": 0, "corpus": corpus, "structured_function": structured_function}
+        # Real call: b.<structured_function>(source_pdf=..., corpus=corpus, jurisdiction=...)
+        return {"rows": 0, "corpus": corpus, "structured_function": structured_function}
+    gemini_structured_asset.__name__ = f"gemini_{corpus}_structured_extracted"
+    return gemini_structured_asset
 
 
-# Generate the 6 BAML extraction assets
-for _corpus, _fn in CORPUS_BAML_DEFAULT.items():
-    globals()[f"gemini_{_corpus}_baml_extracted"] = _make_corpus_baml_asset(_corpus, _fn)
+# Generate the 6 Pydantic v2 extraction assets
+for _corpus, _fn in CORPUS_EXTRACTOR_DEFAULT.items():
+    globals()[f"gemini_{_corpus}_structured_extracted"] = _make_corpus_structured_asset(_corpus, _fn)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -194,7 +194,7 @@ def gemini_other_cognified(context) -> dict[str, Any]:
 def gemini_cross_corpus_graphiti_stream(context) -> dict[str, Any]:
     """Cross-corpus Graphiti temporal stream — 6 corpora merged.
 
-    `event_time` is extracted from each PDF's prose via BAML
+    `event_time` is extracted from each PDF's prose via Pydantic v2
     TimelineEvent (NOT from file mtime) per the user decision
     "PDF content only".
 
@@ -202,5 +202,5 @@ def gemini_cross_corpus_graphiti_stream(context) -> dict[str, Any]:
     Edges: MENTIONS, IN_JURISDICTION, CITES_STATUTE, OCCURRED_AT
     """
     if not GRAPHITI_AVAILABLE:
-        return {"episodes": 0, "corpora": len(CORPUS_BAML_DEFAULT)}
-    return {"episodes": 0, "corpora": len(CORPUS_BAML_DEFAULT)}
+        return {"episodes": 0, "corpora": len(CORPUS_EXTRACTOR_DEFAULT)}
+    return {"episodes": 0, "corpora": len(CORPUS_EXTRACTOR_DEFAULT)}

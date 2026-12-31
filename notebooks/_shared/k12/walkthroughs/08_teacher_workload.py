@@ -41,7 +41,7 @@ def _intro() -> None:
         - `openspec/changes/2026-09-23-k12-teacher-student-pipeline-v1/specs/`
         - `openspec/changes/2026-09-23-uog-tertiary-real-data-upgrade-v1/specs/cianfhoghlaim-tertiary-pipeline/spec.md`
         - `.agents/skills/uoa-tertiary-pipeline/SKILL.md`
-        - `baml_src/british_isles/ireland/education/stages/aistear.baml`
+        - `schemas_src/british_isles/ireland/education/stages/aistear.py`
         - `cocoindex_flows/british_isles/ireland/education/_shared.py`
         """
     )

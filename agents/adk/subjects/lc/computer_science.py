@@ -11,7 +11,7 @@ match the canonical 13 actions emitted by the codegen pipeline
 (Phase 7, scripts/schema-codegen/copilotkit-actions.ts).
 
 The agent wires through:
-- BAML extraction: ExtractCurriculumSyllabus(text, subject='computer_science')
+- Pydantic v2 extraction: ExtractCurriculumSyllabus(text, subject='computer_science')
 - CocoIndex v1 app: ireland_lc_computer_science_untiered_en_embedding
 - DLT source: ireland_lc_extractions (from Phase 5)
 - per-subject marimo notebook: notebooks/lc/computer_science.py (Phase 9)
@@ -55,7 +55,7 @@ computer_science_agent = SubjectAgentBase(
     spec_code="",
     languages=("en", "ga"),
     board="",
-    baml_function="ExtractCurriculumSyllabus(text, subject='computer_science')",
+    structured_function="ExtractCurriculumSyllabus(text, subject='computer_science')",
     cocoindex_app="ireland_lc_computer_science_untiered_en_embedding",
     notebook_path="notebooks/lc/computer_science.py",
     web_integration={

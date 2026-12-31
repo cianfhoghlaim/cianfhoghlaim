@@ -12,7 +12,7 @@ Reads `data/ireland/ncca_policy/INDEX.yaml` (the canonical NCCA policy
 corpus) and renders one card per document with the title, blurb, and a
 deep-link to the PDF. Click the citation marker button to scroll to
 the stub citation marker — the real per-page anchor ships when
-Lane A's `baml_extracts/education/ExtractPolicyCitation.baml` lands.
+Lane A's `schemas_src/education/ExtractPolicyCitation.py` lands.
 """
 
 import marimo
@@ -120,7 +120,7 @@ def _cards(mo, docs) -> None:
 def _marker_button(mo) -> None:
     # The button is rendered inside each card; clicking it just scrolls
     # the browser to the matching `id` (set on the <article>). Real
-    # citation markers (per-page) land with ExtractPolicyCitation.baml.
+    # citation markers (per-page) land with ExtractPolicyCitation.py.
     mo.md(
         """
         ---
@@ -128,7 +128,7 @@ def _marker_button(mo) -> None:
 
         Each card's **Citation marker** button is a placeholder — it
         scrolls to the card itself (the `id` on the `<article>`). When
-        Lane A's `baml_extracts/education/ExtractPolicyCitation.baml`
+        Lane A's `schemas_src/education/ExtractPolicyCitation.py`
         ships, the button will scroll to the specific page anchor
         (e.g. `#SC-L1-L2-Programme-Statement.pdf:page=12`).
         """

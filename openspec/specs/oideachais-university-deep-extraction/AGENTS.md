@@ -1,6 +1,6 @@
 # `oideachais-university-deep-extraction` — Agent Routing
 
-> The oideachais university deep-extraction surface covers the per-university website deep extraction (BAML + DLT + Dagster + CocoIndex v1 + marimo + Cognee cross-archive) — the reusable template for an...
+> The oideachais university deep-extraction surface covers the per-university website deep extraction (Pydantic v2 + HF Transformers + DLT + Dagster + CocoIndex v1 + marimo + Cognee cross-archive) — the reusable template for an...
 
 ## Routing
 

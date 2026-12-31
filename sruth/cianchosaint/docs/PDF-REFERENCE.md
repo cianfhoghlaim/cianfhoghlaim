@@ -142,8 +142,8 @@ user asks:
 - *"How does HMGCC Co-Creation work?"*
 - *"What is the OFFICIAL classification for HMGCC challenge briefs?"*
 
-The BAML extraction function `ExtractPDFReference` (see
-`baml_src/cianchosaint/processing/pdf_reference_extraction.baml`)
+The Pydantic v2 + HF Transformers extraction function `ExtractPDFReference` (see
+`schemas_src/cianchosaint/processing/pdf_reference_extraction.py`)
 ingests the PDF text and emits a typed `PDFReference` record. The
 `pdf_reference_search` FunctionTool (see
 `agents/cianchosaint/tools/pdf_reference_search.py`) lets the AG-UI
@@ -155,7 +155,7 @@ The PDF is **OFFICIAL** UK government material. It is **NOT** an
 OSINT-allowlisted source for live ingestion (DLT sources must be in
 `dlt_sources/cianchosaint/common/osint_allowlist.yaml`). The PDF is
 used as a **reference doc only** — the per-source policy aggregator
-caches the BAML extraction for analyst cross-referencing.
+caches the Pydantic v2 + HF Transformers extraction for analyst cross-referencing.
 
 The cianchosaint platform itself remains BUSL-1.1 v2 (per
 `LICENSE.md`); the HMGCC PDF is publicly accessible at

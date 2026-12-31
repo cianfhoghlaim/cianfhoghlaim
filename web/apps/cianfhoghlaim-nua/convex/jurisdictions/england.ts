@@ -6,7 +6,7 @@
  * jurisdiction subject_spec tables are added to the canonical Convex
  * schema in `web/apps/cianfhoghlaim-nua/convex/schema.ts`. The
  * extracted `<Jur>SubjectSpec` rows come from the per-jurisdiction
- * BAML extractors:
+ * Pydantic v2 extractors:
  *
  * - england_subject_specs        → b.ExtractEnglandSubjectSpec
  * - wales_subject_specs          → b.ExtractWalesSubjectSpec
@@ -23,7 +23,7 @@
  *
  * The create mutation (`england_subject_specs:create`) is the entry
  * point called from Python via `convex.ConvexClient.mutation(...)` in
- * `orchestration/defs/2_materials/_base/jurisdiction_baml_extractor.py`.
+ * `orchestration/defs/2_materials/_base/jurisdiction_structured_extractor.py`.
  */
 
 import { defineTable, type GenericDataModel, type GenericMutationCtx } from "convex/server";

@@ -9,11 +9,16 @@ from meaisinfhoghlaim.models.routing import (
     IRISH_TEXT_MODEL,
     ROUTING_TABLE,
     RoutingConfig,
-    get_baml_client,
     get_model_name,
     list_supported_routes,
     route_language,
 )
+
+
+def get_structured_client(source_group: str, language: str) -> str:
+    """Return the structured-output client name for a (source_group, language) pair."""
+    return f"{route_language(source_group, language).client}Client"
+
 
 __all__ = [
     "DEFAULT_OCR_MODEL",
@@ -22,8 +27,8 @@ __all__ = [
     "IRISH_TEXT_MODEL",
     "ROUTING_TABLE",
     "RoutingConfig",
-    "get_baml_client",
     "get_model_name",
+    "get_structured_client",
     "list_supported_routes",
     "route_language",
 ]

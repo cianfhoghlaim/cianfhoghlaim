@@ -1,7 +1,7 @@
-"""English typed BAML schema exports (`subjects/english/schema.py`)."""
+"""English typed Pydantic v2 schema exports (`subjects/english/schema.py`)."""
 from __future__ import annotations
 
-from .._baml_schema_base import build_subject_schema_exports
+from .._structured_schema_base import build_subject_schema_exports
 
 _EXPORTS = build_subject_schema_exports("Engl", "English")
 globals().update(_EXPORTS)

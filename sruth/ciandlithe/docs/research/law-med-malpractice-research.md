@@ -4,7 +4,7 @@
 
 ## §1 — Why this document exists
 
-The `leabharlann/gemini_deep_research/law/` + `leabharlann/gemini_deep_research/medical/` directories at `/Users/cianmacandeisigh/dev/cianfhoghlaim/leabharlann/gemini_deep_research/` contain ~60+ PDF files (~5 MB total) that informed every ciandlithe BAML schema + every ciandlithe DLT source + every ciandlithe FunctionTool + the entire composite pilot. These PDFs are the canonical source-of-truth for the entities + events + jurisdictions covered by ciandlithe.
+The `leabharlann/gemini_deep_research/law/` + `leabharlann/gemini_deep_research/medical/` directories at `/Users/cianmacandeisigh/dev/cianfhoghlaim/leabharlann/gemini_deep_research/` contain ~60+ PDF files (~5 MB total) that informed every ciandlithe Pydantic v2 + HF Transformers schema + every ciandlithe DLT source + every ciandlithe FunctionTool + the entire composite pilot. These PDFs are the canonical source-of-truth for the entities + events + jurisdictions covered by ciandlithe.
 
 This document synthesises the findings into the 7 BLIP v1 cohorts + the 7 composite-pilot parties.
 
@@ -141,6 +141,6 @@ Per `docs/case-study/composite-pilot.md` + `agents/ciandlithe/tools/composite_pi
 - [`../../dlt_sources/ciandlithe/cross/case_study_loader.py`](../../dlt_sources/ciandlithe/cross/case_study_loader.py) — the case-study loader
 - [`../../dlt_sources/ciandlithe/cross/case_party_registry.py`](../../dlt_sources/ciandlithe/cross/case_party_registry.py) — the canonical pilot-party registry
 - [`../../agents/ciandlithe/tools/composite_pilot.py`](../../agents/ciandlithe/tools/composite_pilot.py) — the composite pilot FunctionTool
-- [`../../baml_src/ciandlithe/case_studies/reform_civil_suit_dossier.baml`](../../baml_src/ciandlithe/case_studies/reform_civil_suit_dossier.baml) — the BAML extraction schema
+- [`../../schemas_src/ciandlithe/case_studies/reform_civil_suit_dossier.py`](../../schemas_src/ciandlithe/case_studies/reform_civil_suit_dossier.py) — the Pydantic v2 + HF Transformers extraction schema
 - [`/Users/cianmacandeisigh/dev/cianfhoghlaim/leabharlann/gemini_deep_research/law/`](https://github.com/cianfhoghlaim/leabharlann/tree/main/gemini_deep_research/law/) — the law PDFs
 - [`/Users/cianmacandeisigh/dev/cianfhoghlaim/leabharlann/gemini_deep_research/medical/`](https://github.com/cianfhoghlaim/leabharlann/tree/main/gemini_deep_research/medical/) — the medical PDFs

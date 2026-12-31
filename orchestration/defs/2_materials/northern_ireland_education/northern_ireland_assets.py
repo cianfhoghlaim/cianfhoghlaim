@@ -6,11 +6,11 @@ Per the 2026-07-30-biep-v3-sct-wls-ni-v1 change +
 70 NI cohorts (35 CCEA subjects x 2 qualification levels x 1 language).
 
 Phase 11 (the 2026-09-XX-orchestration-integration-v1 change) replaces
-the prior ``getattr(b, baml_fn_name, None)`` fallback with the canonical
+the prior ``getattr(b, structured_fn_name, None)`` fallback with the canonical
 ``b.ExtractNorthernIrelandSubjectSpec(...)`` invocation defined in
-``baml_src/british_isles/ni/education/ni_extraction.baml``. The Irish
+``schemas_src/british_isles/ni/education/ni_extraction.py``. The Irish
 (``ga``) Gaeltacht vernacular overlay (defined as ``GaeltachtOverlay``
-in the same BAML file) is available for Gaeltacht schools in
+in the same Pydantic v2 file) is available for Gaeltacht schools in
 Northern Ireland.
 
 YEARLY automation (1st September 00:00 UTC) per the BIEP v3 scheduling.
@@ -28,10 +28,10 @@ from dagster import (
 from orchestration.automation.biep_scheduling import make_yearly_education_automation
 
 try:
-    from baml_client import b
-    BAML_AVAILABLE = True
+    from schemas_src import extractors as b
+    STRUCTURED_EXTRACTORS_AVAILABLE = True
 except ImportError:
-    BAML_AVAILABLE = False
+    STRUCTURED_EXTRACTORS_AVAILABLE = False
     b = None  # type: ignore[assignment]
 
 
@@ -42,7 +42,7 @@ def _get_jurisdiction_extractor():
     """
     import importlib
     return importlib.import_module(
-        "orchestration.defs.2_materials._base.jurisdiction_baml_extractor"
+        "orchestration.defs.2_materials._base.jurisdiction_structured_extractor"
     )
 
 
@@ -92,7 +92,7 @@ def northern_ireland_documents_ingested(context) -> dict[str, Any]:
 @asset(
     group_name=NORTHERN_IRELAND_EXTRACTION_GROUP,
     description=(
-        "Generic NI BAML extraction (BIEP v3). "
+        "Generic NI Pydantic v2 extraction (BIEP v3). "
         "Phase 11: invokes b.ExtractNorthernIrelandSubjectSpec for each "
         "cohort's canonical PDF (vs the prior getattr fallback)."
     ),
@@ -101,9 +101,9 @@ def northern_ireland_documents_ingested(context) -> dict[str, Any]:
 def northern_ireland_extractions(context) -> dict[str, Any]:
     """Phase 11: invoke canonical ``b.ExtractNorthernIrelandSubjectSpec``.
 
-    Replaces the Phase 9 ``getattr(b, baml_fn_name, None)`` fallback.
+    Replaces the Phase 9 ``getattr(b, structured_fn_name, None)`` fallback.
     """
-    if not BAML_AVAILABLE:
+    if not STRUCTURED_EXTRACTORS_AVAILABLE:
         return {"rows_extracted": 0, "ragas_scores": {}, "convex_written": 0}
     from dlt_sources.british_isles._cross.registry_api import query_by_jurisdiction
     subjects = query_by_jurisdiction("northern_ireland")

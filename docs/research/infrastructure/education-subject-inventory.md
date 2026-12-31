@@ -362,6 +362,6 @@ All JC subjects have two Classroom-Based Assessments:
 1. **Run Crawl4AI** with provided configurations to expand coverage
 2. **Download PDFs** from examinations.ie archive
 3. **Process with CocoIndex** pipeline to extract and embed
-4. **Build BAML extraction** for structured data
+4. **Build Pydantic v2 Structured Output extraction** for structured data
 5. **Create unified search** across all content
 6. **Implement QwenVL** for PDF/image extraction

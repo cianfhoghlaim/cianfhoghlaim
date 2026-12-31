@@ -1,7 +1,7 @@
 # commonwealth-pipeline Specification
 
 ## Purpose
-The Commonwealth of Nations pipeline surface covers Australia + Canada (12 provinces + Quebec/Montreal) + India + New Zealand + Nigeria (federal + 36 states) + South Africa across the Cianfhoghlaim monorepo. It defines 12 invariants: the canonical commonwealth/ directory path, the per-nation + per-state + per-province sub-state convention, the English + French language support, the per-nation education system mappings (ACARA, provincial ministries, NCERT, NZQA, NECO, DBE), the cross-nation registry integration, the per-stage source routing, the Indigenous language support (Māori, Hindi, Yoruba, Igbo, Zulu, Xhosa, Afrikaans), the Quebec/Montreal French-language handling, the federal/state split for Nigeria, the per-nation BAML extraction templates, the per-nation cognitive layer rules, and the per-nation marimo notebook convention.
+The Commonwealth of Nations pipeline surface covers Australia + Canada (12 provinces + Quebec/Montreal) + India + New Zealand + Nigeria (federal + 36 states) + South Africa across the Cianfhoghlaim monorepo. It defines 12 invariants: the canonical commonwealth/ directory path, the per-nation + per-state + per-province sub-state convention, the English + French language support, the per-nation education system mappings (ACARA, provincial ministries, NCERT, NZQA, NECO, DBE), the cross-nation registry integration, the per-stage source routing, the Indigenous language support (Māori, Hindi, Yoruba, Igbo, Zulu, Xhosa, Afrikaans), the Quebec/Montreal French-language handling, the federal/state split for Nigeria, the per-nation Pydantic v2 Structured Output extraction templates, the per-nation cognitive layer rules, and the per-nation marimo notebook convention.
 
 ## Requirements
 ### Requirement: Commonwealth of Nations path contract
@@ -49,9 +49,9 @@ of the 5 pilot Commonwealth nations, totalling 25 DLT sources.
 
 ### Requirement: Per-nation Commonwealth curriculum extraction
 
-The system MUST provide a BAML extraction function
+The system MUST provide a Pydantic v2 Structured Output extraction function
 `ExtractCommonwealthCurriculumSpec(country_code, language, text) -> CommonwealthCurriculumSpec`
-at `baml/commonwealth/<iso3>/education.baml` that
+at `structured-output/commonwealth/<iso3>/education.py` that
 extracts the canonical Commonwealth per-nation curriculum
 specification.
 
@@ -59,7 +59,7 @@ specification.
 
 - **WHEN** the Canadian education DLT source yields a new
   Council of Ministers of Education (CMEC) document
-- **THEN** the L2 BAML extraction asset MUST call
+- **THEN** the L2 Pydantic v2 Structured Output extraction asset MUST call
   `b.ExtractCommonwealthCurriculumSpec(country_code="can",
    language="en" | "fr", text=<text>)`
 - **AND** the resulting `CommonwealthCurriculumSpec` MUST carry
@@ -92,7 +92,7 @@ The system MUST provide:
 - 1 MotherDuck Dive (`commonwealth_curriculum_matrix`) that surfaces
   the cross-nation coverage matrix
 - 1 daily MotherDuck Flight (`commonwealth_daily_sync_flight`) that
-  BAML-backfills the 25 per-nation sources
+  Pydantic v2 Structured Output-backfills the 25 per-nation sources
 
 #### Scenario: A new Australian curriculum row lands
 
@@ -131,9 +131,9 @@ language).
 - **AND** each source MUST partition on
   `language ∈ ("en", "yo")` (Lagos = Yoruba majority)
 
-### Requirement: Nigeria BAML extraction
+### Requirement: Nigeria Pydantic v2 Structured Output extraction
 
-The system MUST provide 2 BAML extraction functions:
+The system MUST provide 2 Pydantic v2 Structured Output extraction functions:
 
 - `ExtractNigerianFederalCurriculumSpec(federal_institution, language, text)`
 - `ExtractNigerianStateCurriculumSpec(state_code, language, text)`
@@ -142,7 +142,7 @@ The system MUST provide 2 BAML extraction functions:
 
 - **WHEN** the federal education DLT source yields a new NUC curriculum
   document
-- **THEN** the L2 BAML extraction asset MUST call
+- **THEN** the L2 Pydantic v2 Structured Output extraction asset MUST call
   `b.ExtractNigerianFederalCurriculumSpec(federal_institution="nuc",
    language="en", text=<text>)`
 - **AND** the resulting record MUST carry
@@ -159,7 +159,7 @@ The system MUST provide:
 - 1 MotherDuck Dive (`nigeria_state_curriculum_matrix`) that surfaces
   the cross-state coverage matrix
 - 1 daily MotherDuck Flight (`nigeria_daily_sync_flight`) that
-  BAML-backfills the Nigerian sources
+  Pydantic v2 Structured Output-backfills the Nigerian sources
 
 #### Scenario: A new Lagos state curriculum row lands
 
@@ -210,7 +210,7 @@ at `dlt/commonwealth/can/<prov>/<domain>/<source>.py`.
 
 ### Requirement: Bilingual Quebec education extraction
 
-The system MUST provide a BAML extraction function
+The system MUST provide a Pydantic v2 Structured Output extraction function
 `ExtractQuebecEducationDocument(province, language, text) -> QuebecEducationBilingualRecord`
 that returns a record carrying bilingual (French + English) text for
 the title, summary, and learning-outcome fields. The default language
@@ -220,7 +220,7 @@ for every Quebec partition MUST be French (`fr`).
 
 - **WHEN** the MEES DLT source yields a new curriculum framework
   document in French
-- **THEN** the L2 BAML extraction asset MUST call
+- **THEN** the L2 Pydantic v2 Structured Output extraction asset MUST call
   `b.ExtractQuebecEducationDocument(province="qc", language="fr", text=<text>)`
 - **AND** the resulting `QuebecEducationBilingualRecord` MUST carry
   `language="fr"`, `province="qc"`, the curriculum framework name,

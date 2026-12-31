@@ -2,9 +2,9 @@
  * Canonical Planner Hono Router (`/api/planner/*`).
  *
  * Exposes `POST /study-plan` (mounted at `/api/planner/study-plan`) and
- * `GET /health`, delegating to the canonical Python BAML study-plan bridge
+ * `GET /health`, delegating to the canonical Python Pydantic v2 study-plan bridge
  * (`agents/adk/subjects/lc/planner.py::generate_study_plan`) with deterministic
- * in-process fallback when the Python subprocess or BAML runtime is offline.
+ * in-process fallback when the Python subprocess or Pydantic v2 runtime is offline.
  */
 
 import { Hono } from "hono";

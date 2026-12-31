@@ -176,7 +176,7 @@ review the plan. Those are deferred to the user.
 - `pytest gemini_hackathon_backend/tests/` → 63 passed
 - `pytest` (root) → 360 passed (unchanged), 7 pre-existing failures per `docs/KNOWN_ISSUES.md`, 17 skipped
 - `web tsc --noEmit` → zero errors
-- `baml-cli check && baml-cli generate` → ok
+- `schemas_src.cli check && python -m schemas_src.cli check` → ok
 - `docker compose -f compose.yaml config` → valid
 - `docker compose -f compose.yaml -f docker-compose.dev-cloudrun.yaml config` → valid
 - HCL syntax (via `python-hcl2` parser) → all 12 modules + 6 env files parse cleanly

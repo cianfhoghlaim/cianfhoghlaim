@@ -156,7 +156,7 @@ the rewrite. The full list is in
 | `cocoindex_flows/subjects/education_subject_embedding.py` | Same | Same |
 | `cocoindex_flows/media_intel/cross_medium_compare.py` | Helper, no v0/v1 import | N/A |
 | `cocoindex_flows/media_intel/media_descriptors.py` | Helper, no v0/v1 import | N/A |
-| `cocoindex_flows/biep_parity/baml_runtime_integration.py` | Helper, no v0/v1 import | N/A |
+| `cocoindex_flows/biep_parity/structured_runtime_integration.py` | Helper, no v0/v1 import | N/A |
 | `cocoindex_flows/infrastructure/test_phase0_primitives.py` | Test, imports v1 | N/A (already v1) |
 | `cocoindex_flows/infrastructure/test_youtube_kg_smoke.py` | Test, imports v1 | N/A (already v1) |
 | `cocoindex_flows/_shared/cocoindex_query_api.py` | API surface, helper | N/A |

@@ -15,7 +15,7 @@ Load this AGENTS.md when:
 - You are adding or modifying anything in the new `tuatha/`
   sub-project (the 8 subject agents, the 40 per-subject tools,
   the 3 educational agents, the 4 BIEP hackathon features, the
-  1 media_intel pipeline, the BAML contracts, the DLT sources,
+  1 media_intel pipeline, the Pydantic v2 + HF Transformers contracts, the DLT sources,
   the Dagster asset groups, the CocoIndex v1 Apps, the marimo
   notebooks, the badges credential system, the web layer,
   the CI, the docs, the tests)
@@ -94,11 +94,11 @@ The 10 ADK tools:
 
 | If you want to... | Look at... |
 |:--|:--|
-| Add a new NCCA subject agent | `tuatha/subjects/<subject>.py` + `tuatha/tools/<subject>_<tool>.py` + `tuatha/baml/qpack_<subject>.baml` + `tuatha/dagster/per_subject.py` |
+| Add a new NCCA subject agent | `tuatha/subjects/<subject>.py` + `tuatha/tools/<subject>_<tool>.py` + `tuatha/structured/qpack_<subject>.py` + `tuatha/dagster/per_subject.py` |
 | Modify the 3 educational agents | `tuatha/agents/educational/<slug>_agent.py` |
-| Add a new BIEP hackathon feature | `tuatha/agents/hackathon/<feature>.py` + the matching `tuatha/baml/<feature>.baml` |
-| Modify the media_intel pipeline | `tuatha/agents/media_intel/<file>.py` + the matching `tuatha/baml/media_descriptor.baml` |
-| Add a new BAML contract | `tuatha/baml/<name>.baml` + register in `tuatha/baml/clients.baml` |
+| Add a new BIEP hackathon feature | `tuatha/agents/hackathon/<feature>.py` + the matching `tuatha/structured/<feature>.py` |
+| Modify the media_intel pipeline | `tuatha/agents/media_intel/<file>.py` + the matching `tuatha/structured/media_descriptor.py` |
+| Add a new Pydantic v2 + HF Transformers contract | `tuatha/structured/<name>.py` + register in `tuatha/structured/clients.py` |
 | Add a new DLT source | `tuatha/dlt/<category>/<subject>.py` + `tuatha/dlt/<category>/<subject>/source.yaml` |
 | Add a new Dagster asset | `tuatha/dagster/<file>.py` |
 | Add a new marimo notebook | `tuatha/notebooks/<name>.py` |
@@ -171,7 +171,7 @@ The 10 ADK tools:
 | `ccc` | for semantic code search across the new tuatha/ project |
 | `centralized-registry` | MODEL_REGISTRY + schema + codegen patterns |
 | `british-isles-formative-assessment` | the 5 curriculum frameworks + the 4 feedback channels |
-| `baml` | BAML extraction patterns + the 8-stage BAML lifecycle |
+| `structured` | Pydantic v2 + HF Transformers extraction patterns + the 8-stage Pydantic v2 + HF Transformers lifecycle |
 | `dlt` | DLT source patterns + the `source.yaml` manifest |
 | `dagster` | the 5-layer KCG Component Architecture |
 | `agent-fleet-orchestration` | the 12-agent fleet wiring + the 5-framework runtime + the LiteLLM routing keyword map |
@@ -198,7 +198,7 @@ are the canonical content surface.
 - The 3 educational agents
 - The 4 BIEP hackathon features
 - The 1 media_intel pipeline
-- The BAML + DLT + Dagster + CocoIndex + marimo pipeline stack
+- The Pydantic v2 + HF Transformers + DLT + Dagster + CocoIndex + marimo pipeline stack
 - The Hono + Convex + TanStack Start + CopilotKit web stack
 - The LiteLLM + Cognee + Graphiti + LanceDB + Letta memory stack
 - The educational-credential badge system

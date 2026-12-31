@@ -36,7 +36,7 @@ data through stroom BEFORE the DLT sources ingest it** — see
 - **URL**: https://github.com/gchq/stroom
 - **Wholesale source**: `hmgcc/stroom/` (Apache 2.0)
 - **DLT source**: `dlt_sources/cianchosaint/uk/stroom/log_extraction.py`
-- **BAML extraction**: `baml_src/cianchosaint/processing/stroom_log_extraction.baml`
+- **Pydantic v2 + HF Transformers extraction**: `schemas_src/cianchosaint/processing/stroom_log_extraction.py`
 - **FunctionTool**: `agents/cianchosaint/tools/stroom_query.py`
 - **OSINT allowlist**: yes
 - **Coverage**: The 6 bounded event types + the 6 bounded upstream sources we route through stroom
@@ -49,7 +49,7 @@ data through stroom BEFORE the DLT sources ingest it** — see
 2. **`mise run cianchosaint:stroom:route-logs`** forwards the log through the `cianchosaint.craw4ai.page_change` XSL pipeline
 3. **Stroom XSL transforms** the raw log into a structured event (e.g. `{url, previous_hash, current_hash, diff_summary}`)
 4. **The cianchosaint DLT source pulls the structured events** (`stroom_structured_events` resource) via the `Stroom-Proxy` API
-5. **The `ExtractStroomLog` BAML function** structures the post-transform event further
+5. **The `ExtractStroomLog` Pydantic v2 + HF Transformers function** structures the post-transform event further
 6. **The structured event** lands in the DLT destination + the analyst dashboard
 
 ## Gaps
@@ -69,4 +69,4 @@ data through stroom BEFORE the DLT sources ingest it** — see
 - The OSINT allowlist:
   [`dlt_sources/cianchosaint/common/osint_allowlist.yaml`](../../dlt_sources/cianchosaint/common/osint_allowlist.yaml)
 - The 4-tier provider chain:
-  [`baml_src/_shared/provider_router.py`](../../baml_src/_shared/provider_router.py)
+  [`schemas_src/_shared/provider_router.py`](../../schemas_src/_shared/provider_router.py)

@@ -55,7 +55,7 @@ class _JuniorCycleFactoryBase(Component, Resolvable):
     ---------------------------------------
     These three classes used to take `__init__(subject_slug, language)` — one
     instance per subject — but their `defs.yaml` files have always supplied a
-    FACTORY config (`baml_function`, `partition_strategy`, `namespace_pattern`,
+    FACTORY config (`structured_function`, `partition_strategy`, `namespace_pattern`,
     `cognify_dataset`, `automation_cron`) describing all 18 subjects / 16 short
     courses / 36 CBAs at once. The two were never reconcilable, so Dagster
     could not derive a model at all (`AttributeError: 'str' object has no
@@ -73,7 +73,7 @@ class _JuniorCycleFactoryBase(Component, Resolvable):
     `Definitions.validate_loadable()`.
     """
 
-    baml_function: str
+    structured_function: str
     source_asset: str
     partition_strategy: str = "by_subject"
     asset_check_kind: str = "row_count"
@@ -113,9 +113,9 @@ class _JuniorCycleFactoryBase(Component, Resolvable):
         @dg.asset(
             name=f"{self._asset_prefix}_{item}_extracted",
             group_name=f"2_materials_junior_cycle_{self._group_suffix}",
-            compute_kind="baml",
+            compute_kind="structured",
             description=(
-                f"L2 Junior Cycle extraction: {self.baml_function} on "
+                f"L2 Junior Cycle extraction: {self.structured_function} on "
                 f"{self.source_asset} (item={item}, lang={self.language})"
             ),
             automation_condition=dg.AutomationCondition.on_cron(self.automation_cron),
@@ -125,7 +125,7 @@ class _JuniorCycleFactoryBase(Component, Resolvable):
             return dg.MaterializeResult(
                 metadata={
                     "item": item,
-                    "baml_function": self.baml_function,
+                    "structured_function": self.structured_function,
                     "source_asset": self.source_asset,
                     "language": self.language,
                     "namespace": namespace,

@@ -29,8 +29,8 @@ Per the change's T8.1 / T8.2:
   helper + the COGNEE_API_URL branch.
 - T8.2: save to inventory.json — implemented here via `_save_inventory`.
 
-The downstream backfill is performed by `baml_client.b.ReissueBadge`
-(see `tuatha/baml/badge_reissue.baml`).
+The downstream backfill is performed by `schemas_src.extractors.ReissueBadge`
+(see `tuatha/structured/badge_reissue.py`).
 """
 
 from __future__ import annotations
@@ -73,7 +73,7 @@ def _fetch_from_cognee(api_url: str, api_key: str, dataset: str) -> list[dict]:
     silently when Cognee is unreachable.
 
     The query returns the minimum column set needed for the
-    `ReissueBadge` BAML backfill (see `tuatha/baml/badge_reissue.baml`):
+    `ReissueBadge` Pydantic v2 backfill (see `tuatha/structured/badge_reissue.py`):
     `badge_id, item_id, grade, evidence_hash, date_earned`.
     """
     import urllib.request

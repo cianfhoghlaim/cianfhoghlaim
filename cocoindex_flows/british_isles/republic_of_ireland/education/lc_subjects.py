@@ -30,7 +30,7 @@ from cocoindex_flows._shared.ducklake_source import read_ducklake_rows, resolve_
 from cocoindex_flows._shared.live import COMMON_EXCLUDES, live_walk
 
 try:
-    from baml_client import b
+    from schemas_src import extractors as b
 except ImportError:  # pragma: no cover
     b = None  # type: ignore[assignment]
 

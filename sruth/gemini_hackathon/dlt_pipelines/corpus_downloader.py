@@ -12,7 +12,7 @@ For each `remote_url` row:
     1. GET the URL (httpx, retried via `with_retry`)
     2. Detect PDF vs HTML by `Content-Type` (a PDF-vs-landing-page split
        matters downstream — the OCR ensemble only runs on PDFs; HTML pages
-       feed BAML text extraction directly)
+       feed Pydantic v2 text extraction directly)
     3. Write the bytes to `gs://<project>-biep-raw/<jurisdiction>/<subject>/
        <sha256[:16]>.<ext>` (falls back to `./data/<jurisdiction>/...` when
        `GCP_PROJECT_ID` is unset — the offline-dev path)

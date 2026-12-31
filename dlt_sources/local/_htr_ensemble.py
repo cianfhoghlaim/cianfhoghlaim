@@ -216,7 +216,7 @@ def _extract_multi_vlm_consensus(
         extractor = EnsembledExtractor()
         result = extractor.extract(
             pdf_path=str(file_path),
-            baml_function="ExtractUoGPersonalArchiveArtefact",
+            structured_function="ExtractUoGPersonalArchiveArtefact",
         )
         markdown = getattr(result, "consensus_markdown", None) or getattr(
             result, "raw_response", ""

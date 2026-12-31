@@ -7,8 +7,8 @@
  * `agents/adk/subjects/lc/planner.py::generate_study_plan(...)`. The
  * Python function is the canonical entry point for every per-subject
  * `get_study_plan` action handler in `agents/adk/subjects/lc/<subject>.py`
- * — it wraps `b.GenerateStudyPlanAssets(...)` from the canonical
- * `baml_src/british_isles/_shared/study_plan.baml` schema and rehydrates
+ * — it wraps `GenerateStudyPlanAssets(...)` from the canonical
+ * `schemas_src/extractors/` + `schemas_src/types.py` schema and rehydrates
  * the Convex `study_plans` row.
  *
  * The subprocess pattern mirrors the precedent set by
@@ -23,11 +23,11 @@
  *
  * Behaviour:
  * - Happy path: planner returns the canonical Phase 1 stub shape (or
- *   the live BAML response shape). We forward it verbatim to the
+ *   the live Pydantic v2 response shape). We forward it verbatim to the
  *   TanStack Start `/useStudyPlan` hook with `phase: "phase1_stub"` or
- *   `phase: "phase1_wired"` depending on whether the BAML call
+ *   `phase: "phase1_wired"` depending on whether the Pydantic v2 call
  *   succeeded.
- * - BAML unavailable: planner returns the stub. We return it
+ * - Pydantic v2 unavailable: planner returns the stub. We return it
  *   with the stub_reason preserved.
  * - Subprocess failure (Python missing, planner raises): we fall back
  *   to the local stub helper so the route never 5xxs in dev / CI.
@@ -209,7 +209,7 @@ export function studyPlanStubResponse(
  * 1. Parses the JSON body (no enforcement — Phase 1 keeps the surface
  *    forgiving; Phase 5+ adds zod validation).
  * 2. Tries the live Python planner via subprocess.
- * 3. On subprocess failure or BAML unavailable, falls back to the
+ * 3. On subprocess failure or Pydantic v2 unavailable, falls back to the
  *    in-process stub so the route never 5xxs.
  */
 export function buildStudyPlanHandler(

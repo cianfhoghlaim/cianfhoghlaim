@@ -1,7 +1,22 @@
 # Data Lakehouse, Storage & Ingestion Pipelines (`cianfhoghlaim`)
 
-> **Canonical developer & operator handbook covering physical storage tiers, deployed Lakehouse endpoints, post-prune sovereign-domain topology, Dagster 1,159-asset orchestration, `dlthub run` vs `serve`, Crawl4AI-first web scraping, Gemini Deep Research → Códeolas multi-modal ingestion, and OrbStack Docker recovery.**
-> Navigation: [`docs/README.md`](README.md) · [`Root README`](../README.md) · Companion Handbooks: [`CURRICULUM-AND-BIEP.md`](CURRICULUM-AND-BIEP.md) · [`MODELS-BAML-AND-OCR.md`](MODELS-BAML-AND-OCR.md) · [`ANTIGRAVITY-AND-ECOSYSTEM.md`](ANTIGRAVITY-AND-ECOSYSTEM.md) · [`INFRASTRUCTURE-AND-DEPLOYMENT.md`](INFRASTRUCTURE-AND-DEPLOYMENT.md) · [`SECURITY-SECRETS-AND-EDGE.md`](SECURITY-SECRETS-AND-EDGE.md) · [`OBSERVABILITY.md`](OBSERVABILITY.md) · [`assets/README.md`](assets/README.md)
+> **Canonical developer & operator handbook covering the Core Duck Triad (DuckDB 2.0 + DuckLake 1.0 + MotherDuck), physical storage tiers, deployed Lakehouse endpoints, self-healing Flight Explainer checks, Browser DuckDB-WASM over Frozen DuckLake Parquet, Dagster orchestration, `dlthub run` vs `serve`, Crawl4AI-first web scraping, and OrbStack recovery.**
+> Navigation: [`docs/README.md`](README.md) · [`Root README`](../README.md) · Companion Handbooks: [`CURRICULUM-AND-BIEP.md`](CURRICULUM-AND-BIEP.md) · [`MODELS-SCHEMAS-AND-OCR.md`](MODELS-SCHEMAS-AND-OCR.md) · [`ANTIGRAVITY-AND-ECOSYSTEM.md`](ANTIGRAVITY-AND-ECOSYSTEM.md) · [`INFRASTRUCTURE-AND-DEPLOYMENT.md`](INFRASTRUCTURE-AND-DEPLOYMENT.md) · [`SECURITY-SECRETS-AND-EDGE.md`](SECURITY-SECRETS-AND-EDGE.md) · [`OBSERVABILITY.md`](OBSERVABILITY.md) · [`IOS-IPADOS-BACKUP-AND-IPSW-INGESTION.md`](IOS-IPADOS-BACKUP-AND-IPSW-INGESTION.md) · [`assets/README.md`](assets/README.md)
+
+---
+
+## 0. The Core Duck Triad (`DuckDB 2.0` + `DuckLake 1.0` + `MotherDuck`) Across All `cian-*` Verticals
+
+As codified in the **Duck Triad & `cian-*` Convergence Saga** ([`openspec/plans/2026-12-28-duck-triad-and-cian-verticals-convergence-saga-v1.md`](../openspec/plans/2026-12-28-duck-triad-and-cian-verticals-convergence-saga-v1.md)), **DuckDB**, **DuckLake**, and **MotherDuck** together form the single non-negotiable analytical spine weaving **`cianfhoghlaim`**, **`cianchosaint`**, **`ciandlithe`**, and any future `cian-*` tangent:
+
+| Runtime Layer | Technology | Role Across `cianfhoghlaim` · `cianchosaint` · `ciandlithe` |
+| :--- | :--- | :--- |
+| **1. Local In-Process Engine** | **DuckDB 2.0 LTS / `1.5.5+`** | Zero-server SQL, Arrow/Polars transforms, `READ_ONLY` concurrent federation via `cianfhoghlaim.dlt_common.connect_central_lakehouse()` |
+| **2. Multi-Writer Open Table Format** | **DuckLake 1.0** (Postgres + Garage S3 on `arm1-oci`) | ACID snapshots, time-travel (`AT (VERSION => N)`), Data Inlining (`row_limit = 100`), zero-copy staging before promotion |
+| **3. Cloud Serverless & Agent Layer** | **MotherDuck** (`md:cianfhoghlaim_public` + Dives + Flights + MCP) | Zone-A-only Dual-Execution, **Self-Healing Flights** (`lakehouse_self_healer.py` 15-check gate), **Flight Explainer** DAGs, and hardened `--read-only --saas-mode` `mcp-server-motherduck` |
+| **4. Zero-Cost Browser Edge** | **`@duckdb/duckdb-wasm` + Frozen DuckLake Parquet** | HTTP-206 byte-range `/edge-parquet/*.parquet` streamed from Cloudflare Workers across `/elections`, `/education`, `/cianchosaint`, and `/ciandlithe` |
+
+**7-Knot `cian-*` Convergence Contract:** Shared `CianVerticalSpec` (`packages/dlt-common/src/cianfhoghlaim/dlt_common/vertical_convergence.py`), Códeolas catalogs (`education_curricula`, `government_politics`, `law_statutes`, `software_stack`), two-zone air-gap enforcement, 15-check `lakehouse_self_healer.py`, tri-vertical MotherDuck Dives/Flights, Frozen DuckLake Parquet exports, and hostname-aware `cian<slug>.cianfhoghlaim.ie` routing. Spin up new tangents with `uv run python scripts/scaffold_cian_tangent.py --slug cian<name> --etymology "cian + ..."`.
 
 ---
 
@@ -49,7 +64,7 @@ flowchart LR
     Sync["2. Manifest & S3 Mirror<br/>scripts/sync_british_isles_corpus_to_lakehouse.py<br/>(SHA-256 deduplicated)"]
     Garage["3. Garage S3 (:3900)<br/>s3://cianfhoghlaim/{subnation}/{qual}/{subject}/<br/>s3://ducklake/ (Parquet)"]
     PG["4. DuckLake Postgres (:5433)<br/>db: ducklake_cianfhoghlaim<br/>subject_registry · *_documents · cross_border_equivalency"]
-    Extract["5. Docling / PyMuPDF4LLM + BAML<br/>ExtractCurriculumSyllabus + ExtractFIBOSyllabusDiagram<br/>CocoIndex embeddinggemma-2 -> LanceDB (:8182)"]
+    Extract["5. Docling / PyMuPDF4LLM + Pydantic v2 + HF Transformers<br/>ExtractCurriculumSyllabus + ExtractFIBOSyllabusDiagram<br/>CocoIndex embeddinggemma-2 -> LanceDB (:8182)"]
     UI["6. Flagship UI (:3087) & Marimo (:2719)<br/>/provenance · /hitl · /ops"]
 
     Disk --> Sync --> Garage --> Extract
@@ -95,7 +110,7 @@ The repository completed its sovereign-domain reorganization across `dlt_sources
 ```mermaid
 flowchart LR
     DLT["dlt_sources/<br/>(8 domains, 431 .py)"] --> DL["DuckLake 1.0<br/>+ Garage S3 (v2.4.1)"]
-    BAML["baml_src/<br/>(237 .baml)"] --> DL
+    Pydantic v2 + HF Transformers["schemas_src/<br/>(237 schemas_src/*.py)"] --> DL
     DL --> COCO["cocoindex_flows/<br/>(6 dirs, 160 .py)"]
     COCO --> LANCE["LanceDB v2<br/>(embeddings + FTS)"]
     DL --> MLF["MLflow 3.18+<br/>(LoggedModel models:/)"]
@@ -109,7 +124,7 @@ flowchart LR
 
 Verified via `uv run python -m cocoindex_flows._shared.dlt_coverage --json`: **21 active domains | 20 covered | 1 partial (`root/github_researchgate_linkedin_social`) | 0 missing | 1 excluded (`common`) — 95.2% full coverage**, and `89/89` CocoIndex v1 conformance passing (`cocoindex_flows/local/cocoindex_v1_conformance.py`).
 
-| Sovereign Domain | `dlt_sources/` (`.py` files) | `cocoindex_flows/` | `baml_src/` (`.baml` files) | `dlt_coverage` Status |
+| Sovereign Domain | `dlt_sources/` (`.py` files) | `cocoindex_flows/` | `schemas_src/` (`schemas_src/*.py` files) | `dlt_coverage` Status |
 |---|---:|---|---|---|
 | `british_isles` | 296 | 52+ `.py` (incl. `hmgcc/flows.py`) | 119 | `covered` |
 | `ciancheiltis` | 35 | 35 `.py` | 10 | `covered` |
@@ -130,7 +145,7 @@ Root SDK pins in [`../pyproject.toml`](../pyproject.toml): `langfuse>=4.7.0,<5.0
 | 1 | `ducklake` | 0 | 0 | 0 | 0 | P2 (verify) |
 | 2 | `lakehouse` | 0 | 0 | 0 | ClickHouse `25.8` pin in local `compose.yaml` (`26.4+` target; ClickHouse-free on `arm1-oci`) | P1 |
 | 3 | `meaisinfhoghlaim` | 0 | **7** (`cultural_heritage.*`) | 0 | **4** (`mlflow>=2.10.0`, `langfuse>=2.0.0` in `modal_finetune/`) | P0/P1 |
-| 4 | `baml_src` | 0 | 0 | 1 (`video_kg.baml`) | 2 comment-only refs (`official_media.baml`, `site_analysis.baml`) | P2 |
+| 4 | `schemas_src` | 0 | 0 | 1 (`video_kg.py`) | 2 comment-only refs (`official_media.py`, `site_analysis.py`) | P2 |
 | 5 | `web` | **1** (`image-generation.ts`) | **1** (`_sruth_bridge.py`) | 0 | 0 (`@langfuse/client >= 5.6.0` when browser feedback wired) | P0 |
 | 6 | `notebooks` | **3** (`29_*`, `13_*`) | 0 | **13+** | **4** (`mlflow>=2.13` inline PEP 723) | P0/P1 |
 | 7 | `motherduck` | 0 | 0 | 0 | 0 (50 dives, 21 flights — Zone-A public data only) | P2 (verify) |
@@ -167,7 +182,7 @@ Dagster orchestrates **1,159 asset specs** across the 5-layer component architec
 | :--- | :--- | :--- |
 | **Layer 0 (`0_foundation`)** | ChangeDetection.io & sitemap sensors, upstream probes, M0 foundation checks | `0_foundation_*`, sensors (`firecrawl_v3_curriculum_sensor.py`, `*_registry_sensor.py`) |
 | **Layer 1 (`1_ingestion`)** | 200+ DLT sources landing raw PDFs, HTML, APIs, and local manifests into Garage S3 & DuckLake | `1_ingestion_education_<jurisdiction>_documents`, `1_ingestion_filesystem_documents`, `1_ingestion_language_documents` |
-| **Layer 2 (`2_materials`)** | 200+ BAML & 4-path OCR/VLM extractions, endpoint health sinks, and RAGAS consensus tables | `2_materials_education_<jurisdiction>_extractions`, `2_materials_filesystem_extractions`, `2_materials_language_extractions` |
+| **Layer 2 (`2_materials`)** | 200+ Pydantic v2 + HF Transformers & 4-path OCR/VLM extractions, endpoint health sinks, and RAGAS consensus tables | `2_materials_education_<jurisdiction>_extractions`, `2_materials_filesystem_extractions`, `2_materials_language_extractions` |
 | **Layer 3 (`3_model_lifecycle`)** | 372+ CocoIndex v1.4 embedding apps mounting hybrid vector + FTS LanceDB tables | `3_model_lifecycle_education_<jurisdiction>_embeddings`, `3_model_lifecycle_filesystem_embeddings` |
 | **Layer 4 / 5 (`4_asset_generation` & `5_agent_ops`)** | Marimo analytical dashboards, FIBO/diagram assets, M0 foundation gates, and agent sync loops | `5_agent_ops_biep_v3_m0_foundation` |
 
@@ -296,7 +311,7 @@ For blog/changelog surfaces without clean Atom/sitemap feeds (the 4th layer of t
 
 ## 6. Gemini Deep Research → Lakehouse, Plan Compiler & Códeolas Multi-Modal Ingestion
 
-This platform provides a **100% open-source, self-hostable downstream pipeline** (`packages/codeolas/` + `dlt` + `meaisinfhoghlaim/document_factory` + `BAML` + `DuckLake` + `CocoIndex v1.4` / `LanceDB` + `Cognee` + `Graphiti` + `Google ADK` + `Google Antigravity`) turning any **Google AI Pro / Ultra** `gemini.google.com` Deep Research export, Gemini **Interactions API** (`deep-research-preview-04-2026`) run, link dump, or visual social post into governed Lakehouse tables, bi-temporal knowledge graphs, and reconciled OpenSpec implementation plans. See [`.agents/skills/codeolas/SKILL.md`](../.agents/skills/codeolas/SKILL.md) and [`ANTIGRAVITY-AND-ECOSYSTEM.md`](ANTIGRAVITY-AND-ECOSYSTEM.md).
+This platform provides a **100% open-source, self-hostable downstream pipeline** (`packages/codeolas/` + `dlt` + `meaisinfhoghlaim/document_factory` + `Pydantic v2 + HF Transformers` + `DuckLake` + `CocoIndex v1.4` / `LanceDB` + `Cognee` + `Graphiti` + `Google ADK` + `Google Antigravity`) turning any **Google AI Pro / Ultra** `gemini.google.com` Deep Research export, Gemini **Interactions API** (`deep-research-preview-04-2026`) run, link dump, or visual social post into governed Lakehouse tables, bi-temporal knowledge graphs, and reconciled OpenSpec implementation plans. See [`.agents/skills/codeolas/SKILL.md`](../.agents/skills/codeolas/SKILL.md) and [`ANTIGRAVITY-AND-ECOSYSTEM.md`](ANTIGRAVITY-AND-ECOSYSTEM.md).
 
 ### 6.1 Two Deep Research Acquisition Paths
 
@@ -410,7 +425,7 @@ flowchart LR
 | Vertical | Example Deep Research Inputs | Primary `codeolas` / `dlt` Targets | Special Privacy / Compliance Rule |
 | :--- | :--- | :--- | :--- |
 | **`cianfhoghlaim`** *(Education & Core Stack)* | Package release notes, data-engineering YouTube channels, NCCA/SEC syllabus PDFs, architecture carousels | `packages/codeolas/catalog/software_stack.yaml`, `dlt_sources/youtube_videos.py`, `dlt_sources/bonneagar/`, CocoIndex `codeolas_chunks` | Keep copyrighted media `shippable: false` (description/metadata only in Lakehouse). |
-| **`sruth/ciandlithe`** *(Legal & Regulatory)* | Irish/UK/EU statutes, court judgments, regulator circulars, consultation docs, PDF packs | `packages/codeolas/catalog/` (`docs_site` / `blog_feed` RSS), `dlt_sources/`, BAML legal extractors + DuckLake provenance | Preserve verbatim citations, effective dates, and SHA-256 source digests; no lossy paraphrasing for statutory text. |
+| **`sruth/ciandlithe`** *(Legal & Regulatory)* | Irish/UK/EU statutes, court judgments, regulator circulars, consultation docs, PDF packs | `packages/codeolas/catalog/` (`docs_site` / `blog_feed` RSS), `dlt_sources/`, Pydantic v2 + HF Transformers legal extractors + DuckLake provenance | Preserve verbatim citations, effective dates, and SHA-256 source digests; no lossy paraphrasing for statutory text. |
 | **`sruth/cianchosaint`** *(Security & Vault)* | **Zone-A (public OSINT):** advisories, CVEs, GitHub security repos, public regulator comms<br>**Zone-B (private vault):** case files, device/photo exports, internal evidence | **Zone-A:** `codeolas` + Crawl4AI + DuckLake<br>**Zone-B:** local-only `stedding/chosaint_vault/` + `assert_cloud_eval_allowed()` | **Strict air-gap for Zone-B:** route exclusively to local Tier-3 Unsloth Studio Gemma 4 (`:8888`). Never send Zone-B bytes to cloud LLMs, Langfuse cloud, or external observability APIs. |
 
 1. **No auth, MFA, passkey, or CAPTCHA bypass:** Sign in manually via the loopback-only HITL profile (`mise run browser:admin-sso:up` → `127.0.0.1:9222`, `stedding/browser-profiles/admin-sso`).

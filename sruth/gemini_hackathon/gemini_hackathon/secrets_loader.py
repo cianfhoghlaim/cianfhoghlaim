@@ -124,7 +124,7 @@ def load_secrets() -> dict[str, str]:
 
 def inject_into_environ() -> dict[str, str]:
     """Inject loaded secrets into `os.environ` for downstream libraries
-    (BAML, LiteLLM, Langfuse, etc.) that read `os.environ` directly.
+    (Pydantic v2, LiteLLM, Langfuse, etc.) that read `os.environ` directly.
 
     Returns the resolved map for callers that want to log/inspect.
     """

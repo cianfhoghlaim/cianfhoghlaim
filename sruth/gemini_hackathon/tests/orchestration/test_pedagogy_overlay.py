@@ -4,7 +4,7 @@ Updated 2026-08-31 (Phase 6): exercises the canonical helpers
 (`_asset_key`, `_ensure_overlay_table`, `_upsert_annotation`, the
 constants `SUBJECTS` + `SUBJECT_SHORT_SLUGS` + `FIRESTORE_COLLECTION`) +
 the no-Dagster, plain-Python code path of `_call_apply_pedagogy_principles`
-(the BAML stub fallback when `baml_client` is missing).
+(the Pydantic v2 stub fallback when `structured_client` is missing).
 
 The dagster-asset-level integration tests live in
 `tests/orchestration/test_pedagogy_overlay_asset.py`.
@@ -110,7 +110,7 @@ def test_upsert_annotation_inserts_then_updates(overlay_module, tmp_path):
         db_path,
         **{
             **base,
-            "pedagogy_source": "fresh_baml",
+            "pedagogy_source": "fresh_structured",
             "payload": {"graph": {"id": "uk_ncce_cs_y8"}, "fresh": True},
         },
     )
@@ -121,7 +121,7 @@ def test_upsert_annotation_inserts_then_updates(overlay_module, tmp_path):
         ).fetchall()
     assert len(rows) == 1
     source, payload_json = rows[0]
-    assert source == "fresh_baml"
+    assert source == "fresh_structured"
     assert json.loads(payload_json)["fresh"] is True
 
 

@@ -26,7 +26,7 @@ asset (a NCCA specification, an SEC exam paper, a Dúchas
 handwriting sample, a Tuatha quest NPC, etc.) flows
 through the 5 stages:
 
-1. **BAML extraction** — schema-validated LLM extraction
+1. **Pydantic v2 Structured Output extraction** — schema-validated LLM extraction
    of typed records (`MarkingPoint`, `LearningOutcome`,
    `CircularMetadata`, `SiteAnalysis`, etc.)
 2. **CocoIndex v1 embedding** — incremental embedding with
@@ -54,7 +54,7 @@ references live at
   PDF is uploaded to `stedding/ingest_queue/`
 - **WHEN** the `celtic_assets_primary_maths` Dagster asset
   materialises
-- **THEN** the DLT source ingests the PDF and the BAML
+- **THEN** the DLT source ingests the PDF and the Pydantic v2 Structured Output
   extraction calls `ExtractLearningOutcome` (BGE + GLM-4.6
   fallback) to extract typed outcomes
 - **AND** the CocoIndex v1 flow embeds each outcome in
@@ -72,7 +72,7 @@ references live at
 
 - **GIVEN** an asset has both English and Irish content
   (e.g. a NCCA specification)
-- **WHEN** the BAML extraction runs
+- **WHEN** the Pydantic v2 Structured Output extraction runs
 - **THEN** the `BilingualText` class is populated with
   both `name_en` and `name_ga`
 - **AND** the unified concept node is created in the KG
@@ -98,20 +98,20 @@ long-form references in the skill.
 
 - **GIVEN** a new PDF (NCCA, SEC, Dúchas, etc.) needs
   extraction
-- **WHEN** the BAML extraction calls
+- **WHEN** the Pydantic v2 Structured Output extraction calls
   `ExtractCurriculumSpecification(pdf_text, pdf_images)`
 - **THEN** the VLM backbone processes the document:
   - High-throughput / batched → Molmo2 (deployed on the
     `bunchloch` M4 Max or a Modal GPU)
   - On-device Apple Silicon → Qwen3-VL (MLX-quantised)
-- **AND** the typed extraction is returned to the BAML
+- **AND** the typed extraction is returned to the Pydantic v2 Structured Output
   client
 
 ### Requirement: 4 Successive Independent Asset Gen Pipelines (v4)
 
 The system SHALL organise educational asset generation under 4 successive INDEPENDENT pipelines at `cianfhoghlaim/assets/asset_generation/`:
 
-1. `official_documents/` — extracts assets from syllabus + exam papers + marking schemes (BAML + CocoIndex OCR-aware)
+1. `official_documents/` — extracts assets from syllabus + exam papers + marking schemes (Pydantic v2 Structured Output + CocoIndex OCR-aware)
 2. `subject_assets/` — generates subject-specific 3D assets (chemistry lab equipment + geography landscape + biology specimens + physics apparatus) via Qwen-Image-2512 / Z-Image-Turbo / FLUX.2-klein-9B
 3. `language_assets/` — generates language-specific assets (gaeilge + cymraeg + gaidhlig + gaelg + kernewek + brezhoneg) via teanglann + gaois
 4. `exporters/` — exports to Babylon.js + Godot + Unity + Unreal via crypteolas pipelines

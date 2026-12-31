@@ -150,7 +150,7 @@ class BIEPOCREnsembleComponent(Component, Resolvable):
             automation_condition=automation,
         )
         def _ensemble_asset(context: dg.AssetExecutionContext) -> dg.MaterializeResult:
-            # Resolved at EXECUTE time — the extractor pulls in httpx, BAML
+            # Resolved at EXECUTE time — the extractor pulls in httpx, Pydantic v2
             # and pymupdf, and anything imported at defs-build time under
             # orchestration/defs takes down the whole code location.
             extractor_cls = _import_dotted(extractor_path)
@@ -186,7 +186,7 @@ class BIEPOCREnsembleComponent(Component, Resolvable):
                 try:
                     result = extractor.extract(
                         pdf_path=doc["pdf_path"],
-                        baml_function=doc["baml_function"],
+                        structured_function=doc["structured_function"],
                         jurisdiction=doc.get("jurisdiction", "ireland"),
                         scope=doc.get("scope", "education"),
                         subject=doc.get("subject"),
@@ -303,7 +303,7 @@ class BIEPOCREnsembleComponent(Component, Resolvable):
                     docs.append(
                         {
                             "pdf_path": str(pdf),
-                            "baml_function": wf.get("name", "ExtractCurriculumSyllabus"),
+                            "structured_function": wf.get("name", "ExtractCurriculumSyllabus"),
                             "jurisdiction": jurisdiction,
                             "scope": "education",
                             "qualification_level": (

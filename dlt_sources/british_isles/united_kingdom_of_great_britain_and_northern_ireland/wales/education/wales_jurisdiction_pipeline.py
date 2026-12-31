@@ -18,7 +18,7 @@ This file reads the canonical registry
 
 The Welsh-medium overlay (cy language) is the BIEP v3 v1 spec default per
 the 2026-08-13 systematic download change. English-medium subjects
-can be loaded separately via the `baml_function` field of the registry.
+can be loaded separately via the `structured_function` field of the registry.
 
 ## Cianfhoghlaim patterns used
 - ibis (per `.agents/skills/ibis/SKILL.md`) — every query uses

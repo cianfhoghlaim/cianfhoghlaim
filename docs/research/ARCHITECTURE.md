@@ -5,7 +5,7 @@
 This is the primary architecture reference for the data-unified platform. Consolidated from 19 source documents.
 
 **Related Documents:**
-- [SCHEMAS_AND_TYPES.md](./SCHEMAS_AND_TYPES.md) - BAML, Pydantic, Zod type system
+- [SCHEMAS_AND_TYPES.md](./SCHEMAS_AND_TYPES.md) - Pydantic v2 Structured Output, Pydantic, Zod type system
 - [AI_MEMORY.md](./AI_MEMORY.md) - Agno, Cognee, CocoIndex agent integrations
 - [IMPLEMENTATION_GUIDE.md](./IMPLEMENTATION_GUIDE.md) - Step-by-step implementation patterns
 
@@ -69,7 +69,7 @@ Modern data pipelines require integrating multiple specialized systems to handle
 4. **Unified API**: Single interface (Ibis) for batch and streaming
 5. **Schema Evolution**: Automatic handling of schema changes
 6. **Multi-Tenancy**: Built-in isolation for organizations
-7. **Type Safety**: BAML → Pydantic/Zod code generation for cross-language consistency
+7. **Type Safety**: Pydantic v2 Structured Output → Pydantic/Zod code generation for cross-language consistency
 
 ### 6-Layer Architecture
 
@@ -107,7 +107,7 @@ Modern data pipelines require integrating multiple specialized systems to handle
 ┌─────────────────────────────────────────────────────────────────────────┐
 │  Layer 5: ML & Analytics                                                │
 │  ├─ MLflow (experiment tracking, model registry)                       │
-│  ├─ Agno + BAML (LLM-powered analysis agents)                         │
+│  ├─ Agno + Pydantic v2 Structured Output (LLM-powered analysis agents)                         │
 │  ├─ RisingWave (real-time materialized views)                         │
 │  └─ Custom Models (trained on Feast features)                         │
 └─────────────────────────────────────────────────────────────────────────┘

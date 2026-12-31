@@ -235,7 +235,7 @@ def project_comic_capture_to_tuatha(
                 media_class=MediaClass.COMIC,
                 medium=MediaMedium.COMIC,
                 power_system_kind=PowerSystemKind.OTHER,
-                baml_function="IdentifyAndStudyComicCapture",
+                structured_function="IdentifyAndStudyComicCapture",
                 model_family="ocr_vision",
                 model_role="comic_scholarship",
                 source_url="https://metron.cloud/",

@@ -59,11 +59,11 @@ load, dispatch to the appropriate subagent or bounded flow under
 
 | Subagent | Dispatch keywords | Routes to |
 |----------|-------------------|-----------|
-| `data-platform` | DLT, Dagster, BAML, DuckLake, MotherDuck, marimo notebooks, CocoIndex | `dlt_pipelines/`, `orchestration/`, `baml_src/gemini_hackathon/`, `notebooks/` |
+| `data-platform` | DLT, Dagster, Pydantic v2 + HF Transformers, DuckLake, MotherDuck, marimo notebooks, CocoIndex | `dlt_pipelines/`, `orchestration/`, `schemas_src/gemini_hackathon/`, `notebooks/` |
 | `infrastructure` | Cloud Run, Cloud Build, Terraform, Cloud SQL, Memorystore, BigQuery, Workload Identity Federation | `cloud/terraform/`, `cloudbuild.yaml`, `cloud/workflows/` |
 | `agent-platform` | The 12-agent fleet, OpenClaw, Vertex AI Memory Bank, Langfuse | `agents/`, `gemini_hackathon/fleet/` |
 | `frontend-apps` | TanStack Start, Firebase, Hono, CopilotKit, AG-UI | `web/`, `web/src/routes/*/` |
-| `research` | Firecrawl, arXiv papers, Hugging Face, sentence-transformers | `baml_extracts/`, `notebooks/` |
+| `research` | Firecrawl, arXiv papers, Hugging Face, sentence-transformers | `schemas_src/`, `notebooks/` |
 
 The subagent is selected by matching the user's request to the
 "Dispatch keywords" column. When the request spans multiple
@@ -96,7 +96,7 @@ openspec validate <change-id> --strict
 
 If any gate fails, fix the failure before committing. Do **not**
 commit with failing gates. The CI workflow (`.github/workflows/ci.yml`)
-runs `make lint` + `make typecheck` + `make test` + `baml-cli test`
+runs `make lint` + `make typecheck` + `make test` + `uv run pytest tests/structured_output/`
 on every push across the Python 3.11 + 3.12 matrix.
 
 > **Note**: there is no `mise.toml` and no `mise run` in this repo.
@@ -154,8 +154,8 @@ The current active change is
   ABC-based interfaces). See `.agents/skills/dignified-python/SKILL.md`.
 - **TypeScript**: strict mode, ESM only, no CommonJS. The
   frontend is at `web/`, the backend is at `backend/`.
-- **BAML**: BAML 0.223.0 syntax, the 8 canonical patterns, the
-  cross-file import conventions. See `.agents/skills/baml/SKILL.md`.
+- **Pydantic v2 + HF Transformers**: Pydantic v2 + HF Transformers 0.223.0 syntax, the 8 canonical patterns, the
+  cross-file import conventions. See `.agents/skills/structured/SKILL.md`.
 - **DLT**: the `@dlt.source` + `@dlt.resource` decorators, the
   `dlt_sources/common/` helpers. See `.agents/skills/dlt-sync/SKILL.md`.
 - **marimo**: dual-mode pattern (CLI + reactive), ibis-first SQL,

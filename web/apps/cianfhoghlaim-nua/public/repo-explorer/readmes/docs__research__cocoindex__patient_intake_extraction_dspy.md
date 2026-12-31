@@ -74,7 +74,7 @@ Because the `OutputField` is typed as `Patient`, DSPy asks the model for that ex
 - **Declared, not prompted.** A typed `Signature` plus `ChainOfThought` is the whole spec; DSPy compiles the typed in/out into the actual prompt and reasons before answering on dense, checkbox-heavy forms.
 - **Typed and validated.** The `OutputField` is `Patient`, so DSPy returns a validated Pydantic object; optional fields and `default_factory=list` mean a form that omits medications yields an empty list, not a failure.
 - **Incremental by default.** `@coco.fn(memo=True)` skips a form entirely when its bytes and the function's code are unchanged, so you never re-run the slow, paid vision extraction on a PDF you've already processed.
-- **Compare libraries on one flow.** A [BAML twin](https://github.com/cocoindex-io/cocoindex/tree/main/examples/patient_intake_extraction_baml) runs the exact same task with a BAML schema instead of a DSPy signature — same input, same output, swap the extraction layer.
+- **Compare libraries on one flow.** A [Pydantic v2 + HF Transformers twin](https://github.com/cocoindex-io/cocoindex/tree/main/examples/patient_intake_extraction_structured) runs the exact same task with a Pydantic v2 + HF Transformers schema instead of a DSPy signature — same input, same output, swap the extraction layer.
 
 ## Run it
 

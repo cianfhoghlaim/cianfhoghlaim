@@ -659,7 +659,7 @@ The recommended architecture uses a multi-agent system with specialized roles:
 +----------------+  +------------------+  +----------------+
 | INGESTION      |  | DRAFTING LOOP    |  | COMPLIANCE     |
 | AGENT          |  | (T5Gemma-2)      |  | AGENT          |
-| (Gemini Flash) |  |                  |  | (BAML/Ontology)|
+| (Gemini Flash) |  |                  |  | (Pydantic v2 + HF Transformers/Ontology)|
 +----------------+  +------------------+  +----------------+
                            |
                            v
@@ -688,7 +688,7 @@ The recommended architecture uses a multi-agent system with specialized roles:
 - Verify grammatical mutations (seimhiu/uru)
 - Dialectal consistency (Ulster/Connacht/Munster)
 
-**Phase 4: Compliance (BAML + Ontology)**
+**Phase 4: Compliance (Pydantic v2 + HF Transformers + Ontology)**
 - Neuro-symbolic truth anchoring
 - Terminology enforcement from Tearma.ie
 - Hard replacement of non-standard terms
@@ -766,7 +766,7 @@ Orchestration:
   - agno: Agentic control plane
   - cocoindex: Incremental ETL
   - cognee: Knowledge graph
-  - baml: Schema enforcement
+  - structured: Schema enforcement
 ```
 
 ### 5.6 Training Data Preparation
@@ -786,7 +786,7 @@ def curriculum_ingestion():
 
     # Cognitive step (Agno agents)
     layout_analysis(model="gemini-3-flash")
-    ontology_mapping(schema="leaving_cert_ontology.baml")
+    ontology_mapping(schema="leaving_cert_ontology.py")
 
     # Vector embedding
     generate_embeddings(model="all-MiniLM-L6-v2")

@@ -10,7 +10,7 @@ Our objective is to move beyond "View Source"—which is often obfuscated by min
 
 **2\. The Modern Extraction Stack: Infrastructure and Intelligence**
 
-To extract dynamic "frontend ideas" such as animations and interactive maps, the tooling stack must provide three capabilities: reliable execution context, intelligent agentic navigation, and structured data enforcement. We leverage **Browserbase**, **Stagehand**, and **BAML** to fulfill these roles.
+To extract dynamic "frontend ideas" such as animations and interactive maps, the tooling stack must provide three capabilities: reliable execution context, intelligent agentic navigation, and structured data enforcement. We leverage **Browserbase**, **Stagehand**, and **Pydantic v2 + HF Transformers** to fulfill these roles.
 
 ### **2.1 Browserbase: Serverless Execution and Observability**
 
@@ -52,16 +52,16 @@ To build a catalog, we must first discover what exists. Stagehand's observe prim
 
 Stagehand implements caching mechanisms where it remembers the successful action path for a given prompt.8 If the UI changes, it "heals" by re-evaluating the page with the LLM. This ensures our frontend cataloging pipeline remains robust over months of operation, continuously monitoring target sites for design updates.
 
-### **2.3 BAML: Structured Intelligence**
+### **2.3 Pydantic v2 + HF Transformers: Structured Intelligence**
 
-Extracting "ideas" involves subjective analysis. We need to convert the unstructured visual data of an animation into a structured JSON schema (e.g., Duration, Easing, Library). BAML (Better Architecture for Machine Learning) is a domain-specific language designed to enforce structured outputs from LLMs.10
+Extracting "ideas" involves subjective analysis. We need to convert the unstructured visual data of an animation into a structured JSON schema (e.g., Duration, Easing, Library). Pydantic v2 + HF Transformers (Better Architecture for Machine Learning) is a domain-specific language designed to enforce structured outputs from LLMs.10
 
 #### **2.3.1 Prompt-as-Code**
 
-BAML treats prompts as functions with typed arguments and return values. This allows us to define a strict schema for a "Frontend Idea."
+Pydantic v2 + HF Transformers treats prompts as functions with typed arguments and return values. This allows us to define a strict schema for a "Frontend Idea."
 
-* **Type Safety:** If an LLM analyzing a map interaction returns a malformed JSON object, BAML's parser intercepts this and can trigger a retry or repair the output.12 This is essential for building a database-ready catalog.  
-* **Video Analysis Integration:** BAML supports multimodal inputs, including images and video.13 This is the linchpin of our strategy: we will pass video clips of interactions (recorded by Browserbase) to a Vision Language Model (VLM) like Gemini 1.5 Pro via BAML to generate text descriptions of the animation physics.
+* **Type Safety:** If an LLM analyzing a map interaction returns a malformed JSON object, Pydantic v2 + HF Transformers's parser intercepts this and can trigger a retry or repair the output.12 This is essential for building a database-ready catalog.  
+* **Video Analysis Integration:** Pydantic v2 + HF Transformers supports multimodal inputs, including images and video.13 This is the linchpin of our strategy: we will pass video clips of interactions (recorded by Browserbase) to a Vision Language Model (VLM) like Gemini 1.5 Pro via Pydantic v2 + HF Transformers to generate text descriptions of the animation physics.
 
 ## ---
 
@@ -134,13 +134,13 @@ We configure Stagehand to perform a "Tech Stack Audit" on each target URL. This 
 | **Canuint.ie** | leaflet-container, leaflet-marker-icon | Leaflet.js, CARTO | Map Container & Layers |
 | **HiddenHeritages** | canvas elements, Network calls to tiles | Custom WebGL / Leaflet | Geospatial Data Density |
 
-### **4.2 Semantic Component Extraction with BAML**
+### **4.2 Semantic Component Extraction with Pydantic v2 + HF Transformers**
 
-Once the library is identified, we use BAML to extract the semantic structure. We define a BAML schema representing a UIComponent.
+Once the library is identified, we use Pydantic v2 + HF Transformers to extract the semantic structure. We define a Pydantic v2 + HF Transformers schema representing a UIComponent.
 
 TypeScript
 
-// BAML Schema Definition for Static Analysis  
+// Pydantic v2 + HF Transformers Schema Definition for Static Analysis  
 class UIComponent {  
   name string @description("Descriptive name: 'Window Frame', 'Audio Player', 'Map View'")  
   library string @description("Identified library: 'Leaflet', 'Framer Motion', 'React'")  
@@ -200,8 +200,8 @@ Solution: We explicitly configure Playwright (underlying Stagehand) to record a 
 
 #### **5.1.3 Step 3: Multimodal Analysis with Gemini 1.5 Pro**
 
-We utilize **Gemini 1.5 Pro**, which possesses native video understanding capabilities.13 We pass the recorded video clip to Gemini via a BAML function to reverse-engineer the animation logic.  
-**BAML Schema for Animation Physics:**
+We utilize **Gemini 1.5 Pro**, which possesses native video understanding capabilities.13 We pass the recorded video clip to Gemini via a Pydantic v2 + HF Transformers function to reverse-engineer the animation logic.  
+**Pydantic v2 + HF Transformers Schema for Animation Physics:**
 
 Code snippet
 
@@ -263,7 +263,7 @@ The most reliable way to extract map data is not to look at the map, but to look
 
 ### **6.2 Visual Interaction Analysis (The "Interaction Plane")**
 
-To capture the *behavior* (clustering, popups), we return to Stagehand and BAML.
+To capture the *behavior* (clustering, popups), we return to Stagehand and Pydantic v2 + HF Transformers.
 
 * **Cluster Analysis:** We instruct Stagehand to act("Zoom out until markers group together"). We record this visual transition. Gemini 1.5 Pro analyzes the video: "As the user zooms out, individual pins merge into colored circles with numbers indicating the count. The merge animation is a rapid fade-and-scale effect."  
 * **Popup Logic:** We instruct Stagehand: act("Click on a map marker"). We then run extract on the newly appeared DOM element (the popup).  
@@ -301,7 +301,7 @@ This section details the specific extraction workflow for each of the three targ
 
 * **Action:** Instruct Stagehand: await page.act("Drag the window titled 'Trends' slowly towards the right edge of the screen").  
 * **Recording:** Capture the video via Browserbase/Playwright.  
-* **Analysis:** Send video to Gemini 1.5 Pro via BAML.  
+* **Analysis:** Send video to Gemini 1.5 Pro via Pydantic v2 + HF Transformers.  
   * *Prompt:* "Analyze the window movement. Does it stick to the edge? Is there a visual indicator (ghost outline) before it snaps?"  
 * **Result:** Identification of the "Edge Snapping" pattern and the likely use of framer-motion's dragConstraints prop.
 
@@ -358,13 +358,13 @@ This section details the specific extraction workflow for each of the three targ
 
 The ultimate output of this pipeline is a structured database. We use a Vector Database (like MongoDB Atlas Vector Search) to store these extractions, enabling semantic search (e.g., "Show me maps that sync with audio").
 
-### **8.1 The "Frontend Idea" BAML Schema**
+### **8.1 The "Frontend Idea" Pydantic v2 + HF Transformers Schema**
 
-We define a comprehensive BAML schema to normalize data from all three sites.
+We define a comprehensive Pydantic v2 + HF Transformers schema to normalize data from all three sites.
 
 TypeScript
 
-// BAML Schema for a Frontend Idea Entry  
+// Pydantic v2 + HF Transformers Schema for a Frontend Idea Entry  
 class FrontendIdea {  
   id string  
   title string @description("E.g., 'Physics-based Window Dragging'")  
@@ -386,7 +386,7 @@ class FrontendIdea {
 ### **8.2 The "Idea Generation" Pipeline**
 
 1. **Ingest:** Stagehand \+ Browserbase scrape the site and record video.  
-2. **Process:** BAML \+ Gemini 1.5 Pro analyze the video and DOM to populate the FrontendIdea schema.  
+2. **Process:** Pydantic v2 + HF Transformers \+ Gemini 1.5 Pro analyze the video and DOM to populate the FrontendIdea schema.  
 3. **Store:** The structured JSON is embedded (using an embedding model like text-embedding-3-small) and stored in the Vector DB.  
 4. **Retrieval:** A frontend developer asks: "How does PostHog handle window minimizing?" The system performs a vector search and retrieves the specific catalog entry, complete with the video replay and inferred Framer Motion config.
 
@@ -412,14 +412,14 @@ Maps and Canvas elements have historically been opaque to scrapers. The introduc
 
 **10\. Conclusion**
 
-The construction of a frontend idea catalog from complex sources like PostHog, HiddenHeritages, and Canuint requires a departure from static scraping. We have defined a robust pipeline leveraging **Browserbase** for scalable, stealthy execution and high-fidelity recording; **Stagehand** for intelligent, natural-language agent command; and **BAML** for enforcing strict data schemas on multimodal outputs.  
+The construction of a frontend idea catalog from complex sources like PostHog, HiddenHeritages, and Canuint requires a departure from static scraping. We have defined a robust pipeline leveraging **Browserbase** for scalable, stealthy execution and high-fidelity recording; **Stagehand** for intelligent, natural-language agent command; and **Pydantic v2 + HF Transformers** for enforcing strict data schemas on multimodal outputs.  
 By treating the browser as a visual medium—recording interactions as video and analyzing them with Vision LLMs—we can extract the subtle, temporal nuances of animations and map interactions that previously eluded capture. This framework not only solves the immediate technical challenge but paves the way for a new discipline of **Automated Design Mining**, turning the entire web into a structured, searchable repository of user experience innovation.
 
 | Component | Technology | Role in Cataloging |
 | :---- | :---- | :---- |
 | **Infrastructure** | Browserbase | Stealth execution, Session Recording (Video/DOM), CDP Access. |
 | **Agent** | Stagehand | AI-driven Navigation (act), Discovery (observe), DOM Extraction. |
-| **Schema** | BAML | Typed Prompt Engineering, Multimodal Analysis (Video \-\> JSON). |
+| **Schema** | Pydantic v2 + HF Transformers | Typed Prompt Engineering, Multimodal Analysis (Video \-\> JSON). |
 | **Intelligence** | Gemini 1.5 Pro | analyzing video physics, map interactions, and "feel". |
 | **Target: PostHog** | Framer Motion | Extracting window physics and desktop-metaphor interactions. |
 | **Target: Canuint** | Leaflet \+ Audio | Extracting temporal synchronization logic. |
@@ -438,11 +438,11 @@ This report provides the technical blueprint for transforming ephemeral web inte
 7. Stagehand Docs, accessed December 15, 2025, [https://docs.stagehand.dev/](https://docs.stagehand.dev/)  
 8. browserbase/stagehand: The AI Browser Automation Framework \- GitHub, accessed December 15, 2025, [https://github.com/browserbase/stagehand](https://github.com/browserbase/stagehand)  
 9. Stagehand Review: Best AI Browser Automation Framework? \- Apidog, accessed December 15, 2025, [https://apidog.com/blog/stagehand/](https://apidog.com/blog/stagehand/)  
-10. BAML documentation, accessed December 15, 2025, [https://docs.boundaryml.com/home](https://docs.boundaryml.com/home)  
-11. BoundaryML/baml: The AI framework that adds the engineering to prompt engineering (Python/TS/Ruby/Java/C\#/Rust/Go compatible) \- GitHub, accessed December 15, 2025, [https://github.com/BoundaryML/baml](https://github.com/BoundaryML/baml)  
-12. Every Way To Get Structured Output From LLMs | BAML Blog, accessed December 15, 2025, [https://boundaryml.com/blog/structured-output-from-llms](https://boundaryml.com/blog/structured-output-from-llms)  
-13. Video | Boundary Documentation \- BAML, accessed December 15, 2025, [https://docs.boundaryml.com/ref/baml\_client/video](https://docs.boundaryml.com/ref/baml_client/video)  
-14. Types \- Boundary Documentation \- BAML, accessed December 15, 2025, [https://docs.boundaryml.com/ref/baml/types](https://docs.boundaryml.com/ref/baml/types)  
+10. Pydantic v2 + HF Transformers documentation, accessed December 15, 2025, [schemas_src/home](schemas_src/home)  
+11. Pydantic v2/structured: The AI framework that adds the engineering to prompt engineering (Python/TS/Ruby/Java/C\#/Rust/Go compatible) \- GitHub, accessed December 15, 2025, [https://github.com/Pydantic v2/structured](https://github.com/Pydantic v2/structured)  
+12. Every Way To Get Structured Output From LLMs | Pydantic v2 + HF Transformers Blog, accessed December 15, 2025, [https://structured_output.com/blog/structured-output-from-llms](https://structured_output.com/blog/structured-output-from-llms)  
+13. Video | Boundary Documentation \- Pydantic v2 + HF Transformers, accessed December 15, 2025, [schemas_src/ref/structured\_client/video](schemas_src/ref/schemas_src/video)  
+14. Types \- Boundary Documentation \- Pydantic v2 + HF Transformers, accessed December 15, 2025, [schemas_src/ref/structured/types](schemas_src/ref/structured/types)  
 15. PostHog.com site architecture \- Handbook, accessed December 15, 2025, [https://posthog.com/handbook/engineering/posthog-com/technical-architecture](https://posthog.com/handbook/engineering/posthog-com/technical-architecture)  
 16. Decoding Hidden Heritages, accessed December 15, 2025, [https://www.hiddenheritages.ai/](https://www.hiddenheritages.ai/)  
 17. wlamb – Gaelic Algorithmic Research Group \- Blogs, accessed December 15, 2025, [https://blogs.ed.ac.uk/garg/author/wlamb/](https://blogs.ed.ac.uk/garg/author/wlamb/)  

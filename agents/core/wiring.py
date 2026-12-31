@@ -34,7 +34,7 @@ class AgentFleetWiring:
     module_path: str
     framework: AgentFramework
     display_name: str
-    baml_prefix: str
+    structured_prefix: str
     langfuse_trace_name: str
     cognee_dataset: str
     letta_agent_id: str
@@ -73,7 +73,7 @@ class WireAgent:
     memory_layer_wired: bool = False
     memory_layer_kind: str | None = None
     pydantic_models_wired: bool = False
-    baml_prefix: str | None = None
+    structured_prefix: str | None = None
     langfuse_wired: bool = False
     logfire_wired: bool = False
     mlflow_wired: bool = False
@@ -92,20 +92,20 @@ def _env_disable_wire() -> bool:
 
 def wire_agent(wiring: Any) -> WireAgent:
     """Construct the wire-up state for an agent (hermetic-safe, never raises)."""
-    baml_prefix = getattr(wiring, "baml_prefix", None)
+    structured_prefix = getattr(wiring, "structured_prefix", None)
     agent_name = getattr(wiring, "agent_name", getattr(wiring, "subject", "unknown"))
 
     if _env_disable_wire():
         return WireAgent(
             agent=wiring,
-            baml_prefix=baml_prefix,
+            structured_prefix=structured_prefix,
             observability_wired=False,
             memory_layer_wired=False,
             memory_layer_kind=None,
             pydantic_models_wired=False,
         )
 
-    wire = WireAgent(agent=wiring, baml_prefix=baml_prefix)
+    wire = WireAgent(agent=wiring, structured_prefix=structured_prefix)
 
     # 1. MemoryLayer Protocol
     try:

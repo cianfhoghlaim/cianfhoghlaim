@@ -1,6 +1,6 @@
 ---
 name: tuatha-asset-generation
-description: The asset-generation pipeline for the Cianfhoghlaim platform. Replaces the deprecated celtic-asset-generation skill. Covers the 5 image_gen MODEL_REGISTRY entries (flux2-dev + z-image-turbo + qwen-image + sdxl + fibo) + the BAML contracts (gameplay_descriptor + extract_design_pattern + extract_syllabus_diagram) + the FIBO 2D diagram generation + the CocoIndex image_generation flow + the ADK 2 Pillar 3 render_assets_node integration. Use when adding or modifying anything in the asset-generation chain — image models, BAML contracts, CocoIndex flows, marimo dashboards, FIBO diagrams, ADK Pillar 3 wiring, or Tuatha sprite banks.
+description: The asset-generation pipeline for the Cianfhoghlaim platform. Replaces the deprecated celtic-asset-generation skill. Covers the 5 image_gen MODEL_REGISTRY entries (flux2-dev + z-image-turbo + qwen-image + sdxl + fibo) + the Pydantic v2 + HF Transformers contracts (gameplay_descriptor + extract_design_pattern + extract_syllabus_diagram) + the FIBO 2D diagram generation + the CocoIndex image_generation flow + the ADK 2 Pillar 3 render_assets_node integration. Use when adding or modifying anything in the asset-generation chain — image models, Pydantic v2 + HF Transformers contracts, CocoIndex flows, marimo dashboards, FIBO diagrams, ADK Pillar 3 wiring, or Tuatha sprite banks.
 ---
 
 # Tuatha Asset Generation
@@ -65,23 +65,23 @@ legacy path — kept as a safety net for offline dev mode).
 
 - `cocoindex_flows/media/image_generation_flow.py` — registers image-gen
   assets in `lance://media.image_gen_chunks`
-- `cocoindex_flows/media/ocr_aware_flow.py` — the BAML+VLM extraction for
+- `cocoindex_flows/media/ocr_aware_flow.py` — the Pydantic v2 + HF Transformers+VLM extraction for
   diagrams detected in source PDFs
 - `cocoindex_flows/media/artwork_embedding.py` — the per-asset
   `bge-m3` embedding
 - (Future) `cocoindex_flows/media/retro_design_embedding.py` — Plan 2
   of the 2026-10 saga
 
-## The BAML contracts
+## The Pydantic v2 + HF Transformers contracts
 
-- `baml_src/clients_image_gen.baml` — the 6 image-gen BAML clients
+- `packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py` — the 6 image-gen Pydantic v2 + HF Transformers clients
   (`InvokeAILocalImageGen` + `ImageGenDefault` + `ImageGenFast` +
   `ImageGenBilingual` + `ImageGenLegacy` + `ImageGenDiagrams`)
-- `baml_src/media/gameplay_descriptor.baml` — the Hades/WoW/Golden Sun/
+- `schemas_src/media/gameplay_descriptor.py` — the Hades/WoW/Golden Sun/
   Pokémon gameplay descriptors
-- (Future) `baml_src/media/extract_design_pattern.baml` — Plan 2
-- (Future) `baml_src/media/extract_syllabus_diagram.baml` — Plan 3
-- (Future) `baml_src/british_isles/_cross/asset_generation.baml` — Plan 6
+- (Future) `schemas_src/media/extract_design_pattern.py` — Plan 2
+- (Future) `schemas_src/media/extract_syllabus_diagram.py` — Plan 3
+- (Future) `schemas_src/british_isles/_cross/asset_generation.py` — Plan 6
 
 ## The FIBO 2D diagram generation (Plan 3 of the saga)
 

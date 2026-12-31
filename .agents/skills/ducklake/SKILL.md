@@ -1029,7 +1029,7 @@ notebooks (6 total). Highlights:
 The post-v4 lc6 pipeline (`openspec/changes/lc6-biep/`) uses
 DuckLake as the **canonical BIEP sink**. The 24+ per-subject
 tables (`6 subjects × 2 languages × 2 levels = 24 partitions`
-per BAML extraction stage) all live in DuckLake under the
+per Pydantic v2 + HF Transformers extraction stage) all live in DuckLake under the
 `cianfhoghlaim.leaving_cert.*` schema, plus the `gov.ie` circulars
 in `cianfhoghlaim.education.ie.gov_circulars_archive`. The
 canonical MotherDuck-DuckLake pattern is:

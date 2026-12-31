@@ -8,7 +8,8 @@ kind: subapp
 metadata:
   name: ciandlithe
   display_name: OSINT civil + administrative + appellate litigation
-  upstream_repo: github.com/cianmacandeisigh/ciandlithe
+  # Consolidated inside monorepo at sruth/ciandlithe/
+  upstream_repo: github.com/cianfhoghlaim/cianfhoghlaim
   upstream_branch: main
   parent: cianfhoghlaim
 
@@ -26,7 +27,7 @@ spec:
   licence: BUSL-1.1-v2-ciandlithe
 
   # The TIER 1 packages this subapp uses.
-  # Valid values: model-registry | fleet | theming | agui-bridge | baml-helpers |
+  # Valid values: model-registry | fleet | theming | agui-bridge | structured-output |
   #               observability | db | auth | ui-kit | dlt-common
   depends_on_tier_1:
     - model-registry
@@ -36,16 +37,17 @@ spec:
     - observability
     - dlt-common
     - auth
-    - baml-helpers
+    - structured-output
     - ui-kit
     - db
 
-  # The BAML extract surfaces (in the subapp).
-  baml_surfaces:
+  # The Pydantic v2 extract surfaces (in the subapp).
+  schema_surfaces:
     - ciandlithe
 
   # The openspec change IDs to mirror.
   openspec_changes:
+    - epic-08-sruth-ciandlithe-blig-and-corpus-ingest
     - 2026-08-24-ciandlithe-composite-pilot
     - 2026-08-24-ciandlithe-blip-v1-m1
     - 2026-08-24-ciandlithe-blip-v1-m2

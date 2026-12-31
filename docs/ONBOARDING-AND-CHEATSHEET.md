@@ -99,14 +99,14 @@ If every check exits `0`, your local environment is ready.
 
 ## 4. 3-Tier Model Routing & Secrets
 
-All BAML schemas (`baml_src/clients.baml` `Primary`) and Python agents (`cianfhoghlaim.model_registry.MODEL_REGISTRY`) share a single 3-tier routing chain configured via `MODEL_PROFILE=ultra`. See [`MODELS-BAML-AND-OCR.md`](MODELS-BAML-AND-OCR.md) for deep-dive details.
+All Pydantic v2 schemas (`schemas_src/`) (`packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py` `Primary`) and Python agents (`cianfhoghlaim.model_registry.MODEL_REGISTRY`) share a single 3-tier routing chain configured via `MODEL_PROFILE=ultra`. See [`MODELS-SCHEMAS-AND-OCR.md`](MODELS-SCHEMAS-AND-OCR.md) for deep-dive details.
 
 | Variable | Canonical Value / Default | Tier / Role |
 |:--|:--|:--|
 | `MODEL_PROFILE` | `ultra` | Google AI Ultra → Vertex AI → local Unsloth Gemma 4 chain |
 | `GEMINI_API_KEY` | `infisical://dev-baile/google/gemini_api_key` | **Tier 1** Google AI Ultra / AI Studio auth |
 | `GEMINI_STRONG_MODEL` | `gemini-4-carbon-aistudio` | **Tier 1 Carbon** — architecture, OpenSpec, complex refactors |
-| `GEMINI_PRIMARY_MODEL` | `gemini-4-neon-aistudio` (alias `gemini-3.5-flash-aistudio`) | **Tier 1 Neon** — default multimodal, OCR, BAML, feature coding |
+| `GEMINI_PRIMARY_MODEL` | `gemini-4-neon-aistudio` (alias `gemini-3.5-flash-aistudio`) | **Tier 1 Neon** — default multimodal, OCR, Pydantic v2 + HF Transformers, feature coding |
 | `GEMINI_MODEL` | `gemini-4-hydrogen-aistudio` (alias `gemini-3.5-flash-lite`) | **Tier 1 Hydrogen** — high-fan-out `run_workflow` sweeps, classification |
 | `GOOGLE_CLOUD_PROJECT` | `<gcp-project-id>` | **Tier 2** Vertex AI Gemini fallback (ADC, alias `gemini-3.5-flash`) |
 | `UNSLOTH_BASE_URL` | `http://localhost:8888/v1` | **Tier 3** Local Unsloth Studio Metal GPU (`http://host.docker.internal:8888/v1` in Docker) |
@@ -140,21 +140,21 @@ See [`SECURITY-SECRETS-AND-EDGE.md`](SECURITY-SECRETS-AND-EDGE.md) for the Locke
 | `mise run devops` | Daily IaC gate (Bonneagar stacks + Komodo v2 / Pangolin EE / Locket / Infisical) |
 | `mise run devops:validate-stacks` | Validate all 115 Bonneagar stack dirs (112 with `compose.yaml`) via `scripts/stack-doctor.sh` |
 | `mise run devops:verify:local` | `bunchloch` + Pangolin doctor + blueprint preflight + stack-doctor |
-| `mise run data` | DuckLake + BIEP + Dagster (`dg`) + `baml_src` + CocoIndex 1.4 + MotherDuck + Marimo |
+| `mise run data` | DuckLake + BIEP + Dagster (`dg`) + `schemas_src` + CocoIndex 1.4 + MotherDuck + Marimo |
 | `mise run data:verify` | Offline-first Data Engineering gate (`USE_LOCAL_SCRAPES=true`) |
 | `mise run ml` | `meaisinfhoghlaim` (Gemma 4 Vision/OCR/HTR/Alignment) + ADK fleet + `MODEL_REGISTRY` |
 | `mise run web` | `web/apps` + `web/packages` + `web/hono-api` + Turborepo + Biome |
 | `mise run web:verify:bombadil` | Bombadil LTL property-based UI verification (`:3087`; `:soak` / `:pangolin` / `:cloudflare-dry-run`) |
-| `mise run baml:generate` | Regenerate `baml_client/` (Python Pydantic) + `baml_client_ts/` (TypeScript) + Zod schemas |
+| `mise run schema:generate` | Regenerate `schemas_src/` (Python Pydantic) + `@cianfhoghlaim/contracts/` (TypeScript) + Zod schemas |
 
 ```bash
 # Semantic code search (CocoIndex Code)
 bun run ccc:search "DocumentSource"
 
-# BAML, Registry & Data Plane
-mise run core:lint:baml                                   # Lint BAML schemas & client routing
+# Pydantic v2 + HF Transformers, Registry & Data Plane
+mise run schemas_src.cli check                                   # Lint Pydantic v2 schemas (`schemas_src/`) & client routing
 mise run lint:registry                                    # Audit centralized MODEL_REGISTRY
-mise run lint:baml-fallbacks                              # Verify BAML 3-tier fallback chain
+mise run lint:structured-output-fallbacks                              # Verify Pydantic v2 + HF Transformers 3-tier fallback chain
 mise run core:cocoindex:scan                              # R1–R6 CocoIndex hygiene gate
 mise run core:lakehouse:health                            # Verify Lakehouse Postgres/Garage/LanceDB/DuckLake bridge
 mise run data:lakehouse:connect start                     # Connect bunchloch -> arm1-oci 24/7 Lakehouse
@@ -206,7 +206,7 @@ mise run core:openspec:status              # Change count, spec count, and skill
 |:--|:--|
 | `/plan /grill-me` | Align ambiguous OpenSpec proposals or architecture 1 question at a time before coding |
 | `/boost` | Hard bugs, race conditions, algorithmic puzzles, tricky refactors (`DeepCoder` / `DeepInvestigator`) |
-| `/run-workflow` | Deterministic Python `parallel()`/`pipeline()` fan-out across `sruth/*`, `bonneagar/stacks/`, or `baml_src/` |
+| `/run-workflow` | Deterministic Python `parallel()`/`pipeline()` fan-out across `sruth/*`, `bonneagar/stacks/`, or `schemas_src/` |
 | `/swarm` | Broad multi-package tasks needing named workers + `@verifier` on a live message board |
 | `/teamwork` | Multi-milestone epics or autonomous codebase optimization with dynamic fast proxies |
 | `/goal` | Overnight single-agent run that self-verifies explicit `mise run core:ci` exit criteria |
@@ -268,6 +268,6 @@ The `dev_env_demo_agent` demonstrated chaining 7 inspection tools in sequence (e
 - Infrastructure, deployment & 4-gate Pangolin: [`INFRASTRUCTURE-AND-DEPLOYMENT.md`](INFRASTRUCTURE-AND-DEPLOYMENT.md)
 - Security, OIDC, Infisical & Locket: [`SECURITY-SECRETS-AND-EDGE.md`](SECURITY-SECRETS-AND-EDGE.md)
 - Data lakehouse, Dagster & CocoIndex: [`DATA-LAKEHOUSE-AND-PIPELINES.md`](DATA-LAKEHOUSE-AND-PIPELINES.md)
-- Models, BAML & OCR/VLM workbench: [`MODELS-BAML-AND-OCR.md`](MODELS-BAML-AND-OCR.md)
+- Models, Pydantic v2 + HF Transformers & OCR/VLM workbench: [`MODELS-SCHEMAS-AND-OCR.md`](MODELS-SCHEMAS-AND-OCR.md)
 - Antigravity & Google AI ecosystem: [`ANTIGRAVITY-AND-ECOSYSTEM.md`](ANTIGRAVITY-AND-ECOSYSTEM.md)
 - Documentation hub: [`README.md`](README.md)

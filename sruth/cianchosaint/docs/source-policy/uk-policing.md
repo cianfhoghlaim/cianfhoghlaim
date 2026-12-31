@@ -34,9 +34,9 @@ Police) + the Metropolitan Police.
     Police Scotland's own data portal (out of scope for cianchosaint v1)
   - Real-time / live crime data is NOT covered (the API only publishes
     data with a ~1-month lag)
-- **BAML function**: `ExtractCrimeStatistics`
+- **Pydantic v2 + HF Transformers function**: `ExtractCrimeStatistics`
   (defined in
-  `baml_src/cianchosaint/processing/met_police_extraction.baml`)
+  `schemas_src/cianchosaint/processing/met_police_extraction.py`)
 - **Milestone gate**: `BIPP v1 m2`
 
 ### metropolitan_police_press_releases — MET press releases
@@ -53,7 +53,7 @@ Police) + the Metropolitan Police.
   - Historical press releases (>5 years) are NOT covered unless they
     are flagged as historically significant
   - Personal data of suspects / victims / officers is NOT processed
-- **BAML function**: `ExtractPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPressRelease`
 - **Milestone gate**: `BIPP v1 m2`
 
 ### stop_and_search_uk — Stop and search records
@@ -72,9 +72,9 @@ Police) + the Metropolitan Police.
   - Real-time / live stop-and-search data is NOT available
   - Per-officer stop-and-search patterns are NOT computed (would
     require joining with the workforce data, which is a v2 follow-up)
-- **BAML function**: `ExtractStopAndSearchRecord`
+- **Pydantic v2 + HF Transformers function**: `ExtractStopAndSearchRecord`
   (defined in
-  `baml_src/cianchosaint/processing/met_police_extraction.baml`)
+  `schemas_src/cianchosaint/processing/met_police_extraction.py`)
 - **Milestone gate**: `BIPP v1 m2`
 
 ### crime_statistics_uk — Force-level crime statistics
@@ -93,7 +93,7 @@ Police) + the Metropolitan Police.
   - Reported vs unreported crime comparison is NOT computed
   - Historical crime data (>2 years) is NOT stored (only the rolling
     24-month window)
-- **BAML function**: `ExtractCrimeStatistics`
+- **Pydantic v2 + HF Transformers function**: `ExtractCrimeStatistics`
 - **Milestone gate**: `BIPP v1 m2`
 
 ### police_workforce_uk — Force-level workforce stats
@@ -111,7 +111,7 @@ Police) + the Metropolitan Police.
   - Pay / grade detail beyond the published aggregate bands is NOT
     covered
   - Real-time workforce data is NOT available
-- **BAML function**: `ExtractWorkforceStatistic`
+- **Pydantic v2 + HF Transformers function**: `ExtractWorkforceStatistic`
 - **Milestone gate**: `BIPP v1 m2`
 
 ## Cross-references
@@ -120,8 +120,8 @@ Police) + the Metropolitan Police.
   [`openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md`](../../openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md)
 - The CocoIndex v1 App:
   [`cocoindex_flows/cianchosaint/source_policy_aggregator.py`](../../cocoindex_flows/cianchosaint/source_policy_aggregator.py)
-- The BAML extraction function catalog:
-  [`baml_src/cianchosaint/processing/met_police_extraction.baml`](../../baml_src/cianchosaint/processing/met_police_extraction.baml)
+- The Pydantic v2 + HF Transformers extraction function catalog:
+  [`schemas_src/cianchosaint/processing/met_police_extraction.py`](../../schemas_src/cianchosaint/processing/met_police_extraction.py)
 - The cohort registry:
   [`dlt_sources/cianchosaint/_cross/per_constituency_cohort_registry.py`](../../dlt_sources/cianchosaint/_cross/per_constituency_cohort_registry.py)
 - The source-catalogue entry:

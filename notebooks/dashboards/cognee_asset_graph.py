@@ -43,7 +43,7 @@ def _intro() -> None:
         ## Reference
         - `openspec/changes/2026-10-06-adk-cognee-visual-assets-v1/`
         - `agents/meaisinfhoghlaim/media_intel/cognee_linker.py`
-        - `baml_src/media/extract_entities.baml`
+        - `schemas_src/media/extract_entities.py`
         - `notebooks/dashboards/cognee_asset_graph.py` (this notebook)
         """
     )
@@ -143,7 +143,7 @@ def _summary() -> None:
         - **Canonical demo**: history briefing → Julius Caesar + Brutus + Ides of March (3 entities + 3 relationships)
         - **Reference**: `openspec/changes/2026-10-06-adk-cognee-visual-assets-v1/`
         - **Linker**: `agents/meaisinfhoghlaim/media_intel/cognee_linker.py`
-        - **BAML**: `baml_src/media/extract_entities.baml`
+        - **Pydantic v2**: `schemas_src/media/extract_entities.py`
         """
     )
     return

@@ -193,7 +193,7 @@ dlt_sources/language/
 | **Cultural heritage** | `celtic_mythology.py`, `duchas_images.py`, `heritage.py`, `hidden_heritages.py`, `local_documents_by_subject.py`, `local_education_documents.py` | Folklore + monuments + archival — the *narrative corpus* |
 | **Language models / NLP** | `universal_dependencies.py` | Treebanks — a *training corpus* for ML, not a heritage source |
 
-Each domain has different: ingestion cadence (lexicons ~monthly, heritage archival, UD snapshots), destination (lexicons → typed DuckLake tables, heritage → fulltext + BAML, UD → Arrow IPC for training), embedding strategy (lexicons → keyword sparse, heritage → BGE-M3 dense, UD → syntax-aware).
+Each domain has different: ingestion cadence (lexicons ~monthly, heritage archival, UD snapshots), destination (lexicons → typed DuckLake tables, heritage → fulltext + Pydantic v2 Structured Output, UD → Arrow IPC for training), embedding strategy (lexicons → keyword sparse, heritage → BGE-M3 dense, UD → syntax-aware).
 
 #### 2.1.3 The 619 empty placeholder YAMLs (the L1 dead code)
 
@@ -390,7 +390,7 @@ dlt_sources/                  ← changes originate
        │
        ▼
 orchestration/defs/1_ingestion/        (CelticIngestionComponent)
-orchestration/defs/2_materials/        (CelticMaterialsComponent, BAML extraction)
+orchestration/defs/2_materials/        (CelticMaterialsComponent, Pydantic v2 Structured Output extraction)
        │
        ▼
 cocoindex_flows/                       (L3 cocoindex v1 Apps, CelticModelLifecycleComponent)
@@ -577,10 +577,10 @@ orchestration/
 │   ├── api_sources/{spotify,soundcloud,youtube,github,linkedin,researchgate,...}/defs.yaml  (~  ~15 files)
 │   ├── filesystem/.../defs.yaml  (~  ~10 utilities)
 │   │
-│   ├── media_intel/{l1_ingestion,official_sub_buckets,l2_baml,l3_cocoindex,l4_marimo,l5_adk}/defs.yaml  (the big spine)
+│   ├── media_intel/{l1_ingestion,official_sub_buckets,l2_structured,l3_cocoindex,l4_marimo,l5_adk}/defs.yaml  (the big spine)
 │   ├── infrastructure_companion/{codebase_index,api_endpoints,filesystem_layout,storage_backends,config_files}/defs.yaml
 │   ├── unsloth_serve/{model_registry_sync,vision_compare_job}/defs.yaml
-│   └── sync/{sync_health,dagster_sync_health,baml_sync_health,ccc_sync_health,cognee_sync_health}/defs.yaml
+│   └── sync/{sync_health,dagster_sync_health,structured_sync_health,ccc_sync_health,cognee_sync_health}/defs.yaml
 │
 ├── sensors/                                (kept as-is — @sensor decorators not Componentisable in 1.13)
 │   ├── ncca_registry_sensor.py
@@ -1137,7 +1137,7 @@ This section consolidates Section 4 into a single per-wave matrix.
 
 ### 6.7 The 12 → 5 web app consolidation
 
-**Risk.** 7 of 12 apps have data + routes + BAML + ADK agents + Convex schemas. Merging them risks losing functionality. The 2 apps with private sub-monorepos (`cianfhoghlaim-web`, `cianfhoghlaim-leaving-cert`) each have 4–7 internal packages — the lift + delete is the riskiest part.
+**Risk.** 7 of 12 apps have data + routes + Pydantic v2 Structured Output + ADK agents + Convex schemas. Merging them risks losing functionality. The 2 apps with private sub-monorepos (`cianfhoghlaim-web`, `cianfhoghlaim-leaving-cert`) each have 4–7 internal packages — the lift + delete is the riskiest part.
 
 **Mitigation.**
 - The 7-step order (5.1 → 5.7) is canonical. Steps 5.1–5.5 are low-risk (cleanup + canonical package lift). Steps 5.6–5.9 are the big merges; each requires `bun run typecheck` + smoke test.
@@ -1268,8 +1268,8 @@ This section consolidates Section 4 into a single per-wave matrix.
 | `orchestration/defs/uog_students_union.py` | `orchestration/pipelines/british_isles/ireland/university/students_union/defs.yaml` | 2 | Migrate to Component |
 | `orchestration/defs/nui_federation.py` | `orchestration/pipelines/british_isles/ireland/university/nui_federation/defs.yaml` | 2 | Migrate to Component |
 | `orchestration/defs/british_isles_tertiary.py` | `orchestration/pipelines/british_isles/university/tertiary/defs.yaml` | 2 | Migrate to Component |
-| `orchestration/defs/media_intel.py` | `orchestration/pipelines/media_intel/{l1_ingestion,official_sub_buckets,l2_baml,l3_cocoindex,l4_marimo,l5_adk}/defs.yaml` | 2 | Split the big spine |
-| `orchestration/defs/sync_assets.py` | `orchestration/pipelines/sync/{sync_health,dagster_sync_health,baml_sync_health,ccc_sync_health,cognee_sync_health}/defs.yaml` | 2 | Per-Component split |
+| `orchestration/defs/media_intel.py` | `orchestration/pipelines/media_intel/{l1_ingestion,official_sub_buckets,l2_structured,l3_cocoindex,l4_marimo,l5_adk}/defs.yaml` | 2 | Split the big spine |
+| `orchestration/defs/sync_assets.py` | `orchestration/pipelines/sync/{sync_health,dagster_sync_health,structured_sync_health,ccc_sync_health,cognee_sync_health}/defs.yaml` | 2 | Per-Component split |
 | `orchestration/partitions_v2.py:308` (`cianhoghlaim_scope` typo) | `orchestration/partitions_v2.py:308` (`cianfhoghlaim_scope` — fixed) | 2 | Typo fix during LanceDB migration |
 | `orchestration/storage/ducklake_client.py` | `orchestration/storage/ducklake_client.py` (deprecation shim → `dlt_sources.destinations.ducklake`) | 4 | Renamed/layer-grouped |
 
@@ -1381,7 +1381,7 @@ This section consolidates Section 4 into a single per-wave matrix.
 - `.agents/skills/indexing-and-cognition/SKILL.md` — the CCC + Cognee + Firecrawl triple-search
 - `openspec/specs/dagster-5-layer-component-architecture/spec.md` — the layer model this plan evolves
 - `openspec/specs/centralized-model-registry/spec.md` — the 76-entry model registry
-- `openspec/specs/centralized-schema-registry/spec.md` — the BAML → Pydantic/Zod codegen
+- `openspec/specs/centralized-schema-registry/spec.md` — the Pydantic v2 Structured Output → Pydantic/Zod codegen
 - `openspec/specs/deployment-control-panel/spec.md` — the 5-tab marimo control panel
 - `openspec/specs/british-isles-education-pipeline/spec.md` — the BIEP v3 flagship spec
 - `openspec/specs/cianfhoghlaim-personal-archive-typed-modules/spec.md` — the UoG personal-archive spec

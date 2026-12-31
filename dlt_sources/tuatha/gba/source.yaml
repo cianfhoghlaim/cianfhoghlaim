@@ -31,7 +31,7 @@ ingest:
 
 extraction:
   flow: tuatha_gba_magic
-  baml_function: ExtractGbaMagic
+  structured_function: ExtractGbaMagic
   vision_model: ${VISION_MODEL_GBA}
   bias_mode: color_heavy
   fts_columns: [sprite_description]

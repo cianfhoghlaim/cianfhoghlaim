@@ -21,7 +21,7 @@ class MasteryRecord:
     stage: str  # "aistear" / "bunscoil" / "meanscoil" / "scoil_sinsearach" / "ollscoil"
     mastery_score: float  # 0.0-1.0
     formative_evidence_ids: list[str] = field(default_factory=list)
-    # Bloom level (from the BAML extract)
+    # Bloom level (from the Pydantic v2 extract)
     bloom_level: str = "understand"
     # 5 NCCA Key Competencies (lifted from W8)
     key_competency_codes: list[str] = field(default_factory=list)

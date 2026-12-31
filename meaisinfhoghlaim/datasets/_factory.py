@@ -11,7 +11,7 @@ single (jurisdiction, stage, subject, board, language, year) cohort:
 
   - Looks up the cohort in the CohortRegistry (Plan 4 module 2)
   - Resolves the syllabus + exam PDF URLs (BIEP v3 source URLs)
-  - Determines the dlt source module + the BAML functions to invoke
+  - Determines the dlt source module + the Pydantic v2 functions to invoke
   - Sets the RAGAS + bilingual coverage thresholds (defaults: 0.95 each)
 
 Generalisable: same factory works for Scotland / Wales / NI / Jersey /
@@ -33,9 +33,9 @@ from meaisinfhoghlaim.datasets.cohort_registry import CohortRegistry
 logger = logging.getLogger(__name__)
 
 
-# The canonical BAML function set per (stage, jurisdiction) tuple.
+# The canonical Pydantic v2 function set per (stage, jurisdiction) tuple.
 # Per the BIEP v3 spec, each cohort runs a canonical extraction path.
-_BAML_FUNCTIONS_PER_STAGE: dict = {
+_STRUCTURED_FUNCTIONS_PER_STAGE: dict = {
     (QualificationLevel.LC, "ireland"): [
         "ExtractCurriculumSyllabus",
         "ExtractExamPaperLayout",
@@ -44,7 +44,7 @@ _BAML_FUNCTIONS_PER_STAGE: dict = {
         "ExtractSyllabusDiagram",
     ],
     (QualificationLevel.GCSE, "england"): [
-        "ExtractUKQualSpec",  # the generic England BAML function
+        "ExtractUKQualSpec",  # the generic England Pydantic v2 function
         "ExtractCurriculumSyllabus",
         "ExtractExamPaperLayout",
         "ExtractMarkingSchemeGuideline",
@@ -125,8 +125,8 @@ def build_extraction_dataset(
         year=year,
     )
 
-    # 4. Determine the BAML function set
-    baml_functions = _BAML_FUNCTIONS_PER_STAGE.get(
+    # 4. Determine the Pydantic v2 function set
+    structured_functions = _STRUCTURED_FUNCTIONS_PER_STAGE.get(
         (stage_enum, jurisdiction),
         ["ExtractUKQualSpec"],  # safe default
     )
@@ -159,14 +159,14 @@ def build_extraction_dataset(
     # 8. Bilingual-aware: if language is 'ga' or the registry has a language_pair,
     # add the bilingual extraction pipeline
     if cohort_row.language_pair:
-        baml_functions = [*list(baml_functions), "ExtractCrossLinguisticConcept"]
+        structured_functions = [*list(structured_functions), "ExtractCrossLinguisticConcept"]
 
     return DatasetConfig(
         cohort=cohort_row,
         syllabus_pdf_urls=syllabus_pdf_urls,
         exam_pdf_urls=exam_pdf_urls,
         dlt_source_name=dlt_source_name,
-        baml_functions=baml_functions,
+        structured_functions=structured_functions,
         parallel_extractions=4,  # BIEP v3 default
         ocr_backend=ocr_backend,
         ragas_threshold=ragas_threshold,

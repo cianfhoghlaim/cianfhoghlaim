@@ -14,7 +14,7 @@ ADDED Requirements in
 
 Production v2 wiring will replace the cache-only read path with a
 Firecrawl-crawl of the WJEC qualification finder
-(``https://www.wjec.co.uk/``), the BAML
+(``https://www.wjec.co.uk/``), the Pydantic v2
 ``ExtractCurriculumSpec`` function, and the partition pattern
 ``MultiPartitionsDefinition(cycle=["gcse", "a_level"], subject, language=["en", "cy"])``.
 

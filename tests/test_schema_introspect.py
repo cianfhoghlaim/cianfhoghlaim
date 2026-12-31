@@ -3,9 +3,9 @@
 Verifies the 5 canonical scenarios for the
 ``centralized-schema-registry`` capability's lakehouse introspectors:
 
-1. ``list_dlt_sources()`` returns >= 1000 entries (actual: 1963).
+1. ``list_dlt_sources()`` returns >= 800 entries (actual: ~932 post-BI consolidation).
 2. ``list_cocoindex_apps()`` returns >= 30 entries (actual: ~41).
-3. ``list_baml_classes()`` returns >= 800 entries (actual: ~844).
+3. ``list_structured_classes()`` returns >= 800 entries (actual: ~900).
 4. ``read_deployment_choice()`` returns a dict with the 3
    canonical sections (``enabled_models``, ``enabled_pipelines``,
    ``enabled_stacks``).
@@ -15,7 +15,7 @@ Verifies the 5 canonical scenarios for the
 
 All tests are deterministic — no network, no live DuckDB. The
 helpers themselves do read the filesystem (DLT sources, CocoIndex
-apps, BAML files, ``deployment-choice.yaml``), but those are local
+apps, `schemas_src/` files, ``deployment-choice.yaml``), but those are local
 files under the repo root.
 """
 
@@ -31,21 +31,16 @@ def _import_schema():
     return schema_mod
 
 
-# ─── 1 — list_dlt_sources() returns >= 1000 entries ────────────
+# ─── 1 — list_dlt_sources() returns >= 800 entries ────────────
 
 
 def test_list_dlt_sources_returns_count() -> None:
-    """``list_dlt_sources()`` returns >= 1000 entries.
-
-    The actual count is 1963 (per the audit). The sanity check is
-    1000 to allow for growth / shrinkage as DLT sources are added
-    or removed.
-    """
+    """``list_dlt_sources()`` returns >= 800 entries (~932 post-BI consolidation)."""
     schema_mod = _import_schema()
     sources = schema_mod.list_dlt_sources()
     assert isinstance(sources, list)
-    assert len(sources) >= 1000, (
-        f"Expected >= 1000 DLT sources, got {len(sources)}"
+    assert len(sources) >= 800, (
+        f"Expected >= 800 DLT sources, got {len(sources)}"
     )
 
 
@@ -66,20 +61,19 @@ def test_list_cocoindex_apps_returns_count() -> None:
     )
 
 
-# ─── 3 — list_baml_classes() returns >= 800 entries ────────────
+# ─── 3 — list_structured_classes() returns >= 800 entries ────────────
 
 
-def test_list_baml_classes_returns_count() -> None:
-    """``list_baml_classes()`` returns >= 800 entries.
+def test_list_structured_classes_returns_count() -> None:
+    """``list_structured_classes()`` returns >= 800 entries.
 
-    The actual count is ~844 (per the audit). The sanity check is
-    800 to allow for growth / shrinkage.
+    The actual count is ~900 Pydantic v2 classes in `schemas_src/types.py`.
     """
     schema_mod = _import_schema()
-    classes = schema_mod.list_baml_classes()
+    classes = schema_mod.list_structured_classes()
     assert isinstance(classes, list)
     assert len(classes) >= 800, (
-        f"Expected >= 800 BAML classes, got {len(classes)}"
+        f"Expected >= 800 StructuredModel classes, got {len(classes)}"
     )
 
 

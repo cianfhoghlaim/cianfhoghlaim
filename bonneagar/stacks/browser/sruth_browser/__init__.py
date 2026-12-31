@@ -7,7 +7,7 @@ Architecture:
 - Hunter (Skyvern): Vision-based semantic navigation
 - Operator (Stagehand): Precision interactions with caching
 - Gatherer (Crawl4AI): Bulk extraction with LLM strategies
-- Evaluator (BAML): Quality validation and schema enforcement
+- Evaluator (Pydantic v2): Quality validation and schema enforcement
 
 Backend Priority:
 1. Self-hosted ($0): CDP Local, Skyvern API, Crawl4AI, Stagehand

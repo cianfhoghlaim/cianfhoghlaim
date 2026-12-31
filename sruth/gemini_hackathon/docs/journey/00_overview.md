@@ -6,7 +6,7 @@
 
 This is the single entry-point doc for the British Isles Journey
 codelab series. The Journey is the gemini-hackathon submission's
-user-facing surface: it turns the entire backend pipeline (BAML
+user-facing surface: it turns the entire backend pipeline (Pydantic v2 + HF Transformers
 syllabus extraction → Vertex embeddings → Document AI OCR → Firestore
 Vector Search RAG → 4-path OCR consensus → MasteryLedger 4-backend
 fan-out → FIBO JSON-native asset generation) into a one-evening,
@@ -24,11 +24,11 @@ rescue-on-an-alien-planet narrative.
 | # | Title | Anchored on | Engine | Verifiable artefact |
 |---|---|---|---|---|
 | **0** | **Pick your subnation** | `gemini_hackathon.theming` + `gemini_hackathon.session` | Firestore session store | `journeys/{event}/participants/{uid}` profile + palette |
-| **1** | **Syllabus extraction** | `baml_extracts/education/subjects/<sub>.baml` + `cocoindex_flows/_factory/four_stage` | Vertex AI `gemini-embedding-001` + Firestore `FindNearest` | Embedded chunks in `biep_<stage>_<subject>_<lang>_chunks` |
+| **1** | **Syllabus extraction** | `schemas_src/education/subjects/<sub>.py` + `cocoindex_flows/_factory/four_stage` | Vertex AI `gemini-embedding-001` + Firestore `FindNearest` | Embedded chunks in `biep_<stage>_<subject>_<lang>_chunks` |
 | **2** | **Past paper OCR** | `gemini_hackathon.ocr_ensemble.EnsembledExtractor` (4-path consensus) | Document AI + Gemini Vision + Gemma Vertex + pypdfium2 text-layer | `EnsembleResult` + NCCA page citations |
-| **3** | **Mark an answer** | `baml_extracts/education/stages/leaving_cycle.baml` (marking) + `pillar1_grading.Pillar1GradingWorkflow` | ADK 2 `Workflow(JoinNode)` + Gemini 3.5 Flash | Per-criterion grade JSON + total |
+| **3** | **Mark an answer** | `schemas_src/education/stages/leaving_cycle.py` (marking) + `pillar1_grading.Pillar1GradingWorkflow` | ADK 2 `Workflow(JoinNode)` + Gemini 3.5 Flash | Per-criterion grade JSON + total |
 | **4** | **Update mastery** | `gemini_hackathon.ledger.MasteryLedger` | Firestore 4-backend fan-out (achievements + mastery vectors + skill graph + GCS Markdown) | `MasteryUpdate` written across 3 Google-native backends |
-| **5** | **Asset generation** | `baml_extracts/education/stages/leaving_cycle.baml` (BAML re-call) + `gemini_hackathon_assets_fibo` | Vertex embeddings + BAML `ExtractCurriculumSyllabus` + FIBO image gen | PNG saved to `gs://<project>-biep-assets/journey/<file>.png` |
+| **5** | **Asset generation** | `schemas_src/education/stages/leaving_cycle.py` (Pydantic v2 + HF Transformers re-call) + `gemini_hackathon_assets_fibo` | Vertex embeddings + Pydantic v2 + HF Transformers `ExtractCurriculumSyllabus` + FIBO image gen | PNG saved to `gs://<project>-biep-assets/journey/<file>.png` |
 
 ## Codelab sequence
 

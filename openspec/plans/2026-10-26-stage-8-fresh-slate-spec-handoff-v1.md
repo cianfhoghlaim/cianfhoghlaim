@@ -34,12 +34,12 @@ The 79 changes with 0 tasks done need triage: 30 are genuinely needed,
 20 are research artifacts that should be archived, 29 are outdated
 superfluous work that should be archived.
 
-### Gap 3: BAML parser limitations
+### Gap 3: Pydantic v2 Structured Output parser limitations
 
-`baml-py 0.226.1` has a parser issue with multi-line function signatures +
-`@description("...")` aligned-parens style. Affects my 3 new BAML contracts
-(extract_syllabus_diagram.baml, extract_design_pattern.baml, gameplay_descriptor.baml).
-Workaround: single-line `@description("...")` or wait for baml-py fix.
+`structured-output-py 0.226.1` has a parser issue with multi-line function signatures +
+`@description("...")` aligned-parens style. Affects my 3 new Pydantic v2 Structured Output contracts
+(extract_syllabus_diagram.py, extract_design_pattern.py, gameplay_descriptor.py).
+Workaround: single-line `@description("...")` or wait for structured-output-py fix.
 
 ### Gap 4: Lakehouse bridge bring-up
 
@@ -61,7 +61,7 @@ Docker daemon is recovered.
 2. **Schema-naming convergence (Phase B)** — pick `<quadrant>_<table>` + add
    `to_dlq_table_name(quadrant, table)` + archive legacy aliases.
 
-3. **BAML parser workaround** — convert the 3 new BAML contracts to single-line
+3. **Pydantic v2 Structured Output parser workaround** — convert the 3 new Pydantic v2 Structured Output contracts to single-line
    `@description` style + add a CI lint to prevent the multi-line regression.
 
 4. **Lakehouse daemon recovery** — fix OrbStack + run the 3 bring-up scripts
@@ -80,4 +80,4 @@ Stage 8 should ship as:
 ## Reference
 
 - Saga plan: `openspec/plans/2026-10-01-convergence-saga-v1.md`
-- Phase B TODO notes: `baml_src/AGENTS.md`, `cocoindex_flows/AGENTS.md`, `dlt_sources/AGENTS.md`
+- Phase B TODO notes: `schemas_src/AGENTS.md`, `cocoindex_flows/AGENTS.md`, `dlt_sources/AGENTS.md`

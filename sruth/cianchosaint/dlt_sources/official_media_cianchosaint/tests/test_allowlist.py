@@ -21,7 +21,7 @@ Asserts the two-stage filter:
   Stage 1: a username in any of the 4 allowlist YAMLs is classified
            as official at stage 1.
   Stage 2: a username NOT in any allowlist is rejected by the cheap
-           heuristic and BAML is NOT invoked (unless the heuristic
+           heuristic and Pydantic v2 is NOT invoked (unless the heuristic
            matches).
 """
 from __future__ import annotations
@@ -103,14 +103,14 @@ def test_heuristic_rejects_obvious_personal_account() -> None:
     assert match.source == "heuristic_reject"
 
 
-def test_heuristic_accepts_gov_url_for_baml_review() -> None:
+def test_heuristic_accepts_gov_url_for_structured_review() -> None:
     match = allowlist_filter.classify(
         "unknown_agency_2024",
         bio="A new government agency",
         external_url="https://www.example.gov.uk",
     )
-    assert match.is_official is False  # No BAML configured
-    assert match.source == "heuristic_only_no_baml"
+    assert match.is_official is False  # No Pydantic v2 configured
+    assert match.source == "heuristic_only_no_classifier"
 
 
 def test_classify_returns_stage1_when_in_allowlist() -> None:
@@ -125,15 +125,15 @@ def test_classify_returns_stage1_when_in_allowlist() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Stage 2: BAML fallback (with a stub classifier)
+# Stage 2: Pydantic v2 fallback (with a stub classifier)
 # ---------------------------------------------------------------------------
 
 
-def test_baml_fallback_accepts_high_confidence() -> None:
-    """A stub BAML classifier returns is_official=True with
+def test_structured_fallback_accepts_high_confidence() -> None:
+    """A stub Pydantic v2 classifier returns is_official=True with
     confidence=0.9; the filter accepts at stage 2."""
 
-    def stub_baml(ig_username: str, ig_bio: str, ig_external_url: str) -> dict:
+    def stub_structured(ig_username: str, ig_bio: str, ig_external_url: str) -> dict:
         return {
             "is_official_media": True,
             "confidence": 0.9,
@@ -141,7 +141,7 @@ def test_baml_fallback_accepts_high_confidence() -> None:
             "reason": f"looks like a government account: {ig_username}",
         }
 
-    filt = AllowlistFilter(baml_classifier=stub_baml, confidence_threshold=0.7)
+    filt = AllowlistFilter(structured_classifier=stub_structured, confidence_threshold=0.7)
     match = filt.classify(
         "met_police_new_account",
         bio="The official new Metropolitan Police account",
@@ -150,11 +150,11 @@ def test_baml_fallback_accepts_high_confidence() -> None:
     assert match.is_official is True
     assert match.stage == 2
     assert match.category == "agency"
-    assert match.source == "baml_classifier"
+    assert match.source == "structured_classifier"
 
 
-def test_baml_fallback_rejects_low_confidence() -> None:
-    def stub_baml(ig_username: str, ig_bio: str, ig_external_url: str) -> dict:
+def test_structured_fallback_rejects_low_confidence() -> None:
+    def stub_structured(ig_username: str, ig_bio: str, ig_external_url: str) -> dict:
         return {
             "is_official_media": True,
             "confidence": 0.4,
@@ -162,28 +162,28 @@ def test_baml_fallback_rejects_low_confidence() -> None:
             "reason": "uncertain",
         }
 
-    filt = AllowlistFilter(baml_classifier=stub_baml, confidence_threshold=0.7)
+    filt = AllowlistFilter(structured_classifier=stub_structured, confidence_threshold=0.7)
     match = filt.classify(
         "met_police_new_account",
         bio="The official new Metropolitan Police account",
         external_url="",
     )
     assert match.is_official is False
-    assert match.source.startswith("baml_reject_conf_0.40")
+    assert match.source.startswith("classifier_reject_conf_0.40")
 
 
-def test_baml_fallback_swallows_exceptions() -> None:
-    def stub_baml(ig_username: str, ig_bio: str, ig_external_url: str) -> dict:
+def test_structured_fallback_swallows_exceptions() -> None:
+    def stub_structured(ig_username: str, ig_bio: str, ig_external_url: str) -> dict:
         raise RuntimeError("LiteLLM gateway is down")
 
-    filt = AllowlistFilter(baml_classifier=stub_baml)
+    filt = AllowlistFilter(structured_classifier=stub_structured)
     match = filt.classify(
         "met_police_new_account",
         bio="official",
         external_url="",
     )
     assert match.is_official is False
-    assert match.source == "heuristic_only_no_baml"
+    assert match.source == "heuristic_only_no_classifier"
 
 
 # ---------------------------------------------------------------------------

@@ -81,16 +81,16 @@ active political party of the British Isles.
 - **AND** SHALL be wired to the reform-uk-pilot-workflow
   (per Q12 = B — the canonical case study)
 
-### Requirement: The 4-tier BAML extraction contract for party press releases
+### Requirement: The 4-tier Pydantic v2 Structured Output extraction contract for party press releases
 
 The system SHALL provide a single shared `ExtractPartyPressRelease`
-BAML extraction function at
-`baml_src/cianchosaint/processing/party.baml` that all 24 party
+Pydantic v2 Structured Output extraction function at
+`schemas_src/cianchosaint/processing/party.py` that all 24 party
 sources use to extract structured press-release data.
 
-#### Scenario: The shared BAML extraction function handles all 24 parties
+#### Scenario: The shared Pydantic v2 Structured Output extraction function handles all 24 parties
 
-- **WHEN** the operator opens `baml_src/cianchosaint/processing/party.baml`
+- **WHEN** the operator opens `schemas_src/cianchosaint/processing/party.py`
 - **THEN** the file SHALL define the `ExtractPartyPressRelease(input: string) -> PartyPressRelease`
   function with the `PartyPressRelease` schema (title, published_at,
   source_url, party_id, electoral_commission_id, mentions_policies, ...)
@@ -100,11 +100,11 @@ sources use to extract structured press-release data.
 #### Scenario: Per-party extraction returns structured data
 
 - **WHEN** the operator runs
-  `python -c "from baml_client import b; print(b.ExtractPartyPressRelease('Reform UK announces new tax policy...'))"`
+  `python -c "from schemas_src import b; print(b.ExtractPartyPressRelease('Reform UK announces new tax policy...'))"`
 - **THEN** the returned `PartyPressRelease` SHALL include the party_id
   ("reform-uk"), the source_url, the mentions_policies list, the
   published_at timestamp
-- **AND** SHALL be validated by the BAML runtime against the schema
+- **AND** SHALL be validated by the Pydantic v2 Structured Output runtime against the schema
 
 ## Cross-references
 

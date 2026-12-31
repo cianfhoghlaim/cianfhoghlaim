@@ -134,21 +134,21 @@ def setup_biep_registry_header() -> dict[str, Any]:
     try:
         from meaisinfhoghlaim.models import MODEL_REGISTRY, model_for
         from notebooks._shared.schema import (
-            list_dlt_sources, list_cocoindex_apps, list_baml_classes,
+            list_dlt_sources, list_cocoindex_apps, list_structured_classes,
             read_deployment_choice,
         )
         _DEFAULT_LLM = model_for("text_llm", "default")
         _REGISTRY_SUMMARY = MODEL_REGISTRY.summary()
         _DLT_SOURCE_COUNT = len(list_dlt_sources())
         _COCO_APP_COUNT = len(list_cocoindex_apps())
-        _BAML_CLASS_COUNT = len(list_baml_classes())
+        _STRUCTURED_CLASS_COUNT = len(list_structured_classes())
         _ENABLED_MODELS = sum(
             1 for v in read_deployment_choice().get("enabled_models", {}).values() if v
         )
     except ImportError:
         _DEFAULT_LLM = "minimax-m3"
         _REGISTRY_SUMMARY = {"total": 0, "by_family": {}, "available": 0, "deprecated": 0}
-        _DLT_SOURCE_COUNT = _COCO_APP_COUNT = _BAML_CLASS_COUNT = 0
+        _DLT_SOURCE_COUNT = _COCO_APP_COUNT = _STRUCTURED_CLASS_COUNT = 0
         _ENABLED_MODELS = 0
     ```
 
@@ -165,14 +165,14 @@ def setup_biep_registry_header() -> dict[str, Any]:
     - `registry_summary` — the MODEL_REGISTRY.summary() dict
     - `dlt_source_count` — the count of `@dlt.source` decorated functions
     - `coco_app_count` — the count of CocoIndex v1 Apps
-    - `baml_class_count` — the count of BAML classes
+    - `structured_class_count` — the count of Pydantic v2 structured-output classes
     - `enabled_models` — the count of enabled models in
       `deployment-choice.yaml`
     """
     try:
         from meaisinfhoghlaim.models import MODEL_REGISTRY, model_for  # noqa: E402
         from notebooks._shared.schema import (  # noqa: E402
-            list_dlt_sources, list_cocoindex_apps, list_baml_classes,
+            list_dlt_sources, list_cocoindex_apps, list_structured_classes,
             read_deployment_choice,
         )
         return {
@@ -180,7 +180,7 @@ def setup_biep_registry_header() -> dict[str, Any]:
             "registry_summary": MODEL_REGISTRY.summary(),
             "dlt_source_count": len(list_dlt_sources()),
             "coco_app_count": len(list_cocoindex_apps()),
-            "baml_class_count": len(list_baml_classes()),
+            "structured_class_count": len(list_structured_classes()),
             "enabled_models": sum(
                 1 for v in read_deployment_choice().get("enabled_models", {}).values() if v
             ),
@@ -192,7 +192,7 @@ def setup_biep_registry_header() -> dict[str, Any]:
             "registry_summary": {"total": 0, "by_family": {}, "available": 0, "deprecated": 0},
             "dlt_source_count": 0,
             "coco_app_count": 0,
-            "baml_class_count": 0,
+            "structured_class_count": 0,
             "enabled_models": 0,
         }
 
@@ -415,7 +415,7 @@ def llm_chat_with_prompts(
             "📊 Compare the marking scheme distribution between 2024 and 2023",
         ],
     )
-    mo.vstack([mo.md("## 🤖 Ask BAML (via litellm → minimax-m3)"), chat])
+    mo.vstack([mo.md("## 🤖 Ask Pydantic v2 (via litellm → minimax-m3)"), chat])
     ```
     """
     if model is None:

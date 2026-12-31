@@ -1,6 +1,6 @@
 """Dagster asset defs for the LC subject pilot factory (C3).
 
-Per the 2026-08-10-baml-extraction-completion-v1 change.
+Per the 2026-08-10-structured-extraction-completion-v1 change.
 
 This file registers 6 subjects x 3 assets + 3 checks = 36 Dagster objects
 when loaded by the `definitions.py` orchestrator.

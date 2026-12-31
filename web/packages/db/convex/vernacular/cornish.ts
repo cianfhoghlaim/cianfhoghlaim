@@ -7,7 +7,7 @@
  * Re-exports the canonical ``vernacular_documents`` table from
  * ``../schema`` for Cornish (kw).
  *
- * Cornish uses the ExtractCornishSubjectSpec BAML function.
+ * Cornish uses the ExtractCornishSubjectSpec Pydantic v2 function.
  * Jurisdiction: KW (Cornwall — sister-repo lift target).
  */
 

@@ -5,26 +5,26 @@
 
 ---
 
-## Example A: `meaisinfhoghlaim/` OCR / HTR / BAML Pipeline Throughput & Cost Optimization
+## Example A: `meaisinfhoghlaim/` OCR / HTR / Pydantic v2 + HF Transformers Pipeline Throughput & Cost Optimization
 
-**When to use**: Full multi-subject PDF OCR/HTR + BAML extraction evaluation takes tens of minutes, so standard single-agent edit-test loops stall. `/teamwork` discovers faithful fast proxies, optimizes batching/caching/preprocessing, and confirms gains on the true benchmark.
+**When to use**: Full multi-subject PDF OCR/HTR + Pydantic v2 + HF Transformers extraction evaluation takes tens of minutes, so standard single-agent edit-test loops stall. `/teamwork` discovers faithful fast proxies, optimizes batching/caching/preprocessing, and confirms gains on the true benchmark.
 
 ```prompt
-/teamwork Optimize the document OCR/HTR and BAML extraction pipeline in `meaisinfhoghlaim/` to maximize pages-per-second throughput and minimize redundant model calls while maintaining zero regression on extraction accuracy and BAML schema validity.
+/teamwork Optimize the document OCR/HTR and Pydantic v2 + HF Transformers extraction pipeline in `meaisinfhoghlaim/` to maximize pages-per-second throughput and minimize redundant model calls while maintaining zero regression on extraction accuracy and Pydantic v2 + HF Transformers schema validity.
 
 ## Constraints & Integrity Mode
 - Integrity mode: `benchmark` (strict real-command evidence; no mocked timings or skipped checks).
 - Follow `GEMINI.md` and `.agents/rules/sruth-boundaries.md`:
-  - Preserve the 3-tier model routing chain (`baml_src/clients.baml` `Primary` / `MODEL_REGISTRY`).
+  - Preserve the 3-tier model routing chain (`packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py` `Primary` / `MODEL_REGISTRY`).
   - Never mutate `/Users/cianmacandeisigh/dev/leabharlann/` or hand-edit `.env`.
   - Keep `USE_LOCAL_SCRAPES=true` and do not send private `stedding/` vault files to cloud APIs.
 
 ## True Benchmark & Accuracy Floor
 - Correctness & lint floor (MUST pass on every milestone):
-  - `mise run core:lint:baml`
+  - `mise run schemas_src.cli check`
   - `python3 scripts/_antigravity_validate.py`
   - Unit & extraction tests in `tests/` covering `meaisinfhoghlaim/`.
-- True Benchmark: End-to-end timed batch run over our cached Leaving Cert PDF fixture set (`stedding/ingest_queue/` synthetic/public samples), reporting wall-clock seconds, p95 per-page latency, peak RSS memory, and BAML schema parse pass rate (>= baseline).
+- True Benchmark: End-to-end timed batch run over our cached Leaving Cert PDF fixture set (`stedding/ingest_queue/` synthetic/public samples), reporting wall-clock seconds, p95 per-page latency, peak RSS memory, and Pydantic v2 + HF Transformers schema parse pass rate (>= baseline).
 
 ## Proxy Discovery Guidance (Avoid Goodhart's Law)
 - Explorers should profile hotspots first (PDF rendering, image preprocessing, concurrency, batching, caching) and construct fast local microbenchmarks (e.g., 5–10 representative pages covering dense tables, diagrams, and Gaeilge fada diacritics).

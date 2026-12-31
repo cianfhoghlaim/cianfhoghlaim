@@ -7,7 +7,7 @@
  * Re-exports the canonical ``vernacular_documents`` table from
  * ``../schema`` for Guernsey French (fr-gg).
  *
- * Guernsey French uses the ExtractGuernseyFrenchSubjectSpec BAML function.
+ * Guernsey French uses the ExtractGuernseyFrenchSubjectSpec Pydantic v2 function.
  * Jurisdiction: GG (Guernsey — one of the Channel Islands).
  */
 

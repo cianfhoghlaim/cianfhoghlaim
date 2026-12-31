@@ -7,11 +7,11 @@
 # 2026-07-16-biep-v1-lc-per-subject-marking-grading-v1.
 type: orchestration.components.CelticMaterialsComponent
 attributes:
-  baml_function: b.GradeEnglishResponse
-  baml_explain_function: b.ExplainEnglishMarkingScheme
+  structured_function: b.GradeEnglishResponse
+  structured_explain_function: b.ExplainEnglishMarkingScheme
   source_asset: 1_ingestion/marking/ie/education
   partition_strategy: by_subject
-  asset_check_kind: baml_fidelity
+  asset_check_kind: structured_fidelity
   subject: english
   language: en
   automation_cron: "0 6 * * 0"  # weekly Sunday 06:00 UTC

@@ -44,7 +44,7 @@ class BilingualExtractionOrchestrator:
         operator_curated_pairs=None,
     ):
         """Run the bilingual extraction for one cohort."""
-        baml_concepts = await self.handler.extract(
+        structured_concepts = await self.handler.extract(
             page_text=page_text,
             subject=subject_id,
             topic_id=topic_id,
@@ -52,7 +52,7 @@ class BilingualExtractionOrchestrator:
         )
 
         registry_rows = self.handler.merge_into_bilingual_registry(
-            concepts=baml_concepts,
+            concepts=structured_concepts,
             cohort_key=cohort_key,
             subject_id=subject_id,
             stage=stage,
@@ -73,7 +73,7 @@ class BilingualExtractionOrchestrator:
                     topic_id=row.get("topic_id"),
                     confidence=row["confidence"],
                     source_url=row.get("source_url"),
-                    extraction_method="baml",
+                    extraction_method="structured",
                 )
                 self.registry.upsert(concept, subject_id, stage.value)
             except Exception as exc:

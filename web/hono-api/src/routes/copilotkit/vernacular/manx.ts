@@ -15,7 +15,7 @@ const manxApp = buildVernacularApp({
   vernacular: "manx",
   display_name: "Manx (Gaelg)",
   jurisdiction: "IM",
-  baml_function: "ExtractManxSubjectSpec",
+  extractor_name: "ExtractManxSubjectSpec",
   language_code: "gv",
 });
 

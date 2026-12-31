@@ -19,7 +19,7 @@ description: Cianfhoghlaim canonical reference for Apache Iceberg 1.4+ tables, t
 
 ## Two read paths, one write path
 - **Read fast path** — DuckDB `ATTACH ... (TYPE iceberg, SECRET, ENDPOINT)`; supports `AT (VERSION => snap)` and `AT (TIMESTAMP => ...)` natively. No JVM. Lakekeeper is in the docs' "Iceberg REST Catalogs" list.
-- **Read BAML / Arrow path** — PyIceberg 0.11.1 `load_catalog("cianfhoghlaim", type="rest", uri=...)` → returns PyArrow fragments; use this when feeding the BAML extraction pipeline.
+- **Read Pydantic v2 + HF Transformers / Arrow path** — PyIceberg 0.11.1 `load_catalog("cianfhoghlaim", type="rest", uri=...)` → returns PyArrow fragments; use this when feeding the Pydantic v2 + HF Transformers extraction pipeline.
 - **Write path** — PyIceberg 0.11.1 only (DuckDB iceberg write support is still beta for v2 schema ops); commit to Lakekeeper via `/v1/transactions/commit`.
 
 ## What changed since Wave 1 (2026-06-28)

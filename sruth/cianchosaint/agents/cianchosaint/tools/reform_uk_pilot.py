@@ -10,7 +10,7 @@
 # This is the FIRST case-study pilot (per Q12 = B + the locked plan).
 # It uses the political party pipeline (Change 4 — reform_uk.py)
 # + the intelligence oversight pipeline (Change 3 — IPB evidence)
-# + the 4-tier BAML extraction contract to generate a structured
+# + the 4-tier Pydantic v2 extraction contract to generate a structured
 # dossier on a SINGLE entity (Richard Tice + 2024 election debt
 # fraud PDF from leabharlann/gemini_deep_research/politics/).
 #
@@ -25,7 +25,7 @@ Cross-references:
   (Reform UK press releases — Change 4)
 - `dlt_sources.cianchosaint.uk.intelligence_oversight.investigatory_powers_bill_evidence`
   (IPB evidence — Change 3)
-- `baml_client.b.ExtractReformUkDossier(input)` (BAML extraction)
+- `schemas_src.extractors.ExtractReformUkDossier(input)` (Pydantic v2 extraction)
 
 Returns a structured `ReformUkDossier` dict for analyst review ONLY.
 """
@@ -93,12 +93,12 @@ async def reform_uk_pilot(
     #    → Reform UK press releases
     # 2. dlt_sources.cianchosaint.uk.intelligence_oversight.investigatory_powers_bill_evidence
     #    → IPB evidence submissions
-    # 3. baml_client.b.ExtractReformUkDossier(input)
+    # 3. schemas_src.extractors.ExtractReformUkDossier(input)
     #    → structured ReformUkDossier record
     #
     # This stub returns the canonical 13-field shape so the per-persona
     # agent (ciafagent-ga-public) can wire against it before the live
-    # DLT sources + BAML function are wired in the follow-up change.
+    # DLT sources + Pydantic v2 function are wired in the follow-up change.
 
     dossier_id = (
         f"reform-uk-pilot-{target_entity.lower().replace(' ', '-')}"

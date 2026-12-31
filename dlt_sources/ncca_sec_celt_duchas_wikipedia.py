@@ -184,7 +184,7 @@ def ncca_sec_dfe_sqa_wjec_desc_source(
     if not use_local_scrapes:
         # Plan A keyless Firecrawl fallback (per media-intel-corpus spec)
         pass  # The firecrawl_scrape / firecrawl_parse path is invoked
-              # downstream by the BAML extractor.
+              # downstream by the Pydantic v2 extractor.
 
     # Group 1: NCCA research PDFs (the 2 user-named PDFs at the
     # root of leaving_certificate/)
@@ -201,7 +201,7 @@ def ncca_sec_dfe_sqa_wjec_desc_source(
                 tz=datetime.UTC
             ).isoformat()
             try:
-                from baml_src.media.official_document_descriptor import (  # type: ignore
+                from schemas_src.extractors import (
                     ExtractOfficialDocumentDescriptor,
                 )
 
@@ -250,7 +250,7 @@ def ncca_sec_dfe_sqa_wjec_desc_source(
                 tz=datetime.UTC
             ).isoformat()
             try:
-                from baml_src.media.official_document_descriptor import (  # type: ignore
+                from schemas_src.extractors import (
                     ExtractOfficialDocumentDescriptor,
                 )
 

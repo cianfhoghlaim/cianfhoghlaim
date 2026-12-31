@@ -51,7 +51,7 @@ All provenance, scoring, and multimodal trace helpers reside in pure-stdlib, zer
 ```mermaid
 flowchart LR
     Ingest["dlt_sources/<br/>(SHA-256 + SensitivityTier)"]
-    Extract["baml_src/<br/>(Typed Extraction)"]
+    Extract["schemas_src/<br/>(Typed Extraction)"]
     Lake["DuckLake 1.0 + Garage S3<br/>(:5433 / :3900)"]
     Vec["cocoindex_flows/ -> LanceDB v2<br/>(:8182)"]
     HITL["/media HITL & MLflow Review Queues"]
@@ -74,7 +74,7 @@ from cianfhoghlaim.observability import SensitivityTier, assert_cloud_eval_allow
 assert_cloud_eval_allowed(tier, source_uri)
 ```
 
-`assert_cloud_eval_allowed()` raises `PermissionError` whenever `tier is SensitivityTier.VAULT` or `source_uri` matches protected markers (`stedding/chosaint_vault`, `stedding/dlithe_vault`, `stedding/identity`, `photos_export`, `stedding/photos`). Zone-B assets route exclusively to local Tier-3 Unsloth Studio Gemma 4 on `:8888` (see [`MODELS-BAML-AND-OCR.md`](MODELS-BAML-AND-OCR.md)).
+`assert_cloud_eval_allowed()` raises `PermissionError` whenever `tier is SensitivityTier.VAULT` or `source_uri` matches protected markers (`stedding/chosaint_vault`, `stedding/dlithe_vault`, `stedding/identity`, `photos_export`, `stedding/photos`). Zone-B assets route exclusively to local Tier-3 Unsloth Studio Gemma 4 on `:8888` (see [`MODELS-SCHEMAS-AND-OCR.md`](MODELS-SCHEMAS-AND-OCR.md)).
 
 ---
 
@@ -238,7 +238,7 @@ The platform environment contract partitions **62 canonical variables** into **4
 
 #### Group 10 — Embedder & Model Registry (5 vars)
 
-> **Embedder baseline note:** The original 2026-08 env-var contract recorded `BAAI/bge-m3` (`1024`-d); the live CocoIndex 1.4 shared `_lifespan.py` default embedder is now **`google/embeddinggemma-2` (`768`-d)** with `BAAI/bge-m3` (`1024`-d) retained for companion/legacy BIEP tables (see [`MODELS-BAML-AND-OCR.md`](MODELS-BAML-AND-OCR.md)).
+> **Embedder baseline note:** The original 2026-08 env-var contract recorded `BAAI/bge-m3` (`1024`-d); the live CocoIndex 1.4 shared `_lifespan.py` default embedder is now **`google/embeddinggemma-2` (`768`-d)** with `BAAI/bge-m3` (`1024`-d) retained for companion/legacy BIEP tables (see [`MODELS-SCHEMAS-AND-OCR.md`](MODELS-SCHEMAS-AND-OCR.md)).
 
 | Variable | Type | Required? | Resolved From | Description |
 |:--|:--|:--|:--|:--|
@@ -319,7 +319,7 @@ Stack path: [`../bonneagar/stacks/mlflow/compose.yaml`](../bonneagar/stacks/mlfl
 6. **Dataset Name + SHA-256 Binding:** Attach `build_dataset_eval_tags(spec)` to every evaluation run (`dataset.name`, `dataset.version`, `dataset.sha256`, `dataset.source_uri`, `dataset.sensitivity_tier`).
 7. **Deterministic Code-Based Scorers (Run Before LLM Judges):**
    - `score_cer_wer(reference, hypothesis)` — Character & Word Error Rate for HTR / OCR.
-   - `score_bundle_completeness(required_fields, payload)` — Field coverage for BAML structured extraction.
+   - `score_bundle_completeness(required_fields, payload)` — Field coverage for Pydantic v2 + HF Transformers structured extraction.
    - `score_asymmetric_counterfeit_f1(y_true, y_pred, fn_weight=5.0)` — Heavily penalizes false negatives in counterfeit X-ray QA.
 
 ---
@@ -349,7 +349,7 @@ Stack path: [`../bonneagar/stacks/langfuse/compose.yaml`](../bonneagar/stacks/la
 
 ### 6.1 Multimodal Datasets End-to-End Flow
 
-| Dataset | Sensitivity Tier | Ingestion (`dlt_sources/`) | Extraction (`baml_src/`) | Storage & Indexing | HITL & Golden Eval |
+| Dataset | Sensitivity Tier | Ingestion (`dlt_sources/`) | Extraction (`schemas_src/`) | Storage & Indexing | HITL & Golden Eval |
 |:--|:--|:--|:--|:--|:--|
 | **1. iOS Photo Exports** | `VAULT` (local-only) | `osxphotos` + SHA-256 dedupe; zero cloud eval | Local Gemma 4 E4B/26B (`:8888`) + PaddleOCR/dots-ocr | Local DuckLake + LanceDB v2 (`stedding/photos/`) | `/media` local review; `score_bundle_completeness()` |
 | **2. Celtic HTR** (PAGE-XML / ALTO) | `INTERNAL` / `PUBLIC` | Archive manifest + PAGE-XML/ALTO line crops | PyLaia (`:8881`) vs Gemma 4 LoRA comparison | `s3://cianfhoghlaim/` + DuckLake + LanceDB v2 | `/media` transcription diff; `score_cer_wer()` + MemAlign judge |
@@ -407,7 +407,7 @@ print('OK', LangfuseMediaRef('image/png', 'id1').to_token())
 ## §8 — Cross-References
 
 - Master indices: [`docs/README.md`](README.md) · [`Root README`](../README.md)
-- Models, embedders, BAML & OCR fleet: [`MODELS-BAML-AND-OCR.md`](MODELS-BAML-AND-OCR.md)
+- Models, embedders, Pydantic v2 + HF Transformers & OCR fleet: [`MODELS-SCHEMAS-AND-OCR.md`](MODELS-SCHEMAS-AND-OCR.md)
 - Lakehouse storage map, DuckLake 1.0 & `codeolas` pipelines: [`DATA-LAKEHOUSE-AND-PIPELINES.md`](DATA-LAKEHOUSE-AND-PIPELINES.md)
 - Curriculum & syllabus provenance pipeline: [`CURRICULUM-AND-BIEP.md`](CURRICULUM-AND-BIEP.md)
 - Monorepo layout & Root vs `sruth/*` ADR: [`MONOREPO-AND-SRUTH.md`](MONOREPO-AND-SRUTH.md)

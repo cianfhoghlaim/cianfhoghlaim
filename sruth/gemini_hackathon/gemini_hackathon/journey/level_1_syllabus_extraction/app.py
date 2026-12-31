@@ -39,7 +39,7 @@ def build_app():
     with gr.Blocks(title="British Isles Journey · Level 1: Syllabus extraction") as demo:
         gr.Markdown(
             "# Level 1: Extract the syllabus\n"
-            "BAML `ExtractCurriculumSyllabus` -> Vertex AI embeddings -> Firestore "
+            "Pydantic v2 `ExtractCurriculumSyllabus` -> Vertex AI embeddings -> Firestore "
             "`FindNearest`. The 4-node Workflow runs end-to-end and writes the "
             "subject's learning outcomes into your Vector Search index."
         )
@@ -81,7 +81,7 @@ def build_app():
             )
             language = gr.Radio(["en", "ga"], value="en", label="Language")
         submit = gr.Button("Extract + embed + upsert")
-        with gr.Tab("Syllabus (BAML)"):
+        with gr.Tab("Syllabus (Pydantic v2)"):
             syllabus_out = gr.Code(label="LCSyllabusDocument JSON", language="json")
         with gr.Tab("Embedded chunks"):
             chunks_out = gr.Code(label="VectorTarget rows", language="json")

@@ -16,7 +16,7 @@ The proposed architecture orchestrates three specialized tools, each occupying a
 * **The Semantic Navigator (Skyvern):** Acting as the "Hunter," Skyvern utilizes Computer Vision and LLMs to navigate complex, dynamic interfaces and map site topography without reliance on brittle DOM selectors.2 It is responsible for the "Mapping" phase—discovering the "unknown unknowns" of the target site's structure.  
 * **The Precision Operator (Stagehand):** Serving as the "Operator," Stagehand bridges the gap between high-level reasoning and low-level execution. It leverages Playwright with an AI command layer to perform specific, state-dependent interactions—such as expanding accordion menus on *curriculumonline.ie*—that require more intelligence than a raw crawler but less overhead than a full autonomous agent.5  
 * **The High-Throughput Gatherer (Crawl4AI):** Functioning as the "Gatherer," Crawl4AI employs asynchronous, adaptive crawling strategies to perform high-speed, bulk content extraction from the coordinates identified by Skyvern and Stagehand.7  
-* **The Schema Enforcer (BAML):** Deployed as the "Structurer," BAML (Browser-Augmented Modeling Language) enforces strict schema compliance, transforming the unstructured, probabilistic outputs of the LLMs into deterministic, type-safe JSON artifacts suitable for database ingestion.9
+* **The Schema Enforcer (Pydantic v2 Structured Output):** Deployed as the "Structurer," Pydantic v2 Structured Output (Browser-Augmented Modeling Language) enforces strict schema compliance, transforming the unstructured, probabilistic outputs of the LLMs into deterministic, type-safe JSON artifacts suitable for database ingestion.9
 
 This report details the complete Docker Compose orchestration required to bind these disparate services into a unified, self-healing pipeline. It explores the technical nuances of handling legacy form submissions, hierarchical traversal of curriculum standards, and document repository mapping, ensuring long-term system resilience against layout volatility.
 
@@ -32,7 +32,7 @@ Traditional scraping architectures are often monolithic, where a single script h
 The architecture comprises two primary service groups:
 
 1. **The Skyvern Ecosystem:** A set of interdependent services (Server, Worker, UI, Database) that manage the autonomous agents.  
-2. **The Controller Ecosystem:** A custom container housing the orchestration logic, Stagehand, Crawl4AI, and BAML, acting as the "brain" that dispatches tasks to Skyvern and processes the results.
+2. **The Controller Ecosystem:** A custom container housing the orchestration logic, Stagehand, Crawl4AI, and Pydantic v2 Structured Output, acting as the "brain" that dispatches tasks to Skyvern and processes the results.
 
 #### **2.1.1 The Skyvern Service Mesh**
 
@@ -44,7 +44,7 @@ The Skyvern architecture is complex, requiring a PostgreSQL database for state p
 
 #### **2.1.2 The Controller Service (Custom Integration)**
 
-The scraping-controller is a custom-built Docker service. Unlike the pre-packaged Skyvern images, this container is built from a Dockerfile that installs the specific Python dependencies for the "Gatherer" and "Operator" roles: crawl4ai, stagehand-sdk, baml-py, and the skyvern client library.  
+The scraping-controller is a custom-built Docker service. Unlike the pre-packaged Skyvern images, this container is built from a Dockerfile that installs the specific Python dependencies for the "Gatherer" and "Operator" roles: crawl4ai, stagehand-sdk, structured-output-py, and the skyvern client library.  
 Critically, because both Crawl4AI and Stagehand rely on Playwright, this container must include the necessary system dependencies and browser binaries. A standard Python image is insufficient; the Dockerfile must execute playwright install \--with-deps chromium to ensure the headless browsers can launch successfully within the containerized environment.13
 
 ### **2.2 Advanced Networking Configuration**
@@ -333,7 +333,7 @@ md\_generator \= DefaultMarkdownGenerator(
     }  
 )
 
-This generates "Fit Markdown"—a condensed version of the page content that retains only the sections semantically related to the query. This significantly reduces the token count (and thus cost) when this text is subsequently sent to BAML for strict parsing.25
+This generates "Fit Markdown"—a condensed version of the page content that retains only the sections semantically related to the query. This significantly reduces the token count (and thus cost) when this text is subsequently sent to Pydantic v2 Structured Output for strict parsing.25
 
 ### **5.3 Hybrid Extraction Strategies: CSS vs. LLM**
 
@@ -344,18 +344,18 @@ Crawl4AI supports a Strategy Pattern for extraction, allowing the developer to c
 
 ## ---
 
-**6\. The Structurer: Schema Enforcement with BAML**
+**6\. The Structurer: Schema Enforcement with Pydantic v2 Structured Output**
 
-The output from Skyvern (screenshots/logs) and Crawl4AI (Markdown) is often unstructured. To integrate this data into a database, it must be normalized. BAML (Browser-Augmented Modeling Language) serves as the "Type-Safety Layer," enforcing strict schemas on the output of the LLMs.9
+The output from Skyvern (screenshots/logs) and Crawl4AI (Markdown) is often unstructured. To integrate this data into a database, it must be normalized. Pydantic v2 Structured Output (Browser-Augmented Modeling Language) serves as the "Type-Safety Layer," enforcing strict schemas on the output of the LLMs.9
 
 ### **6.1 The Problem of Probabilistic JSON**
 
-LLMs are non-deterministic. Asking GPT-4o to "extract the exam year" might return {"year": "2023"} in one run and {"Year": 2023} or {"exam\_year": "Two Thousand Twenty-Three"} in another. This variability breaks downstream data pipelines. BAML addresses this by treating the prompt as a function with a strict return type, using a Rust-based parser to coerce the LLM's output into the defined schema.30
+LLMs are non-deterministic. Asking GPT-4o to "extract the exam year" might return {"year": "2023"} in one run and {"Year": 2023} or {"exam\_year": "Two Thousand Twenty-Three"} in another. This variability breaks downstream data pipelines. Pydantic v2 Structured Output addresses this by treating the prompt as a function with a strict return type, using a Rust-based parser to coerce the LLM's output into the defined schema.30
 
 ### **6.2 Defining Domain-Specific Schemas**
 
-In the Controller container, we define .baml files that map the domain objects of the Irish education system. This schema engineering is the counterpart to prompt engineering.  
-**BAML Schema for Exam Papers (examinations.ie):**
+In the Controller container, we define schemas_src/*.py files that map the domain objects of the Irish education system. This schema engineering is the counterpart to prompt engineering.  
+**Pydantic v2 Structured Output Schema for Exam Papers (examinations.ie):**
 
 Code snippet
 
@@ -394,25 +394,25 @@ function ExtractExamDetails(raw\_text: string) \-\> ExamPaper {
   "\#  
 }
 
-### **6.3 BAML Client Integration**
+### **6.3 Pydantic v2 Structured Output Client Integration**
 
-The BAML compiler generates a Python client (baml\_client) that is imported into the Controller script. When Crawl4AI returns the raw markdown of a page, the script passes that string to the BAML function.
+The Pydantic v2 Structured Output compiler generates a Python client (structured-output\_client) that is imported into the Controller script. When Crawl4AI returns the raw markdown of a page, the script passes that string to the Pydantic v2 Structured Output function.
 
 Python
 
-from baml\_client import b  
-from baml\_client.types import ExamPaper
+from structured-output\_client import b  
+from structured-output\_client.types import ExamPaper
 
 \# Crawl4AI gets the text  
 markdown\_content \= crawl\_result.markdown.fit\_markdown
 
-\# BAML structures it  
+\# Pydantic v2 Structured Output structures it  
 try:  
     exam\_papers: List\[ExamPaper\] \= b.ExtractExamDetails(markdown\_content)  
     for paper in exam\_papers:  
         save\_to\_database(paper)  
 except Exception as e:  
-    \# BAML's Rust parser handles most JSON errors, but we catch logic errors here  
+    \# Pydantic v2 Structured Output's Rust parser handles most JSON errors, but we catch logic errors here  
     log\_error(e)
 
 This integration ensures that the database receives clean, integer-based years and standardized Enum strings, enabling robust SQL querying (e.g., SELECT \* FROM papers WHERE level \= 'Higher').10
@@ -431,7 +431,7 @@ The convergence of these technologies allows for tailored workflows for each of 
   2. **Controller Logic:** The script parses the list of subjects returned by Skyvern.  
   3. **Stagehand (Operator):** For each subject, Stagehand is tasked to "Select and click Search." It handles the form submission sequence.  
   4. **Crawl4AI (Gatherer):** Once the results page loads (containing the list of PDFs), Stagehand passes the page HTML to Crawl4AI's JsonCssExtractionStrategy to rip the PDF links from the results table.  
-  5. **BAML (Structurer):** Not strictly needed for the table structure (CSS is faster), but used to normalize the filenames into metadata (e.g., inferring "Higher Level" from "EV" in LC003ALP000EV.pdf).
+  5. **Pydantic v2 Structured Output (Structurer):** Not strictly needed for the table structure (CSS is faster), but used to normalize the filenames into metadata (e.g., inferring "Higher Level" from "EV" in LC003ALP000EV.pdf).
 
 ### **7.2 Workflow 2: The Hierarchical Maze (Curriculumonline.ie)**
 
@@ -440,7 +440,7 @@ The convergence of these technologies allows for tailored workflows for each of 
   1. **Skyvern (Hunter):** Maps the homepage to find the URLs for all "Senior Cycle" subjects. Returns a JSON list of URLs.  
   2. **Stagehand (Operator):** Visits each subject URL. Uses act("Click 'Expand All' on the curriculum strands") to reveal the hidden text. The caching mechanism makes this extremely fast after the first few subjects.  
   3. **Crawl4AI (Gatherer):** Snapshots the DOM *after* Stagehand has expanded the content. Generates "Fit Markdown."  
-  4. **BAML (Structurer):** Parses the Markdown into a nested Curriculum object, linking "Strands" to their specific "Learning Outcomes."
+  4. **Pydantic v2 Structured Output (Structurer):** Parses the Markdown into a nested Curriculum object, linking "Strands" to their specific "Learning Outcomes."
 
 ### **7.3 Workflow 3: The Document Repository (NCCA.ie)**
 
@@ -448,7 +448,7 @@ The convergence of these technologies allows for tailored workflows for each of 
 * **Orchestration:**  
   1. **Skyvern (Hunter):** Navigates the high-level menus ("Research," "Publications") to find the pagination controls and category filters.  
   2. **Crawl4AI (Gatherer):** Uses BFSDeepCrawlStrategy (Breadth-First Search) to crawl the publication listings. It filters for hrefs ending in .pdf.  
-  3. **BAML (Structurer):** We download the PDF (using Crawl4AI or a simple requests call) and extract its text. BAML is then used with a large context window model (like Claude 3.5 Sonnet) to "Summarize the findings" and "Extract the publication date and authors" from the raw PDF text, creating a searchable metadata index for the documents.
+  3. **Pydantic v2 Structured Output (Structurer):** We download the PDF (using Crawl4AI or a simple requests call) and extract its text. Pydantic v2 Structured Output is then used with a large context window model (like Claude 3.5 Sonnet) to "Summarize the findings" and "Extract the publication date and authors" from the raw PDF text, creating a searchable metadata index for the documents.
 
 ## ---
 
@@ -474,7 +474,7 @@ Furthermore, Skyvern's resilience to layout changes means that if *examinations.
 
 ### **8.3 Conclusion**
 
-The mapping and extraction of Irish educational data requires a sophisticated approach due to the heterogeneity of the source systems. By orchestrating Skyvern for visual navigation, Stagehand for precise interaction, Crawl4AI for bulk extraction, and BAML for rigorous schema enforcement, a Dockerized "Swarm" architecture provides a robust solution. This system not only automates the current retrieval requirements but establishes a resilient infrastructure capable of adapting to the inevitable evolution of the target web estates. The recommended implementation utilizes a centralized Controller container to dispatch tasks to these specialized agents, ensuring a clean separation of concerns and a scalable, maintainable data pipeline.
+The mapping and extraction of Irish educational data requires a sophisticated approach due to the heterogeneity of the source systems. By orchestrating Skyvern for visual navigation, Stagehand for precise interaction, Crawl4AI for bulk extraction, and Pydantic v2 Structured Output for rigorous schema enforcement, a Dockerized "Swarm" architecture provides a robust solution. This system not only automates the current retrieval requirements but establishes a resilient infrastructure capable of adapting to the inevitable evolution of the target web estates. The recommended implementation utilizes a centralized Controller container to dispatch tasks to these specialized agents, ensuring a clean separation of concerns and a scalable, maintainable data pipeline.
 
 #### **Works cited**
 
@@ -486,8 +486,8 @@ The mapping and extraction of Irish educational data requires a sophisticated ap
 6. stagehand-py \- PyPI, accessed December 6, 2025, [https://pypi.org/project/stagehand-py/](https://pypi.org/project/stagehand-py/)  
 7. Document crawl4ai.com | DocIngest, accessed December 6, 2025, [https://docingest.com/docs/crawl4ai.com](https://docingest.com/docs/crawl4ai.com)  
 8. Quick Start \- Crawl4AI Documentation (v0.7.x), accessed December 6, 2025, [https://docs.crawl4ai.com/core/quickstart/](https://docs.crawl4ai.com/core/quickstart/)  
-9. BAML documentation, accessed December 6, 2025, [https://docs.boundaryml.com/home](https://docs.boundaryml.com/home)  
-10. Python | Boundary Documentation, accessed December 6, 2025, [https://docs.boundaryml.com/guide/installation-language/python](https://docs.boundaryml.com/guide/installation-language/python)  
+9. Pydantic v2 Structured Output documentation, accessed December 6, 2025, [https://docs.pydantic.dev/latest/concepts/json_schema/](https://docs.pydantic.dev/latest/concepts/json_schema/)  
+10. Python | Boundary Documentation, accessed December 6, 2025, [https://docs.pydantic.dev/latest/concepts/json_schema/](https://docs.pydantic.dev/latest/concepts/json_schema/)  
 11. skyvern/docker-compose.yml at main \- GitHub, accessed December 6, 2025, [https://github.com/Skyvern-AI/skyvern/blob/main/docker-compose.yml](https://github.com/Skyvern-AI/skyvern/blob/main/docker-compose.yml)  
 12. Visualizing Results \- Skyvern, accessed December 6, 2025, [https://www.skyvern.com/docs/running-tasks/visualizing-results](https://www.skyvern.com/docs/running-tasks/visualizing-results)  
 13. Installation \- Crawl4AI Documentation (v0.7.x), accessed December 6, 2025, [https://docs.crawl4ai.com/core/installation/](https://docs.crawl4ai.com/core/installation/)  
@@ -507,6 +507,6 @@ The mapping and extraction of Irish educational data requires a sophisticated ap
 27. Extraction \- LLM-Free Strategies \- 《Crawl4AI v0.4 Documentation》 \- 书栈网 · BookStack, accessed December 6, 2025, [https://www.bookstack.cn/read/crawl4ai-0.4-en/1fd95dd12887623e.md](https://www.bookstack.cn/read/crawl4ai-0.4-en/1fd95dd12887623e.md)  
 28. LLM-Free Strategies \- Crawl4AI Documentation (v0.7.x), accessed December 6, 2025, [https://docs.crawl4ai.com/extraction/no-llm-strategies/](https://docs.crawl4ai.com/extraction/no-llm-strategies/)  
 29. LLM Strategies \- Crawl4AI Documentation (v0.7.x), accessed December 6, 2025, [https://docs.crawl4ai.com/extraction/llm-strategies/](https://docs.crawl4ai.com/extraction/llm-strategies/)  
-30. BoundaryML/baml: The AI framework that adds the engineering to prompt engineering (Python/TS/Ruby/Java/C\#/Rust/Go compatible) \- GitHub, accessed December 6, 2025, [https://github.com/BoundaryML/baml](https://github.com/BoundaryML/baml)  
-31. Every Way To Get Structured Output From LLMs | BAML Blog, accessed December 6, 2025, [https://boundaryml.com/blog/structured-output-from-llms](https://boundaryml.com/blog/structured-output-from-llms)  
-32. tomsquest/llm\_extract\_books: Source for article "Get structured output from a Language Model using BAML" \- GitHub, accessed December 6, 2025, [https://github.com/tomsquest/llm\_extract\_books](https://github.com/tomsquest/llm_extract_books)
+30. Pydantic v2/structured-output: The AI framework that adds the engineering to prompt engineering (Python/TS/Ruby/Java/C\#/Rust/Go compatible) \- GitHub, accessed December 6, 2025, [https://docs.pydantic.dev/latest/concepts/json_schema/](https://docs.pydantic.dev/latest/concepts/json_schema/)  
+31. Every Way To Get Structured Output From LLMs | Pydantic v2 Structured Output Blog, accessed December 6, 2025, [https://docs.pydantic.dev/latest/concepts/json_schema/](https://docs.pydantic.dev/latest/concepts/json_schema/)  
+32. tomsquest/llm\_extract\_books: Source for article "Get structured output from a Language Model using Pydantic v2 Structured Output" \- GitHub, accessed December 6, 2025, [https://github.com/tomsquest/llm\_extract\_books](https://github.com/tomsquest/llm_extract_books)

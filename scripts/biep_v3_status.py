@@ -9,7 +9,7 @@ debugging and validation.
 Status reported:
 1. The 13 lakehouse service health (200 OK / offline)
 2. The 428-cohort British Isles registry status (count per jurisdiction)
-3. The BAML codegen status (last generated + dirty)
+3. The Pydantic v2 codegen status (last generated + dirty)
 4. The Dagster asset status (count + last materialised)
 5. The MotherDuck Dive status (count + last published)
 6. The MotherDuck Flight status (count + last run)

@@ -56,8 +56,8 @@ PACKAGE_WHITELIST: dict[str, dict[str, Any]] = {
         "limit": 200,
         "cadence": "quarterly",
     },
-    "baml": {
-        "mcp_url": "https://docs.boundaryml.com",
+    "structured": {
+        "mcp_url": "https://docs.huggingface.co",
         "include_paths": ["^/.*$"],
         "exclude_paths": [],
         "limit": 100,
@@ -84,7 +84,7 @@ PACKAGE_WHITELIST: dict[str, dict[str, Any]] = {
         "limit": 100,
         "cadence": "quarterly",
     },
-    "pydantic_ai": {
+    "google_adk": {
         "mcp_url": "https://ai.pydantic.dev",
         "include_paths": ["^/.*$"],
         "exclude_paths": [],

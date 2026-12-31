@@ -1,7 +1,7 @@
 """Human-in-the-Loop RAG Agent (`agents.services.hitl`).
 
 Wired end-to-end to live LanceDB/DuckLake retrieval (`agents.tools.curriculum.search_curriculum`)
-and BAML learning-outcome extraction (`baml_client`), emitting AG-UI `STATE_SNAPSHOT` events.
+and Pydantic v2 learning-outcome extraction (`structured_client`), emitting AG-UI `STATE_SNAPSHOT` events.
 """
 from __future__ import annotations
 
@@ -56,7 +56,7 @@ def _assign_chunk_indices(chunks: list[RetrievedChunk]) -> list[RetrievedChunk]:
 if HAS_PYDANTIC_AI:
 
     def create_cianfhoghlaim_hitl_agent() -> Agent:
-        """Create the Cianfhoghlaim HITL RAG agent wired to LanceDB/DuckLake and BAML."""
+        """Create the Cianfhoghlaim HITL RAG agent wired to LanceDB/DuckLake and Pydantic v2."""
         default_model = MODEL_REGISTRY.resolve("text_llm", "fast")
         agent = Agent(
             default_model,
@@ -179,7 +179,7 @@ if HAS_PYDANTIC_AI:
         async def extract_learning_outcomes(
             ctx: RunContext[StateDeps[OideachasHITLState]],
         ) -> ToolReturn:
-            """Extract structured learning outcomes from approved chunks via BAML (with deterministic fallback)."""
+            """Extract structured learning outcomes from approved chunks via Pydantic v2 (with deterministic fallback)."""
             state = ctx.deps.state
             if not state.approved_chunk_ids:
                 return ToolReturn(
@@ -198,9 +198,9 @@ if HAS_PYDANTIC_AI:
                 extracted_en = chunk.content.strip()[:280]
                 extracted_ga: str | None = None
                 try:
-                    from baml_client.async_client import b as baml_async
+                    from schemas_src import extractors as structured_async
 
-                    res = await baml_async.ExtractBilingualLearningOutcome(
+                    res = await structured_async.ExtractBilingualLearningOutcome(
                         en_text=chunk.content,
                         ga_text="",
                     )

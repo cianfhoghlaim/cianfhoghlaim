@@ -467,7 +467,7 @@ The Cianfhoghlaim agent-memory-systems capability MUST expose a
 7-stage certificate pipeline at `meaisinfhoghlaim/certificate/pipeline.py`
 that runs:
 
-1. `extract_certification_criteria` — BAML extraction
+1. `extract_certification_criteria` — Pydantic v2 Structured Output extraction
 2. `decompose_outcomes` — LO code decomposition
 3. `extract_exam_paper` — exam paper reference
 4. `search_official` — RAG over the 5 NCCA policy PDFs

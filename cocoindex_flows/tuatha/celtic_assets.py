@@ -27,7 +27,7 @@ from .._shared.ducklake_source import read_ducklake_rows
 from .._shared.embedder import EmbedderConfig, EmbeddingGemma2Embedder
 
 try:
-    from baml_src._shared.dltq_naming import to_dlq_lance_table
+    from schemas_src._shared.dltq_naming import to_dlq_lance_table
 except ImportError:
 
     def to_dlq_lance_table(lang: str, table: str) -> str:

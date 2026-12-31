@@ -1,13 +1,13 @@
 # Data Pipeline Architecture
 
-Comprehensive guide to AI-native data pipelines using BAML schema-first design, dlt for ETL, and Dagster for orchestration.
+Comprehensive guide to AI-native data pipelines using Pydantic v2 Structured Output schema-first design, dlt for ETL, and Dagster for orchestration.
 
 ---
 
 ## Table of Contents
 
 1. [Schema-First Design](#1-schema-first-design)
-2. [BAML Integration](#2-baml-integration)
+2. [Pydantic v2 Structured Output Integration](#2-structured-integration)
 3. [ETL with dlt](#3-etl-with-dlt)
 4. [Orchestration with Dagster](#4-orchestration-with-dagster)
 5. [Lakehouse Architecture](#5-lakehouse-architecture)
@@ -21,11 +21,11 @@ Comprehensive guide to AI-native data pipelines using BAML schema-first design, 
 
 ### 1.1 The Shift from Prompt Engineering to Schema Engineering
 
-Modern AI pipelines require treating LLM outputs as structured data, not freeform text. BAML (Boundary AI Markup Language) serves as the **single source of truth** for data contracts.
+Modern AI pipelines require treating LLM outputs as structured data, not freeform text. Pydantic v2 Structured Output (Boundary AI Markup Language) serves as the **single source of truth** for data contracts.
 
 **Architecture Flow:**
 ```
-BAML Definition → Pydantic Models (Python) → dlt Pipelines
+Pydantic v2 Structured Output Definition → Pydantic Models (Python) → dlt Pipelines
                 → TypeScript Interfaces → Zod Schemas → TanStack/oRPC
 ```
 
@@ -39,19 +39,19 @@ BAML Definition → Pydantic Models (Python) → dlt Pipelines
 
 ---
 
-## 2. BAML Integration
+## 2. Pydantic v2 Structured Output Integration
 
 ### 2.1 Dual-Target Code Generation
 
-Configure BAML to output both Python and TypeScript clients:
+Configure Pydantic v2 Structured Output to output both Python and TypeScript clients:
 
 ```
-// baml_src/generators.baml
+// schemas_src/generators.py
 
 // Generator 1: Python Data Layer
 generator python_client {
   output_type "python/pydantic"
-  output_dir "../backend/baml_client"
+  output_dir "../backend/schemas_src"
   version "0.76.2"
   default_client_mode "async"
 }
@@ -59,7 +59,7 @@ generator python_client {
 // Generator 2: TypeScript Application Layer
 generator typescript_client {
   output_type "typescript"
-  output_dir "../frontend/src/baml_client"
+  output_dir "../frontend/src/schemas_src"
   version "0.76.2"
   default_client_mode "async"
 }
@@ -68,7 +68,7 @@ generator typescript_client {
 ### 2.2 Defining Complex Entities
 
 ```
-// baml_src/models.baml
+// schemas_src/models.py
 
 enum EntityType {
   PERSON
@@ -109,14 +109,14 @@ function ExtractInsight(text: string) -> ResearchInsight {
 
 ### 2.3 Schema-Aligned Parsing (SAP)
 
-BAML's SAP algorithm ensures LLM outputs are validated at extraction time, not runtime:
+Pydantic v2 Structured Output's SAP algorithm ensures LLM outputs are validated at extraction time, not runtime:
 
 ```python
-from backend.baml_client import b
-from backend.baml_client.types import ResearchInsight
+from backend.schemas_src import b
+from backend.schemas_src.types import ResearchInsight
 
-# BAML call: Returns a validated Pydantic object
-# If LLM produces malformed output, BAML raises exception
+# Pydantic v2 Structured Output call: Returns a validated Pydantic object
+# If LLM produces malformed output, Pydantic v2 Structured Output raises exception
 insight = b.ExtractInsight(text)  # Strictly typed
 ```
 
@@ -124,15 +124,15 @@ insight = b.ExtractInsight(text)  # Strictly typed
 
 ## 3. ETL with dlt
 
-### 3.1 BAML-to-dlt Bridge
+### 3.1 Pydantic v2 Structured Output-to-dlt Bridge
 
-dlt natively introspects Pydantic models, making BAML-generated types first-class citizens:
+dlt natively introspects Pydantic models, making Pydantic v2 Structured Output-generated types first-class citizens:
 
 ```python
 import dlt
 from typing import Iterator
-from backend.baml_client import b
-from backend.baml_client.types import ResearchInsight
+from backend.schemas_src import b
+from backend.schemas_src.types import ResearchInsight
 
 @dlt.source
 def research_source(texts: list[str]):
@@ -537,7 +537,7 @@ def graphiti_destination(items, table_schema):
                 name=f"insight_{item['id']}",
                 episode_body=item,
                 source=EpisodeType.json,
-                source_description="BAML Extracted Research",
+                source_description="Pydantic v2 Structured Output Extracted Research",
                 reference_time=datetime.now()
             )
 
@@ -633,8 +633,8 @@ services:
 ### 8.3 Schema Evolution Workflow
 
 ```
-1. Update BAML definition (add 'author' field)
-2. Run: npm run codegen (baml-cli + ts-to-zod)
+1. Update Pydantic v2 Structured Output definition (add 'author' field)
+2. Run: npm run codegen (schemas_src.cli + ts-to-zod)
 3. dlt detects new field in Pydantic model
 4. Auto ALTER TABLE on Postgres
 5. TypeScript compiler flags affected handlers
@@ -675,7 +675,7 @@ def extracted_markdown(raw_pdf_content):
 
 ## References
 
-- BAML Documentation: https://docs.boundaryml.com
+- Pydantic v2 Structured Output Documentation: https://docs.pydantic.dev/latest/concepts/json_schema/
 - dlt Documentation: https://dlthub.com/docs
 - Dagster Documentation: https://docs.dagster.io
 - OLake: https://olake.io/docs

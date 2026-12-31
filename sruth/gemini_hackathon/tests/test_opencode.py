@@ -47,7 +47,7 @@ def test_architecture_exists(project_root: Path) -> None:
     assert arch.is_file(), f"ARCHITECTURE.md not found at {arch}"
     text = arch.read_text(encoding="utf-8")
     # The architecture doc should mention the canonical layers.
-    assert "TanStack" in text or "BAML" in text or "CopilotKit" in text
+    assert "TanStack" in text or "STRUCTURED" in text or "CopilotKit" in text
 
 
 def test_openspec_proposal_exists(project_root: Path) -> None:
@@ -104,11 +104,11 @@ def test_project_layout_has_canonical_dirs(project_root: Path) -> None:
     Asserts the presence of:
 
     * :file:`gemini_hackathon/` — the Python package.
-    * :file:`baml_extracts/` — the BAML schemas.
+    * :file:`schemas_src/` — the Pydantic v2 schemas.
     * :file:`dlt_pipelines/` — the DLT ingestion layer.
     * :file:`themes/` — the theming palette directory.
     """
-    for subdir in ("gemini_hackathon", "baml_extracts", "dlt_pipelines", "themes"):
+    for subdir in ("gemini_hackathon", "schemas_src", "dlt_pipelines", "themes"):
         path = project_root / subdir
         assert path.is_dir(), f"missing canonical subdir: {path}"
 

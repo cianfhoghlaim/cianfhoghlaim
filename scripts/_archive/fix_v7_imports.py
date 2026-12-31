@@ -6,7 +6,7 @@ removed and the dlt sub-package now lives at the repo root (so
 `cianfhoghlaim.dlt.X` → `dlt.X`).
 
 This script:
-1. Walks all .py files under dlt/, orchestration/, baml_src/, motherduck/, cocoindex/, meaisinfhoghlaim/, agents/
+1. Walks all .py files under dlt/, orchestration/, schemas_src/, motherduck/, cocoindex/, meaisinfhoghlaim/, agents/
 2. For each match of `from cianfhoghlaim.dlt.<X> import <Y>`, rewrites to `from dlt.<X> import <Y>`
 3. For each match of `import cianfhoghlaim.dlt.<X>`, rewrites to `import dlt.<X>`
 4. For each match of `import cianfhoghlaim` (without `.dlt`), leaves it alone (those imports are valid post-v7)
@@ -27,7 +27,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 # Directories to scan
 TARGET_DIRS = [
-    "dlt", "orchestration", "baml_src", "motherduck", "cocoindex_flows",
+    "dlt", "orchestration", "schemas_src", "motherduck", "cocoindex_flows",
     "meaisinfhoghlaim", "agents", "notebooks", "scripts",
 ]
 

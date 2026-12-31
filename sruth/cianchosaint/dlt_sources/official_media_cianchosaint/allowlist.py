@@ -18,7 +18,7 @@
 
 Stage 1 is a deterministic O(1) lookup against 4 curated YAML
 allowlists (intelligence / universities / parties / jurisdictions).
-Stage 2 is a BAML fallback gated on a cheap regex heuristic — only
+Stage 2 is a Pydantic v2 fallback gated on a cheap regex heuristic — only
 invoked for un-matched profiles that "look official" (verified badge,
 ``.gov``/``.ie``/``.uk``/``.ac`` in external URL, presence of words
 like "official", "department", "ministry", "police", "army",
@@ -47,7 +47,7 @@ logger = structlog.get_logger(__name__)
 # ---------------------------------------------------------------------------
 
 # Heuristic regex — if any of these match the bio / external URL, the
-# BAML fallback is invoked. These are the words that official accounts
+# Pydantic v2 fallback is invoked. These are the words that official accounts
 # self-describe with; they are NOT a positive classifier on their own.
 _HEURISTIC_OFFICIAL_WORDS = re.compile(
     r"\b(?:official|department|ministry|police|army|navy|agency|"
@@ -101,26 +101,26 @@ class AllowlistMatch:
 
 @dataclass
 class AllowlistFilter:
-    """Two-stage filter: deterministic allowlist + cheap-heuristic-gated BAML fallback.
+    """Two-stage filter: deterministic allowlist + cheap-heuristic-gated Pydantic v2 fallback.
 
     Args:
         fixtures_dir: Directory containing the 4 ``allowlist_*.yaml``
             files. Defaults to ``./fixtures`` relative to this module.
-        baml_classifier: Optional callable ``(ig_username, bio, external_url)
+        structured_classifier: Optional callable ``(ig_username, bio, external_url)
             -> {is_official_media, confidence, category, reason}`` for
-            Stage-2 fallback. Defaults to the BAML-based classifier
-            (``cianfhoghlaim.dlt.official_media.classifier.classify_with_baml``)
-            which is a no-op when the ``baml_client`` package is not
-            generated. Pass ``baml_classifier=None`` to force Stage-1
+            Stage-2 fallback. Defaults to the Pydantic v2-based classifier
+            (``cianfhoghlaim.dlt.official_media.classifier.classify_with_structured_output``)
+            which is a no-op when the ``structured_client`` package is not
+            generated. Pass ``structured_classifier=None`` to force Stage-1
             only.
-        confidence_threshold: BAML confidence above which the fallback
+        confidence_threshold: Pydantic v2 confidence above which the fallback
             accepts the candidate. Default 0.7.
     """
 
     fixtures_dir: Path = field(
         default_factory=lambda: Path(__file__).parent / "fixtures"
     )
-    baml_classifier: Any | None = None
+    structured_classifier: Any | None = None
     confidence_threshold: float = 0.7
 
     # Private state, populated by ``_load``
@@ -132,12 +132,12 @@ class AllowlistFilter:
     )
 
     def __post_init__(self) -> None:
-        if self.baml_classifier is None:
-            # Default to the BAML classifier; it returns None when the
-            # baml_client is not generated, so Stage-1 is unaffected.
-            from dlt_sources.official_media.classifier import classify_with_baml
+        if self.py_classifier is None:
+            # Default to the Pydantic v2 classifier; it returns None when the
+            # structured_client is not generated, so Stage-1 is unaffected.
+            from dlt_sources.official_media_cianchosaint.classifier import classify_with_structured_output
 
-            self.baml_classifier = classify_with_baml
+            self.py_classifier = classify_with_structured_output
         self._load()
 
     def _load(self) -> None:
@@ -198,31 +198,31 @@ class AllowlistFilter:
         bio: str = "",
         external_url: str = "",
     ) -> bool:
-        """Cheap heuristic gate for the BAML fallback."""
+        """Cheap heuristic gate for the Pydantic v2 fallback."""
         haystack = " ".join([ig_username, bio, external_url])
         if _HEURISTIC_OFFICIAL_WORDS.search(haystack):
             return True
         return bool(_HEURISTIC_GOV_DOMAINS.search(haystack))
 
-    def _invoke_baml(
+    def _invoke_structured_classifier(
         self,
         ig_username: str,
         bio: str,
         external_url: str,
     ) -> dict[str, Any] | None:
-        """Invoke the BAML fallback. Returns the parsed decision or
+        """Invoke the Pydantic v2 fallback. Returns the parsed decision or
         ``None`` if no classifier is configured or it raises."""
-        if self.baml_classifier is None:
+        if self.py_classifier is None:
             return None
         try:
-            return self.baml_classifier(
+            return self.py_classifier(
                 ig_username=ig_username,
                 ig_bio=bio,
                 ig_external_url=external_url,
             )
         except Exception as exc:
             logger.warning(
-                "baml_classifier_failed",
+                "structured_classifier_failed",
                 ig_username=ig_username,
                 error=str(exc),
             )
@@ -241,7 +241,7 @@ class AllowlistFilter:
         Order:
           1. If the username is in any allowlist → Stage-1 hit.
           2. Else if the cheap heuristic rejects → ``is_official=False``.
-          3. Else if a BAML classifier is configured → invoke; accept if
+          3. Else if a Pydantic v2 classifier is configured → invoke; accept if
              ``is_official_media`` and ``confidence >= threshold``.
           4. Else → ``is_official=False``.
         """
@@ -255,13 +255,13 @@ class AllowlistFilter:
                 category=None,
                 source="heuristic_reject",
             )
-        decision = self._invoke_baml(ig_username, bio, external_url)
+        decision = self._invoke_structured_classifier(ig_username, bio, external_url)
         if decision is None:
             return AllowlistMatch(
                 is_official=False,
                 stage=1,
                 category=None,
-                source="heuristic_only_no_baml",
+                source="heuristic_only_no_classifier",
             )
         is_official = bool(decision.get("is_official_media"))
         confidence = float(decision.get("confidence", 0.0))
@@ -270,13 +270,13 @@ class AllowlistFilter:
                 is_official=True,
                 stage=2,
                 category=str(decision.get("category", "other")),
-                source="baml_classifier",
+                source="structured_classifier",
             )
         return AllowlistMatch(
             is_official=False,
             stage=2,
             category=None,
-            source=f"baml_reject_conf_{confidence:.2f}",
+            source=f"classifier_reject_conf_{confidence:.2f}",
         )
 
     # -- Diagnostics ----------------------------------------------------

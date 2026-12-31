@@ -35,7 +35,7 @@ import type { CatalogComponentDefinition } from "@copilotkit/a2ui-renderer";
 
 function NccaPdfCard({ pdf_id, title, blurb }: { pdf_id: string; title: string; blurb: string }): ReactNode {
   // Each PDF card links to the canonical /pdfs/<pdf_id> route in the
-  // Firestore asset bucket (the same URLs the BAML extraction writes
+  // Firestore asset bucket (the same URLs the Pydantic v2 extraction writes
   // to per the existing gemini_hackathon_backend/catalog layer).
   // React Router 7's <Link> doesn't take a `params` prop — it takes a
   // fully-qualified `to` URL. For our static catalog (we know the path

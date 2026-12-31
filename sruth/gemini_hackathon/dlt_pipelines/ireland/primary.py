@@ -4,7 +4,7 @@ Ireland Primary Curriculum DLT source.
 Reads the 12 NCCA primary curriculum specifications (one per curriculum
 area) from the local scrape cache. Each specification is a PDF that
 yields `PrimaryCurriculumArea[]`, `PrimaryStrand[]`, and
-`PrimaryLearningOutcome[]` rows after BAML extraction.
+`PrimaryLearningOutcome[]` rows after Pydantic v2 extraction.
 
 Honors `USE_LOCAL_SCRAPES=true` (default) to read from
 `/stedding/ingest_queue/primary/` cache; live scraping is Phase 2.
@@ -16,11 +16,11 @@ Source URLs:
 
 Datasets produced (4 resources):
   primary_specifications        — NCCA primary curriculum specification PDFs
-  primary_curriculum_areas      — PrimaryCurriculumArea[] (BAML-extracted)
-  primary_strands               — PrimaryStrand[] (BAML-extracted)
-  primary_learning_outcomes     — PrimaryLearningOutcome[] (BAML-extracted)
+  primary_curriculum_areas      — PrimaryCurriculumArea[] (Pydantic v2-extracted)
+  primary_strands               — PrimaryStrand[] (Pydantic v2-extracted)
+  primary_learning_outcomes     — PrimaryLearningOutcome[] (Pydantic v2-extracted)
 
-BAML extraction (per `baml/education/stages/primary.baml`):
+Pydantic v2 extraction (per `structured/education/stages/primary.py`):
   b.ExtractPrimaryFramework(text)         -> PrimaryCurriculumArea[]
   b.ExtractPrimaryLearningOutcomes(text)  -> PrimaryLearningOutcome[]
 """
@@ -97,16 +97,16 @@ def _extract_text_from_pdf(path: Path, max_chars: int = 50_000) -> str:
         return ""
 
 
-def _baml_extract(
+def _structured_extract(
     text: str,
     file_name: str,
     function_name: str = "ExtractPrimaryFramework",
 ) -> dict[str, Any]:
-    """Invoke the BAML primary extract function. Graceful degradation."""
+    """Invoke the Pydantic v2 primary extract function. Graceful degradation."""
     try:
-        from baml_client import b  # type: ignore[import-not-found]
+        from schemas_src import extractors as b  # type: ignore[import-not-found]
     except ImportError:
-        logger.warning("baml_client_not_generated_primary_extraction_skipped")
+        logger.warning("structured_client_not_generated_primary_extraction_skipped")
         return {"status": "skipped_no_client", "result": None}
 
     try:
@@ -121,7 +121,7 @@ def _baml_extract(
         return {"status": "success", "result": result}
     except Exception as e:
         logger.warning(
-            "primary_baml_extraction_failed",
+            "primary_structured_extraction_failed",
             file_name=file_name,
             function=function_name,
             error=str(e),
@@ -158,7 +158,7 @@ def primary_specifications() -> Any:
             "cycle": "primary",
             "source_url": f"https://cache.local/primary/{rel}",
             "discovered_at": datetime.now(UTC).isoformat(),
-            "baml_extraction_status": "pending",
+            "structured_extraction_status": "pending",
         }
 
 
@@ -168,7 +168,7 @@ def primary_specifications() -> Any:
     primary_key=["file_hash", "area_code"],
 )
 def primary_curriculum_areas() -> Any:
-    """BAML-extracted `PrimaryCurriculumArea[]` rows."""
+    """Pydantic v2-extracted `PrimaryCurriculumArea[]` rows."""
     if not PRIMARY_CACHE_DIR.exists():
         return
     for pdf in sorted(PRIMARY_CACHE_DIR.glob("**/*.pdf")):
@@ -179,10 +179,10 @@ def primary_curriculum_areas() -> Any:
         text = _extract_text_from_pdf(pdf)
         if not text:
             continue
-        result = _baml_extract(text, pdf.name, "ExtractPrimaryFramework")
+        result = _structured_extract(text, pdf.name, "ExtractPrimaryFramework")
         if result["status"] != "success" or not result["result"]:
             continue
-        # The BAML function returns a list of PrimaryCurriculumArea.
+        # The Pydantic v2 function returns a list of PrimaryCurriculumArea.
         items = result["result"]
         if isinstance(items, list):
             for idx, item in enumerate(items):
@@ -222,7 +222,7 @@ def primary_curriculum_areas() -> Any:
     primary_key=["file_hash", "strand_code"],
 )
 def primary_strands() -> Any:
-    """BAML-extracted `PrimaryStrand[]` rows (nested under areas)."""
+    """Pydantic v2-extracted `PrimaryStrand[]` rows (nested under areas)."""
     if not PRIMARY_CACHE_DIR.exists():
         return
     for pdf in sorted(PRIMARY_CACHE_DIR.glob("**/*.pdf")):
@@ -233,7 +233,7 @@ def primary_strands() -> Any:
         text = _extract_text_from_pdf(pdf)
         if not text:
             continue
-        result = _baml_extract(text, pdf.name, "ExtractPrimaryFramework")
+        result = _structured_extract(text, pdf.name, "ExtractPrimaryFramework")
         if result["status"] != "success" or not result["result"]:
             continue
         items = result["result"]
@@ -268,7 +268,7 @@ def primary_strands() -> Any:
     primary_key=["file_hash", "outcome_id"],
 )
 def primary_learning_outcomes() -> Any:
-    """BAML-extracted `PrimaryLearningOutcome[]` rows."""
+    """Pydantic v2-extracted `PrimaryLearningOutcome[]` rows."""
     if not PRIMARY_CACHE_DIR.exists():
         return
     for pdf in sorted(PRIMARY_CACHE_DIR.glob("**/*.pdf")):
@@ -279,7 +279,7 @@ def primary_learning_outcomes() -> Any:
         text = _extract_text_from_pdf(pdf)
         if not text:
             continue
-        result = _baml_extract(text, pdf.name, "ExtractPrimaryLearningOutcomes")
+        result = _structured_extract(text, pdf.name, "ExtractPrimaryLearningOutcomes")
         if result["status"] != "success" or not result["result"]:
             continue
         items = result["result"]
@@ -313,7 +313,7 @@ def ireland_primary_source(
     Args:
         base_path: Local cache directory (default `/stedding/ingest_queue/primary/`).
         max_files: Cap on rows (testing).
-        include_extraction: If True, run the BAML-extracting resources too.
+        include_extraction: If True, run the Pydantic v2-extracting resources too.
     """
     if not Path(base_path).exists():
         return iter(())

@@ -4,7 +4,7 @@
 Per `openspec/changes/cianchosaint-ragas-prompt-optimizer-v1/specs/cianchosaint-ragas-prompt-optimizer/spec.md`.
 
 Mirrors cianfhoghlaim's `loop-lab-table/03_optimize/host/run_optimizer.py`:
-- `adk optimize` (GEPA) rewrites the politician-resolution BAML instruction from
+- `adk optimize` (GEPA) rewrites the politician-resolution Pydantic v2 instruction from
   its own scored failures against the canonical RAGAS dataset (per T2.4)
 - `reflection_minibatch_size=3` drives the reflection loop
 - `max_metric_calls=100` caps the total cost

@@ -9,11 +9,11 @@ Way Back Home pattern (`docs/adk-examples/way-back-home/`), but
 re-anchored on the existing gemini_hackathon pipeline:
 
     Level 0: Pick your subnation          (theming + Firestore session)
-    Level 1: Extract the syllabus         (BAML + Vertex embed + VectorTarget)
+    Level 1: Extract the syllabus         (Pydantic v2 + Vertex embed + VectorTarget)
     Level 2: OCR a past paper             (4-path GCP-native ensemble)
-    Level 3: Mark an answer               (ADK 2 Pillar 1 + JoinNode + BAML)
+    Level 3: Mark an answer               (ADK 2 Pillar 1 + JoinNode + Pydantic v2)
     Level 4: Update the mastery ledger     (Firestore 4-backend fan-out)
-    Level 5: Generate an asset from the    (BAML extract + FIBO JSON-native
+    Level 5: Generate an asset from the    (Pydantic v2 extract + FIBO JSON-native
               syllabus content the user       image gen, ALL 14 subjects x
               asked about                      5 stages prompt bank)
 
@@ -33,11 +33,11 @@ Package layout (mirrors Way Back Home's level_0..level_5 + dashboard split):
     ├── scripts/                         setup.sh / verify.sh / admin_create_event.py /
     │                                    progress.py / deploy_journey.sh
     ├── level_0_pick_subnation/          Gradio app + customize.py + #REPLACE markers
-    ├── level_1_syllabus_extraction/     BAML -> Vertex embed -> VectorTarget
+    ├── level_1_syllabus_extraction/     Pydantic v2 -> Vertex embed -> VectorTarget
     ├── level_2_past_paper_ocr/          4-path ensemble + consensus_vote
-    ├── level_3_marking_scheme/          Pillar1GradingWorkflow + JoinNode + BAML
+    ├── level_3_marking_scheme/          Pillar1GradingWorkflow + JoinNode + Pydantic v2
     ├── level_4_mastery_update/          MasteryLedger.update_mastery + 4-backend fan-out
-    ├── level_5_asset_generation/        BAML question -> FIBO asset
+    ├── level_5_asset_generation/        Pydantic v2 question -> FIBO asset
     ├── journey_orchestrator/            ADK 2 Workflow chaining all 6 levels
     │   ├── callback_before_agent.py     canonical before_agent_callback
     │   ├── session_service.py           VertexAiSessionService

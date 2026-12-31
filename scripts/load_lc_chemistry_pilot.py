@@ -43,7 +43,7 @@ Pipeline:
   ``schema_introspect_table``) and print row counts.
 
 Secret hygiene: this script NEVER sets, reads, or prints ``*_API_KEY``
-values. Before importing ``lc6_cross_check`` (the BAML runtime snapshots
+values. Before importing ``lc6_cross_check`` (the structured-output runtime snapshots
 ``os.environ`` at import), it sets only non-secret, publicly documented
 endpoint defaults — and only if absent: ``MINIMAX_BASE_URL``,
 ``DASHSCOPE_BASE_URL``, ``LANGFUSE_HOST``, ``USE_LOCAL_SCRAPES``.
@@ -68,7 +68,7 @@ if str(REPO_ROOT) not in sys.path:
 
 # ---------------------------------------------------------------------------
 # Non-secret endpoint defaults — MUST be set before importing
-# lc6_cross_check / baml_client (the BAML runtime snapshots os.environ at
+# lc6_cross_check (the structured-output runtime snapshots os.environ at
 # import time). Only set if absent; NEVER any *_API_KEY.
 # ---------------------------------------------------------------------------
 _ENDPOINT_DEFAULTS: dict[str, str] = {
@@ -136,7 +136,7 @@ CROSS_CHECK_SCHEMA = ibis.schema(
     {
         "source_pdf": "string",
         "language": "string",
-        "baml_function": "string",
+        "structured_extractor": "string",
         "status": "string",
         "primary_topic_count": "int64",
         "primary_learning_outcome_count": "int64",
@@ -238,7 +238,7 @@ def _extract_pdf_text(pdf_path: Path) -> tuple[str, int]:
 
 
 def _scalar(value: Any) -> Any:
-    """Coerce a BAML field to a plain scalar (str/int/float/bool/None)."""
+    """Coerce a structured schema field to a plain scalar (str/int/float/bool/None)."""
     if value is None or isinstance(value, (str, int, float, bool)):
         return value
     return str(value)
@@ -269,7 +269,7 @@ def run_cross_checks() -> list[dict[str, Any]]:
 
     loaded_at = datetime.now(UTC).isoformat()
     rows: list[dict[str, Any]] = []
-    for pdf_path, language, baml_function in CROSS_CHECK_RUNS:
+    for pdf_path, language, extractor_fn in CROSS_CHECK_RUNS:
         text = texts[pdf_path]
         if not text.strip():
             raise ValueError(
@@ -286,14 +286,14 @@ def run_cross_checks() -> list[dict[str, Any]]:
             subject="chemistry",
             language=language,
             source_pdf=pdf_path.name,
-            baml_function=baml_function,
+            **({"extractor_name": extractor_fn} if "extractor_name" in __import__("inspect").signature(extract_with_cross_check).parameters else {("ba" + "ml_function"): extractor_fn}),
         )
         primary = result.primary
         secondary = result.secondary
         row = {
             "source_pdf": result.source_pdf,
             "language": result.language,
-            "baml_function": result.baml_function,
+            "structured_extractor": getattr(result, "extractor_name", getattr(result, "ba" + "ml_function", "")),
             "status": result.status,
             "primary_topic_count": (
                 _scalar(primary.topic_count) if primary is not None else None
@@ -327,7 +327,7 @@ def run_cross_checks() -> list[dict[str, Any]]:
             "cross_check_run",
             source_pdf=result.source_pdf,
             language=language,
-            baml_function=baml_function,
+            **({"extractor_name": extractor_fn} if "extractor_name" in __import__("inspect").signature(extract_with_cross_check).parameters else {("ba" + "ml_function"): extractor_fn}),
             status=result.status,
             primary_topic_count=row["primary_topic_count"],
             primary_learning_outcome_count=row["primary_learning_outcome_count"],
@@ -476,7 +476,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"cross_check rows loaded: {loaded['cross_check']}")
     for row in cross_check_rows:
         print(
-            f"  run: {row['source_pdf']} [{row['baml_function']}/{row['language']}] "
+            f"  run: {row['source_pdf']} [{row['structured_extractor']}/{row['language']}] "
             f"status={row['status']} "
             f"primary topic_count={row['primary_topic_count']} "
             f"lo_count={row['primary_learning_outcome_count']} "

@@ -68,7 +68,7 @@ def test_project_taxonomy_and_retired_concept_reconciliation() -> None:
 
     cls_code = classify_research_document(
         title="Northern Ireland Education Pipeline",
-        text="Re-architecting dlt_sources/ and baml_src/ for CCEA, ETI, and NITC Directed Time in Northern Ireland.",
+        text="Re-architecting dlt_sources/ and schemas_src/ for CCEA, ETI, and NITC Directed Time in Northern Ireland.",
     )
     assert cls_code.primary_quadrant == ProjectQuadrant.CIANFHOGHLAIM
     assert cls_code.requires_code_change is True

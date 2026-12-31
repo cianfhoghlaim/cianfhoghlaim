@@ -1,7 +1,7 @@
 """Subjects manifest lookup — Cianfhoghlaim Oideachais.
 
 Reads the bilingual JSON manifests (stages.json, lc_subjects.json,
-hei.json) and exposes a typed lookup API used by the BAML context loaders,
+hei.json) and exposes a typed lookup API used by the Pydantic v2 context loaders,
 the DLT source router, and the SPA's route metadata.
 """
 from __future__ import annotations
@@ -36,7 +36,7 @@ def lookup(stage: str, subject: str | None = None) -> dict[str, Any]:
     """Look up a stage (and optionally a subject) in the manifest.
 
     Returns a dict with at least `name_en`, `name_ga`, `slug`, `ga_slug`,
-    `baml_file`, `dagster_asset`, `cognee_dataset`, `lancedb_table`,
+    `structured_file`, `dagster_asset`, `cognee_dataset`, `lancedb_table`,
     `agent_team`, `primary_components`, `primary_route_en`, `primary_route_ga`.
     """
     for s in _load_stages()["stages"]:

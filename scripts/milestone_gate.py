@@ -63,7 +63,7 @@ def check_milestone(milestone: str) -> bool:
         result = subprocess.run(
             [
                 "uv", "run", "dagster", "asset", "check",
-                "--select", "lakehouse_smoke_test_check,baml_codegen_check,registry_seed_check,lance_namespace_check",
+                "--select", "lakehouse_smoke_test_check,schema_codegen_check,registry_seed_check,lance_namespace_check",
                 "-m", "orchestration.definitions",
             ],
             capture_output=True,

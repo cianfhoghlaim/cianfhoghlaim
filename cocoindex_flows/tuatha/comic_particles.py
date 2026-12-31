@@ -57,12 +57,12 @@ async def _downscale(raw: bytes, max_side: int = 768) -> bytes:
     return buf.getvalue()
 
 
-async def _baml_extract_comic_particle(
+async def _structured_extract_comic_particle(
     thumb: bytes,
     issue_id: str,
     page_number: int,
 ) -> dict[str, Any]:
-    from baml_client.sync_client import b  # type: ignore[import-not-found]
+    from schemas_src import extractors as b  # type: ignore[import-not-found]
 
     issue_context = f"Issue {issue_id}, page {page_number}"
     result = b.ExtractComicParticle(image=thumb, issue_context=issue_context)
@@ -106,7 +106,7 @@ async def process_comic_page(
     issue_id, page_number = _panel_id_from_path(pathlib.PurePosixPath(str(raw_path)))
     thumb = await _downscale(raw)
     with coco.timeout(datetime.timedelta(minutes=5)):
-        frame = await _baml_extract_comic_particle(thumb, issue_id, page_number)
+        frame = await _structured_extract_comic_particle(thumb, issue_id, page_number)
     desc = f"{frame['particle_form']} {frame['motion_description']} {frame['character_attribution']}"
     vec = await coco.use_context(EMBEDDER).embed(desc, prompt_name="Document")
     table.declare_row(

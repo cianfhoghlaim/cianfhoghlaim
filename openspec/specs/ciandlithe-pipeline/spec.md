@@ -2,7 +2,7 @@
 
 ## Purpose
 
-`ciandlithe-pipeline` is the umbrella capability for the `ciandlithe` repo (the British-Isles civil-litigation open-source OSINT data platform). It covers the end-to-end stack from DLT ingestion of public official-government sources through BAML extraction, CocoIndex v1 embedding, LanceDB + DuckLake + MotherDuck storage, to TanStack Start + Convex + AG-UI + CopilotKit per-persona dashboards for self-representing claimants, WRC claimants, HSE/NHS complainants, PIAB applicants, inquest parties, coroner's-court applicants, and legal-aid applicants.
+`ciandlithe-pipeline` is the umbrella capability for the `ciandlithe` repo (the British-Isles civil-litigation open-source OSINT data platform). It covers the end-to-end stack from DLT ingestion of public official-government sources through Pydantic v2 Structured Output extraction, CocoIndex v1 embedding, LanceDB + DuckLake + MotherDuck storage, to TanStack Start + Convex + AG-UI + CopilotKit per-persona dashboards for self-representing claimants, WRC claimants, HSE/NHS complainants, PIAB applicants, inquest parties, coroner's-court applicants, and legal-aid applicants.
 
 The umbrella subsumes one flagship umbrella pipeline:
 
@@ -15,7 +15,7 @@ The full platform is OSINT-only by source-enforced construction (allowlist of so
 Ciandlithe is a sibling repo to `cianfhoghlaim/cianfhoghlaim` (the education / long-distance learning platform) and `cianfhoghlaim/cianchosaint` (the defence / policing / intelligence-oversight platform). It wholesale-migrates ~30 assets from both upstream repos:
 
 - From cianfhoghlaim: the `dlt_sources/_cross/` and `dlt_sources/common/` helpers, the Ireland/medicine + England/Scotland/Wales/NI medicine DLT sources, the 4 legislation.py stubs, the 14-layer knowledge sync loop, the 5 opencode subagents, the opencode.json + .mcp.json, the `.agents/skills/` SKILL.md files, the `.cocoindex_code/` settings, the cocoindex_flows `_shared/` helpers.
-- From cianchosaint: the 9 Ireland/law DLT sources, the 6 Ireland/law BAML files, the 4-tier provider chain (`baml_src/clients.baml` + `baml_src/_shared/provider_router.py`), the 13 compose stacks (`bonneagar/stacks/`), the 3 shared web packages (`web/packages/{ui-kit,auth,db}/`), the openspec workflow convention, the per-persona web-surface pattern, the BUSL-1.1 v2 licence structure.
+- From cianchosaint: the 9 Ireland/law DLT sources, the 6 Ireland/law Pydantic v2 Structured Output files, the 4-tier provider chain (`schemas_src/clients.py` + `schemas_src/_shared/provider_router.py`), the 13 compose stacks (`bonneagar/stacks/`), the 3 shared web packages (`web/packages/{ui-kit,auth,db}/`), the openspec workflow convention, the per-persona web-surface pattern, the BUSL-1.1 v2 licence structure.
 
 Ciandlithe diverges from cianfhoghlaim + cianchosaint on:
 
@@ -61,11 +61,11 @@ The system SHALL provide a new repo `cianfhoghlaim/ciandlithe` with the canonica
 
 ### Requirement: 4-tier model provider chain
 
-The system SHALL provide a `ModelProviderRouter` module at `baml_src/_shared/provider_router.py` that routes every LLM call through a 4-tier fallback chain: (1) Unsloth Studio local API, (2) LiteLLM Proxy, (3) MiniMax Token Plan, (4) Gemini API. Mirrors the cianchosaint implementation wholesale.
+The system SHALL provide a `ModelProviderRouter` module at `schemas_src/_shared/provider_router.py` that routes every LLM call through a 4-tier fallback chain: (1) Unsloth Studio local API, (2) LiteLLM Proxy, (3) MiniMax Token Plan, (4) Gemini API. Mirrors the cianchosaint implementation wholesale.
 
 #### Scenario: Primary provider is Unsloth Studio
 
-- **WHEN** a BAML extraction function requests an LLM completion
+- **WHEN** a Pydantic v2 Structured Output extraction function requests an LLM completion
 - **THEN** the `ModelProviderRouter` SHALL first attempt the call against Unsloth Studio at `http://unsloth-serve:8889/api/v1`
 - **AND** the call SHALL have a 30-second timeout
 - **AND** the response SHALL be logged in Langfuse with the `provider_used` span attribute set to `"unsloth_studio"`
@@ -113,11 +113,11 @@ The system SHALL provide no agent affordance that submits a form to courts.ie / 
 
 ### Requirement: Person-of-Interest clause enforcement
 
-The system SHALL enforce the Person-of-Interest clause (`LICENSE.md §5.2`) at the BAML extraction layer: every BAML extraction function MUST include an `osint_ceiling_enforced: bool = True` field in its return schema. Any extraction that surfaces a non-allowlisted source URL or a named private individual (not a public official) MUST fail the extraction.
+The system SHALL enforce the Person-of-Interest clause (`LICENSE.md §5.2`) at the Pydantic v2 Structured Output extraction layer: every Pydantic v2 Structured Output extraction function MUST include an `osint_ceiling_enforced: bool = True` field in its return schema. Any extraction that surfaces a non-allowlisted source URL or a named private individual (not a public official) MUST fail the extraction.
 
-#### Scenario: BAML extraction names a private individual → extraction fails
+#### Scenario: Pydantic v2 Structured Output extraction names a private individual → extraction fails
 
-- **WHEN** a BAML extraction function returns a result that names a private individual (not a public official)
+- **WHEN** a Pydantic v2 Structured Output extraction function returns a result that names a private individual (not a public official)
 - **THEN** the extraction SHALL set `osint_ceiling_enforced = False`
 - **AND** the FunctionTool wrapper SHALL mark the result as `analyst_review_required = True`
 - **AND** the per-persona web app SHALL display a warning banner and SHALL NOT auto-render the named individual in any shared view
@@ -160,7 +160,7 @@ The system SHALL provide the BLIP v1 sub-pipeline ingesting 7 cohorts × 6-8 jur
 
 ### Requirement: Composite pilot workflow
 
-The system SHALL provide a composite pilot workflow exercising all 7 cohorts × 4 jurisdictions via 7 leabharlann PDFs (one per pilot party). The 7 pilot parties are the QUB/RVH brain-injury case, the Eric employer/breach case, the Garda discrimination case, the DkIT disability case, the NUIG rejection case, the UCL admission case, and the sodium valproate misprescription case. Each pilot party → 1 FunctionTool → 1 BAML extraction function → 1 BAML schema class → 1 cross-referenced dossier for analyst review.
+The system SHALL provide a composite pilot workflow exercising all 7 cohorts × 4 jurisdictions via 7 leabharlann PDFs (one per pilot party). The 7 pilot parties are the QUB/RVH brain-injury case, the Eric employer/breach case, the Garda discrimination case, the DkIT disability case, the NUIG rejection case, the UCL admission case, and the sodium valproate misprescription case. Each pilot party → 1 FunctionTool → 1 Pydantic v2 Structured Output extraction function → 1 Pydantic v2 Structured Output schema class → 1 cross-referenced dossier for analyst review.
 
 #### Scenario: Composite pilot FunctionTool returns a `CompositePilotDossier`
 

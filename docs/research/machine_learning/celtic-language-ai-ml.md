@@ -316,7 +316,7 @@ For building Irish language AI agents using the Agno framework.
 
 The neuro-symbolic pipeline fuses LMMs with Knowledge Graphs:
 - **Agno** as the agentic control plane (~3μs agent instantiation)
-- **BAML** for schema-enforced structured output
+- **Pydantic v2 Structured Output** for schema-enforced structured output
 - **Cognee** for semantic graph construction
 - **Cocoindex** for incremental ETL
 
@@ -363,32 +363,35 @@ vision_specialist = Agent(
 )
 ```
 
-### BAML Schema for Irish Content
+### Pydantic v2 Structured Output Schema for Irish Content
 
-```baml
-enum ExamLevel {
-    Higher
-    Ordinary
-    Foundation
-}
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-class Question {
-    number int
-    topic string? @description("Mathematical topic in Irish")
-    parts QuestionPart[]
-    total_marks int
-}
-
-function ExtractExamData(exam_text: string) -> ExamPaper {
-    client "uccix-13b"
-    prompt #"
-        Analyze the Irish language exam text.
-        Preserve all Irish exactly (e.g., 'Gnáthleibhéal').
-        Do not translate question content.
-        {{ exam_text }}
-        {{ ctx.output_format }}
-    "#
-}
+# enum ExamLevel {
+#     Higher
+#     Ordinary
+#     Foundation
+# }
+# 
+# class Question {
+#     number int
+#     topic string? @description("Mathematical topic in Irish")
+#     parts QuestionPart[]
+#     total_marks int
+# }
+# 
+# function ExtractExamData(exam_text: string) -> ExamPaper {
+#     client "uccix-13b"
+#     prompt #"
+#         Analyze the Irish language exam text.
+#         Preserve all Irish exactly (e.g., 'Gnáthleibhéal').
+#         Do not translate question content.
+#         {{ exam_text }}
+#         {{ ctx.output_format }}
+#     "#
+# }
 ```
 
 ### Observability with Langfuse

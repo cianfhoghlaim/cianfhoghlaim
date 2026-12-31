@@ -20,7 +20,7 @@ repos:
         description: |
           Runs `mise run lint:registry` which invokes
           scripts/registry_audit.py to detect hardcoded model names /
-          model IDs in agents/, baml_src/, notebooks/, web/,
+          model IDs in agents/, schemas_src/, notebooks/, web/,
           orchestration/, spaces/, and meaisinfhoghlaim/ that are NOT
           routed through MODEL_REGISTRY. Exits non-zero if any
           hardcoded string is found.

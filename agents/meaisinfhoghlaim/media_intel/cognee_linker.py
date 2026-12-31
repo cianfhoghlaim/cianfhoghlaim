@@ -6,8 +6,8 @@ openspec/plans/2026-10-01-convergence-saga-v1.md).
 The linker:
 1. link_briefing_to_cognee(briefing, subject, language) — writes the
    briefing as a Cognee LearningEpisode
-2. extract_entities(briefing) — calls the BAML ExtractEntities function
-   (falls back to stub mode when baml_client isn't generated)
+2. extract_entities(briefing) — calls the Pydantic v2 ExtractEntities function
+   (falls back to stub mode when structured_client isn't generated)
 3. link_entities_to_assets(entities, subject) — creates the CITED_IN
    edges in Cognee between each entity + the asset table
 
@@ -33,22 +33,22 @@ logger = logging.getLogger(__name__)
 COGNEE_API = os.environ.get("COGNEE_API", "http://cognee:8000")
 
 
-# Lazy BAML import (graceful degradation when baml_client isn't generated)
+# Lazy Pydantic v2 import (graceful degradation when structured_client isn't generated)
 try:
-    from baml_client.baml_client.sync_client import b  # type: ignore[import-not-found]
-    _HAS_BAML = True
+    from schemas_src import extractors as b  # type: ignore[import-not-found]
+    _HAS_STRUCTURED_SCHEMAS = True
 except ImportError:
-    _HAS_BAML = False
+    _HAS_STRUCTURED_SCHEMAS = False
     b = None  # type: ignore[assignment]
 
 
 # =============================================================================
-# Canonical Entity + Relationship types (mirrors the BAML types)
+# Canonical Entity + Relationship types (mirrors the Pydantic v2 types)
 # =============================================================================
 
 
 class Entity:
-    """The canonical entity type (mirrors baml_src/media/extract_entities.baml)."""
+    """The canonical entity type (mirrors schemas_src/media/extract_entities.py)."""
     def __init__(
         self,
         name: str,
@@ -82,7 +82,7 @@ class Entity:
 
 
 class Relationship:
-    """The canonical relationship type (mirrors the BAML type)."""
+    """The canonical relationship type (mirrors the Pydantic v2 type)."""
     def __init__(
         self,
         source_entity_id: str,
@@ -249,10 +249,10 @@ def link_briefing_to_cognee(
 
 
 def extract_entities(briefing: dict[str, Any], subject: str = "history", language: str = "en") -> dict[str, Any]:
-    """Extract entities from the briefing via BAML ExtractEntities.
+    """Extract entities from the briefing via Pydantic v2 ExtractEntities.
 
     Falls back to a stub mode (returns 1-2 canonical entities + 1
-    relationship) when the BAML client isn't generated.
+    relationship) when the Pydantic v2 client isn't generated.
     """
     headline = briefing.get("headline", "")
     sections = briefing.get("sections", []) or []
@@ -262,7 +262,7 @@ def extract_entities(briefing: dict[str, Any], subject: str = "history", languag
         f"{subject}|{language}|{headline}".encode()
     ).hexdigest()[:16]
 
-    if _HAS_BAML:
+    if _HAS_STRUCTURED_SCHEMAS:
         try:
             graph = b.ExtractEntities(
                 briefing_headline=headline,
@@ -280,10 +280,10 @@ def extract_entities(briefing: dict[str, Any], subject: str = "history", languag
                 "stub": False,
             }
         except Exception as exc:
-            logger.info("extract_entities BAML fallback: %s", exc)
+            logger.info("extract_entities Pydantic v2 fallback: %s", exc)
 
     # Stub fallback: extract 1-2 canonical entities from the headline
-    # (when the BAML client isn't available, the offline dev mode
+    # (when the Pydantic v2 client isn't available, the offline dev mode
     # returns deterministic entities based on the headline keywords).
     entities = []
     relations = []

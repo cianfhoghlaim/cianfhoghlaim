@@ -37,7 +37,7 @@ the chat.
 - **URL**: https://github.com/gchq/CyberChef
 - **Wholesale source**: `hmgcc/CyberChef/` (Apache 2.0)
 - **DLT source**: `dlt_sources/cianchosaint/uk/cyberchef/recipe_extraction.py`
-- **BAML extraction**: `baml_src/cianchosaint/processing/cyberchef_recipe_extraction.baml`
+- **Pydantic v2 + HF Transformers extraction**: `schemas_src/cianchosaint/processing/cyberchef_recipe_extraction.py`
 - **FunctionTool**: `agents/cianchosaint/tools/cyberchef_execute.py`
 - **Web app**: `web/apps/ciafagent-cyberchef/`
 - **OSINT allowlist**: yes
@@ -48,14 +48,14 @@ the chat.
 ## Workflow
 
 1. **Analyst asks the ciafagent-cyberchef AG-UI chat**: "decode this base64 string + extract the IPv6 address + compute the SHA-256 hash"
-2. **`ExtractCyberChefRecipe`** (BAML) generates a structured `CyberChefRecipe` (recipe_name + ordered operation list)
+2. **`ExtractCyberChefRecipe`** (Pydantic v2 + HF Transformers) generates a structured `CyberChefRecipe` (recipe_name + ordered operation list)
 3. **`cyberchef_execute`** (FunctionTool) invokes the upstream CyberChef HTTP API with the recipe + input
 4. **The transformed result** is returned to the chat (with full provenance: input digest, output digest, recipe ID)
 5. **The execution row** is appended to the `cyberchef_executions` DLT resource (append-only)
 
 ## Gaps
 
-- Upstream CyberChef has 300+ operations; the cianchosaint FunctionTool wraps ~28 (the most-used). The `ExtractCyberChefRecipe` BAML function will refuse operations outside the bounded subset (matches `CYBERCHEF_OPERATIONS`).
+- Upstream CyberChef has 300+ operations; the cianchosaint FunctionTool wraps ~28 (the most-used). The `ExtractCyberChefRecipe` Pydantic v2 + HF Transformers function will refuse operations outside the bounded subset (matches `CYBERCHEF_OPERATIONS`).
 - The `CyberChef-Server` companion container is NOT yet bundled in the self-hosted Docker stack. Follow-up `cianchosaint-cyberchef-server-v1` change would close this gap (one container, ~200 MB).
 - Auto-pinning of the CyberChef upstream version intentionally lags (we don't ship upstream releases the moment they're tagged — we vet them first).
 
@@ -68,4 +68,4 @@ the chat.
 - The OSINT allowlist:
   [`dlt_sources/cianchosaint/common/osint_allowlist.yaml`](../../dlt_sources/cianchosaint/common/osint_allowlist.yaml)
 - The 4-tier provider chain:
-  [`baml_src/_shared/provider_router.py`](../../baml_src/_shared/provider_router.py)
+  [`schemas_src/_shared/provider_router.py`](../../schemas_src/_shared/provider_router.py)

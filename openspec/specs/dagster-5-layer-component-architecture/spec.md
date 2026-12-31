@@ -31,7 +31,7 @@ dropped.
 The Dagster asset graph SHALL be organised into exactly 5 layers:
 
 - **Layer 1 — Ingestion** (`1_ingestion`): DLT sources → DuckLake raw tables
-- **Layer 2 — Materials** (`2_materials`): BAML/Docling extraction → typed DuckLake + LanceDB
+- **Layer 2 — Materials** (`2_materials`): Pydantic v2 Structured Output/Docling extraction → typed DuckLake + LanceDB
 - **Layer 3 — Model Lifecycle** (`3_model_lifecycle`): CocoIndex v1 Apps + Cognee + FalkorDB
 - **Layer 4 — Asset Generation** (`4_asset_generation`): marimo dashboards + TanStack Start pages + oRPC routes
 - **Layer 5 — Agent Operations** (`5_agent_ops`): 12-agent fleet + OpenClaw/OpenChamber/Hermes + Letta + RisingWave + Langfuse
@@ -100,7 +100,7 @@ feature set:
 - **`AutomationCondition`** in place of `@schedule`
 - **`is_virtual=True`** on L3 CocoIndex v1 assets
 - **`.resolve_through_virtual()`** on L3 + L5 automation conditions
-- **Partition-aware `@asset_check`** on L2 BAML extraction assets
+- **Partition-aware `@asset_check`** on L2 Pydantic v2 Structured Output extraction assets
 - **`dg.StateBackedComponent`** on the 5 high-churn L1 sources
   (NCCA/SEC/CCEA/SQA/WJEC) with `state_refresh_interval="monthly"` as
   the default (per user direction; per-source override is allowed)
@@ -183,7 +183,7 @@ be retired and replaced by the 5-layer shape.
 
 - **WHEN** `find cianfhoghlaim/dagster/defs/<layer> -mindepth 1 -maxdepth 1 -type d` runs
 - **THEN** the output for `1_ingestion/` SHALL include at least: `curriculum/`, `law/`, `medicine/`, `site_analysis/`, `filesystem/`
-- **AND** the output for `2_materials/` SHALL include at least: `baml_extraction/`, `ocr_comparison/`, `pdf_processing/`, `embedding_pivot/`, `dbt/`
+- **AND** the output for `2_materials/` SHALL include at least: `structured_extraction/`, `ocr_comparison/`, `pdf_processing/`, `embedding_pivot/`, `dbt/`
 - **AND** the output for `3_model_lifecycle/` SHALL include at least: `cocoindex_v1/`, `cognify/`, `cross_archive/`
 - **AND** the output for `4_asset_generation/` SHALL include at least: `marimo_dashboards/`, `tanstack_pages/`, `orpc_routes/`
 - **AND** the output for `5_agent_ops/` SHALL include at least: `custom/`, `adk/`, `agno/`
@@ -207,7 +207,7 @@ Python 3.12+ implicit namespace package semantics. The following
 directories SHALL be importable as `cianfhoghlaim.<name>`:
 
 - `agents/` → `cianfhoghlaim.agents`
-- `baml_src/` → `cianfhoghlaim.baml_src`
+- `schemas_src/` → `cianfhoghlaim.schemas_src`
 - `bonneagar/` → `cianfhoghlaim.bonneagar`
 - `cocoindex/` → `cianfhoghlaim.cocoindex`
 - `dlt/` → `cianfhoghlaim.dlt`
@@ -585,7 +585,7 @@ The system SHALL materialize the 62 Ireland-LC Dagster assets (the 5-layer KCG c
 - **WHEN** they trigger the canonical LC job via `dagster job launch` (or the marimo notebook CLI)
 - **THEN** the new PDF is picked up by the layer 1 filesystem scanner
 - **AND** the layer 2 ingestion asset materializes the PDF → 1 new row
-- **AND** the layer 3 BAML extraction asset runs the 5 canonical lc extraction functions (ExtractCurriculumSyllabus, ExtractExamPaperLayout, ExtractMarkingSchemeGuideline, ExtractCrossLinguisticConcept, ExtractSyllabusDiagram)
+- **AND** the layer 3 Pydantic v2 Structured Output extraction asset runs the 5 canonical lc extraction functions (ExtractCurriculumSyllabus, ExtractExamPaperLayout, ExtractMarkingSchemeGuideline, ExtractCrossLinguisticConcept, ExtractSyllabusDiagram)
 - **AND** the layer 4 cognify asset adds the extraction results to the Cognee knowledge graph
 - **AND** the layer 5 umbrella asset asserts the 6 per-subject assets all succeeded
 
@@ -605,7 +605,7 @@ The system MUST have the following asset counts in the Dagster asset graph (per 
 - **Layer 2 (Materials)**: ≥6 `lc5_<subject>_ingested` assets
 - **Layer 3 (Model Lifecycle)**: ≥24 `lc5_<subject>_<stage>_extracted` assets (6 subjects × 4 stages: syllabus, exam, marking, diagrams)
 - **Layer 4 (Asset Generation)**: ≥6 `lc5_<subject>_cognified` assets
-- **Layer 5 (Agent Operations)**: ≥1 `lc5_all_baml_extraction` umbrella asset
+- **Layer 5 (Agent Operations)**: ≥1 `lc5_all_structured_extraction` umbrella asset
 
 #### Scenario: The 62 Ireland-LC assets are present in Dagster
 

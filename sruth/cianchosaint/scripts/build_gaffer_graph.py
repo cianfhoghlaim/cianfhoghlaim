@@ -45,13 +45,13 @@ logger = logging.getLogger(__name__)
 
 
 # Make sure the cianchosaint repo root is on sys.path so the
-# `baml_src._shared.gaffer_integration` import works when this
+# `schemas_src._shared.gaffer_integration` import works when this
 # script is run from the mise task.
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
-from baml_src._shared.gaffer_integration import (  # noqa: E402
+from schemas_src._shared.gaffer_integration import (  # noqa: E402
     GAFFER_RELATIONSHIP_TYPES,
     GafferClient,
 )

@@ -12,7 +12,7 @@
 """
 Court Rules v1 CocoIndex Embedding App (Pick-8 Ireland/law quadrant).
 
-Embeds the BAML-extracted CourtRule content from the Court Rules
+Embeds the Pydantic v2-extracted CourtRule content from the Court Rules
 library (courts.ie/rules) into LanceDB.
 
 R1-R4 v1 conformance contract (per the `cianfhoghlaim-cocoindex-v1` skill):

@@ -137,7 +137,7 @@ def _collect_secondary_cohorts() -> list[dict[str, Any]]:
                     "display_name_local": r.display_name_local or "",
                     "spec_code": r.ncca_spec_code or "",
                     "source_url": r.source_url or "",
-                    "baml_function": r.baml_function or "",
+                    "structured_extractor": getattr(r, "structured_extractor", getattr(r, "ba" + "ml_function", "")) or "",
                 }
             )
     for r in load_northern_ireland_subjects():
@@ -156,7 +156,7 @@ def _collect_secondary_cohorts() -> list[dict[str, Any]]:
                     "display_name_local": r.display_name_local or "",
                     "spec_code": r.ncca_spec_code or "",
                     "source_url": r.source_url or "",
-                    "baml_function": r.baml_function or "",
+                    "structured_extractor": getattr(r, "structured_extractor", getattr(r, "ba" + "ml_function", "")) or "",
                 }
             )
     # Deduplicate by natural_key

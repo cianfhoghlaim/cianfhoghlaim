@@ -5,7 +5,7 @@ Per the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap (Plan 2, UC 8).
 Indexes ExtractSyllabusDiagram outputs into a LanceDB-backed semantic
 search index, keyed by (subject, page_number, region_bbox).
 
-Generalisable: the indexer is diagram-source-agnostic; any BAML output
+Generalisable: the indexer is diagram-source-agnostic; any Pydantic v2 output
 matching the diagram schema can be indexed.
 
 Consumed by:
@@ -18,7 +18,7 @@ Architecture:
   - DiagramIndexer.index_one indexes a single diagram entry into
     LanceDB (using the canonical lance wrapper or the Plan 1 Graphiti
     pattern)
-  - DiagramIndexer.index_many batches a list of BAML outputs
+  - DiagramIndexer.index_many batches a list of Pydantic v2 outputs
   - DiagramIndexer.search performs a similarity query
 """
 

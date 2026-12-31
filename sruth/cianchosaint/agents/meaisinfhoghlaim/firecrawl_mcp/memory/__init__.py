@@ -30,7 +30,7 @@ The 3 backends:
 |:--|:--|:--|
 | `Graphiti` | Temporal (bi-temporal) | "What was the Dagster API in version 1.10?" |
 | `LanceDB` | Vector (HNSW) | "What's the relevant chunk for this code query?" |
-| `Cognee` | Cross-doc graph | "How does BAML ExtractCurriculumSyllabus relate to CocoIndex _lifespan.py?" |
+| `Cognee` | Cross-doc graph | "How does Pydantic v2 ExtractCurriculumSyllabus relate to CocoIndex _lifespan.py?" |
 
 The router: see `router.py:MemoryRouter.route()`.
 """

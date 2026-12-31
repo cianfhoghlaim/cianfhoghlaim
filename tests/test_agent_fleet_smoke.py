@@ -54,7 +54,7 @@ def test_wire_agent_returns_metadata():
 
     The 13 fields are: ``agent``, ``observability_wired``,
     ``memory_layer_wired``, ``memory_layer_kind``,
-    ``pydantic_models_wired``, ``baml_prefix``,
+    ``pydantic_models_wired``, ``structured_prefix``,
     ``langfuse_wired``, ``logfire_wired``, ``mlflow_wired``,
     ``ragas_scorer_wired``, ``structlog_wired``.
     """
@@ -74,8 +74,8 @@ def test_wire_agent_returns_metadata():
         wire.memory_layer_kind, str
     )
     assert isinstance(wire.pydantic_models_wired, bool)
-    # baml_prefix comes from the wiring dataclass
-    assert wire.baml_prefix == wiring.baml_prefix
+    # structured_prefix comes from the wiring dataclass
+    assert wire.structured_prefix == wiring.structured_prefix
     # The 5 observability flags
     for flag in (
         "langfuse_wired",

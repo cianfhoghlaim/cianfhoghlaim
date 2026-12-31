@@ -12,8 +12,8 @@ build a single Dagster asset that:
      `cocoindex_flows/uk_ncce/pedagogy_cache.py` (Phase 2).
   2. Loads the 12 cached pedagogy principles (disk cache hit when
      `sha256(pedagogy_principles.pdf)` is unchanged; otherwise a fresh
-     BAML `ExtractPedagogyPrinciples` extract).
-  3. Calls BAML `ApplyPedagogyPrinciples(graph, principles)` (Phase 1b).
+     Pydantic v2 `ExtractPedagogyPrinciples` extract).
+  3. Calls Pydantic v2 `ApplyPedagogyPrinciples(graph, principles)` (Phase 1b).
   4. Materialises the resulting `AnnotatedLearningGraph` to:
        - Firestore `annotatedLearningGraphs/{graph_id}` collection
        - The local SQLite `annotated_learning_graphs` table
@@ -305,7 +305,7 @@ def _load_source_graph(subject: str) -> dict[str, Any] | None:
 
 
 # ---------------------------------------------------------------------------
-# BAML ApplyPedagogyPrinciples wrapper (graceful fallback)
+# Pydantic v2 ApplyPedagogyPrinciples wrapper (graceful fallback)
 # ---------------------------------------------------------------------------
 
 
@@ -313,9 +313,9 @@ def _call_apply_pedagogy_principles(
     graph: dict[str, Any] | None,
     principles: list[dict[str, Any]],
 ) -> dict[str, Any]:
-    """Call BAML `ApplyPedagogyPrinciples`; return the AnnotatedLearningGraph.
+    """Call Pydantic v2 `ApplyPedagogyPrinciples`; return the AnnotatedLearningGraph.
 
-    Falls back to a deterministic stub when `baml_client` is missing —
+    Falls back to a deterministic stub when `structured_client` is missing —
     the stub maps every cell id to the first principle in the bundle
     so the dev SQLite + Firestore schema stay valid.
     """
@@ -333,8 +333,8 @@ def _call_apply_pedagogy_principles(
         }
 
     try:
-        from baml_client import b  # type: ignore[import-not-found]
-        from baml_client.types import (  # type: ignore[import-not-found]
+        from schemas_src import extractors as b  # type: ignore[import-not-found]
+        from schemas_src.types import (  # type: ignore[import-not-found]
             LearningGraph,
             PedagogyPrinciple,
         )
@@ -368,7 +368,7 @@ def _call_apply_pedagogy_principles(
             "generated_at": _now_iso(),
         }
     except Exception as exc:
-        logger.warning("_call_apply_pedagogy_principles: BAML call failed: %s", exc)
+        logger.warning("_call_apply_pedagogy_principles: Pydantic v2 call failed: %s", exc)
         return {
             "graph": graph,
             "cell_annotations": {},

@@ -54,7 +54,7 @@ after the v1 pilot has been validated by a public-sector analyst.
 
 The system SHALL provide a `reform_uk_pilot_tool` FunctionTool at
 `agents/cianchosaint/tools/reform_uk_pilot.py` that cross-references
-the political-party DLT source + the IPB evidence source + the BAML
+the political-party DLT source + the IPB evidence source + the Pydantic v2 Structured Output
 extraction function, and returns a structured `ReformUkDossier` dict
 for analyst review.
 
@@ -73,14 +73,14 @@ for analyst review.
   NOT in the OSINT allowlist
 - **THEN** the FunctionTool SHALL skip the record and log a warning
 
-### Requirement: The ExtractReformUkDossier BAML extraction function
+### Requirement: The ExtractReformUkDossier Pydantic v2 Structured Output extraction function
 
-The system SHALL provide an `ExtractReformUkDossier` BAML extraction
-function at `baml_src/cianchosaint/politics/reform_uk_pilot_extraction.baml`
+The system SHALL provide an `ExtractReformUkDossier` Pydantic v2 Structured Output extraction
+function at `schemas_src/cianchosaint/politics/reform_uk_pilot_extraction.py`
 that accepts a string input and returns a `ReformUkDossier` record
 conforming to the 13-field schema in the same file.
 
-#### Scenario: The BAML function extracts a structured dossier
+#### Scenario: The Pydantic v2 Structured Output function extracts a structured dossier
 
 - **WHEN** the operator invokes `ExtractReformUkDossier` with Reform UK
   press release text
@@ -89,7 +89,7 @@ conforming to the 13-field schema in the same file.
   mentions_donors, mentions_companies_house,
   mentions_investigatory_powers, and the 3 conservative flags
 
-#### Scenario: The BAML function never invents new factual claims
+#### Scenario: The Pydantic v2 Structured Output function never invents new factual claims
 
 - **WHEN** the operator invokes `ExtractReformUkDossier` with content
   that does NOT mention a specific entity

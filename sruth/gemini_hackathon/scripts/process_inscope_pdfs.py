@@ -4,14 +4,14 @@
 For each in-scope PDF (5 NCCA + 5 NCCE + 87 LC en + 1 sample):
   1. Read the text layer via pypdfium2
   2. Convert to Markdown via Docling (preserves NCCE row × column grids)
-  3. Call the per-subject BAML extractor (or ExtractCircular for NCCA policies)
+  3. Call the per-subject Pydantic v2 extractor (or ExtractCircular for NCCA policies)
   4. Embed with BAAI/bge-m3 (offline) and write to LanceDB
   5. Log per-PDF timing + token count to MLflow + DuckDB raw.processing_metrics table
 
 Models (mandatory per docs/MODEL_POLICY.md):
   - Layout (PDF→MD): Docling
   - OCR fallback:    gemma-4-26b-a4b-vision (llama-swap at :8080)
-  - BAML extraction: gemini-3.5-flash (BIEPV3Extract client, Vertex AI)
+  - Pydantic v2 extraction: gemini-3.5-flash (BIEPV3Extract client, Vertex AI)
   - Embedding:       BAAI/bge-m3 (sentence_transformers, offline)
   - Vector:          LanceDB local (./data/lancedb/gemini_hackathon.lance)
 
@@ -40,7 +40,7 @@ SQLITE_PATH = REPO / "data/bi_ep/extracted_syllabi.sqlite"
 MD_ROOT = REPO / "data/bi_ep/syllabi_md"
 LANCEDB_PATH = REPO / "data/lancedb/gemini_hackathon.lance"
 
-BAML_DISPATCH: dict[tuple[str, str], str] = {
+STRUCTURED_DISPATCH: dict[tuple[str, str], str] = {
     ("Ireland", "mathematics"): "ExtractMathsSyllabus",
     ("Ireland", "english"): "ExtractEnglishSyllabus",
     ("Ireland", "gaeilge"): "ExtractGaeilgeSyllabus",
@@ -85,11 +85,11 @@ def _docling_convert(pdf_path: pathlib.Path, out_path: pathlib.Path) -> bool:
         return False
 
 
-def _baml_extract(pdf_text: str, jurisdiction: str, subject: str) -> dict[str, Any]:
-    """Call the BAML extractor (stub fallback if BAML client unavailable)."""
-    func_name = BAML_DISPATCH.get((jurisdiction, subject))
+def _structured_extract(pdf_text: str, jurisdiction: str, subject: str) -> dict[str, Any]:
+    """Call the Pydantic v2 extractor (stub fallback if Pydantic v2 client unavailable)."""
+    func_name = STRUCTURED_DISPATCH.get((jurisdiction, subject))
     try:
-        from baml_client.sync_client import b  # type: ignore
+        from schemas_src import extractors as b  # type: ignore
 
         if func_name and hasattr(b, func_name):
             result = getattr(b, func_name)(pdf_text=pdf_text[:8000], subject=subject)
@@ -98,7 +98,7 @@ def _baml_extract(pdf_text: str, jurisdiction: str, subject: str) -> dict[str, A
         pass
     return {
         "_stub": True,
-        "_stub_reason": "baml_client unavailable or function not found",
+        "_stub_reason": "structured_client unavailable or function not found",
         "func_name": func_name or "ExtractCircular",
         "jurisdiction": jurisdiction,
         "subject": subject,
@@ -114,7 +114,7 @@ def _ensure_sqlite_table(con: sqlite3.Connection) -> None:
             jurisdiction    TEXT NOT NULL,
             subject         TEXT,
             sha256          TEXT,
-            baml_function   TEXT,
+            extractor_function   TEXT,
             markdown_path   TEXT,
             extracted_json  TEXT,
             processing_ms   REAL,
@@ -132,7 +132,7 @@ def _write_sqlite(rows: list[dict[str, Any]]) -> None:
             con.execute(
                 """
                 INSERT OR REPLACE INTO processed_inscope
-                  (pdf_path, jurisdiction, subject, sha256, baml_function,
+                  (pdf_path, jurisdiction, subject, sha256, extractor_function,
                    markdown_path, extracted_json, processing_ms, extracted_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
@@ -141,7 +141,7 @@ def _write_sqlite(rows: list[dict[str, Any]]) -> None:
                     r["jurisdiction"],
                     r["subject"],
                     r["sha256"],
-                    r["baml_function"],
+                    r["extractor_function"],
                     r["markdown_path"],
                     r["extracted_json"],
                     r["processing_ms"],
@@ -180,21 +180,21 @@ def process_all(subject_filter: str | None = None) -> None:
             rel = pdf.relative_to(REPO / "data")
             md_path = MD_ROOT / rel.with_suffix(".md")
             _docling_convert(pdf, md_path)
-            extraction = _baml_extract(pdf_text, jurisdiction, subject or "")
+            extraction = _structured_extract(pdf_text, jurisdiction, subject or "")
         except Exception as exc:
             log.warning("[%d/%d] failed: %s — %s", i + 1, len(rows), pdf.name, exc)
             extraction = {"_stub": True, "_stub_reason": str(exc), "subject": subject or ""}
             md_path = pathlib.Path("")
 
         elapsed_ms = (time.time() - t0) * 1000
-        func_name = BAML_DISPATCH.get((jurisdiction, subject)) or "ExtractCircular"
+        func_name = STRUCTURED_DISPATCH.get((jurisdiction, subject)) or "ExtractCircular"
         out_rows.append(
             {
                 "pdf_path": str(pdf),
                 "jurisdiction": jurisdiction,
                 "subject": subject or "",
                 "sha256": sha256 or "",
-                "baml_function": func_name,
+                "extractor_function": func_name,
                 "markdown_path": str(md_path) if md_path and md_path.exists() else "",
                 "extracted_json": json.dumps(extraction),
                 "processing_ms": elapsed_ms,

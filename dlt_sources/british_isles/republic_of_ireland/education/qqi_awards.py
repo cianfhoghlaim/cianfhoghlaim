@@ -16,7 +16,7 @@ Qualifications):
   NFQ 9  — Masters Degree             (90 ECTS, 1.5 years taught)
   NFQ 10 — Doctoral Degree            (Ph.D., variable)
 
-Note: NFQ 1-5 are pre-tertiary (the ireland-primary-jc-dlt-baml +
+Note: NFQ 1-5 are pre-tertiary (the ireland-primary-jc-dlt-structured +
 british-isles-education-pipeline specs cover NFQ 1-5). This source
 covers NFQ 6-10 only — the **Tertiary 18+** bracket.
 
@@ -31,7 +31,7 @@ Datasets produced (2 resources):
   tertiary_qqi_awards    — one row per (award_code, language)
   tertiary_qqi_providers — one row per (provider_id, language)
 
-BAML extraction (per `baml/education/university/university_extraction.baml`):
+Pydantic v2 extraction (per `structured/education/university/university_extraction.py`):
   b.ExtractQQIAward(text, award_code) -> QQIAward
 """
 
@@ -154,7 +154,7 @@ QQI_AWARD_CATALOG: tuple[dict[str, Any], ...] = (
 """The canonical 10 QQI award types at the Tertiary 18+ bracket (NFQ 6-10).
 
 Cross-references:
-  - NFQ 1-5 (pre-tertiary) — `ireland-primary-jc-dlt-baml` +
+  - NFQ 1-5 (pre-tertiary) — `ireland-primary-jc-dlt-structured` +
     `british-isles-education-pipeline`
   - The 8 universities + 5 TUs that issue these awards (see
     `universities.py` + `tus.py`)
@@ -177,7 +177,7 @@ def tertiary_qqi_awards() -> Iterator[dict[str, Any]]:
     """One row per (award_code, language) for QQI awards at NFQ 6-10.
 
     This is the **registry-of-record** view; Phase 2 will enrich with
-    BAML-extracted programme details (entry requirements, etc.).
+    Pydantic v2-extracted programme details (entry requirements, etc.).
     """
     for award in QQI_AWARD_CATALOG:
         yield {
@@ -198,7 +198,7 @@ def tertiary_qqi_awards() -> Iterator[dict[str, Any]]:
                 f"{award['award_code'].lower()}"
             ),
             "extracted_at": datetime.now(UTC).isoformat(),
-            "baml_extraction_status": "registry",
+            "structured_extraction_status": "registry",
         }
 
     if QQI_CACHE_DIR.exists():
@@ -215,7 +215,7 @@ def tertiary_qqi_awards() -> Iterator[dict[str, Any]]:
                     row.setdefault("kind", "qqi_award")
                     row.setdefault("stage", "tertiary")
                     row.setdefault("sector", "ie_qqi")
-                    row.setdefault("baml_extraction_status", "baml")
+                    row.setdefault("structured_extraction_status", "structured")
                     row.setdefault("extracted_at", datetime.now(UTC).isoformat())
                     yield row
             except (OSError, ValueError) as e:

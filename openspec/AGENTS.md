@@ -4,21 +4,21 @@
 
 The priority specs, commands, skills, and mise tasks at a glance
 (`openspec 2.3.0`: **217 specs**, **10 active epics**, **589 archived changes**,
-**112 stacks** in `bonneagar/stacks/`). **Read this first**; the rest of the
+**117 stacks** in `bonneagar/stacks/`). **Read this first**; the rest of the
 file is the capability catalogue and workflow reference.
 
 ### Priority specs (of 217)
 
 | Spec | Quadrant | One-liner |
 |:--|:--|:--|
-| [`centralized-model-registry`](specs/centralized-model-registry/spec.md) | shared | **NEW 2026-08-15**: The single canonical model registry (76 entries / 7 families: ocr_vision / text_llm / embedder / rerank / image_gen / voice / translation) — drives LiteLLM, BAML, agents, embedders, image-gen, voice, translation |
-| [`centralized-schema-registry`](specs/centralized-schema-registry/spec.md) | shared | **NEW 2026-08-15**: BAML is the single source of truth — Pydantic + Zod are codegen; 96 hand-written Pydantic duplicates removed |
+| [`centralized-model-registry`](specs/centralized-model-registry/spec.md) | shared | **NEW 2026-08-15**: The single canonical model registry (76 entries / 7 families: ocr_vision / text_llm / embedder / rerank / image_gen / voice / translation) — drives LiteLLM, Pydantic v2 + HF Transformers, agents, embedders, image-gen, voice, translation |
+| [`centralized-schema-registry`](specs/centralized-schema-registry/spec.md) | shared | **NEW 2026-08-15**: Pydantic v2 + HF Transformers is the single source of truth — Pydantic + Zod are codegen; 96 hand-written Pydantic duplicates removed |
 | [`deployment-control-panel`](specs/deployment-control-panel/spec.md) | shared | **NEW 2026-08-15**: The 5-tab marimo control panel + web UI + CLI for picking models/pipelines/datasets/stacks; writes to `deployment-choice.yaml` |
-| [`british-isles-education-pipeline`](specs/british-isles-education-pipeline/spec.md) | cianfhoghlaim | The flagship — 6 Irish LC priority subjects (Mathematics, Chemistry, Geography, Gaeilge, English, Computer Science) + gov.ie circulars — NCCA + SEC + DLT + BAML + 7 v1 CocoIndex flows + 42 Dagster assets + 6 marimo notebooks + 4 MotherDuck Dives + daily Flight |
+| [`british-isles-education-pipeline`](specs/british-isles-education-pipeline/spec.md) | cianfhoghlaim | The flagship — 6 Irish LC priority subjects (Mathematics, Chemistry, Geography, Gaeilge, English, Computer Science) + gov.ie circulars — NCCA + SEC + DLT + Pydantic v2 + HF Transformers + 7 v1 CocoIndex flows + 42 Dagster assets + 6 marimo notebooks + 4 MotherDuck Dives + daily Flight |
 | `cianfhoghlaim-educational-mmo` *(archived/moved)* | cianfhoghlaim | 8 NCCA LC subjects × per-subject quest packs × 8 ADK agents × hybrid x402 credential × TanStack Start 2D client |
 | [`dagster-5-layer-component-architecture`](specs/dagster-5-layer-component-architecture/spec.md) | shared | 5 Cianfhoghlaim Components (Ingestion / Materials / Model Lifecycle / Asset Generation / Agent Operations) + Dagster 1.13+ Declarative Automation + Virtual Assets + State-Backed Components + R1–R4 conformance at scaffold time |
-| [`oideachais-pipeline`](specs/oideachais-pipeline/spec.md) | oideachais | Celtic education curriculum pipeline (Dagster + DLT + DuckLake + LanceDB + BAML) |
-| [`oideachais-university-deep-extraction`](specs/oideachais-university-deep-extraction/spec.md) | oideachais | Per-university website deep extraction (BAML + DLT + Dagster + CocoIndex v1 + marimo + Cognee cross-archive) — the reusable template for any British Isles university |
+| [`oideachais-pipeline`](specs/oideachais-pipeline/spec.md) | oideachais | Celtic education curriculum pipeline (Dagster + DLT + DuckLake + LanceDB + Pydantic v2 + HF Transformers) |
+| [`oideachais-university-deep-extraction`](specs/oideachais-university-deep-extraction/spec.md) | oideachais | Per-university website deep extraction (Pydantic v2 + HF Transformers + DLT + Dagster + CocoIndex v1 + marimo + Cognee cross-archive) — the reusable template for any British Isles university |
 | `cianfhoghlaim-personal-archive-typed-modules` *(archived/moved)* | cianfhoghlaim | **NEW 2026-08-23**: F-granularity (per-question) typed pipeline that lifts `leabharlann/<university>/` to leaving-cycle feature parity — transferable to any user |
 | [`infrastructure-stacks`](specs/infrastructure-stacks/spec.md) | shared | 109 Docker Compose stacks at `bonneagar/stacks/` + stack-doctor + Pangolin + Infisical + Locket + Komodo resource-syncs |
 | [`agent-memory-systems`](specs/agent-memory-systems/spec.md) | shared | Cognee + Graphiti + LanceDB + FalkorDB + Memgraph agent memory |
@@ -27,8 +27,8 @@ file is the capability catalogue and workflow reference.
 | [`retrospective-cleanup`](specs/retrospective-cleanup/spec.md) | shared | **NEW 2026-08-15**: Retroactive cleanup of the 1959 pre-v7 path drift occurrences (47 auto-fixable + 1912 manual) + the Layer 6 sync:dagster + the safe --fix mode |
 | [`dagger-pipelines`](specs/dagger-pipelines/spec.md) | shared | Polyglot CI/CD via Dagger (Python + TS) — 8-step GitOps |
 | [`dev-tooling-surfaces`](specs/dev-tooling-surfaces/spec.md) | shared | Canonical 3-tool developer surface — Antigravity + Paseo (`agy acp`) + `mise` (6 domain task namespaces) + `openspec` v2.3. |
-| [`v5-model-priority`](specs/centralized-model-registry/spec.md) | shared | Google AI Ultra (Gemini 4 Carbon / Neon / Flash) -> Vertex AI -> Local Unsloth Studio Gemma 4 (`26B-A4B` & `E4B`) via `Primary` BAML alias |
-| `baml-primary-alias-fallback` *(archived)* | shared | **NEW 2026-08-31**: BAML switching strategy — 3-layer stack (env-driven Primary + per-function override + per-function fallback chain) + `baml:switch-primary` + `baml:list-models` mise tasks |
+| [`v5-model-priority`](specs/centralized-model-registry/spec.md) | shared | Google AI Ultra (Gemini 4 Carbon / Neon / Flash) -> Vertex AI -> Local Unsloth Studio Gemma 4 (`26B-A4B` & `E4B`) via `Primary` Pydantic v2 + HF Transformers alias |
+| `structured-primary-alias-fallback` *(archived)* | shared | **NEW 2026-08-31**: Pydantic v2 + HF Transformers switching strategy — 3-layer stack (env-driven Primary + per-function override + per-function fallback chain) + `schema:switch-primary` + `schema:list-models` mise tasks |
 | `gcp-mirror-stacks` *(archived)* | shared | **NEW 2026-08-31**: 6 new `bonneagar/stacks/gcp-*/` mirror stacks (opt-in via `deployment-choice.yaml`) — Vertex AI + Unsloth Studio + BigQuery + Cloud Storage + Secret Manager + Cloud Run |
 | `sister-repo-gemini-lesson-transfer` *(archived)* | shared | **NEW 2026-08-31**: Deep per-sister-repo transfer of the gemini_hackathon Gemma + Gemini + GCP + ADK 2 + AG-UI/A2UI/CopilotKit lessons to bonneagar + tuatha + ciancheiltis + ciandlithe + cianchosaint |
 | `meaisinfhoghlaim-unsloth-priority` *(archived)* | shared | **NEW 2026-08-31**: meaisinfhoghlaim Unsloth-prioritised refactor — Gemma 4 26B-A4B-vision for OCR ensemble + gemma-4-e4b-vision for Irish-language datasets + irish-gemma-4 base for training + Gemma 4 alignment methods + Document AI + Docling-serve fallback |
@@ -86,9 +86,9 @@ mise run openspec:validate <id>   # validate one change with --strict (MUST pass
 mise run openspec:archive <id>    # archive a deployed change (merges deltas into canonical specs)
 mise run openspec:view            # interactive dashboard of all specs + changes
 mise run openspec:list-specs       # list all 217 capability specs
-mise run lint:skills               # validate .agents/skills/ metadata (207 skills pass)
+mise run lint:skills               # validate .agents/skills/ metadata (209 skills pass)
 mise run lint:drift-docs           # validate every AGENTS.md number claim against ground truth
-mise run sync:all                  # run all 14 sync layers (paths + ccc + cognee + skills + mcp + dagster + drift-docs + spec-agents + baml + stacks + dlt + agents + notebooks + firecrawl)
+mise run sync:all                  # run all 14 sync layers (paths + ccc + cognee + skills + mcp + dagster + drift-docs + spec-agents + structured-output + stacks + dlt + agents + notebooks + firecrawl)
 ```
 
 > **Back-compat:** the old bare/colon task names (e.g. `lint`,
@@ -200,23 +200,23 @@ organised by quadrant; each spec is a thin capability pointer while the
 
 | Spec | Quadrant | One-liner |
 |:--|:--|:--|
-| `oideachais-pipeline` | oideachais | Celtic education curriculum pipeline (Dagster + DLT + DuckLake + LanceDB + BAML) |
+| `oideachais-pipeline` | oideachais | Celtic education curriculum pipeline (Dagster + DLT + DuckLake + LanceDB + Pydantic v2 + HF Transformers) |
 | `oideachais-leabharlann` | oideachais | 4 dlt sources + 3 v1 CocoIndex Apps for the leabharlann/ corpus |
-| `oideachais-baml-schemas` | oideachais | 9 BAML files + 3 extraction clients (ExtractEn, ExtractEnStrong, LocalVision) |
+| `oideachais-structured-schemas` | oideachais | 9 Pydantic v2 + HF Transformers files + 3 extraction clients (ExtractEn, ExtractEnStrong, LocalVision) |
 | `oideachais-cognify-knowledge-graph` | oideachais | 5-stage cross-stage cognify + 3 leabharlann cognify + 3 cross-archive FalkorDB edges |
 | `oideachais-semantic-search` | oideachais | Cross-corpus LanceDB HNSW search (BGE-M3 + BGE-large-en-v1.5) |
 | `oideachais-marimo-dashboards` | oideachais | 11 Marimo notebooks for the 5 educational stages + leabharlann full-stack demo |
 | `upstream-package-monitoring` | oideachais | 3 CocoIndex v1 Apps + 4 Firecrawl monitors + 1 n8n bridge + 5 Dagster assets + 1 breaking-change sensor for motherduck / dlthub / lancedb / cocoindex |
-| `ireland-primary-jc-dlt-baml` | oideachais | Ireland Primary + Junior Cycle dlt + BAML loop |
-| `official-media-pipeline` | oideachais | Instagram-export → British-Isles government source enrichment (DLT + BAML `ClassifyOfficialMedia` + 4-lookup resolver) |
+| `ireland-primary-jc-dlt-structured-schemas` | oideachais | Ireland Primary + Junior Cycle dlt + Pydantic v2 + HF Transformers loop |
+| `official-media-pipeline` | oideachais | Instagram-export → British-Isles government source enrichment (DLT + Pydantic v2 + HF Transformers `ClassifyOfficialMedia` + 4-lookup resolver) |
 | `official-media-fediverse` | oideachais | Mastodon webfinger + Bluesky xrpc + Wikipedia + Companies House / CRO lookup (pure library) |
 | `official-media-marimo` | oideachais | Marimo mission control + TanStack Start `/official-media` + Cognee dataset `oideachais_official_media` |
 | `meaisinfhoghlaim-platform` | meaisinfhoghlaim | 10 sub-packages + 4 heartbeat dagster assets + Dagster code-location |
 | `meaisinfhoghlaim-agent-frameworks` | meaisinfhoghlaim | 12 specialised agents (Root, Curriculum, Translation, Corpus, etc.) |
 | `meaisinfhoghlaim-ocr-htr` | meaisinfhoghlaim | 10 OCR models across 6 backends (Pylaia, TrOCR, PaddleOCR, Tesseract, dots.ocr, VLM) |
 | `croilar-portfolio` | croilar | Public TanStack Start site — multi-persona (aleyum, cianfhoghlaim, carlcashman) |
-| `croilar-data-engineering` | croilar | Dagster + DLT + CocoIndex + BAML pipelines for croilar personas |
-| `croilar-cv-extraction` | croilar | BAML extraction of the author's CV / achievements / teaching PDFs |
+| `croilar-data-engineering` | croilar | Dagster + DLT + CocoIndex + Pydantic v2 + HF Transformers pipelines for croilar personas |
+| `croilar-cv-extraction` | croilar | Pydantic v2 + HF Transformers extraction of the author's CV / achievements / teaching PDFs |
 | `agent-memory-systems` | shared | Cognee + Graphiti + LanceDB + FalkorDB + Memgraph agent memory |
 | `indexing-and-cognition` | shared | CCC v1 code search + Cognee 7-cluster knowledge graph + OpenCode agent/MCP registry (7 agents, 10 MCPs, 13 model-layer agents); supersedes `chunkhound-code-search` |
 | `agent-observability` | shared | Langfuse + MLflow + RAGAS + Logfire |
@@ -224,7 +224,7 @@ organised by quadrant; each spec is a thin capability pointer while the
 | `dagger-pipelines` | shared | Polyglot CI/CD via Dagger (Python + TS) — 8-step GitOps |
 | `infrastructure-stacks` | shared | 109 Docker Compose stacks at `bonneagar/stacks/` + stack-doctor.sh + Pangolin + Infisical + Locket |
 | `data-engineering-pipeline-documentation` | shared | STATUS.md + REFACTORING.md + per-area READMEs |
-| `british-isles-education-pipeline` | cianfhoghlaim | 6 Irish LC priority subjects (Mathematics, Chemistry, Geography, Gaeilge, English, Computer Science) + gov.ie circulars — NCCA + SEC + gov.ie DLT + BAML + 7 v1 CocoIndex flows + 42 Dagster assets + 6 marimo notebooks + 4 MotherDuck Dives + daily Flight |
+| `british-isles-education-pipeline` | cianfhoghlaim | 6 Irish LC priority subjects (Mathematics, Chemistry, Geography, Gaeilge, English, Computer Science) + gov.ie circulars — NCCA + SEC + gov.ie DLT + Pydantic v2 + HF Transformers + 7 v1 CocoIndex flows + 42 Dagster assets + 6 marimo notebooks + 4 MotherDuck Dives + daily Flight |
 | `agent-platform-cluster` | shared | 8-stack cluster (lakehouse + litellm + langfuse + mlflow + logfire + cognee + graphiti + lancedb) + 3 agent surfaces (openclaw + openchamber + hermes); LiteLLM is the M3 chokepoint |
 | `apple-photos-ingestion` | cianfhoghlaim | 5th leabharlann corpus via osxphotos → 3 v1 CocoIndex Apps (metadata + chunks + geospatial) + 5 Dagster assets + 2 routing + 1 cross-frame velocity; privacy gate `LEABHARLANN_PHOTOS_INCLUDE_GPS` (default false) |
 | `dagster-5-layer-component-architecture` | shared | 5 Cianfhoghlaim Components (Ingestion / Materials / Model Lifecycle / Asset Generation / Agent Operations) + Dagster 1.13+ Declarative Automation + Virtual Assets + State-Backed Components |
@@ -247,7 +247,7 @@ organised by quadrant; each spec is a thin capability pointer while the
 | Package | Path | Wheel name | README | AGENTS.md |
 |:--|:--|:--|:--|:--|
 | **Cianfhoghlaim** (post-v7 flat) | `.` (repo root) | `cianfhoghlaim` (uv) | `README.md` | `AGENTS.md` |
-| **Oideachais sub-tree** (in this repo) | `web/apps/oideachais-web/` + `baml/education/` + `orchestration/` | (part of `cianfhoghlaim`) | `web/apps/_oideachais_apps/README.md` | `web/apps/_oideachais_apps/AGENTS.md` |
+| **Oideachais sub-tree** (in this repo) | `web/apps/oideachais-web/` + `schemas_src/british_isles/` + `orchestration/` | (part of `cianfhoghlaim`) | `web/apps/_oideachais_apps/README.md` | `web/apps/_oideachais_apps/AGENTS.md` |
 | **Meaisínfhoghlaim sub-tree** (in this repo) | `agents/meaisinfhoghlaim/` + `meaisinfhoghlaim/ocr/` | (part of `cianfhoghlaim`) | `agents/meaisinfhoghlaim/README.md` | `agents/meaisinfhoghlaim/AGENTS.md` |
 | **Tuatha sub-tree** (in this repo) | `agents/tuatha/` + `web/apps/tuatha-ui/` | (part of `cianfhoghlaim`) | `agents/tuatha/README.md` | `agents/tuatha/AGENTS.md` |
 | **Croílár sub-tree** (in this repo) | `web/apps/croilar-web/` + `croilar/` | (part of `cianfhoghlaim`) | `web/apps/_croilar_apps/README.md` | `web/apps/_croilar_apps/AGENTS.md` |

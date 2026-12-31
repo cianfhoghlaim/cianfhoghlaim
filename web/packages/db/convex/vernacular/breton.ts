@@ -7,7 +7,7 @@
  * Re-exports the canonical ``vernacular_documents`` table from
  * ``../schema`` for Breton (br).
  *
- * Breton uses the ExtractBretonSubjectSpec BAML function.
+ * Breton uses the ExtractBretonSubjectSpec Pydantic v2 function.
  * Jurisdiction: BR (Brittany — sister-repo lift target).
  */
 

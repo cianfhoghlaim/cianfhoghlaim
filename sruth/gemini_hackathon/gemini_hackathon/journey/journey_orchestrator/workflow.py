@@ -9,7 +9,7 @@ The orchestrator for the British Isles Journey. Per the codelab plan:
       -> level_4_mastery_update        (single function node + status emitter)
       -> request_human_confirmation    (RequestInput HITL pause — per
                                          loop-lab-table/hello_workflow.py)
-      -> level_5_asset_generation      (3 function nodes — search, BAML, FIBO)
+      -> level_5_asset_generation      (3 function nodes — search, Pydantic v2, FIBO)
       -> finalize                      (one status event for the studio)
 
 Design notes:

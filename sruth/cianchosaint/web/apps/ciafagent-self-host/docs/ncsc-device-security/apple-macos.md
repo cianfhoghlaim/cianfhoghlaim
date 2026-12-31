@@ -83,12 +83,12 @@ checks:
       - Blacklisted paths (`/Applications/Utilities/Terminal.app` is
         allowed; ad-hoc P2P apps with no notarization are flagged).
 
-## BAML extraction
+## Pydantic v2 + HF Transformers extraction
 
-The script emits a `NCSCConfigStatus` BAML record (see
-`baml_src/cianchosaint/processing/ncsc_device_security_extraction.baml`):
+The script emits a `NCSCConfigStatus` Pydantic v2 + HF Transformers record (see
+`schemas_src/cianchosaint/processing/ncsc_device_security_extraction.py`):
 
-```baml
+```python
 class NCSCConfigStatus {
   platform string  // "macos"
   status string    // "compliant" | "non_compliant" | "needs_review"

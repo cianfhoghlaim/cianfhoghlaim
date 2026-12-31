@@ -36,8 +36,8 @@ attributes:
     diagram_pointing: molmo2-8b
   # Audio transcription routes through the existing WhisperX aligner.
   audio_leg: meaisinfhoghlaim.process.transcript_aligner.WhisperXAligner
-  # The 4 BAML fns called per episode (per the cost-ordering):
-  baml_functions:
+  # The 4 Pydantic v2 fns called per episode (per the cost-ordering):
+  structured_functions:
     - ClassifyTg4Episode
     - ExtractSpeakerLineup
     - ExtractWorksheetAnswers

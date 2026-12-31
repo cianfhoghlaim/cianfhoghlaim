@@ -1,7 +1,7 @@
 """
 Cognee cognify pass for the culture heritage dataset.
 
-Cognifies the BAML-extracted `CultureHeritageClaim` rows into the Cognee
+Cognifies the Pydantic v2-extracted `CultureHeritageClaim` rows into the Cognee
 `culture_heritage` knowledge-graph dataset, with cross-dataset edges to
 the `oideachais` and `leabharlann` datasets.
 
@@ -44,7 +44,7 @@ CROSS_DATASET_EDGES = [
 async def cognify_culture_heritage_rows(
     rows: list[dict[str, Any]],
 ) -> dict[str, Any]:
-    """Cognify a batch of BAML-extracted CultureHeritageClaim rows.
+    """Cognify a batch of Pydantic v2-extracted CultureHeritageClaim rows.
 
     The function is a no-op in test mode (`USE_LOCAL_SCRAPES=true`)
     and a `cognee.add` + `cognee.cognify` call in production.
@@ -52,7 +52,7 @@ async def cognify_culture_heritage_rows(
     Parameters
     ----------
     rows
-        A list of dicts. Expected shape is the BAML-extracted
+        A list of dicts. Expected shape is the Pydantic v2-extracted
         `CultureHeritageClaim` produced by
         `oideachais.cianfhoghlaim.dlt.british_isles.ireland.culture.heritage`.
 

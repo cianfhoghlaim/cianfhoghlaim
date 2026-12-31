@@ -813,8 +813,8 @@ VISION_MODELS: dict[str, OCRModel] = {
         notes=(
             "v5 NEW: Unstract Prompt Studio workflow via the Unstract HTTP API "
             "at :8000. Path 2 of the BIEP v2 4-path ensemble. Non-engineers author "
-            "extraction prompts in Prompt Studio; the BAML `Unstract` client "
-            "calls this endpoint per the `ensembled_extraction.baml` input contract."
+            "extraction prompts in Prompt Studio; the Pydantic v2 `Unstract` client "
+            "calls this endpoint per the `ensembled_extraction.py` input contract."
         ),
     ),
     "docling-serve": OCRModel(

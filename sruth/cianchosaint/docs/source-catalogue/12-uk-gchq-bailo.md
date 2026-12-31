@@ -13,7 +13,7 @@ compliance dashboards.
 
 The cianchosaint platform uses Bailo as the **canonical provenance
 registry for the 4-tier ModelProviderRouter**. Every LLM call routed
-through `baml_src/_shared/provider_router.py` first consults Bailo
+through `schemas_src/_shared/provider_router.py` first consults Bailo
 (per the `ModelProviderRouter.get_active_config()` method) to verify
 the active model is approved + the calling licence-body group has
 read access + the audit trail exists. Per the BUSL-1.1 v2 licence
@@ -38,7 +38,7 @@ invocation.
 
 ## The 4 tier-chain model entries in Bailo
 
-Per `baml_src/_shared/provider_router.py:212-251`, every LLM call
+Per `schemas_src/_shared/provider_router.py:212-251`, every LLM call
 selects one of these 4 tiers. Bailo tracks the provenance for each:
 
 | Tier | Provider | Model | Provenance |
@@ -51,7 +51,7 @@ selects one of these 4 tiers. Bailo tracks the provenance for each:
 ## The Bailo provenance gate
 
 Per the `BailoClient.is_approved_for(model_id, licence_body_group)`
-function (in `baml_src/_shared/bailo_integration.py`), the active
+function (in `schemas_src/_shared/bailo_integration.py`), the active
 provider MUST be:
 
 1. **Approved** by Bailo (`approval_state == "approved"`)
@@ -73,9 +73,9 @@ without a live Bailo instance.
 | File | Purpose |
 |---|---|
 | `dlt_sources/cianchosaint/uk/bailo/model_registry.py` | The DLT source that pulls the 4 tier-chain models from Bailo |
-| `baml_src/cianchosaint/processing/bailo_model_extraction.baml` | The `ExtractBailoModel` BAML function + `BailoModel` schema |
-| `baml_src/_shared/bailo_integration.py` | The `BailoClient` Python module called by the router on every invoke |
-| `baml_src/_shared/provider_router.py` | Updated `ModelProviderRouter.get_active_config()` to integrate the Bailo gate |
+| `schemas_src/cianchosaint/processing/bailo_model_extraction.py` | The `ExtractBailoModel` Pydantic v2 + HF Transformers function + `BailoModel` schema |
+| `schemas_src/_shared/bailo_integration.py` | The `BailoClient` Python module called by the router on every invoke |
+| `schemas_src/_shared/provider_router.py` | Updated `ModelProviderRouter.get_active_config()` to integrate the Bailo gate |
 | `bonneagar/stacks/bailo/14/` | The 14th compose stack (MongoDB + MinIO + Redis + Bailo REST API) |
 | `scripts/` (existing) | N/A — Bailo registration is via the `cianchosaint:bailo:register-models` mise task |
 
@@ -105,10 +105,10 @@ without a live Bailo instance.
 - The canonical openspec spec:
   [`openspec/changes/cianchosaint-bailo-integration-v1/specs/cianchosaint-bailo/spec.md`](../../openspec/changes/cianchosaint-bailo-integration-v1/specs/cianchosaint-bailo/spec.md)
 - The 4-tier provider chain:
-  [`baml_src/_shared/provider_router.py`](../../baml_src/_shared/provider_router.py)
+  [`schemas_src/_shared/provider_router.py`](../../schemas_src/_shared/provider_router.py)
 - The Bailo wholesale source:
   [`hmgcc/Bailo/`](../../hmgcc/Bailo/)
 - The BailoClient module:
-  [`baml_src/_shared/bailo_integration.py`](../../baml_src/_shared/bailo_integration.py)
+  [`schemas_src/_shared/bailo_integration.py`](../../schemas_src/_shared/bailo_integration.py)
 - The 14th compose stack:
   [`bonneagar/stacks/bailo/14/`](../../bonneagar/stacks/bailo/14/)

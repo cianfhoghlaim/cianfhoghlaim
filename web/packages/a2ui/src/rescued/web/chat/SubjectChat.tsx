@@ -48,7 +48,7 @@ export function SubjectChat({ subject, topic }: SubjectChatProps) {
         <CopilotChat
           labels={{
             title: agent.name,
-            initial: `Hi! I'm the ${agent.name} subject specialist${topic ? ` for ${topic}` : ""}. Use the 5×8 mastery matrix + the BAML schema + the CocoIndex embeddings + the dlt extraction. Ask me anything.`,
+            initial: `Hi! I'm the ${agent.name} subject specialist${topic ? ` for ${topic}` : ""}. Use the 5×8 mastery matrix + the Pydantic v2 schema + the CocoIndex embeddings + the dlt extraction. Ask me anything.`,
           }}
         />
       </div>

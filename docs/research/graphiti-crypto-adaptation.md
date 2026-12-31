@@ -182,42 +182,45 @@ def crypto_document_flow(flow_builder, data_scope):
     )
 ```
 
-### BAML Schema for Extraction
+### Pydantic v2 Structured Output Schema for Extraction
 
-```baml
-class CryptoProjectMetadata {
-  project_name string
-  token Token?
-  governance Governance?
-  risks Risk[]
-  mechanisms Mechanism[]
-  audit_findings AuditFinding[]
-  provenance_url string
-}
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-class Token {
-  symbol string
-  name string
-  decimals int
-  total_supply string?
-  contract_address string?
-  blockchain "Ethereum" | "Solana" | "Polygon" | "Arbitrum" | "Base"
-}
-
-class Risk {
-  category "smart_contract" | "market" | "regulatory" | "custody" | "oracle" | "governance"
-  severity "critical" | "high" | "medium" | "low"
-  description string
-  mitigation string?
-}
-
-class AuditFinding {
-  auditor string
-  severity "critical" | "high" | "medium" | "low" | "informational"
-  title string
-  description string
-  status "resolved" | "acknowledged" | "disputed" | "open"
-}
+# class CryptoProjectMetadata {
+#   project_name string
+#   token Token?
+#   governance Governance?
+#   risks Risk[]
+#   mechanisms Mechanism[]
+#   audit_findings AuditFinding[]
+#   provenance_url string
+# }
+# 
+# class Token {
+#   symbol string
+#   name string
+#   decimals int
+#   total_supply string?
+#   contract_address string?
+#   blockchain "Ethereum" | "Solana" | "Polygon" | "Arbitrum" | "Base"
+# }
+# 
+# class Risk {
+#   category "smart_contract" | "market" | "regulatory" | "custody" | "oracle" | "governance"
+#   severity "critical" | "high" | "medium" | "low"
+#   description string
+#   mitigation string?
+# }
+# 
+# class AuditFinding {
+#   auditor string
+#   severity "critical" | "high" | "medium" | "low" | "informational"
+#   title string
+#   description string
+#   status "resolved" | "acknowledged" | "disputed" | "open"
+# }
 ```
 
 ## Quality Scoring Framework

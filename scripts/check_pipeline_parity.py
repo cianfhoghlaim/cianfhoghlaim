@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """scripts/check_pipeline_parity.py
 
-Walk the four data-platform packages (baml_src/, dlt/,
+Walk the four data-platform packages (schemas_src/, dlt/,
 orchestration/defs/1_ingestion/, cocoindex/) and emit a per-jurisdiction
 matrix showing which layers contain each jurisdiction.
 
@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-BAML_SRC = REPO_ROOT / "baml_src"
+SCHEMAS_SRC = REPO_ROOT / "schemas_src"
 DLT = REPO_ROOT / "dlt"
 ORCHESTRATION = REPO_ROOT / "orchestration" / "defs" / "1_ingestion"
 COCOINDEX = REPO_ROOT / "cocoindex_flows"
@@ -59,12 +59,12 @@ def main() -> int:
     layer_data: dict[tuple[str, str], dict[str, bool]] = {}
 
     for region in REGIONS:
-        # baml_src: jurisdiction dirs under baml_src/{region}/
-        for j in list_jurisdictions(BAML_SRC, region):
+        # schemas_src: jurisdiction dirs under schemas_src/{region}/
+        for j in list_jurisdictions(SCHEMAS_SRC, region):
             all_jurisdictions.add((region, j))
-            layer_data.setdefault((region, j), {})["baml_src"] = (
-                BAML_SRC / region / j
-            ).is_dir() and any((BAML_SRC / region / j).iterdir())
+            layer_data.setdefault((region, j), {})["schemas_src"] = (
+                SCHEMAS_SRC / region / j
+            ).is_dir() and any((SCHEMAS_SRC / region / j).iterdir())
 
         # dlt: jurisdiction dirs under dlt/{region}/
         for j in list_jurisdictions(DLT, region):
@@ -88,14 +88,14 @@ def main() -> int:
             ).is_file()
 
     # Header
-    print(f"{'region':<20} {'jurisdiction':<30} {'baml_src':<12} {'dlt':<12} {'orchestration':<16} {'cocoindex':<12}")
+    print(f"{'region':<20} {'jurisdiction':<30} {'schemas_src':<12} {'dlt':<12} {'orchestration':<16} {'cocoindex':<12}")
     print("-" * 102)
 
     missing_any = False
     for region, j in sorted(all_jurisdictions):
         row = layer_data[(region, j)]
         cells = []
-        for layer in ("baml_src", "dlt", "orchestration", "cocoindex_flows"):
+        for layer in ("schemas_src", "dlt", "orchestration", "cocoindex_flows"):
             present = row.get(layer, False)
             cells.append("OK" if present else "MISSING")
             if not present:

@@ -49,7 +49,7 @@ def heritage_sites_overview() -> str:
     monastic sites) with geographic coordinates. Filter by type +
     county + era.
 
-    Per the `celtic-language-pipeline` + `ireland-primary-jc-dlt-baml`
+    Per the `celtic-language-pipeline` + `ireland-primary-jc-dlt-structured`
     capabilities.
     """
 

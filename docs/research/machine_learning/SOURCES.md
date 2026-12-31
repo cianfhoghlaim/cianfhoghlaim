@@ -29,17 +29,17 @@ https://docs.dagster.io/guides/automate/sensors
 
 https://github.com/topoteretes/cognee
 https://docs.cognee.ai/getting-started/introduction
-https://www.cognee.ai/blog/integrations/structured-outputs-with-baml-and-cognee
+https://www.cognee.ai/blog/integrations/structured-outputs-with-structured-and-cognee
 https://www.cognee.ai/blog/cognee-news/introducing-cognee-mcp
 https://www.cognee.ai/blog/cognee-news/scaling-intelligence-introducing-distributed-cognee-for-parallel-dataset-processing
 
 https://github.com/agno-agi/agno
 https://docs.agno.com/introduction
 
-https://github.com/boundaryml/baml
-https://docs.boundaryml.com/home
-https://docs.boundaryml.com/ref/baml/class
-https://docs.boundaryml.com/guide/introduction/what-is-baml
+https://docs.pydantic.dev/latest/concepts/json_schema/
+https://docs.pydantic.dev/latest/concepts/json_schema/
+https://docs.pydantic.dev/latest/concepts/json_schema/
+https://docs.pydantic.dev/latest/concepts/json_schema/
 https://github.com/ai-that-works/ai-that-works
 
 

@@ -144,7 +144,7 @@ def ulster_scots_vernacular_source(
                     "stage": row.stage,
                     "display_name_en": row.display_name_en,
                     "display_name_uls": row.display_name_local,
-                    "baml_function": "b.ExtractUlsterScotsSubjectSpec",
+                    "structured_function": "b.ExtractUlsterScotsSubjectSpec",
                     "language": "uls",
                     "jurisdiction": "northern_ireland",
                     "subnation_slug": "ni",

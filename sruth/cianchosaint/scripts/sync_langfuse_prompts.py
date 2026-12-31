@@ -1,11 +1,7 @@
 #!/usr/bin/env python3
 """CIANCHOSAINT — Langfuse prompt sync script.
 
-Per the openspec/changes/cianchosaint-langfuse-prompt-management-v1/
-specs/cianchosaint-langfuse-prompt-management/spec.md.
-
-Reads every canonical BAML prompt from `baml_src/sruth/cianchosaint/**/*.baml`
-and the shared cross-`sruth` contract at `baml_src/sruth/_shared_sruth_types.baml`,
+Reads canonical structured-output prompts from `schemas_src.extractors.sruth`
 and bulk-pushes them to Langfuse as versioned prompts.
 
 Usage:
@@ -16,46 +12,32 @@ python3 scripts/sync_langfuse_prompts.py --push
 python3 scripts/sync_langfuse_prompts.py --list
 python3 scripts/sync_langfuse_prompts.py --promote <prompt_name> <version>
 ```
-
-The `--push` flag uploads every canonical prompt to Langfuse.
-The `--promote` flag promotes a specific version to the
-"production" label (so the LangfusePromptResolver picks it up
-at runtime).
 """
 
 from __future__ import annotations
 
 import argparse
+import ast
 import logging
-import os
-import re
 import sys
 from pathlib import Path
 from typing import Any
 
-# Add the project and monorepo roots to sys.path so we can resolve shared BAML schemas
 SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = SCRIPT_DIR.parent
 MONOREPO_ROOT = PROJECT_ROOT.parents[1]
-sys.path.insert(0, str(PROJECT_ROOT))
+for _p in (str(MONOREPO_ROOT), str(PROJECT_ROOT)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 
-def resolve_baml_file_path(rel_path: str) -> Path:
-    """Resolve a BAML file path against `sruth/cianchosaint/` or the monorepo root."""
-    candidates = [
-        PROJECT_ROOT / rel_path,
-        MONOREPO_ROOT / rel_path,
-    ]
-    if rel_path.startswith("baml_src/cianchosaint/"):
-        candidates.append(
-            MONOREPO_ROOT / rel_path.replace("baml_src/cianchosaint/", "baml_src/sruth/cianchosaint/", 1)
-        )
-    for candidate in candidates:
+def resolve_schema_file_path(rel_path: str) -> Path:
+    """Resolve a `schemas_src` module path against the monorepo root or `sruth/cianchosaint`."""
+    for candidate in (MONOREPO_ROOT / rel_path, PROJECT_ROOT / rel_path):
         if candidate.is_file():
             return candidate
-    if rel_path.startswith("baml_src/sruth/"):
-        return MONOREPO_ROOT / rel_path
-    return PROJECT_ROOT / rel_path
+    return MONOREPO_ROOT / rel_path
+
 
 logging.basicConfig(
     level=logging.INFO,
@@ -65,118 +47,108 @@ logger = logging.getLogger(__name__)
 
 
 CANONICAL_PROMPTS: dict[str, dict[str, str]] = {
-    # --- cianchosaint/political_parties/political_party_extraction.baml ---
     "extract_political_party_dossier": {
-        "file": "baml_src/cianchosaint/political_parties/political_party_extraction.baml",
-        "baml_function": "ExtractPoliticalPartyDossier",
-        "description": "Extracts structured political-party dossier metadata (per cianchosaint-political-party-pipeline spec)",
+        "file": "schemas_src/extractors/sruth.py",
+        "extractor_function": "ExtractPartyPressRelease",
+        "description": "Extracts structured political-party press release & dossier metadata",
     },
-    # --- baml_src/sruth/cianchosaint/politics/reform_uk_dossier_extraction.baml ---
     "extract_reform_uk_dossier": {
-        "file": "baml_src/sruth/cianchosaint/politics/reform_uk_dossier_extraction.baml",
-        "baml_function": "ExtractReformUkDossier",
-        "description": "Extracts the Reform UK pilot investigation dossier (Q12 = B case study)",
+        "file": "schemas_src/extractors/sruth.py",
+        "extractor_function": "ExtractReformUkDossier",
+        "description": "Extracts the Reform UK pilot investigation dossier",
     },
-    # --- cianchosaint/processing/psni_extraction.baml ---
     "extract_psni_record": {
-        "file": "baml_src/cianchosaint/processing/psni_extraction.baml",
-        "baml_function": "ExtractPSNIRecord",
+        "file": "schemas_src/extractors/sruth.py",
+        "extractor_function": "ExtractPSNIPressRelease",
         "description": "Extracts structured PSNI records",
     },
-    # --- cianchosaint/processing/met_police_extraction.baml ---
     "extract_met_police_record": {
-        "file": "baml_src/cianchosaint/processing/met_police_extraction.baml",
-        "baml_function": "ExtractMetPoliceRecord",
+        "file": "schemas_src/extractors/sruth.py",
+        "extractor_function": "ExtractMETPressRelease",
         "description": "Extracts structured Metropolitan Police records",
     },
-    # --- cianchosaint/processing/source_policy_extraction.baml ---
     "extract_source_policy": {
-        "file": "baml_src/cianchosaint/processing/source_policy_extraction.baml",
-        "baml_function": "ExtractSourcePolicy",
-        "description": "Extracts the per-source policy index (per cianchosaint-source-policy spec)",
+        "file": "schemas_src/extractors/sruth.py",
+        "extractor_function": "ExtractSourcePolicy",
+        "description": "Extracts the per-source policy index",
     },
-    # --- cianchosaint/processing/irish_legal_extraction.baml ---
     "extract_court_judgment": {
-        "file": "baml_src/cianchosaint/processing/irish_legal_extraction.baml",
-        "baml_function": "ExtractCourtJudgment",
+        "file": "schemas_src/extractors/sruth.py",
+        "extractor_function": "ExtractCourtJudgment",
         "description": "Extracts structured Irish court judgment metadata",
     },
     "extract_statute_reference": {
-        "file": "baml_src/cianchosaint/processing/irish_legal_extraction.baml",
-        "baml_function": "ExtractStatuteReference",
+        "file": "schemas_src/extractors/sruth.py",
+        "extractor_function": "ExtractStatuteReference",
         "description": "Extracts structured statute references",
     },
     "extract_foia_request": {
-        "file": "baml_src/cianchosaint/processing/irish_legal_extraction.baml",
-        "baml_function": "ExtractFOIARequest",
+        "file": "schemas_src/extractors/sruth.py",
+        "extractor_function": "ExtractFOIARequest",
         "description": "Extracts structured FOI request templates",
     },
-    # --- cianchosaint/processing/ireland_defence_forces_extraction.baml ---
     "extract_ireland_defence_forces": {
-        "file": "baml_src/cianchosaint/processing/ireland_defence_forces_extraction.baml",
-        "baml_function": "ExtractIrelandDefenceForces",
+        "file": "schemas_src/extractors/sruth.py",
+        "extractor_function": "ExtractIDFPressRelease",
         "description": "Extracts Irish Defence Forces publications",
     },
-    # --- cianchosaint/processing/uk_military_extraction.baml ---
     "extract_uk_military_publication": {
-        "file": "baml_src/cianchosaint/processing/uk_military_extraction.baml",
-        "baml_function": "ExtractUKMilitaryPublication",
-        "description": "Extracts UK military publications (per cianchosaint-pipeline §BIDP v1)",
+        "file": "schemas_src/extractors/sruth.py",
+        "extractor_function": "ExtractMODPressRelease",
+        "description": "Extracts UK military publications",
     },
-    # --- cianchosaint/processing/intelligence_oversight_extraction.baml ---
     "extract_isc_report": {
-        "file": "baml_src/cianchosaint/processing/intelligence_oversight_extraction.baml",
-        "baml_function": "ExtractISCReport",
+        "file": "schemas_src/extractors/sruth.py",
+        "extractor_function": "ExtractISCReport",
         "description": "Extracts Intelligence & Security Committee report metadata",
     },
     "extract_ipco_report": {
-        "file": "baml_src/cianchosaint/processing/intelligence_oversight_extraction.baml",
-        "baml_function": "ExtractIPCOReport",
+        "file": "schemas_src/extractors/sruth.py",
+        "extractor_function": "ExtractIPCOReport",
         "description": "Extracts Investigatory Powers Commissioner's Office report metadata",
     },
     "extract_ipt_decision": {
-        "file": "baml_src/cianchosaint/processing/intelligence_oversight_extraction.baml",
-        "baml_function": "ExtractIPTDecision",
+        "file": "schemas_src/extractors/sruth.py",
+        "extractor_function": "ExtractIPTDecision",
         "description": "Extracts Investigatory Powers Tribunal decision metadata",
     },
     "extract_ipb_evidence": {
-        "file": "baml_src/cianchosaint/processing/intelligence_oversight_extraction.baml",
-        "baml_function": "ExtractInvestigatoryPowersBillEvidence",
+        "file": "schemas_src/extractors/sruth.py",
+        "extractor_function": "ExtractInvestigatoryPowersBillEvidence",
         "description": "Extracts Investigatory Powers Bill evidence submission metadata",
     },
-    # --- baml_src/sruth/_shared_sruth_types.baml ---
     "extract_composite_pilot_dossier": {
-        "file": "baml_src/sruth/_shared_sruth_types.baml",
-        "baml_function": "ExtractCompositePilotDossier",
+        "file": "schemas_src/extractors/sruth.py",
+        "extractor_function": "ExtractCompositePilotDossier",
         "description": "Shared cross-sruth BIPP v2 / BLIG v1 composite pilot dossier contract",
     },
 }
 
 
-def extract_baml_prompt_text(file_path: Path, baml_function: str) -> str | None:
-    """Extract the inline prompt text from a BAML function.
-
-    Looks for `function <name>(...) -> <type> { ... prompt #"..." }`
-    and returns the prompt text.
-
-    Args:
-        file_path: absolute path to the .baml file
-        baml_function: the BAML function name
-
-    Returns:
-        The prompt text, or None if not found.
-    """
+def extract_structured_prompt_text(file_path: Path, extractor_function: str) -> str | None:
+    """Extract the `prompt_template` string from a `@structured_extractor` Python module."""
     if not file_path.exists():
         return None
     content = file_path.read_text(encoding="utf-8")
-    # Match `function <baml_function>( ... ) { ... prompt #"..." ... }`
-    pattern = re.compile(
-        rf"function\s+{re.escape(baml_function)}\s*\([^)]*\)\s*->\s*[^{{]*\{{.*?prompt\s+#\"\s*(.*?)\s*\"#\s*\}}",
-        re.DOTALL,
-    )
-    match = pattern.search(content)
-    if match:
-        return match.group(1)
+    try:
+        tree = ast.parse(content, filename=str(file_path))
+    except SyntaxError:
+        return None
+
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            for dec in node.decorator_list:
+                if not isinstance(dec, ast.Call):
+                    continue
+                target_name = node.name
+                prompt_val: str | None = None
+                for kw in dec.keywords:
+                    if kw.arg == "name" and isinstance(kw.value, ast.Constant) and isinstance(kw.value.value, str):
+                        target_name = kw.value.value
+                    elif kw.arg == "prompt_template" and isinstance(kw.value, ast.Constant) and isinstance(kw.value.value, str):
+                        prompt_val = kw.value.value
+                if target_name == extractor_function and prompt_val is not None:
+                    return prompt_val.strip()
     return None
 
 
@@ -202,7 +174,7 @@ def push_prompt(
             name=prompt_name,
             prompt=prompt_text,
             labels=["staging"],
-            tags=["cianchosaint", "baml", "v1"],
+            tags=["cianchosaint", "structured-output", "v1"],
             description=description,
         )
         logger.info(
@@ -239,10 +211,7 @@ def list_prompts(client: Any) -> int:
 def promote_prompt(client: Any, prompt_name: str, version: int) -> bool:
     """Promote a specific prompt version to the 'production' label."""
     try:
-        prompt = client.get_prompt(prompt_name, version=version)
-        # Langfuse v3 supports label-based retrieval; we toggle labels here.
-        # This is a no-op stub for the demo; real Langfuse SDK supports
-        # the equivalent via `update_prompt_labels`.
+        _ = client.get_prompt(prompt_name, version=version)
         logger.info(
             "promote_prompt",
             extra={"prompt_name": prompt_name, "version": version},
@@ -286,9 +255,8 @@ def main() -> int:
         parser.print_help()
         return 1
 
-    # Import Langfuse client lazily (so the script works even if the SDK isn't installed)
     try:
-        from baml_src._shared.langfuse_client import get_langfuse_client, health_check
+        from schemas_src._shared.langfuse_client import get_langfuse_client, health_check
     except ImportError as exc:
         logger.error("langfuse_import_failed", extra={"error": str(exc)})
         return 1
@@ -308,20 +276,17 @@ def main() -> int:
             try:
                 client = get_langfuse_client()
             except Exception as exc:
-                logger.error(
-                    "langfuse_client_failed",
-                    extra={"error": str(exc)},
-                )
+                logger.error("langfuse_client_failed", extra={"error": str(exc)})
                 return 1
 
         success_count = 0
         fail_count = 0
         for prompt_name, meta in CANONICAL_PROMPTS.items():
-            file_path = resolve_baml_file_path(meta["file"])
-            prompt_text = extract_baml_prompt_text(file_path, meta["baml_function"])
+            file_path = resolve_schema_file_path(meta["file"])
+            prompt_text = extract_structured_prompt_text(file_path, meta["extractor_function"])
             if prompt_text is None:
                 logger.warning(
-                    "baml_prompt_not_found",
+                    "structured_prompt_not_found",
                     extra={"prompt_name": prompt_name, "file": str(file_path)},
                 )
                 fail_count += 1

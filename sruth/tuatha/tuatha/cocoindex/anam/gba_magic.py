@@ -2,11 +2,11 @@
 
 Watches s3://cianfhoghlaim-tuatha-raw/gba/<run_id>/frame-*.png
 emitted by tuatha-gba-shim (the mGBA headless controller). Extracts
-GbaMagicSystem via BAML, embeds the sprite description, writes the row.
+GbaMagicSystem via Pydantic v2, embeds the sprite description, writes the row.
 
 shippable=false invariant: the frame blobs are from the user's own save
 states; they stay in the private Pangolin volume. The Lance fat table
-holds only a small thumb + the BAML-extracted structured description.
+holds only a small thumb + the Pydantic v2-extracted structured description.
 """
 from __future__ import annotations
 
@@ -60,8 +60,8 @@ async def _downscale(raw: bytes, max_side: int = 480) -> bytes:
     return buf.getvalue()
 
 
-async def _baml_extract_gba_magic(frame: bytes) -> dict[str, Any]:
-    from baml_client.sync_client import b  # type: ignore[import-not-found]
+async def _structured_extract_gba_magic(frame: bytes) -> dict[str, Any]:
+    from schemas_src import extractors as b  # type: ignore[import-not-found]
 
     result = b.ExtractGbaMagic(frame=frame)
     return {
@@ -93,7 +93,7 @@ async def process_gba_frame(
 ) -> None:
     raw = await file.read()
     thumb = await _downscale(raw)
-    magic = await _baml_extract_gba_magic(thumb)
+    magic = await _structured_extract_gba_magic(thumb)
     desc = f"{magic['element']} {magic['psynergy_name']} {magic['sprite_description']}"
     vec = await coco.use_context(EMBEDDER).embed(desc)
     table.declare_row(

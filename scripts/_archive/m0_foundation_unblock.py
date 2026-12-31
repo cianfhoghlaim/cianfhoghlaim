@@ -6,7 +6,7 @@ Runs the 4 M0 foundation tasks + 4 asset checks in sequence:
 
 1. Bring up the lakehouse stack (13 services)
 2. Smoke-test the 13 lakehouse services
-3. Run `mise run baml:generate` (BAML client codegen)
+3. Run `mise run schemas:generate` (Pydantic v2 client codegen)
 4. Seed the British Isles Subject Registry to >= 210 rows
 5. Create the `cianhoghlaim` Lance namespace in Lakekeeper
 6. Materialise the 4 M0 Dagster assets + 4 asset checks
@@ -76,23 +76,23 @@ def step_lakehouse_smoke_test() -> bool:
 
 
 # -----------------------------------------------------------------------------
-# Step 3: BAML codegen
+# Step 3: Pydantic v2 codegen
 # -----------------------------------------------------------------------------
 
 
-def step_baml_codegen() -> bool:
-    """Run `mise run baml:generate`."""
-    logger.info("Running BAML codegen...")
+def step_schema_codegen() -> bool:
+    """Run `mise run schemas:generate`."""
+    logger.info("Running Pydantic v2 codegen...")
     result = subprocess.run(
-        ["mise", "run", "baml:generate"],
+        ["mise", "run", "schemas:generate"],
         capture_output=True,
         text=True,
         timeout=180,
     )
     if result.returncode != 0:
-        logger.error(f"baml:generate failed (exit {result.returncode}): {result.stderr[-1000:]}")
+        logger.error(f"schemas:generate failed (exit {result.returncode}): {result.stderr[-1000:]}")
         return False
-    logger.info("BAML codegen succeeded.")
+    logger.info("Pydantic v2 codegen succeeded.")
     return True
 
 
@@ -153,7 +153,7 @@ def step_m0_assets() -> bool:
     result = subprocess.run(
         [
             "uv", "run", "dagster", "asset", "materialize",
-            "--select", "lakehouse_smoke_test,baml_codegen_gate,registry_seed_count,lance_namespace_ready",
+            "--select", "lakehouse_smoke_test,schema_codegen_gate,registry_seed_count,lance_namespace_ready",
             "-m", "orchestration.definitions",
         ],
         capture_output=True,
@@ -177,7 +177,7 @@ def main() -> int:
     steps = [
         ("lakehouse:up", step_lakehouse_up),
         ("lakehouse:smoke-test", step_lakehouse_smoke_test),
-        ("baml:generate", step_baml_codegen),
+        ("schemas:generate", step_schema_codegen),
         ("registry:seed", step_registry_seed),
         ("lance:namespace", step_lance_namespace),
         ("m0:assets", step_m0_assets),

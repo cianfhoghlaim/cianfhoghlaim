@@ -21,8 +21,10 @@ from cianfhoghlaim.model_registry.google_ai_primitives import (
 from cianfhoghlaim.model_registry.offline_registry import (
     OFFLINE_TEXT_CLIENTS,
     OFFLINE_VISION_CLIENTS,
-    build_baml_client_registry,
+    ZONE_B_MARKERS,
+    build_structured_client_registry,
     is_offline_mode,
+    is_zone_b_private,
 )
 from meaisinfhoghlaim.models.model_registry import (
     CLASSICAL_OCR,
@@ -66,8 +68,10 @@ __all__ = [
     "ModelProfile",
     "ModelRegistryEntry",
     "ModelRole",
-    "build_baml_client_registry",
+    "ZONE_B_MARKERS",
+    "build_structured_client_registry",
     "filter_models",
     "is_offline_mode",
+    "is_zone_b_private",
     "model_for",
 ]

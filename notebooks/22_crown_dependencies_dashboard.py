@@ -60,7 +60,7 @@ def _intro(mo):
 
         **360 cohorts** (Jersey 120 + Guernsey 120 + Isle of Man 120) across IoQ / GCSE / A-Level.
 
-        **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['baml_class_count']} BAML)
+        **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['structured_class_count']} Pydantic v2)
         **Default LLM**: `{_ctx['default_llm']}` ({_ctx['enabled_models']} enabled)
         """
     )

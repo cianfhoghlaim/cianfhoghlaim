@@ -24,7 +24,7 @@ Each filesystem source emits 1 row per file in the cache; the
 filesystem Dagster assets aggregate them into 4 cross-cutting metrics:
 
 - `filesystem_documents_ingested` — total files ingested per source
-- `filesystem_extractions` — BAML extraction (text + metadata)
+- `filesystem_extractions` — Pydantic v2 extraction (text + metadata)
 - `filesystem_embeddings` — CocoIndex v1 embeddings (BAAI/bge-m3 1024-d)
 - `filesystem_audit` — 1 audit row per ingestion (per the BIEP v3 spec)
 
@@ -175,14 +175,14 @@ def filesystem_documents_ingested(context) -> dict[str, Any]:
 @asset(
     group_name=FILESYSTEM_EXTRACTION_GROUP,
     description=(
-        "Generic filesystem BAML extraction (BIEP v3). "
+        "Generic filesystem Pydantic v2 extraction (BIEP v3). "
         "Triggers MONTHLY (1st of each month 00:00 UTC)."
     ),
     automation_condition=make_monthly_circulars_automation(),
 )
 def filesystem_extractions(context) -> dict[str, Any]:
-    """Layer 2 — BAML extraction for all filesystem sources."""
-    # The filesystem sources don't have a canonical BAML extractor
+    """Layer 2 — Pydantic v2 extraction for all filesystem sources."""
+    # The filesystem sources don't have a canonical Pydantic v2 extractor
     # (they're scanners, not syllabus docs). Return a stub.
     return {
         "rows_extracted": 0,

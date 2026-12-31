@@ -123,26 +123,26 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# 4. BAML codegen (smoke test that baml_extracts/*.baml parse)
+# 4. Pydantic v2 codegen (smoke test that schemas_src/*.py parse)
 # ---------------------------------------------------------------------------
 
-banner "[4/5] BAML codegen"
+banner "[4/5] Pydantic v2 codegen"
 
-if uv run baml-cli --version >/dev/null 2>&1; then
-    if [[ -d "baml_extracts" ]]; then
-        # The baml_src -> baml_extracts symlink lets BAML's default baml_src
-        # lookup find the .baml files without needing --from.
-        log "Running baml-cli generate…"
-        if uv run baml-cli generate 2>&1 | tail -20; then
-            ok "BAML client generated"
+if uv run schemas_src.cli --version >/dev/null 2>&1; then
+    if [[ -d "schemas_src" ]]; then
+        # The schemas_src -> schemas_src symlink lets Pydantic v2's default schemas_src
+        # lookup find the .py files without needing --from.
+        log "Running python -m schemas_src.cli check…"
+        if uv run python -m schemas_src.cli check 2>&1 | tail -20; then
+            ok "Pydantic v2 client generated"
         else
-            warn "baml-cli generate exited non-zero — check baml_extracts/*.baml syntax"
+            warn "python -m schemas_src.cli check exited non-zero — check schemas_src/*.py syntax"
         fi
     else
-        warn "baml_extracts/ directory missing — skipping codegen"
+        warn "schemas_src/ directory missing — skipping codegen"
     fi
 else
-    warn "baml-cli not installed — skipping codegen (install with: uv add 'baml-py[testing]')"
+    warn "schemas_src.cli not installed — skipping codegen (install with: uv add 'pydantic[testing]')"
 fi
 
 # ---------------------------------------------------------------------------

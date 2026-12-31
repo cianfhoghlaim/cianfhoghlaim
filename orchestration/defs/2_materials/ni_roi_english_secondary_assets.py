@@ -26,7 +26,7 @@ def ni_ccea_secondary_corpus_ingested() -> dg.MaterializeResult:
     deps=[ni_ccea_secondary_corpus_ingested],
     group_name="ni_roi_english_secondary",
     tags={"biep_tier": "tier1_english", "jurisdiction": "republic_of_ireland"},
-    kinds={"dlt", "ducklake", "baml"},
+    kinds={"dlt", "ducklake", "structured"},
     description="Hydrates ROI Junior Cycle, Transition Year, Senior Cycle / Leaving Certificate English-medium secondary corpus + priority English Language/Literature deep-dive tables.",
 )
 def roi_jc_ty_lc_english_secondary_hydrated() -> dg.MaterializeResult:

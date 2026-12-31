@@ -2,7 +2,7 @@
 
 Per the agent-observability + centralized-model-registry contracts,
 the observability layer exposes the `@trace_agent(subject)` decorator
-that wraps every BAML call site with a `agent.<subject>.extract`
+that wraps every Pydantic v2 call site with a `agent.<subject>.extract`
 Langfuse trace.
 
 The decorator is the canonical mount point for:

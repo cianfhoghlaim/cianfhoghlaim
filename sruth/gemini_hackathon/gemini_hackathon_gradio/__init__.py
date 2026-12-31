@@ -11,7 +11,7 @@ Studios (each is a `build_app()` function returning a `gr.Blocks`):
   - editorial_studio          — the big editorial canvas (Cloud Run, W12)
 
 Sub-packages:
-  - _common          — the shared library (theme, baml_client, etc.)
+  - _common          — the shared library (theme, structured_client, etc.)
   - an_scrudu        — past-paper heatmap studio
   - anam_education    — integration studio
   - cianfhoghlaim_mission_control — 5-stage control

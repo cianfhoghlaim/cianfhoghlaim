@@ -5,7 +5,7 @@ source:
   firecrawl_plan: plan_a_keyless
   vlm_primary: gemma-4-26B-A4B
   vlm_secondary: gemma-4-12B
-  baml_functions:
+  structured_functions:
     - ExtractComicDescriptor
   lance_table: media_descriptors
   ducklake_schema: cianfhoghlaim.media

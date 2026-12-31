@@ -4,7 +4,7 @@
 
 **The British-Isles civil-litigation open-source OSINT platform for self-representing claimants, WRC claimants, HSE/NHS complainants, PIAB applicants, inquest parties, coroner's-court applicants, and legal-aid applicants.**
 
-Ciandlithe is a defensive OSINT (Open-Source Intelligence) data platform for civil-litigation preparation across the British Isles (BLIG v1). It ingests public official-government sources — the Irish Statute Book, Courts.ie, NICTS, Scottish Courts and Tribunals Service, HMCTS for England & Wales, the Crown Dependencies courts, HSE + NHS complaints processes, WRC decisions, PIAB decisions, GMC FTPAN decisions, NHS Resolution, BAILII judgments, ICLR CaseMine, and the law-society / bar-council disciplinary registers — and routes them through the canonical Antigravity 3-tier model chain (**Google AI Ultra Gemini → Vertex AI Gemini → Local Unsloth Studio Gemma 4**) for BAML extraction, CocoIndex v1 embedding, LanceDB + DuckLake storage, RAGAS legal evaluation, and the unified root `web/apps/cianfhoghlaim-nua` TanStack Start + Convex + AG-UI + CopilotKit surface.
+Ciandlithe is a defensive OSINT (Open-Source Intelligence) data platform for civil-litigation preparation across the British Isles (BLIG v1). It ingests public official-government sources — the Irish Statute Book, Courts.ie, NICTS, Scottish Courts and Tribunals Service, HMCTS for England & Wales, the Crown Dependencies courts, HSE + NHS complaints processes, WRC decisions, PIAB decisions, GMC FTPAN decisions, NHS Resolution, BAILII judgments, ICLR CaseMine, and the law-society / bar-council disciplinary registers — and routes them through the canonical Antigravity 3-tier model chain (**Google AI Ultra Gemini → Vertex AI Gemini → Local Unsloth Studio Gemma 4**) for Pydantic v2 + HF Transformers extraction, CocoIndex v1 embedding, LanceDB + DuckLake storage, RAGAS legal evaluation, and the unified root `web/apps/cianfhoghlaim-nua` TanStack Start + Convex + AG-UI + CopilotKit surface.
 
 ## Why does this exist?
 
@@ -12,7 +12,24 @@ Two reasons.
 
 **First — equalisation.** British-Isles self-representing claimants, WRC claimants, HSE/NHS complainants, PIAB applicants, inquest parties, and legally-aided claimants should not have to negotiate a £30k+/year LexisNexis or Westlaw licence just to read public court judgments and statutes that their own government publishes for free. This platform ships a permissive-internal BUSL-1.1 v2 grant covering every court, tribunal, regulator, ombudsman, law society, bar council, legal-aid body, coroner, health-service complaints body, and registered claimant-representation clinic of the Republic of Ireland, the United Kingdom of Great Britain and Northern Ireland (including the devolved administrations of Scotland, Wales, and Northern Ireland), and the Crown Dependencies (Jersey, Guernsey, Isle of Man).
 
-**Second — open-source SOTA is good enough.** The platform is a case study that proves the unified Antigravity + open-weights SOTA stack (Google AI Ultra Gemini → Vertex AI Gemini → local Unsloth Studio Gemma 4 `gemma-4-26b-a4b` / `gemma-4-e4b`, HuggingFace for OCR/VLM/embedding, BAML for typed extraction, RAGAS + MLflow 3 for legal evaluation, CocoIndex v1 for embeddings, LanceDB + DuckLake + MotherDuck for storage, Dagster for orchestration, and the unified `web/apps/cianfhoghlaim-nua` TanStack Start + Convex + AG-UI + CopilotKit surface) is sufficient for British-Isles civil-litigation preparation. Without this stack, self-rep claimants and small legal-aid clinics fall behind well-funded commercial law firms that can afford proprietary AI; with this stack, they have parity.
+**Second — open-source SOTA is good enough.** The platform is a case study that proves the unified Antigravity + open-weights SOTA stack (Google AI Ultra Gemini → Vertex AI Gemini → local Unsloth Studio Gemma 4 `gemma-4-26b-a4b` / `gemma-4-e4b`, HuggingFace for OCR/VLM/embedding, Pydantic v2 + HF Transformers for typed extraction, RAGAS + MLflow 3 for legal evaluation, CocoIndex v1 for embeddings, LanceDB + DuckLake + MotherDuck for storage, Dagster for orchestration, and the unified `web/apps/cianfhoghlaim-nua` TanStack Start + Convex + AG-UI + CopilotKit surface) is sufficient for British-Isles civil-litigation preparation. Without this stack, self-rep claimants and small legal-aid clinics fall behind well-funded commercial law firms that can afford proprietary AI; with this stack, they have parity.
+
+### Why Google DeepMind + Apple Silicon Hardware Security Matter for Litigants
+
+> **Full Strategic Dossier:** [`../../docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md`](../../docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md)
+
+| Benefit | How the Hybrid Stack Delivers It |
+| :--- | :--- |
+| **£30k+/yr Legal SaaS Displacement** | Upstream 1M-token `Gemini 4 Carbon` + **FACTS Grounding** synthesizes public statutes/judgments once; downstream self-rep claimants, clinics & fixed-income developers (ROI Budget 2027 €264/wk DA / €175/wk disregard; UK UC+PIP £427–£710 Work Allowance) run clones at **$0 marginal licence cost**. |
+| **Zero-Egress Private Case Vaults** | Sensitive medical/employment bundles stay inside gitignored `stedding/dlithe_vault/` on **Apple Silicon (`M4 Max 128 GB` / `M4 Air 16 GB`)** protected by the **Secure Enclave Processor (SEP L4 microkernel)**, FileVault, EMTE, and local `:8888` Gemma 4 — never sent to external cloud APIs. |
+| **UK/EU Statutory Accountability** | DeepMind London HQ (Dec 2025 UK DSIT/AISI MoUs) + Google Ireland Dublin (direct **Irish DPC** GDPR oversight) + Apple Cork/UK hardware backports (Dec 21, 2026 `27.3.1` / `18.7.13` / `17.7.12` patching **CVE-2026-114015** & **CVE-2026-145459**). |
+
+**Linked Key Snippets:** [`dlt_sources/ciandlithe/common/osint_allowlist.yaml`](dlt_sources/ciandlithe/common/osint_allowlist.yaml) · [`scripts/run_leabharlann_corpus_extract.py`](scripts/run_leabharlann_corpus_extract.py) · [`../../docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md`](../../docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md)
+
+```bash
+# Dry-run local legal corpus extraction (enforces BUSL-1.1 OSINT ceiling + zero cloud egress for vaults)
+.venv/bin/python sruth/ciandlithe/scripts/run_leabharlann_corpus_extract.py --dry-run --limit 10
+```
 
 ## The composite pilot (the canonical case study)
 
@@ -36,7 +53,7 @@ Each pilot party is **single-entity, allowlist-bounded**, mirroring how Reform U
 |---|---|---:|
 | **BLIP v1** — British Isles Litigation Pipeline | 7 cohorts (civil-litigation / medical-malpractice / personal-injury / WRC / HSE-NHS / statutes / court judgments) × 6-8 jurisdictions | ~50 |
 
-**BLIP v1 cohort matrix** (each cell = 1 DLT source + 1 BAML function + 1 FunctionTool + 1 per-persona AG-UI tab):
+**BLIP v1 cohort matrix** (each cell = 1 DLT source + 1 Pydantic v2 + HF Transformers function + 1 FunctionTool + 1 per-persona AG-UI tab):
 
 | Cohort | ROI | NI | Scotland | Wales | England | Crown Deps |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -50,7 +67,7 @@ Each pilot party is **single-entity, allowlist-bounded**, mirroring how Reform U
 
 ## The canonical 3-tier model chain
 
-Every LLM-touching surface in `sruth/ciandlithe` routes through the unified platform `cianfhoghlaim.model_registry.MODEL_REGISTRY` and root `baml_src/clients.baml` fallback chain:
+Every LLM-touching surface in `sruth/ciandlithe` routes through the unified platform `cianfhoghlaim.model_registry.MODEL_REGISTRY` and root `packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py` fallback chain:
 
 | Tier | Provider | Canonical Models | Role |
 |---|---|---|---|
@@ -93,7 +110,7 @@ All seven claimant and counsel personas are served as role-scoped routes and AG-
 The platform NEVER directly submits forms to courts.ie / irishstatutebook.ie / nidirect.gov.uk / scotcourts.gov.uk / judiciary.uk / courtserve.net. It generates a *dossier* (PDF + structured JSON) for **manual review by the claimant or their solicitor**. This is the load-bearing safety constraint, enforced at three layers:
 
 1. **DLT source layer:** Every DLT source URL must be on `dlt_sources/ciandlithe/common/osint_allowlist.yaml` (CI gate: `mise run lint:license`).
-2. **BAML extraction layer:** Every BAML extraction function must include `osint_ceiling_enforced: bool = True` in its return schema.
+2. **Pydantic v2 + HF Transformers extraction layer:** Every Pydantic v2 + HF Transformers extraction function must include `osint_ceiling_enforced: bool = True` in its return schema.
 3. **FunctionTool + per-persona web app layer:** Every FunctionTool must include `osint_ceiling_enforced` + `analyst_review_required` flags. The per-persona web apps render these flags prominently and offer no "auto-submit to court" affordance.
 
 The Person-of-Interest clause (`LICENSE.md §5.2`) is stricter than the cianchosaint clause: the platform stays at the level of **procedural + statutory + precedent OSINT**, not "dossiers on named private individuals".
@@ -113,7 +130,7 @@ openspec archive <change-id> --yes      # after deploy
 
 | Domain | Location |
 |:--|:--|
-| Data platform (DLT + Dagster + BAML + CocoIndex + MotherDuck + marimo) | `dlt_sources/`, `orchestration/`, `baml_src/`, `cocoindex_flows/`, `notebooks/` |
+| Data platform (DLT + Dagster + Pydantic v2 + HF Transformers + CocoIndex + MotherDuck + marimo) | `dlt_sources/`, `orchestration/`, `schemas_src/`, `cocoindex_flows/`, `notebooks/` |
 | Agent fleet (12-agent + per-persona routing) | `agents/` |
 | Unified web surface (TanStack Start + Convex + AG-UI + CopilotKit) | `../../web/apps/cianfhoghlaim-nua/` |
 | OpenSpec changes + specs | `openspec/` |
@@ -124,15 +141,16 @@ openspec archive <change-id> --yes      # after deploy
 
 ## Bounded flow convention
 
-`sruth/ciandlithe` is a bounded flow inside the unified `cianfhoghlaim` monorepo alongside `sruth/cianchosaint`, `sruth/ciancheiltis`, `sruth/tuatha`, and `sruth/gemini_hackathon`. All flows share Antigravity + Paseo orchestration, the root `baml_client` / `baml_client_ts` contracts, the canonical 3-tier Gemini → Vertex AI → Unsloth Gemma 4 model chain, the Infisical `dev-baile` vault, and the Lakehouse stack, while enforcing strict zero cross-`sruth` Python imports.
+`sruth/ciandlithe` is a bounded flow inside the unified `cianfhoghlaim` monorepo alongside `sruth/cianchosaint`, `sruth/ciancheiltis`, `sruth/tuatha`, and `sruth/gemini_hackathon`. All flows share Antigravity + Paseo orchestration, the root `schemas_src` / `@cianfhoghlaim/contracts` contracts, the canonical 3-tier Gemini → Vertex AI → Unsloth Gemma 4 model chain, the Infisical `dev-baile` vault, and the Lakehouse stack, while enforcing strict zero cross-`sruth` Python imports.
 
 ## Cross-references
 
 - [`LICENSE.md`](LICENSE.md) — the load-bearing legal document (BUSL-1.1 v2 CIANDLITHE edition)
 - [`AGENTS.md`](AGENTS.md) — the canonical agent routing
-- [`openspec/AGENTS.md`](openspec/AGENTS.md) — the openspec workflow
-- [`openspec/changes/ciandlithe-repo-foundation-v1/`](openspec/changes/ciandlithe-repo-foundation-v1/) — the first openspec change
-- [`openspec/specs/ciandlithe-pipeline/spec.md`](openspec/specs/ciandlithe-pipeline/spec.md) — the umbrella capability spec
+- [`openspec/AGENTS.md`](../../openspec/AGENTS.md) — the openspec workflow
+- [`openspec/changes/archive/2026-12-26-ciandlithe-ni-roi-lakehouse-fullstack-v1/`](../../openspec/changes/archive/2026-12-26-ciandlithe-ni-roi-lakehouse-fullstack-v1/) — archived NI+ROI lakehouse fullstack change
+- [`openspec/specs/ciandlithe-pipeline/spec.md`](../../openspec/specs/ciandlithe-pipeline/spec.md) — the umbrella capability spec
 - [`docs/case-study/composite-pilot.md`](docs/case-study/composite-pilot.md) — the canonical pilot narrative
+- [`docs/case-studies/cta-disability-vaporiser-neuropeptide-welfare/README.md`](docs/case-studies/cta-disability-vaporiser-neuropeptide-welfare/README.md) — anonymised 5-nation CTA Disability Allowance / NI PIP / Scottish ADP, certified vaporiser (`VENTY` / `Medic` + CBD hemp), `HMR 2012` (`Cerebrolysin` accompanied travel vs `HPRA` postal ban), and welfare maladministration handbook
 - [`docs/USAGE-GUIDELINES.md`](docs/USAGE-GUIDELINES.md) — the OSINT ceiling + no-auto-submit constraint in operational terms
 - [`docs/HOW-BRITISH-ISLES-LITIGATION-ENTITIES-USE-CIANDLITHE.md`](docs/HOW-BRITISH-ISLES-LITIGATION-ENTITIES-USE-CIANDLITHE.md) — the audience-targeted use guide

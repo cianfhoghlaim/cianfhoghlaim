@@ -36,7 +36,7 @@ def _intro() -> None:
         NCCA subject realms (mathematics + applied_mathematics + chemistry
         + geography + history + english + gaeilge + computer_science).
 
-        Each subject has a BAML prompt template that references the
+        Each subject has a Pydantic v2 prompt template that references the
         relevant Tuatha Dé deity + treasure + game UI inspiration (Hades /
         Clair Obscur / WoW / BitCraft).
         """
@@ -58,7 +58,7 @@ def _subjects() -> None:
             "deity": prompt["tuatha_de_deity"],
             "treasure": prompt["tuatha_de_treasure"],
             "ui_inspiration": prompt["game_ui_inspiration"],
-            "baml_color": prompt["baml_color"],
+            "structured_color": prompt["structured_color"],
         })
 
     mo.md(
@@ -160,7 +160,7 @@ def _summary() -> None:
         - **Subjects**: 8 (the canonical NCCA Leaving Cert subjects)
         - **Languages**: 2 (EN + GA)
         - **Asset pairs**: 16 (8 subjects × 2 languages)
-        - **BAML function**: `ExtractGameplayPattern` (Plan 3) + the FIBO prompt templates
+        - **Pydantic v2 function**: `ExtractGameplayPattern` (Plan 3) + the FIBO prompt templates
         - **Dagster assets**: 3 (`fibo_json_configs` + `generated_images` + `fibo_configs_from_syllabus_diagrams`)
         - **Resources**: 2 (`FiboResource` + `ValidationResource`)
         - **Reference**: `openspec/changes/2026-10-04-fibo-asset-pipeline-v1/specs/fibo-asset-pipeline/spec.md`

@@ -246,7 +246,7 @@ def _iter_zotero_highlights(
             status="completed",
             jurisdiction="IE",
             subject_slug="zotero_research",
-            converter_or_baml_fn="dlt_sources.raw_files.zotero.zotero_highlights",
+            converter_or_structured_fn="dlt_sources.raw_files.zotero.zotero_highlights",
             duration_ms=duration_ms,
             output_table="leabharlann_zotero.zotero_highlights",
             rows_emitted=emitted,
@@ -370,14 +370,14 @@ def _extract_text_from_pdf(path: Path, max_chars: int = 50_000) -> str:
         return ""
 
 
-def _baml_extract_zotero(
+def _structured_extract_zotero(
     pdf_text: str,
     file_name: str,
     arxiv_id: str | None,
 ) -> dict[str, Any]:
     """Invoke `b.ExtractZoteroMetadata` and serialise the result. Graceful if missing."""
     try:
-        from baml_client import b  # type: ignore[import-not-found]
+        from schemas_src import extractors as b  # type: ignore[import-not-found]
     except ImportError:
         return {"status": "skipped_no_client", "result": None}
 
@@ -392,7 +392,7 @@ def _baml_extract_zotero(
         return {"status": "success", "result": result}
     except Exception as e:
         logger.warning(
-            "zotero_baml_extraction_failed",
+            "zotero_structured_extraction_failed",
             file_name=file_name,
             arxiv_id=arxiv_id,
             error=str(e),
@@ -401,15 +401,15 @@ def _baml_extract_zotero(
 
 
 @dlt.resource(
-    name="arxiv_papers_baml",
+    name="arxiv_papers_structured",
     write_disposition="merge",
-    primary_key=["file_hash", "baml_function"],
+    primary_key=["file_hash", "structured_function"],
 )
-def arxiv_papers_baml(
+def arxiv_papers_structured(
     base_path: str | Path = DEFAULT_ZOTERO_ROOT,
     max_files: int | None = None,
 ) -> Any:
-    """BAML-extracted `ZoteroPaper` rows across 100% of Zotero PDFs (arXiv + author-year)."""
+    """Pydantic v2-extracted `ZoteroPaper` rows across 100% of Zotero PDFs (arXiv + author-year)."""
     resolved_base = Path(base_path)
     if not resolved_base.exists():
         return
@@ -419,7 +419,7 @@ def arxiv_papers_baml(
         text = _extract_text_from_pdf(file_path)
         if not text:
             continue
-        result = _baml_extract_zotero(text, file_path.name, arxiv_id)
+        result = _structured_extract_zotero(text, file_path.name, arxiv_id)
         if result["status"] != "success" or not result["result"]:
             continue
         zotero_paper = result["result"]
@@ -439,7 +439,7 @@ def arxiv_papers_baml(
             "storage_key": row.get("storage_key", ""),
             "original_zotero_name": row.get("original_zotero_name", row["file_name"]),
             "filename": row["file_name"],
-            "baml_function": "ExtractZoteroMetadata",
+            "structured_function": "ExtractZoteroMetadata",
             "paper_kind": zotero_paper.get("paper_kind", "OTHER"),
             "arxiv_id": zotero_paper.get("arxiv_id", arxiv_id),
             "doi": zotero_paper.get("doi"),
@@ -472,7 +472,7 @@ __all__ = [
     "_extract_duplicate_marker",
     "_extract_title_guess",
     "_iter_zotero_documents",
-    "arxiv_papers_baml",
+    "arxiv_papers_structured",
     "create_zotero_pipeline",
     "zotero_highlights",
     "zotero_source",

@@ -7,7 +7,7 @@ Cianfhoghlaim platform. It is the **end-to-end PDF processing
 pipeline** that takes NCCA syllabus PDFs, SEC past paper PDFs, and
 SEC marking-scheme PDFs and produces structured, chunked,
 semantically-indexed records in the DuckLake lakehouse. It is the
-bridge between the raw PDF ingestion (DLT + BAML extraction) and the
+bridge between the raw PDF ingestion (DLT + Pydantic v2 Structured Output extraction) and the
 downstream marimo dashboards, gradio review UIs, and HF Spaces.
 
 The corresponding source code lives at:
@@ -34,7 +34,7 @@ The corresponding source code lives at:
 This spec is the **PDF-specific extension** of:
 
 - `cianfhoghlaim-pipeline` (the general DLT + Dagster pipeline)
-- `cianfhoghlaim-baml-schemas` (the BAML extraction clients)
+- `cianfhoghlaim-structured-schemas` (the Pydantic v2 Structured Output extraction clients)
 - `meaisinfhoghlaim-ocr-htr` (the 22-entry VISION_MODELS registry)
 - `cianfhoghlaim-marimo-dashboards` (the marimo visualisation layer)
 - `cianfhoghlaim-cocoindex-v1-migration` (the CocoIndex v1 embedding
@@ -57,19 +57,19 @@ of 2026-06-29, the corpus contains:
 - **Total: ~108,000 pages** of structured educational text
 
 Manual processing of this corpus is impossible; the VLM registry +
-BAML extraction + CocoIndex embedding is the only way to make it
+Pydantic v2 Structured Output extraction + CocoIndex embedding is the only way to make it
 queryable. The 6-stage pipeline MUST ensure:
 
 1. **Diagram detection** — figures in chemistry/biology/geography
    papers are identified and cropped (Molmo2-8B pointing +
    Granite-Docling DocTags).
 2. **Correct topic categorisation** — every question is matched to
-   its NCCA syllabus topic (BAML `ExtractPastPaper` validates against
+   its NCCA syllabus topic (Pydantic v2 Structured Output `ExtractPastPaper` validates against
    `ExtractLeavingCertSyllabus`).
 3. **Appropriate chunking** — chunks respect semantic boundaries
    (question blocks, marking points, learning outcomes, page breaks).
 4. **Fada / tironian preservation** — Irish text retains diacritics
-   through the entire pipeline (BAML `IrishContentQuality`).
+   through the entire pipeline (Pydantic v2 Structured Output `IrishContentQuality`).
 5. **Marking-scheme alignment** — past paper questions are linked to
    their marking schemes via topic + question-number key.
 
@@ -104,31 +104,31 @@ runs the following 6 stages in order:
 - **Sink:**
   `motherduck://cianfhoghlaim.pdf_processing.{subject}.{year}.{paper}.diagrams`
 
-**Stage 3 — BAML extraction (typed records)**
+**Stage 3 — Pydantic v2 Structured Output extraction (typed records)**
 
 - **Inputs:** `page_text` from Stage 1 + `page_diagrams` from
   Stage 2
-- **Action:** route through BAML clients per the schema type:
-  - Syllabus → `ExtractLeavingCertSyllabus(page_text)` (BAML at
-    `cianfhoghlaim/baml/education/lc_extraction/curriculum_syllabus.baml`)
-  - Past paper → `ExtractExamPaperLayout(page_text)` (BAML at
-    `cianfhoghlaim/baml/education/lc_extraction/exam_paper_layout.baml`)
-  - **Marking scheme → `ExtractMarkingScheme(page_text)` (BAML at
-    `cianfhoghlaim/baml/education/lc_extraction/marking_scheme.baml`)**
+- **Action:** route through Pydantic v2 Structured Output clients per the schema type:
+  - Syllabus → `ExtractLeavingCertSyllabus(page_text)` (Pydantic v2 Structured Output at
+    `cianfhoghlaim/schemas_src/british_isles/lc_extraction/curriculum_syllabus.py`)
+  - Past paper → `ExtractExamPaperLayout(page_text)` (Pydantic v2 Structured Output at
+    `cianfhoghlaim/schemas_src/british_isles/lc_extraction/exam_paper_layout.py`)
+  - **Marking scheme → `ExtractMarkingScheme(page_text)` (Pydantic v2 Structured Output at
+    `cianfhoghlaim/schemas_src/british_isles/lc_extraction/marking_scheme.py`)**
   - All clients go through `litellm.cianfhoghlaim.ie:4000` with
     `LitellmClient` (vendor-de-risked) → `minimax` fallback
-- **Outputs:** typed BAML records (Pydantic-validated)
+- **Outputs:** typed Pydantic v2 Structured Output records (Pydantic-validated)
 - **Sink:**
   `motherduck://cianfhoghlaim.pdf_processing.{subject}.{year}.{paper}.extracted`
 
 **Stage 4 — Topic validation (cross-reference to NCCA taxonomy)**
 
-- **Inputs:** BAML records from Stage 3 + NCCA syllabus topics
+- **Inputs:** Pydantic v2 Structured Output records from Stage 3 + NCCA syllabus topics
 - **Action:** for every `topic` field in a past paper question or
   marking point, fuzzy-match against the NCCA syllabus topic list
   (95% threshold on `name` field); reject mismatches and flag for
   human review
-- **Outputs:** `validated_records` (BAML records with
+- **Outputs:** `validated_records` (Pydantic v2 Structured Output records with
   `topic_validated: bool` + `topic_match: str | None`)
 - **Sink:**
   `motherduck://cianfhoghlaim.pdf_processing.{subject}.{year}.{paper}.validated`
@@ -173,12 +173,12 @@ processes NCCA syllabus PDFs, SEC past paper PDFs, and SEC
 marking-scheme PDFs through 6 ordered stages. The pipeline consumes
 the 22-entry `VISION_MODELS` registry at
 `cianfhoghlaim/ocr/models/registry.py` and the 6-entry
-`CLASSICAL_OCR` Docker registry, and produces typed BAML records,
+`CLASSICAL_OCR` Docker registry, and produces typed Pydantic v2 Structured Output records,
 cocoindex-embedded chunks, and a DuckLake/MotherDuck/Graphiti KG
 graph.
 
 The 6 stages are: (1) OCR (VLM dispatch), (2) diagram detection
-(Granite-Docling + Molmo2-8B pointing), (3) BAML extraction, (4)
+(Granite-Docling + Molmo2-8B pointing), (3) Pydantic v2 Structured Output extraction, (4)
 topic validation (NCCA taxonomy fuzzy-match), (5) semantic chunking
 (CocoIndex v1 + BGE-M3), (6) lakehouse + Cognee + Graphiti.
 
@@ -237,7 +237,7 @@ topic validation (NCCA taxonomy fuzzy-match), (5) semantic chunking
   with formula-aware prompting
 - **AND** Stage 2 detects 18 formula-image regions (LaTeX math
   expressions)
-- **AND** Stage 3 calls `ExtractMarkingScheme` (BAML) which returns
+- **AND** Stage 3 calls `ExtractMarkingScheme` (Pydantic v2 Structured Output) which returns
   18 `MarkingPoint` records
 - **AND** Stage 4 cross-references every
   `MarkingPoint.question_number` with the corresponding
@@ -250,9 +250,9 @@ topic validation (NCCA taxonomy fuzzy-match), (5) semantic chunking
   + Graphiti episode:
   `{"type": "marking_scheme", "subject": "mathematics", "year": 2024, "paper": "paper-1", "marking_points": 18}`
 
-### Requirement: 3 BAML clients for PDF processing
+### Requirement: 3 Pydantic v2 Structured Output clients for PDF processing
 
-The system SHALL use the 3 existing BAML clients for PDF processing
+The system SHALL use the 3 existing Pydantic v2 Structured Output clients for PDF processing
 extraction. The 3 clients are:
 
 1. **`LitellmClient`** (default) — `deepseek/deepseek-chat` via
@@ -265,9 +265,9 @@ extraction. The 3 clients are:
 
 For VL tasks (figure captioning, diagram pointing), the
 `qwen3-vl-8b` Unsloth GGUF is invoked directly via llama-swap (not
-through the BAML clients).
+through the Pydantic v2 Structured Output clients).
 
-#### Scenario: A BAML extraction routes through LitellmClient for text
+#### Scenario: A Pydantic v2 Structured Output extraction routes through LitellmClient for text
 
 - **GIVEN** Stage 3 needs to extract a SyllabusTopic from
   `page_text`
@@ -343,7 +343,7 @@ The notebook SHALL include:
 - Stage 1 status: per-page OCR confidence + image preview
 - Stage 2 status: per-page diagram detection with bounding-box
   overlay
-- Stage 3 status: BAML extraction preview (first 3 records per
+- Stage 3 status: Pydantic v2 Structured Output extraction preview (first 3 records per
   stage)
 - Stage 4 status: topic validation pass/fail rate + mismatched
   records
@@ -399,9 +399,9 @@ Stage 1. The function MUST consider PDF size (existing heuristic),
 filename pattern (existing: SEC / examination / leaving_cert), page
 count (single-page PDFs → `gemma-4-E2B`; multi-page >10 →
 `qwen3-vl-8b`), image density (high image-to-text ratio →
-`molmo2-8b` for diagram pointing), and BAML fallback (if the VLM
+`molmo2-8b` for diagram pointing), and Pydantic v2 Structured Output fallback (if the VLM
 extraction fails, fall back to classical OCR (Docling-serve) then
-to text-only BAML).
+to text-only Pydantic v2 Structured Output).
 
 #### Scenario: A 50-page marking scheme is processed
 
@@ -417,7 +417,7 @@ to text-only BAML).
 ## Cross-references
 
 - `cianfhoghlaim-pipeline/spec.md` — the parent DLT + Dagster pipeline
-- `cianfhoghlaim-baml-schemas/spec.md` — the BAML extraction clients
+- `cianfhoghlaim-structured-schemas/spec.md` — the Pydantic v2 Structured Output extraction clients
 - `cianfhoghlaim-marimo-dashboards/spec.md` — the marimo visualisation
   layer
 - `cianfhoghlaim-cocoindex-v1-migration/spec.md` — the CocoIndex v1

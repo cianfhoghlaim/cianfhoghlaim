@@ -229,7 +229,7 @@ are the escape hatch and need the full 123-skill surface).
 #### Scenario: Sruth agent can opt in to a subset
 
 - **GIVEN** the `agent.oideachais` block in `opencode.json`
-- **AND** the block declares `skill_filter: ["dlt", "dagster", "baml", "cognee", "ccc", "cianfhoghlaim-pipeline", "cianfhoghlaim-storage", "cianfhoghlaim-cocoindex-v1", "motherduck"]`
+- **AND** the block declares `skill_filter: ["dlt", "dagster", "structured-output", "cognee", "ccc", "cianfhoghlaim-pipeline", "cianfhoghlaim-storage", "cianfhoghlaim-cocoindex-v1", "motherduck"]`
 - **WHEN** the oideachais sruth-subagent starts
 - **THEN** the skill loader SHALL load only those 9 skills
 - **AND** the other 114 skills SHALL NOT appear in the agent's context
@@ -511,14 +511,14 @@ that demonstrates CocoIndex → Marimo integration.
 
 The notebook uses:
 - `cocoindex_query_api.search(query, top_k=5)` (from the FF.5 helper)
-- `marimo_baml.ExtractSubjectFromChunk(chunk)` (from the FF.2 helper)
+- `marimo_structured.ExtractSubjectFromChunk(chunk)` (from the FF.2 helper)
 - The 4 stage Marimo dashboards
 
-#### Scenario: The notebook reads from CocoIndex + extracts with BAML
+#### Scenario: The notebook reads from CocoIndex + extracts with Pydantic v2 Structured Output
 
 - **WHEN** the operator runs the notebook
 - **THEN** the notebook reads 100 chunks from the LC stage
-  CocoIndex App + extracts the subject from each chunk via BAML
+  CocoIndex App + extracts the subject from each chunk via Pydantic v2 Structured Output
 - **AND** the results are rendered as a `mo.ui.table`
 
 ## Migrated from (2026-07-06)

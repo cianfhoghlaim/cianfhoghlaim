@@ -44,7 +44,7 @@ from ._render_assets_node import render_assets
 logger = logging.getLogger(__name__)
 
 
-# The 4 canonical Aistear themes (per baml_src/.../stages/aistear.baml)
+# The 4 canonical Aistear themes (per schemas_src/.../stages/aistear.py)
 AISTEAR_THEMES = [
     "Well-being (Biú Folláine)",
     "Identity-Belonging (Céannacht agus Muintearas)",

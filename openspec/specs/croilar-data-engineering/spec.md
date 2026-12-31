@@ -4,7 +4,7 @@
 
 `croilar-data-engineering` is a capability of the Cianfhoghlaim platform. This document is the canonical capability spec; the corresponding source code lives in the appropriate quadrant. See `docs/00_index.md` for the quadrant map and `docs/00-core/CLAUDE.md` for the project identity.
 
-The Dagster + DLT + CocoIndex + BAML data-engineering layer for the croilar subproject. Cross-links with the existing oideachais + meaisínfhoghlaim outputs via the DuckLake catalog (the lakehouse stack).
+The Dagster + DLT + CocoIndex + Pydantic v2 Structured Output data-engineering layer for the croilar subproject. Cross-links with the existing oideachais + meaisínfhoghlaim outputs via the DuckLake catalog (the lakehouse stack).
 ## Requirements
 ### Requirement: Dagster Asset Catalog
 
@@ -15,14 +15,14 @@ The system SHALL continue to emit 9+ stream-driven Dagster assets (music, teachi
 - **WHEN** `mise turbo build dagster` runs
 - **THEN** the asset catalog SHALL still include `music__spotify`, `music__soundcloud`, `music__labels`, `music__artwork`, `teaching__github`, `teaching__linkedin`, `teaching__researchgate`, `cv__cv`, `cv__filesystem`
 
-### Requirement: BAML Extraction Schemas
+### Requirement: Pydantic v2 Structured Output Extraction Schemas
 
-The system SHALL continue to compile the 9 BAML schemas.
+The system SHALL continue to compile the 9 Pydantic v2 Structured Output schemas.
 
 #### Scenario: No regression
 
-- **WHEN** `bun run baml-cli compile` runs
-- **THEN** the compiler SHALL still emit TypeScript + Python client code from `cianfhoghlaim/baml/{artwork_analysis, cv_extraction, identity_verification, linkedin_profile_extraction, researchgate_extraction, style_transfer, teaching_extraction, generators, clients}.baml`
+- **WHEN** `bun run schemas_src.cli compile` runs
+- **THEN** the compiler SHALL still emit TypeScript + Python client code from `cianfhoghlaim/structured-output/{artwork_analysis, cv_extraction, identity_verification, linkedin_profile_extraction, researchgate_extraction, style_transfer, teaching_extraction, generators, clients}.py`
 
 ### Requirement: Dagster Schedules
 The system SHALL schedule the 12+ assets to run on appropriate cadences.
@@ -59,7 +59,7 @@ The system SHALL ship `cianfhoghlaim/scripts/analyze-web-stack.ts` as a Bun scri
 - **WHEN** `bun run cianfhoghlaim/scripts/analyze-web-stack.ts` is executed from the repo root
 - **THEN** the analyzer SHALL walk `cianfhoghlaim/`, `cianfhoghlaim/`, `cianfhoghlaim/`
 - **AND** it SHALL skip `meaisínfhoghlaim/` (no web app yet) with a warning
-- **AND** it SHALL POST the resulting 5 tables (tanstackRoutes, convexFunctions, cloudflareResources, bamlSchemas, marimoNotebooks) to the Convex HTTP endpoint
+- **AND** it SHALL POST the resulting 5 tables (tanstackRoutes, convexFunctions, cloudflareResources, structuredSchemas, marimoNotebooks) to the Convex HTTP endpoint
 - **AND** authentication SHALL use the `CROILAR_CONVEX_DEPLOY_KEY` from `.env` (loaded from Infisical)
 
 #### Scenario: Walk is idempotent
@@ -136,7 +136,7 @@ defines the per-stream contract:
 - `cron: str` — the cron schedule (e.g. "0 3 * * *")
 - `source_module: str` — the Python module path
 - `source_factory: str` — the factory function name
-- `baml_function: str` — the BAML extraction function
+- `structured_function: str` — the Pydantic v2 Structured Output extraction function
 - `dataset_name: str` — the DuckDB dataset name
 - `local_only: bool` — True for sensitive corpora (CV PDFs,
   identity documents)
@@ -328,7 +328,7 @@ for all 4 modules already exist in other quadrants:
 
 ### Requirement: PlanetScale Postgres Centralisation (croilar-data-engineering)
 
-The system SHALL migrate the Croílár data-engineering stack (`Dagster + DLT + CocoIndex + BAML` for the 3 personas) to PlanetScale PostgreSQL per `openspec/specs/planetscale-postgres-data-strategy/spec.md` R7.
+The system SHALL migrate the Croílár data-engineering stack (`Dagster + DLT + CocoIndex + Pydantic v2 Structured Output` for the 3 personas) to PlanetScale PostgreSQL per `openspec/specs/planetscale-postgres-data-strategy/spec.md` R7.
 
 #### Scenario: Croilar Postgres targets PlanetScale PG
 

@@ -2,7 +2,7 @@
 
 Added 2026-07-17 by the
 `openspec/changes/2026-07-17-gaois-celtic-language-pipeline-v1/`
-change. Provides a single source of truth for routing BAML extraction
+change. Provides a single source of truth for routing Pydantic v2 extraction
 functions and CocoIndex v1 Apps through the canonical
 `meaisinfhoghlaim/models/registry.py` OCR/VLM registry.
 
@@ -45,8 +45,8 @@ class RoutingConfig:
     model: str
     tier: str
 
-    def to_baml_client_name(self) -> str:
-        """Return the BAML client name (e.g., 'LlamaSwap' → 'LlamaSwapClient')."""
+    def to_structured_client_name(self) -> str:
+        """Return the Pydantic v2 client name (e.g., 'LlamaSwap' → 'LlamaSwapClient')."""
         return f"{self.client}Client"
 
 
@@ -114,13 +114,13 @@ def route_language(source_group: str, language: str) -> RoutingConfig:
     return RoutingConfig(client="LlamaSwap", model=DEFAULT_TEXT_MODEL, tier="tier2_medium")
 
 
-def get_baml_client(source_group: str, language: str) -> str:
-    """Return the BAML client name to use for a (source_group, language) pair.
+def get_structured_client(source_group: str, language: str) -> str:
+    """Return the Pydantic v2 client name to use for a (source_group, language) pair.
 
     Example:
-        get_baml_client("duchas", "ga")  # → "LlamaSwapClient"
+        get_structured_client("duchas", "ga")  # → "LlamaSwapClient"
     """
-    return route_language(source_group, language).to_baml_client_name()
+    return route_language(source_group, language).to_structured_client_name()
 
 
 def get_model_name(source_group: str, language: str) -> str:
@@ -149,7 +149,7 @@ def list_supported_routes() -> list[dict[str, Any]]:
 __all__ = [
     "ROUTING_TABLE",
     "RoutingConfig",
-    "get_baml_client",
+    "get_structured_client",
     "get_model_name",
     "list_supported_routes",
     "route_language",

@@ -14,7 +14,7 @@ const jerseyFrenchApp = buildVernacularApp({
   vernacular: "jersey_french",
   display_name: "Jersey French (Jèrriais)",
   jurisdiction: "JE",
-  baml_function: "ExtractJerseyFrenchSubjectSpec",
+  extractor_name: "ExtractJerseyFrenchSubjectSpec",
   language_code: "fr-je",
 });
 

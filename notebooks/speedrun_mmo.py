@@ -46,7 +46,7 @@ def _intro(mo):
         Consolidates the 8 legacy speedrun MMO sub-notebooks into a
         single 7-tab grouped marimo notebook.
 
-        **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['baml_class_count']} BAML)
+        **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['structured_class_count']} Pydantic v2)
         **Default LLM**: `{_ctx['default_llm']}` ({_ctx['enabled_models']} enabled)
         """
     )

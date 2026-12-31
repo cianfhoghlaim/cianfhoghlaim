@@ -5,7 +5,7 @@ Orchestrates the local `PRIVATE_VAULT` pipeline end-to-end across:
   - Stage `emails`:          HTML/EML/MBOX correspondence parsing (`dlt_sources/local/email_correspondence.py`)
   - Stage `ocr`:             PDF & image multimodal span extraction (`multimodal_extractor.py`)
   - Stage `asr`:             Local audio/video ASR & diarization (`meaisinfhoghlaim/speech/local_vault_asr.py`)
-  - Stage `label`:           Zero-egress Tier-3 BAML exhibit labeling (`vault_labeler.py`)
+  - Stage `label`:           Zero-egress Tier-3 Pydantic v2 exhibit labeling (`vault_labeler.py`)
   - Stage `export-order24`:  NI RCJ 1980 Order 24 bundle exporter (`bundle_exporters.py`)
   - Stage `export-criminal`: One-way sealed criminal-referral pack exporter (`bundle_exporters.py`)
 
@@ -128,7 +128,7 @@ from sruth.ciandlithe.case_studies.private_case_engine import (  # noqa: E402
     upsert_multimodal_spans,
 )
 from sruth.ciandlithe.case_studies.vault_labeler import (  # noqa: E402
-    BAML_VAULT_CLIENT_NAME,
+    STRUCTURED_VAULT_CLIENT_NAME,
     label_vault_exhibits_batch,
 )
 
@@ -500,7 +500,7 @@ def _run_label(
         return {
             "stage": "label",
             "status": "dry_run",
-            "client_name": BAML_VAULT_CLIENT_NAME,
+            "client_name": STRUCTURED_VAULT_CLIENT_NAME,
             "zero_egress": True,
             "candidate_files": len(_apply_limit(scanned_files, limit)),
             "case_id_filter": case_id,

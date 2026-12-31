@@ -21,7 +21,7 @@ updated for english by openspec/changes/2026-07-10-wire-english-lc5-and-resolve-
                          (each runs cianfhoghlaim.dlt.filesystem.leaving_cert_source
                           filtered by subject)
 
-  Layer 2 (Materials):  6 BAML extraction assets (each subject x 4 functions)
+  Layer 2 (Materials):  6 Pydantic v2 extraction assets (each subject x 4 functions)
                          - lc5_<subject>_syllabus_extracted (ExtractCurriculumSyllabus)
                          - lc5_<subject>_papers_extracted    (ExtractExamPaperLayout)
                          - lc5_<subject>_marking_extracted   (ExtractMarkingSchemeGuideline)
@@ -34,12 +34,12 @@ updated for english by openspec/changes/2026-07-10-wire-english-lc5-and-resolve-
 Each asset is keyed by the 5-layer group_name convention
 "<N>_<layer>/<domain>/<slug>" with lc5_ prefix.
 
-The actual BAML functions live in:
-  cianfhoghlaim/baml_src/education/lc_extraction/{curriculum_syllabus,
+The actual Pydantic v2 functions live in:
+  cianfhoghlaim/schemas_src/education/lc_extraction/{curriculum_syllabus,
                                                   exam_paper_layout,
                                                   marking_scheme,
                                                   cross_linguistic,
-                                                  syllabus_diagram}.baml
+                                                  syllabus_diagram}.py
 """
 
 
@@ -48,10 +48,10 @@ from typing import Any
 from dagster import asset
 
 try:
-    from baml_client.sync_client import b  # type: ignore[import-not-found]
-    BAML_AVAILABLE = True
+    from schemas_src import extractors as b  # type: ignore[import-not-found]
+    STRUCTURED_EXTRACTORS_AVAILABLE = True
 except ImportError:
-    BAML_AVAILABLE = False
+    STRUCTURED_EXTRACTORS_AVAILABLE = False
     b = None
 
 try:
@@ -163,12 +163,12 @@ def lc5_mathematics_ingested(context) -> dict[str, Any]:
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Layer 2: BAML materials extraction (6 subjects x 4 BAML functions = 24 assets)
+# Layer 2: Pydantic v2 materials extraction (6 subjects x 4 Pydantic v2 functions = 24 assets)
 # ─────────────────────────────────────────────────────────────────────────────
 
 
 def _make_subject_extraction_asset(subject: str, kind: str):
-    """Factory for the per-subject BAML extraction assets (4 kinds x 6 subjects).
+    """Factory for the per-subject Pydantic v2 extraction assets (4 kinds x 6 subjects).
 
     Per the 2026-08-08-lakehouse-extensive-hydration-v1 change: exactly
     one of these 24 assets (lc5_chemistry_diagrams_extracted) has been
@@ -176,26 +176,26 @@ def _make_subject_extraction_asset(subject: str, kind: str):
     excluded from this factory's loop. The other 23 remain stubs —
     explicitly scoped future work (tasks.md), not silently claimed done.
     """
-    baml_function_map = {
+    structured_function_map = {
         "syllabus": "ExtractCurriculumSyllabus",
         "papers": "ExtractExamPaperLayout",
         "marking": "ExtractMarkingSchemeGuideline",
         "diagrams": "ExtractSyllabusDiagram",
     }
-    baml_function = baml_function_map[kind]
+    structured_function = structured_function_map[kind]
 
     @asset(
         name=f"lc5_{subject}_{kind}_extracted",
         group_name=f"2_materials_lc_{kind}_lc5_{subject}",
-        description=f"BAML {baml_function} for the {subject} LC subject",
+        description=f"Pydantic v2 {structured_function} for the {subject} LC subject",
     )
     def lc5_extraction_asset(context) -> dict[str, Any]:
-        """Stub for the {baml_function} extraction of {subject}."""
-        if not BAML_AVAILABLE:
+        """Stub for the {structured_function} extraction of {subject}."""
+        if not STRUCTURED_EXTRACTORS_AVAILABLE:
             return {"rows": 0, "subject": subject, "kind": kind}
-        context.log.info(f"running {baml_function} for {subject}")
-        # Real call would be: b.{baml_function}(source_pdf=..., subject=subject, ...)
-        # Per CHANGE B1: BAML functions live in cianfhoghlaim/baml_src/education/lc_extraction/
+        context.log.info(f"running {structured_function} for {subject}")
+        # Real call would be: b.{structured_function}(source_pdf=..., subject=subject, ...)
+        # Per CHANGE B1: Pydantic v2 functions live in cianfhoghlaim/schemas_src/education/lc_extraction/
         return {"rows": 0, "subject": subject, "kind": kind}
 
     lc5_extraction_asset.__name__ = f"lc5_{subject}_{kind}_extracted"
@@ -221,13 +221,13 @@ def lc5_chemistry_diagrams_extracted(context) -> dict[str, Any]:
     `LEAVING_CERT_ROOT` — same directory, same layer, not a cross-layer
     import.
 
-    Returns an explicit empty/skip result (not a Failure) when BAML,
+    Returns an explicit empty/skip result (not a Failure) when Pydantic v2,
     pypdf, or the syllabus PDF itself aren't available — matching this
     module's and quest_pack_assets.py's existing graceful-degradation
     convention.
     """
-    if not BAML_AVAILABLE:
-        context.log.warning("lc5_chemistry_diagrams_extracted: baml_client not importable; skipping")
+    if not STRUCTURED_EXTRACTORS_AVAILABLE:
+        context.log.warning("lc5_chemistry_diagrams_extracted: structured_client not importable; skipping")
         return {"rows": 0, "subject": "chemistry", "kind": "diagrams"}
 
     # Leading-digit directory name ("2_materials") makes a static
@@ -265,12 +265,12 @@ def lc5_chemistry_diagrams_extracted(context) -> dict[str, Any]:
         from pypdf import PdfReader
 
         from meaisinfhoghlaim.document_factory.pdf_to_image_bridge import (
-            pdf_page_to_baml_image,
+            pdf_page_to_image_input,
         )
 
         page_count = len(PdfReader(str(syllabus_path)).pages)
         for page_number in range(1, min(page_count, 8) + 1):
-            img = pdf_page_to_baml_image(syllabus_path, page_number)
+            img = pdf_page_to_image_input(syllabus_path, page_number)
             if img is not None:
                 rendered_images.append(img)
     except ImportError:
@@ -288,7 +288,7 @@ def lc5_chemistry_diagrams_extracted(context) -> dict[str, Any]:
             subject_language="EN",
             image=rendered_images or None,
         )
-    except Exception as exc:  # BAML error types are not stable API
+    except Exception as exc:  # Pydantic v2 error types are not stable API
         context.log.error("lc5_chemistry_diagrams_extracted: extraction failed: %s", exc)
         return {"rows": 0, "subject": "chemistry", "kind": "diagrams"}
 
@@ -308,7 +308,7 @@ def lc5_chemistry_diagrams_extracted(context) -> dict[str, Any]:
 )
 def lc5_computer_science_papers_extracted(context) -> dict[str, Any]:
     """The second un-stubbed LC5 asset (per the
-    `2026-08-10-baml-extraction-completion-v1` change kickstart on
+    `2026-08-10-structured-extraction-completion-v1` change kickstart on
     2026-08-13) — calls the real `ExtractExamPaperLayout` against the
     smallest English-medium computer_science exam paper PDF in the
     corpus. Text-only path (no image bridge needed) — `ExamPaper` is a
@@ -316,11 +316,11 @@ def lc5_computer_science_papers_extracted(context) -> dict[str, Any]:
     `marks`, `parts[]`) that's well within the text layer's resolution.
 
     Mirrors `lc5_chemistry_diagrams_extracted`'s graceful-degradation
-    convention: returns `{"rows": 0, ...}` on BAML / pypdf / corpus
+    convention: returns `{"rows": 0, ...}` on Pydantic v2 / pypdf / corpus
     unavailability rather than raising.
     """
-    if not BAML_AVAILABLE:
-        context.log.warning("lc5_computer_science_papers_extracted: baml_client not importable; skipping")
+    if not STRUCTURED_EXTRACTORS_AVAILABLE:
+        context.log.warning("lc5_computer_science_papers_extracted: structured_client not importable; skipping")
         return {"rows": 0, "subject": "computer_science", "kind": "papers"}
 
     import importlib
@@ -356,7 +356,7 @@ def lc5_computer_science_papers_extracted(context) -> dict[str, Any]:
             subject="computer_science",
             subject_language="EN",
         )
-    except Exception as exc:  # BAML error types are not stable API
+    except Exception as exc:  # Pydantic v2 error types are not stable API
         context.log.error(
             "lc5_computer_science_papers_extracted: extraction failed: %s", exc
         )
@@ -370,7 +370,7 @@ def lc5_computer_science_papers_extracted(context) -> dict[str, Any]:
     return {"rows": question_count, "subject": "computer_science", "kind": "papers"}
 
 
-# Generate the remaining 22 BAML extraction assets (6 subjects x 4 kinds,
+# Generate the remaining 22 Pydantic v2 extraction assets (6 subjects x 4 kinds,
 # minus lc5_chemistry_diagrams_extracted (line 218) and
 # lc5_computer_science_papers_extracted (line 315) defined above as real
 # implementations).

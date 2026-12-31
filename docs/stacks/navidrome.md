@@ -12,7 +12,7 @@ Managed under the 6-file `GOLD_STANDARD` contract (`compose.yaml`, `sidecar.yaml
 
 - Stack: `bonneagar/stacks/navidrome/`
 - Pipeline: `dlt_sources/api_sources/music_screenshot_isrc_pipeline.py`
-- BAML Schema: `baml_src/processing/music_curation.baml`
+- Pydantic v2 + HF Transformers Schema: `schemas_src/processing/music_curation.py`
 
 ## Tags
 

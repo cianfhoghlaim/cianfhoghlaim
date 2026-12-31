@@ -118,7 +118,7 @@ The 4-min video lives at `docs/DEMO_VIDEO_SCRIPT.md` (the existing draft). The 4
 
 The submission is feature-complete. After the demo, iterate on:
 
-1. **Real BAML extracts** — currently the syllabi in the notebooks come from a hard-coded fallback. Run `gemini-hackathon compare:demo` (or whatever populates the syllabus extracts from the LC subject PDFs) to replace the fallback with real syllabus data.
+1. **Real Pydantic v2 + HF Transformers extracts** — currently the syllabi in the notebooks come from a hard-coded fallback. Run `gemini-hackathon compare:demo` (or whatever populates the syllabus extracts from the LC subject PDFs) to replace the fallback with real syllabus data.
 2. **Replace the marimo WASM notebook with the live marimo.run app** — the `MarimoEmbed` component already has a `mode="app"` option. Once the notebook is deployed via `marimo deploy`, switch the prop.
 3. **Live LLM key on Cloud Run** — `mise run compare:demo` validates the Python path; the live Cloud Run with `GEMINI_API_KEY` set will exercise the real Gemini 3.5 Flash + Gemma 4 chain.
 4. **BetterAuth + PocketID** — the current `SessionProvider` reads localStorage in dev. Production needs the OIDC handshake. Once BetterAuth is configured, the localStorage path can be removed entirely.
@@ -150,7 +150,7 @@ If I had more time I'd:
 3. **Make the chunker read PDF outlines** to extract chapter boundaries (currently it's `RecursiveSplitter` with no heading awareness).
 4. **Wire `find_similar_resources` to a real RAG index** (the current code is a stub — the prompt says "in production this hits the RAG index").
 5. **Hook the marimo notebook up to a live Gemini 3.5 Flash call** for the "what to study next" suggestions.
-6. **Add a `find_by_outcome_id` API endpoint** so the notebook's outcomes table is hydrated from the BAML extracts rather than the fallback.
+6. **Add a `find_by_outcome_id` API endpoint** so the notebook's outcomes table is hydrated from the Pydantic v2 + HF Transformers extracts rather than the fallback.
 
 ## Things I would NOT change
 

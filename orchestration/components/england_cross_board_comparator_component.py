@@ -30,7 +30,7 @@ class EnglandCrossBoardComparatorComponent(BIEPSubjectComponent):
         self,
         subject_slug: str | None = None,
         qualification_level: str = "gcse",
-        baml_function: str | None = None,
+        structured_function: str | None = None,
         source_assets: list[str] | None = None,
         partition_strategy: str | None = None,
         asset_check_kind: str | None = None,
@@ -45,7 +45,7 @@ class EnglandCrossBoardComparatorComponent(BIEPSubjectComponent):
         super().__init__(jurisdiction="england")
         self.subject_slug = subject_slug
         self.qualification_level = qualification_level
-        self.baml_function = baml_function
+        self.structured_function = structured_function
         self.source_assets = source_assets
         self.partition_strategy = partition_strategy
         self.asset_check_kind = asset_check_kind

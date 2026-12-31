@@ -115,11 +115,11 @@ BitLocker state natively):
     - `Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' -Name ConsentPromptBehaviorAdmin`
       — must be `2` (prompt for credentials on the secure desktop).
 
-## BAML extraction
+## Pydantic v2 + HF Transformers extraction
 
-The script emits a `NCSCConfigStatus` BAML record with `platform =
+The script emits a `NCSCConfigStatus` Pydantic v2 + HF Transformers record with `platform =
 "windows"` (see
-`baml_src/cianchosaint/processing/ncsc_device_security_extraction.baml`).
+`schemas_src/cianchosaint/processing/ncsc_device_security_extraction.py`).
 
 ## Licence
 

@@ -536,8 +536,8 @@ export function CroilarPortfolioHubPage(): React.ReactElement {
                 )}
               {activeTab === "code" &&
                 t(
-                  "Unified TanStack Start + Hono + Convex + BAML + Dagster + CocoIndex 1.4 architecture with zero-egress split pipelines and 12-agent orchestration.",
-                  "Ailtireacht aontaithe TanStack Start + Hono + Convex + BAML + Dagster + CocoIndex 1.4 le píblínte scoite gan easpórtáil agus ceolfhoireann 12 ghníomhaire.",
+                  "Unified TanStack Start + Hono + Convex + Pydantic v2 + Dagster + CocoIndex 1.4 architecture with zero-egress split pipelines and 12-agent orchestration.",
+                  "Ailtireacht aontaithe TanStack Start + Hono + Convex + Pydantic v2 + Dagster + CocoIndex 1.4 le píblínte scoite gan easpórtáil agus ceolfhoireann 12 ghníomhaire.",
                 )}
               {activeTab === "data" &&
                 t(

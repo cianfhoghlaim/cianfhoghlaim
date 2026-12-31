@@ -19,7 +19,7 @@ type VernacularRouteSpec = {
   vernacular: string;
   display_name: string;
   jurisdiction: string;
-  baml_function: string;
+  extractor_name: string;
   language_code: string;
 };
 
@@ -28,56 +28,56 @@ export const VERNACULAR_ROUTE_SPECS: readonly VernacularRouteSpec[] = [
     vernacular: "welsh",
     display_name: "Welsh (Cymraeg)",
     jurisdiction: "WL",
-    baml_function: "ExtractWelshSubjectSpec",
+    extractor_name: "ExtractWelshSubjectSpec",
     language_code: "cy",
   },
   {
     vernacular: "scottish_gaelic",
     display_name: "Scottish Gaelic (Gàidhlig)",
     jurisdiction: "SC",
-    baml_function: "ExtractScottishGaelicSubjectSpec",
+    extractor_name: "ExtractScottishGaelicSubjectSpec",
     language_code: "gd",
   },
   {
     vernacular: "breton",
     display_name: "Breton (Brezhoneg)",
     jurisdiction: "BR",
-    baml_function: "ExtractBretonSubjectSpec",
+    extractor_name: "ExtractBretonSubjectSpec",
     language_code: "br",
   },
   {
     vernacular: "cornish",
     display_name: "Cornish (Kernewek)",
     jurisdiction: "KW",
-    baml_function: "ExtractCornishSubjectSpec",
+    extractor_name: "ExtractCornishSubjectSpec",
     language_code: "kw",
   },
   {
     vernacular: "manx",
     display_name: "Manx (Gaelg)",
     jurisdiction: "IM",
-    baml_function: "ExtractManxSubjectSpec",
+    extractor_name: "ExtractManxSubjectSpec",
     language_code: "gv",
   },
   {
     vernacular: "jersey_french",
     display_name: "Jersey French (Jèrriais)",
     jurisdiction: "JE",
-    baml_function: "ExtractJerseyFrenchSubjectSpec",
+    extractor_name: "ExtractJerseyFrenchSubjectSpec",
     language_code: "fr-je",
   },
   {
     vernacular: "guernsey_french",
     display_name: "Guernsey French (Guernésiais)",
     jurisdiction: "GG",
-    baml_function: "ExtractGuernseyFrenchSubjectSpec",
+    extractor_name: "ExtractGuernseyFrenchSubjectSpec",
     language_code: "fr-gg",
   },
   {
     vernacular: "ulster_scots",
     display_name: "Ulster Scots",
     jurisdiction: "NI",
-    baml_function: "ExtractUlsterScotsSubjectSpec",
+    extractor_name: "ExtractUlsterScotsSubjectSpec",
     language_code: "sco",
   },
 ] as const;
@@ -91,7 +91,7 @@ export function buildVernacularApp(spec: VernacularRouteSpec): Hono {
         display_name: spec.display_name,
         jurisdiction: spec.jurisdiction,
         language_code: spec.language_code,
-        baml_function: spec.baml_function,
+        extractor_name: spec.extractor_name,
         actions: 4,
         phase: 14,
       }),
@@ -100,7 +100,7 @@ export function buildVernacularApp(spec: VernacularRouteSpec): Hono {
       c.json({
         stub: true,
         vernacular: spec.vernacular,
-        baml_function: spec.baml_function,
+        extractor_name: spec.extractor_name,
         phase: 14,
       }),
     )

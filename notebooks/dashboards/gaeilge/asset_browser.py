@@ -26,11 +26,11 @@ def _intro() -> None:
         # Gaeilge (Irish) Asset Browser (Plan 7 of the 2026-10 convergence saga)
 
         Browse the Irish-language asset table (`media.image_gen_chunks_gaeilge`)
-        populated by `GenerateIrishAsset` (per the BAML contract in
-        `baml_src/british_isles/_cross/asset_generation.baml`).
+        populated by `GenerateIrishAsset` (per the Pydantic v2 contract in
+        `schemas_src/british_isles/_cross/asset_generation.py`).
 
         ## Reference
-        - `baml_src/british_isles/_cross/asset_generation.baml`
+        - `schemas_src/british_isles/_cross/asset_generation.py`
         - `cocoindex_flows/media/gaeilge/asset_index.py`
         - `scripts/celtic_assets.py` (the CLI demo)
         """
@@ -101,7 +101,7 @@ def _summary() -> None:
         - **Subjects**: 8 (NCCA Leaving Cert subjects)
         - **Roles**: 5 (default + fast + bilingual + legacy + diagrams)
         - **Table**: `media.image_gen_chunks_gaeilge`
-        - **BAML function**: `GenerateIrishAsset(prompt, subject, role)`
+        - **Pydantic v2 function**: `GenerateIrishAsset(prompt, subject, role)`
         - **Reference**: `openspec/changes/2026-10-07-bilingual-celtic-asset-pipeline-v1/`
         """
     )

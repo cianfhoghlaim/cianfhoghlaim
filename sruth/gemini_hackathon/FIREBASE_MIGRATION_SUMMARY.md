@@ -73,7 +73,7 @@ The two comparison components (`Leaderboard.tsx`, `DocumentExplorer.tsx`) had br
 | **FleetModelArmor** | Firebase App Check (reCAPTCHA v3) + input sanitisation in `functions/src/chat.ts` |
 | **FleetMemory** | Firestore `users/{uid}` + `assessmentEvents` + `outcomeMastery` — cross-session persistent context |
 | **FleetObservability** | Cloud Logging + Cloud Trace + Firebase Performance + Cloud Monitoring — auto-wired in `functions/src/observability.ts` |
-| **FleetMcpCurriculum** | 8 NCCA LC BAML contracts + Firestore `syllabusExtractions` / `perTopicAssets` / `certificateComparisons` collections |
+| **FleetMcpCurriculum** | 8 NCCA LC Pydantic v2 contracts + Firestore `syllabusExtractions` / `perTopicAssets` / `certificateComparisons` collections |
 | **FleetAGUIBridge** | AGUI 13-event protocol streamed via SSE from `functions/src/chat.ts` |
 
 ## Bonus math (post-Firebase)

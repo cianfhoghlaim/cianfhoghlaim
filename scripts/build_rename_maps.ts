@@ -4,7 +4,7 @@
 // Outputs YAML to stdout, keyed by package root.
 
 interface PackageMaps {
-  baml_src: Record<string, string>;
+  schemas_src: Record<string, string>;
   dlt: Record<string, string>;
   orchestration: Record<string, string>;
   cocoindex: Record<string, string>;
@@ -110,29 +110,28 @@ const americas: Record<string, string> = {
   us_us_ca: "united_states/california", // compound code hack
 };
 
-// Build the baml_src/ rename map (only valid subdirs)
-const baml_src: Record<string, string> = {};
+// Build the schemas_src/ rename map (only valid subdirs)
+const schemas_src: Record<string, string> = {};
 for (const [code, name] of Object.entries(europeanNations))
-  baml_src[`baml_src/european_nations/${code}`] = `baml_src/european_nations/${name}`;
+  schemas_src[`schemas_src/european_nations/${code}`] = `schemas_src/european_nations/${name}`;
 for (const [code, name] of Object.entries(commonwealth))
-  baml_src[`baml_src/commonwealth/${code}`] = `baml_src/commonwealth/${name}`;
+  schemas_src[`schemas_src/commonwealth/${code}`] = `schemas_src/commonwealth/${name}`;
 for (const [code, name] of Object.entries(canadaProvinces))
-  baml_src[`baml_src/commonwealth/can/${code}`] =
-    `baml_src/commonwealth/canada/provinces/${name}`;
+  schemas_src[`schemas_src/commonwealth/can/${code}`] =
+    `schemas_src/commonwealth/canada/provinces/${name}`;
 for (const [code, name] of Object.entries(britishIsles))
   if (code !== "ireland")
-    baml_src[`baml_src/education/${code}`] = `baml_src/british_isles/${name}`;
+    schemas_src[`schemas_src/education/${code}`] = `schemas_src/british_isles/${name}`;
 for (const [code, name] of Object.entries(americas)) {
   if (code === "us_us_ca") {
-    baml_src[`baml_src/americas/${code}`] = `baml_src/american_nations/united_states`;
+    schemas_src[`schemas_src/americas/${code}`] = `schemas_src/american_nations/united_states`;
   } else {
-    baml_src[`baml_src/americas/${code}`] = `baml_src/american_nations/${name}`;
+    schemas_src[`schemas_src/americas/${code}`] = `schemas_src/american_nations/${name}`;
   }
 }
 // Americas region rename
-baml_src["baml_src/americas/_shared"] = "baml_src/american_nations/_shared";
-baml_src["baml_src/americas/__init__.baml"] = "baml_src/american_nations/__init__.baml";
-baml_src["baml_src/americas/__init__.py"] = "baml_src/american_nations/__init__.py";
+schemas_src["schemas_src/americas/_shared"] = "schemas_src/american_nations/_shared";
+schemas_src["schemas_src/americas/__init__.py"] = "schemas_src/american_nations/__init__.py";
 
 // dlt/ rename map
 const dlt: Record<string, string> = {};
@@ -180,14 +179,14 @@ for (const [code, name] of Object.entries(commonwealth))
     `cocoindex_flows/commonwealth/${name}/education_embedding.py`;
 
 // Print as YAML
-console.log("baml_src:");
-for (const [k, v] of Object.entries(baml_src)) console.log(`  "${k}": "${v}"`);
+console.log("schemas_src:");
+for (const [k, v] of Object.entries(schemas_src)) console.log(`  "${k}": "${v}"`);
 console.log("\ndlt:");
 for (const [k, v] of Object.entries(dlt)) console.log(`  "${k}": "${v}"`);
 console.log("\norchestration:");
 for (const [k, v] of Object.entries(orchestration)) console.log(`  "${k}": "${v}"`);
 
 console.log("\n--- counts ---");
-console.log("baml_src:", Object.keys(baml_src).length);
+console.log("schemas_src:", Object.keys(schemas_src).length);
 console.log("dlt:", Object.keys(dlt).length);
 console.log("orchestration:", Object.keys(orchestration).length);

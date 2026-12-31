@@ -3,7 +3,7 @@
 Watches s3://cianfhoghlaim-tuatha-raw/xmen/<episode>/keyframes/ emitted
 by the Hermes Agent computer-use client (Phase-2 capture path,
 replacing the deprecated Swift daemon). Downscales frames to 1024px,
-extracts typed XmenScene via BAML `ExtractXmenScene`, embeds the
+extracts typed XmenScene via Pydantic v2 `ExtractXmenScene`, embeds the
 description, writes the multimodal fat row to the Lance table.
 
 Phase 1 (per the 2026-08-27 change): Hermes Agent observes the
@@ -13,7 +13,7 @@ the most iconic power-saturated scenes.
 
 Per the shippable=false invariant: the original animation frame
 never enters the repo. Only the ≤1024px JPEG thumb + the typed
-BAML description ship.
+Pydantic v2 description ship.
 """
 from __future__ import annotations
 
@@ -82,9 +82,9 @@ async def _downscale(raw: bytes, max_side: int = 1024) -> bytes:
     return buf.getvalue()
 
 
-async def _baml_extract_xmen_scene(thumb: bytes) -> dict[str, Any]:
-    """Run the BAML ExtractXmenScene function. Imported lazily so the
-    CocoIndex build step doesn't require the baml_client to be installed
+async def _structured_extract_xmen_scene(thumb: bytes) -> dict[str, Any]:
+    """Run the Pydantic v2 ExtractXmenScene function. Imported lazily so the
+    CocoIndex build step doesn't require the structured_client to be installed
     in CI environments that only want to lint the graph.
 
     The default VLM is `molmo2-8b` (the animation specialist with
@@ -93,7 +93,7 @@ async def _baml_extract_xmen_scene(thumb: bytes) -> dict[str, Any]:
     `qwen3-vl-8b-xmen-scene` entry per the 2026-08-27
     centralized-model-registry delta.
     """
-    from baml_client.sync_client import b  # type: ignore[import-not-found]
+    from schemas_src import extractors as b  # type: ignore[import-not-found]
 
     result = b.ExtractXmenScene(image=thumb)
     return {
@@ -127,10 +127,10 @@ async def process_xmen_keyframe(
     file: FileLike,
     table: lancedb.TableTarget,
 ) -> None:
-    """Per-keyframe: downscale → BAML extract → embed → row."""
+    """Per-keyframe: downscale → Pydantic v2 extract → embed → row."""
     raw = await file.read()
     thumb = await _downscale(raw)
-    scene = await _baml_extract_xmen_scene(thumb)
+    scene = await _structured_extract_xmen_scene(thumb)
     desc_text = (
         f"{scene['character']} ({scene['team']}) — "
         f"{scene['ability_name']} ({scene['power_class']}) — "

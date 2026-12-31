@@ -57,7 +57,7 @@ COCOINDEX_VERNACULAR_SLUGS = (
     "guernsey_french",
 )
 
-COCOINDEX_BAML_FUNCTIONS = (
+COCOINDEX_STRUCTURED_FUNCTIONS = (
     "ExtractNIGaeloideachasCurriculum",
     "ExtractScotlandGMECurriculum",
     "ExtractScotlandScotsLanguageSpec",
@@ -78,8 +78,8 @@ DAGSTER_VERNACULAR_SLUGS = (
     "guernsey_french",
 )
 
-# The 8 BAML extraction functions (7 vernaculars + Ulster Scots).
-BAML_FUNCTIONS = (
+# The 8 structured extraction functions (7 vernaculars + Ulster Scots).
+STRUCTURED_FUNCTIONS = (
     "ExtractWelshSubjectSpec",
     "ExtractScottishGaelicSubjectSpec",
     "ExtractBretonSubjectSpec",
@@ -145,14 +145,14 @@ PIPELINE_MAP: dict[str, dict[str, str]] = {
 }
 
 
-# ─── §1 — All 8 BAML functions are reachable ───────────────────────────────
+# ─── §1 — All 8 structured extraction functions are reachable ──────────────
 
 
-def test_phase14_baml_extraction_functions_reachable():
-    """All 8 Extract<Vernacular>SubjectSpec BAML functions reachable."""
-    from baml_client.baml_client.sync_client import b
+def test_phase14_structured_extraction_functions_reachable():
+    """All 8 Extract<Vernacular>SubjectSpec structured extractors reachable."""
+    from schemas_src import extractors as b
 
-    for fn_name in BAML_FUNCTIONS:
+    for fn_name in STRUCTURED_FUNCTIONS:
         fn = getattr(b, fn_name, None)
         assert fn is not None, f"b.{fn_name} should be reachable but got None"
         assert callable(fn), f"b.{fn_name} should be callable"
@@ -228,18 +228,18 @@ def test_phase14_cocoindex_factory_has_7_apps():
         )
 
 
-def test_phase14_cocoindex_factory_canonical_baml_functions():
-    """Each VERNACULAR_CONFIG row points at the correct baml function."""
+def test_phase14_cocoindex_factory_canonical_structured_functions():
+    """Each VERNACULAR_CONFIG row points at the correct structured function."""
     factory_mod = __import__(
         "cocoindex_flows.ciancheiltis.vernacular_factory",
         fromlist=[""],
     )
-    baml_fn_slugs = {
-        v.baml_function
+    fn_slugs = {
+        v.structured_function
         for v in factory_mod.VERNACULAR_CONFIG
     }
-    assert baml_fn_slugs == set(COCOINDEX_BAML_FUNCTIONS), (
-        f"Unexpected baml_function values: {baml_fn_slugs ^ set(COCOINDEX_BAML_FUNCTIONS)}"
+    assert fn_slugs == set(COCOINDEX_STRUCTURED_FUNCTIONS), (
+        f"Unexpected structured_function values: {fn_slugs ^ set(COCOINDEX_STRUCTURED_FUNCTIONS)}"
     )
 
 

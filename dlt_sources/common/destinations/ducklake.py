@@ -926,7 +926,7 @@ DEFAULT_MEDIA_INTEL_SNAPSHOT_RETENTION_DAYS: int = 7
 """Default snapshot retention for the media_intel pipelines.
 
 The media_intel pipeline is high-churn + low-correctness-cost;
-7 days is sufficient for the BAML backfill flow.
+7 days is sufficient for the Pydantic v2 backfill flow.
 """
 
 SNAPSHOT_RETENTION_BY_QUADRANT: dict[str, int] = {

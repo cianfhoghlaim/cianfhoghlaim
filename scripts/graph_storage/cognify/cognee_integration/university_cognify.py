@@ -15,7 +15,7 @@ The Irish Tertiary sector includes:
   * Apprenticeships — SOLAS consortium
   * Springboard+ / HCI Pillar 1 / Pillar 2 — upskilling
 
-This adapter cognifies the BAML-extracted ``CAOCourse`` /
+This adapter cognifies the Pydantic v2-extracted ``CAOCourse`` /
 ``Programme`` / ``QQIFetAward`` / ``Apprenticeship`` rows into
 the ``oideachais_university`` Cognee dataset with 8 edge types
 (4 NUI/HEI types + 4 cross-stage bridges):
@@ -77,7 +77,7 @@ async def cognify_university_rows(
     *,
     locale: str = "en",
 ) -> dict[str, Any]:
-    """Cognify a batch of BAML-extracted tertiary education rows.
+    """Cognify a batch of Pydantic v2-extracted tertiary education rows.
 
     Accepts a heterogeneous list of CAOCourse, Programme,
     QQIFetAward, and Apprenticeship rows. The adapter dispatches
@@ -87,7 +87,7 @@ async def cognify_university_rows(
     Parameters
     ----------
     rows
-        A list of dicts. Expected shape is the BAML-extracted
+        A list of dicts. Expected shape is the Pydantic v2-extracted
         row produced by
         ``cianfhoghlaim.dlt.british_isles.ireland.education.stages.university``.
     locale

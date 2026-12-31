@@ -11,7 +11,7 @@
 """Notebook 01 - cross-jurisdiction equivalency map.
 
 Hard-coded Mathematics topic equivalencies across the 8 BI jurisdictions.
-In production this would call the EquivalencyGenerator agent + the BAML
+In production this would call the EquivalencyGenerator agent + the Pydantic v2
 ``ExtractEquivalencies`` function.
 """
 
@@ -28,7 +28,7 @@ def _intro(mo):
         # Cross-Jurisdiction Equivalency Map — gemini_hackathon
 
         Stub notebook showing how Mathematics topics map across the 8 BI jurisdictions.
-        In production the EquivalencyGenerator agent + the BAML ``ExtractEquivalencies``
+        In production the EquivalencyGenerator agent + the Pydantic v2 ``ExtractEquivalencies``
         function populate this data automatically from the per-source LC PDFs.
         """
     )

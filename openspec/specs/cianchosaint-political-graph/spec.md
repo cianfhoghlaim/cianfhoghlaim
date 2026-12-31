@@ -6,7 +6,7 @@
 
 ## Background
 
-The 7 BIPP v2 BAML extraction schemas (per `cianchosaint-bipp-v2-baml-v1`) extract entities + relationships from the 87 leabharlann politics PDFs. These entities + relationships are stored in the political-accountability graph and queried via the cross-source dossier composition.
+The 7 BIPP v2 Pydantic v2 Structured Output extraction schemas (per `cianchosaint-bipp-v2-structured-v1`) extract entities + relationships from the 87 leabharlann politics PDFs. These entities + relationships are stored in the political-accountability graph and queried via the cross-source dossier composition.
 
 ## Requirements
 
@@ -29,7 +29,7 @@ The system SHALL provide a `PoliticalGraphStore` class at `agents/cianchosaint/t
 
 The system SHALL extend the `PoliticalGraphStore.EntityType` enum to include `politician_account` (the entity that holds the per-politician schema) plus 3 adjacent entity types: `advisor`, `funder`, `historical_association`, `wikipedia_archives`.
 
-#### Scenario: The 4 new entity types support the BAML class hierarchy
+#### Scenario: The 4 new entity types support the Pydantic v2 Structured Output class hierarchy
 
 - **WHEN** the operator inspects `agents/cianchosaint/tools/political_graph_store.py`
 - **THEN** `EntityType` SHALL extend to 17 types: `politician`, `donor`, `company`, `agency`, `court`, `event`, `media_outlet`, `trade_union`, `think_tank`, `lobbyist`, `regulator`, `publication`, `source_pdf`, `advisor`, `funder`, `historical_association`, `wikipedia_archives`

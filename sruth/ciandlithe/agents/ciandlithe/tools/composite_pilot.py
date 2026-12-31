@@ -150,7 +150,7 @@ def composite_pilot_tool(
     specs/ciandlithe-composite-pilot-workflow/spec.md, this tool
     cross-references the 7 pilot parties + their leabharlann PDFs
     (read-only context) and returns a structured `CompositePilotDossier`
-    dict (per `baml_src/ciandlithe/case_studies/reform_civil_suit_dossier.baml`).
+    dict (per `schemas_src/ciandlithe/case_studies/reform_civil_suit_dossier.py`).
 
     NEVER submits forms. NEVER exposes non-public individuals without
     manual review.
@@ -204,14 +204,14 @@ def composite_pilot_tool(
         source_pdf_urls.extend(party["companion_pdfs"])
 
     # Generate one CompositePilotDossier per selected party
-    # (in real implementation: each dossier goes through BAML ExtractCompositePilotDossier)
+    # (in real implementation: each dossier goes through Pydantic v2 ExtractCompositePilotDossier)
     dossiers: list[dict[str, Any]] = []
     for party in selected_parties:
         dossier = {
             "case_id": party["party_id"],
             "cohort": party["cohort"],
             "jurisdiction": party["sub_nation"],
-            "court_level": "TRIBUNAL",  # default; BAML extraction will refine
+            "court_level": "TRIBUNAL",  # default; Pydantic v2 extraction will refine
             "parties": [
                 {
                     "party_id": f"{party['party_id']}-claimant",
@@ -234,13 +234,13 @@ def composite_pilot_tool(
             "next_steps": [
                 "Read the leabharlann PDF for full procedural detail",
                 "Identify the relevant court (District / Circuit / High / Tribunal)",
-                "Generate the Statement of Claim / WRC complaint / HSE complaint / PIAB form using the BAML Extract functions",
+                "Generate the Statement of Claim / WRC complaint / HSE complaint / PIAB form using the Pydantic v2 Extract functions",
                 "Manual review by a qualified solicitor or barrister before filing",
             ],
             "osint_ceiling_enforced": True,
             "analyst_review_required": True,
             "source_pdf_urls": [party["leabharlann_pdf"]] + party["companion_pdfs"],
-            "extraction_confidence": 0.0,  # placeholder; BAML extraction populates
+            "extraction_confidence": 0.0,  # placeholder; Pydantic v2 extraction populates
         }
         dossiers.append(dossier)
 

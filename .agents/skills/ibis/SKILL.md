@@ -394,7 +394,7 @@ SUBJECTS = [
     "gaeilge", "english", "computer_science",
 ]
 
-# Read the BAML-extracted curriculum_syllabus table
+# Read the Pydantic v2 + HF Transformers-extracted curriculum_syllabus table
 syllabus = con.table("cianfhoghlaim.leaving_cert.curriculum_syllabus")
 
 # Cross-subject topic-coverage query
@@ -427,7 +427,7 @@ print(df.head(10))
   policy updates.
 - **Cross-linguistic join** — pair the `en` and `ga` partitions
   of the same subject on `module_id` to verify the
-  BAML `ExtractCrossLinguisticConcept` output:
+  Pydantic v2 + HF Transformers `ExtractCrossLinguisticConcept` output:
   ```python
   en = syllabus.filter(_.language == "en", _.subject == "mathematics")
   ga = syllabus.filter(_.language == "ga", _.subject == "mathematics")

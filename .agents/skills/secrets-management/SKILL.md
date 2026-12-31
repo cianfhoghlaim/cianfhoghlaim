@@ -1,6 +1,6 @@
 ---
 name: secrets-management
-description: "Secrets management for the Cianfhoghlaim platform — Infisical + Locket + mise three-way contract. Add/rotate secrets, Locket sidecar pattern, security model (tmpfs, file modes, no-root). Use when adding a new secret, rotating a secret, debugging missing secrets, or wiring a new Locket-enabled stack. **Infisical is the only canonical provider** (1Password migration completed 2026-06; `arm1-oci` server pinned at `v0.167.8`; **docs site no longer publishes conceptual guides — all reference material lives at https://infisical.com/docs/api-reference/endpoints/{provider}/{op}.md discovered via https://infisical.com/docs/llms.txt**). Powers the BIEP secret contract: `infisical://dev-baile/cianfhoghlaim/...`. Self-hosted Crawl4AI `0.9.6` uses `infisical://dev-baile/cianfhoghlaim/crawl4ai-api-token` (or `crawl4ai-jwt-secret`); optional/legacy Firecrawl key uses `infisical://dev-baile/cianfhoghlaim/firecrawl-api-key`. Per-portal credentials for `state-exams-ie`: `infisical://dev-baile/cianfhoghlaim/examinations-ie/{username,password}`."
+description: "Secrets management for the Cianfhoghlaim platform — Infisical + Locket + mise three-way contract. Add/rotate secrets, Locket v0.3.0 sidecar pattern, zero-plaintext agent CLI (`infisical_agent_cli.py`), and security model (`0400` `tmpfs`, folder-scoped Universal Auth, no-root). Use when adding a new secret, rotating keys, debugging missing secrets, or wiring a Locket-enabled stack. **Infisical is the only canonical provider** (`arm1-oci` server pinned at `v0.167.32` at `https://infisical.cianfhoghlaim.ie`; reference material at https://infisical.com/docs/api-reference/endpoints/{provider}/{op}.md via https://infisical.com/docs/llms.txt). Powers the BIEP secret contract: `infisical://dev-baile/cianfhoghlaim/...`."
 ---
 
 # Secrets Management — Infisical + Locket + mise
@@ -237,17 +237,14 @@ infisical secrets delete OPENAI_API_KEY_OLD
   Infisical organisation
 - Root `AGENTS.md` — the bun + uv + turbo monorepo layout
 
-## Verified 2026-06-29 (Wave 2 Agent 93)
+## Verified 2026-12-30 (Infisical v0.167.32 + Locket v0.3.0 + Zero-Plaintext Agent CLI)
 
-- **Server / CLI pin:** `bonneagar/stacks/infisical/compose.yaml` pins **`infisical/infisical:v0.167.8`**. (Historically Wave 2 verified CLI `v0.161.9` on 2026-06-26; Wave 1's `@infisical/cli@0.41.x` pin is stale.)
-- **OpenAPI Universal Auth login** (v0.161+) accepts `clientId` + `clientSecret` + `organizationSlug` (optional; defaults to identity home org).
-- **OpenAPI Universal Auth attach** defaults: `accessTokenTTL = 2592000` (30 d), `accessTokenMaxTTL = 2592000`, `accessTokenNumUsesLimit = 0` (unlimited), `lockoutEnabled = true`, `lockoutThreshold = 3`, `lockoutDurationSeconds = 300`, `lockoutCounterResetSeconds = 30`, `clientSecretTrustedIps = [0.0.0.0/0, ::/0]`, `accessTokenTrustedIps = [0.0.0.0/0, ::/0]`.
-- **NEW** infisical CLI command: **`infisical export --format dotenv-eval`** (PR #7035, v0.161.9) — switch `bun run secrets:init` consumers to this when available.
-- **NEW** `POST /api/v1/dynamic-secrets/leases/kubernetes` — ephemeral K8s lease per `dynamicSecretName`/`projectSlug`/`environmentSlug`/`namespace`/`ttl`. Pair with `gatewayV2Id` for in-cluster gateways.
-- **REMOVED** documentation reference: `infisical SSH` CLI (#7038). Migrate any `SSH` auth flows to `universal-auth` + a dynamic-secret `ssh` type if available.
-- **NO** first-party Infisical MCP server as of 2026-06-29 — `Link` header advertises `/docs/.well-known/mcp/server-card.json` but the URL returns 404. Wave 1's ref 8.4 in `agent-18-infisical.md` (MCP integration) should be **deleted** until/unless a server card is published.
-- **EU region** is now a 1st-class OpenAPI server: `https://eu.infisical.com`. Cianfhoghlaim's `arm1-oci` self-host does not need to migrate; the EU server is for multi-region SaaS customers only.
-- **`trustPayload: boolean`** is new on `kubernetes-auth/login.md` — only `true` in strictly trusted environments (bypasses audience claim validation).
+- **Server / Shim pins:** `bonneagar/stacks/infisical/compose.yaml` pins **`infisical/infisical:v0.167.32`** (`TELEMETRY_ENABLED=false`, authenticated Redis, `127.0.0.1:8081:8080` behind Pangolin `https://infisical.cianfhoghlaim.ie`). Locket sidecars run **`ghcr.io/cianfhoghlaim/locket-shim:infisical-0.3.0`** rendering `0400` files into RAM `tmpfs` with SHA-256 diffed 300s vault polling and automatic `401` Universal Auth secret reload.
+- **Zero-Plaintext Agent CLI (`scripts/secrets/infisical_agent_cli.py`):**
+  - `mise run secrets:check -- --path=/pangolin` (verifies key presence/version without printing values)
+  - `mise run secrets:mint -- --path=/forgejo --key=WEBHOOK_SECRET --bytes=32` (mints/rotates random secrets server-side with zero stdout/transcript exposure)
+  - `mise run secrets:audit-refs` (verifies all 750+ `infisical://` URIs across `.infisical.env` and `bonneagar/stacks/*/secrets.env`)
+- **MCP Integration (`@infisical/mcp`):** Configured in `.gemini/mcp_config.template.json` via `scripts/mcp/mcp_env_launcher.sh` pointing at `https://infisical.cianfhoghlaim.ie`. Protected control-plane folders (`/pangolin`, `/infisical`, `/pocket-id`, `/komodo`, `/ciandlithe`) are guarded by `PreToolUse` `antigravity_guard.py` against raw `get-secret`/`delete-secret` calls.
 
 ## Resources
 
@@ -295,7 +292,7 @@ project path to `cianfhoghlaim/`):
 | Secret | Purpose |
 |:--|:--|
 | `MOTHERDUCK_TOKEN` | Business-tier PAT for the `md:cianfhoghlaim` DB |
-| `BAML_LLM_API_KEY` | BAML client for `ExtractCurriculumSyllabus` + 4 sibling functions |
+| `Pydantic v2 + HF Transformers_LLM_API_KEY` | Pydantic v2 + HF Transformers client for `ExtractCurriculumSyllabus` + 4 sibling functions |
 | `BGE_M3_MODEL_PATH` | Optional override; defaults to `BAAI/bge-m3` HF cache |
 | `LANCEDB_GARAGE_KEY_ID` | S3 access for the 24+1 LanceDB companion tables |
 | `LANCEDB_GARAGE_SECRET` | S3 secret for the same |
@@ -303,15 +300,15 @@ project path to `cianfhoghlaim/`):
 | `NCCA_SCRAPER_TOKEN` | Optional — DLT source for NCCA PDFs (cached via `stedding/ingest_queue/`) |
 | `SEC_PAST_PAPER_TOKEN` | Optional — DLT source for SEC past papers |
 | `GOV_IE_SCRAPER_TOKEN` | Optional — DLT source for `gov.ie` circulars |
-| `FIRECRAWL_API_KEY` | Fallback scraper for the BAML extraction pipeline |
-| `LANGFUSE_PUBLIC_KEY` + `LANGFUSE_SECRET_KEY` | BIEP trace routing via `baml_client.tracing` |
-| `LITELLM_MASTER_KEY` | The unified LLM gateway (proxies BAML + Langfuse) |
+| `FIRECRAWL_API_KEY` | Fallback scraper for the Pydantic v2 + HF Transformers extraction pipeline |
+| `LANGFUSE_PUBLIC_KEY` + `LANGFUSE_SECRET_KEY` | BIEP trace routing via `schemas_src.tracing` |
+| `LITELLM_MASTER_KEY` | The unified LLM gateway (proxies Pydantic v2 + HF Transformers + Langfuse) |
 
 **Canonical URI form (post-v4):**
 
 ```bash
 infisical://dev-baile/cianfhoghlaim/MOTHERDUCK_TOKEN
-infisical://dev-baile/cianfhoghlaim/BAML_LLM_API_KEY
+infisical://dev-baile/cianfhoghlaim/Pydantic v2 + HF Transformers_LLM_API_KEY
 infisical://dev-baile/cianfhoghlaim/LANCEDB_GARAGE_KEY_ID
 # etc.
 ```
@@ -327,14 +324,14 @@ after the rename to migrate the URI references.
 
 - **6 LC subjects × 2 languages** — Mathematics, Chemistry,
   Geography, Gaeilge, English, Computer Science, each with
-  `en`/`ga` BAML extraction runs under the same
-  `BAML_LLM_API_KEY`.
+  `en`/`ga` Pydantic v2 + HF Transformers extraction runs under the same
+  `Pydantic v2 + HF Transformers_LLM_API_KEY`.
 - **`gov.ie` circulars** — `GOV_IE_SCRAPER_TOKEN` powers the
   7th v1 CocoIndex App (`government_circulars`); the
   `FIRECRAWL_API_KEY` is the fallback when the gov.ie HTML
-  changes break the BAML extraction.
+  changes break the Pydantic v2 + HF Transformers extraction.
 - **Secret rotation cadence** — `MOTHERDUCK_TOKEN` rotates
-  every 90 days; `BAML_LLM_API_KEY` rotates every 30 days;
+  every 90 days; `Pydantic v2 + HF Transformers_LLM_API_KEY` rotates every 30 days;
   `LANCEDB_GARAGE_*` rotates on demand (no fixed cadence).
   All three are managed via the Locket sidecar in
   `bonneagar/stacks/<surface>/sidecar.yaml` (note: the
@@ -350,8 +347,8 @@ Cross-references:
   the 4 Dives that consume `MOTHERDUCK_TOKEN`
 - [`.agents/skills/lancedb/SKILL.md`](../lancedb/SKILL.md) —
   the 24+1 LanceDB tables that consume `LANCEDB_GARAGE_*`
-- [`.agents/skills/baml/SKILL.md`](../baml/SKILL.md) — the 5
-  BIEP extraction functions that consume `BAML_LLM_API_KEY`
+- [`.agents/skills/structured-output/SKILL.md`](../structured-output/SKILL.md) — the 5
+  BIEP extraction functions that consume `Pydantic v2 + HF Transformers_LLM_API_KEY`
 - [`.agents/skills/change-detection/SKILL.md`](../change-detection/SKILL.md) —
   the sensors that use `GOV_IE_SCRAPER_TOKEN` + `FIRECRAWL_API_KEY`
 

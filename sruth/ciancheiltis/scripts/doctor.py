@@ -9,7 +9,7 @@ or (inside `sruth/ciancheiltis/`):
 Checks enforced:
 1. Zero sibling `sruth/*` imports (`cianchosaint`, `ciandlithe`, `gemini_hackathon`, `tuatha`).
 2. Tier-1-only root `cianfhoghlaim.*` imports
-   (`cianfhoghlaim.{model_registry,dlt_common,baml_shared,fleet,codeolas}`).
+   (`cianfhoghlaim.{model_registry,dlt_common,structured_shared,fleet,codeolas}`).
 3. Licence coherence (`BUSL-1.1` & `CIANCHEILTIS` across `LICENSE`,
    `pyproject.toml`, and `subapp_manifest.yaml`).
 4. No machine-specific `/Users/<name>/` absolute paths.
@@ -36,7 +36,7 @@ EXCLUDED_PARTS = {
     ".mypy_cache",
     ".ruff_cache",
     ".pytest_cache",
-    ".baml_client",
+    ".py_client",
     "stedding",
     "dist",
     "build",
@@ -47,7 +47,7 @@ FORBIDDEN_SIBLINGS = ("cianchosaint", "ciandlithe", "gemini_hackathon", "tuatha"
 ALLOWED_TIER1_PREFIXES = (
     "cianfhoghlaim.model_registry",
     "cianfhoghlaim.dlt_common",
-    "cianfhoghlaim.baml_shared",
+    "cianfhoghlaim.py_shared",
     "cianfhoghlaim.fleet",
     "cianfhoghlaim.codeolas",
 )

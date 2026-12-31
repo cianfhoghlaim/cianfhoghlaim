@@ -289,7 +289,7 @@ and not `bonneagar/stacks/<category>/<name>/`.
   injects Infisical secrets
 - **AND** the Garage S3 (bonneagar/stacks/garage) holds
   the Parquet
-- **AND** the Dagster + LiteLLM + BAML
+- **AND** the Dagster + LiteLLM + Pydantic v2 Structured Output
   (bonneagar/stacks/dagster, litellm, oideachais)
   orchestrate + extract
 - **AND** the Cognee + FalkorDB + LanceDB
@@ -469,7 +469,7 @@ Every openspec capability spec MUST have either a matching `.agents/skills/<spec
 
 ### Requirement: Project to openspec to skill feedback loop
 
-The Cianfhoghlaim platform MUST maintain a formal feedback loop between projects, openspec changes, and skills. (1) When an openspec change is archived, the canonical skill (if any) gets a "Post-archive update" note in its cross-reference table. (2) When a project changes a BAML extraction / DLT source / Dagster asset, the corresponding skill (`baml`, `dlt`, `dagster`) gets a 1-line addition to its "When to use this skill" section. (3) When a project's `STATUS.md` / `REFACTORING.md` / README.md changes, the `data-engineering-pipeline-documentation` skill gets a link to the new content.
+The Cianfhoghlaim platform MUST maintain a formal feedback loop between projects, openspec changes, and skills. (1) When an openspec change is archived, the canonical skill (if any) gets a "Post-archive update" note in its cross-reference table. (2) When a project changes a Pydantic v2 Structured Output extraction / DLT source / Dagster asset, the corresponding skill (`structured-output`, `dlt`, `dagster`) gets a 1-line addition to its "When to use this skill" section. (3) When a project's `STATUS.md` / `REFACTORING.md` / README.md changes, the `data-engineering-pipeline-documentation` skill gets a link to the new content.
 
 #### Scenario: New openspec change updates the canonical skill
 
@@ -488,7 +488,7 @@ Each quadrant's `AGENTS.md` "Related skills" section MUST list only the skills u
 #### Scenario: cianfhoghlaim/AGENTS.md lists 12 cianfhoghlaim-specific skills
 
 - **WHEN** `cianfhoghlaim/AGENTS.md` is read
-- **THEN** the "Related skills" section lists 12+ skills (dagster, dlt, baml, cocoindex, cognee, lancedb, falkordb, duckdb, motherduck, dignified-python, marimo, ccc, cianfhoghlaim-storage, cianfhoghlaim-pipeline, cianfhoghlaim-leabharlann, cianfhoghlaim-baml-schemas, cianfhoghlaim-cognify-knowledge-graph)
+- **THEN** the "Related skills" section lists 12+ skills (dagster, dlt, structured-output, cocoindex, cognee, lancedb, falkordb, duckdb, motherduck, dignified-python, marimo, ccc, cianfhoghlaim-storage, cianfhoghlaim-pipeline, cianfhoghlaim-leabharlann, cianfhoghlaim-structured-schemas, cianfhoghlaim-cognify-knowledge-graph)
 - **AND** does NOT list skills specific to other quadrants (e.g. babylonjs for tuatha, hono for croilar)
 
 #### Scenario: Each archived change points at the canonical skill
@@ -692,7 +692,7 @@ The 4 common Traefik middlewares are `tinyauth@file`,
 
 ### Requirement: Spaces route through the canonical LiteLLM gateway
 
-The Cianfhoghlaim HuggingFace Spaces (`an_scrudu`, `meaisin_cliste`, `cianfhoghlaim`, `anam_tuatha`, `data-engineering`) MUST route every LLM call through the canonical LiteLLM gateway (`http://litellm:4000/v1`) as the primary tier, with the hand-rolled HF Inference 3-tier chain kept as the offline fallback. The gateway is configured in `cianfhoghlaim/baml_src/clients.baml` (the `LitellmClient`) and `cianfhoghlaim/foinse/litellm_config.yaml` (the 5-key rotation).
+The Cianfhoghlaim HuggingFace Spaces (`an_scrudu`, `meaisin_cliste`, `cianfhoghlaim`, `anam_tuatha`, `data-engineering`) MUST route every LLM call through the canonical LiteLLM gateway (`http://litellm:4000/v1`) as the primary tier, with the hand-rolled HF Inference 3-tier chain kept as the offline fallback. The gateway is configured in `cianfhoghlaim/schemas_src/clients.py` (the `LitellmClient`) and `cianfhoghlaim/foinse/litellm_config.yaml` (the 5-key rotation).
 
 #### Scenario: Space calls LLM via the gateway
 
@@ -719,7 +719,7 @@ The `spaces/anti-phish/` directory MUST NOT be a public Cianfhoghlaim HuggingFac
 #### Scenario: Re-publishing requires a new openspec change
 
 - **WHEN** the user wants to re-publish the anti-phish work as a public HF Space
-- **THEN** they MUST create a new `modernize-anti-phish-space` openspec change that uses the Cianfhoghlaim canonical stack (LiteLLM gateway + BAML + ccc + Cognee) and does NOT include the personal reflection
+- **THEN** they MUST create a new `modernize-anti-phish-space` openspec change that uses the Cianfhoghlaim canonical stack (LiteLLM gateway + Pydantic v2 Structured Output + ccc + Cognee) and does NOT include the personal reflection
 
 ### Requirement: Priority quick reference section in every Spaces AGENTS.md
 
@@ -1084,7 +1084,7 @@ qdrant, rabbitmq, django, celery, oauth, and LLM-provider keys.
 
 The system SHALL keep every `.agents/skills/` Markdown file aligned with the post-v4 `cianfhoghlaim/` namespace and directory layout. Skill documentation MUST NOT introduce pre-v4 `sruth/<quadrant>/...` path references except in archived point-in-time artifacts outside `.agents/skills/`.
 
-For application code examples, skill documentation SHALL use import paths rooted at `cianfhoghlaim`, `meaisinfhoghlaim`, `tuatha`, or `croilar` as appropriate for the v4 package surface. For filesystem path examples, skill documentation SHALL use the actual v4 homes such as `cianfhoghlaim/dlt/`, `cianfhoghlaim/baml_src/`, `cianfhoghlaim/cocoindex/`, `cianfhoghlaim/orchestration/`, `cianfhoghlaim/agents/`, and `cianfhoghlaim/web/apps/*/`.
+For application code examples, skill documentation SHALL use import paths rooted at `cianfhoghlaim`, `meaisinfhoghlaim`, `tuatha`, or `croilar` as appropriate for the v4 package surface. For filesystem path examples, skill documentation SHALL use the actual v4 homes such as `cianfhoghlaim/dlt/`, `cianfhoghlaim/schemas_src/`, `cianfhoghlaim/cocoindex/`, `cianfhoghlaim/orchestration/`, `cianfhoghlaim/agents/`, and `cianfhoghlaim/web/apps/*/`.
 
 #### Scenario: Skill drift check stays clean
 
@@ -1335,7 +1335,7 @@ The system SHALL have:
 
 1. Valid YAML in `motherduck/flights/config.yaml` (4 BIEP v3 flights
    indented under `flights:` key).
-2. `BIEPV3ExtractStrong` BAML client uses a non-VLM text model
+2. `BIEPV3ExtractStrong` Pydantic v2 Structured Output client uses a non-VLM text model
    (`gemma-3-27b-it`) per the user's audit decision.
 3. `dlt/common/motherduck_snapshots.py` makes real HTTPS POST requests
    to `api.motherduck.com` for snapshot/share/attach (NOT stub dict
@@ -1358,7 +1358,7 @@ The system SHALL have:
 
 #### Scenario: BIEPV3ExtractStrong uses non-VLM text model
 
-- **WHEN** `baml_src/clients_biep_v3.py` is inspected
+- **WHEN** `schemas_src/clients_biep_v3.py` is inspected
 - **THEN** `BIEPV3ExtractStrong` SHALL equal `"gemma-3-27b-it"` (not a VLM model)
 
 #### Scenario: snapshot_database makes a real POST
@@ -1619,7 +1619,7 @@ declared in the proposal.
   `board='aqa'`, `subject='mathematics'`, `qualification_level='gcse'`
 - **AND** a Slack alert posts to `#cianfhoghlaim-biep-v2`
 - **AND** an email alert posts to `cianfhoghlaim-curriculum@cianfhoghlaim.ie`
-- **AND** the re-extraction runs the full Change 3 ensemble (BAML +
+- **AND** the re-extraction runs the full Change 3 ensemble (Pydantic v2 Structured Output +
   Unstract + qwen3-vl-8b + gemma-4-26B-A4B + RAGAS vote)
 
 ### Requirement: Pocket ID + Pangolin + Komodo OIDC wiring MUST be automatable via the bons IaC + the wire-pocketid-pangolin-komodo.sh script

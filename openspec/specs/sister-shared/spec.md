@@ -5,15 +5,15 @@ TBD - created by archiving change 2026-09-13-gemini-hackathon-sister-umbrella-v1
 
 ## Requirements
 
-### Requirement: gemini_hackathon uses `baml_src -> baml_extracts` symlink
+### Requirement: gemini_hackathon uses `schemas_src -> structured_extracts` symlink
 
-The gemini_hackathon repo SHALL carry a `baml_src` symlink pointing
-to the canonical `baml_extracts/` directory (NOT a copy).
+The gemini_hackathon repo SHALL carry a `schemas_src` symlink pointing
+to the canonical `structured_extracts/` directory (NOT a copy).
 
-#### Scenario: baml_src is a symlink
+#### Scenario: schemas_src is a symlink
 
-- **WHEN** an operator runs `ls -la /Users/cianmacandeisigh/dev/gemini_hackathon/baml_src`
-- **THEN** the output MUST show `baml_src -> baml_extracts` (NOT a regular directory)
+- **WHEN** an operator runs `ls -la /Users/cianmacandeisigh/dev/gemini_hackathon/schemas_src`
+- **THEN** the output MUST show `schemas_src -> structured_extracts` (NOT a regular directory)
 
 ### Requirement: gemini_hackathon uses `dlt_pipelines/` not `dlt_sources/`
 

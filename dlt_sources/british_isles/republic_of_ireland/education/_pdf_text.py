@@ -45,7 +45,7 @@ def extract_pdf_text(path: Path, max_chars: int = 50_000) -> str:
         The absolute path to the PDF file.
     max_chars : int
         The maximum number of characters to extract (default 50,000).
-        The BAML functions truncate to 30,000 chars downstream.
+        The Pydantic v2 functions truncate to 30,000 chars downstream.
 
     Returns
     -------

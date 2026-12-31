@@ -20,10 +20,10 @@ from dagster import (
 from orchestration.automation.biep_scheduling import make_yearly_education_automation
 
 try:
-    from baml_client import b
-    BAML_AVAILABLE = True
+    from schemas_src import extractors as b
+    STRUCTURED_EXTRACTORS_AVAILABLE = True
 except ImportError:
-    BAML_AVAILABLE = False
+    STRUCTURED_EXTRACTORS_AVAILABLE = False
     b = None  # type: ignore[assignment]
 
 logger = logging.getLogger(__name__)
@@ -67,19 +67,19 @@ def jersey_documents_ingested(context) -> dict[str, Any]:
 
 @asset(
     group_name=JERSEY_EXTRACTION_GROUP,
-    description="Generic Jersey BAML extraction (BIEP v3).",
+    description="Generic Jersey Pydantic v2 extraction (BIEP v3).",
     automation_condition=make_yearly_education_automation(),
 )
 def jersey_extractions(context) -> dict[str, Any]:
-    if not BAML_AVAILABLE:
+    if not STRUCTURED_EXTRACTORS_AVAILABLE:
         return {"rows_extracted": 0, "ragas_scores": {}}
     from dlt_sources.british_isles._cross.registry_api import query_by_jurisdiction
     subjects = query_by_jurisdiction("jersey")
     counts: dict[str, int] = {}
     ragas_scores: dict[str, float] = {}
     for row in subjects:
-        baml_fn_name = row.baml_function.removeprefix("b.")
-        fn = getattr(b, baml_fn_name, None)
+        structured_fn_name = row.structured_function.removeprefix("b.")
+        fn = getattr(b, structured_fn_name, None)
         if fn is None:
             continue
         counts[row.subject_slug] = counts.get(row.subject_slug, 0) + 1

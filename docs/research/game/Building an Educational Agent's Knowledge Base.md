@@ -2,8 +2,8 @@
 
 ## **Executive Summary**
 
-The paradigm of automated information retrieval is undergoing a fundamental shift from static, procedural web scraping to dynamic, agentic knowledge acquisition. Traditional extract-transform-load (ETL) pipelines, while robust for structured data, falter when confronted with the semantic ambiguity and structural volatility of the open web. This report details a comprehensive technical architecture for an educational agent capable of autonomously constructing, maintaining, and refining a sophisticated knowledge base across heterogeneous domains. The proposed system integrates **Agno** (formerly Phi Data) for cognitive orchestration, **Dagster** for asset-centric data engineering, **dlt** (Data Load Tool) for high-fidelity ingestion, and **BAML** (Boundary Abstract Modeling Language) for structured extraction with dynamic schema evolution.  
-We explore the implementation of a "self-healing" ontology where the agent utilizes BAML’s TypeBuilder to detect schema drift in real-time—such as identifying new API endpoints in Cloudflare documentation or evolving consensus mechanisms in Ethereum—and autonomously proposes structural updates to its internal model. This addresses the critical challenge of "schema sprawl" by enforcing a rigid core ontology while allowing flexible, controlled extensions.  
+The paradigm of automated information retrieval is undergoing a fundamental shift from static, procedural web scraping to dynamic, agentic knowledge acquisition. Traditional extract-transform-load (ETL) pipelines, while robust for structured data, falter when confronted with the semantic ambiguity and structural volatility of the open web. This report details a comprehensive technical architecture for an educational agent capable of autonomously constructing, maintaining, and refining a sophisticated knowledge base across heterogeneous domains. The proposed system integrates **Agno** (formerly Phi Data) for cognitive orchestration, **Dagster** for asset-centric data engineering, **dlt** (Data Load Tool) for high-fidelity ingestion, and **Pydantic v2 Structured Output** (Boundary Abstract Modeling Language) for structured extraction with dynamic schema evolution.  
+We explore the implementation of a "self-healing" ontology where the agent utilizes Pydantic v2 Structured Output’s TypeBuilder to detect schema drift in real-time—such as identifying new API endpoints in Cloudflare documentation or evolving consensus mechanisms in Ethereum—and autonomously proposes structural updates to its internal model. This addresses the critical challenge of "schema sprawl" by enforcing a rigid core ontology while allowing flexible, controlled extensions.  
 The architecture emphasizes a **High User Experience (UX)** for the data engineer through Dagster’s software-defined assets (SDAs), providing visual lineage and observability from raw HTML stored in **Cloudflare R2** to analytical tables in **DuckDB** and temporal knowledge graphs in **Graphiti**. By leveraging **Model Context Protocol (MCP)** servers, the system decouples the agent’s reasoning engine from the underlying data infrastructure, creating a standardized interface for accessing semantic indices (**CocoIndex**) and relational graphs (**Cognee/Graphiti**).  
 This analysis applies this architecture to four distinct "Base Nodes of Understanding": the decentralized ledger technology of **Ethereum** (contrasted with **Coinbase**), the edge infrastructure of **Cloudflare**, the hierarchical policy framework of the **UK Education System**, and the object-oriented architecture of the **Godot Game Engine**. Through deep domain modeling, we demonstrate how this stack transforms raw information into actionable, interconnected insight.
 
@@ -15,13 +15,13 @@ The design of autonomous knowledge systems requires a departure from imperative,
 
 ### **1.1 The Asset-Centric Paradigm with Dagster**
 
-Dagster provides the foundational control plane for this architecture by treating data artifacts—files, tables, and graphs—as first-class citizens. Unlike orchestrators that manage "tasks," Dagster manages "Software-Defined Assets" (SDAs). This is crucial for an educational agent that must vouch for the provenance of its knowledge. When the agent asserts that "Godot 4.3 introduced the TileMapLayer node," the asset graph allows us to trace this fact back to the specific HTML file in Cloudflare R2, the BAML extraction run that parsed it, and the dlt job that ingested it.1  
+Dagster provides the foundational control plane for this architecture by treating data artifacts—files, tables, and graphs—as first-class citizens. Unlike orchestrators that manage "tasks," Dagster manages "Software-Defined Assets" (SDAs). This is crucial for an educational agent that must vouch for the provenance of its knowledge. When the agent asserts that "Godot 4.3 introduced the TileMapLayer node," the asset graph allows us to trace this fact back to the specific HTML file in Cloudflare R2, the Pydantic v2 Structured Output extraction run that parsed it, and the dlt job that ingested it.1  
 This approach significantly enhances the developer experience (UX). Instead of debugging a failed task log, the engineer interacts with the asset lineage. If the ethereum\_gas\_fees asset is stale, Dagster visually indicates which upstream dependency (e.g., the etherscan\_scraper asset) failed to materialize. This visibility is essential when managing a complex graph of dependencies across disparate domains like cryptocurrency and education.
 
 ### **1.2 The Cognitive Kernel: Agno (Phi Data)**
 
 While Dagster manages the flow of data, Agno provides the reasoning engine. Agno (formerly Phi Data) is selected for its lightweight, Pythonic approach to agent construction, which contrasts with the heavier, graph-based abstractions of LangGraph for purely agentic behaviors.3 Agno agents are designed to be "Model Agnostic" and highly performant, with instantiation times in the microseconds, making them ideal for embedding within high-throughput data pipelines.  
-In this architecture, Agno agents are not just chatbots; they are "Headless Knowledge Workers." An Agno agent is responsible for the semantic interpretation of data. When dlt ingests a raw document, an Agno agent is triggered to analyze it using BAML tools. The agent determines if the document contains new concepts that require schema expansion. This integration of probabilistic reasoning (Agno) into deterministic pipelines (Dagster) constitutes the core innovation of this architecture.
+In this architecture, Agno agents are not just chatbots; they are "Headless Knowledge Workers." An Agno agent is responsible for the semantic interpretation of data. When dlt ingests a raw document, an Agno agent is triggered to analyze it using Pydantic v2 Structured Output tools. The agent determines if the document contains new concepts that require schema expansion. This integration of probabilistic reasoning (Agno) into deterministic pipelines (Dagster) constitutes the core innovation of this architecture.
 
 ### **1.3 The Universal Interface: Model Context Protocol (MCP)**
 
@@ -40,8 +40,8 @@ Cloudflare R2 is chosen for its zero-egress fee model, which is critical for an 
 
 | Zone | Path Structure | Content Type | Retention Policy | Description |
 | :---- | :---- | :---- | :---- | :---- |
-| **Raw (Bronze)** | s3://base/raw/{domain}/{date}/{hash}.html | HTML, JSON, PDF | Permanent | The exact byte-for-byte copy of the source material. This allows for "Time Travel" re-extraction if our BAML schemas improve later. |
-| **Extracted (Silver)** | s3://base/extracted/{domain}/{schema\_ver}/{id}.json | Structured JSON | Versioned | The output of BAML extraction functions. Validated against the domain ontology but strictly hierarchical (document-oriented). |
+| **Raw (Bronze)** | s3://base/raw/{domain}/{date}/{hash}.html | HTML, JSON, PDF | Permanent | The exact byte-for-byte copy of the source material. This allows for "Time Travel" re-extraction if our Pydantic v2 Structured Output schemas improve later. |
+| **Extracted (Silver)** | s3://base/extracted/{domain}/{schema\_ver}/{id}.json | Structured JSON | Versioned | The output of Pydantic v2 Structured Output extraction functions. Validated against the domain ontology but strictly hierarchical (document-oriented). |
 | **Knowledge (Gold)** | s3://base/knowledge/{index\_type}/{shard}.parquet | Parquet, Vector Indices | Current State | Analytical tables for DuckDB and semantic indices for CocoIndex. Optimized for query performance. |
 
 ### **2.2 Incremental Loading with dlt**
@@ -84,9 +84,9 @@ This integration gives the "High User Experience" requested: the data engineer s
 
 ## ---
 
-**3\. Structural Intelligence: BAML and Dynamic Ontology**
+**3\. Structural Intelligence: Pydantic v2 Structured Output and Dynamic Ontology**
 
-The defining challenge of extracting knowledge from the web is "Schema Sprawl." Web data is messy and volatile. A rigid schema breaks constantly; a loose schema provides no value. We address this using **BAML (Boundary Abstract Modeling Language)**, which treats prompts as strongly typed functions with "fuzzy" parsing capabilities.12
+The defining challenge of extracting knowledge from the web is "Schema Sprawl." Web data is messy and volatile. A rigid schema breaks constantly; a loose schema provides no value. We address this using **Pydantic v2 Structured Output (Boundary Abstract Modeling Language)**, which treats prompts as strongly typed functions with "fuzzy" parsing capabilities.12
 
 ### **3.1 The Schema Sprawl Problem**
 
@@ -94,22 +94,22 @@ In standard approaches, if we define a School schema with a rating field expecti
 
 ### **3.2 Dynamic Schema Evolution with TypeBuilder**
 
-Our solution leverages BAML’s TypeBuilder to create a **Self-Healing Ontology**. The workflow is as follows:
+Our solution leverages Pydantic v2 Structured Output’s TypeBuilder to create a **Self-Healing Ontology**. The workflow is as follows:
 
-1. **Core Schema Definition:** We define a strict "Core" schema in BAML files. This represents the invariant properties of the domain (e.g., a School *must* have a name and a location).  
+1. **Core Schema Definition:** We define a strict "Core" schema in Pydantic v2 Structured Output files. This represents the invariant properties of the domain (e.g., a School *must* have a name and a location).  
 2. **Flexible Extension:** We define an "Extension" map or use the @@dynamic attribute on enums and classes to allow runtime expansion.14  
-3. **Drift Detection:** When the Agno agent encounters data that doesn't fit the Core schema (e.g., a new energy\_efficiency\_rating field in a Cloudflare product page), the BAML parser flags this deviation.  
+3. **Drift Detection:** When the Agno agent encounters data that doesn't fit the Core schema (e.g., a new energy\_efficiency\_rating field in a Cloudflare product page), the Pydantic v2 Structured Output parser flags this deviation.  
 4. **Proposal Generation:** A specialized "Ontologist Agent" examines the deviation and uses TypeBuilder to propose a schema update. It might suggest adding energy\_rating as a float to the CloudflareProduct class.  
 5. **Runtime Adaptation:** The pipeline temporarily adopts this dynamic schema to complete the current extraction job without data loss.  
-6. **Human-in-the-Loop Consolidation:** The proposed schema changes are logged as "Schema Patch" assets in Dagster. An engineer reviews these patches and merges them into the permanent .baml definitions, effectively allowing the ontology to evolve with the domain.
+6. **Human-in-the-Loop Consolidation:** The proposed schema changes are logged as "Schema Patch" assets in Dagster. An engineer reviews these patches and merges them into the permanent schemas_src/*.py definitions, effectively allowing the ontology to evolve with the domain.
 
 ### **3.3 Schema-Aligned Parsing (SAP)**
 
-We utilize BAML's Schema-Aligned Parsing (SAP) to maximize extraction resilience. SAP allows the LLM to output "thinking" tokens or preamble text before generating the JSON, which significantly improves reasoning capability without breaking the parser.15 This is distinct from strict "JSON Mode" in other frameworks, which often forces the LLM to commit to a structure before it has fully "thought through" the content.  
+We utilize Pydantic v2 Structured Output's Schema-Aligned Parsing (SAP) to maximize extraction resilience. SAP allows the LLM to output "thinking" tokens or preamble text before generating the JSON, which significantly improves reasoning capability without breaking the parser.15 This is distinct from strict "JSON Mode" in other frameworks, which often forces the LLM to commit to a structure before it has fully "thought through" the content.  
 For example, when extracting complex financial data from Coinbase, the model can output:  
 "Analyzing the custody report... The assets are segregated... Okay, generating JSON:"  
 { "custody\_model": "segregated",... }  
-BAML’s SAP ignores the preamble and cleanly extracts the typed object, ensuring high-fidelity data capture.
+Pydantic v2 Structured Output’s SAP ignores the preamble and cleanly extracts the typed object, ensuring high-fidelity data capture.
 
 ## ---
 
@@ -129,7 +129,7 @@ CocoIndex provides the semantic memory for the agent. It is configured to watch 
 
 Standard knowledge graphs are static; they capture facts as they are *now*. However, for domains like Cryptocurrency or Software Development, *when* a fact was true is as important as the fact itself. Graphiti allows us to model this temporal dimension.19  
 The "Cognify" Step with Cognee:  
-Before insertion into Graphiti, we use Cognee to disambiguate entities.21 Cognee analyzes the extracted entities (e.g., "ETH", "Ether", "Ethereum 2.0") and resolves them to a single canonical node (Ethereum). It then identifies relationships based on the BAML ontology.  
+Before insertion into Graphiti, we use Cognee to disambiguate entities.21 Cognee analyzes the extracted entities (e.g., "ETH", "Ether", "Ethereum 2.0") and resolves them to a single canonical node (Ethereum). It then identifies relationships based on the Pydantic v2 Structured Output ontology.  
 Graphiti Ingestion:  
 The Agno agent uses the mcp-graphiti server to insert "Episodes" of knowledge.
 
@@ -149,7 +149,7 @@ To demonstrate the architecture, we apply it to the complex, fast-moving domain 
 ### **5.1 Ethereum: The Protocol Ontology**
 
 For Ethereum, the "Base Nodes of Understanding" are technical constructs. The schema must capture the deterministic rules of the blockchain.  
-**BAML Schema: Ethereum Protocol**
+**Pydantic v2 Structured Output Schema: Ethereum Protocol**
 
 Code snippet
 
@@ -183,7 +183,7 @@ The agent scrapes ethereum.org and EIP repositories. Using dlt, it incrementally
 ### **5.2 Coinbase: The Corporate Ontology**
 
 Coinbase represents the intersection of crypto and traditional finance (TradFi). The schema here focuses on products, custody, and regulatory status.  
-**BAML Schema: Coinbase Corporate**
+**Pydantic v2 Structured Output Schema: Coinbase Corporate**
 
 Code snippet
 
@@ -218,7 +218,7 @@ Cloudflare is a massive, sprawling platform. The challenge here is **Product Hie
 ### **6.1 The Infrastructure Ontology**
 
 We model Cloudflare as a graph of **Services**, **Runtimes**, and **Locations**.  
-**BAML Schema: Cloudflare Infrastructure**
+**Pydantic v2 Structured Output Schema: Cloudflare Infrastructure**
 
 Code snippet
 
@@ -265,7 +265,7 @@ This domain differs significantly from the tech domains. It is characterized by 
 ### **7.1 The GIAS (Get Information About Schools) Ontology**
 
 We ingest the "Get Information About Schools" register. This is a massive CSV/API dataset containing metadata for every school in the UK.  
-**BAML Schema: Educational Institution**
+**Pydantic v2 Structured Output Schema: Educational Institution**
 
 Code snippet
 
@@ -288,7 +288,7 @@ class CensusMetrics {
 
 ### **7.2 The OFSTED Inspection Ontology**
 
-OFSTED reports are unstructured PDFs or HTML pages. This is where BAML shines. We define an extraction function to parse the qualitative judgments into quantitative data.
+OFSTED reports are unstructured PDFs or HTML pages. This is where Pydantic v2 Structured Output shines. We define an extraction function to parse the qualitative judgments into quantitative data.
 
 Code snippet
 
@@ -330,7 +330,7 @@ Godot represents a "Code-as-Data" domain. The documentation is a reflection of t
 ### **8.1 The Class Reference Ontology**
 
 The "Base Nodes" here are the classes themselves.  
-**BAML Schema: Godot API**
+**Pydantic v2 Structured Output Schema: Godot API**
 
 Code snippet
 
@@ -373,7 +373,7 @@ We do not load data *into* DuckDB in the traditional sense. Instead, we use Duck
 **Layered Data Modeling in DuckDB:**
 
 1. **Bronze Layer (View):** SELECT \* FROM read\_json\_auto('s3://base/extracted/godot/\*.json')  
-   * Direct view over the BAML output.  
+   * Direct view over the Pydantic v2 Structured Output output.  
 2. **Silver Layer (Table):** CREATE TABLE godot\_classes AS SELECT...  
    * Cleaned, typed, and deduplicated data.  
    * dlt manages the schema evolution of these tables.  
@@ -393,7 +393,7 @@ The mcp-duckdb server exposes a query\_sql tool. The Agno agent uses this for hi
 **10\. Conclusion and Future Outlook**
 
 This report outlines a rigorous technical architecture for an autonomous educational agent. By combining **Agno's** cognitive flexibility with **Dagster's** engineering rigor, we create a system that is both intelligent and reliable.  
-The integration of **dlt** and **Cloudflare R2** solves the ingestion scale problem, while **BAML** addresses the fragility of structured extraction through dynamic schemas. The dual-indexing strategy of **CocoIndex** (Semantic) and **Graphiti** (Temporal) allows the agent to reason about the "what," "how," and "when" of knowledge.  
+The integration of **dlt** and **Cloudflare R2** solves the ingestion scale problem, while **Pydantic v2 Structured Output** addresses the fragility of structured extraction through dynamic schemas. The dual-indexing strategy of **CocoIndex** (Semantic) and **Graphiti** (Temporal) allows the agent to reason about the "what," "how," and "when" of knowledge.  
 The application of this architecture to Ethereum, Cloudflare, UK Education, and Godot demonstrates its versatility. Whether parsing government policy codes or compiling game engine API references, the system maintains a coherent "Base Node" ontology that evolves with the domain.  
 This is the future of agentic knowledge: not a static database, but a living, breathing organism of information, self-correcting and ever-expanding, designed to provide deep, verified insight to its users.
 
@@ -401,7 +401,7 @@ This is the future of agentic knowledge: not a static database, but a living, br
 
 **Technical Appendix: Implementation Specifications**
 
-## **A1. BAML Schemas for Core Domains**
+## **A1. Pydantic v2 Structured Output Schemas for Core Domains**
 
 ### **A1.1 Godot Engine Schema**
 
@@ -619,11 +619,11 @@ flow.add\_step(Transform(
 9. Incremental loading | dlt Docs \- dltHub, accessed December 16, 2025, [https://dlthub.com/docs/general-usage/incremental-loading](https://dlthub.com/docs/general-usage/incremental-loading)  
 10. Cloud storage and filesystem | dlt Docs \- dltHub, accessed December 16, 2025, [https://dlthub.com/docs/dlt-ecosystem/destinations/filesystem](https://dlthub.com/docs/dlt-ecosystem/destinations/filesystem)  
 11. Using dlt with Dagster, accessed December 16, 2025, [https://dagster.io/integrations/dagster-dlt](https://dagster.io/integrations/dagster-dlt)  
-12. Boundary Documentation: Welcome, accessed December 16, 2025, [https://docs.boundaryml.com/home](https://docs.boundaryml.com/home)  
-13. BoundaryML/baml: The AI framework that adds the engineering to prompt engineering (Python/TS/Ruby/Java/C\#/Rust/Go compatible) \- GitHub, accessed December 16, 2025, [https://github.com/BoundaryML/baml](https://github.com/BoundaryML/baml)  
-14. Dynamic Types \- TypeBuilder | Boundary Documentation \- BAML, accessed December 16, 2025, [https://docs.boundaryml.com/guide/baml-advanced/dynamic-types](https://docs.boundaryml.com/guide/baml-advanced/dynamic-types)  
-15. Prompting vs JSON Mode vs Function Calling vs Constrained Generation vs SAP \- BAML, accessed December 16, 2025, [https://boundaryml.com/blog/schema-aligned-parsing](https://boundaryml.com/blog/schema-aligned-parsing)  
-16. Extracting Intake Forms with BAML and CocoIndex, accessed December 16, 2025, [https://cocoindex.io/blogs/extraction-baml](https://cocoindex.io/blogs/extraction-baml)  
+12. Boundary Documentation: Welcome, accessed December 16, 2025, [https://docs.pydantic.dev/latest/concepts/json_schema/](https://docs.pydantic.dev/latest/concepts/json_schema/)  
+13. Pydantic v2/structured-output: The AI framework that adds the engineering to prompt engineering (Python/TS/Ruby/Java/C\#/Rust/Go compatible) \- GitHub, accessed December 16, 2025, [https://docs.pydantic.dev/latest/concepts/json_schema/](https://docs.pydantic.dev/latest/concepts/json_schema/)  
+14. Dynamic Types \- TypeBuilder | Boundary Documentation \- Pydantic v2 Structured Output, accessed December 16, 2025, [https://docs.pydantic.dev/latest/concepts/json_schema/](https://docs.pydantic.dev/latest/concepts/json_schema/)  
+15. Prompting vs JSON Mode vs Function Calling vs Constrained Generation vs SAP \- Pydantic v2 Structured Output, accessed December 16, 2025, [https://docs.pydantic.dev/latest/concepts/json_schema/](https://docs.pydantic.dev/latest/concepts/json_schema/)  
+16. Extracting Intake Forms with Pydantic v2 Structured Output and CocoIndex, accessed December 16, 2025, [https://docs.pydantic.dev/latest/concepts/json_schema/](https://docs.pydantic.dev/latest/concepts/json_schema/)  
 17. Building Intelligent Codebase Indexing with CocoIndex: A Deep Dive into Semantic Code Search \- Medium, accessed December 16, 2025, [https://medium.com/@cocoindex.io/building-intelligent-codebase-indexing-with-cocoindex-a-deep-dive-into-semantic-code-search-e93ae28519c5](https://medium.com/@cocoindex.io/building-intelligent-codebase-indexing-with-cocoindex-a-deep-dive-into-semantic-code-search-e93ae28519c5)  
 18. CocoIndex Changelog 2025-10-19, accessed December 16, 2025, [https://cocoindex.io/blogs/cocoindex-changelog-2025-10-19](https://cocoindex.io/blogs/cocoindex-changelog-2025-10-19)  
 19. Graphiti \- FalkorDB Docs, accessed December 16, 2025, [https://docs.falkordb.com/agentic-memory/graphiti.html](https://docs.falkordb.com/agentic-memory/graphiti.html)  

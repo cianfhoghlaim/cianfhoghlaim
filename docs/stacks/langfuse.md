@@ -4,7 +4,7 @@
 
 Langfuse v3 is the **LLM observability backbone** for the platform.
 After the `centralise-data-plane` rewrite (2026-07-30) it's a pure
-APPLICATION TIER over the lakehouse data plane — every BAML
+APPLICATION TIER over the lakehouse data plane — every Pydantic v2 + HF Transformers
 extraction run (10+ functions across the per-subject pipelines),
 every CocoIndex embedding generation, every study-asset image
 prompt, and every LLM call from the 12-agent fleet gets a full
@@ -44,7 +44,7 @@ first lakehouse deploy.
 ## Cross-references
 
 - **Ops**: `bonneagar/stacks/langfuse/` (the 6-file GOLD_STANDARD + `compose.dev.yaml`)
-- **Code**: every BAML client uses `@observe(name=...)` per `.agents/skills/agent-observability/SKILL.md`
+- **Code**: every Pydantic v2 + HF Transformers client uses `@observe(name=...)` per `.agents/skills/agent-observability/SKILL.md`
 - **Komodo procedure**: `deploy-langfuse-bunchloch.toml` (3-stage: lakehouse deploy → langfuse deploy → 5 health checks). The arm1-oci variant is at `bonneagar/komodo/procedures/langfuse.toml`.
 - **Pangolin**: `https://langfuse.cianfhoghlaim.ie/api/public/health` (Member role + secure-headers)
 

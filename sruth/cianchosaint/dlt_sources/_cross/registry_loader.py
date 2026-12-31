@@ -59,7 +59,7 @@ logger = logging.getLogger(__name__)
 def load_ireland_subjects() -> list[SubjectRegistryRow]:
     """Load the 64 Ireland Leaving Cert + 18 JC + 16 short courses + 36 CBAs.
 
-    Sourced from `dlt_sources/british_isles/ireland/education/_shared/education_level.baml`
+    Sourced from `dlt_sources/british_isles/ireland/education/_shared/education_level.py`
     (the canonical 64-value `LeavingCertSubject` enum) and the
     `JC_SUBJECTS` + `JC_SHORT_COURSES` lists in
     `dlt_sources/british_isles/ireland/education/junior_cycle.py`.
@@ -82,7 +82,7 @@ def load_ireland_subjects() -> list[SubjectRegistryRow]:
     # Ireland cohorts: 384 LC + 108 JC + 16 short courses + 36 CBAs = 544 total
     rows: list[SubjectRegistryRow] = []
 
-    # Canonical 64 Ireland LC subjects (from education_level.baml)
+    # Canonical 64 Ireland LC subjects (from education_level.py)
     LC_SUBJECTS = [
         ("mathematics", "LC003", "Mathematics", "Matamaitic"),
         ("applied_mathematics", "LC028", "Applied Mathematics", "Matamaitic Fheidhmeach"),
@@ -166,7 +166,7 @@ def load_ireland_subjects() -> list[SubjectRegistryRow]:
                         concept=_concept_for_subject(slug),
                         source_url=f"https://www.ncca.ie/en/senior-cycle/subjects/{slug}",
                         ncca_spec_code=code,
-                        baml_function="b.ExtractCurriculumSyllabus",
+                        extractor_function="b.ExtractCurriculumSyllabus",
                         source="NCCA_OFFICIAL",
                         status="ACTIVE",
                         first_introduced="1967-09" if ql == "hl" else "1995-09",
@@ -212,7 +212,7 @@ def load_ireland_subjects() -> list[SubjectRegistryRow]:
                         concept=_concept_for_subject(slug),
                         source_url=f"https://www.ncca.ie/en/junior-cycle/subjects/{slug}",
                         ncca_spec_code=code,
-                        baml_function="b.ExtractJCCurriculum",
+                        extractor_function="b.ExtractJCCurriculum",
                         source="NCCA_OFFICIAL",
                         status="ACTIVE",
                         first_introduced="2014-09",
@@ -240,7 +240,7 @@ def load_ireland_subjects() -> list[SubjectRegistryRow]:
                 concept="OTHER",
                 source_url=f"https://www.ncca.ie/en/junior-cycle/short-courses/{course}",
                 ncca_spec_code=f"JC-SC-{course[:4].upper()}",
-                baml_function="b.ExtractJCShortCourse",
+                extractor_function="b.ExtractJCShortCourse",
                 source="NCCA_OFFICIAL",
                 status="ACTIVE",
                 first_introduced="2014-09",
@@ -263,7 +263,7 @@ def load_ireland_subjects() -> list[SubjectRegistryRow]:
                     concept=_concept_for_subject(slug),
                     source_url=f"https://www.ncca.ie/en/junior-cycle/cba/{slug}-{cba_idx}",
                     ncca_spec_code=f"{code}-CBA{cba_idx}",
-                    baml_function="b.ExtractCBADescriptor",
+                    extractor_function="b.ExtractCBADescriptor",
                     source="NCCA_OFFICIAL",
                     status="ACTIVE",
                     first_introduced="2017-09",
@@ -366,7 +366,7 @@ def load_england_subjects() -> list[SubjectRegistryRow]:
                     display_name_en=f"GCSE {display_name}",
                     concept=concept,
                     source_url=url_builder(aqa_slug),
-                    baml_function="b.ExtractUKQualSpec",
+                    extractor_function="b.ExtractUKQualSpec",
                     source=board_sources[board],
                     status="ACTIVE",
                     first_introduced="2016-09",
@@ -461,7 +461,7 @@ def _load_subjects_by_jurisdiction(
                         concept="OTHER",
                         source_url=f"https://example.gov/{jurisdiction}/{slug}",
                         ncca_spec_code=code if jurisdiction == "ireland" else None,
-                        baml_function="b.ExtractCurriculumSyllabus",
+                        extractor_function="b.ExtractCurriculumSyllabus",
                         source="NCCA_OFFICIAL" if jurisdiction == "ireland" else "AQA_OFFICIAL",
                         status="ACTIVE",
                         first_introduced="2014-09",

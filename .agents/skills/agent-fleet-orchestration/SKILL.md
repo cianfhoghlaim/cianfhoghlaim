@@ -19,7 +19,7 @@ a single fleet.
 
 ## v7 flattening migration notes (added 2026-07-19)
 
-Per openspec/changes/2026-07-14-fix-foundation-v7-flattening-and-baml-drift-v1:
+Per openspec/changes/2026-07-14-fix-foundation-v7-flattening-and-schema-drift-v1:
 
 - The 12-agent fleet is now under `cianfhoghlaim.meaisinfhoghlaim.agents.*`
   (NOT `cianfhoghlaim.agents.meaisinfhoghlaim.*` which was the pre-v7 layout)
@@ -241,11 +241,11 @@ the new `leabharlann_inbox_*` Dagster assets + the
 `cianfhoghlaim_inbox_messages` LanceDB table:
 
 - `classify_email_thread(thread_id: str) -> EmailClassificationResult`
-  — wraps the BAML `ClassifyEmail` function
+  — wraps the Pydantic v2 + HF Transformers `ClassifyEmail` function
 - `summarise_thread(thread_id: str, max_chars: int = 500) -> str`
-  — wraps BAML `ExtractEmailThread`
+  — wraps Pydantic v2 + HF Transformers `ExtractEmailThread`
 - `link_thread_to_research(thread_id: str, k: int = 5) ->
-  list[ResearchLink]` — wraps BAML `LinkEmailToResearch` against
+  list[ResearchLink]` — wraps Pydantic v2 + HF Transformers `LinkEmailToResearch` against
   the top-k LanceDB neighbours
 - `find_loose_threads(account: str, days_idle_min: int = 7) ->
   list[ThreadSummary]` — queries DuckLake for threads where the
@@ -253,7 +253,7 @@ the new `leabharlann_inbox_*` Dagster assets + the
 
 The agent is **not** registered in this skill's "12-agent registry"
 (it is an oideachais ADK agent, not a meaisínfhoghlaim agent). The
-full pipeline (BAML + Dagster + marimo + cognify + ADK) is
+full pipeline (Pydantic v2 + HF Transformers + Dagster + marimo + cognify + ADK) is
 documented in
 `.agents/skills/google-adk/SKILL.md`.
 
@@ -272,4 +272,4 @@ All three share the unified Gemini 4 (Carbon / Neon / Flash) + Vertex AI Gemini 
 
 ## Migrated from (2026-07-06 spec-and-plans-consolidation)
 
-- `openspec/specs/author-archive-ui-grounding/spec.md` (the BAML `UiType` enum with 10 values: SEARCH_BOX / FORM / DASHBOARD / MAP / LOGIN_WALL / FILE_DOWNLOAD / CAROUSEL / TIMELINE / OTHER / NONE) was deleted on 2026-07-06 by the `2026-07-06-drift-cleanup-and-v4-alignment` change. The UiType enum now lives at `baml/agent_fleet/ui_types.baml` (canonical); UI grounding hints are surfaced by the browser-agent tool calls.
+- `openspec/specs/author-archive-ui-grounding/spec.md` (the Pydantic v2 + HF Transformers `UiType` enum with 10 values: SEARCH_BOX / FORM / DASHBOARD / MAP / LOGIN_WALL / FILE_DOWNLOAD / CAROUSEL / TIMELINE / OTHER / NONE) was deleted on 2026-07-06 by the `2026-07-06-drift-cleanup-and-v4-alignment` change. The UiType enum now lives at `structured-output/agent_fleet/ui_types.py` (canonical); UI grounding hints are surfaced by the browser-agent tool calls.

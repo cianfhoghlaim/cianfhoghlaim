@@ -289,9 +289,9 @@ def _bootstrap_offline_local_lake(local_path: Path) -> Path:
                 char_count BIGINT,
                 fada_count BIGINT,
                 markdown_text VARCHAR,
-                baml_function VARCHAR,
-                baml_status VARCHAR,
-                baml_json VARCHAR,
+                structured_function VARCHAR,
+                structured_status VARCHAR,
+                structured_json VARCHAR,
                 token_usage_json VARCHAR,
                 extracted_at VARCHAR
             );

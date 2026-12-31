@@ -116,7 +116,7 @@ results = await cognee.recall("query", dataset_name="docs-agents")
 | Sample File | Size | Entities | Rel. Clarity | A:C Ratio | Sections | Score |
 |:--|:--|:--|:--|:--|:--|:--|
 | `IRISH_EDUCATION_PLATFORM_BLUEPRINT.md` | 242 lines | 45+ (x402, MCP, UMA, EAS, AgUI, CopilotKit, ERC-20, SBT, Screpall, Pinginn, 7+ LLM models...) | High — explicit "Agent X requests Y from Z" | 80:20 concrete | Clean Part I/II/III headers | **A** |
-| `BAML_COMPREHENSIVE_GUIDE.md` | 1104 lines | 30+ (BAML, BoundaryML, gpt-4o, Resume, MessageType, OpenAI, Anthropic, Gemini...) | Medium — patterns described but edges implicit | 70:30 concrete | Well-structured sections | **A** |
+| `STRUCTURED_OUTPUT_COMPREHENSIVE_GUIDE.md` | 1104 lines | 30+ (Pydantic v2 + HF Transformers, Pydantic v2, gpt-4o, Resume, MessageType, OpenAI, Anthropic, Gemini...) | Medium — patterns described but edges implicit | 70:30 concrete | Well-structured sections | **A** |
 | `BROWSER_AUTOMATION_PLATFORM.md` | 136 lines | 15+ (Browserbase, Smolagents, Firecrawl, CopilotKit) | Low — Parts are distinct summaries, few cross-refs | 60:40 concrete | Part I/II/III but short | **B** |
 | `MCP_COMPREHENSIVE_RESEARCH.md` | 646 lines | 35+ (JSON-RPC 2.0, stdio, HTTP, SSE, Resources, Tools, Prompts, Sampling...) | High — 3-component architecture explicit, 6-layer spec table | 75:25 concrete | Well-structured layers | **A** |
 
@@ -129,7 +129,7 @@ results = await cognee.recall("query", dataset_name="docs-agents")
 | `ARCHITECTURE.md` | 581 lines | 40+ (Forgejo, Dagger, Komodo, Pangolin, 1Password, Pulumi, Ansible...) | High — explicit "tool → purpose" mapping, integration patterns | 75:25 concrete | Clean hierarchical TOC | **A** |
 | `TECH_STACK.md` | 116 lines | 50+ (every line is a tool name) | Low — TOML taxonomy but no edge descriptions | 90:10 concrete | TOML sections, no prose | **B** (high entity density, low relationship clarity) |
 | `knowledge-graph-schema.md` | 428 lines | 25+ (Token, Protocol, Blockchain, properties in YAML) | High — explicit `governance_token`, `chains`, temporal properties | 85:15 concrete | YAML entity definitions, clean sections | **A** |
-| `infrastructure-knowledge-graph.md` | 31 lines | 15+ (DuckLake, Lakekeeper, SQLMesh, dbt, Ibis, Cocoindex, BAML, Cognee, Graphiti) | High — explicit 3-tier architecture, cross-layer dataflow | 60:40 concrete | Short but structured | **A** |
+| `infrastructure-knowledge-graph.md` | 31 lines | 15+ (DuckLake, Lakekeeper, SQLMesh, dbt, Ibis, Cocoindex, Pydantic v2 + HF Transformers, Cognee, Graphiti) | High — explicit 3-tier architecture, cross-layer dataflow | 60:40 concrete | Short but structured | **A** |
 
 **Subtree average:** **A−**. Largest subtree by file count; many files are one-off research notes with lower structure.
 
@@ -137,9 +137,9 @@ results = await cognee.recall("query", dataset_name="docs-agents")
 
 | Sample File | Size | Entities | Rel. Clarity | A:C Ratio | Sections | Score |
 |:--|:--|:--|:--|:--|:--|:--|
-| `ARCHITECTURE.md` | 910 lines | 55+ (DuckLake, Iceberg, RisingWave, Dagster, DLT, SQLMesh, Ibis, LanceDB, Cognee, BAML, Pydantic, Zod...) | High — 6-layer architecture, explicit integration patterns | 80:20 concrete | Deep TOC, 10 major sections | **A** |
-| `DLT_COMPLETE_GUIDE.md` | 788 lines | 30+ (DLT, DuckDB, MotherDuck, SQLMesh, Kafka, BAML, oRPC, Pydantic, marimo...) | High — write dispositions, patterns explicitly linked to use cases | 70:30 concrete | 15-section TOC, clean code blocks | **A** |
-| `knowledge-systems.md` | 7870 lines | 40+ (BAML, Cognee, Graphiti, Feast, Memgraph, FalkorDB...) | High — full Part I/II/III separation by technology | 65:35 concrete | Very deep TOC | **A** |
+| `ARCHITECTURE.md` | 910 lines | 55+ (DuckLake, Iceberg, RisingWave, Dagster, DLT, SQLMesh, Ibis, LanceDB, Cognee, Pydantic v2 + HF Transformers, Pydantic, Zod...) | High — 6-layer architecture, explicit integration patterns | 80:20 concrete | Deep TOC, 10 major sections | **A** |
+| `DLT_COMPLETE_GUIDE.md` | 788 lines | 30+ (DLT, DuckDB, MotherDuck, SQLMesh, Kafka, Pydantic v2 + HF Transformers, oRPC, Pydantic, marimo...) | High — write dispositions, patterns explicitly linked to use cases | 70:30 concrete | 15-section TOC, clean code blocks | **A** |
+| `knowledge-systems.md` | 7870 lines | 40+ (Pydantic v2 + HF Transformers, Cognee, Graphiti, Feast, Memgraph, FalkorDB...) | High — full Part I/II/III separation by technology | 65:35 concrete | Very deep TOC | **A** |
 | `data-architecture.md` | 7739 lines | 25+ (BigQuery, Dagster, DuckDB, MotherDuck, dbt, Evidence, PyPI...) | Medium — some sections are raw README excerpts with less structure | 50:50 mixed | Some sections well-structured, others raw | **B** |
 
 **Subtree average:** **A−**. Very strong overall, but two files are >7000 lines (merged from 20+ sources each) — these are "too big to cognify" in one chunk.
@@ -148,7 +148,7 @@ results = await cognee.recall("query", dataset_name="docs-agents")
 
 | Sample File | Size | Entities | Rel. Clarity | A:C Ratio | Sections | Score |
 |:--|:--|:--|:--|:--|:--|:--|
-| `AI_MEMORY.md` | 875 lines | 35+ (Agno AgentOS, BAML, Cognee, CocoIndex, LanceDB, Memgraph, Neo4j, GraphRAG, MCP...) | High — 3-tier architecture, explicit component roles | 75:25 concrete | Clean sections, tables with Strengths column | **A** |
+| `AI_MEMORY.md` | 875 lines | 35+ (Agno AgentOS, Pydantic v2 + HF Transformers, Cognee, CocoIndex, LanceDB, Memgraph, Neo4j, GraphRAG, MCP...) | High — 3-tier architecture, explicit component roles | 75:25 concrete | Clean sections, tables with Strengths column | **A** |
 | `dual-engine-graph-llm-serving-integration.md` | 296 lines | 20+ (Memgraph, FalkorDB, Graphiti, Cognee, llama-swap, LiteLLM...) | High — explicit dual-engine design, selection matrix | 75:25 concrete | Problem/Solution pattern | **A** |
 | `agent-patterns-reference.md` | 362 lines | 25+ (Google ADK, Agno, Claude Code, Gemini 3, GLM-4.6v, Crawl4AI, Skyvern...) | High — tiered stack, agent type table | 70:30 concrete | Clean section hierarchy | **A** |
 | `fine-tuning-guide.md` | 153 lines | 2+ (mostly redirect stubs) | None — every section is "This content has been merged into..." | 0:100 stubs | Auto-generated merge artifact | **D** |
@@ -283,7 +283,7 @@ A **cognify-clean** document maximizes Cognee's LLM-based entity extraction by m
 |:--|:--|:--|:--|:--|
 | **Data Platform** | `docs-data-eng` | `data_platform_graph.py` | DagsterAsset, DltPipeline, LakehouseTable, CocoIndexFlow, SqlMeshModel, LanceDBIndex | `feeds_into`, `depends_on`, `materializes`, `indexes`, `transforms`, `partitions_by` |
 | **Infrastructure** | `docs-bonneagar` | `infrastructure_graph.py` | KomodoStack, PangolinTunnel, DaggerPipeline, PulumiResource, AnsibleRole, DockerService | `deploys`, `routes_to`, `provisions`, `configures`, `orchestrates` |
-| **Agents & MCP** | `docs-agents` | `agents_graph.py` | McpServer, AgentTool, LlmAgent, BamlSchema, BrowserSession, CopilotKitComponent | `exposes`, `calls`, `routes_to`, `validates_against`, `renders` |
+| **Agents & MCP** | `docs-agents` | `agents_graph.py` | McpServer, AgentTool, LlmAgent, StructuredSchema, BrowserSession, CopilotKitComponent | `exposes`, `calls`, `routes_to`, `validates_against`, `renders` |
 | **ML & AI** | `docs-ml` | `ml_graph.py` | FineTunedModel, TrainingDataset, MlflowExperiment, UnslothConfig, GgufExport, LanceDBCollection | `trained_on`, `evaluated_by`, `exported_to`, `served_by`, `embedded_in` |
 | **Celtic Language** | `docs-teanga` | `celtic_language_graph.py` | LanguageDataset, HuggingFaceModel, GaeltachtBoundary, CensusTable, Gaelscoil, CurriculumSpec | `covers_language`, `aligned_to`, `contains_region`, `enumerates`, `maps_to` |
 | **Web & Frontend** | `docs-web` | `web_graph.py` | TanStackRoute, ConvexQuery, BetterAuthProvider, EffectService, HonoEndpoint, ORpcContract | `protects`, `queries`, `mutates`, `depends_on`, `implements`, `validates` |

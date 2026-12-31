@@ -73,7 +73,7 @@ TARGET_JURISDICTIONS: tuple[str, ...] = (
     "GUERNSEY",
 )
 
-#: Display labels — maps BAML Jurisdiction enum -> human-readable name.
+#: Display labels — maps Pydantic v2 Jurisdiction enum -> human-readable name.
 JURISDICTION_DISPLAY: dict[str, str] = {
     "ENGLAND": "England (AQA / OCR / Pearson)",
     "WALES": "Wales (WJEC / CBAC)",
@@ -197,7 +197,7 @@ def _render_sankey(
 ) -> Any:
     """Build a Plotly Sankey diagram of the source-cell → 7 equivalents flow.
 
-    The link width is proportional to the BAML confidence; the source
+    The link width is proportional to the Pydantic v2 confidence; the source
     cell anchors the left node, the 7 equivalent cells anchor the right
     nodes.
 
@@ -380,7 +380,7 @@ def build_equivalencies_tab() -> None:
         "(NCCA LC CS / AQA GCSE CS / Edexcel GCSE CS / WJEC GCSE CS / "
         "CCEA GCSE CS / SQA National 5 CS / IoM Meanscoil CS / Jersey "
         "/ Guernsey) as a Sankey diagram + a synthesis table.\n\n"
-        "_Sankey link widths are proportional to the BAML "
+        "_Sankey link widths are proportional to the Pydantic v2 "
         "`ExtractCellEquivalencies` confidence._"
     )
     with gr.Row():

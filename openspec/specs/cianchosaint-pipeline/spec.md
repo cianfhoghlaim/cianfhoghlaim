@@ -5,7 +5,7 @@
 `cianchosaint-pipeline` is the umbrella capability for the `cianchosaint`
 repo (the British Isles defence / policing / intelligence-oversight
 open-source data platform). It covers the end-to-end stack from DLT
-ingestion of public official-government sources through BAML
+ingestion of public official-government sources through Pydantic v2 Structured Output
 extraction, CocoIndex v1 embedding, LanceDB + DuckLake + MotherDuck
 storage, to TanStack Start + Convex + AG-UI + CopilotKit per-persona
 dashboards.
@@ -77,13 +77,13 @@ licencees.
 ### Requirement: 4-tier model provider chain
 
 The system SHALL provide a `ModelProviderRouter` module at
-`baml_src/_shared/provider_router.py` that routes every LLM call
+`schemas_src/_shared/provider_router.py` that routes every LLM call
 through a 4-tier fallback chain: (1) Unsloth Studio local API,
 (2) LiteLLM Proxy, (3) MiniMax Token Plan, (4) Gemini API.
 
 #### Scenario: Primary provider is Unsloth Studio
 
-- **WHEN** a BAML extraction function requests an LLM completion
+- **WHEN** a Pydantic v2 Structured Output extraction function requests an LLM completion
 - **THEN** the `ModelProviderRouter` SHALL first attempt the call
   against Unsloth Studio at `http://unsloth-serve:8889/api/v1`
 - **AND** the call SHALL have a 30-second timeout
@@ -150,7 +150,7 @@ Cianfhoghlaim repo:
 5. `dlt_sources/official_media/iom/sources.py` → `dlt_sources/cianchosaint/iom/sources.py`
 6. `dlt_sources/official_media/jsy/sources.py` → `dlt_sources/cianchosaint/jsy/sources.py`
 7. `dlt_sources/official_media/allowlist.py` → `dlt_sources/cianchosaint/common/allowlist.py`
-8. `baml_src/processing/official_media.baml` → `baml_src/cianchosaint/processing/official_media.baml`
+8. `schemas_src/processing/official_media.py` → `schemas_src/cianchosaint/processing/official_media.py`
 
 #### Scenario: Each migrated asset gets the cianchosaint namespace
 
@@ -158,9 +158,9 @@ Cianfhoghlaim repo:
 - **THEN** every migrated `.py` file SHALL have its imports rewritten
   from `from dlt_sources.official_media.X` to
   `from dlt_sources.cianchosaint.X`
-- **AND** every migrated `.baml` file SHALL have its imports rewritten
-  from `from baml_src.processing.X` to
-  `from baml_src.cianchosaint.processing.X`
+- **AND** every migrated `schemas_src/*.py` file SHALL have its imports rewritten
+  from `from schemas_src.processing.X` to
+  `from schemas_src.cianchosaint.processing.X`
 
 #### Scenario: Each migrated asset gets a LICENCE attribution header
 

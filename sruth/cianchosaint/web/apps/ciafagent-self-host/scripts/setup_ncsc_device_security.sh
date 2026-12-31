@@ -20,7 +20,7 @@
 # The script:
 #   1. Detects the host platform.
 #   2. Runs the platform-specific battery of checks.
-#   3. Emits a NCSCConfigStatus BAML record (JSON) on stdout.
+#   3. Emits a NCSCConfigStatus Pydantic v2 record (JSON) on stdout.
 #   4. If status == "compliant", issues a short-lived signed
 #      certificate to .ciafagent-self-host/state/ncsc-cert.pem.
 #
@@ -356,9 +356,9 @@ check_linux_generic() {
 }
 
 # -----------------------------------------------------------------------------
-# BAML record emission
+# Pydantic v2 record emission
 # -----------------------------------------------------------------------------
-emit_baml_status() {
+emit_structured_status() {
   local platform="$1"
   local status="$2"
   local last_verified
@@ -434,7 +434,7 @@ main() {
     linux_generic) check_linux_generic ;;
     *)
       log_error "Unknown platform. Cannot run the NCSC device-security check."
-      emit_baml_status "unknown" "needs_review"
+      emit_structured_status "unknown" "needs_review"
       exit 2
       ;;
   esac
@@ -452,8 +452,8 @@ main() {
     log_error "Many NCSC checks failed. The host is NOT compliant with the official UK government standards."
   fi
 
-  emit_baml_status "${platform}" "${status}" >/dev/null
-  log_info "BAML status record written to ${STATUS_PATH}"
+  emit_structured_status "${platform}" "${status}" >/dev/null
+  log_info "Pydantic v2 status record written to ${STATUS_PATH}"
 
   if [ "${status}" = "non_compliant" ]; then
     log_info "Recommendations:"

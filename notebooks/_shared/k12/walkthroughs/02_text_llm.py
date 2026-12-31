@@ -8,7 +8,7 @@ _phase_status() cell querying DuckLake).
 9-entry text_llm family (minimax-m3 + the 7-tier fallback)
 
 Reference surfaces:
-baml_src/clients.baml + 
+packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py + 
 meaisinfhoghlaim/models/model_registry.py
 
 Run with:
@@ -34,13 +34,13 @@ def _intro() -> None:
         This notebook walks through **9-entry text_llm family (minimax-m3 + the 7-tier fallback)** — what it is, how it works, where the docs live, and how to query the live DuckLake data.
 
         ## Reference surfaces
-\n        - baml_src/clients.baml\n        - meaisinfhoghlaim/models/model_registry.py
+\n        - packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py\n        - meaisinfhoghlaim/models/model_registry.py
 
         See:
         - `openspec/changes/2026-09-23-k12-teacher-student-pipeline-v1/specs/`
         - `openspec/changes/2026-09-23-uog-tertiary-real-data-upgrade-v1/specs/cianfhoghlaim-tertiary-pipeline/spec.md`
         - `.agents/skills/uoa-tertiary-pipeline/SKILL.md`
-        - `baml_src/british_isles/ireland/education/stages/aistear.baml`
+        - `schemas_src/british_isles/ireland/education/stages/aistear.py`
         - `cocoindex_flows/british_isles/ireland/education/_shared.py`
         """
     )

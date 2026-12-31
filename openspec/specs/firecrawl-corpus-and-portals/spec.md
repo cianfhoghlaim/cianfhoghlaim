@@ -78,7 +78,7 @@ The system SHALL provide 3 memory backends over `docs_index` (Graphiti, LanceDB,
 - **AND** the response SHALL include the version-timestamped relationships
 
 #### Scenario: agent asks hybrid question
-- **WHEN** the agent query is "How does BAML ExtractCurriculumSyllabus relate to the CocoIndex _lifespan.py pattern?"
+- **WHEN** the agent query is "How does Pydantic v2 Structured Output ExtractCurriculumSyllabus relate to the CocoIndex _lifespan.py pattern?"
 - **THEN** the router SHALL route to `Cognee` (cross-doc graph)
 - **AND** the response SHALL include the cross-doc relationships
 

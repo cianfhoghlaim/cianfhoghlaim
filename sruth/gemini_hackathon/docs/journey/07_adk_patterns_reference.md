@@ -35,13 +35,13 @@ What it does:
 
 ## Pattern 2 — `Workflow(edges=[(START, ...fn...agent)])`
 
-**Where the Journey uses it**: Level 1's 4-node pipeline (fetch → baml → embed → upsert).
+**Where the Journey uses it**: Level 1's 4-node pipeline (fetch → structured → embed → upsert).
 
 **Source**: `adk2-tutorial/L1_graph_basics/workflow.py`
 
 **Implementation**: `gemini_hackathon/journey/level_1_syllabus_extraction/__init__.py`
 (the `run_level_1()` orchestrator + the 3 function nodes + 1 implicit
-BAML "agent node").
+Pydantic v2 + HF Transformers "agent node").
 
 What it teaches:
 - Function nodes are 0 LLM calls, deterministic, fast
@@ -146,6 +146,6 @@ What it teaches:
 What it teaches:
 - The whole point: function nodes are 0 LLM calls; agent nodes are 1 each.
   Use functions for I/O, math, parsing; use agents only for reasoning.
-- The Journey's Level 1 is the canonical example: 1 BAML agent call
-  (extract_baml) + 3 function nodes (fetch_syllabus_pdf, embed_chunks,
+- The Journey's Level 1 is the canonical example: 1 Pydantic v2 + HF Transformers agent call
+  (extract_structured) + 3 function nodes (fetch_syllabus_pdf, embed_chunks,
   upsert_vector). 1 LLM call total, 3 deterministic steps.

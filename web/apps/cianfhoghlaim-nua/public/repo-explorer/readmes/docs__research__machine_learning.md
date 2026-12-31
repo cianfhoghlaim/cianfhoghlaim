@@ -15,7 +15,7 @@ Agentic web scraping pipeline for multilingual Celtic education resources across
 ┌─────────────────────────────────────────────────────────────────┐
 │                    Perception Layer                              │
 │  Z.ai GLM 4.6v → Visual analysis + multilingual OCR             │
-│  BAML → Schema-driven extraction                                │
+│  Pydantic v2 + HF Transformers → Schema-driven extraction                                │
 │  Language Detection → ISO 639-1 tagging (ga/gd/cy/gv/kw/en)     │
 └─────────────────────────────────────────────────────────────────┘
                               ↓
@@ -55,8 +55,8 @@ scraping_agent/
 │   ├── content_extractor.py # Browserbase + Z.ai extraction
 │   └── language_detector.py # FastText language detection
 ├── schemas/
-│   ├── education.baml       # BAML extraction schemas
-│   └── curriculum.baml      # Curriculum-specific schemas
+│   ├── education.py       # Pydantic v2 + HF Transformers extraction schemas
+│   └── curriculum.py      # Curriculum-specific schemas
 ├── sources/
 │   ├── sample_data/
 │   │   ├── ga/              # Irish samples
@@ -207,47 +207,50 @@ table = db.create_table("documents", data=[
 ])
 ```
 
-## BAML Extraction Schemas
+## Pydantic v2 + HF Transformers Extraction Schemas
 
-Education content extraction uses typed BAML schemas:
+Education content extraction uses typed Pydantic v2 schemas (`schemas_src/`):
 
-```baml
-// schemas/education.baml
-class CurriculumSpecification {
-    title BilingualText
-    subject string
-    level EducationLevel
-    outcomes LearningOutcome[]
-    assessment AssessmentCriteria?
-}
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-class BilingualText {
-    en string?
-    ga string?
-    gd string?
-    cy string?
-    gv string?
-    kw string?
-}
-
-enum EducationLevel {
-    PRIMARY
-    JUNIOR_CYCLE
-    SENIOR_CYCLE
-    NATIONAL_3
-    NATIONAL_4
-    NATIONAL_5
-    HIGHER
-    ADVANCED_HIGHER
-    GCSE
-    A_LEVEL
-}
-
-class LearningOutcome {
-    code string
-    description BilingualText
-    strand string?
-}
+# // schemas/education.py
+# class CurriculumSpecification {
+#     title BilingualText
+#     subject string
+#     level EducationLevel
+#     outcomes LearningOutcome[]
+#     assessment AssessmentCriteria?
+# }
+# 
+# class BilingualText {
+#     en string?
+#     ga string?
+#     gd string?
+#     cy string?
+#     gv string?
+#     kw string?
+# }
+# 
+# enum EducationLevel {
+#     PRIMARY
+#     JUNIOR_CYCLE
+#     SENIOR_CYCLE
+#     NATIONAL_3
+#     NATIONAL_4
+#     NATIONAL_5
+#     HIGHER
+#     ADVANCED_HIGHER
+#     GCSE
+#     A_LEVEL
+# }
+# 
+# class LearningOutcome {
+#     code string
+#     description BilingualText
+#     strand string?
+# }
 ```
 
 ## Configuration
@@ -366,5 +369,5 @@ The pipeline emits metrics to Datadog:
 - [Crawl4AI Documentation](https://crawl4ai.com)
 - [Firecrawl API](https://docs.firecrawl.dev)
 - [Browserbase CDP](https://docs.browserbase.com)
-- [BAML Documentation](https://docs.boundaryml.com)
+- [Pydantic v2 + HF Transformers Documentation](https://docs.pydantic.dev/latest/concepts/json_schema/)
 - [DR-LIB CLARIN Resources](https://www.clarin.ac.uk/article/digital-resources-languages-ireland-and-britain)

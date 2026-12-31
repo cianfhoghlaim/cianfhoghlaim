@@ -21,9 +21,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 # Direct import (bypass gradio __init__)
 import importlib.util
 
-_baml_path = Path(__file__).parent / ".." / "spaces" / "_common" / "social_card.py"
-_baml_path = _baml_path.resolve()
-spec = importlib.util.spec_from_file_location("_social_card", _baml_path)
+_card_path = Path(__file__).parent / ".." / "spaces" / "_common" / "social_card.py"
+_card_path = _card_path.resolve()
+spec = importlib.util.spec_from_file_location("_social_card", _card_path)
 mod = importlib.util.module_from_spec(spec)
 sys.modules["_social_card"] = mod
 spec.loader.exec_module(mod)
@@ -33,7 +33,7 @@ SPACES: list[dict[str, str]] = [
     {
         "name_en": "An Scrudu",
         "name_ga": "An Scriodu",
-        "tagline": "BAML extracts marking schemes from Irish Leaving Cert past papers. Talamh.",
+        "tagline": "Pydantic v2 extracts marking schemes from Irish Leaving Cert past papers. Talamh.",
         "model": "Qwen2.5-7B-Instruct",
         "out": "spaces/an_scrudu/social_card.png",
     },

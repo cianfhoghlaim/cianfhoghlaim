@@ -29,7 +29,7 @@
 | **Phase 3** (build from scratch) | 3.6 | Author the 3 educational agents: `tuatha/agents/educational/{academic_history_agent,celtic_grammar_agent,celtic_morphology_agent}.py` | 3 |
 | **Phase 3** (build from scratch) | 3.7 | Author the media_intel module: `tuatha/agents/media_intel/{__init__,records,classifier,explorer,media_descriptor_agent}.py` | 5 |
 | **Phase 3** (build from scratch) | 3.8 | Author the 4 BIEP hackathon features: `tuatha/hackathon/{marking_grader,adaptive_tutor,equivalency_generator,curriculum_change_sensor}.py` | 4 |
-| **Phase 3** (build from scratch) | 3.9 | Author the BAML surface: `tuatha/baml/{qpack_<subject>,marking_grader,adaptive_tutor,equivalency_table,media_descriptor,clients}.baml` (the 8 subject qpack + 3 hackathon + 1 media_descriptor + 1 clients) | 13 |
+| **Phase 3** (build from scratch) | 3.9 | Author the Pydantic v2 surface: `tuatha/structured/{qpack_<subject>,marking_grader,adaptive_tutor,equivalency_table,media_descriptor,clients}.py` (the 8 subject qpack + 3 hackathon + 1 media_descriptor + 1 clients) | 13 |
 | **Phase 3** (build from scratch) | 3.10 | Author the DLT sources: `tuatha/dlt/{syllabus,past_paper,marking_scheme,formative_item,response_score}/<subject>.py` (14 subjects × 5 categories) | 40 |
 | **Phase 3** (build from scratch) | 3.11 | Author the Dagster asset groups: `tuatha/dagster/{per_subject,hackathon,media_intel}.py` | 3 |
 | **Phase 3** (build from scratch) | 3.12 | Author the CocoIndex v1 Apps: `tuatha/cocoindex/{per_subject,cross_subject}.py` | 2 |
@@ -61,7 +61,7 @@ tuatha/
 ├── docker-compose.yml                   (the local-dev stack)
 ├── tuatha/                                # the canonical Python sub-namespace
 │   ├── __init__.py                      (re-exports: 14 subject agents + 3 educational + 4 hackathon + 1 media_intel + 1 orchestrator + 1 operator + 1 cross_subject)
-│   ├── config.py                         (LiteLLM + Langfuse + Cognee + Letta + BAML clients config)
+│   ├── config.py                         (LiteLLM + Langfuse + Cognee + Letta + Pydantic v2 clients config)
 │   ├── routing.py                        (the SubjectAgentWiring factory + register in AGENT_REGISTRY)
 │   ├── orchestrator.py                   (the TuathaOrchestrator)
 │   ├── operator.py                       (the CianfhoghlaimOperator)
@@ -140,22 +140,22 @@ tuatha/
 │   │       ├── adaptive_tutor.py
 │   │       ├── equivalency_generator.py
 │   │       └── curriculum_change_sensor.py
-│   ├── baml/                             (the consolidated BAML client)
+│   ├── structured/                             (the consolidated Pydantic v2 client)
 │   │   ├── __init__.py
-│   │   ├── qpack_mathematics.baml
-│   │   ├── qpack_applied_mathematics.baml
-│   │   ├── qpack_chemistry.baml
-│   │   ├── qpack_biology.baml
-│   │   ├── qpack_english.baml
-│   │   ├── qpack_gaeilge.baml
-│   │   ├── qpack_geography.baml
-│   │   ├── qpack_history.baml
-│   │   ├── qpack_physics.baml
-│   │   ├── marking_grader.baml
-│   │   ├── adaptive_tutor.baml
-│   │   ├── equivalency_table.baml
-│   │   ├── media_descriptor.baml
-│   │   └── clients.baml
+│   │   ├── qpack_mathematics.py
+│   │   ├── qpack_applied_mathematics.py
+│   │   ├── qpack_chemistry.py
+│   │   ├── qpack_biology.py
+│   │   ├── qpack_english.py
+│   │   ├── qpack_gaeilge.py
+│   │   ├── qpack_geography.py
+│   │   ├── qpack_history.py
+│   │   ├── qpack_physics.py
+│   │   ├── marking_grader.py
+│   │   ├── adaptive_tutor.py
+│   │   ├── equivalency_table.py
+│   │   ├── media_descriptor.py
+│   │   └── clients.py
 │   ├── dlt/                              (the consolidated DLT sources: 14 subjects × 5 categories = 70 + the 3 educational + the 4 hackathon + the media_intel)
 │   │   ├── __init__.py
 │   │   ├── syllabus/<subject>.py
@@ -244,7 +244,7 @@ tuatha/
 | 3.6 | 3 educational agents: `tuatha/agents/educational/{academic_history_agent,celtic_grammar_agent,celtic_morphology_agent}.py` + `__init__.py` |
 | 3.7 | 5 media_intel files: `tuatha/agents/media_intel/{__init__,records,classifier,explorer,media_descriptor_agent}.py` |
 | 3.8 | 4 hackathon features: `tuatha/agents/hackathon/{marking_grader,adaptive_tutor,equivalency_generator,curriculum_change_sensor}.py` + `__init__.py` |
-| 3.9 | 20 BAML files: `tuatha/baml/{qpack_<subject>×14,marking_grader,adaptive_tutor,equivalency_generator,media_descriptor,clients}.baml` |
+| 3.9 | 20 Pydantic v2 files: `tuatha/structured/{qpack_<subject>×14,marking_grader,adaptive_tutor,equivalency_generator,media_descriptor,clients}.py` |
 | 3.10 | 40 DLT sources: `tuatha/dlt/{syllabus,past_paper,marking_scheme,formative_item,response_score}/<subject>.py` |
 | 3.11 | 3 Dagster modules: `tuatha/dagster/{per_subject,hackathon,media_intel}.py` |
 | 3.12 | 4 CocoIndex apps: `tuatha/cocoindex/{per_subject,cross_subject,hackathon,media_intel}.py` |

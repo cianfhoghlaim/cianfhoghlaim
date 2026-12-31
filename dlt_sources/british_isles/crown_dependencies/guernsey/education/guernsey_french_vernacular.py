@@ -142,7 +142,7 @@ def guernsey_french_vernacular_source(
                     "subject_slug": row.subject_slug,
                     "stage": row.stage,
                     "display_name_en": row.display_name_en,
-                    "baml_function": "b.ExtractGuernseyFrenchSubjectSpec",
+                    "structured_function": "b.ExtractGuernseyFrenchSubjectSpec",
                     "language": "fr-gg",
                     "jurisdiction": "guernsey",
                     "subnation_slug": "ggy",

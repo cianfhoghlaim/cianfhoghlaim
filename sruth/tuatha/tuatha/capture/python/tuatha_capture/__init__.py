@@ -7,7 +7,7 @@ Three subcommands:
 
 Both GBA + comic flows honor the shippable=false invariant:
 raw frames live only in the private Pangolin volume; the CocoIndex
-flow re-extracts structured fields via BAML.
+flow re-extracts structured fields via Pydantic v2.
 """
 from __future__ import annotations
 

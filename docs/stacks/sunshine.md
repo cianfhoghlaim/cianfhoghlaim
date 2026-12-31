@@ -11,7 +11,7 @@ Managed via the 6-file GOLD_STANDARD contract: `compose.yaml` + `sidecar.yaml` +
 ## Cross-references
 
 - **Ops**: `bonneagar/stacks/sunshine/` (the 6-file GOLD_STANDARD)
-- **Code**: `cianfhoghlaim/<code-path>` (if any — see the linked Dagster assets / BAML schemas / DLT sources)
+- **Code**: `cianfhoghlaim/<code-path>` (if any — see the linked Dagster assets / Pydantic v2 schemas (`schemas_src/`) / DLT sources)
 - **IaC**: registered in `bonneagar/iac/komodo/deploy-stacks.ts` with tags `host:<host>` + `tier:<tier>`
 - **Pangolin**: `sunshine.aleyum.cianfhoghlaim.ie` (public resource, port ?)
 

@@ -58,7 +58,7 @@ DUCKLAKE_TABLES: tuple[str, ...] = (
 
 @dataclass
 class CultureHeritageClaimChunk:
-    """One embedded chunk of a BAML-extracted `CultureHeritageClaim`."""
+    """One embedded chunk of a Pydantic v2-extracted `CultureHeritageClaim`."""
 
     __coco_memo_type_id__ = "cianfhoghlaim.portfolio.CultureHeritageClaimChunk/v1"
 

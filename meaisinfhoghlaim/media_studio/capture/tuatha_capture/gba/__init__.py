@@ -9,7 +9,7 @@ Reproducibility note: the headless mode produces identical frames for
 identical input state — same save + same input sequence → same output.
 
 shippable=false invariant: the frame PNGs never enter the repo; they live
-in the private Pangolin volume. The BAML extraction in the CocoIndex
+in the private Pangolin volume. The Pydantic v2 extraction in the CocoIndex
 flow re-runs on a downsampled thumb (≤480px).
 """
 from __future__ import annotations

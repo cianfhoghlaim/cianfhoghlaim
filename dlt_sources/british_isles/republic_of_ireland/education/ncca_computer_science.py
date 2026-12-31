@@ -17,7 +17,7 @@ The canonical BIEP v1 pattern (per `9e97ca0ca`):
   destination)
 - Honours `USE_LOCAL_SCRAPES=true` to read from
   `stedding/ingest_queue/ncca/computer_science/`
-- Uses the canonical 3-tier BAML client (`ExtractEn` / `BIEPV3Extract` -> Gemini 4 Neon -> Vertex -> Unsloth Gemma 4)
+- Uses the canonical 3-tier Pydantic v2 client (`ExtractEn` / `BIEPV3Extract` -> Gemini 4 Neon -> Vertex -> Unsloth Gemma 4)
 
 Usage:
 

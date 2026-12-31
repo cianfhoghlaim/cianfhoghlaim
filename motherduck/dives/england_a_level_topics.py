@@ -11,7 +11,7 @@ with RAGAS score histogram.
 Dive name: ``england_a_level_topics``
 DuckLake tables read:
   - ``md:cianfhoghlaim.education.england.a_level.<board>.<subject>.voted_canonical``
-  - ``md:cianfhoghlaim.education.england.a_level.<board>.<subject>.baml_canonical``
+  - ``md:cianfhoghlaim.education.england.a_level.<board>.<subject>.structured_canonical``
   - ``md:cianfhoghlaim.education.england.a_level.<board>.<subject>.qwen3_vl``
   - ``md:cianfhoghlaim.education.england.a_level.<board>.<subject>.gemma4``
   - ``md:cianfhoghlaim.education.england.a_level.<board>.<subject>.unstract_json``
@@ -27,7 +27,7 @@ from typing import Any
 # The 3 England awarding boards
 ENGLAND_BOARDS: tuple[str, ...] = ("aqa", "ocr", "edexcel")
 
-# The 49 A-Level subjects (per baml_src/.../england/education/subject_taxonomy.baml)
+# The 49 A-Level subjects (per schemas_src/.../england/education/subject_taxonomy.py)
 A_LEVEL_SUBJECTS: tuple[str, ...] = (
     "mathematics",
     "further_mathematics",

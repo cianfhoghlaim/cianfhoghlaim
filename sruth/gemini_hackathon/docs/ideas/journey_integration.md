@@ -11,10 +11,10 @@
 
 | Idea doc | Level it informed | How it was absorbed |
 |---|---|---|
-| [AI Syllabus to JSON Schema.md](../ideas/AI Syllabus to JSON Schema.md) | L1 + L5 | The BAML `ExtractCurriculumSyllabus` Python caller (Level 1) + the `EducationAssetRequest` BAML re-call (Level 5) — both follow the "schema-first" discipline this doc argues for |
-| [BAML Schemas for Irish Education.md](../ideas/BAML%20Schemas%20for%20Irish%20Education.md) | L1 + L3 | The per-subject extraction enum discipline + the marking-scheme BAML `ExtractMarkingSchemeGuideline` (Level 3) |
-| [BAML for Syllabus-Driven Data Extraction.md](../ideas/BAML%20for%20Syllabus-Driven%20Data%20Extraction.md) | L1 + L3 | The "BAML as the deterministic semantic bridge" pattern that both levels' agent nodes use |
-| [British Isles Education Map.md](../ideas/British%20Isles%20Education%20Map.md) | L0 | The 8-subnation table (Ireland + England x3 boards + Scotland + Wales + NI + IoM + Jersey + Guernsey) drives Level 0's `SUBNATIONS` dropdown + every downstream level's per-jurisdiction BAML extraction |
+| [AI Syllabus to JSON Schema.md](../ideas/AI Syllabus to JSON Schema.md) | L1 + L5 | The Pydantic v2 + HF Transformers `ExtractCurriculumSyllabus` Python caller (Level 1) + the `EducationAssetRequest` Pydantic v2 + HF Transformers re-call (Level 5) — both follow the "schema-first" discipline this doc argues for |
+| [Pydantic v2 Schemas for Irish Education.md](../ideas/Pydantic v2 + HF Transformers%20Schemas%20for%20Irish%20Education.md) | L1 + L3 | The per-subject extraction enum discipline + the marking-scheme Pydantic v2 + HF Transformers `ExtractMarkingSchemeGuideline` (Level 3) |
+| [Pydantic v2 + HF Transformers for Syllabus-Driven Data Extraction.md](../ideas/Pydantic v2 + HF Transformers%20for%20Syllabus-Driven%20Data%20Extraction.md) | L1 + L3 | The "Pydantic v2 + HF Transformers as the deterministic semantic bridge" pattern that both levels' agent nodes use |
+| [British Isles Education Map.md](../ideas/British%20Isles%20Education%20Map.md) | L0 | The 8-subnation table (Ireland + England x3 boards + Scotland + Wales + NI + IoM + Jersey + Guernsey) drives Level 0's `SUBNATIONS` dropdown + every downstream level's per-jurisdiction Pydantic v2 + HF Transformers extraction |
 | [Agent Development Kit (ADK).md](../ideas/Agent%20Development%20Kit%20(ADK).md) | All | The Spanner-backed ADK agent pattern — adapted to use our Firestore substrate (Phase 6) instead of Spanner. The "Agent + tools + Runner" architecture is identical |
 | [Google ADK with LiteLLM _ liteLLM.md](../ideas/Google%20ADK%20with%20LiteLLM%20_liteLLM.md) | All | Multi-provider model config (Gemini 2.5 Flash default, Gemma on Vertex, Unsloth fallback). The Voyage code's `Agent(model=LiteLlm(model=MODEL))` pattern is what `gemini_hackathon.call_llm` does |
 | [useAgent Hook.md](../ideas/useAgent%20Hook.md) | All | The conceptual basis for the studio's Gradio client-side wiring. Voyage's `useAgent()` from React → our Gradio `.change` + `.click` events (no React/Next.js in this repo, same idea) |
@@ -24,7 +24,7 @@
 | [Visualizing Cognee and Graphiti Graphs.md](../ideas/Visualizing%20Cognee%20and%20Graphiti%20Graphs.md) | L4 (deferred bonus) | The conceptual basis for an optional skill-graph visualisation (`render_skill_graph_html()`) — NOT built into the journey yet but the path is documented for a future workshop |
 | [Agentic Education Platform Development.md](../ideas/Agentic%20Education%20Platform%20Development.md) | L4 + L5 | The ADK 2 architecture sections (Pillar 1/2/3, Memory Bank, hybrid search) — already absorbed by Phase 4 + Phase 6 |
 | [Leaving Certificate Subject Analysis Plan.md](../ideas/Leaving%20Certificate%20Subject%20Analysis%20Plan.md) | L1 + L3 | The NCCA "Strand → Topic → LO" traversal that Level 1's chunking (per-strand) and Level 3's per-criterion grading (per-AO) both honour |
-| [Backend Strategy For Educational Tutoring System.md](../ideas/Backend%20Strategy%20For%20Educational%20Tutoring%20System.md) | All | The overall architectural pattern (BAML + CocoIndex + Cognee + Graphiti) — Journey uses the GCP-first substrate equivalents (Vertex + Firestore + VectorTarget + MasteryLedger) |
+| [Backend Strategy For Educational Tutoring System.md](../ideas/Backend%20Strategy%20For%20Educational%20Tutoring%20System.md) | All | The overall architectural pattern (Pydantic v2 + HF Transformers + CocoIndex + Cognee + Graphiti) — Journey uses the GCP-first substrate equivalents (Vertex + Firestore + VectorTarget + MasteryLedger) |
 
 ## Out of scope — explicitly NOT absorbed (with reason)
 

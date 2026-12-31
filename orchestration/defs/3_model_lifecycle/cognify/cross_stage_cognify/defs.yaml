@@ -2,7 +2,7 @@
 #
 # L3 cognify placeholders. The 5-stage cross-stage cognify + the 3
 # leabharlann cognify + the 3 cross-archive FalkorDB edge rules are
-# emitted by the L2 materials Layer (BAML extraction) and the L4
+# emitted by the L2 materials Layer (Pydantic v2 extraction) and the L4
 # marimo dashboards (cross-stage cognify report). The L3 placeholder
 # exists for lineage visibility.
 #

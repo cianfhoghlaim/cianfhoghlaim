@@ -146,7 +146,7 @@ class UnslothClient:
                 `"local/image/qwen-image-2512"`). Resolved via
                 `MODEL_REGISTRY.resolve("image_gen", role)` by the
                 caller before being passed in.
-            prompt: The image-gen prompt (FIBO template, BAML
+            prompt: The image-gen prompt (FIBO template, Pydantic v2
                 output, etc.).
             size: The OpenAI-style `"<W>x<H>"` size string.
             n: The number of images to generate.

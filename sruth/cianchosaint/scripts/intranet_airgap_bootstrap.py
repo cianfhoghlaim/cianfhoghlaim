@@ -5,7 +5,7 @@
 #   verify-airgap          Verify zero-egress env, Bailo v2 local-only policy, CA bundle & GGUF SHA-256s
 #   validate-overlay       Validate a private intranet_sources_overlay.yaml outside public osint_allowlist.yaml
 #   export-bundle-manifest Emit a JSON/Markdown Bill of Materials for crossing an air-gap / data diode
-#   scaffold-tangent       Generate a self-directed agency tangent kit (OpenSpec + BAML + DLT + Tool + Test)
+#   scaffold-tangent       Generate a self-directed agency tangent kit (OpenSpec + Pydantic v2 + DLT + Tool + Test)
 #
 # Licence: BUSL-1.1 (CIANCHOSAINT edition, per LICENSE.md)
 
@@ -244,7 +244,7 @@ def scaffold_tangent(
         f"openspec/changes/{change_id}/tasks.md": (
             f"# Tasks: {change_id}\n\n"
             "- [ ] 1.1 Populate local `intranet_sources_overlay.yaml` with internal CA-pinned endpoints\n"
-            "- [ ] 1.2 Define BAML extraction fields using local `UnslothGemma4`\n"
+            "- [ ] 1.2 Define Pydantic v2 extraction fields using local `UnslothGemma4`\n"
             "- [ ] 1.3 Wire offline DLT loader & HITL-gated tool\n"
             "- [ ] 1.4 Run pytest and Bailo/Gaffer compliance checks\n"
         ),
@@ -254,8 +254,8 @@ def scaffold_tangent(
             "### Requirement: Zero-Egress Intranet Execution\n"
             f"The `{ag}_{tn}` tangent SHALL execute exclusively on local Sovereign Gemma 4 models under `{clr}` clearance.\n"
         ),
-        f"baml_src/{tn}_extraction.baml": (
-            f"// Intranet tangent BAML schema for {ag.upper()} ({jur}, {clr})\n"
+        f"schemas_src/{tn}_extraction.py": (
+            f"// Intranet tangent Pydantic v2 schema for {ag.upper()} ({jur}, {clr})\n"
             f"class {''.join(p.title() for p in tn.split('_'))}Record {{\n"
             "  case_ref string\n"
             "  nim_grade string\n"

@@ -25,19 +25,19 @@ Per the 2026-08-13-web-monorepo-consolidation-and-agent-integration-v1
 change (Phase 5 - extend DLT sources to all 60 subjects).
 
 This module is the canonical registry that:
-1. Maps each (stage, subject) pair to the canonical BAML extraction
-   function (consumed from the 4 canonical BAML files)
+1. Maps each (stage, subject) pair to the canonical Pydantic v2 extraction
+   function (consumed from the 4 canonical Pydantic v2 files)
 2. Maps each (stage, subject) pair to the canonical CocoIndex embedding
    flow (consumed from the existing Ireland LC factory + the equivalent
    England factory)
 3. Maps each (stage, subject) pair to the canonical PDF directory
 4. Yields the canonical DLT resource rows for the BIEP DuckLake table
 
-The 4 canonical BAML files (added in Phase 4):
-- baml_src/british_isles/ireland/education/lc_extraction/curriculum_syllabus.baml
-- baml_src/british_isles/ireland/education/jc_extraction/canonical_jc_per_subject.baml
-- baml_src/british_isles/england/education/gcse_extraction/canonical_gcse_per_subject.baml
-- baml_src/british_isles/england/education/a_level_extraction/canonical_a_level_per_subject.baml
+The 4 canonical Pydantic v2 files (added in Phase 4):
+- schemas_src/british_isles/ireland/education/lc_extraction/curriculum_syllabus.py
+- schemas_src/british_isles/ireland/education/jc_extraction/canonical_jc_per_subject.py
+- schemas_src/british_isles/england/education/gcse_extraction/canonical_gcse_per_subject.py
+- schemas_src/british_isles/england/education/a_level_extraction/canonical_a_level_per_subject.py
 """
 
 from __future__ import annotations
@@ -113,12 +113,12 @@ JUNIOR_CYCLE_PDF_ROOT = Path(
 
 
 # ============================================================================
-# The canonical BIEP subject → BAML extraction map
+# The canonical BIEP subject → Pydantic v2 extraction map
 # ============================================================================
 
-# Each subject maps to the canonical BAML extraction function
+# Each subject maps to the canonical Pydantic v2 extraction function
 # (the schema-driven codegen pipeline in Phase 7 emits these mappings)
-BIEP_BAML_FUNCTIONS: dict[str, dict[str, str]] = {
+BIEP_EXTRACTOR_FUNCTIONS: dict[str, dict[str, str]] = {
     "lc": {
         subject: f"ExtractCurriculumSyllabus(text, subject='{subject}')"
         for subject in LC_SUBJECTS
@@ -162,7 +162,7 @@ def biep_subject_extraction_runs(
     - pdf_sha256: the PDF hash (deterministic)
     - pdf_size_bytes: the PDF size
     - language: "en" | "ga" | mixed
-    - baml_function: the canonical BAML extraction function (per the 4-stage BAML files)
+    - extractor_function: the canonical Pydantic v2 extraction function (per the 4-stage Pydantic v2 files)
     - status: "pending" | "extracted" | "ragas_consensus"
     - extracted_at: ISO 8601 datetime
     - ragas_consensus_score: 0.0-1.0
@@ -194,7 +194,7 @@ def biep_subject_extraction_runs(
             "pdf_sha256": sha256.hexdigest(),
             "pdf_size_bytes": size_bytes,
             "language": language,
-            "baml_function": BIEP_BAML_FUNCTIONS.get(stage, {}).get(subject, ""),
+            "extractor_function": BIEP_EXTRACTOR_FUNCTIONS.get(stage, {}).get(subject, ""),
             "status": "pending",
             "extracted_at": None,
             "ragas_consensus_score": None,
@@ -284,14 +284,14 @@ def get_biep_stage_summary() -> dict[str, Any]:
             "stage": "lc",
             "subjects": list(LC_SUBJECTS),
             "subject_count": len(LC_SUBJECTS),
-            "baml_source": "baml_src/british_isles/ireland/education/lc_extraction/curriculum_syllabus.baml",
+            "schema_source": "schemas_src/british_isles/ireland/education/lc_extraction/curriculum_syllabus.py",
             "pdf_root": str(PDF_ROOT),
         },
         "jc": {
             "stage": "jc",
             "subjects": list(JC_SUBJECTS),
             "subject_count": len(JC_SUBJECTS),
-            "baml_source": "baml_src/british_isles/ireland/education/jc_extraction/canonical_jc_per_subject.baml",
+            "schema_source": "schemas_src/british_isles/ireland/education/jc_extraction/canonical_jc_per_subject.py",
             "pdf_root": str(JUNIOR_CYCLE_PDF_ROOT),
         },
         "gcse": {
@@ -301,7 +301,7 @@ def get_biep_stage_summary() -> dict[str, Any]:
             "boards": list(BOARDS),
             "board_count": len(BOARDS),
             "per_subject_per_board_count": len(GCSE_SUBJECTS) * len(BOARDS),
-            "baml_source": "baml_src/british_isles/england/education/gcse_extraction/canonical_gcse_per_subject.baml",
+            "schema_source": "schemas_src/british_isles/england/education/gcse_extraction/canonical_gcse_per_subject.py",
             "pdf_root": str(ENGLAND_GCSE_PDF_ROOT),
         },
         "a_level": {
@@ -311,7 +311,7 @@ def get_biep_stage_summary() -> dict[str, Any]:
             "boards": list(BOARDS),
             "board_count": len(BOARDS),
             "per_subject_per_board_count": len(A_LEVEL_SUBJECTS) * len(BOARDS),
-            "baml_source": "baml_src/british_isles/england/education/a_level_extraction/canonical_a_level_per_subject.baml",
+            "schema_source": "schemas_src/british_isles/england/education/a_level_extraction/canonical_a_level_per_subject.py",
             "pdf_root": str(ENGLAND_A_LEVEL_PDF_ROOT),
         },
         "total_subjects": len(LC_SUBJECTS) + len(JC_SUBJECTS) + len(GCSE_SUBJECTS) + len(A_LEVEL_SUBJECTS),

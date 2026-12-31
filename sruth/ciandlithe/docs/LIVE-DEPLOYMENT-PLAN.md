@@ -65,7 +65,7 @@ Per-persona web apps deployed as Cloudflare Workers (TanStack Start on Cloudflar
 
 Each Worker:
 - Reads from the Convex schema (per-persona)
-- Calls the BAML FunctionTools via the 4-tier provider chain
+- Calls the Pydantic v2 + HF Transformers FunctionTools via the 4-tier provider chain
 - Renders the AG-UI chat window + the per-cohort tab
 - Downloads the PDF + JSON dossier to Cloudflare R2
 

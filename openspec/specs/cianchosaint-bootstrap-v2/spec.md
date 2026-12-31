@@ -8,7 +8,7 @@ the contract that cianchosaint is a **standalone iteration** of the
 broader Cianfhoghlaim project — operating independently of
 Cianfhoghlaim at runtime — by documenting the 13 Requirements that
 govern the wholesale-copy + rename + refactor of the relevant
-Cianfhoghlaim assets (DLT sources, BAML schemas, CocoIndex flows,
+Cianfhoghlaim assets (DLT sources, Pydantic v2 Structured Output schemas, CocoIndex flows,
 Google ADK agents, the firecrawl_mcp browser tool client, the web
 app framework, the IaC compose stacks, the agent skills, the CCC
 indexing setup).
@@ -34,7 +34,7 @@ change + the `cianchosaint-agentic-interaction-v1` change):
 - BUSL-compliant OSINT source URL allowlist
 - 8-asset wholesale-migration from Cianfhoghlaim (HMGCC rolling
   window + 5 Crown Dependencies stubs + allowlist classifier +
-  official_media.baml)
+  official_media.py)
 - Per-spec AGENTS.md convention
 - Cross-repo openspec sync documentation
 - BIPP v1 / BIDP v1 / BIIP v1 flagship sub-pipelines
@@ -50,7 +50,7 @@ contract.
 
 ## Requirements
 
-### Requirement: Data platform wholesale-copy (DLT + BAML + CocoIndex)
+### Requirement: Data platform wholesale-copy (DLT + Pydantic v2 Structured Output + CocoIndex)
 
 The system SHALL wholesale-copy the relevant Cianfhoghlaim data
 platform assets into cianchosaint, with the `cianchosaint` namespace
@@ -136,7 +136,7 @@ purpose.
   (`cianchosaint-ga-public/`)
 - **THEN** the app SHALL adopt the per-app `packages/` structure
   (`auth`, `db`, `i18n`, `ui`, `convex`, `config`)
-- **AND** SHALL adopt the per-app `baml_src/` for the BAML client
+- **AND** SHALL adopt the per-app `schemas_src/` for the Pydantic v2 Structured Output client
 - **AND** SHALL adopt the AG-UI + CopilotKit integration pattern
   from leaving-cert
 - **AND** SHALL adopt the Dockerfile + wrangler.toml deployment
@@ -156,8 +156,8 @@ purpose.
 - **THEN** the app SHALL NOT include the LC subject catalog
   components from cianfhoghlaim-leaving-cert
 - **AND** SHALL NOT include the education i18n translations
-- **AND** SHALL NOT include the LC subject BAML client from
-  cianfhoghlaim-leaving-cert/baml_src/ireland/
+- **AND** SHALL NOT include the LC subject Pydantic v2 Structured Output client from
+  cianfhoghlaim-leaving-cert/schemas_src/ireland/
 
 ### Requirement: 7 per-persona web surfaces
 
@@ -214,7 +214,7 @@ defence / policing / intel-overshoot-relevant subset.
 
 - **WHEN** the operator runs `ls .agents/skills/`
 - **THEN** the 25 wholesale-copied skill directories SHALL exist
-  (firecrawl + browser-tools + crawl4ai + baml + cocoindex + motherduck
+  (firecrawl + browser-tools + crawl4ai + structured-output + cocoindex + motherduck
   + dlt + lancedb + litellm + unsloth + google-adk + tanstack-start +
   copilotkit + ag-ui + convex + hono + better-auth + infisical +
   komodo + pangolin + langfuse + mlflow + ragas + opencode + mise +
@@ -230,7 +230,7 @@ the cianchosaint codebase via `.cocoindex_code/`.
 
 - **WHEN** the operator runs `bun run ccc:init`
 - **THEN** `.cocoindex_code/settings.yml` SHALL be created with the
-  whitelist of file extensions (Python, TypeScript, BAML, Markdown,
+  whitelist of file extensions (Python, TypeScript, Pydantic v2 Structured Output, Markdown,
   etc.) and exclude patterns (`.git`, `__pycache__`, `node_modules`,
   `target`, `dist`, `.cocoindex_code`)
 
@@ -241,7 +241,7 @@ the cianchosaint codebase via `.cocoindex_code/`.
 - **THEN** the `.cocoindex_code/guides.yml` SHALL match the query
   against the 12 initial concept guides:
   `openspec-change-search`, `dlt-source-search`,
-  `baml-function-search`, `cocoindex-flow-search`,
+  `structured-output-function-search`, `cocoindex-flow-search`,
   `browser-tool-router-search`, `bipp-v1-policing`,
   `bidp-v1-defence`, `biip-v1-intel-oversight`,
   `firecrawl-corpus-search`, `agent-fleet-search`,

@@ -7,4 +7,4 @@
 
 ## Boundaries & Contracts
 - **No cross-`sruth` imports**: Do not import directly from `sruth/{cianchosaint,ciandlithe,tuatha,gemini_hackathon}`.
-- **Shared Tooling**: Consume OCR/HTR and bilingual alignment workers from root `packages/fleet` (`cianfhoghlaim.fleet`) and `meaisinfhoghlaim/`, and route all LLM/VLM calls through `MODEL_REGISTRY` / `baml_src/celtic/` (Gemini → Vertex AI → Unsloth Gemma 4).
+- **Shared Tooling**: Consume OCR/HTR and bilingual alignment workers from root `packages/fleet` (`cianfhoghlaim.fleet`) and `meaisinfhoghlaim/`, and route all LLM/VLM calls through `MODEL_REGISTRY` / `schemas_src/extractors/ciancheiltis.py` (Gemini → Vertex AI → Unsloth Gemma 4).

@@ -15,18 +15,18 @@
  *   languages: en, ga
  */
 
-import { defineTable } from "convex/server";
-import { v } from "convex/values";
+import { defineTable, v, defineSchema } from "convex/schema";
+import { businessType } from "./business.types";
 
 export const business = defineTable({
-  app: v.literal("cianfhoghlaim"),
+  app: v.literal("oideachais"),
   stage: v.literal("lc"),
   subject: v.literal("business"),
   language: v.union(
     v.literal("en"),
     v.literal("ga"),
   ),
-  // Per-subject BAML-extracted fields:
+  // Per-subject Pydantic v2-extracted fields:
   syllabus_topic_code: v.string(),
   syllabus_topic_title: v.string(),
   learning_outcome_code: v.string(),
@@ -39,11 +39,8 @@ export const business = defineTable({
     v.literal("evaluate"),
     v.literal("create"),
   ),
-  // BAML businessPayload fields (the structured extraction output).
-  // The BAML payload shape is a discriminated union of 4 extraction outputs
-  // and has no generated Convex validator record, so it is stored opaquely.
-  // The compile-time shape is `businessType` in ./business.types.
-  payload: v.any(),
+  // Pydantic v2 businessPayload fields (the structured extraction output):
+  payload: v.object(businessType),
   // Metadata:
   ncca_code: v.string(),
   created_at: v.number(),  // epoch ms

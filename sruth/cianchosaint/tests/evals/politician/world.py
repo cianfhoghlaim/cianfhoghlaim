@@ -39,7 +39,7 @@ FACT_CATEGORIES: tuple[str, ...] = (
 
 @dataclass
 class PoliticianFacts:
-    """The canonical 5-fact-category politician record (per the BAML schema)."""
+    """The canonical 5-fact-category politician record (per the Pydantic v2 schema)."""
 
     canonical_name: str = ""
     party_id: str = ""

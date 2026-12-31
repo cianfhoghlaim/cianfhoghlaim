@@ -14,7 +14,7 @@ the per-subject topic frequency breakdown.
 Dive name: ``ireland_lc_syllabus_topics``
 DuckLake tables read:
   - ``md:cianfhoghlaim.education.ireland.leaving_cycle.<subject>.voted_canonical``
-  - ``md:cianfhoghlaim.education.ireland.leaving_cycle.<subject>.baml_canonical``
+  - ``md:cianfhoghlaim.education.ireland.leaving_cycle.<subject>.structured_canonical``
   - ``md:cianfhoghlaim.education.ireland.leaving_cycle.<subject>.qwen3_vl``
   - ``md:cianfhoghlaim.education.ireland.leaving_cycle.<subject>.gemma4``
   - ``md:cianfhoghlaim.education.ireland.leaving_cycle.<subject>.unstract_json``

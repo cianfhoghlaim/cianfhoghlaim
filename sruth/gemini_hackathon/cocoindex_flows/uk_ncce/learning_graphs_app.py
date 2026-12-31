@@ -99,7 +99,7 @@ def _process_one_artefact(
     Handles both PDFs (via Docling + grid segmentation) and the
     placeholder JSON for the deferred-download curriculum journey (via
     a JSON-to-Markdown lift that preserves the source_url + status
-    fields for downstream BAML extraction).
+    fields for downstream Pydantic v2 extraction).
 
     Returns the output path on success, ``None`` on read failure.
     """

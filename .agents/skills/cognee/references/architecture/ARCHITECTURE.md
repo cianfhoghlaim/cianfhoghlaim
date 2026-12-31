@@ -67,7 +67,7 @@ The cognition pipeline transforms scattered `.md` documentation into a queryable
 - **Output**: Per-operation cost, latency, token usage — critical for tracking cognition pipeline costs
 
 ### CCC (CocoIndex Code) — Codebase Semantic Search
-- **Input**: The entire monorepo source code (Python, TypeScript, BAML, Rust, Go)
+- **Input**: The entire monorepo source code (Python, TypeScript, Pydantic v2 + HF Transformers, Rust, Go)
 - **Processing**: `bun run ccc:index` builds semantic index in `.cocoindex_code/target_sqlite.db`
 - **Output**: `bun run ccc:search "query"` returns ranked code snippets with file paths
 - **MCP**: `ccc mcp` server for agent tool calling

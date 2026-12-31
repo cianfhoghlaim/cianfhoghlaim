@@ -35,8 +35,8 @@ tuples to materialise.
 ## Cianfhoghlaim patterns used
 - ibis (per `.agents/skills/ibis/SKILL.md`) — every query uses
   ``ibis.duckdb.connect()`` (NO raw ``duckdb.connect()``).
-- python (per the BAML client conventions) — the public API is
-  pure-Python so the same module is reusable from BAML
+- python (per the Pydantic v2 client conventions) — the public API is
+  pure-Python so the same module is reusable from Pydantic v2
   ``@function`` definitions.
 
 Reference: openspec/changes/2026-07-27-biep-v3-canonical-registry-v1/
@@ -100,7 +100,7 @@ class SubjectRegistryRow:
     source_url: str | None = None
     ncca_spec_code: str | None = None
 
-    baml_function: str = ""
+    extractor_function: str = ""
     source: str = "USER_SUBMITTED"
     status: str = "ACTIVE"
     first_introduced: str | None = None
@@ -326,7 +326,7 @@ def insert_subject(row: SubjectRegistryRow, conn: Any | None = None) -> None:
             INSERT INTO {full_table}
             (jurisdiction, stage, subject_slug, board, qualification_level,
              language, display_name_en, display_name_local, concept,
-             source_url, ncca_spec_code, baml_function, source, status,
+             source_url, ncca_spec_code, extractor_function, source, status,
              first_introduced, last_verified, notes)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
@@ -334,7 +334,7 @@ def insert_subject(row: SubjectRegistryRow, conn: Any | None = None) -> None:
                 row.jurisdiction, row.stage, row.subject_slug, row.board,
                 row.qualification_level, row.language,
                 row.display_name_en, row.display_name_local, row.concept,
-                row.source_url, row.ncca_spec_code, row.baml_function,
+                row.source_url, row.ncca_spec_code, row.py_function,
                 row.source, row.status, row.first_introduced,
                 row.last_verified, row.notes,
             ],
@@ -358,7 +358,7 @@ def _row_to_dataclass(row: Any) -> SubjectRegistryRow:
         concept=row.get("concept", ""),
         source_url=row.get("source_url"),
         ncca_spec_code=row.get("ncca_spec_code"),
-        baml_function=row.get("baml_function", ""),
+        extractor_function=row.get("extractor_function", ""),
         source=row.get("source", "USER_SUBMITTED"),
         status=row.get("status", "ACTIVE"),
         first_introduced=row.get("first_introduced"),

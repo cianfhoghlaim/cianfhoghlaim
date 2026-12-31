@@ -24,7 +24,7 @@ Tool-specific documentation has been moved to `.claude/skills/`:
 | Tool | Skill Location | Purpose |
 |------|----------------|---------|
 | Agno | `.claude/skills/agno/` | Multi-agent orchestration |
-| BAML | `.claude/skills/baml/` | Structured LLM outputs |
+| Pydantic v2 Structured Output | `.claude/skills/structured-output/` | Structured LLM outputs |
 | Cognee | `.claude/skills/cognee/` | AI memory & knowledge graphs |
 | HuggingFace | `.claude/skills/huggingface/` | Model hub & transformers |
 | LiteLLM | `.claude/skills/litellm/` | Multi-provider LLM gateway |
@@ -49,7 +49,7 @@ The platform uses a layered AI architecture:
    - Vector embeddings
    - Semantic search
 
-4. **Type Safety** (BAML + Pydantic)
+4. **Type Safety** (Pydantic v2 Structured Output + Pydantic)
    - Structured LLM outputs
    - Schema validation
    - Error recovery

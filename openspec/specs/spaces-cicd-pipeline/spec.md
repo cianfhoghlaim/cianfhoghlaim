@@ -63,7 +63,7 @@ to a Hugging Face Space.
 
 ### Requirement: an_scrudu Pydantic schema validation
 
-The `an_scrudu` Space MUST validate every LLM response against the Pydantic schema (PCircularExtraction) before returning the extraction to the UI. The validation MUST accept both the nested BAML shape (post-A1) and the flat legacy shape (pre-A1) for backward compatibility. The Space MUST add `pydantic>=2.5` to `spaces/an_scrudu/requirements.txt`.
+The `an_scrudu` Space MUST validate every LLM response against the Pydantic schema (PCircularExtraction) before returning the extraction to the UI. The validation MUST accept both the nested Pydantic v2 Structured Output shape (post-A1) and the flat legacy shape (pre-A1) for backward compatibility. The Space MUST add `pydantic>=2.5` to `spaces/an_scrudu/requirements.txt`.
 
 #### Scenario: Schema validation fails
 
@@ -127,12 +127,12 @@ The 1 canonical exception:
 
 - `data-engineering/` — the only non-gradio Space (dagster
   + dbt + evidence); consumes `cianfhoghlaim/agents/adk/` +
-  `cianfhoghlaim/baml_src/` directly, not the LiteLLM gateway
+  `cianfhoghlaim/schemas_src/` directly, not the LiteLLM gateway
 
 Each active Space SHALL have the canonical 4-file structure:
 
 - `app.py` — the Gradio app
-- `requirements.txt` — the Gradio + BAML dependencies
+- `requirements.txt` — the Gradio + Pydantic v2 Structured Output dependencies
 - `README.md` — the HF Space README
 - `AGENTS.md` — the developer quick reference
 
@@ -156,7 +156,7 @@ Space-like artefact in the monorepo, before the Celtic AI
 demo suite was built).
 
 The `data-engineering/` Space SHALL consume
-`cianfhoghlaim/agents/adk/` + `cianfhoghlaim/baml_src/` directly
+`cianfhoghlaim/agents/adk/` + `cianfhoghlaim/schemas_src/` directly
 (not the LiteLLM gateway) because it is a data plane (not
 a user-facing demo). The `_common/` bundle SHALL NOT be
 imported by the `data-engineering/` Space (the 5-element
@@ -170,8 +170,8 @@ not applicable to a data plane).
   be present in `data-engineering/app.py` (or the equivalent
   entry point)
 - **AND** the Space SHALL consume `cianfhoghlaim/agents/adk/`
-  + `cianfhoghlaim/baml_src/` directly via the canonical
-  Dagster + BAML patterns
+  + `cianfhoghlaim/schemas_src/` directly via the canonical
+  Dagster + Pydantic v2 Structured Output patterns
 - **AND** the Space SHALL be documented as the canonical
   exception in `spaces/AGENTS.md`
 

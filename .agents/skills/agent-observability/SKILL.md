@@ -237,7 +237,7 @@ For every new agent in the Cianfhoghlaim stack, ensure:
 - `.agents/skills/ragas/SKILL.md` — RAG evaluation
 - `.agents/skills/dagster/SKILL.md` — Dagster asset_check
   integration
-- `.agents/skills/pydantic-ai/SKILL.md` — Pydantic AI + Logfire
+- `.agents/skills/google-adk/SKILL.md` — Google ADK + google-genai + Logfire
   agent framework
 
 ## Dagster Cognee integration
@@ -580,7 +580,7 @@ without structure (use structlog + JSON), no experiment
 tracking (log all training runs), silent agent failures
 (add error tracing to all agents).
 
-See `.agents/skills/{langfuse,mlflow,ragas,pydantic-ai}/SKILL.md`
+See `.agents/skills/{langfuse,mlflow,ragas,google-adk}/SKILL.md`
 for the per-tool deep dives; the 4 critical constraints are
 inlined above, the 6 common mistakes are summarised at the end
 of this file, and the implementation checklist is the
@@ -624,11 +624,11 @@ The Cianfhoghlaim pattern: the RAGAS-as-Dagster-asset-check pattern runs these o
 
 ### Logfire MCP (2026-06)
 
-Pydantic Logfire now ships an MCP server that exposes traces to the agent runtime. Cianfhoghlaim does not yet wire it, but the skill is in `.agents/skills/pydantic-ai/SKILL.md` for future use.
+Pydantic Logfire now ships an MCP server that exposes traces to the agent runtime. Cianfhoghlaim does not yet wire it, but the skill is in `.agents/skills/google-adk/SKILL.md` for future use.
 
 ### Pair this skill with
 
-- `pydantic-ai/SKILL.md` — the agent framework that wires Logfire
+- `google-adk/SKILL.md` — the agent framework that wires Logfire
 - `langfuse/SKILL.md` — the Langfuse detail
 - `mlflow/SKILL.md` — the MLflow detail
 - `ragas/SKILL.md` — the RAGAS detail

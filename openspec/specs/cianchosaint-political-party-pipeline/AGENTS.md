@@ -35,7 +35,7 @@ mise run lint:license
 - `dlt_sources/cianchosaint/political_parties/_base.py` — the `PoliticalPartyPipelineBase` class
 - `dlt_sources/cianchosaint/political_parties/_registry.py` — the cohort registry
 - `dlt_sources/cianchosaint/political_parties/uk/reform_uk.py` ⭐ — the canonical Reform UK pilot source
-- `baml_src/cianchosaint/processing/party.baml` — the shared `ExtractPartyPressRelease` BAML function
+- `schemas_src/cianchosaint/processing/party.py` — the shared `ExtractPartyPressRelease` Pydantic v2 + HF Transformers function
 
 ## Adjacent specs
 
@@ -56,7 +56,7 @@ mise run lint:license
 - `ccc` — for semantic code search across the 24 party DLT sources
 - `openspec` — for the spec change workflow
 - `motherduck` — for the storage layer (uses `md:cianchosaint`)
-- `baml` — for the BAML extraction schemas
+- `structured-output` — for the Pydantic v2 + HF Transformers extraction schemas
 - `cocoindex` — for the CocoIndex v1 App pattern
 
 <!-- generated: 2026-08-23; do not hand-edit -->

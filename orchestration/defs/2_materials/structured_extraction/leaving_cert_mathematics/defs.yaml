@@ -1,0 +1,15 @@
+# defs/2_materials/structured_extraction/leaving_cert_mathematics/defs.yaml
+#
+# L2 CelticMaterialsComponent for the Leaving Cert Mathematics
+# Pydantic v2 extraction (ExtractLeavingCertSyllabus). Partitioned by
+# (cycle, language, subject) with a structured_fidelity check that asserts
+# >= 95% of expected learning outcomes are recovered.
+type: orchestration.components.CelticMaterialsComponent
+attributes:
+  structured_function: b.ExtractLeavingCertSyllabus
+  source_asset: 1_ingestion/curriculum/ie/education
+  partition_strategy: by_cycle
+  asset_check_kind: structured_fidelity
+  subject: mathematics
+  language: en
+  automation_cron: "0 4 * * *"

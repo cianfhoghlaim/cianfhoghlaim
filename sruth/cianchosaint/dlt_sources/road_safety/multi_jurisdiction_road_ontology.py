@@ -86,7 +86,7 @@ def hmgcc_road_forensics_ontology_source():
                 "challenge_code": "CH-2026-001",
                 "requirement_tier": "desirable",
                 "description": "Balanced synthetic training set for tyre classes, illegal modifications, and cross-border plates via Gemini API + FIBO.",
-                "model_stack": "MODEL_REGISTRY(image_gen) + baml_src",
+                "model_stack": "MODEL_REGISTRY(image_gen) + schemas_src",
                 "verification_status": "mapped",
                 "ingested_at": now,
             },

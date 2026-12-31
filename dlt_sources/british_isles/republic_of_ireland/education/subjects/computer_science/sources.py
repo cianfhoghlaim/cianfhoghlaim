@@ -22,8 +22,8 @@ def _pdf_metadata(path: Path) -> dict[str, Any]:
 
 
 @dlt.source(name="computer_science_lc")
-def comp_source(language: str | None = None, use_baml: bool = True) -> list[Any]:
-    return [_comp_syllabus(language, use_baml), _comp_papers(language, use_baml), _comp_marking_schemes(language, use_baml)]
+def comp_source(language: str | None = None, use_structured: bool = True) -> list[Any]:
+    return [_comp_syllabus(language, use_structured), _comp_papers(language, use_structured), _comp_marking_schemes(language, use_structured)]
 
 
 def _list_pdfs(language: str | None) -> list[Path]:
@@ -38,12 +38,12 @@ def _list_pdfs(language: str | None) -> list[Path]:
 
 
 @dlt.resource(name="comp_syllabus", write_disposition="merge", primary_key=["sha256"])
-def _comp_syllabus(language: str | None, use_baml: bool) -> Iterator[dict[str, Any]]:
-    from baml_client import b
+def _comp_syllabus(language: str | None, use_structured: bool) -> Iterator[dict[str, Any]]:
+    from schemas_src import extractors as b
     syllabus_pdfs = [p for p in _list_pdfs(language) if "syllabus" in p.name.lower() or "specification" in p.name.lower() or "LC-" in p.name]
     for pdf in syllabus_pdfs:
         meta = _pdf_metadata(pdf)
-        if not use_baml:
+        if not use_structured:
             yield {**meta, "syllabus": None}
             continue
         text = _pdf_to_text(pdf)
@@ -52,12 +52,12 @@ def _comp_syllabus(language: str | None, use_baml: bool) -> Iterator[dict[str, A
 
 
 @dlt.resource(name="comp_past_papers", write_disposition="merge", primary_key=["sha256"])
-def _comp_papers(language: str | None, use_baml: bool) -> Iterator[dict[str, Any]]:
-    from baml_client import b
+def _comp_papers(language: str | None, use_structured: bool) -> Iterator[dict[str, Any]]:
+    from schemas_src import extractors as b
     paper_pdfs = [p for p in _list_pdfs(language) if any(tag in p.name.upper() for tag in ("ALP", "GLP"))]
     for pdf in paper_pdfs:
         meta = _pdf_metadata(pdf)
-        if not use_baml:
+        if not use_structured:
             yield {**meta, "paper": None}
             continue
         text = _pdf_to_text(pdf)
@@ -66,11 +66,11 @@ def _comp_papers(language: str | None, use_baml: bool) -> Iterator[dict[str, Any
 
 
 @dlt.resource(name="comp_marking_schemes", write_disposition="merge", primary_key=["sha256"])
-def _comp_marking_schemes(language: str | None, use_baml: bool) -> Iterator[dict[str, Any]]:
-    from baml_client import b
+def _comp_marking_schemes(language: str | None, use_structured: bool) -> Iterator[dict[str, Any]]:
+    from schemas_src import extractors as b
     for pdf in _list_pdfs(language):
         meta = _pdf_metadata(pdf)
-        if not use_baml:
+        if not use_structured:
             yield {**meta, "marking_scheme": None}
             continue
         text = _pdf_to_text(pdf)

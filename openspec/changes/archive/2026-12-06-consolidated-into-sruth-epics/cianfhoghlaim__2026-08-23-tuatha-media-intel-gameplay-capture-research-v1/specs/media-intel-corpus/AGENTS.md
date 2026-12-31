@@ -10,7 +10,7 @@
 Load this AGENTS.md when:
 
 - You add or modify a source in the 5-class source registry
-- You write or modify a BAML function in `baml_src/media/`
+- You write or modify a Pydantic v2 + HF Transformers function in `schemas_src/media/`
 - You modify the Firecrawl plan ladder or the per-source
   `firecrawl_plan` declaration
 - You ingest a new external work (comic, prose, animation,
@@ -25,7 +25,7 @@ For platform-wide context, load
 # Validate the spec
 openspec validate 2026-08-23-tuatha-media-intel-and-celtic-elemental-mmo-foundation-v1 --strict
 
-# Run the BAML tests
+# Run the Pydantic v2 + HF Transformers tests
 mise run baml:test
 
 # Run the ccc code search
@@ -38,8 +38,8 @@ python -m media_intel.health_check
 ## Key sources
 
 - `openspec/specs/media-intel-corpus/spec.md` — the canonical spec
-- `baml_src/media/media_descriptor.baml` — the medium-agnostic
-  schema (BAML-as-SSOT)
+- `schemas_src/media/media_descriptor.baml` — the medium-agnostic
+  schema (Pydantic v2 + HF Transformers-as-SSOT)
 - `dlt_sources/media/<class>/<work>/source.yaml` — the
   source-type plugin manifest
 - `agents/meaisinfhoghlaim/firecrawl_mcp/client.py` — the
@@ -82,7 +82,7 @@ python -m media_intel.health_check
 | Skill | When to load |
 |:--|:--|
 | [`centralized-registry`](../.agents/skills/centralized-registry/SKILL.md) | MODEL_REGISTRY + schema + codegen patterns |
-| [`baml`](../.agents/skills/baml/SKILL.md) | BAML extraction patterns + the 8-stage BAML lifecycle |
+| [`baml`](../.agents/skills/baml/SKILL.md) | Pydantic v2 + HF Transformers extraction patterns + the 8-stage Pydantic v2 + HF Transformers lifecycle |
 | [`dlt`](../.agents/skills/dlt/SKILL.md) | DLT source patterns + the `source.yaml` manifest |
 | [`cocoindex`](../.agents/skills/cocoindex/SKILL.md) | CocoIndex v1 App patterns + the `mount_table_target` |
 | [`lancedb`](../.agents/skills/lancedb/SKILL.md) | LanceDB HNSW patterns + the shared `BAAI/bge-m3` embedder |

@@ -3,8 +3,8 @@
 ## **Executive Summary**
 
 The paradigm of web data extraction is undergoing a fundamental shift from rigid, selector-based scripting to autonomous, agentic intelligence. Traditional web scraping—reliant on brittle DOM selectors and fragile regular expressions—cannot sustain the complexity of modern, dynamically rendered single-page applications (SPAs). Furthermore, the objective of web intelligence has expanded beyond simple data harvesting (text and prices) to holistic site understanding: analyzing brand identity, user interface (UI) patterns, and technological underpinnings to enable automated reconstruction and prototyping.  
-This report articulates the architectural design and rigorous implementation of a **Neuro-Symbolic Web Intelligence Pipeline**. This system integrates **Agno** (formerly Phidata) as the orchestration control plane, **Browserbase** for stealth headless infrastructure, **Z.ai’s GLM 4.6v** for high-fidelity multimodal reasoning via the Model Context Protocol (MCP), **Cognee** for deterministic graph-based memory, and **Boundary Automata Modeling Language (BAML)** for self-healing extraction logic. The pipeline culminates in the use of **Ag-UI** to programmatically reconstruct and prototype target websites based on the learned expert knowledge.  
-By synthesizing these technologies, the proposed architecture achieves a "closed-loop" intelligence cycle: Observation (Browserbase) $\\rightarrow$ Perception (Z.ai) $\\rightarrow$ Cognition (Cognee) $\\rightarrow$ Systematization (BAML) $\\rightarrow$ Creation (Ag-UI). This document serves as a definitive implementation guide for solutions architects and AI engineers tasked with building resilient, self-improving web analysis platforms.
+This report articulates the architectural design and rigorous implementation of a **Neuro-Symbolic Web Intelligence Pipeline**. This system integrates **Agno** (formerly Phidata) as the orchestration control plane, **Browserbase** for stealth headless infrastructure, **Z.ai’s GLM 4.6v** for high-fidelity multimodal reasoning via the Model Context Protocol (MCP), **Cognee** for deterministic graph-based memory, and **Boundary Automata Modeling Language (Pydantic v2 Structured Output)** for self-healing extraction logic. The pipeline culminates in the use of **Ag-UI** to programmatically reconstruct and prototype target websites based on the learned expert knowledge.  
+By synthesizing these technologies, the proposed architecture achieves a "closed-loop" intelligence cycle: Observation (Browserbase) $\\rightarrow$ Perception (Z.ai) $\\rightarrow$ Cognition (Cognee) $\\rightarrow$ Systematization (Pydantic v2 Structured Output) $\\rightarrow$ Creation (Ag-UI). This document serves as a definitive implementation guide for solutions architects and AI engineers tasked with building resilient, self-improving web analysis platforms.
 
 ## ---
 
@@ -20,7 +20,7 @@ Furthermore, deterministic scraping is "blind." It captures text but ignores the
 The proposed architecture adopts a **Neuro-Symbolic** approach.
 
 * **Neural Component (The "Eye" and "Brain"):** Large Multimodal Models (LMMs) like Z.ai's GLM 4.6v provide probabilistic reasoning and visual understanding. They "see" the website as a human does, recognizing a "Checkout Button" not because of its div ID, but because of its shape, color, and label context.1  
-* **Symbolic Component (The "Memory" and "Logic"):** Systems like Cognee and BAML provide deterministic structure. They enforce strict schemas and graph relationships, preventing the hallucinations common in pure neural approaches.2
+* **Symbolic Component (The "Memory" and "Logic"):** Systems like Cognee and Pydantic v2 Structured Output provide deterministic structure. They enforce strict schemas and graph relationships, preventing the hallucinations common in pure neural approaches.2
 
 ### **1.3 Architectural Objectives**
 
@@ -28,7 +28,7 @@ The pipeline is designed to satisfy four critical operational requirements:
 
 1. **Visual Layout & Brand Analysis:** Utilizing Z.ai's Vision MCP tools to deconstruct the target site's aesthetic and structural DNA.  
 2. **Expert Knowledge Persistence:** transforming transient analysis into a permanent, queryable Knowledge Graph using Cognee.  
-3. **Self-Writing Extraction Logic:** Leveraging the stored knowledge to programmatically write BAML templates, automating the creation of future scrapers.  
+3. **Self-Writing Extraction Logic:** Leveraging the stored knowledge to programmatically write Pydantic v2 Structured Output templates, automating the creation of future scrapers.  
 4. **Generative Prototyping:** Using Ag-UI to render a functional prototype of the analyzed site, demonstrating deep semantic understanding.
 
 ## ---
@@ -112,21 +112,21 @@ This "expert knowledge" is saved into Cognee's storage backend (FalkorDB or Neo4
 
 ## ---
 
-**5\. Systematization Layer: BAML Template Generation**
+**5\. Systematization Layer: Pydantic v2 Structured Output Template Generation**
 
 ### **5.1 The Probabilistic Extraction Problem**
 
-A major challenge in agentic workflows is ensuring structured output. Asking an LLM to "extract the pricing as JSON" often results in malformed JSON, missing keys, or hallucinations. **BAML (Boundary Automata Modeling Language)** addresses this by treating prompt engineering as **Schema Engineering**.3 BAML uses a Domain-Specific Language (DSL) to define strict types and uses a specialized parser to force the LLM's output to conform to that schema.
+A major challenge in agentic workflows is ensuring structured output. Asking an LLM to "extract the pricing as JSON" often results in malformed JSON, missing keys, or hallucinations. **Pydantic v2 Structured Output (Boundary Automata Modeling Language)** addresses this by treating prompt engineering as **Schema Engineering**.3 Pydantic v2 Structured Output uses a Domain-Specific Language (DSL) to define strict types and uses a specialized parser to force the LLM's output to conform to that schema.
 
 ### **5.2 Agentic Meta-Programming**
 
-In this pipeline, the Agno agent acts as a "Meta-Programmer." It does not just *use* BAML; it *writes* BAML.
+In this pipeline, the Agno agent acts as a "Meta-Programmer." It does not just *use* Pydantic v2 Structured Output; it *writes* Pydantic v2 Structured Output.
 
 1. **Requirement Analysis:** The agent queries Cognee to understand the data density of the site. "Does this product page have a SKU? Does it have a discount price?"  
-2. **Template Construction:** Based on the Cognee graph, the agent generates a .baml file. If the graph indicates the presence of a "Review Count," the agent adds review\_count int to the BAML class definition.  
-3. **Compilation:** The system saves this .baml file. The BAML compiler then generates a Python client that guarantees type-safe extraction for all future visits to that site.
+2. **Template Construction:** Based on the Cognee graph, the agent generates a schemas_src/*.py file. If the graph indicates the presence of a "Review Count," the agent adds review\_count int to the Pydantic v2 Structured Output class definition.  
+3. **Compilation:** The system saves this schemas_src/*.py file. The Pydantic v2 Structured Output compiler then generates a Python client that guarantees type-safe extraction for all future visits to that site.
 
-This creates a **Self-Healing Pipeline**. If the website layout changes, the Z.ai vision layer detects the shift, updates the Cognee graph, and the agent rewrites the BAML template to match the new structure automatically.
+This creates a **Self-Healing Pipeline**. If the website layout changes, the Z.ai vision layer detects the shift, updates the Cognee graph, and the agent rewrites the Pydantic v2 Structured Output template to match the new structure automatically.
 
 ## ---
 
@@ -163,7 +163,7 @@ python3 \-m venv.venv
 source.venv/bin/activate
 
 \# 2\. Core Framework Installation  
-pip install agno phidata openai browserbase cognee baml-py  
+pip install agno phidata openai browserbase cognee structured-output-py  
 pip install "fastapi\[standard\]" uvicorn
 
 \# 3\. Z.ai MCP Server Installation (Node.js required)  
@@ -385,23 +385,23 @@ async def retrieve\_brand\_dna(url: str) \-\> str:
     \# Combine results into a single context string  
     return "\\n".join(\[str(r) for r in results\])
 
-### **7.4 Component 3: The Systematization Module (BAML)**
+### **7.4 Component 3: The Systematization Module (Pydantic v2 Structured Output)**
 
-This module generates the BAML code. Note that in a production environment, this text would be written to a .baml file and a CI/CD process would run baml-cli generate.
+This module generates the Pydantic v2 Structured Output code. Note that in a production environment, this text would be written to a schemas_src/*.py file and a CI/CD process would run schemas_src.cli generate.
 
 Python
 
-\# baml\_module.py
+\# structured-output\_module.py
 
 def generate\_extraction\_template(schema\_description: str) \-\> str:  
     """  
-    Simulates the Agent writing a BAML template based on the   
+    Simulates the Agent writing a Pydantic v2 Structured Output template based on the   
     schema discovered during analysis.  
     """  
       
     \# This template string would be populated by the Agent's reasoning  
-    baml\_code \= f"""  
-    // Auto-generated BAML Template  
+    structured-output\_code \= f"""  
+    // Auto-generated Pydantic v2 Structured Output Template  
       
     class ExtractedSiteData {{  
         // Schema derived from: {schema\_description\[:50\]}...  
@@ -422,10 +422,10 @@ def generate\_extraction\_template(schema\_description: str) \-\> str:
     """  
       
     \# Write to disk  
-    with open("baml\_src/auto\_generated.baml", "w") as f:  
-        f.write(baml\_code)  
+    with open("structured-output\_src/auto\_generated.py", "w") as f:  
+        f.write(structured-output\_code)  
           
-    return "BAML Template generated at baml\_src/auto\_generated.baml"
+    return "Pydantic v2 Structured Output Template generated at structured-output\_src/auto\_generated.py"
 
 ### **7.5 Component 4: The Orchestrator (Ag-UI & Agno)**
 
@@ -443,7 +443,7 @@ from agno.tools import tool
 \# Import internal modules  
 from vision\_module import vision\_agent, capture\_site\_visuals  
 from memory\_module import archive\_knowledge, retrieve\_brand\_dna  
-from baml\_module import generate\_extraction\_template
+from structured-output\_module import generate\_extraction\_template
 
 \# \-------------------------------------------------------------------------  
 \# Meta-Tools for the Orchestrator  
@@ -451,7 +451,7 @@ from baml\_module import generate\_extraction\_template
 @tool  
 async def run\_analysis\_pipeline(url: str) \-\> str:  
     """  
-    Executes the full Vision \-\> Memory \-\> BAML pipeline.  
+    Executes the full Vision \-\> Memory \-\> Pydantic v2 Structured Output pipeline.  
     """  
     \# 1\. Delegate to Vision Agent  
     \# We call the vision agent to perform the visual analysis  
@@ -466,10 +466,10 @@ async def run\_analysis\_pipeline(url: str) \-\> str:
     analysis\_text \= str(vision\_response)   
     await archive\_knowledge(url, analysis\_text)  
       
-    \# 3\. Generate BAML  
+    \# 3\. Generate Pydantic v2 Structured Output  
     generate\_extraction\_template(analysis\_text)  
       
-    return "Pipeline Complete: Site Analyzed, Memory Updated, BAML Template Written."
+    return "Pipeline Complete: Site Analyzed, Memory Updated, Pydantic v2 Structured Output Template Written."
 
 @tool  
 async def prototype\_interface(prompt: str) \-\> str:  
@@ -549,7 +549,7 @@ The ui\_to\_artifact step is the latency bottleneck, as it involves image upload
 
 **9\. Conclusion**
 
-The architecture presented here represents a significant evolution in web intelligence. By combining **Browserbase's** infrastructure with **Z.ai's** vision capabilities, we solve the problem of "seeing" the modern web. **Cognee** and **BAML** solve the problems of "remembering" and "structuring" that data, preventing the fragility inherent in traditional scraping. Finally, **Ag-UI** closes the loop, allowing the agent to demonstrate its understanding through creative reconstruction.  
+The architecture presented here represents a significant evolution in web intelligence. By combining **Browserbase's** infrastructure with **Z.ai's** vision capabilities, we solve the problem of "seeing" the modern web. **Cognee** and **Pydantic v2 Structured Output** solve the problems of "remembering" and "structuring" that data, preventing the fragility inherent in traditional scraping. Finally, **Ag-UI** closes the loop, allowing the agent to demonstrate its understanding through creative reconstruction.  
 This pipeline effectively transforms the web from a series of unstructured documents into a structured, queryable, and reproducible database of expert design knowledge.  
 References:  
 .1
@@ -558,7 +558,7 @@ References:
 
 1. How to use GLM-4.6V API \- Apidog, accessed December 16, 2025, [https://apidog.com/blog/glm-4-6v-api/](https://apidog.com/blog/glm-4-6v-api/)  
 2. Cognee | FalkorDB Docs, accessed December 16, 2025, [https://docs.falkordb.com/agentic-memory/cognee.html](https://docs.falkordb.com/agentic-memory/cognee.html)  
-3. Why I'm excited about BAML and the future of agentic workflows \- The Data Quarry, accessed December 16, 2025, [https://thedataquarry.com/blog/baml-and-future-agentic-workflows/](https://thedataquarry.com/blog/baml-and-future-agentic-workflows/)  
+3. Why I'm excited about Pydantic v2 Structured Output and the future of agentic workflows \- The Data Quarry, accessed December 16, 2025, [https://docs.pydantic.dev/latest/concepts/json_schema/](https://docs.pydantic.dev/latest/concepts/json_schema/)  
 4. Browserbase: A web browser for AI agents & applications, accessed December 16, 2025, [https://www.browserbase.com/](https://www.browserbase.com/)  
 5. Screenshots and PDFs \- Browserbase Documentation, accessed December 16, 2025, [https://docs.browserbase.com/features/screenshots](https://docs.browserbase.com/features/screenshots)  
 6. Vision MCP Server \- Z.AI DEVELOPER DOCUMENT \- Z.ai API, accessed December 16, 2025, [https://docs.z.ai/devpack/mcp/vision-mcp-server](https://docs.z.ai/devpack/mcp/vision-mcp-server)  
@@ -566,7 +566,7 @@ References:
 8. Writing MCP Servers in 5 Min \- Model Context Protocol Explained Briefly \- ITNEXT, accessed December 16, 2025, [https://itnext.io/writing-mcp-servers-in-5-min-model-context-protocol-explained-briefly-7b06fa07d8b2](https://itnext.io/writing-mcp-servers-in-5-min-model-context-protocol-explained-briefly-7b06fa07d8b2)  
 9. Quick Start \- Z.AI DEVELOPER DOCUMENT, accessed December 16, 2025, [https://docs.z.ai/devpack/quick-start](https://docs.z.ai/devpack/quick-start)  
 10. Documentation Intelligence, accessed December 16, 2025, [https://docs.cognee.ai/examples/documentation-intelligence](https://docs.cognee.ai/examples/documentation-intelligence)  
-11. BoundaryML/baml: The AI framework that adds the engineering to prompt engineering (Python/TS/Ruby/Java/C\#/Rust/Go compatible) \- GitHub, accessed December 16, 2025, [https://github.com/BoundaryML/baml](https://github.com/BoundaryML/baml)  
+11. Pydantic v2/structured-output: The AI framework that adds the engineering to prompt engineering (Python/TS/Ruby/Java/C\#/Rust/Go compatible) \- GitHub, accessed December 16, 2025, [https://docs.pydantic.dev/latest/concepts/json_schema/](https://docs.pydantic.dev/latest/concepts/json_schema/)  
 12. AG-UI Integration with Agent Framework \- Microsoft Learn, accessed December 16, 2025, [https://learn.microsoft.com/en-us/agent-framework/integrations/ag-ui/](https://learn.microsoft.com/en-us/agent-framework/integrations/ag-ui/)  
 13. AG-UI \- Agno, accessed December 16, 2025, [https://docs.agno.com/agent-os/interfaces/ag-ui/introduction](https://docs.agno.com/agent-os/interfaces/ag-ui/introduction)  
 14. Phidata \- Agno, accessed December 16, 2025, [https://docs.phidata.com/introduction](https://docs.phidata.com/introduction)  

@@ -176,119 +176,122 @@ def extract_headings(soup) -> list[dict]:
 
 ## Stage 3: LLM-Based Structured Extraction
 
-### BAML Schema for Crypto Documents
+### Pydantic v2 Structured Output Schema for Crypto Documents
 
-```baml
-// baml_src/crypto_document.baml
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-class CryptoDocument {
-  title string
-  doc_type "whitepaper" | "audit" | "research" | "governance" | "risk_report"
-  protocol string
-  summary string @description("2-3 sentence summary of the document")
-
-  // Extracted sections
-  tokenomics Tokenomics?
-  governance Governance?
-  risks Risk[]
-  mechanisms Mechanism[]
-  audit_findings AuditFinding[]
-
-  // Metadata
-  published_date string?
-  authors string[]
-  version string?
-}
-
-class Tokenomics {
-  token_symbol string
-  total_supply string
-  distribution Distribution[]
-  vesting_schedule string?
-  inflation_rate string?
-}
-
-class Distribution {
-  category string @description("e.g., 'Team', 'Treasury', 'Public Sale'")
-  percentage float
-  vesting_period string?
-}
-
-class Governance {
-  model "token_voting" | "multisig" | "council" | "hybrid"
-  voting_token string?
-  quorum_requirement string?
-  timelock_period string?
-  key_powers string[] @description("What can governance change?")
-}
-
-class Risk {
-  category "smart_contract" | "market" | "regulatory" | "custody" | "oracle" | "governance" | "economic"
-  severity "critical" | "high" | "medium" | "low"
-  title string
-  description string
-  mitigation string?
-  likelihood string?
-}
-
-class Mechanism {
-  name string
-  description string
-  components string[]
-  dependencies string[] @description("External protocols or oracles required")
-}
-
-class AuditFinding {
-  auditor string
-  severity "critical" | "high" | "medium" | "low" | "informational"
-  title string
-  description string
-  location string? @description("Contract/function affected")
-  status "resolved" | "acknowledged" | "disputed" | "open"
-  recommendation string?
-}
-
-function ExtractCryptoDocument(content: string) -> CryptoDocument {
-  client "anthropic/claude-sonnet-4-20250514"
-
-  prompt #"
-    Analyze this cryptocurrency/DeFi document and extract structured information.
-
-    Document content:
-    {{ content }}
-
-    Extract all relevant information including:
-    - Document type and basic metadata
-    - Tokenomics details if present
-    - Governance structure if described
-    - Risk factors mentioned
-    - Technical mechanisms explained
-    - Audit findings if this is an audit report
-
-    Be precise with numbers and percentages. Include direct quotes for important claims.
-  "#
-}
+# // schemas_src/crypto_document.py
+# 
+# class CryptoDocument {
+#   title string
+#   doc_type "whitepaper" | "audit" | "research" | "governance" | "risk_report"
+#   protocol string
+#   summary string @description("2-3 sentence summary of the document")
+# 
+#   // Extracted sections
+#   tokenomics Tokenomics?
+#   governance Governance?
+#   risks Risk[]
+#   mechanisms Mechanism[]
+#   audit_findings AuditFinding[]
+# 
+#   // Metadata
+#   published_date string?
+#   authors string[]
+#   version string?
+# }
+# 
+# class Tokenomics {
+#   token_symbol string
+#   total_supply string
+#   distribution Distribution[]
+#   vesting_schedule string?
+#   inflation_rate string?
+# }
+# 
+# class Distribution {
+#   category string @description("e.g., 'Team', 'Treasury', 'Public Sale'")
+#   percentage float
+#   vesting_period string?
+# }
+# 
+# class Governance {
+#   model "token_voting" | "multisig" | "council" | "hybrid"
+#   voting_token string?
+#   quorum_requirement string?
+#   timelock_period string?
+#   key_powers string[] @description("What can governance change?")
+# }
+# 
+# class Risk {
+#   category "smart_contract" | "market" | "regulatory" | "custody" | "oracle" | "governance" | "economic"
+#   severity "critical" | "high" | "medium" | "low"
+#   title string
+#   description string
+#   mitigation string?
+#   likelihood string?
+# }
+# 
+# class Mechanism {
+#   name string
+#   description string
+#   components string[]
+#   dependencies string[] @description("External protocols or oracles required")
+# }
+# 
+# class AuditFinding {
+#   auditor string
+#   severity "critical" | "high" | "medium" | "low" | "informational"
+#   title string
+#   description string
+#   location string? @description("Contract/function affected")
+#   status "resolved" | "acknowledged" | "disputed" | "open"
+#   recommendation string?
+# }
+# 
+# function ExtractCryptoDocument(content: string) -> CryptoDocument {
+#   client "anthropic/claude-sonnet-4-20250514"
+# 
+#   prompt #"
+#     Analyze this cryptocurrency/DeFi document and extract structured information.
+# 
+#     Document content:
+#     {{ content }}
+# 
+#     Extract all relevant information including:
+#     - Document type and basic metadata
+#     - Tokenomics details if present
+#     - Governance structure if described
+#     - Risk factors mentioned
+#     - Technical mechanisms explained
+#     - Audit findings if this is an audit report
+# 
+#     Be precise with numbers and percentages. Include direct quotes for important claims.
+#   "#
+# }
 ```
 
 ### Extraction Pipeline
 
 ```python
-from baml_client import b
-from baml_client.types import CryptoDocument
+from schemas_src import b
+from schemas_src.types import CryptoDocument
 
 async def extract_structured_content(
     content: str,
     doc_type: str,
     source_url: str
 ) -> CryptoDocument:
-    """Extract structured content using BAML"""
+    """Extract structured content using Pydantic v2 Structured Output"""
 
     # Truncate if too long (respect context limits)
     max_chars = 100000
     if len(content) > max_chars:
         content = truncate_intelligently(content, max_chars)
 
-    # Run BAML extraction
+    # Run Pydantic v2 Structured Output extraction
     result = await b.ExtractCryptoDocument(content)
 
     # Add provenance
@@ -528,13 +531,13 @@ async def extract_documents(
 @asset(
     deps=["extract_documents"],
     description="Apply LLM extraction to get structured data",
-    compute_kind="baml"
+    compute_kind="structured-output"
 )
 async def structure_documents(
     context: AssetExecutionContext,
     extract_documents: list[dict]
 ) -> list[CryptoDocument]:
-    """Extract structured information using BAML"""
+    """Extract structured information using Pydantic v2 Structured Output"""
 
     structured = []
     for doc in extract_documents:
@@ -602,4 +605,4 @@ def check_extraction_quality(structure_documents: list[CryptoDocument]) -> Asset
 - Marker PDF extraction: https://github.com/VikParuchuri/marker
 - Crawl4AI documentation: https://crawl4ai.com
 - Cognee ECL pipeline: https://github.com/topoteretes/cognee
-- BAML documentation: https://docs.boundaryml.com
+- Pydantic v2 Structured Output documentation: https://docs.pydantic.dev/latest/concepts/json_schema/

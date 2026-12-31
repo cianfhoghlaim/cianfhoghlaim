@@ -17,7 +17,7 @@ This directory serves as the centralized hub for all research related to the Iri
 - **Goal:** Cataloging available models and datasets on HuggingFace.
 
 ### 4. [Irish EdTech Platform Architecture](./irish-edtech-platform.md) (Consolidated)
-- **Topics:** BAML schemas, marking scheme logic, and bilingual platform strategy.
+- **Topics:** Pydantic v2 Structured Output schemas, marking scheme logic, and bilingual platform strategy.
 
 ## Planned Centralization Steps
 - [x] Analyze themes and similarities across `taighde_*` directories.

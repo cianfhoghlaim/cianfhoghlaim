@@ -123,7 +123,7 @@ agent.
 
 The system SHALL document the 24 per-constituency Google ADK agents
 in `docs/DEPLOYMENT.md` §7, with the constituency, the sub-domain, and
-the backing BAML.
+the backing Pydantic v2 Structured Output.
 
 #### Scenario: All 24 agents documented
 
@@ -133,7 +133,7 @@ the backing BAML.
 - **AND** each row SHALL include the constituency (An Garda Síochána /
   Met Police / PSNI / cross-constituency), the sub-domain
   (crime_statistics / stop_and_search / press_releases / etc.), and
-  the backing BAML extraction function
+  the backing Pydantic v2 Structured Output extraction function
 
 #### Scenario: The 3 root agents are highlighted
 

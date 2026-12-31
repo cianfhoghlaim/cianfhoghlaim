@@ -17,17 +17,17 @@ The system SHALL provide 9 DLT sources in
 - **THEN** each source emits ≥1 row with real NCCA / OIDE / PDST / sample student / sample teacher data
 - **AND** `git grep "stub\|TODO\|PLACEHOLDER" dlt_sources/british_isles/ireland/education/` returns 0 matches
 
-### Requirement: 4 BAML schemas (2 new + 2 updated) for teacher + student workflows
-The system SHALL provide 4 BAML schemas:
-- NEW `teacher/teacher_extraction.baml` (7 classes: TeacherPlan, LessonPlan,
+### Requirement: 4 Pydantic v2 Structured Output schemas (2 new + 2 updated) for teacher + student workflows
+The system SHALL provide 4 Pydantic v2 Structured Output schemas:
+- NEW `teacher/teacher_extraction.py` (7 classes: TeacherPlan, LessonPlan,
   ClassRoster, AssessmentTask, SENRecord, PDRecord, ProLearningModule)
-- NEW `student/jc_workflows.baml` (5 classes: HomeworkItem, CBAPlan,
+- NEW `student/jc_workflows.py` (5 classes: HomeworkItem, CBAPlan,
   StudyPlan, WellbeingCheckIn, ExamTimetable)
-- NEW `junior_cycle_extraction/jc_subject_extraction.baml`
-- NEW `junior_cycle_extraction/cba_task_extraction.baml`
+- NEW `junior_cycle_extraction/jc_subject_extraction.py`
+- NEW `junior_cycle_extraction/cba_task_extraction.py`
 
-#### Scenario: BAML codegen succeeds
-- **WHEN** `baml-cli generate --from baml_src` runs
+#### Scenario: Pydantic v2 Structured Output codegen succeeds
+- **WHEN** `schemas_src.cli generate --from schemas_src` runs
 - **THEN** exit code = 0
 - **AND** `bun run ccc:search "ExtractLessonPlan"` returns ≥1 hit
 
@@ -83,7 +83,7 @@ Pattern mirrors `scripts/generate_tertiary_walkthroughs.py` +
 ### Requirement: Dagster 5-layer orchestration (~25 K-12 assets)
 The system SHALL provide ~25 Dagster assets in:
 - `1_ingestion/primary_jc/` (9 DLT asset defs.yaml)
-- `2_materials/primary_jc/` (4 BAML extraction assets)
+- `2_materials/primary_jc/` (4 Pydantic v2 Structured Output extraction assets)
 - `3_model_lifecycle/primary_jc/` (embedder routing)
 - `4_asset_generation/primary_jc/` (5 CocoIndex assets: aistear + primary +
   jc + sc + lesson_plan)
@@ -112,7 +112,7 @@ The system SHALL cover all 4 BIEP v3 K-12 stages:
 - Junior Cycle (1st Year → 3rd Year, ages 12-15)
 - Senior Cycle (4th Year → 6th Year + TY + LCA, ages 15-18)
 
-#### Scenario: All 4 stages have at least 1 DLT source + 1 BAML function + 1 notebook
+#### Scenario: All 4 stages have at least 1 DLT source + 1 Pydantic v2 Structured Output function + 1 notebook
 - **WHEN** the operator runs `pn` end-to-end
 - **THEN** the aistear + primary + jc + sc + ty + lca stages all produce ≥1 row each
 

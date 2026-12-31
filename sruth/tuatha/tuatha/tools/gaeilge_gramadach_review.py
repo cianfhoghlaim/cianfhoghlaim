@@ -30,7 +30,7 @@ async def review_gael_gramadach(
         "dialect": dialect,
         "level": level,
         "subject": "gaeilge",
-        "baml_function": "ReviewGaeilgeGramadach",
+        "extractor_function": "ReviewGaeilgeGramadach",
         "feedback_ga": "An chéad athbhreithniú ar do ghramadach.",
         "feedback_en": "First review of your grammar.",
         "issues_detected": [],

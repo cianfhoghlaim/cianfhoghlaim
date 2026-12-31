@@ -34,7 +34,7 @@ OPENSpec_CHANGES: list[dict] = [
             "164-passed count."
         ),
         "scope": (
-            "Re-pinned ruff/mypy/baml-cli in mise.toml. Added .agents/ to "
+            "Re-pinned ruff/mypy/schemas_src.cli in mise.toml. Added .agents/ to "
             ".gitignore. Documented the dupe component trees in KNOWN_ISSUES.md. "
             "No code rewritten beyond the docs."
         ),
@@ -101,7 +101,7 @@ OPENSpec_CHANGES: list[dict] = [
         ),
         "scope": (
             "Created gemini_hackathon_gradio/ with _common/ library (theme, "
-            "baml_client, pclm_emitter, hlml_emitter, i18n, baml_pydantic_bridge, "
+            "structured_client, pclm_emitter, hlml_emitter, i18n, cianfhoghlaim.structured_outputdantic_bridge, "
             "anam_bonneagar, hf_hub_push, demo_recorder) + 5 studios "
             "(an_scrudu, anam_education, cianfhoghlaim_mission_control, "
             "cianfhoghlaim_pdf_review, editorial_studio)."
@@ -115,16 +115,16 @@ OPENSpec_CHANGES: list[dict] = [
     {
         "name": "2026-08-27-lift-sruth-tuath-non-mythology-v1",
         "workstream": "W4a",
-        "title": "Lift sruth/tuath BAML contracts + agents + asset_generation (non-mythology)",
+        "title": "Lift sruth/tuath Pydantic v2 contracts + agents + asset_generation (non-mythology)",
         "status": "closed",
         "why": (
-            "sruth/tuath has the BAML contracts + asset-generation pipeline "
+            "sruth/tuath has the Pydantic v2 contracts + asset-generation pipeline "
             "+ agents that are usable as-is (after dropping the Celtic "
             "mythology content)."
         ),
         "scope": (
-            "Lifted baml_src/{celtic_curriculum,player_assessment}.baml into "
-            "baml_extracts_education/. Lifted asset_generation/{models,service,processors/texture_processor}.py + "
+            "Lifted schemas_src/{celtic_curriculum,player_assessment}.py into "
+            "schemas_src/extractors/. Lifted asset_generation/{models,service,processors/texture_processor}.py + "
             "fibo_generation/{schemas,assets}.py into gemini_hackathon_assets_fibo/. "
             "Replaced Celtic style enums with the 14-NCCA-subject SubjectStyle. "
             "Dropped the Babylon/Godot/Unity/Unreal exporters."
@@ -159,17 +159,17 @@ OPENSpec_CHANGES: list[dict] = [
         ),
     },
     {
-        "name": "2026-08-27-lift-ireland-k12-baml-dlt-cocoindex-v1",
+        "name": "2026-08-27-lift-ireland-k12-structured-dlt-cocoindex-v1",
         "workstream": "W5",
-        "title": "Lift cianfhoghlaim Ireland K-12 + LC BAML + DLT + CocoIndex (Primary + Secondary)",
+        "title": "Lift cianfhoghlaim Ireland K-12 + LC Pydantic v2 + DLT + CocoIndex (Primary + Secondary)",
         "status": "closed",
         "why": (
             "The canonical Irish K-12 + LC pipeline lives in cianfhoghlaim. "
             "It is the substrate for gemini_hackathon's editorial canvas."
         ),
         "scope": (
-            "Lifted 4 stage BAML files (aistear, primary, junior_cycle, "
-            "senior_cycle) into baml_extracts_education/stages/. Lifted 10 "
+            "Lifted 4 stage Pydantic v2 files (aistear, primary, junior_cycle, "
+            "senior_cycle) into schemas_src/extractors/stages/. Lifted 10 "
             "DLT source files (primary, junior_cycle, leaving_cert + 6 "
             "per-subject ncca_*.py) into dlt_pipelines/ireland/. Lifted 5 "
             "CocoIndex embedding files into cocoindex_flows/ireland/."
@@ -177,7 +177,7 @@ OPENSpec_CHANGES: list[dict] = [
         "acceptance": (
             "All DLT modules import cleanly (the bare dlt_sources imports "
             "were stripped); CocoIndex shared_lifespan exports work; 4 stage "
-            "BAML files validate."
+            "Pydantic v2 files validate."
         ),
     },
     {
@@ -396,7 +396,7 @@ OPENSpec_CHANGES: list[dict] = [
             "Records the deferred 4 subnations in subnations.py (Phase 2 "
             "tag) and in gemini_hackathon/subnations.py. A future openspec "
             "change at the cianfhoghlaim monorepo level will lift the "
-            "relevant DLT sources + BAML schemas."
+            "relevant DLT sources + Pydantic v2 schemas."
         ),
         "acceptance": (
             "All 4 Phase 2 subnations are tagged correctly; the hackathon's "

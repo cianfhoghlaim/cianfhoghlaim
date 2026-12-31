@@ -15,7 +15,7 @@ TUTORIAL_STEP = {
     "step": 4,
     "slug": "cocoindex_1_4_incremental_indexing",
     "title": "04 — CocoIndex 1.4 Incremental Indexing",
-    "prev_notebook": "03_lazypdf_and_baml_extraction.py",
+    "prev_notebook": "03_lazypdf_and_structured_extraction.py",
     "next_notebook": "05_hybrid_rrf_and_leabharlann.py",
 }
 
@@ -80,7 +80,7 @@ def _nav_footer(mo):
     mo.md(
         """
         ---
-        **Previous:** `03_lazypdf_and_baml_extraction.py` | **Next:** `marimo edit notebooks/tutorial/05_hybrid_rrf_and_leabharlann.py`
+        **Previous:** `03_lazypdf_and_structured_extraction.py` | **Next:** `marimo edit notebooks/tutorial/05_hybrid_rrf_and_leabharlann.py`
         """
     )
     return

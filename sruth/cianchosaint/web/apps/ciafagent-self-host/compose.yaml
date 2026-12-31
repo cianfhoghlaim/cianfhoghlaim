@@ -91,7 +91,7 @@ services:
   # ---------------------------------------------------------------------------
   # Runs once at `docker compose up` if `CIANCHOSAINT_PDF_REFERENCE_REBUILD=1`
   # is set. Extracts the HMGCC wargaming-audio PDF text via pdftotext and
-  # caches the BAML-extracted PDFReference record.
+  # caches the Pydantic v2-extracted PDFReference record.
   pdf-reference:
     container_name: ciafagent-pdf-reference
     image: alpine:3.20

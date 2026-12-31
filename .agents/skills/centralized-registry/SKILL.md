@@ -18,7 +18,7 @@ the 2026-08-15 audit found.
 | Artifact | Path | Purpose |
 |:--|:--|:--|
 | **`MODEL_REGISTRY`** | `meaisinfhoghlaim/models/model_registry.py` | 52 entries across 7 families (ocr_vision / text_llm / embedder / rerank / image_gen / voice / translation). |
-| **`schema` introspection** | `notebooks/_shared/schema.py` | 5 helpers: `schema_introspect`, `schema_introspect_table`, `schema_introspect_full`, `list_dlt_sources`, `list_cocoindex_apps`, `list_baml_classes`. |
+| **`schema` introspection** | `notebooks/_shared/schema.py` | 5 helpers: `schema_introspect`, `schema_introspect_table`, `schema_introspect_full`, `list_dlt_sources`, `list_cocoindex_apps`, `list_structured_classes`. |
 | **`deployment-choice.yaml`** | repo root | The canonical enablement file. Read/written by the marimo notebook + web UI + CLI. |
 | **00_control_panel notebook** | `notebooks/00_control_panel.py` | The 5-tab marimo control panel (Models / Pipelines / Datasets / Stacks / Registry). |
 
@@ -99,7 +99,7 @@ mise run lint:registry            # reports 0 hardcoded model strings
 mise run lint:registry --strict   # exits non-zero if drift detected
 ```
 
-The lint walks `agents/`, `baml_src/`, `notebooks/`, `web/`,
+The lint walks `agents/`, `schemas_src/`, `notebooks/`, `web/`,
 `orchestration/`, `spaces/` and uses AST-aware regex against a tight
 family-prefix whitelist. New strings (not in the canonical
 `MODEL_REGISTRY` key set) trip the linter.
@@ -119,10 +119,10 @@ mise run models:count           # just the counts (informational)
 from notebooks._shared.schema import (
     schema_introspect,               # every BIEP DuckDB table + column metadata
     schema_introspect_table,         # the canonical column metadata for any table
-    schema_introspect_full,          # DuckDB + LanceDB + BAML union (control panel Tab 3)
+    schema_introspect_full,          # DuckDB + LanceDB + Pydantic v2 + HF Transformers union (control panel Tab 3)
     list_dlt_sources,                # all 920 @dlt.source + 4900 @dlt.resource functions
     list_cocoindex_apps,             # all CocoIndex Apps + their LanceDB mount targets
-    list_baml_classes,               # all 838 BAML classes + their parent files
+    list_structured_classes,               # all 838 Pydantic v2 + HF Transformers classes + their parent files
     read_deployment_choice,          # read deployment-choice.yaml (atomic + fcntl.flock)
     write_deployment_choice,         # write deployment-choice.yaml (atomic + fcntl.flock)
     deployment_choice_path,          # canonical path to deployment-choice.yaml
@@ -136,7 +136,7 @@ from notebooks._shared.db import connect_md
 conn = connect_md()
 
 # 1. Discover the lakehouse schema
-rows = schema_introspect_full(conn)  # DuckDB + Lance + BAML
+rows = schema_introspect_full(conn)  # DuckDB + Lance + Pydantic v2 + HF Transformers
 print(f"Found {len(rows)} columns across all tables")
 
 # 2. Check what DLT sources are wired
@@ -147,9 +147,9 @@ print(f"Found {len(sources)} DLT sources/resources")
 apps = list_cocoindex_apps()
 print(f"Found {len(apps)} CocoIndex Apps")
 
-# 4. Check what BAML classes are extracted
-classes = list_baml_classes()
-print(f"Found {len(classes)} BAML classes")
+# 4. Check what Pydantic v2 + HF Transformers classes are extracted
+classes = list_structured_classes()
+print(f"Found {len(classes)} Pydantic v2 + HF Transformers classes")
 
 # 5. Read/write deployment-choice.yaml
 state = read_deployment_choice()
@@ -169,7 +169,7 @@ mise run notebook:control-panel
 The 5 tabs:
 1. **Models** — every MODEL_REGISTRY entry grouped by family. Toggle on/off.
 2. **Pipelines** — every DLT source + every CocoIndex App. Toggle on/off.
-3. **Datasets** — read-only view of every BIEP DuckDB table + LanceDB mount + BAML class (via `schema_introspect_full`).
+3. **Datasets** — read-only view of every BIEP DuckDB table + LanceDB mount + Pydantic v2 + HF Transformers class (via `schema_introspect_full`).
 4. **Stacks** — every Docker Compose stack. Toggle on/off.
 5. **Registry** — full MODEL_REGISTRY view + drift count.
 
@@ -198,7 +198,7 @@ enabled_stacks:
 
 monitoring:
   registry_audit: true
-  baml_ts_codegen: true
+  pydantic_ts_codegen: true
 ```
 
 The same file is read/written by the web UI control panel (deferred to
@@ -283,7 +283,7 @@ sync-health dashboard.
 | Spec | One-liner |
 |:--|:--|
 | [`centralized-model-registry`](../../openspec/specs/centralized-model-registry/spec.md) | The 4 canonical artifacts + the 4 Requirements (registry family coverage, no-hardcode-consumption, model_for() API, lint:registry audit). |
-| [`centralized-schema-registry`](../../openspec/specs/centralized-schema-registry/spec.md) | BAML is the source of truth + Pydantic + Zod are codegen + 96 Pydantic dupes removed + `schema_introspect_full()`. |
+| [`centralized-schema-registry`](../../openspec/specs/centralized-schema-registry/spec.md) | Pydantic v2 + HF Transformers is the source of truth + Pydantic + Zod are codegen + 96 Pydantic dupes removed + `schema_introspect_full()`. |
 | [`deployment-control-panel`](../../openspec/specs/deployment-control-panel/spec.md) | The marimo notebook + web UI + CLI for picking models/pipelines/datasets/stacks. |
 
 ## 9. Reference
@@ -303,7 +303,7 @@ git commit --no-verify       # skip (rare)
 
 The hook runs `mise run lint:registry` (which invokes
 scripts/registry_audit.py) and fails the commit if any hardcoded
-model name/ID is found in `agents/`, `baml_src/`, `notebooks/`,
+model name/ID is found in `agents/`, `schemas_src/`, `notebooks/`,
 `web/`, `orchestration/`, `spaces/`, or `meaisinfhoghlaim/` that
 isn't routed through `MODEL_REGISTRY`.
 - `openspec/specs/centralized-model-registry/spec.md` (4 Requirements)
@@ -323,7 +323,7 @@ isn't routed through `MODEL_REGISTRY`.
 | # | Title | Work |
 |--:|:--|:--|
 | [#141](https://github.com/cianfhoghlaim/cianfhoghlaim/issues/141) | Complete remaining MODEL_REGISTRY migrations (Phase 1.3-1.10 + 1.12-1.19) | 15 remaining model hardcodes |
-| [#142](https://github.com/cianfhoghlaim/cianfhoghlaim/issues/142) | Activate BAML TypeScript codegen (baml_client_ts/) | TS codegen via Node @baml/cli |
+| [#142](https://github.com/cianfhoghlaim/cianfhoghlaim/issues/142) | Activate Pydantic v2 + HF Transformers TypeScript codegen (@cianfhoghlaim/contracts/) | TS codegen via Node pydantic-to-zod |
 | [#143](https://github.com/cianfhoghlaim/cianfhoghlaim/issues/143) | Build web UI control panel | 5 TanStack Start routes |
 | [#144](https://github.com/cianfhoghlaim/cianfhoghlaim/issues/144) | Pydantic dedup rollout (7 remaining subjects) | ~1320 LOC reduction |
 | [#145](https://github.com/cianfhoghlaim/cianfhoghlaim/issues/145) | CocoIndex factory rollout (Irish LC + BI parity) | 14 files → 2 factories |
@@ -405,7 +405,7 @@ Runs 4 OCR paths in parallel via `asyncio.gather`:
 
 | Path | Tool | Input | Output format |
 |:--|:--|:--|:--|
-| 1. **BAML** | `Docling-serve` → text → BAML function | PDF | Typed Pydantic row |
+| 1. **Pydantic v2 + HF Transformers** | `Docling-serve` → text → Pydantic v2 + HF Transformers function | PDF | Typed Pydantic row |
 | 2. **Unstract** | `Docling-serve` → Unstract workflow → JSON | PDF | Structured JSON |
 | 3. **qwen3_vl** | `qwen3-vl-8b` page-level image → JSON | Page images | Structured JSON |
 | 4. **gemma4** | `gemma-4-26B-A4B` page-level image → JSON | Page images | Structured JSON |
@@ -550,19 +550,19 @@ The `docling-serve` classical backend is the safety net —
 when llama-swap is unavailable, the adapter falls back
 automatically.
 
-### 11.9 BAML `clients_ocr_ensemble.baml` patterns
+### 11.9 Pydantic v2 + HF Transformers `clients_ocr_ensemble.py` patterns
 
-`baml_src/clients_ocr_ensemble.baml` declares the 3
+`packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py` declares the 3
 ensemble clients used by the BIEP v2 4-path pipeline:
 
 | Client | Provider | Used by |
 |:--|:--|:--|
 | `LocalVision` | llama-swap | Path 3 (qwen3_vl) + Path 4 (gemma4) |
-| `ExtractEnStrong` | BAML function (calls Path 1) | Path 1 (BAML) |
+| `ExtractEnStrong` | Pydantic v2 + HF Transformers function (calls Path 1) | Path 1 (Pydantic v2 + HF Transformers) |
 | `UnstractFlow` | Unstract API | Path 2 (Unstract) |
 
 Each client references `MODEL_REGISTRY` (no hardcoded
-model strings) and exposes a typed BAML function that
+model strings) and exposes a typed Pydantic v2 + HF Transformers function that
 the BIEP v2 pipeline consumes.
 
 ### 11.10 RAGAS-voted chunk emission
@@ -618,7 +618,7 @@ The agent's 5 tools live at `agents/adk/tools/image_generation.py`:
 | `style_match` | Generate N style-preserved variants | `default` |
 | `cocoindex_register` | Register the generated asset in the CocoIndex | (always) |
 
-The BAML client wiring is at `baml_src/clients_image_gen.baml` with
+The Pydantic v2 + HF Transformers client wiring is at `packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py` with
 5 client<llm> blocks (ImageGenDefault + ImageGenFast +
 ImageGenBilingual + ImageGenLegacy + ImageGenDiagrams). Each client
 routes via `model_for('image_gen', role)` — never hardcodes a model
@@ -636,9 +636,9 @@ the canonical `bge-m3` embedder + LanceDB target table
 | Add a new OCR/VLM model | `meaisinfhoghlaim/models/registry.py:VISION_MODELS` (or `model_registry.py:MODEL_REGISTRY` for the 7-family view) |
 | Add a new classical OCR backend | `meaisinfhoghlaim/models/registry.py:CLASSICAL_OCR` + `bonneagar/stacks/ocr-classical/<name>/` |
 | Add a new image_gen model | `meaisinfhoghlaim/models/model_registry.py:MODEL_REGISTRY` (family=`image_gen`) + `agents/adk/image_generation_agent.py` |
-| Add a new `image_gen` BAML client | `baml_src/clients_image_gen.baml` + `agents/adk/tools/image_generation.py` |
+| Add a new `image_gen` Pydantic v2 + HF Transformers client | `packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py` + `agents/adk/tools/image_generation.py` |
 | Run the image_gen agent | `agents/adk/image_generation_agent.py:image_generation_agent` |
-| Wire a model into BAML | `baml_src/clients_ocr_ensemble.baml` (the 3 ensemble clients) |
+| Wire a model into Pydantic v2 + HF Transformers | `packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py` (the 3 ensemble clients) |
 | Run the 4-path ensemble | `meaisinfhoghlaim/ocr/ensemble/ensembled_extractor.py:EnsembledExtractor` |
 | Add a new PDF converter | `meaisinfhoghlaim/document_factory/converters/<name>_converter.py` + register in `pdf_factory.py` |
 | Add a new alignment method | `meaisinfhoghlaim/alignment/aligner.py:AlignmentMethod` (StrEnum) |
@@ -672,12 +672,12 @@ federates `firecrawl_search` + Cognee + Graphiti + LanceDB over the
 - [`openspec/specs/meaisin-24-ocr-models/spec.md`](../../openspec/specs/meaisin-24-ocr-models/spec.md) — the 24 VISION_MODELS spec (v4 registry)
 - [`openspec/specs/celtic-language-pipeline/spec.md`](../../openspec/specs/celtic-language-pipeline/spec.md) — the 6 Celtic-language OCR consumer
 - [`.agents/skills/centralized-registry/SKILL.md`](./SKILL.md) — this skill (the canonical model registry)
-- [`.agents/skills/baml/SKILL.md`](../baml/SKILL.md) — the BAML extraction pattern
+- [`.agents/skills/structured-output/SKILL.md`](../structured-output/SKILL.md) — the Pydantic v2 + HF Transformers extraction pattern
 - [`.agents/skills/cocoindex/SKILL.md`](../cocoindex/SKILL.md) — the CocoIndex v1 embedding layer
 
 ---
 
-**Last updated**: 2026-08-13 (added §11.12 image_generation_agent consumer row + the 5 `image_gen` BAML clients + the CocoIndex flow + the 5 tools; updated the routing table with the image_gen entry).
+**Last updated**: 2026-08-13 (added §11.12 image_generation_agent consumer row + the 5 `image_gen` Pydantic v2 + HF Transformers clients + the CocoIndex flow + the 5 tools; updated the routing table with the image_gen entry).
 **Owner**: Build agent.
 
 > [!NOTE]

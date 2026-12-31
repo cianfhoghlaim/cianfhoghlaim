@@ -15,7 +15,7 @@ const welshApp = buildVernacularApp({
   vernacular: "welsh",
   display_name: "Welsh (Cymraeg)",
   jurisdiction: "WL",
-  baml_function: "ExtractWelshSubjectSpec",
+  extractor_name: "ExtractWelshSubjectSpec",
   language_code: "cy",
 });
 

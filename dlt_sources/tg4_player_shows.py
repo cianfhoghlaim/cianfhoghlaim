@@ -36,7 +36,7 @@ Safety-by-default:
 The downstream CocoIndex `Tg4FoghlaimEmbedding` v1 App (see
 `cocoindex_flows/media/tg4_foghlaim_embedding.py`) joins on `pid` to
 attach the subtitle canonical (Brightcove WebVTT) + audio audit
-(WhisperX) + frame captions (`gemma-4-26B-A4B`) + BAML triples.
+(WhisperX) + frame captions (`gemma-4-26B-A4B`) + Pydantic v2 triples.
 """
 
 from __future__ import annotations
@@ -178,7 +178,7 @@ class Tg4PlayerShowRow:
 
     The CocoIndex `Tg4FoghlaimEmbedding` v1 App joins on `pid` to attach
     the subtitle canonical (WebVTT) + audio audit (WhisperX) + frame
-    captions + BAML triples.
+    captions + Pydantic v2 triples.
     """
 
     pid: str  # Brightcove 13-digit video ID (primary key)
@@ -482,7 +482,7 @@ def tg4_player_shows_source(
 
     The downstream CocoIndex `Tg4FoghlaimEmbedding` v1 App joins on `pid`
     to attach the subtitle canonical + audio audit + frame captions +
-    BAML triples.
+    Pydantic v2 triples.
 
     Safety:
     - Honours `USE_LOCAL_SCRAPES=true` → reads from

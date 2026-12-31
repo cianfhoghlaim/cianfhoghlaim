@@ -72,7 +72,7 @@ $ uv run python scripts/asset_bench.py "An Irish round tower at sunset"
 ```
 
 ### Subagent used
-`asset-gen-orchestrator` (C4 subagent) — runs the DLT → BAML → CocoIndex → image-gen chain end-to-end.
+`asset-gen-orchestrator` (C4 subagent) — runs the DLT → Pydantic v2 Structured Output → CocoIndex → image-gen chain end-to-end.
 
 ### Spec materialised
 `openspec/specs/adk-asset-gen-pillar3/spec.md` — 4 Requirements:
@@ -86,7 +86,7 @@ $ uv run python scripts/asset_bench.py "An Irish round tower at sunset"
 ## 3. Plan 2 — `2026-10-03-cocoindex-retro-gameplay-v1` (CocoIndex + retro domain)
 
 ### Domain
-`baml_src/media/gameplay_descriptor.baml` defines typed schemas for
+`schemas_src/media/gameplay_descriptor.py` defines typed schemas for
 Hades/WoW/Golden Sun/Pokémon gameplay descriptors but no CocoIndex
 flow consumes them. The `retro-game-design-catalogue` spec describes
 a `retro_design_pattern_embedding` App that doesn't exist. SAM3 sprite
@@ -94,7 +94,7 @@ segmentation isn't wired.
 
 ### What this plan ships
 1. `cocoindex_flows/media/retro_design_embedding.py` — the missing App
-2. `baml_src/media/extract_design_pattern.baml` — the new BAML function
+2. `schemas_src/media/extract_design_pattern.py` — the new Pydantic v2 Structured Output function
 3. SAM3 sprite segmentation glue (against `sam3-server` stack)
 4. `libretro-retroarch` integration for screenshot capture
 5. `ludusavi` save-state restoration
@@ -102,7 +102,7 @@ segmentation isn't wired.
 
 ### Files touched
 - `cocoindex_flows/media/retro_design_embedding.py` (new)
-- `baml_src/media/extract_design_pattern.baml` (new)
+- `schemas_src/media/extract_design_pattern.py` (new)
 - `agents/adk/tools/retro_gameplay_descriptor.py` (new)
 - `bonneagar/stacks/retro-screenshots/` (new stack)
 - `notebooks/dashboards/retro_patterns.py` (new marimo)
@@ -118,7 +118,7 @@ $ uv run python scripts/retro_capture.py "number_munchers.nes"
 ```
 
 ### Subagent used
-`cocoindex-media-builder` (C4) — wires CocoIndex + BAML + LanceDB for media flows.
+`cocoindex-media-builder` (C4) — wires CocoIndex + Pydantic v2 Structured Output + LanceDB for media flows.
 
 ### Spec materialised
 `openspec/specs/cocoindex-retro-gameplay/spec.md`
@@ -131,13 +131,13 @@ $ uv run python scripts/retro_capture.py "number_munchers.nes"
 The `celtic-asset-generation` spec describes FIBO 2D diagram generation
 from NCCA syllabus PDFs but the actual code only exists as 5 .pyc
 files in `tuatha/asset_generation/fibo/__pycache__/` (the source `.py`
-files are missing). The `ExtractSyllabusDiagram` BAML function is
+files are missing). The `ExtractSyllabusDiagram` Pydantic v2 Structured Output function is
 referenced in the spec but doesn't exist. The dagster assets under
 `orchestration/defs/4_asset_generation/` don't include FIBO.
 
 ### What this plan ships
 1. The 5 missing `tuatha/asset_generation/fibo/{__init__,assets,education_fibo,resources,schemas}.py` source files (rewritten from .pyc + spec)
-2. `baml_src/media/extract_syllabus_diagram.baml` — the new BAML function
+2. `schemas_src/media/extract_syllabus_diagram.py` — the new Pydantic v2 Structured Output function
 3. `orchestration/defs/4_asset_generation/fibo_dagster_assets.py` — the dagster assets
 4. `tuatha/asset_generation/fibo/main.py` — the CLI entrypoint
 5. FIBO → marimo notebook for diagram demo
@@ -148,7 +148,7 @@ referenced in the spec but doesn't exist. The dagster assets under
 - `tuatha/asset_generation/fibo/education_fibo.py` (new)
 - `tuatha/asset_generation/fibo/resources.py` (new)
 - `tuatha/asset_generation/fibo/schemas.py` (new)
-- `baml_src/media/extract_syllabus_diagram.baml` (new)
+- `schemas_src/media/extract_syllabus_diagram.py` (new)
 - `orchestration/defs/4_asset_generation/fibo_dagster_assets.py` (new)
 - `notebooks/dashboards/fibo_diagram_demo.py` (new)
 
@@ -163,7 +163,7 @@ $ uv run python scripts/fibo_demo.py "chemistry_2019_p3.pdf"
 ```
 
 ### Subagent used
-`baml-typer` (C4) — fills in the FIBO-related BAML contracts + .py source.
+`structured-output-typer` (C4) — fills in the FIBO-related Pydantic v2 Structured Output contracts + .py source.
 
 ### Spec materialised
 `openspec/specs/fibo-asset-pipeline/spec.md`
@@ -180,7 +180,7 @@ image-gen pipeline. The marimo dashboards can't query asset metadata via SQL.
 
 ### What this plan ships
 1. `orchestration/assets/ducklake_maintenance.py` — sync LanceDB → DuckLake → Iceberg
-2. OTel spans for the full DLT → BAML → CocoIndex → image-gen → LanceDB → DuckLake chain
+2. OTel spans for the full DLT → Pydantic v2 Structured Output → CocoIndex → image-gen → LanceDB → DuckLake chain
 3. Per-asset Lakehouse table: `ducklake_cianfhoghlaim.media.image_gen_chunks`
 4. `notebooks/dashboards/asset_lakehouse_browser.py` — marimo browser for the asset table
 5. Lakehouse bring-up: 12 missing services (Garage + ClickHouse + Cognee + Graphiti + FalkorDB + Memgraph + Memgraph Lab + Olake + OTel collector + Nimtable UI + lance-namespace sidecar + lakekeeper-migrate)
@@ -219,7 +219,7 @@ Cognee graph linking entities to assets.
 
 ### What this plan ships
 1. Extend each Pillar 3 workflow to: write briefing to Cognee as `LearningEpisode`
-2. `baml_src/media/extract_entities.baml` — NER function
+2. `schemas_src/media/extract_entities.py` — NER function
 3. `agents/meaisinfhoghlaim/media_intel/cognee_linker.py` — links entities to assets via `CITED_IN` edges
 4. `notebooks/dashboards/cognee_asset_graph.py` — marimo visual graph
 5. The 8 subject agents (maths + chemistry + biology + physics + english +
@@ -228,7 +228,7 @@ Cognee graph linking entities to assets.
 
 ### Files touched
 - `agents/workflows/{aistear,primary,jc,sc,tertiary}_deep_research.py` — add `cognee_emit_node` after `synthesize`
-- `baml_src/media/extract_entities.baml` (new)
+- `schemas_src/media/extract_entities.py` (new)
 - `agents/meaisinfhoghlaim/media_intel/cognee_linker.py` (new)
 - `notebooks/dashboards/cognee_asset_graph.py` (new)
 
@@ -250,12 +250,12 @@ $ uv run python scripts/cognee_assets.py "Julius Caesar"
 ## 7. Plan 6 — `2026-10-07-bilingual-celtic-asset-pipeline-v1` (Bilingual Celtic domain)
 
 ### Domain
-The `baml_src/british_isles/_cross/vernacular_languages.baml` defines
+The `schemas_src/british_isles/_cross/vernacular_languages.py` defines
 the 6 Celtic languages but no asset generation code exists for any of
 them. Irish-only assets aren't generated.
 
 ### What this plan ships
-1. `baml_src/british_isles/_cross/asset_generation.baml` — the 6-language asset generation BAML
+1. `schemas_src/british_isles/_cross/asset_generation.py` — the 6-language asset generation Pydantic v2 Structured Output
 2. Per-language CocoIndex flows (6 flows × 1 per language)
 3. Per-language LanceDB tables (`media.image_gen_chunks_gaeilge` + ..._cymraeg` + ..._gaidhlig` + ..._gaelg` + ..._kernewek` + ..._brezhoneg`)
 4. Per-language marimo notebook (`notebooks/dashboards/asset_gen_gaeilge.py` etc.)
@@ -263,7 +263,7 @@ them. Irish-only assets aren't generated.
 6. Welsh + Scottish Gaelic + Manx + Cornish + Breton (staged)
 
 ### Files touched
-- `baml_src/british_isles/_cross/asset_generation.baml` (new)
+- `schemas_src/british_isles/_cross/asset_generation.py` (new)
 - `cocoindex_flows/media/asset_generation_gaeilge.py` (new, + 5 more)
 - `notebooks/dashboards/asset_gen_gaeilge.py` (new, + 5 more)
 
@@ -276,7 +276,7 @@ $ uv run python scripts/celtic_assets.py "An Irish round tower at sunset"
 ```
 
 ### Subagent used
-`baml-typer` (C4) — multi-language BAML contract authoring.
+`structured-output-typer` (C4) — multi-language Pydantic v2 Structured Output contract authoring.
 
 ### Spec materialised
 `openspec/specs/bilingual-celtic-asset-pipeline/spec.md`
@@ -287,14 +287,14 @@ $ uv run python scripts/celtic_assets.py "An Irish round tower at sunset"
 
 ### Domain
 The Tuatha British Isles Formative Assessment MMO spec describes
-PixiJS realms + sprite banks + BAML quest packs but nothing is wired
+PixiJS realms + sprite banks + Pydantic v2 Structured Output quest packs but nothing is wired
 together. The `tuatha/` dir has 0 .py files. The 14 subjects don't
 have working realms.
 
 ### What this plan ships
 1. `orchestration/defs/4_asset_generation/tuatha_realm_asset.py` — per-subject realm asset
 2. `tuatha/agents/realm_constructor_agent.py` — the ADK agent that builds realms
-3. `tuatha/agents/quest_pack_agent.py` — generates quest packs from BAML
+3. `tuatha/agents/quest_pack_agent.py` — generates quest packs from Pydantic v2 Structured Output
 4. PixiJS realm routes in `web/apps/cianfhoghlaim-nua/src/routes/realm/{subject}.tsx`
 5. `notebooks/dashboards/tuatha_realm_demo.py` — live demo surface
 6. Mathematics-first launch (1 of 14 subjects)
@@ -372,7 +372,7 @@ $ bun run saga:status
 - 6 `_stub_generate_image` calls in `agents/adk/tools/image_generation.py` → real LiteLLM calls
 - `image_generation_agent.GENERATE_2D_ASSET_TOOL = None` → real `FunctionTool`
 - `voice_agent` NotImplementedError → real Pipecat + TTS
-- BAML stub prompts → real BAML contracts
+- Pydantic v2 Structured Output stub prompts → real Pydantic v2 Structured Output contracts
 - All "Phase L stub" → real implementations
 
 ### C2 — The intra-stack wiring (Plan 4's first deliverable)
@@ -386,13 +386,13 @@ $ bun run saga:status
 2. **DLT** → path drift fix (Plan 3 side-effect)
 3. **CocoIndex** → SAM3 + retro gameplay (Plan 2)
 4. **Lakehouse** → LanceDB → DuckLake → Iceberg bridge (Plan 4)
-5. **ML** → BAML → Cognee → LanceDB → image-gen (Plan 5)
+5. **ML** → Pydantic v2 Structured Output → Cognee → LanceDB → image-gen (Plan 5)
 6. **Web** → closed-loop Tuatha MMO (Plan 7)
 
 ### C4 — The 6 subagents (one per plan)
 - `asset-gen-orchestrator` (Plan 1)
 - `cocoindex-media-builder` (Plan 2)
-- `baml-typer` (Plan 3)
+- `structured-output-typer` (Plan 3)
 - `lakehouse-bridge-builder` (Plan 4)
 - `cognee-linker` (Plan 5)
 - `tuatha-realm-constructor` (Plan 7)
@@ -404,7 +404,7 @@ $ bun run saga:status
 - Plan 3: ship `notebooks/dashboards/fibo_diagram_demo.py`
 - Plan 4: archive `lakehouse-lance-namespace` legacy docs
 - Plan 5: consolidate `meaisinfhoghlaim/educational/` duplicates
-- Plan 6: archive `vernacular_languages.baml` placeholder
+- Plan 6: archive `vernacular_languages.py` placeholder
 - Plan 7: archive deprecated `tuatha-mmo` + `tuatha-platform` skills
 - Plan 8: archive the 79 pending changes
 
@@ -497,7 +497,7 @@ bun run saga:status
 
 ## 15. What I'm NOT doing (out-of-scope)
 
-- The 7-stage super-saga from the prior plan (lakehouse + pangolin + web + baml + marimo + agents + sister repos) — deferred to a separate `2026-11-01-v7-foundation-saga-v1/` after this saga
+- The 7-stage super-saga from the prior plan (lakehouse + pangolin + web + structured-output + marimo + agents + sister repos) — deferred to a separate `2026-11-01-v7-foundation-saga-v1/` after this saga
 - The Stage 8 spec refactor until after Plan 7 (per the user instructions)
 - The full sister-repo consolidation (the 5 sister-umbrella changes) — deferred
 - The web-monorepo consolidation (148 tasks) — deferred
@@ -538,8 +538,8 @@ bun run saga:status
 
 **Stage 8 fresh-slate spec refactor** (deferred per original user direction):
 - Branch: `fresh-slate-spec-rules` (new branch off `main`)
-- Work: Phase B schema-naming convergence (TODO notes already in `baml_src/AGENTS.md`, `cocoindex_flows/AGENTS.md`, `dlt_sources/AGENTS.md`)
-- 2 BAML parser workarounds in the new BAML contracts (extract_syllabus_diagram.baml, extract_design_pattern.baml) — `baml-py 0.226.1` issue with multi-line function signatures
+- Work: Phase B schema-naming convergence (TODO notes already in `schemas_src/AGENTS.md`, `cocoindex_flows/AGENTS.md`, `dlt_sources/AGENTS.md`)
+- 2 Pydantic v2 Structured Output parser workarounds in the new Pydantic v2 Structured Output contracts (extract_syllabus_diagram.py, extract_design_pattern.py) — `structured-output-py 0.226.1` issue with multi-line function signatures
 - Docker daemon recovery (OrbStack socket issue blocking Plan 5 service bring-up)
 
 ### Operational notes

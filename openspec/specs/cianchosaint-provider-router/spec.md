@@ -6,7 +6,7 @@
 **4-tier ModelProviderRouter Python implementation** that routes
 every LLM call through the chain with circuit-breaker fallback +
 Langfuse observability + per-deployment config. The wholesale-copied
-`baml_src/clients.baml` is the transport; this spec is the
+`schemas_src/clients.py` is the transport; this spec is the
 **consumer** of that transport.
 
 ## Background
@@ -14,7 +14,7 @@ Langfuse observability + per-deployment config. The wholesale-copied
 The 4-tier chain (Unsloth Studio → LiteLLM → MiniMax Token Plan →
 Gemini API) was established as a foundational decision in
 `cianchosaint-bootstrap-v2` and `cianchosaint-repo-foundation-v1`.
-This spec authorises the Python class that BAML functions actually
+This spec authorises the Python class that Pydantic v2 Structured Output functions actually
 funnel through: `ModelProviderRouter` + `CircuitBreaker` +
 `ProviderConfig` + `AllProvidersFailed` + the YAML-driven
 per-deployment config.
@@ -24,9 +24,9 @@ per-deployment config.
 ### Requirement: The 4-tier provider chain
 
 The system SHALL provide a `ModelProviderRouter` Python class at
-`baml_src/_shared/provider_router.py` that routes every LLM call
+`schemas_src/_shared/provider_router.py` that routes every LLM call
 through the 4-tier chain declared in
-`baml_src/clients.baml`:
+`schemas_src/clients.py`:
 
 1. **Tier 1 (PRIMARY)** — Unsloth Studio (`minimax-m3`)
 2. **Tier 2** — LiteLLM Proxy (`minimax-m3`)
@@ -96,14 +96,14 @@ or any other secret in the span attributes.
 ### Requirement: Per-deployment config (YAML-driven)
 
 The system SHALL read the provider chain from
-`baml_src/_shared/provider_router_config.yaml`.
+`schemas_src/_shared/provider_router_config.yaml`.
 
 #### Scenario: The router loads the YAML config at startup
 
 - **WHEN** the operator instantiates `ModelProviderRouter()`
   without arguments
 - **THEN** the router SHALL load the chain from
-  `baml_src/_shared/provider_router_config.yaml`
+  `schemas_src/_shared/provider_router_config.yaml`
 - **AND** SHALL fall back to the env-var chain if the YAML file is
   missing
 
@@ -125,5 +125,5 @@ The system SHALL read the provider chain from
   the wholesale-copy umbrella (defines the 4-tier chain)
 - [`../cianchosaint-deployment/spec.md`](../cianchosaint-deployment/spec.md) —
   the deployment spec (the YAML config pattern)
-- [`../cianchosaint-baml-schemas/spec.md`](../cianchosaint-baml-schemas/spec.md) —
-  the per-vertical BAML extractions that consume this router
+- [`../cianchosaint-structured-schemas/spec.md`](../cianchosaint-structured-schemas/spec.md) —
+  the per-vertical Pydantic v2 Structured Output extractions that consume this router

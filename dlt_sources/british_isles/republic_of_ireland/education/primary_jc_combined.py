@@ -24,10 +24,10 @@ Source URLs:
 Datasets produced (3 resources):
   primary_jc_unified     — one row per (stage, subject, language) tuple
   primary_jc_subjects   — one row per primary area OR junior cycle subject
-  primary_jc_strands     — one row per strand (BAML-extracted per source PDF)
+  primary_jc_strands     — one row per strand (Pydantic v2-extracted per source PDF)
 
-BAML extraction (per `baml/education/primary/primary_extraction.baml`
-and `baml/education/junior_cycle/junior_cycle_extraction.baml`):
+Pydantic v2 extraction (per `structured/education/primary/primary_extraction.py`
+and `structured/education/junior_cycle/junior_cycle_extraction.py`):
   b.ExtractPrimaryArea(text, area)            -> PrimaryAreaSpecStage
   b.ExtractJCSubjectSpec(text, subject)        -> JuniorCycleSubjectSpecStage
 """
@@ -150,7 +150,7 @@ def primary_jc_unified() -> Iterator[dict[str, Any]]:
                 "cycle": stage,
                 "source_url": f"https://cache.local/{stage}/{pdf.name}",
                 "discovered_at": datetime.now(UTC).isoformat(),
-                "baml_extraction_status": "pending",
+                "structured_extraction_status": "pending",
             }
 
 
@@ -201,19 +201,19 @@ def primary_jc_subjects() -> Iterator[dict[str, Any]]:
     primary_key=["file_hash", "strand_code"],
 )
 def primary_jc_strands() -> Iterator[dict[str, Any]]:
-    """BAML-extracted strands (one per PDF).
+    """Pydantic v2-extracted strands (one per PDF).
 
-    Mirrors the canonical `lc_extraction/curriculum_syllabus.baml`
+    Mirrors the canonical `lc_extraction/curriculum_syllabus.py`
     `SyllabusDocument.module_topics` shape, but for Primary + JC.
-    Skips PDFs where BAML extraction fails (logged at warning).
+    Skips PDFs where Pydantic v2 extraction fails (logged at warning).
     """
     if not PRIMARY_JC_CACHE_DIR.exists():
         return iter(())
 
     try:
-        from baml_client import b  # type: ignore[import-not-found]
+        from schemas_src import extractors as b  # type: ignore[import-not-found]
     except ImportError:
-        logger.warning("baml_client_not_generated_primary_jc_skipped")
+        logger.warning("structured_client_not_generated_primary_jc_skipped")
         return iter(())
 
     for stage in PRIMARY_JC_STAGES:
@@ -254,7 +254,7 @@ def primary_jc_strands() -> Iterator[dict[str, Any]]:
                     fn = getattr(b, "ExtractPrimaryArea", None)
                     if fn is None:
                         logger.warning(
-                            "primary_baml_fn_missing", file_name=pdf.name
+                            "primary_structured_fn_missing", file_name=pdf.name
                         )
                         continue
                     result = fn(text=text[:30_000], area=subject)
@@ -262,7 +262,7 @@ def primary_jc_strands() -> Iterator[dict[str, Any]]:
                     fn = getattr(b, "ExtractJCSubjectSpec", None)
                     if fn is None:
                         logger.warning(
-                            "jc_baml_fn_missing", file_name=pdf.name
+                            "jc_structured_fn_missing", file_name=pdf.name
                         )
                         continue
                     result = fn(text=text[:30_000], subject=subject)
@@ -292,12 +292,12 @@ def primary_jc_strands() -> Iterator[dict[str, Any]]:
                         "title_en": strand.get("name", "")
                         or strand.get("name_en", ""),
                         "title_ga": strand.get("name_ga"),
-                        "baml_extraction_status": "success",
+                        "structured_extraction_status": "success",
                         "extracted_at": datetime.now(UTC).isoformat(),
                     }
-            except Exception as e:  # BAML runtime errors
+            except Exception as e:  # Pydantic v2 runtime errors
                 logger.warning(
-                    "primary_jc_baml_extraction_failed",
+                    "primary_jc_structured_extraction_failed",
                     file_name=pdf.name,
                     stage=stage,
                     error=str(e),
@@ -315,7 +315,7 @@ def ireland_primary_jc_source(
 
     Args:
         base_path: Local cache root (default `/stedding/ingest_queue/`).
-        include_extraction: If True, run the BAML-extracting resource too.
+        include_extraction: If True, run the Pydantic v2-extracting resource too.
     """
     base = Path(base_path)
     if not base.exists():

@@ -2,7 +2,7 @@
 
 Unifies all spatial region representations across the 5 Cianfhoghlaim ingestion
 domains into a single Pydantic v2 contract:
-  1. Education PDFs & iPad Dual-Layer Exams (Docling / BAML / InkBoundingBox)
+  1. Education PDFs & iPad Dual-Layer Exams (Docling / Pydantic v2 / InkBoundingBox)
   2. Dúchas & HiddenHeritages HTR Manuscripts (line bboxes & polygon baselines)
   3. Deep Research Documents (PyMuPDF link rects & section anchors)
   4. Tertiary-Level Zotero PDFs (highlights, /Ink margins, sticky notes)

@@ -80,11 +80,11 @@ personal/self-hosted citizen the checks degrade gracefully):
     - `chrome://flags/#enable-external-storage` should not be enabled.
     - `DeviceUSBStorageAllowed` = `false` in chrome://policy.
 
-## BAML extraction
+## Pydantic v2 + HF Transformers extraction
 
-The script emits a `NCSCConfigStatus` BAML record with `platform =
+The script emits a `NCSCConfigStatus` Pydantic v2 + HF Transformers record with `platform =
 "chromeos"` (see
-`baml_src/cianchosaint/processing/ncsc_device_security_extraction.baml`).
+`schemas_src/cianchosaint/processing/ncsc_device_security_extraction.py`).
 
 ## Licence
 

@@ -7,7 +7,7 @@ Per the 2026-07-27-biep-v3-canonical-registry-v1 change.
 This notebook renders the canonical British Isles subject registry as
 4 tabs:
 
-  1. **Format doc** — the BAML schema + the DuckDB tables
+  1. **Format doc** — the Pydantic v2 schema + the DuckDB tables
   2. **Nation comparison** — side-by-side: IE vs EN vs SCT vs WLS vs NI vs
      JEY vs GGY vs IOM
   3. **Bridge explorer** — find a concept (e.g. MATHEMATICS) in any
@@ -75,7 +75,7 @@ def _tabs(conn, mo):
 
 @app.cell
 def _tab_format_doc():
-    """Tab 1: BAML schema + DuckDB table descriptions."""
+    """Tab 1: Pydantic v2 schema + DuckDB table descriptions."""
     import marimo as mo
     return mo.md(
         """
@@ -89,7 +89,7 @@ def _tab_format_doc():
         | `cianfhoghlaim.education._registry.jurisdiction_overrides` | Per-jurisdiction field overrides | ~50 |
         | `cianfhoghlaim.education._registry.cross_jurisdiction_bridges` | Slug mappings between jurisdictions (e.g. `gaeilge` ↔ `irish`) | 14 |
 
-        ### 8 canonical enums (BAML `baml_src/british_isles/_cross/biep_subject.baml`)
+        ### 8 canonical enums (Pydantic v2 `schemas_src/british_isles/_cross/biep_subject.py`)
 
         | Enum | Values |
         |---|---|

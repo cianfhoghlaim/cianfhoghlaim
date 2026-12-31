@@ -175,15 +175,15 @@ def ireland_jc_documents_ingested(context) -> dict[str, Any]:
 
 
 # -----------------------------------------------------------------------------
-# Layer 2: Extraction (per-subject BAML extraction)
+# Layer 2: Extraction (per-subject Pydantic v2 extraction)
 # -----------------------------------------------------------------------------
 
 @asset(
     group_name=IRELAND_JC_EXTRACTION_GROUP,
     description=(
-        "Ireland Junior Cycle BAML extraction (BIEP v3 — M2). "
+        "Ireland Junior Cycle Pydantic v2 extraction (BIEP v3 — M2). "
         "For each JC cohort in the registry, invokes the registry's "
-        "`baml_function` field (e.g. b.ExtractJCSubjectSpec, "
+        "`structured_function` field (e.g. b.ExtractJCSubjectSpec, "
         "b.ExtractJCCurriculum, b.ExtractCBADescriptor, b.ExtractJCShortCourse, "
         "b.ExtractJCExamPaper). "
         "Triggers YEARLY (1st September 00:00 UTC) per the BIEP v3 "
@@ -192,11 +192,11 @@ def ireland_jc_documents_ingested(context) -> dict[str, Any]:
     automation_condition=make_ireland_jc_yearly_automation(),
 )
 def ireland_jc_extractions(context) -> dict[str, Any]:
-    """Layer 2 — BAML extraction for all Ireland JC cohorts."""
+    """Layer 2 — Pydantic v2 extraction for all Ireland JC cohorts."""
     try:
-        from baml_client import b
+        from schemas_src import extractors as b
     except ImportError:
-        context.log.warning("BAML not available; returning stub")
+        context.log.warning("Pydantic v2 not available; returning stub")
         return {"rows_extracted": 0, "ragas_scores": {}}
 
     from dlt_sources.british_isles._cross.registry_api import query_by_jurisdiction
@@ -205,12 +205,12 @@ def ireland_jc_extractions(context) -> dict[str, Any]:
     counts: dict[str, int] = {}
     ragas_scores: dict[str, float] = {}
     for row in subjects:
-        baml_fn_name = row.baml_function.removeprefix("b.")
-        fn = getattr(b, baml_fn_name, None)
+        structured_fn_name = row.structured_function.removeprefix("b.")
+        fn = getattr(b, structured_fn_name, None)
         if fn is None:
             context.log.warning(
-                "ireland_jc_extractions: BAML function %r not found for subject %r",
-                baml_fn_name, row.subject_slug,
+                "ireland_jc_extractions: Pydantic v2 function %r not found for subject %r",
+                structured_fn_name, row.subject_slug,
             )
             continue
         # Real implementation: invoke the 4-path ensemble for each cohort.

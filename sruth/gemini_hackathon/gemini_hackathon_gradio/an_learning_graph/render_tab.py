@@ -3,7 +3,7 @@
 The Show, Don't Tell surface — pick (jurisdiction, subject, year_level)
 and render the corresponding learning graph as a Plotly SVG. Falls back
 to the raw on-disk JSON at ``data/bi_ep/learning_graphs/{slug}.json``
-when the BAML extraction pipeline hasn't been run yet.
+when the Pydantic v2 extraction pipeline hasn't been run yet.
 
 The renderer is intentionally simple: a Plotly heatmap where the
 row × column intersection is annotated with the cell's

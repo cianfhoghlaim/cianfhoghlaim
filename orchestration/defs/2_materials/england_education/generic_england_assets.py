@@ -52,10 +52,10 @@ from orchestration.verification import (
 )
 
 try:
-    from baml_client import b  # type: ignore[import-not-found]
-    BAML_AVAILABLE = True
+    from schemas_src import extractors as b  # type: ignore[import-not-found]
+    STRUCTURED_EXTRACTORS_AVAILABLE = True
 except ImportError:
-    BAML_AVAILABLE = False
+    STRUCTURED_EXTRACTORS_AVAILABLE = False
     b = None  # type: ignore[assignment]
 
 logger = logging.getLogger(__name__)
@@ -137,15 +137,15 @@ def england_documents_ingested(context) -> dict[str, Any]:
 
 
 # -----------------------------------------------------------------------------
-# Layer 2: Extraction (BAML — generic, driven by the registry's baml_function)
+# Layer 2: Extraction (Pydantic v2 — generic, driven by the registry's structured_function)
 # -----------------------------------------------------------------------------
 
 @asset(
     group_name=ENGLAND_EXTRACTION_GROUP,
     description=(
-        "Generic England BAML extraction (BIEP v3). "
+        "Generic England Pydantic v2 extraction (BIEP v3). "
         "For each cohort in the registry, invokes the registry's "
-        "`baml_function` field (the generic ExtractUKQualSpec(board: "
+        "`structured_function` field (the generic ExtractUKQualSpec(board: "
         "AwardingBody, ...) + the per-board ExtractAQAQualSpec / "
         "ExtractOCRQualSpec / ExtractEdexcelQualSpec). "
         "Per the 2026-07-29-biep-v3-england-full-coverage-v1 change. "
@@ -159,15 +159,15 @@ def england_documents_ingested(context) -> dict[str, Any]:
     ),
 )
 def england_extractions(context) -> dict[str, Any]:
-    """Layer 2 — BAML extraction for all England cohorts.
+    """Layer 2 — Pydantic v2 extraction for all England cohorts.
 
-    For each cohort in the registry, invoke the registry's baml_function
+    For each cohort in the registry, invoke the registry's structured_function
     via the 4-path OCR ensemble. All 4 paths land in per-path DuckLake
     tables; the RAGAS-voted_canonical row is committed to the cohort's
     primary DuckLake table.
     """
-    if not BAML_AVAILABLE:
-        context.log.warning("BAML not available; returning stub")
+    if not STRUCTURED_EXTRACTORS_AVAILABLE:
+        context.log.warning("Pydantic v2 not available; returning stub")
         return {"rows_extracted": 0, "ragas_scores": {}}
 
     from dlt_sources.british_isles._cross.registry_api import query_by_jurisdiction
@@ -176,25 +176,25 @@ def england_extractions(context) -> dict[str, Any]:
     counts: dict[str, int] = {}
     ragas_scores: dict[str, float] = {}
     for row in subjects:
-        baml_fn_name = row.baml_function
+        structured_fn_name = row.structured_function
         # Strip the "b." prefix to get the function name
-        fn_name = baml_fn_name.removeprefix("b.")
+        fn_name = structured_fn_name.removeprefix("b.")
         fn = getattr(b, fn_name, None)
         if fn is None:
             context.log.warning(
-                "england_extractions: BAML function %r not found for %r",
+                "england_extractions: Pydantic v2 function %r not found for %r",
                 fn_name, row.subject_slug,
             )
             continue
         # NOTE: `fn` is resolved above and then NOT called — this asset has
-        # never actually invoked BAML. Until it does, it must not emit a
+        # never actually invoked Pydantic v2. Until it does, it must not emit a
         # RAGAS score: the previous line here was
         # `ragas_scores[slug] = 0.85  # placeholder`, and the paired check
         # averaged those placeholders against a 0.70 threshold, so the gate
         # always passed with zero extractions behind it.
         #
         # `counts` records what was genuinely enumerated (registry rows with a
-        # resolvable BAML function); `ragas_scores` stays empty by design.
+        # resolvable Pydantic v2 function); `ragas_scores` stays empty by design.
         try:
             counts[row.subject_slug] = counts.get(row.subject_slug, 0) + 1
         except Exception as exc:
@@ -212,8 +212,8 @@ def england_extractions(context) -> dict[str, Any]:
         # registry was enumerated. Naming it accurately stops downstream code
         # (and docs) reading it as an extraction count.
         "rows_enumerated": sum(counts.values()),
-        "baml_invoked": False,
-        "ragas_scores": ragas_scores,  # empty until BAML is actually called
+        "structured_invoked": False,
+        "ragas_scores": ragas_scores,  # empty until Pydantic v2 is actually called
         "counts": counts,
     }
 
@@ -313,7 +313,7 @@ def england_a_level_documents_ingested_check(context) -> AssetCheckResult:
 def england_a_level_extractions_ragas_check(context) -> AssetCheckResult:
     """England A-Level extraction RAGAS score >= 0.70, read from the store.
 
-    `england_extractions` does not yet call BAML (it looks the function up and
+    `england_extractions` does not yet call Pydantic v2 (it looks the function up and
     discards it), so there are no real RAGAS scores to read. This check
     therefore FAILS rather than averaging the former `0.85` placeholder.
     """
@@ -325,7 +325,7 @@ def england_a_level_extractions_ragas_check(context) -> AssetCheckResult:
             passed=False,
             metadata=unverifiable(
                 "no scored extraction rows in education.extractions; "
-                "england_extractions does not invoke BAML yet",
+                "england_extractions does not invoke Pydantic v2 yet",
                 threshold=0.70,
             ),
         )
@@ -386,7 +386,7 @@ def england_gcse_documents_ingested_check(context) -> AssetCheckResult:
 def england_gcse_extractions_ragas_check(context) -> AssetCheckResult:
     """England GCSE extraction RAGAS score >= 0.70, read from the store.
 
-    `england_extractions` does not yet call BAML (it looks the function up and
+    `england_extractions` does not yet call Pydantic v2 (it looks the function up and
     discards it), so there are no real RAGAS scores to read. This check
     therefore FAILS rather than averaging the former `0.85` placeholder.
     """
@@ -398,7 +398,7 @@ def england_gcse_extractions_ragas_check(context) -> AssetCheckResult:
             passed=False,
             metadata=unverifiable(
                 "no scored extraction rows in education.extractions; "
-                "england_extractions does not invoke BAML yet",
+                "england_extractions does not invoke Pydantic v2 yet",
                 threshold=0.70,
             ),
         )
@@ -434,7 +434,7 @@ def england_gcse_lance_chunks_check(context) -> AssetCheckResult:
 # Each job selects the 3 generic England assets + the 3 A-Level-specific
 # asset checks. The job is invoked by the operator on demand.
 
-# The 49 A-Level subjects (per baml_src/british_isles/england/education/subject_taxonomy.baml:ALevelAQASubject)
+# The 49 A-Level subjects (per schemas_src/british_isles/england/education/subject_taxonomy.py:ALevelAQASubject)
 A_LEVEL_SUBJECTS: tuple[str, ...] = (
     "mathematics",
     "further_mathematics",
@@ -516,7 +516,7 @@ england_a_level_backfill_jobs = [
 # -----------------------------------------------------------------------------
 # 43 GCSE subjects x 3 boards (AQA + OCR + Edexcel) = 129 per-subject jobs.
 
-# The 43 GCSE subjects (per baml_src/.../england/education/subject_taxonomy.baml:GCSEAQASubject)
+# The 43 GCSE subjects (per schemas_src/.../england/education/subject_taxonomy.py:GCSEAQASubject)
 # Use the canonical 43 subjects that overlap across all 3 boards.
 GCSE_SUBJECTS: tuple[str, ...] = (
     "mathematics",

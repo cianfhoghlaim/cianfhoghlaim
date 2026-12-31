@@ -1,4 +1,4 @@
-"""Layer 2 Materials — British Isles tertiary BAML course, module, and programme extractors."""
+"""Layer 2 Materials — British Isles tertiary Pydantic v2 course, module, and programme extractors."""
 import importlib
 
 from dagster import AssetExecutionContext, AssetKey, MaterializeResult, asset
@@ -14,7 +14,7 @@ def _has_entries() -> bool:
 @asset(
     key=["bitertiary", "extract_courses"],
     group_name="2_materials_education_cross_bitertiary",
-    compute_kind="baml",
+    compute_kind="structured",
     deps=[AssetKey(["bitertiary", "bulk_scrape"])],
     description="Stage 2 — ExtractCourseDescriptor per opted-in British Isles HEI.",
 )
@@ -27,7 +27,7 @@ def bitertiary_extract_courses(context: AssetExecutionContext) -> MaterializeRes
 @asset(
     key=["bitertiary", "extract_modules"],
     group_name="2_materials_education_cross_bitertiary",
-    compute_kind="baml",
+    compute_kind="structured",
     deps=[AssetKey(["bitertiary", "bulk_scrape"])],
     description="Stage 2 — ExtractModuleDescriptor per opted-in British Isles HEI.",
 )
@@ -40,7 +40,7 @@ def bitertiary_extract_modules(context: AssetExecutionContext) -> MaterializeRes
 @asset(
     key=["bitertiary", "extract_programmes"],
     group_name="2_materials_education_cross_bitertiary",
-    compute_kind="baml",
+    compute_kind="structured",
     deps=[AssetKey(["bitertiary", "bulk_scrape"])],
     description="Stage 2 — ExtractProgrammeDescriptor per opted-in British Isles HEI.",
 )

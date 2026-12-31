@@ -1,6 +1,6 @@
 """RAGAS 0.4+ evaluation harness for the BIEP v3 4-path OCR/VLM ensemble.
 
-Scores each path of the 4-path OCR/VLM ensemble (Docling->BAML, Unstract,
+Scores each path of the 4-path OCR/VLM ensemble (Docling->Pydantic v2, Unstract,
 Gemma 4 Vision, Gemma 4 local) using real ``ragas.evaluate(...)`` when live
 contexts and a Google AI Ultra Gemini / LiteLLM / local Unsloth Studio Gemma 4
 judge are available, and falls back to a deterministic lexical/structural

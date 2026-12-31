@@ -33,8 +33,8 @@ def _pdf_metadata(path: Path) -> dict[str, Any]:
 
 
 @dlt.source(name="english_lc")
-def engl_source(language: str | None = None, use_baml: bool = True) -> list[Any]:
-    return [_engl_syllabus(language, use_baml), _engl_papers(language, use_baml), _engl_marking_schemes(language, use_baml)]
+def engl_source(language: str | None = None, use_structured: bool = True) -> list[Any]:
+    return [_engl_syllabus(language, use_structured), _engl_papers(language, use_structured), _engl_marking_schemes(language, use_structured)]
 
 
 def _list_pdfs(language: str | None) -> list[Path]:
@@ -47,8 +47,8 @@ def _list_pdfs(language: str | None) -> list[Path]:
 
 
 @dlt.resource(name="engl_syllabus", write_disposition="merge", primary_key=["sha256"])
-def _engl_syllabus(language: str | None, use_baml: bool) -> Iterator[dict[str, Any]]:
-    from baml_client import b
+def _engl_syllabus(language: str | None, use_structured: bool) -> Iterator[dict[str, Any]]:
+    from schemas_src import extractors as b
     syllabus_pdfs = [
         p for p in _list_pdfs(language)
         if any(tok in p.name.lower() for tok in ("syllabus", "scsec", "spec", "jc_english_20", "guidelines"))
@@ -56,7 +56,7 @@ def _engl_syllabus(language: str | None, use_baml: bool) -> Iterator[dict[str, A
     for pdf in syllabus_pdfs:
         meta = _pdf_metadata(pdf)
         text = _pdf_to_text(pdf)
-        if not use_baml:
+        if not use_structured:
             yield {**meta, "text_excerpt": text[:4000], "syllabus": None}
             continue
         syllabus = b.ExtractCurriculumSyllabus(text)
@@ -64,8 +64,8 @@ def _engl_syllabus(language: str | None, use_baml: bool) -> Iterator[dict[str, A
 
 
 @dlt.resource(name="engl_past_papers", write_disposition="merge", primary_key=["sha256"])
-def _engl_papers(language: str | None, use_baml: bool) -> Iterator[dict[str, Any]]:
-    from baml_client import b
+def _engl_papers(language: str | None, use_structured: bool) -> Iterator[dict[str, Any]]:
+    from schemas_src import extractors as b
     paper_pdfs = [
         p for p in _list_pdfs(language)
         if any(tag in p.name.upper() for tag in ("ALP", "GLP", "TASK"))
@@ -73,7 +73,7 @@ def _engl_papers(language: str | None, use_baml: bool) -> Iterator[dict[str, Any
     for pdf in paper_pdfs:
         meta = _pdf_metadata(pdf)
         text = _pdf_to_text(pdf)
-        if not use_baml:
+        if not use_structured:
             yield {**meta, "text_excerpt": text[:4000], "paper": None}
             continue
         paper = b.ExtractExamPaperLayout(text)
@@ -81,8 +81,8 @@ def _engl_papers(language: str | None, use_baml: bool) -> Iterator[dict[str, Any
 
 
 @dlt.resource(name="engl_marking_schemes", write_disposition="merge", primary_key=["sha256"])
-def _engl_marking_schemes(language: str | None, use_baml: bool) -> Iterator[dict[str, Any]]:
-    from baml_client import b
+def _engl_marking_schemes(language: str | None, use_structured: bool) -> Iterator[dict[str, Any]]:
+    from schemas_src import extractors as b
     scheme_pdfs = [
         p for p in _list_pdfs(language)
         if any(tok in p.name.lower() for tok in ("marking", "scheme", "examiner", "assessment_guidelines", "insights"))
@@ -90,7 +90,7 @@ def _engl_marking_schemes(language: str | None, use_baml: bool) -> Iterator[dict
     for pdf in scheme_pdfs:
         meta = _pdf_metadata(pdf)
         text = _pdf_to_text(pdf)
-        if not use_baml:
+        if not use_structured:
             yield {**meta, "text_excerpt": text[:4000], "marking_scheme": None}
             continue
         scheme = b.ExtractMarkingSchemeGuideline(text)

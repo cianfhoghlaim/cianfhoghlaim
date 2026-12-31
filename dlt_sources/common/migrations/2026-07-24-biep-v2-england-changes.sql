@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS cianfhoghlaim.education.british_isles.england.changes
     old_hash                 VARCHAR,
     new_hash                 VARCHAR NOT NULL,
 
-    -- BAML re-extraction status (set by the england_england_re_extraction_job)
+    -- Pydantic v2 re-extraction status (set by the england_england_re_extraction_job)
     extraction_rerun_id      VARCHAR,                -- back-reference to the Dagster run
     extraction_status        VARCHAR                  -- 'success' | 'failed' | 'pending'
         CHECK (extraction_status IN ('success', 'failed', 'pending')),

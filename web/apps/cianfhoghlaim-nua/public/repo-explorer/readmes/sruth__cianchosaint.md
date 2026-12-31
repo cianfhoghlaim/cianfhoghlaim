@@ -4,7 +4,7 @@
 
 > **Wordplay (canonical):** *Cianchosaint* = Irish Gaelic *cian* (long/far/longing) + *chosaint* (defence/protection) → "distant defence". Mirrors the structure of [cianfhoghlaim](https://github.com/cianfhoghlaim/cianfhoghlaim) (the sibling-repo education platform).
 
-Cianchosaint is the defensive OSINT (Open-Source Intelligence) bounded vertical (`sruth/cianchosaint/`) inside the `cianfhoghlaim` monorepo for public-sector bodies of the British Isles. It ingests public official-government sources — government press releases, court judgments, NAO / C&AG reports, intelligence oversight reports, police force statistics, defence doctrine PDFs, procurement contracts, FOI responses — and routes them through the canonical 3-tier model chain (**Google AI Ultra Carbon / Neon / Hydrogen → Vertex AI → local Tier 3 Unsloth Studio Gemma 4**) for BAML extraction, CocoIndex v1 embedding (`google/embeddinggemma-2`), LanceDB + DuckLake storage, and TanStack Start + Convex + AG-UI + CopilotKit dashboards. Internal and restricted clearance tiers (`idf_root_agent`, `mod_root_agent`, `intel_root_agent`, `*_internal_root_agent`) execute exclusively on local Unsloth Studio Gemma 4 (`:8888`) with zero external cloud egress and ADK 2.16 HITL confirmation gates. Every model choice resolves via the centralised `MODEL_REGISTRY` in `meaisinfhoghlaim/models/model_registry.py`.
+Cianchosaint is the defensive OSINT (Open-Source Intelligence) bounded vertical (`sruth/cianchosaint/`) inside the `cianfhoghlaim` monorepo for public-sector bodies of the British Isles. It ingests public official-government sources — government press releases, court judgments, NAO / C&AG reports, intelligence oversight reports, police force statistics, defence doctrine PDFs, procurement contracts, FOI responses — and routes them through the canonical 3-tier model chain (**Google AI Ultra Carbon / Neon / Hydrogen → Vertex AI → local Tier 3 Unsloth Studio Gemma 4**) for Pydantic v2 + HF Transformers extraction, CocoIndex v1 embedding (`google/embeddinggemma-2`), LanceDB + DuckLake storage, and TanStack Start + Convex + AG-UI + CopilotKit dashboards. Internal and restricted clearance tiers (`idf_root_agent`, `mod_root_agent`, `intel_root_agent`, `*_internal_root_agent`) execute exclusively on local Unsloth Studio Gemma 4 (`:8888`) with zero external cloud egress and ADK 2.16 HITL confirmation gates. Every model choice resolves via the centralised `MODEL_REGISTRY` in `meaisinfhoghlaim/models/model_registry.py`.
 
 It ships a permissive-internal BUSL-1.1 grant covering every governmental body of the Republic of Ireland, the United Kingdom, and the Crown Dependencies (Jersey, Guernsey, Isle of Man).
 
@@ -13,6 +13,17 @@ It ships a permissive-internal BUSL-1.1 grant covering every governmental body o
 ## Table of contents
 
 - [Why read this README](#why-read-this-readme)
+- [Why Google DeepMind + Apple Silicon Anchor CIANCHOSAINT](#why-google-deepmind--apple-silicon-anchor-cianchosaint)
+- [**For An Garda Síochána, PSNI & British-Isles Agencies: Go Off on Your Own Tangent TODAY (No CS Degree Required)**](#for-an-garda-síochána-psni--british-isles-agencies-go-off-on-your-own-tangent-today-no-cs-degree-required)
+- [Secure Intranet Private-Clone & Agency Tangents](docs/SECURE-INTRANET-CLONE-AND-TANGENTS-PLAYBOOK.md) — air-gap bootstrap (`scripts/intranet_airgap_bootstrap.py`), private `intranet_sources_overlay.yaml`, Bailo v2 / Gaffer Sub-Judice / 5x5x5 NIM SQLite governance, investigator-side IPA/COPO/EU e-Evidence workbench, and self-directed tangent scaffolder
+  - [Architecture Diagrams & Pipelines](docs/ARCHITECTURE-DIAGRAMS-AND-PIPELINES.md) — modularity boundaries, 7 core pipelines, Gemini vs local Gemma 4 routing, and data-diode clone flows
+  - [UK / ROI / NI / England Cyber & Gemini Contrast · Compare · Converge](docs/UK-ROI-NI-ENGLAND-CYBER-GEMINI-CONTRAST-CONVERGE.md) — institutional, statutory, AI/hardware sovereignty, and convergence analysis
+  - [Modularity & Tri-Jurisdiction Intranet Case Studies](docs/case-study/modularity-and-tri-jurisdiction-intranet-case-studies.md) — 4 end-to-end worked Python & CLI case studies (`IE`, `NI`, `EN`/`WL`, and shared air-gapped enclave)
+  - [Mathematical Security Verification, Crypteolas & Gemini Titanium (`Fairwind Beacon`)](../../docs/MATHEMATICAL-SECURITY-CRYPTEOLAS-AND-TITANIUM.md) — `CS402`, `ST311/ST312`/`ISLP`, `MA378`, `MP491`/`MP307`, `CS4423` + Bailo v2 Fairwind Beacon / Gemma 4 dual-path routing
+  - [Garda (ROI) & PSNI (NI) 5 Geospatial, Phone Forensics & Checkpoint Case Studies](docs/case-study/garda-psni-geospatial-phone-and-checkpoint-5-case-studies.md) — warrant-bounded local Gemma 4 phone software/distraction checks, cross-border H3 trajectory PSI, checkpoint sightline/decay physics, and `TII`/`TrafficWatch NI`/`GoSafe`/`NIRSP` analytics
+  - [Seismic Epicentre Cascade, 5-Question Location Wizard, 5G Mast RF & No-Code CNI Protective Atlas](docs/case-study/epicentre-cascade-5g-mast-and-cni-protective-atlas-case-studies.md) — anti-bad-AI rolling patrols, Google On-Device Timeline / Apple ADP-TCN / 5G TA wizard, SMS blaster & jammer detector, and zero-code CSV/YAML NIS2 CNI atlas
+  - [**British Isles Cryptographic Bastion (`Google DeepMind` · `UKIC` · `Republic of Ireland`)**](docs/BRITISH-ISLES-CRYPTOGRAPHIC-BASTION-DEEPMIND-UKIC-ROI.md) & [**4 Worked Gemini-Context-Theft & Subsea Bastion Case Studies**](docs/case-study/gemini-context-theft-and-british-isles-bastion-case-studies.md) — post-Dec 24–25, 2026 `BBC cw3dd82971jgo` holiday-elevated $GF(2^{521}-1)$ Shamir quorum, hybrid `X25519+ML-KEM-768` CBOR context sealing, HMAC canary watermarks, BH-FDR anti-distillation, anti-*Salt Typhoon* split-custody, two-person MDM/5G-MEC circuit breakers, and `CeltixConnect`/`Bude`/`Fastnet` disconnected control-plane survival
+  - [**DeepMind UK · UK & ROI Policy · UK–Ireland 2030 Summits & Post-US-Hack `Titanium`/`Carbon` Safety**](docs/DEEPMIND-UK-ROI-POLICY-SUMMIT-AND-TITANIUM-CARBON-SAFETY.md) & [**4 Worked Policy, `CaMeL`, `AISI CoT` & Apple Security Case Studies**](docs/case-study/deepmind-uk-roi-summit-titanium-carbon-safety-case-studies.md) — 5-table allowlisted DLT pipeline & 27-source primary bibliography (`deepmind.google/blog`, `antigravity.google/docs`, `CaMeL` `arXiv:2503.18813`, `CoT Monitorability` `arXiv:2507.11473`, `FACTS` `arXiv:2501.03200`, `SynthID`, and `apple-platform-security-guide.pdf`)
 - [The 10 user types — find your journey](#the-10-user-types--find-your-journey)
   - [1. Active Garda detective (CIANCHOSAINT-GA)](#1-active-garda-detective-cianchosaint-ga)
   - [2. Active PSNI officer (CIANCHOSAINT-PSNI)](#2-active-psni-officer-cianchosaint-psni)
@@ -52,6 +63,128 @@ The 10 user types are based on the 8 per-persona web surfaces + 2 new ones (parl
 
 ---
 
+## Why Google DeepMind + Apple Silicon Anchor CIANCHOSAINT
+
+> **Full Handbooks:** [`docs/GEMINI-APPLE-SOVEREIGN-DEFENCE-JUSTIFICATION.md`](docs/GEMINI-APPLE-SOVEREIGN-DEFENCE-JUSTIFICATION.md) · [`docs/DEEPMIND-UK-ROI-POLICY-SUMMIT-AND-TITANIUM-CARBON-SAFETY.md`](docs/DEEPMIND-UK-ROI-POLICY-SUMMIT-AND-TITANIUM-CARBON-SAFETY.md) · [`../../docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md`](../../docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md)
+
+| Pillar | Why It Matters for `GA`, `PSNI`, `MET`, `NICSC`, `Palace Barracks`, `MoD`, `IDF` & Citizens |
+| :--- | :--- |
+| **British & Irish Sovereign Provenance** | **Google DeepMind** (London HQ, £1,743M FY25 R&D, **Dec 11, 2025 UK DSIT/AISI MoUs**, **CodeMender** 72 OSS fixes, **G-Cloud `364167089078064`**), **Google Dublin** (6,000+ staff, GSEC, €1.04B Irish cash tax, DPC oversight), and **Apple Cork/UK** ($17.1B Irish tax, £304M UK tax) — self-funded balance sheets avoiding the summer-2026 third-party cyber-eval containment breaches. |
+| **Apple Police Hardware & Dec 2026 CVE Gates** | Dedicated **SEP L4 microkernel**, EMTE, XNU Exclaves, and multi-generation Dec 21, 2026 emergency patches (**`27.3.1`** + legacy **`18.7.13` / `17.7.12`** backports) remediating **`CVE-2026-114015`** (0-click AirDrop PDF / BoringSSL TLS MITM + 30-day cached peer tokens) & **`CVE-2026-145459`** (MobileBackup 0-day). |
+| **Zero-Egress Field Intelligence** | Local **`gemma-4-e2b` (iPhone) / `gemma-4-e4b` (iPad)** & **M4 Max `:8888`** run X.509/BLE/MAC/Wi-Fi spoofing triage, C2PA + 2D-FFT/ELA/STFT AI-media checks, PSNI-2023 hidden-sheet PII scrubbing, and OpenMined-inspired E2EE Datasites with **zero cloud egress**. |
+
+**Linked Key Snippets:** [`apple_dec2026_cve_and_sovereign_roi.py`](meaisinfhoghlaim/apple_field_devices/apple_dec2026_cve_and_sovereign_roi.py) · [`nearby_cert_rf_analyzer.py`](meaisinfhoghlaim/apple_field_devices/nearby_cert_rf_analyzer.py) · [`synthetic_media_verifier.py`](meaisinfhoghlaim/multimodal_forensics/synthetic_media_verifier.py) · [`fedrag.py`](meaisinfhoghlaim/federated/fedrag.py)
+
+```python
+from sruth.cianchosaint.meaisinfhoghlaim.apple_field_devices import (
+    audit_apple_dec2026_cve_exposure,
+    compute_public_sector_sovereign_roi,
+)
+
+posture = audit_apple_dec2026_cve_exposure({"platform": "ios", "os_version": "27.3.1"})
+roi = compute_public_sector_sovereign_roi(currency="GBP", hours_saved_per_week=10, hourly_rate=30)
+print(posture["status"], roi["total_net_foundry_monthly"], roi["roi_vs_total_net_foundry_x"])
+```
+
+---
+
+## For An Garda Síochána, PSNI & British-Isles Agencies: Go Off on Your Own Tangent TODAY (No CS Degree Required)
+
+> [!IMPORTANT]
+> **Written for sworn officers, analysts, forensic examiners, and cyber/CNI teams — not the repository author.**
+> Under [`LICENSE.md`](LICENSE.md) (`BUSL-1.1`), every public-sector body of the **Republic of Ireland**, the **United Kingdom (`NI`, `EN`, `WL`, `SC`)**, and the **Crown Dependencies (`IM`, `JE`, `GG`)** holds an explicit internal operational grant to clone `sruth/cianchosaint/` onto an air-gapped intranet, attach private local data without touching GitHub or external clouds, and spin off force-specific operational tangents immediately.
+
+### 1. Five Operational Tangents Your Team Can Run Today (Zero Python Editing Required)
+
+| Operational Need on the Ground | Who Uses It Today | Ready-to-Run Entrypoint (Zero Cloud Egress) | Statutory & Safety Guardrails Built In |
+| :--- | :--- | :--- | :--- |
+| **A. Collision / Drug-Driving Epicentre Cascade & Anti-Spotter Checkpoints** | **Garda Roads Policing (`IE`)** & **PSNI Roads Policing (`NI`)** | `predict_epicentre_cascade(address_query="A21 Bangor Rd Conlig")` + `evaluate_checkpoint_safety_and_decay(...)` | Zero-PII `H3_HEXAGON` output (`assert_h3_only_no_pii()`); forecasts `R1` (`0–6h`) boreen bypasses & `R2` (`24–96h`) publicity-inversion adrenaline hills; enforces wet-44t-HGV braking sightlines and Stackelberg rolling schedules against WhatsApp/Telegram spotter groups & evasion AI. |
+| **B. 5-Question Serial-Offender Location & 5G Mast Request Wizard** | **PSNI `SPOC` / `OCDA` / `COPO`**, **Garda `TLU` / `GNCCB`**, **NCA** | `build_low_barrier_location_and_mast_request(...)` (`serial_offender_location_wizard.py`) | Plain-English prompts (no telecoms/CS jargon); flags Google Maps On-Device Timeline encryption & Apple iCloud ADP differences (`IE` Cork vs `UK/NI` IPA s.253 TCN); drafts `IPA 2016 Part 3` / `Communications (Retention of Data) (Amendment) Act 2022` / EU e-Evidence `(EU) 2023/1543` + 5G Timing-Advance packets with `auto_submitted: False`. |
+| **C. Zero-Code CSV/YAML Critical National Infrastructure (`CNI`) Atlas** | **NCSC-IE**, **NICSC**, **CRU**, **ComReg**, **Ofcom**, **Local Resilience Forums** | `build_protective_situational_atlas(dropin_text=open("assets.csv").read())` | Drop a 5-column `assets.csv` (`asset_name,lat,lon,sector,jurisdiction`) covering ports, railways, EirGrid/SONI substations, Uisce Éireann/NI Water sites, gas/oil depots, or 5G masts; maps cross-sector cascades + `24h`/`72h` *National Cyber Security Bill 2026* / NIS2 clocks. |
+| **D. Roadside Phone, 5G `SMS Blaster` / Jammer & Leak-Prevention Forensics** | **Garda / PSNI Digital Forensics**, **TSG**, **FOI Officers**, **HMGCC** | `verify_seized_driver_phone_software_and_activity(...)`, `analyze_terrestrial_5g_mast_and_jamming(...)`, `audit_spreadsheet_or_csv_for_hidden_pii(...)` | Fails closed without warrant/seizure authority & `[-15m, +5m]` collision window; runs offline on local Gemma 4 (`:8888` / iPad `E4B`); catches `5G NR -> 2G GSM` car-boot SMS blasters, GNSS jammers, HTML chat-export XSS (`CVE-2026-107181`), and PSNI-2023-style hidden Excel sheets. |
+| **E. Post-Cork-Summit Cross-Border Trajectory PSI & Air-Gapped Shift Handovers** | **Garda ↔ PSNI Joint Task Forces**, **MI5 Palace Barracks**, **GCHQ / NCA** | `compute_cross_border_h3_trajectory_psi(...)`, `CrossAgencyFedRAGCoordinator`, `DurableIntranetCaseStore` | Keyed `HMAC-SHA256 (H3_res8, 15m_epoch)` PSI reveals only shared border-corridor hits (`TCA Part III`) while keeping unmatched patrols opaque; persists `5x5x5` NIM logs in SQLite WAL with hash-chained **GCHQ Stroom** JSONL & **Bailo v2** cards. |
+
+**Try Workflows A, B & C right now in 15 seconds (offline, zero external network calls):**
+
+```bash
+uv run --no-sync python -c "
+from sruth.cianchosaint.meaisinfhoghlaim.road_policing_forensics import predict_epicentre_cascade_and_adrenaline_displacement
+from sruth.cianchosaint.meaisinfhoghlaim.investigator_workbench import build_low_barrier_location_and_mast_request
+from sruth.cianchosaint.dlt_sources.cianchosaint.critical_infrastructure import build_protective_situational_atlas
+
+# 1. Single-address collision/appeal displacement & anti-evasion-AI patrol plan
+cascade = predict_epicentre_cascade_and_adrenaline_displacement(
+    address_query='A1 Moyry Pass Newry',
+    news_or_police_appeal_published=True,
+    night_or_weekend_window=True,
+)
+print('Epicentre R0/R1/R2:', cascade['epicentre_h3_res9'], len(cascade['r1_immediate_bypass_boreens']), len(cascade['r2_substitute_adrenaline_hotspots']))
+
+# 2. 5-question statutory location & 5G mast wizard (never auto-submits)
+packet = build_low_barrier_location_and_mast_request(
+    case_ref='PSNI-RPU-2026-0412',
+    force='psni',
+    offence_summary='Serial dangerous driving & cloned-plate convoy across A1/N1 corridor',
+    serial_or_serious_threshold_met=True,
+    urgency='URGENT_8H',
+    known_identifiers=['msisdn_phone', 'google_account', 'icloud_apple_id'],
+    cross_border_ocg_or_natsec_nexus=True,
+)
+print('Routing:', packet['statutory_routing_chain'][0], '| Auto-submitted:', packet['auto_submitted'])
+
+# 3. Zero-code 5-column CSV drop-in for internal CNI schematics on your own intranet
+csv_overlay = '''asset_name,lat,lon,sector,jurisdiction
+Ballylumford Power Corridor,54.8439,-5.7881,electricity,ni
+Foynes Deepwater Port Spur,52.6114,-9.1095,ports,ie'''
+atlas = build_protective_situational_atlas(dropin_text=csv_overlay.strip(), dropin_format='csv')
+print('CNI assets mapped:', atlas['total_cni_assets'], '(drop-in:', atlas['custom_dropin_asset_count'], ')| Scope:', atlas['entity_scope'])
+"
+```
+
+### 2. Four-Step Private Intranet Clone & Custom Tangent Recipe (< 30 Minutes)
+
+Full runbook: [`docs/SECURE-INTRANET-CLONE-AND-TANGENTS-PLAYBOOK.md`](docs/SECURE-INTRANET-CLONE-AND-TANGENTS-PLAYBOOK.md) · Prompt template for local AI coding assistants: [`docs/TANGENT-FORK-PROMPT-TEMPLATE.md`](docs/TANGENT-FORK-PROMPT-TEMPLATE.md).
+
+```bash
+# STEP 1 (Internet-facing staging box): Create an offline Git bundle + SHA-256 Bill-of-Materials for your data diode / accredited USB transfer
+git bundle create cianchosaint-intranet.bundle HEAD
+uv run --no-sync python sruth/cianchosaint/scripts/intranet_airgap_bootstrap.py export-bundle-manifest \
+  --output cianchosaint-bundle-bom.json
+
+# STEP 2 (Inside your secure police / agency intranet): Clone from the bundle & lock zero-egress air-gap mode
+git clone cianchosaint-intranet.bundle cianchosaint-intranet && cd cianchosaint-intranet
+export INTRANET_AIRGAP_MODE=1
+export USE_LOCAL_SCRAPES=true
+export UNSLOTH_BASE_URL="http://127.0.0.1:8888/v1"
+uv run --no-sync python sruth/cianchosaint/scripts/intranet_airgap_bootstrap.py verify-airgap
+
+# STEP 3: Keep internal endpoints (.garda.intranet / .psni.local / .pnn.police.uk / .mod.uk) strictly in a gitignored overlay
+cp sruth/cianchosaint/dlt_sources/cianchosaint/common/intranet_sources_overlay.example.yaml \
+   intranet_sources_overlay.yaml
+uv run --no-sync python sruth/cianchosaint/scripts/intranet_airgap_bootstrap.py validate-overlay \
+  --overlay intranet_sources_overlay.yaml
+
+# STEP 4: Generate a complete, test-backed agency tangent (OpenSpec + local-Gemma schema + DLT overlay + HITL tool + pytest)
+uv run --no-sync python sruth/cianchosaint/scripts/intranet_airgap_bootstrap.py scaffold-tangent \
+  --agency garda \
+  --tangent-name divisional-roads-and-cni-corridor \
+  --jurisdiction ie \
+  --clearance INTERNAL \
+  --output-dir /tmp/garda_divisional_tangent
+```
+
+### 3. Which Tangent Should Your Unit Spin Off First?
+
+| Force / Agency | Day-1 Private Tangent Idea | Exact `scaffold-tangent` `--agency` & Modules to Reuse | Worked Case-Study Handbook |
+| :--- | :--- | :--- | :--- |
+| **An Garda Síochána (`IE`)** (`RPU`, `GNCCB`, `TLU`, Divisional Analysts) | Feed internal PULSE collision blackspots + divisional `GoSafe` schedules CSV into `predict_epicentre_cascade()` and pre-fill Garda `TLU` / EU e-Evidence `(EU) 2023/1543` packets. | `--agency garda --jurisdiction ie` · `road_policing_forensics`, `serial_offender_location_wizard.py`, `ga_root_agent.py` | [`garda-psni-geospatial-phone-and-checkpoint-5-case-studies.md`](docs/case-study/garda-psni-geospatial-phone-and-checkpoint-5-case-studies.md) |
+| **PSNI (`NI`)** (`RPU`, `SPOC`, `CDIT`, District Support Teams) | Pair `TrafficWatch NI` / `NIRSP` corridors with `SPOC -> OCDA/COPO` location packets, *PfSA (NI) 2022* multi-locus Stalking Protection Orders, and pre-release FOI Excel hidden-sheet audits. | `--agency psni --jurisdiction ni` · `serial_offender_location_wizard.py`, `platform_production_and_spo.py`, `psni_root_agent.py` | [`epicentre-cascade-5g-mast-and-cni-protective-atlas-case-studies.md`](docs/case-study/epicentre-cascade-5g-mast-and-cni-protective-atlas-case-studies.md) |
+| **UK Forces & NCA (`EN` / `WL` / `SC` / `MDP`)** | Cross-force OCG vehicle/telecom displacement (`A55`/`M4`/`M6`/`A74(M)`), car-boot `SMS blaster` (`5G -> 2G`) sweeps around ports/rail hubs, and `IPA 2016` / UK–US DAA packets. | `--agency met --jurisdiction eng` · `terrestrial_5g_mast_and_jammer_analyzer.py`, `met_root_agent.py`, `crypto_cyber_forensics.py` | [`modularity-and-tri-jurisdiction-intranet-case-studies.md`](docs/case-study/modularity-and-tri-jurisdiction-intranet-case-studies.md) |
+| **MI5 (Palace Barracks) · GCHQ · HMGCC** | Attested post-Cork-Summit cross-agency dossiers (`RFC 8949` CBOR + `Ed25519`/`X25519`), GCHQ **Stroom** / **Bailo v2** / **Fairwind Beacon** dual-path model gates, and counterfeit/baseband hardware triage. | `--agency intel --jurisdiction ni --clearance RESTRICTED` · `crypto_custody/`, `datasite/`, `federated/`, `intel_root_agent.py` | [`cork-summit-palace-barracks-attested-osint-sharing.md`](docs/case-study/cork-summit-palace-barracks-attested-osint-sharing.md) |
+| **NCSC-IE · NICSC · IDF · UK MoD · Utility SOCs** | Drop internal port, rail, EirGrid/SONI, Uisce Éireann/NI Water, gas/oil, and 5G mast CSVs into `build_protective_situational_atlas()` for air-gapped ransomware/hybrid-interference exercises. | `--agency ncsc_ie --jurisdiction ie` (or `nicsc` / `idf` / `mod`) · `critical_infrastructure/`, `terrestrial_5g_mast_and_jammer_analyzer.py` | [`british-isles-apple-field-cyber-and-multimodal-verification.md`](docs/case-study/british-isles-apple-field-cyber-and-multimodal-verification.md) |
+
+---
+
 ## The 10 user types — find your journey
 
 The 10 user types are listed below in the order you should read them. Each maps to a canonical "route tag" that appears on every per-persona web app + every cianchosaint tool call.
@@ -73,7 +206,7 @@ The 10 user types are listed below in the order you should read them. Each maps 
 | `dlt_sources/cianchosaint/ireland/garda/` | Garda PULSE DLT sources |
 | `agents/cianchosaint/ga_specialists/courts_ie_agent.py` | courts.ie specialist |
 | `agents/cianchosaint/ga_specialists/foia_requests_agent.py` | FOI requests (per Ireland's FOI Act 2014) |
-| `baml_src/cianchosaint/processing/irish_legal_extraction.baml` | ExtractCourtJudgment / ExtractFOIARequest |
+| `schemas_src/cianchosaint/processing/irish_legal_extraction.py` | ExtractCourtJudgment / ExtractFOIARequest |
 | `tests/agents/cianchosaint/test_agent_factory.py` | verifies the factory pattern works |
 
 **Example case study:** You're investigating a fraud case involving a Dublin-based construction company that allegedly bribed a UK politician. Run:
@@ -93,10 +226,10 @@ print('Funder network ready:', graph_f is not None)
 
 - Try `agents/cianchosaint/tools/wikipedia_bridge.py` to cross-reference Irish politicians against their Wikidata QID
 - Try `agents/cianchosaint/tools/funder_network_graph.py` for cross-source donor discovery
-- Read `baml_src/cianchosaint/processing/irish_legal_extraction.baml` to understand the canonical FOI extraction pattern
+- **Run Roads Policing, Warrant-Gated Phone Forensics, TLU Location Wizard & CNI Drop-In Today:** Use `predict_epicentre_cascade()`, `verify_driver_phone_forensics()`, `build_statutory_location_request_wizard(force="garda", ...)`, and `build_cni_protective_atlas()` wired directly on `ga_root_agent.py` — see [`garda-psni-geospatial-phone-and-checkpoint-5-case-studies.md`](docs/case-study/garda-psni-geospatial-phone-and-checkpoint-5-case-studies.md) and [`epicentre-cascade-5g-mast-and-cni-protective-atlas-case-studies.md`](docs/case-study/epicentre-cascade-5g-mast-and-cni-protective-atlas-case-studies.md)
+- **Spin off a private Garda intranet tangent (< 30 mins):** Follow [`SECURE-INTRANET-CLONE-AND-TANGENTS-PLAYBOOK.md`](docs/SECURE-INTRANET-CLONE-AND-TANGENTS-PLAYBOOK.md) (`scaffold-tangent --agency garda --jurisdiction ie`)
+- Read `schemas_src/cianchosaint/processing/irish_legal_extraction.py` to understand the canonical FOI extraction pattern
 - Extend `dlt_sources/cianchosaint/ireland/garda/` with a new PULSE table you need
-- **Hardware + dev environment:** See [§11](#11--hardware-footprint--cloud-options) — recommended: **M4 Max 48 GB** + Oracle ARM 24 GB (PAYG) + 3-tier Google AI Ultra / Vertex / Unsloth Gemma 4; see [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise) for the OpenSpec + Antigravity (`agy`) / Paseo + mise workflow
-
 - **Hardware + dev environment:** See [§11](#11--hardware-footprint--cloud-options) — recommended: **M4 Max 48 GB** + Oracle ARM 24 GB (PAYG) + 3-tier Google AI Ultra / Vertex / Unsloth Gemma 4; see [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise) for the OpenSpec + Antigravity (`agy`) / Paseo + mise workflow
 
 ### 2. Active PSNI officer (`CIANCHOSAINT-PSNI`)
@@ -117,7 +250,7 @@ print('Funder network ready:', graph_f is not None)
 | `dlt_sources/cianchosaint/ni/justice_ni.py` | NI Justice (DOJ) |
 | `dlt_sources/cianchosaint/ni/policing_board_ni.py` | NI Policing Board oversight |
 | `agents/cianchosaint/psni_specialists/` | 5 PSNI specialist agents |
-| `baml_src/cianchosaint/processing/irish_legal_extraction.baml` | ExtractNICTSJudgment |
+| `schemas_src/cianchosaint/processing/irish_legal_extraction.py` | ExtractNICTSJudgment |
 
 **Example case study:** You're investigating a cross-border smuggling case. Run:
 
@@ -133,6 +266,8 @@ print(result)
 
 - Try `agents/cianchosaint/tools/politician_account_resolver.py` to cross-reference public-figure details
 - Try `dlt_sources/cianchosaint/ni/policing_board_ni.py` for oversight reports
+- **Run PSNI Epicentre Cascade, `SPOC`/`OCDA`/`COPO` Location Wizard, 5G `SMS Blaster` Checks & Cross-Border PSI Today:** Use `predict_epicentre_cascade()`, `build_statutory_location_request_wizard(force="psni", ...)`, `analyze_5g_mast_interference()`, and `intersect_cross_border_h3_trajectories()` wired directly on `psni_root_agent.py` — see [`garda-psni-geospatial-phone-and-checkpoint-5-case-studies.md`](docs/case-study/garda-psni-geospatial-phone-and-checkpoint-5-case-studies.md) and [`epicentre-cascade-5g-mast-and-cni-protective-atlas-case-studies.md`](docs/case-study/epicentre-cascade-5g-mast-and-cni-protective-atlas-case-studies.md)
+- **Spin off a private PSNI intranet tangent (< 30 mins):** Follow [`SECURE-INTRANET-CLONE-AND-TANGENTS-PLAYBOOK.md`](docs/SECURE-INTRANET-CLONE-AND-TANGENTS-PLAYBOOK.md) (`scaffold-tangent --agency psni --jurisdiction ni`)
 - Extend `dlt_sources/cianchosaint/ni/` with a new PSNI source you need
 - Read `tests/agents/cianchosaint/test_plugin.py` to understand the PanelPlugin narration pattern (per monstertix `concert/panel.py`)
 
@@ -195,7 +330,7 @@ print(result)
 |---|---|
 | `dlt_sources/cianchosaint/ireland/defence_forces/idf_press_releases.py` | IDF press releases |
 | `dlt_sources/cianchosaint/ireland/defence_forces/idf_white_paper.py` | White Paper on Defence 2015 |
-| `baml_src/cianchosaint/processing/ireland_defence_forces_extraction.baml` | ExtractIDFPressRelease |
+| `schemas_src/cianchosaint/processing/ireland_defence_forces_extraction.py` | ExtractIDFPressRelease |
 | `agents/cianchosaint/idf_specialists/` | 5 IDF specialist agents (wholesale-copied) |
 | `tests/agents/cianchosaint/test_workflow_graphs.py` | verifies the workflow graphs |
 
@@ -237,7 +372,7 @@ print(result)
 | `dlt_sources/cianchosaint/uk/military/jsp_doctrine.py` | JSP doctrine PDFs |
 | `dlt_sources/cianchosaint/uk/military/jdp_doctrine.py` | JDP doctrine PDFs |
 | `agents/cianchosaint/tools/cyberchef_execute.py` | CyberChef recipe execution |
-| `baml_src/cianchosaint/processing/uk_military_extraction.baml` | ExtractMODPressRelease |
+| `schemas_src/cianchosaint/processing/uk_military_extraction.py` | ExtractMODPressRelease |
 | `agents/cianchosaint/plugins/panel_plugin.py` | narrates tool calls (per T4.4) |
 
 **Example case study:** You're researching how doctrine evolved on a specific conflict scenario. Run:
@@ -277,7 +412,7 @@ print(result)
 | `dlt_sources/cianchosaint/uk/intelligence_oversight/isc_reports.py` | ISC annual reports |
 | `dlt_sources/cianchosaint/uk/intelligence_oversight/ipco_reports.py` | IPCO annual reports |
 | `dlt_sources/cianchosaint/uk/intelligence_oversight/ipt_decisions.py` | IPT decisions |
-| `baml_src/cianchosaint/processing/intelligence_oversight_extraction.baml` | ExtractISCReport + ExtractIPCOReport + ExtractIPTDecision |
+| `schemas_src/cianchosaint/processing/intelligence_oversight_extraction.py` | ExtractISCReport + ExtractIPCOReport + ExtractIPTDecision |
 | `agents/cianchosaint/tools/ncsc_device_security_status.py` | NCSC device security checks |
 | `agents/cianchosaint/tools/cyberchef_execute.py` | CyberChef operations |
 
@@ -309,7 +444,7 @@ print(result)
 
 1. `agents/cianchosaint/ni_justice_root_agent.py` — your entry point (NI Justice root agent)
 2. `dlt_sources/cianchosaint/ni/justice_ni.py` — the NICTS judgments DLT source
-3. `baml_src/cianchosaint/processing/irish_legal_extraction.baml` — for the canonical ExtractNICTSJudgment BAML function
+3. `schemas_src/cianchosaint/processing/irish_legal_extraction.py` — for the canonical ExtractNICTSJudgment Pydantic v2 + HF Transformers function
 
 **Which files matter:**
 
@@ -335,7 +470,7 @@ print(result)
 - Try `dlt_sources/cianchosaint/ni/justice_ni.py` for direct NICTS judgment queries
 - Try `agents/cianchosaint/tools/politician_account_resolver.py` for the judge's background
 - Extend `dlt_sources/cianchosaint/ni/justice_ni.py` with new NICTS case types
-- Read `baml_src/cianchosaint/processing/irish_legal_extraction.baml` to understand the canonical extraction pattern
+- Read `schemas_src/cianchosaint/processing/irish_legal_extraction.py` to understand the canonical extraction pattern
 
 - **Hardware + dev environment:** See [§11](#11--hardware-footprint--cloud-options) and [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise) for the 3-tier Google AI Ultra / Vertex / Unsloth Gemma 4 + OpenSpec + Antigravity (`agy`) / Paseo + mise workflow.
 
@@ -491,7 +626,7 @@ bash scripts/setup_ncsc_device_security.sh
 - Try `agents/cianchosaint/tools/ncsc_device_security_status.py` for ongoing compliance checks
 - Try `agents/cianchosaint/ga_root_agent.py` for general public-policy Q&A
 - Extend `web/apps/cianchosaint-self-host/` with new self-host functionality
-- Read `baml_src/cianchosaint/processing/ncsc_device_security_extraction.baml` to understand the canonical extraction pattern
+- Read `schemas_src/cianchosaint/processing/ncsc_device_security_extraction.py` to understand the canonical extraction pattern
 
 ---
 
@@ -513,8 +648,8 @@ Every file in this repo follows a canonical naming convention. Once you learn it
 | `dlt_sources/cianchosaint/<domain>/<source>.py` | `dlt_sources/cianchosaint/uk/policing/data_police_uk.py` | A DLT source |
 | `dlt_sources/cianchosaint/<domain>/<body>/<source>.py` | `dlt_sources/cianchosaint/uk/intelligence_oversight/isc_reports.py` | A nested DLT source |
 | `dlt_sources/cianchosaint/common/osint_allowlist.yaml` | (canonical) | The OSINT compliance gate |
-| `baml_src/cianchosaint/processing/<vertical>_extraction.baml` | `baml_src/cianchosaint/processing/uk_military_extraction.baml` | The BAML extraction functions for a vertical |
-| `baml_src/cianchosaint/politics/<flow>.baml` | `baml_src/cianchosaint/politics/bipp_v2_narrative.baml` | The BAML extraction for a politics flow |
+| `schemas_src/cianchosaint/processing/<vertical>_extraction.py` | `schemas_src/cianchosaint/processing/uk_military_extraction.py` | The Pydantic v2 + HF Transformers extraction functions for a vertical |
+| `schemas_src/cianchosaint/politics/<flow>.py` | `schemas_src/cianchosaint/politics/bipp_v2_narrative.py` | The Pydantic v2 + HF Transformers extraction for a politics flow |
 | `tests/<category>/<flow>.py` | `tests/evals/politician/walk.py` | The smoke test for a flow |
 | `tests/agents/<persona>/<flow>.py` | `tests/agents/cianchosaint/test_plugin.py` | The smoke test for a persona flow |
 | `scripts/<flow>.py` | `scripts/politician_optimize.py` | A canonical script |
@@ -527,13 +662,13 @@ Every file in this repo follows a canonical naming convention. Once you learn it
 
 ## The 7 pipelines — what each one does
 
-Cianchosaint has 7 pipelines (3 flagship + 4 added in the Tier 1-4 refactor). Each pipeline has a canonical BAML extraction + a DLT ingestion surface + (where applicable) an ADK Workflow graph.
+Cianchosaint has 7 pipelines (3 flagship + 4 added in the Tier 1-4 refactor). Each pipeline has a canonical Pydantic v2 + HF Transformers extraction + a DLT ingestion surface + (where applicable) an ADK Workflow graph.
 
 ### 1. British Isles Policing Pipeline (BIPP v1)
 
 - **Per-persona agent:** `agents/cianchosaint/met_root_agent.py` (covers all 43 UK territorial forces via data.police.uk)
 - **DLT ingestion:** `dlt_sources/cianchosaint/uk/policing/data_police_uk.py`
-- **BAML extraction:** `baml_src/cianchosaint/processing/met_police_extraction.baml`
+- **Pydantic v2 + HF Transformers extraction:** `schemas_src/cianchosaint/processing/met_police_extraction.py`
 - **Cohorts:** 392 (14 forces × 7 domains × ~4 quarters)
 - **Tools:** `agents/cianchosaint/met_specialists/` (5 specialists including stop_and_search_agent + crime_statistics_agent + met_press_releases_agent)
 
@@ -541,21 +676,21 @@ Cianchosaint has 7 pipelines (3 flagship + 4 added in the Tier 1-4 refactor). Ea
 
 - **Per-persona agent:** `agents/cianchosaint/mod_root_agent.py` (covers UK MoD + doctrine + NAO)
 - **DLT ingestion:** `dlt_sources/cianchosaint/uk/military/` (mod_press_releases + jsp_doctrine + jdp_doctrine)
-- **BAML extraction:** `baml_src/cianchosaint/processing/uk_military_extraction.baml`
+- **Pydantic v2 + HF Transformers extraction:** `schemas_src/cianchosaint/processing/uk_military_extraction.py`
 - **Cohorts:** 64 (4 UK services + Irish DF + UK MoD + 2 doctrine series + procurement + 8 service-level categories)
 
 ### 3. British Isles Intelligence Oversight Pipeline (BIIP v1)
 
 - **Per-persona agent:** `agents/cianchosaint/intel_root_agent.py` (covers MI5/SIS/GCHQ engineer)
 - **DLT ingestion:** `dlt_sources/cianchosaint/uk/intelligence_oversight/` (isc + ipco + ipt + ipb)
-- **BAML extraction:** `baml_src/cianchosaint/processing/intelligence_oversight_extraction.baml`
+- **Pydantic v2 + HF Transformers extraction:** `schemas_src/cianchosaint/processing/intelligence_oversight_extraction.py`
 - **Cohorts:** 48 (6 oversight bodies × 8 document kinds)
 
 ### 4. Political Accountability Pipeline (BIPP v2) — Tier 1.1 added
 
 - **Per-persona agent:** `agents/cianchosaint/politicians/` (one per case-study politician)
 - **DLT ingestion:** `dlt_sources/cianchosaint/politician/politician_account_resolver.py`
-- **BAML extraction:** `baml_src/cianchosaint/politics/politician_extraction.baml`
+- **Pydantic v2 + HF Transformers extraction:** `schemas_src/cianchosaint/politics/politician_extraction.py`
 - **Workflow graph:** `agents/cianchosaint/workflows/politician_resolver_graph.py` (per T2.2)
 - **Cohorts:** ~50 (7 case-study politicians × 5 jurisdictions)
 
@@ -609,7 +744,7 @@ Cianchosaint has 7 pipelines (3 flagship + 4 added in the Tier 1-4 refactor). Ea
 │  ─────────────────                                                    │
 │  - agent_registry_runtime.py  (canonical AGENT_FACTORY_REGISTRY)    │
 │  - agent_ui_bridge.py          (register_adk_agent helper)            │
-│  - baml_function_tool.py      (BAMLFunctionTool wrapper)             │
+│  - structured_function_tool.py      (Pydantic v2 + HF TransformersFunctionTool wrapper)             │
 │                                                                            │
 │  ↑                                                                   │
 │  │ ADK Workflow graphs (T2.2) + LongRunningFunctionTool nodes (T1.3) │
@@ -620,7 +755,7 @@ Cianchosaint has 7 pipelines (3 flagship + 4 added in the Tier 1-4 refactor). Ea
 │  + before_tool_callback staleness guards + Idempotency-Key headers   │
 ├────────────────────────────────────────────────────────────────────────────┤
 │                                                                            │
-│  BAML extraction (per vertical + per flow)                            │
+│  Pydantic v2 + HF Transformers extraction (per vertical + per flow)                            │
 │  ──────────────────────────────────────────────                       │
 │  met_police_extraction    uk_military_extraction                     │
 │  irish_legal_extraction    intelligence_oversight_extraction         │
@@ -643,7 +778,7 @@ Cianchosaint has 7 pipelines (3 flagship + 4 added in the Tier 1-4 refactor). Ea
 │  ──────────────────────────────────────────────────────────────────────── │
 │  - Centralised MODEL_REGISTRY (`meaisinfhoghlaim/models/model_registry.py`)│
 │  - `ClearanceScope` zero-egress RBAC (`internal`/`restricted` -> Gemma 4)│
-│  - Typed cross-sruth contract in `baml_src/sruth/_shared_sruth_types.baml`│
+│  - Typed cross-sruth contract in `schemas_src/sruth/_shared_sruth_types.py`│
 ├────────────────────────────────────────────────────────────────────────────┤
 │                                                                            │
 │  DLT sources (per vertical) + CocoIndex embedding + LanceDB storage  │
@@ -717,7 +852,7 @@ print(result)
 - Try `agents/cianchosaint/tools/wikipedia_bridge.py` for the canonical Wikidata lookup
 - Try `dlt_sources/cianchosaint/politician/` for the canonical politician ingestion
 - Extend `tests/evals/politician/world.py::POLITICIANS` with new politicians
-- Read `baml_src/cianchosaint/politics/politician_extraction.baml` to understand the canonical extraction pattern
+- Read `schemas_src/cianchosaint/politics/politician_extraction.py` to understand the canonical extraction pattern
 
 - **Dev environment:** See [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise). To extend this case study, follow the `cianchosaint-<vertical>-v1` openspec pattern (`proposal.md` + `tasks.md` + `spec.md` delta).
 
@@ -727,7 +862,7 @@ print(result)
 
 **Files:**
 - `dlt_sources/cianchosaint/uk/intelligence_oversight/` (the oversight body DLT sources)
-- `baml_src/cianchosaint/processing/intelligence_oversight_extraction.baml` (the BAML extraction)
+- `schemas_src/cianchosaint/processing/intelligence_oversight_extraction.py` (the Pydantic v2 + HF Transformers extraction)
 - `agents/cianchosaint/tools/ncsc_device_security_status.py` (for device-compliance)
 - `agents/cianchosaint/memory_bank/` (for cross-session learning)
 
@@ -748,7 +883,7 @@ print(result)
 - Try `dlt_sources/cianchosaint/uk/intelligence_oversight/isc_reports.py` for direct ISC ingestion
 - Try `agents/cianchosaint/memory_bank/` for cross-session learning (per T2.3)
 - Extend `dlt_sources/cianchosaint/uk/intelligence_oversight/` with new oversight bodies
-- Read `baml_src/cianchosaint/processing/intelligence_overs_extraction.baml` to understand the canonical extraction pattern
+- Read `schemas_src/cianchosaint/processing/intelligence_overs_extraction.py` to understand the canonical extraction pattern
 
 - **Dev environment:** See [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise). To extend this case study, follow the `cianchosaint-<vertical>-v1` openspec pattern (`proposal.md` + `tasks.md` + `spec.md` delta).
 
@@ -758,7 +893,7 @@ print(result)
 
 **Files:**
 - `dlt_sources/cianchosaint/uk/military/jsp_doctrine.py` + `jdp_doctrine.py`
-- `baml_src/cianchosaint/processing/uk_military_extraction.baml`
+- `schemas_src/cianchosaint/processing/uk_military_extraction.py`
 - `agents/cianchosaint/tools/cyberchef_execute.py` (for deobfuscating redacted PDFs)
 
 **Commands:**
@@ -802,7 +937,7 @@ bash scripts/setup_ncsc_device_security.sh
 - Try `agents/cianchosaint/tools/ncsc_device_security_status.py` for ongoing compliance
 - Try `agents/cianchosaint/ga_root_agent.py` for general public-policy Q&A
 - Extend `web/apps/cianchosaint-self-host/` with new self-host functionality
-- Read `baml_src/cianchosaint/processing/ncsc_device_security_extraction.baml` to understand the canonical extraction pattern
+- Read `schemas_src/cianchosaint/processing/ncsc_device_security_extraction.py` to understand the canonical extraction pattern
 
 - **Dev environment:** See [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise). To extend this case study, follow the `cianchosaint-<vertical>-v1` openspec pattern (`proposal.md` + `tasks.md` + `spec.md` delta).
 
@@ -840,7 +975,7 @@ PYTHONPATH=. python3 scripts/politician_reward_hacking_study.py --runs=4
 **Files:**
 - `dlt_sources/cianchosaint/ni/justice_ni.py`
 - `agents/cianchosaint/psni_specialists/ni_justice_agent.py`
-- `baml_src/cianchosaint/processing/irish_legal_extraction.baml`
+- `schemas_src/cianchosaint/processing/irish_legal_extraction.py`
 
 **Commands:**
 
@@ -857,7 +992,7 @@ print(result)
 - Try `dlt_sources/cianchosaint/ni/justice_ni.py` for direct NICTS queries
 - Try `agents/cianchosaint/tools/politician_account_resolver.py` for judge background
 - Extend `dlt_sources/cianchosaint/ni/justice_ni.py` with new NICTS case types
-- Read `baml_src/cianchosaint/processing/irish_legal_extraction.baml` to understand the canonical extraction pattern
+- Read `schemas_src/cianchosaint/processing/irish_legal_extraction.py` to understand the canonical extraction pattern
 
 - **Dev environment:** See [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise). To extend this case study, follow the `cianchosaint-<vertical>-v1` openspec pattern (`proposal.md` + `tasks.md` + `spec.md` delta).
 
@@ -961,7 +1096,7 @@ gh pr create --base main --title "fix(cianchosaint): <description>" --body "..."
 ```
 dlt_sources/cianchosaint/uk/welsh/<welsh-source>.py
 agents/cianchosaint/welsh_root_agent.py
-baml_src/cianchosaint/processing/welsh_extraction.baml
+schemas_src/cianchosaint/processing/welsh_extraction.py
 cocoindex_flows/cianchosaint/welsh/<welsh-flow>.py
 tests/evals/welsh/<welsh-walk>.py
 tests/agents/cianchosaint/test_welsh_pipeline.py
@@ -1018,7 +1153,7 @@ gh pr create --base main --title "feat(cianchosaint): add Welsh pipeline"
 | `agents/integrations/agent_registry_runtime.py` | `build_copilotkit_runtime_config()` | T1.2 runtime |
 | `agents/integrations/agent_ui_bridge.py` | `register_adk_agent(...)` | T1.2 bridge |
 | `agents/integrations/agent_ui_bridge.py` | `make_planner_agent(...)` | T1.2 bridge |
-| `agents/integrations/baml_function_tool.py` | `BAMLFunctionTool(...)` | T1.2 BAML wrapper |
+| `agents/integrations/structured_function_tool.py` | `Pydantic v2 + HF TransformersFunctionTool(...)` | T1.2 Pydantic v2 + HF Transformers wrapper |
 | `agents/cianchosaint/tools/long_running.py` | `LongRunningFunctionTool` | T1.3 |
 | `agents/cianchosaint/tools/long_running.py` | `LongRunningStore` | T1.3 |
 | `agents/cianchosaint/tools/long_running.py` | `staleness_before_tool_callback(...)` | T1.3 |
@@ -1061,8 +1196,8 @@ gh pr create --base main --title "feat(cianchosaint): add Welsh pipeline"
 | `dlt_sources/cianchosaint/common/osint_allowlist.yaml` | the OSINT compliance gate | (canonical) |
 | `meaisinfhoghlaim/models/model_registry.py` | the unified `MODEL_REGISTRY` (monorepo source of truth) | (centralised-registry) |
 | `meaisinfhoghlaim/models/llama_swap_config.yaml` | the llama-swap GGUF config (local Tier 3 inference server) | (centralised-registry) |
-| `baml_src/sruth/_shared_sruth_types.baml` | `ExtractCompositePilotDossier` + shared cross-`sruth` BAML types | (BIPP v2 ↔ BLIG v1 contract) |
-| `openspec/changes/cianchosaint-baml-centralised-model-registry-v1/` | the openspec change that centralises BAML model choice | (centralised-registry) |
+| `schemas_src/sruth/_shared_sruth_types.py` | `ExtractCompositePilotDossier` + shared cross-`sruth` Pydantic v2 + HF Transformers types | (BIPP v2 ↔ BLIG v1 contract) |
+| `openspec/changes/cianchosaint-structured-centralised-model-registry-v1/` | the openspec change that centralises Pydantic v2 + HF Transformers model choice | (centralised-registry) |
 
 ---
 
@@ -1137,7 +1272,7 @@ Per Oracle's official Always-Free tier + the documented PAYG workaround:
 
 | Tier | Model / Endpoint | `ClearanceScope` Permitted | Purpose |
 |---|---|---|---|
-| **Tier 1 (Carbon)** | `gemini-4-carbon-aistudio` (Google AI Ultra `pro`) | `PUBLIC` only | Architecture, security/RBAC reasoning, BAML complex contracts |
+| **Tier 1 (Carbon)** | `gemini-4-carbon-aistudio` (Google AI Ultra `pro`) | `PUBLIC` only | Architecture, security/RBAC reasoning, Pydantic v2 + HF Transformers complex contracts |
 | **Tier 1 (Neon)** | `gemini-4-neon-aistudio` (Google AI Ultra `flash`) | `PUBLIC` only | Multimodal extraction, coding, agent workflows |
 | **Tier 1 (Hydrogen)** | `gemini-4-hydrogen-aistudio` (Google AI Ultra `flash_lite`) | `PUBLIC` only | High-fan-out parallel sweeps & fast classification |
 | **Tier 2 (Managed Fallback)** | Vertex AI (`vertex_ai/*`) | `PUBLIC` only | Regional managed GCP fallback for public OSINT |
@@ -1166,9 +1301,9 @@ The centralised model registry lives at `meaisinfhoghlaim/models/model_registry.
 | `BAAI/bge-large-en-v1.5` | embedder | (SentenceTransformer, 1024-d) | F16 | ~1 GB | ✓ legacy | ✓ | ✓ | ✓ | ✓ |
 | `sentence-transformers/all-MiniLM-L6-v2` | embedder | (SentenceTransformer) | F32 | ~90 MB | ✓ | ✓ | ✓ | ✓ | ✓ |
 
-#### §11.4.2 — Canonical provider mapping (`MODEL_REGISTRY` + `baml_src/clients.baml`)
+#### §11.4.2 — Canonical provider mapping (`MODEL_REGISTRY` + `packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py`)
 
-The 3-tier chain (`Google AI Ultra -> Vertex AI -> Unsloth Studio Gemma 4`) binds BAML extraction and ADK/Agno agents through `MODEL_REGISTRY`:
+The 3-tier chain (`Google AI Ultra -> Vertex AI -> Unsloth Studio Gemma 4`) binds Pydantic v2 + HF Transformers extraction and ADK/Agno agents through `MODEL_REGISTRY`:
 
 | Tier | Provider | Clearance Tiers | `MODEL_REGISTRY` Role | Canonical Model |
 |---|---|---|---|---|
@@ -1205,7 +1340,7 @@ A per-pipeline table showing deployment targets across local hardware and the 3-
 | BIPP v1 (policing) | ✓ local | ✓ local | ✓ local | ✓ public | ✓ public | ✓ public | ✓ local/air-gapped |
 | BIDP v1 (defence — `INTERNAL`) | ✓ local | ✓ Gemma E4B | ✗ | ✗ (air-gapped) | ✗ (no egress) | ✗ (no egress) | ✓ mandatory |
 | BIIP v1 (oversight — `RESTRICTED`) | ✓ local | ✓ Gemma E4B | ✗ | ✗ (air-gapped) | ✗ (no egress) | ✗ (no egress) | ✓ mandatory |
-| BIPP v2 ↔ BLIG v1 (`_shared_sruth_types.baml`) | ✓ local | ✓ local | ✗ | ⚠ tight | ✓ public | ✓ public | ✓ local |
+| BIPP v2 ↔ BLIG v1 (`_shared_sruth_types.py`) | ✓ local | ✓ local | ✗ | ⚠ tight | ✓ public | ✓ public | ✓ local |
 | Memory Bank | ✓ (no LLM) | ✓ | ✓ | ✓ | n/a | n/a | ✓ |
 | Workflow Graph | ✓ (orchestration) | ✓ | ✓ | ✓ | n/a | n/a | ✓ |
 | 3am Workflow | ✓ local trigger | ✓ local trigger | ✓ local trigger | ✓ gateway | ✓ Cloud Run | n/a | ✓ |
@@ -1254,7 +1389,7 @@ The Pangolin private-resource pattern (from `bonneagar/stacks/pangolin/README.md
 
 ## §12 — The dev environment: OpenSpec + Antigravity / Paseo + mise
 
-> **For:** Anyone extending `sruth/cianchosaint/` — adding a new DLT source, a new BAML extraction, a new persona agent, or a new openspec change.
+> **For:** Anyone extending `sruth/cianchosaint/` — adding a new DLT source, a new Pydantic v2 + HF Transformers extraction, a new persona agent, or a new openspec change.
 >
 > **Canonical tools:** OpenSpec (change management), Google Antigravity (`agy`) & Paseo (`paseo.sh` on `:6767`), `mise` (task runner), `mcp_config.json` (MCP runtime), `.cocoindex_code/guides.yml` (concept guides).
 
@@ -1287,7 +1422,7 @@ openspec archive <change-id> --yes
 
 **Why it matters for police/Garda/intel:** every change is auditable in a way that matches what a public-sector records office needs (BUSL-1.1 v2 compliant). The `openspec list --specs` + `openspec validate --all --strict` + `openspec archive` workflow gives the audit trail the warrant-to-enforce clause requires.
 
-**Concrete example:** the new `cianchosaint-baml-centralised-model-registry-v1` change ships the canonical BAML `ClientRegistry` pattern (per the 2026-09-26 Firecrawl BAML research). The change directory is `openspec/changes/cianchosaint-baml-centralised-model-registry-v1/` with `proposal.md` (the why) + `tasks.md` (the 8-phase checklist) + `specs/cianchosaint-baml-centralised-model-registry/spec.md` (the 4 ADDED Requirements + 2 MODIFIED Requirements + 0 REMOVED Requirements).
+**Concrete example:** the new `cianchosaint-structured-centralised-model-registry-v1` change ships the canonical Pydantic v2 + HF Transformers `ClientRegistry` pattern (per the 2026-09-26 Firecrawl Pydantic v2 + HF Transformers research). The change directory is `openspec/changes/cianchosaint-structured-centralised-model-registry-v1/` with `proposal.md` (the why) + `tasks.md` (the 8-phase checklist) + `specs/cianchosaint-structured-centralised-model-registry/spec.md` (the 4 ADDED Requirements + 2 MODIFIED Requirements + 0 REMOVED Requirements).
 
 Cross-link to `openspec/AGENTS.md` for the full workflow + the 6-file change bundle convention.
 
@@ -1300,7 +1435,7 @@ Cross-link to `openspec/AGENTS.md` for the full workflow + the 6-file change bun
 | Feature | Why it matters for cianchosaint |
 |---|---|
 | **Worktree-isolated `agy acp` orchestration** | Parallel waves (`epic-07`, `BIPP v2`, `BIDP v1`, `BIIP v1`) execute inside isolated worktrees under `sruth/cianchosaint/**` without cross-contaminating sibling `sruth/*` verticals |
-| **3-tier AI Ultra routing** | Google AI Ultra Carbon (`pro`), Neon (`flash`), and Hydrogen (`flash_lite`) handle architecture, BAML extraction, and bulk verification; local Unsloth Gemma 4 (`:8888`) handles zero-egress `INTERNAL`/`RESTRICTED` vaults |
+| **3-tier AI Ultra routing** | Google AI Ultra Carbon (`pro`), Neon (`flash`), and Hydrogen (`flash_lite`) handle architecture, Pydantic v2 + HF Transformers extraction, and bulk verification; local Unsloth Gemma 4 (`:8888`) handles zero-egress `INTERNAL`/`RESTRICTED` vaults |
 | **Pangolin private-resource ingress** | Exposed behind Pocket ID OIDC + Pangolin WireGuard tunnel — no unauthenticated public ports |
 
 ### §12.4 — mise
@@ -1317,7 +1452,7 @@ Work dispatches across Google Antigravity subagents (`research`, `browser`, `sel
 
 ### §12.7 — The 16 domain packages
 
-For the canonical 16-package features/benefits/usage table (BAML + CocoIndex + DLT + LanceDB + DuckLake + MotherDuck + Dagster + Google ADK + AG-UI + CopilotKit + TanStack Start + LiteLLM + Unsloth Studio + Pangolin + Langfuse + Infisical), see [`docs/HOW-BRITISH-ISLES-INTELLIGENCE-DEFENCE-POLICING-ENTITIES-USE-CIANCHOSAINT.md`](./docs/HOW-BRITISH-ISLES-INTELLIGENCE-DEFENCE-POLICING-ENTITIES-USE-CIANCHOSAINT.md).
+For the canonical 16-package features/benefits/usage table (Pydantic v2 + HF Transformers + CocoIndex + DLT + LanceDB + DuckLake + MotherDuck + Dagster + Google ADK + AG-UI + CopilotKit + TanStack Start + LiteLLM + Unsloth Studio + Pangolin + Langfuse + Infisical), see [`docs/HOW-BRITISH-ISLES-INTELLIGENCE-DEFENCE-POLICING-ENTITIES-USE-CIANCHOSAINT.md`](./docs/HOW-BRITISH-ISLES-INTELLIGENCE-DEFENCE-POLICING-ENTITIES-USE-CIANCHOSAINT.md).
 
 ---
 
@@ -1358,7 +1493,7 @@ OpenSpec change: [`2026-12-27-cianchosaint-crypto-cyber-forensics-v1`](../../ope
 
 - **Pillar A — Sovereign Cryptographic Custody (`meaisinfhoghlaim/crypto_custody/`)**: Zero-dependency RFC 8949 Core Deterministic CBOR with bounded decoding (`canonical_cbor.py`), sorted-leaf Merkle proofs, algorithm-agile `Ed25519` / `ECDSA-P256` (+ reserved `ml-dsa-65` PQC hint) `CustodyAttestation` with replay protection (`nonce`, used-signature registry, `<= 1h` expiry), fail-closed context-scoped `HMAC-SHA256` commitments, append-only versioned `CustodyLedger` (`cap = 50`, paginated reads), and `CollaborationWorkspaceManager` time-bounded revocable `canAccess` grants + hash-chained **GCHQ Stroom** JSONL audit export. See [`meaisinfhoghlaim/crypto_custody/README.md`](meaisinfhoghlaim/crypto_custody/README.md).
 - **Pillar B — Tri-Jurisdictional (`IE` · `EN` · `NI`) Regulatory OSINT & Forensics Tools**:
-  - BAML extractors: [`baml_src/sruth/cianchosaint/processing/crypto_cyber_forensics_extraction.baml`](../../baml_src/sruth/cianchosaint/processing/crypto_cyber_forensics_extraction.baml)
+  - Pydantic v2 + HF Transformers extractors: [`schemas_src/sruth/cianchosaint/processing/crypto_cyber_forensics_extraction.py`](../../schemas_src/extractors/sruth.py)
   - Allowlisted regulators (`centralbank.ie`, `fca.org.uk`, `nationalcrimeagency.gov.uk`, `electoralcommission.org.uk`, `octf.gov.uk`) in `dlt_sources/cianchosaint/common/osint_allowlist.yaml` + offline-first DLT source `dlt_sources/cianchosaint/crypto_forensics/tri_jurisdiction_crypto_osint.py`
   - Forensic tools (`agents/cianchosaint/tools/crypto_cyber_forensics.py`) wired into `ga_root_agent` (`IE`), `psni_root_agent` (`NI`), `met_root_agent` (`EN`), and `intel_root_agent` (`NI` Palace Barracks / UKIC oversight)
 - **Three Reproducible Open-Source Case Studies**:
@@ -1368,12 +1503,63 @@ OpenSpec change: [`2026-12-27-cianchosaint-crypto-cyber-forensics-v1`](../../ope
 
 ---
 
+## OpenMined-Inspired Federated Datasites, Cross-Agency `FedRAG` & DP Training
+
+OpenSpec change: [`2026-12-27-cianchosaint-openmined-federated-datasite-v1`](../../openspec/changes/2026-12-27-cianchosaint-openmined-federated-datasite-v1/proposal.md). Clean-room, zero-external-daemon Python rewrites of OpenMined (`PySyft`, `SyftBox`, `syft-crypto`, `syft-event`, `syft-flwr`, `FedRAG`) tailored for cross-national (`IE` ↔ `NI` ↔ `EN`) and cross-departmental (`ga`, `psni`, `met`, `mi5_palace_barracks`, `mod`, `idf`) collaboration.
+
+- **Sovereign Datasites (`meaisinfhoghlaim/datasite/`)**: Declarative `DatasitePolicy` (`syft.pub.yaml` analogue) + non-overridable `DatasiteIgnoreFilter` (hard-blocking `stedding/**` and keys), ephemeral `X25519` + static `X25519` + `Ed25519` + `AES-256-GCM` envelopes over canonical CBOR (`crypto_channel.py`), schema-parity Mock/Private `TwinAsset` isolation (`twin.py`), AST-verified Remote Data Science approval queue with `k >= 5` cohort floor and single-use tokens (`rds_governance.py`), 3-way SHA-256 hash sync (`node.py`), and async inbox/outbox RPC (`event_rpc.py`).
+- **Federated RAG & Training (`meaisinfhoghlaim/federated/`)**: Clearance-locked `CrossAgencyFedRAGCoordinator` (`fedrag.py`, automatically elevating to local Tier-3 Unsloth Gemma 4 `:8888` with `allow_cloud_egress = False` whenever any `INTERNAL`/`RESTRICTED` peer participates) + offline `NumpyFederatedCoordinator` (`fl_coordinator.py`, `fedavg` / `trimmed_mean` / `multi_krum` Byzantine-robust aggregation, L2 clipping + Gaussian DP `PrivacyBudgetAccountant`, and GCHQ Bailo v2 Model Card + Stroom JSONL export).
+- **Tools, Pydantic v2 + HF Transformers & Case Study**:
+  - Upgraded `collaboration_workspace.py` (singleton manager + Datasite/Twin/RDS methods) and `cross_jurisdiction_query.py` (live `FedRAG` routing)
+  - New `federated_datasite_tools.py` wired into all 6 root agents (`ga`, `psni`, `met`, `intel`, `mod`, `idf`)
+  - Pydantic v2 + HF Transformers schema: [`schemas_src/sruth/cianchosaint/processing/federated_datasite_governance.py`](../../schemas_src/extractors/sruth.py)
+  - Case study: [`tri-national-openmined-federated-datasite.md`](docs/case-study/tri-national-openmined-federated-datasite.md)
+
+---
+
+## Intranational British Isles Cyber Defence, Apple Field Devices & Multimodal Verification
+
+OpenSpec change: [`2026-12-28-cianchosaint-british-isles-cyber-multimodal-apple-v1`](../../openspec/changes/2026-12-28-cianchosaint-british-isles-cyber-multimodal-apple-v1/proposal.md). Strictly intranational across all 8 British Isles subnations under `BUSL-1.1`.
+
+- **Cyber Incident Lessons & Leak Scrubber (`dlt_sources/cianchosaint/cyber_defence/`)**: Allowlisted `british_isles_cyber_incidents.py` + deterministic `.xlsx`/CSV hidden-worksheet & personnel-column PII scrubber (`audit_spreadsheet_or_csv_for_hidden_pii`) preventing PSNI-2023-style breaches.
+- **Apple Police Devices (`meaisinfhoghlaim/apple_field_devices/`)**: NCSC-aligned iOS/iPadOS Supervised MDM posture evaluator & `.mobileconfig` generator (`mdm_and_edge_llm.py`, `gemma-4-e2b` iPhone / `gemma-4-e4b` iPad edge manifests) + offline X.509 cert, Wi-Fi Evil-Twin, BLE, and MAC/OUI spoofing analyzer (`nearby_cert_rf_analyzer.py`).
+- **Multimodal Verification & Regulated Sharing (`meaisinfhoghlaim/multimodal_forensics/`)**: C2PA JUMBF + Secure Enclave `ECDSA P-256` provenance, image 2D-FFT/ELA & WAV STFT vocoder triage (`synthetic_media_verifier.py`), and 64 KiB chunked Merkle manifests sealed inside statutory-gated `X25519`/`AES-256-GCM` envelopes (`regulated_multimodal_share.py`).
+- **Case Study**: [`british-isles-apple-field-cyber-and-multimodal-verification.md`](docs/case-study/british-isles-apple-field-cyber-and-multimodal-verification.md).
+
+---
+
+## All-Island Garda & PSNI Geospatial Roads Forensics, Epicentre Cascades, 5G Mast RF & No-Code CNI Atlas
+
+OpenSpec changes: [`2026-12-29-garda-psni-geospatial-phone-checkpoint-intel-v1`](../../openspec/changes/2026-12-29-garda-psni-geospatial-phone-checkpoint-intel-v1/proposal.md) and [`2026-12-29-epicentre-cascade-location-5g-cni-atlas-v1`](../../openspec/changes/2026-12-29-epicentre-cascade-location-5g-cni-atlas-v1/proposal.md).
+
+- **All-Island Traffic Cameras, Trauma Routing & Warrant-Bounded Phone Forensics (`dlt_sources/road_safety/all_island_traffic_cams_and_checkpoints.py` + `meaisinfhoghlaim/road_policing_forensics/`)**: Licence-gated `TII`, Garda `GoSafe`, `TrafficWatch NI`, and `NIRSP` safety-camera feeds; offline local Gemma 4 seized-phone software/distraction checks failing closed without warrant authority & `[-15m, +5m]` collision window; keyed `HMAC-SHA256 (H3_res8, 15m_epoch)` cross-border trajectory PSI (`TCA Part III`); and wet-44t-HGV braking sightline + checkpoint alert-decay physics.
+- **Seismic Epicentre Displacement & Counter-AI Rolling Patrols (`epicentre_cascade_and_counter_ai.py`)**: Single-address `R0`/`R1`/`R2` `H3` displacement forecasting (capturing `0–6h` boreen checkpoint evasion and `24–96h` collision-publicity adrenaline-hill attraction) + high-entropy Stackelberg patrol schedules against spotter channels and criminal route-evasion AI.
+- **5-Question Statutory Location & 5G Mast Request Wizard (`meaisinfhoghlaim/investigator_workbench/serial_offender_location_wizard.py`)**: Low-barrier decision tree encoding Dec 2026 Google Maps On-Device Timeline constraints, Apple iCloud ADP (`IE` Cork vs `UK/NI` IPA s.253 TCN), and MNO 5G NR Timing-Advance via PSNI `SPOC`/`OCDA`/`COPO`/`NCA` and Garda `TLU`/EU e-Evidence (`auto_submitted: False`).
+- **Terrestrial 5G Mast Interference & No-Code CNI Protective Atlas (`terrestrial_5g_mast_and_jammer_analyzer.py` + `dlt_sources/cianchosaint/critical_infrastructure/`)**: Offline detection of car-boot `SMS blasters` (`SUCI_BIDDING_DOWN_TO_2G_GSM`), fake `TAC`/`MCC` masts, and wideband `5G`+`GNSS` jammers, paired with a zero-Python CSV/YAML drop-in situational atlas across ports, railways, electricity, water, gas/oil, and 5G telecoms (`24h`/`72h` *National Cyber Security Bill 2026* / NIS2 readiness).
+- **Case-Study Handbooks**: [`garda-psni-geospatial-phone-and-checkpoint-5-case-studies.md`](docs/case-study/garda-psni-geospatial-phone-and-checkpoint-5-case-studies.md) · [`epicentre-cascade-5g-mast-and-cni-protective-atlas-case-studies.md`](docs/case-study/epicentre-cascade-5g-mast-and-cni-protective-atlas-case-studies.md) · [`ROAD-RISK-ENGINE.md`](docs/ROAD-RISK-ENGINE.md).
+
+---
+
+## British Isles Cryptographic Bastion: Protecting Frontier AI (`Google DeepMind`), `UKIC` & Republic of Ireland Against US-Class Cyber Breaches
+
+OpenSpec change: [`2026-12-30-british-isles-cryptographic-bastion-deepmind-ukic-roi-v1`](../../openspec/changes/2026-12-30-british-isles-cryptographic-bastion-deepmind-ukic-roi-v1/proposal.md). Built in response to the Dec 24–25, 2026 standalone cloud test-platform breach (`BBC cw3dd82971jgo` — *Gemini 4 Carbon* & *Gemini 4 Hydrogen*), GTIG model-distillation threats, and systemic US cyber failures (*Salt Typhoon* wiretap backdoors, *Volt Typhoon* IT/OT pre-positioning, *BeyondTrust/Treasury* & *Cork Stryker* single-key mass-wipes).
+
+- **Tier-1 $GF(2^{521}-1)$ Shamir Threshold Custody & Hybrid Classical+PQC Combiners (`packages/web3-credentials/.../threshold_and_hybrid_crypto.py`)**: Information-theoretic $t$-of-$n$ secret sharing over Mersenne prime $M_{521}$ + GCHQ/NCSC-aligned dual-PRF `X25519 + ML-KEM-768` and `Ed25519 + ML-DSA-65` transcript-bound combiners (eliminating `Dual_EC_DRBG`-style single-algorithm fragility).
+- **Frontier Model-Context Bastion (`meaisinfhoghlaim/crypto_custody/model_context_bastion.py`)**: Automatic Christmas/weekend/nocturnal quorum elevation (`2-of-3 -> 3-of-4` hardware-bound sign-offs + `<= 900s` RAM-only `Locket` `0400` `tmpfs` leases), hybrid CBOR `AES-256-GCM` 1M-token context sealing locked to `environment_isolation_tag`, `HMAC-SHA256` canary watermarks, and Benjamini–Hochberg FDR anti-distillation session revocation.
+- **13-Stakeholder DeepMind · UKIC · ROI Matrix, Anti-`Salt Typhoon` Split-Custody & Subsea Resilience (`meaisinfhoghlaim/intranet_governance/british_isles_bastion_matrix.py`)**: Tailored operational profiles across **Google DeepMind (London HQ & Dublin GSEC)**, **`GCHQ`**, **`NCSC-UK`**, **`MI5` (Thames House & Palace Barracks NI)**, **`SIS/MI6`**, **`HMGCC`**, **`DI/NCF/Project CABOT`**, **`NCA/JIO/IPCO`**, **`NCSC Ireland`**, **`Garda GNCCB/SDU`**, **`Irish Defence Forces J2/CIS/Naval`**, **`DPC/ComReg/CRU/AI Office`**, and **`NICSC Belfast / PSNI`** — including zero-backdoor warranted split-custody, two-person MDM/5G-MEC mass-wipe circuit breakers, and signed DFOS (`OptiBarrier`) `H3_HEXAGON` subsea corridor checks (`CeltixConnect-1/2`, `Bude`, `Fastnet`, `AEC-1`).
+- **Handbook & Worked Case Studies**: [`BRITISH-ISLES-CRYPTOGRAPHIC-BASTION-DEEPMIND-UKIC-ROI.md`](docs/BRITISH-ISLES-CRYPTOGRAPHIC-BASTION-DEEPMIND-UKIC-ROI.md) · [`gemini-context-theft-and-british-isles-bastion-case-studies.md`](docs/case-study/gemini-context-theft-and-british-isles-bastion-case-studies.md).
+- **DeepMind UK · UK/ROI Policy · Liverpool/Cork Summits & `Titanium`/`Carbon` Post-Hack Safety (`2026-12-30-deepmind-uk-roi-policy-summit-titanium-carbon-safety-v1`)**:
+  - **5-Table Allowlisted DLT Pipeline & 27-Source Primary Catalog:** [`deepmind_uk_roi_policy_pipeline.py`](dlt_sources/cianchosaint/policy_alignment/deepmind_uk_roi_policy_pipeline.py) + [`deepmind_antigravity_apple_security.yaml`](../../packages/codeolas/catalog/deepmind_antigravity_apple_security.yaml) indexing `deepmind.google/blog` (*Titanium*, *CodeMender*, *Big Sleep*, *FSF*, *Deep Think*, *SynthID*), `antigravity.google/docs` (`sandbox.md`, `permissions.md`, `hooks.md`, `/teamwork`), DeepMind papers (*CaMeL* `arXiv:2503.18813`, *CoT Monitorability* `arXiv:2507.11473`, *FACTS* `arXiv:2501.03200`, *SynthID* *Nature* 2024), and the *Apple Platform Security Guide PDF* (`apple-platform-security-guide.pdf`) alongside UK DSIT/AISI/NCSC, Irish DPC/NCSC-IE, and Liverpool 2025 / Cork 2026 UK–Ireland 2030 Summit commitments.
+  - **Executable Safety & Lineage Verifiers:** [`deepmind_titanium_carbon_safety_verifier.py`](meaisinfhoghlaim/intranet_governance/deepmind_titanium_carbon_safety_verifier.py) + [`DEEPMIND-UK-ROI-POLICY-SUMMIT-AND-TITANIUM-CARBON-SAFETY.md`](docs/DEEPMIND-UK-ROI-POLICY-SUMMIT-AND-TITANIUM-CARBON-SAFETY.md) + [`deepmind-uk-roi-summit-titanium-carbon-safety-case-studies.md`](docs/case-study/deepmind-uk-roi-summit-titanium-carbon-safety-case-studies.md).
+
+---
+
 ## Cross-references
 
 - [`LICENSE.md`](LICENSE.md) — the load-bearing legal document (BUSL-1.1)
 - [`AGENTS.md`](AGENTS.md) — the canonical agent routing
-- [`openspec/AGENTS.md`](openspec/AGENTS.md) — the openspec workflow
-- [`openspec/specs/cianchosaint-pipeline/spec.md`](openspec/specs/cianchosaint-pipeline/spec.md) — the umbrella capability spec
+- [`openspec/AGENTS.md`](../../openspec/AGENTS.md) — the openspec workflow
+- [`openspec/specs/cianchosaint-pipeline/spec.md`](../../openspec/specs/cianchosaint-pipeline/spec.md) — the umbrella capability spec
 - [`hmgcc/`](hmgcc/) — the 7 GCHQ + HMGCC + NCSC + UKRI + Imperial College open-source projects wholesale-copied
 - [`tests/`](tests/) — 14 smoke test suites for the Tier 1-4 refactor
 - [cianfhoghlaim](https://github.com/cianfhoghlaim/cianfhoghlaim) — the sibling repo (education platform)

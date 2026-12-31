@@ -130,7 +130,7 @@ cianchosaint today.
   upgrade. The CopilotKit starters PR
   (`CopilotKit/CopilotKit#5222`, merged 2026-06-04) is the canonical
   reference — it floats 9 starters (adk / agno / crewai-crews /
-  crewai-flows / mastra / pydantic-ai / ms-agent-framework-dotnet /
+  crewai-flows / mastra / google-adk / ms-agent-framework-dotnet /
   ms-agent-framework-python / llamaindex) to `@copilotkit/*@1.59.3`
   with `@ag-ui/client|core@0.0.53`, registry key `default`,
   `useSingleEndpoint={false}`, and the v2 API migration.

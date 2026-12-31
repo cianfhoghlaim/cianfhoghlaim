@@ -57,7 +57,7 @@ def _crawl_citizensinfo_articles(max_pages: int = 400) -> Iterator[dict[str, Any
     """Crawl CIB articles across all 7+ categories.
 
     Each article URL maps to one row with `nation`, `domain`,
-    `entity`, `entity_type`, and the BAML fn `b.ExtractCitizensInfoArticle`
+    `entity`, `entity_type`, and the Pydantic v2 fn `b.ExtractCitizensInfoArticle`
     extracts the structured fields in L2.
     """
     for page in _crawl_source(

@@ -183,7 +183,7 @@ flowchart TB
 | **FleetModelArmor** | `agents/fleet/fleet_model_armor.py` (PII redaction + prompt-injection) | **Firebase App Check** (reCAPTCHA v3 attestation) + input sanitisation in `functions/src/chat.ts` — Layer 3 of the 3-layer model |
 | **FleetMemory** | `agents/fleet/fleet_memory.py` (Letta) + Markdown memory | **Firestore** `users/{uid}` + `assessmentEvents` + `outcomeMastery` — cross-session persistent context |
 | **FleetObservability** | `agents/fleet/fleet_observability.py` (Langfuse + Logfire + MLflow) + `agents/app_utils/telemetry.py` (GCP-native OTel) | **Cloud Logging** (structured JSON) + **Cloud Trace** (OpenTelemetry exporter) + **Firebase Performance** (browser auto-instrumented) — all auto-wired in `functions/src/observability.ts` |
-| **FleetMcpCurriculum** | `agents/fleet/fleet_mcp_curriculum.py` (14-subject MCP server) | The 8 NCCA LC subject BAML contracts (`baml_extracts_education/subjects/*.baml`) exposed as ADK tools + Firestore `syllabusExtractions`/`perTopicAssets`/`certificateComparisons` collections |
+| **FleetMcpCurriculum** | `agents/fleet/fleet_mcp_curriculum.py` (14-subject MCP server) | The 8 NCCA LC subject Pydantic v2 + HF Transformers contracts (`schemas_src/extractors/subjects/*.py`) exposed as ADK tools + Firestore `syllabusExtractions`/`perTopicAssets`/`certificateComparisons` collections |
 | **FleetAGUIBridge** | `agents/fleet/fleet_agui.py` (CopilotKit + AGUI 17-event) | **AGUI 13-event protocol streamed via SSE** from `functions/src/chat.ts` (the streaming chat; CopilotKit was mounted-but-unused and dropped) |
 
 ## The 3-layer security model (per Roger Martinez's July 2026 Firebase blog)
@@ -330,8 +330,8 @@ walkthrough**:
 └──────────────────────────────────────────────────────────────────────────────┘
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │ Layer 5 — The pipeline content (the original marimo notebook) │
-│  • The 6-step BIEP pipeline chart (DLT → BAML → CocoIndex → Cognee → RAGAS → Marimo) │
-│  • The dataframe + altair chart + BAML stub + CocoIndex query │
+│  • The 6-step BIEP pipeline chart (DLT → Pydantic v2 + HF Transformers → CocoIndex → Cognee → RAGAS → Marimo) │
+│  • The dataframe + altair chart + Pydantic v2 + HF Transformers stub + CocoIndex query │
 │  • The pipeline outputs (what each step writes to which backend) │
 └──────────────────────────────────────────────────────────────────────────────┘
 ```

@@ -17,7 +17,7 @@ Firecrawl-crawl of the Pearson qualifications finder
 (``https://qualifications.pearson.com/en/qualifications/edexcel-gcses.html`` for GCSE,
 ``https://qualifications.pearson.com/en/qualifications/edexcel-a-levels.html`` for A-Level,
 ``https://qualifications.pearson.com/en/qualifications/edexcel-international-gcses.html`` for International GCSE),
-the BAML ``ExtractCurriculumSpec`` function, and the partition pattern
+the Pydantic v2 ``ExtractCurriculumSpec`` function, and the partition pattern
 ``MultiPartitionsDefinition(cycle=["gcse", "a_level", "international_gcse"], subject, language=["en"])``.
 
 Pearson Edexcel is the 2nd of 3 English awarding bodies (alongside AQA

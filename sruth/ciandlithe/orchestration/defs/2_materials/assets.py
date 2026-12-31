@@ -1,4 +1,4 @@
-"""CIANDLITHE Layer 2 — Materials Dagster assets (PDF OCR, Image VLM, ASR, Tier-3 BAML labeling)."""
+"""CIANDLITHE Layer 2 — Materials Dagster assets (PDF OCR, Image VLM, ASR, Tier-3 Pydantic v2 labeling)."""
 from __future__ import annotations
 
 import dagster as dg
@@ -83,7 +83,7 @@ def ciandlithe_audio_asr_transcripts(context) -> dg.MaterializeResult:
 
 
 @dg.asset(
-    name="ciandlithe_baml_vault_labels",
+    name="ciandlithe_structured_vault_labels",
     key_prefix=["ciandlithe", "materials"],
     group_name="ciandlithe_materials",
     deps=[
@@ -92,15 +92,15 @@ def ciandlithe_audio_asr_transcripts(context) -> dg.MaterializeResult:
         ciandlithe_audio_asr_transcripts,
         EMAIL_BACKFILL_KEY,
     ],
-    description="Tier-3 zero-egress BAML LabelVaultExhibitZeroEgress batch labeling and NI/ROI limitation calculation.",
+    description="Tier-3 zero-egress Pydantic v2 LabelVaultExhibitZeroEgress batch labeling and NI/ROI limitation calculation.",
     metadata={
         "zone": "B_private_vault",
         "egress_policy": "zero_egress_tier3_only",
         "module": "case_studies.vault_labeler.label_vault_exhibits_batch",
     },
-    tags={"layer": "2_materials", "domain": "ciandlithe", "baml": "UnslothVaultOnly"},
+    tags={"layer": "2_materials", "domain": "ciandlithe", "structured": "UnslothVaultOnly"},
 )
-def ciandlithe_baml_vault_labels(context) -> dg.MaterializeResult:
+def ciandlithe_structured_vault_labels(context) -> dg.MaterializeResult:
     try:
         from sruth.ciandlithe.case_studies import vault_labeler
     except ImportError:
@@ -117,13 +117,13 @@ LAYER2_ASSETS: list[dg.AssetsDefinition] = [
     ciandlithe_pdf_multimodal_spans,
     ciandlithe_image_vlm_spans,
     ciandlithe_audio_asr_transcripts,
-    ciandlithe_baml_vault_labels,
+    ciandlithe_structured_vault_labels,
 ]
 
 __all__ = [
     "LAYER2_ASSETS",
     "ciandlithe_audio_asr_transcripts",
-    "ciandlithe_baml_vault_labels",
+    "ciandlithe_structured_vault_labels",
     "ciandlithe_image_vlm_spans",
     "ciandlithe_pdf_multimodal_spans",
 ]

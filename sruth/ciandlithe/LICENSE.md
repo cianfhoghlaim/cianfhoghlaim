@@ -154,7 +154,7 @@ The Licensor enforces the OSINT ceiling at three layers:
 
 1. **DLT source layer:** Every DLT source file at `dlt_sources/ciandlithe/**/*.py` MUST validate against `lint:license` (the canonical CI gate) before merge. `lint:license` checks that every URL referenced in the DLT source file is present in the OSINT Allowlist.
 
-2. **BAML extraction layer:** Every BAML extraction function at `baml_src/ciandlithe/**/*.baml` MUST include an `osint_ceiling_enforced: bool = True` field in its return schema. Any extraction that surfaces a non-allowlisted source URL MUST fail the extraction.
+2. **Pydantic v2 extraction layer:** Every Pydantic v2 extraction function at `schemas_src/ciandlithe/**/*.py` MUST include an `osint_ceiling_enforced: bool = True` field in its return schema. Any extraction that surfaces a non-allowlisted source URL MUST fail the extraction.
 
 3. **FunctionTool + per-persona web app layer:** Every FunctionTool at `agents/ciandlithe/tools/*.py` MUST include the `osint_ceiling_enforced` + `analyst_review_required` flags at all times. The per-persona web apps MUST render these flags prominently and MUST NOT offer any "auto-submit to court" affordance.
 

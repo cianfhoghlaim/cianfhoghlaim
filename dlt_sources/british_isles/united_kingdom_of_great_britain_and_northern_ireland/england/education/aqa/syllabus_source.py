@@ -15,7 +15,7 @@ ADDED Requirements in
 Production v2 wiring will replace the cache-only read path with a
 Firecrawl-crawl of the AQA subject finder
 (``https://www.aqa.org.uk/subjects/gcse`` for GCSE,
-``https://www.aqa.org.uk/subjects/a-level`` for A-Level), the BAML
+``https://www.aqa.org.uk/subjects/a-level`` for A-Level), the Pydantic v2
 ``ExtractCurriculumSpec`` function, and the partition pattern
 ``MultiPartitionsDefinition(cycle=["gcse", "a_level"], subject, board=["aqa", "pearson", "ocr", "eduqas"], language=["en"])``.
 

@@ -5,7 +5,7 @@ can invoke. In dev (no RAG corpus) the tools return a stub response;
 in production they wire to the RAG index (Phase 2 of the plan).
 
 The 5 tools:
-    1. `lookup_outcome`           - BAML ExtractOutcome
+    1. `lookup_outcome`           - Pydantic v2 ExtractOutcome
     2. `retrieve_resources`       - RAG over the chunked + embedded index
     3. `find_similar_resources`   - cross-national resource discovery
     4. `retrieve_safeguarding`    - active subnation's safeguarding policy
@@ -82,7 +82,7 @@ def _topic_matches(query: str, topic: str) -> bool:
 def lookup_outcome(*, subnation: str, subject_id: str, outcome_id: str) -> dict:
     """Return a specific learning outcome from the active subnation's syllabus.
 
-    In production this calls the BAML ExtractOutcome function against the
+    In production this calls the Pydantic v2 ExtractOutcome function against the
     relevant syllabus PDF. In dev it returns a stub describing what the
     tool would return.
     """
@@ -96,7 +96,7 @@ def lookup_outcome(*, subnation: str, subject_id: str, outcome_id: str) -> dict:
         "outcome_text": (
             f"[stub] The student should be able to demonstrate outcome "
             f"{outcome_id} for {subject_id} per the {subnation} syllabus. "
-            f"In production, BAML ExtractOutcome returns the canonical text."
+            f"In production, Pydantic v2 ExtractOutcome returns the canonical text."
         ),
         "source_pdf_path": f"/data/syllabi/{subnation}/{subject_id}.pdf",
         "page": 0,
@@ -264,7 +264,7 @@ def mark_answer(
 ) -> dict:
     """Mark a piece of student work.
 
-    In production this calls the BAML ExtractMarkingScheme function and
+    In production this calls the Pydantic v2 ExtractMarkingScheme function and
     applies the per-question descriptor vocabulary. In dev it returns
     a stub descriptor.
     """
@@ -275,7 +275,7 @@ def mark_answer(
         "student_answer_length_chars": len(student_answer),
         "descriptor": "in_line_with_expectations",
         "rationale": (
-            f"[stub] In production, the BAML ExtractMarkingScheme function "
+            f"[stub] In production, the Pydantic v2 ExtractMarkingScheme function "
             f"would return a per-question breakdown using the {subnation} "
             f"descriptor vocabulary (Exceptional / Above / In line / Yet to meet)."
         ),

@@ -85,7 +85,7 @@ function LearningGraphsPage() {
             jurisdictions (live <code>cellEquivalents</code> subscription).
           </li>
           <li>
-            <strong>Generate from PDF</strong> — upload a syllabus PDF, run the per-subject BAML
+            <strong>Generate from PDF</strong> — upload a syllabus PDF, run the per-subject Pydantic v2
             extractor, preview the generated row × column grid.
           </li>
           <li>
@@ -156,7 +156,7 @@ function LearningGraphsPage() {
         </h2>
         <p className="text-sm text-[var(--color-text)]/70 mt-1">
           The NCCE learning-graph showcase ships per-subject extractors for these 6 subjects.
-          Each subject has its own strand taxonomy + Bloom taxonomy (see the BAML contract).
+          Each subject has its own strand taxonomy + Bloom taxonomy (see the Pydantic v2 contract).
         </p>
         <ul className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4">
           {PRIORITY_SUBJECTS.map((s) => (
@@ -189,7 +189,7 @@ function LearningGraphsPage() {
             </h3>
             <p className="text-sm text-[var(--color-text)]/70 mt-1">
               Filter the 139 lifted LC PDFs by subject / language; preview
-              the BAML extractions + module_topics from{" "}
+              the Pydantic v2 extractions + module_topics from{" "}
               <code>data/bi_ep/extracted_syllabi.sqlite</code>.
             </p>
             <a
@@ -207,7 +207,7 @@ function LearningGraphsPage() {
             </h3>
             <p className="text-sm text-[var(--color-text)]/70 mt-1">
               Side-by-side comparison of the Irish (Gaeilge) and English
-              BAML extractions; aligned on <code>topic_id</code> so
+              Pydantic v2 extractions; aligned on <code>topic_id</code> so
               translation drift is visible at a glance.
             </p>
             <a
@@ -225,7 +225,7 @@ function LearningGraphsPage() {
             </h3>
             <p className="text-sm text-[var(--color-text)]/70 mt-1">
               The 5 NCCA policy PDFs that anchor every certificate. Each
-              card links to the source document + the BAML citation
+              card links to the source document + the Pydantic v2 citation
               marker.
             </p>
             <a
@@ -253,12 +253,12 @@ function LearningGraphsPage() {
           </li>
           <li>
             <a
-              href="https://github.com/cianfhoghlaim/gemini-hackathon/blob/main/baml_extracts/learning_graph.baml"
+              href="https://github.com/cianfhoghlaim/gemini-hackathon/blob/main/schemas_src/learning_graph.py"
               target="_blank"
               rel="noreferrer"
               className="underline text-[var(--color-secondary)]"
             >
-              The BAML extraction contract
+              The Pydantic v2 extraction contract
             </a>{" "}
             (8 classes + 9 functions)
           </li>

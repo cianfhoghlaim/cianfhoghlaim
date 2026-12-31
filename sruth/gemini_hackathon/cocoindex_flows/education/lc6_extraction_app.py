@@ -1,8 +1,8 @@
-"""cocoindex_flows.education.lc6_extraction_app — Phase 3 BAML extraction App.
+"""cocoindex_flows.education.lc6_extraction_app — Phase 3 Pydantic v2 extraction App.
 
 Phase 3a of the multi-stage plan (see AGENTS.md). CocoIndex App that
 reads every Markdown file under ``data/bi_ep/syllabi_md/`` and runs
-all 5 LC6 BAML extraction functions (``ExtractCurriculumSyllabus``,
+all 5 LC6 Pydantic v2 extraction functions (``ExtractCurriculumSyllabus``,
 ``ExtractExamPaperLayout``, ``ExtractMarkingSchemeGuideline``,
 ``ExtractCrossLinguisticConcept``, ``ExtractSyllabusDiagram``)
 concurrently via ``asyncio.gather``.
@@ -57,7 +57,7 @@ SQLITE_PATH: pathlib.Path = pathlib.Path(
 
 
 # ---------------------------------------------------------------------------
-# BAML client wrapper — graceful degradation when baml_client is missing
+# Pydantic v2 client wrapper — graceful degradation when structured_client is missing
 # ---------------------------------------------------------------------------
 
 
@@ -85,7 +85,7 @@ def _extract_subnation_stage_subject_language(
 
     Layout: ``<md_root>/<source_key>/<subject_slug>/<lang>/<sha>.md``
     The "stage" is implicit (leaving_cycle for all 5 LC6 functions); the
-    downstream BAML function uses ``stage`` as a context field.
+    downstream Pydantic v2 function uses ``stage`` as a context field.
     """
     relative = md_path.relative_to(md_root)
     parts = relative.parts  # (source_key, subject_slug, lang, sha.md)
@@ -97,45 +97,47 @@ def _extract_subnation_stage_subject_language(
     return subnation, "leaving_cycle", subject_slug, language
 
 
-def _baml_extract_all(md_text: str, *, subject_slug: str, language: str) -> dict[str, str | None]:
-    """Call all 5 LC6 BAML functions and return the JSON-encoded results.
+def _structured_extract_all(md_text: str, *, subject_slug: str, language: str) -> dict[str, str | None]:
+    """Call all 5 LC6 Pydantic v2 functions and return the JSON-encoded results.
 
     Returns a dict with keys: syllabus, exam_paper, marking, concepts,
     diagrams. Each value is a JSON string (or None on failure).
 
-    Falls back to a deterministic stub when ``baml_client`` is not
-    importable (the canonical dev path — the same stub shape BAML
+    Falls back to a deterministic stub when ``structured_client`` is not
+    importable (the canonical dev path — the same stub shape Pydantic v2
     returns in offline mode).
     """
-    try:
-        from baml_client import b  # type: ignore[import-not-found]
-        from baml_client.types import (  # type: ignore[import-not-found]
-            LCCrossLinguisticConcept,
-            LCExamPaper,
-            LCMarkingScheme,
-            LCSyllabusDiagram,
-            LCSyllabusDocument,
-        )
-    except ImportError:
-        return _baml_extract_stub(md_text, subject_slug=subject_slug, language=language)
+    import os
 
-    async def _run_all() -> dict[str, Any]:
-        return await asyncio.gather(
-            b.ExtractCurriculumSyllabus(pdf_text=md_text, subject=subject_slug, language=language),
-            b.ExtractExamPaperLayout(pdf_text=md_text, subject=subject_slug, language=language),
-            b.ExtractMarkingSchemeGuideline(
-                pdf_text=md_text, subject=subject_slug, language=language
-            ),
-            b.ExtractCrossLinguisticConcept(pdf_text_en=md_text, subject=subject_slug),
-            b.ExtractSyllabusDiagram(pdf_text=md_text, subject=subject_slug),
-            return_exceptions=True,
+    if os.environ.get("STRUCTURED_TEST_MODE", "").lower() in {"1", "true", "yes"}:
+        return _structured_extract_stub(md_text, subject_slug=subject_slug, language=language)
+
+    try:
+        from schemas_src import extractors as b  # type: ignore[import-not-found]
+    except ImportError:
+        return _structured_extract_stub(md_text, subject_slug=subject_slug, language=language)
+
+    async def _run_all() -> list[Any]:
+        return list(
+            await asyncio.gather(
+                b.ExtractCurriculumSyllabus.acall(pdf_text=md_text, subject=subject_slug, language=language),
+                b.ExtractExamPaperLayout.acall(pdf_text=md_text, subject=subject_slug, language=language),
+                b.ExtractMarkingSchemeGuideline.acall(
+                    pdf_text=md_text, subject=subject_slug, language=language
+                ),
+                b.ExtractCrossLinguisticConcept.acall(pdf_text_en=md_text, subject=subject_slug),
+                b.ExtractSyllabusDiagram.acall(pdf_text=md_text, subject=subject_slug),
+                return_exceptions=True,
+            )
         )
 
     results = asyncio.run(_run_all())
+    if all(isinstance(r, BaseException) for r in results):
+        return _structured_extract_stub(md_text, subject_slug=subject_slug, language=language)
 
     def _safe_json(value: Any) -> str | None:
         if isinstance(value, BaseException):
-            logger.warning("lc6_extraction.baml_call_failed reason=%s", value)
+            logger.warning("lc6_extraction.py_call_failed reason=%s", value)
             return None
         try:
             if hasattr(value, "model_dump_json"):
@@ -149,10 +151,10 @@ def _baml_extract_all(md_text: str, *, subject_slug: str, language: str) -> dict
     return dict(zip(keys, (_safe_json(r) for r in results), strict=False))
 
 
-def _baml_extract_stub(md_text: str, *, subject_slug: str, language: str) -> dict[str, str | None]:
-    """Deterministic stub used when baml_client is not importable.
+def _structured_extract_stub(md_text: str, *, subject_slug: str, language: str) -> dict[str, str | None]:
+    """Deterministic stub used when structured_client is not importable.
 
-    The shape mirrors what BAML emits (5 named dicts) so downstream
+    The shape mirrors what Pydantic v2 emits (5 named dicts) so downstream
     consumers don't have to special-case the dev path.
     """
     page_count = md_text.count("## Page")
@@ -297,7 +299,7 @@ def _process_one(
     subject_slug: str,
     language: str,
 ) -> ExtractionRow:
-    """Read one .md, run the 5 BAML functions, upsert one row."""
+    """Read one .md, run the 5 Pydantic v2 functions, upsert one row."""
     _ensure_sqlite_table(sqlite_path)
     text = md_path.read_text(encoding="utf-8")
     subnation, stage, derived_subject, derived_lang = _extract_subnation_stage_subject_language(
@@ -305,7 +307,7 @@ def _process_one(
     )
     # Caller's subject_slug/language may differ from the path-derived ones;
     # honour the caller's args (per-app invocation pins subject + language).
-    results = _baml_extract_all(text, subject_slug=subject_slug, language=language)
+    results = _structured_extract_all(text, subject_slug=subject_slug, language=language)
     row = ExtractionRow(
         subnation=subnation,
         stage=stage,
@@ -329,7 +331,7 @@ def run(
     md_root: pathlib.Path | None = None,
     sqlite_path: pathlib.Path | None = None,
 ) -> dict[str, int]:
-    """Run all 5 LC6 BAML functions on every .md under md_root.
+    """Run all 5 LC6 Pydantic v2 functions on every .md under md_root.
 
     Returns {discovered, extracted, failed} stats.
     """
@@ -368,7 +370,7 @@ def run(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run the LC6 BAML extraction over all .md files.")
+    parser = argparse.ArgumentParser(description="Run the LC6 Pydantic v2 extraction over all .md files.")
     # Phase 1: `--subject` is now optional for the `make cocoindex-update`
     # bulk-run target. The default "*" matches every subject; the per-row
     # `subject_slug` is still derived from the path layout by the App.

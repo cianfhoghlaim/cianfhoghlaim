@@ -16,7 +16,7 @@
 | ciandlithe-ireland-law-pilot | ./ciandlithe-ireland-law-pilot/spec.md | pending `ciandlithe-composite-pilot-workflow-v1` openspec change |
 | ciandlithe-uk-law-pilot | ./ciandlithe-uk-law-pilot/spec.md | pending `ciandlithe-composite-pilot-workflow-v1` openspec change |
 | ciandlithe-provider-router | ./ciandlithe-provider-router/spec.md | pending `ciandlithe-provider-router-v1` openspec change |
-| ciandlithe-baml-schemas | ./ciandlithe-baml-schemas/spec.md | pending `ciandlithe-baml-schemas-v1` openspec change |
+| ciandlithe-structured-schemas | ./ciandlithe-structured-schemas/spec.md | pending `ciandlithe-structured-schemas-v1` openspec change |
 | ciandlithe-per-persona-web-surfaces | ./ciandlithe-per-persona-web-surfaces/spec.md | pending `ciandlithe-per-persona-web-surfaces-v1` openspec change |
 | ciandlithe-licence-enforcement | ./ciandlithe-licence-enforcement/spec.md | pending `ciandlithe-licence-enforcement-v1` openspec change |
 

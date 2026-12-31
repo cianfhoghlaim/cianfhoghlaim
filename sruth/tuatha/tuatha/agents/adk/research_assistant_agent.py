@@ -3,8 +3,8 @@
 Deep research on Celtic topics: history, language, mythology, curriculum.
 
 Status: STUB. The real implementation is tracked under the
-`tuatha/baml/gemini_deep_research.baml` mirror (copied from
-`baml_src/_shared/gemini_deep_research.baml` per
+`tuatha/structured/gemini_deep_research.py` mirror (copied from
+`schemas_src/_shared/gemini_deep_research.py` per
 `openspec/changes/2026-09-06-adk-gemini-deep-research-control-plane-v1/`).
 This stub preserves the module-load contract so that
 `tuatha_root_agent.sub_agents=[...]` continues to work.
@@ -34,7 +34,7 @@ research_assistant_agent = LlmAgent(
     - Distinguish primary sources from secondary commentary.
 
     **STATUS:** This is a stub agent pending the Gemini Deep Research
-    integration (see `tuatha/baml/gemini_deep_research.baml` and the
+    integration (see `tuatha/structured/gemini_deep_research.py` and the
     `2026-09-06-adk-gemini-deep-research-control-plane-v1` change).
 
     Current date: {datetime.datetime.now().strftime("%Y-%m-%d")}

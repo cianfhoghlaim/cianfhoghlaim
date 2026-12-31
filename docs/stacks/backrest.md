@@ -11,7 +11,7 @@ Runs on arm1-oci as part of the zero-trust mesh backbone (Pangolin + Pocket ID +
 ## Cross-references
 
 - **Ops**: `bonneagar/stacks/backrest/` (the 6-file GOLD_STANDARD)
-- **Code**: `cianfhoghlaim/<code-path>` (if any — see the linked Dagster assets / BAML schemas / DLT sources)
+- **Code**: `cianfhoghlaim/<code-path>` (if any — see the linked Dagster assets / Pydantic v2 schemas (`schemas_src/`) / DLT sources)
 - **IaC**: registered in `bonneagar/iac/komodo/deploy-stacks.ts` with tags `host:arm1-oci` + `tier:infrastructure`
 - - **Pangolin**: `https://backrest.cianfhoghlaim.ie` (if exposed)
 

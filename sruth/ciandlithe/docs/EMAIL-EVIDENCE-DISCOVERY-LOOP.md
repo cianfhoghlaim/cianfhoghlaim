@@ -2,7 +2,7 @@
 
 > **Clearance Zone:** `PRIVATE_VAULT` (Zero-Egress Local Only)  
 > **OpenSpec Change:** `2026-12-28-ciandlithe-email-evidence-discovery-loop-v1`  
-> **Status:** Implemented locally across Python (`sruth/ciandlithe`), BAML (`baml_src/sruth/ciandlithe`), Marimo (`notebooks/45_*.py`), Hono API (`web/hono-api`), and TanStack Start (`web/apps/cianfhoghlaim-nua`).  
+> **Status:** Implemented locally across Python (`sruth/ciandlithe`), Pydantic v2 + HF Transformers (`schemas_src/sruth/ciandlithe`), Marimo (`notebooks/45_*.py`), Hono API (`web/hono-api`), and TanStack Start (`web/apps/cianfhoghlaim-nua`).  
 > **Governance Flags:** `reference_only = True` · `analyst_review_required = True` · `automated_submission_allowed = False`
 
 This document describes the zero-egress architecture for ingesting multi-provider personal/academic email archives, compiling case-specific NLP search lexicons, running an iterative multi-pass discovery loop, and computing indicative statistical case planning estimates strictly inside local DuckDB (`stedding/dlithe_vault/ciandlithe_private_cases.duckdb`).
@@ -119,7 +119,7 @@ Only `infisical://dev-baile/ciandlithe/email/...` URI templates are committed to
 
 ## 4. NLP Lexicon & 4-Dialect Query Compiler
 
-Implemented in [`sruth/ciandlithe/case_studies/evidence_nlp_lexicon.py`](../case_studies/evidence_nlp_lexicon.py) with optional local Tier-3 BAML enrichment via `ExtractCaseSearchIntelligence` (`client UnslothVaultOnly`, defined in `baml_src/sruth/ciandlithe/private_case_and_email_chronology.baml`).
+Implemented in [`sruth/ciandlithe/case_studies/evidence_nlp_lexicon.py`](../case_studies/evidence_nlp_lexicon.py) with optional local Tier-3 Pydantic v2 + HF Transformers enrichment via `ExtractCaseSearchIntelligence` (`client UnslothVaultOnly`, defined in `schemas_src/sruth/ciandlithe/private_case_and_email_chronology.py`).
 
 ### Entity Kinds & Specificity Weights (`ciandlithe_private.case_search_entities`)
 - `REFERENCE_NUMBER` (`1.00`): e.g. tenancy deposit refs (`NI` + 7–10 digits), ombudsman refs (`OMB-...`), internal refs (`INT:YYYY:...`).

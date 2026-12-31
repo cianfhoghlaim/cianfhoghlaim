@@ -270,7 +270,7 @@ def _build_sol_particle_record(spec: dict[str, Any], frame_index: int, run_id: s
     now_iso = datetime.datetime.now(tz=datetime.UTC).isoformat()
     if _live_llm_enabled() and spec.get("local_panel_image") is not None:
         try:
-            from baml_client import b
+            from schemas_src import extractors as b
 
             extracted = b.ExtractComicParticle(
                 image=spec["local_panel_image"],
@@ -286,7 +286,7 @@ def _build_sol_particle_record(spec: dict[str, Any], frame_index: int, run_id: s
         except Exception:
             pass
 
-    from baml_client import types as bt
+    from schemas_src import types as bt
 
     typed_frame = bt.ComicParticleFrame(
         issue_id=spec["issue_id"],
@@ -321,11 +321,11 @@ def _build_anam_counterpart_record(
     run_id: str,
 ) -> dict[str, Any]:
     now_iso = datetime.datetime.now(tz=datetime.UTC).isoformat()
-    from baml_client import types as bt
+    from schemas_src import types as bt
 
     if _live_llm_enabled():
         try:
-            from baml_client import b
+            from schemas_src import extractors as b
 
             payload_json = json.dumps(
                 {

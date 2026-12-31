@@ -469,13 +469,13 @@ def build_llm_tab_cell(jurisdiction: str) -> Any:
             "📚 Summarise the Ireland LC Mathematics Higher EN 2024 syllabus into 5 key learning outcomes",
             "🔍 Find the Irish-language equivalent (GA) for the LC Chemistry topic 'atomic structure'",
             "📊 Compare the marking scheme distribution between Ireland LC Mathematics Higher EN 2024 and 2023",
-            "🎯 Predict the 5 most-tested topics on the 2025 Ireland LC Mathematics Higher exam based on BAML extractions",
+            "🎯 Predict the 5 most-tested topics on the 2025 Ireland LC Mathematics Higher exam based on Pydantic v2 + HF Transformers extractions",
             "🌐 Translate this English JC Geography learning outcome into Irish (GA)",
         ],
         "england": [
             "📚 Summarise the England A-Level Mathematics AQA 2024 syllabus into 5 key learning outcomes",
             "🔍 Compare the OCR vs AQA vs Edexcel marking schemes for A-Level Chemistry 2024",
-            "📊 Find the most-tested topics on the 2025 GCSE Mathematics AQA exam based on BAML extractions",
+            "📊 Find the most-tested topics on the 2025 GCSE Mathematics AQA exam based on Pydantic v2 + HF Transformers extractions",
             "🎯 Identify the 5 hardest exam questions from the 2024 A-Level Mathematics AQA paper",
         ],
         "scotland+wales+ni": [
@@ -490,7 +490,7 @@ def build_llm_tab_cell(jurisdiction: str) -> Any:
         f"You are the BIEP v3 {jurisdiction_label} education assistant. "
         f"You have access to the {COHORT_COUNTS_BY_JURISDICTION[jurisdiction]['total']} {jurisdiction_label} "
         "BIEP v3 cohorts in the MotherDuck + DuckLake lakehouse "
-        f"(`md:cianfhoghlaim.education.{jurisdiction}.*`). Use BIEPV3Extract via BAML for "
+        f"(`md:cianfhoghlaim.education.{jurisdiction}.*`). Use BIEPV3Extract via Pydantic v2 for "
         "structured extraction queries."
     )
 
@@ -501,7 +501,7 @@ def build_llm_tab_cell(jurisdiction: str) -> Any:
 
     return mo.vstack([
         mo.md(
-            f"## 🤖 Ask BAML (via litellm → minimax-m3)\n\n"
+            f"## 🤖 Ask Pydantic v2 (via litellm → minimax-m3)\n\n"
             f"5 built-in prompts tailored to {jurisdiction_label} + free-form chat. "
             f"Routes through the canonical `litellm.cianfhoghlaim.ie` proxy."
         ),

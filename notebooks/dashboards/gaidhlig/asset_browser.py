@@ -22,7 +22,7 @@ def _intro() -> None:
         populated by `GenerateScottishGaelicAsset`.
 
         ## Reference
-        - `baml_src/british_isles/_cross/asset_generation.baml`
+        - `schemas_src/british_isles/_cross/asset_generation.py`
         - `cocoindex_flows/media/gaidhlig/asset_index.py`
         - `scripts/celtic_assets.py`
         """
@@ -92,7 +92,7 @@ def _summary() -> None:
         - **Subjects**: 8
         - **Roles**: 5
         - **Table**: `media.image_gen_chunks_gaidhlig`
-        - **BAML function**: `GenerateScottishGaelicAsset(prompt, subject, role)`
+        - **Pydantic v2 function**: `GenerateScottishGaelicAsset(prompt, subject, role)`
         - **Reference**: `openspec/changes/2026-10-07-bilingual-celtic-asset-pipeline-v1/`
         """
     )

@@ -40,7 +40,7 @@ english_agent = SubjectAgentBase(
     spec_code="",
     languages=("en", "ga"),
     board="",
-    baml_function="ExtractCurriculumSyllabus(text, subject='english')",
+    structured_function="ExtractCurriculumSyllabus(text, subject='english')",
     cocoindex_app="ireland_lc_english_untiered_en_embedding",
     notebook_path="notebooks/lc/english.py",
     web_integration={

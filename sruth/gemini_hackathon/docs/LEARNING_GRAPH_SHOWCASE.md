@@ -12,14 +12,14 @@ down into a row × column grid of skill outcomes per lesson. The BIEP
 v3 substrate turns each of these PDFs into a structured
 `LearningGraph` — a first-class row × column + prerequisite-arrows +
 pedagogy-overlay + curriculum-journey model that every official syllabus
-becomes after BAML extraction.
+becomes after Pydantic v2 + HF Transformers extraction.
 
 This showcase lifts 5 NCCE artefacts (4 PDFs + 1 deferred-download
 placeholder) and ships the full BIEP v3 pipeline for them:
 
 - DLT substrate → 11 `OFFICIAL_DOC_COLUMNS` rows
 - CocoIndex App → grid-aware Markdown extraction
-- BAML extraction → 8 classes + 9 functions
+- Pydantic v2 + HF Transformers extraction → 8 classes + 9 functions
 - Dagster asset group → 11 assets + 1 sensor
 - Gradio studio → 4-tab interface (Render / Equivalencies / Generate / Pedagogy)
 - HF Space → secondary distribution channel
@@ -46,9 +46,9 @@ placeholder) and ships the full BIEP v3 pipeline for them:
         ┌───────────────────────────────────────┼─────────────────────┐
         ▼                                       ▼                     ▼
 ┌──────────────────┐                ┌─────────────────────┐  ┌─────────────────┐
-│ dlt_pipelines/   │                │ cocoindex_flows/    │  │ baml_extracts/ │
+│ dlt_pipelines/   │                │ cocoindex_flows/    │  │ schemas_src/ │
 │ uk_ncce_         │── 11 rows ────▶│ uk_ncce/learning_   │  │ learning_      │
-│ learning_        │                │ graphs_app          │  │ graph.baml     │
+│ learning_        │                │ graphs_app          │  │ graph.py     │
 │ graphs.py        │                │ (Docling grid       │  │ 8 classes +    │
 │                  │                │  segmentation)      │  │ 9 functions    │
 └────────┬─────────┘                └──────────┬──────────┘  └────────┬────────┘
@@ -98,9 +98,9 @@ placeholder) and ships the full BIEP v3 pipeline for them:
 └──────────────────┘
 ```
 
-## The 8 BAML classes
+## The 8 Pydantic v2 + HF Transformers classes
 
-```baml
+```python
 class LearningGraph {
   id, jurisdiction, subject, year_level,
   rows, columns, cells,
@@ -120,7 +120,7 @@ class CurriculumJourney    { id, jurisdiction, subject, year_levels[],
 class SkillRibbon          { id, label, applies_to_column_ids[], cross_cutting }
 ```
 
-## The 9 BAML functions
+## The 9 Pydantic v2 + HF Transformers functions
 
 ### 3 generic
 
@@ -138,8 +138,8 @@ class SkillRibbon          { id, label, applies_to_column_ids[], cross_cutting }
 9. `ExtractGeographyLearningGraph(pdf_text, year_level)` → `GeographyLearningGraph`
 
 The 6 per-subject classes use **composition** (a `base: LearningGraph`
-field) rather than inheritance — BAML deliberately does not support
-class inheritance. See `baml_extracts/learning_graph.baml` for the
+field) rather than inheritance — Pydantic v2 + HF Transformers deliberately does not support
+class inheritance. See `schemas_src/learning_graph.py` for the
 canonical rationale + the per-subject strand + BloomLevel enums.
 
 ## The 4-tab Gradio studio
@@ -150,7 +150,7 @@ The headline surface — `gemini_hackathon_gradio.an_learning_graph`:
 |---|---|
 | **Render** | Pick (jurisdiction, subject, year_level) → render the canonical LearningGraph as a Plotly SVG heatmap with prerequisite edges overlaid |
 | **Equivalencies** | STUB (shipped by [Change B](../openspec/changes/2026-08-31-learning-graph-equivalency-graph-v1/proposal.md)) — cell-level cross-jurisdiction equivalencies |
-| **Generate from PDF** | Upload a syllabus PDF → run the per-subject BAML extractor → preview the generated row × column grid |
+| **Generate from PDF** | Upload a syllabus PDF → run the per-subject Pydantic v2 + HF Transformers extractor → preview the generated row × column grid |
 | **Pedagogy overlay** | STUB (shipped by [Change C](../openspec/changes/2026-08-31-pedagogy-overlay-renderer-v1/proposal.md)) — the 12 NCCE pedagogy principles overlay |
 
 The theme integrates with the canonical British Isles 5-stage palette
@@ -183,8 +183,8 @@ mise run data:ncce:smoke     # full smoke (DLT + CocoIndex + Gradio)
 ## Acceptance
 
 - `data/bi_ep/syllabi_raw/uk_ncce/curriculum/` has 5 PDFs (4 verbatim + 1 placeholder) + `INDEX.yaml` with sha256-verified entries
-- `baml_extracts/learning_graph.baml` defines 8 classes + 9 functions (+ 6 per-subject composition classes)
-- `baml-cli generate && baml-cli test baml_extracts/learning_graph.baml` passes (9 tests, 1 per function)
+- `schemas_src/learning_graph.py` defines 8 classes + 9 functions (+ 6 per-subject composition classes)
+- `python -m schemas_src.cli check && schemas_src.cli test schemas_src/learning_graph.py` passes (9 tests, 1 per function)
 - `python -m cocoindex_flows.uk_ncce.learning_graphs_app` runs on all 5 PDFs (no crashes, .md output written)
 - `python -m dlt_pipelines.uk_ncce_learning_graphs` emits 11 rows into `official_documents`
 - HF Space `gemini_hackathon_learning_graphs` builds + serves the 4-tab studio

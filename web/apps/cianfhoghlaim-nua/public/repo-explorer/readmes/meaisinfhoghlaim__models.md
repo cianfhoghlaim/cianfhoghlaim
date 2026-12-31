@@ -2,7 +2,7 @@
 
 > **The single source of truth for every AI/agentic/LLM/VLM/OCR/embedder/reranker/image-gen/voice/translation model choice in the Cianfhoghlaim platform.**
 >
-> Post-2026-08-15 (`centralized-model-registry` capability) this directory exposes a unified `MODEL_REGISTRY` with 52 entries across 7 families, replacing the historical ~70 hardcoded model strings scattered across `agents/`, `baml_src/`, `notebooks/`, `web/`, `orchestration/`, and `spaces/`.
+> Post-2026-08-15 (`centralized-model-registry` capability) this directory exposes a unified `MODEL_REGISTRY` with 52 entries across 7 families, replacing the historical ~70 hardcoded model strings scattered across `agents/`, `schemas_src/`, `notebooks/`, `web/`, `orchestration/`, and `spaces/`.
 
 ## What's in here
 
@@ -65,7 +65,7 @@ agent = make_litellm_agent(
 from notebooks._shared.schema import schema_introspect_full, list_dlt_sources
 from notebooks._shared.db import connect_md
 
-# Discover what's in the lakehouse (DuckDB + LanceDB + BAML union)
+# Discover what's in the lakehouse (DuckDB + LanceDB + Pydantic v2 + HF Transformers union)
 conn = connect_md()
 rows = schema_introspect_full(conn)
 print(f"Found {len(rows)} columns across all tables")
@@ -109,8 +109,8 @@ mise run models:list               # see the new entry
 
 | Family | Count | Role keys (examples) | Used by |
 |:--|--:|:--|:--|
-| `ocr_vision` | 20 | `default`, `diagram`, `tier1_heavy`, `specialist`, `legacy` | `baml_src/clients*.baml`, BAML extraction pipeline |
-| `text_llm` | 13 | `default`, `strong`, `fast`, `irish`, `irish_fast`, `kimi`, `glm`, `m2`, `mimo`, `deepseek`, `hackathon_primary`, `hackathon_fallback_1`, `hackathon_fallback_2`, `long_context` | The 12-agent fleet, `spaces/_common/baml_client.py` |
+| `ocr_vision` | 20 | `default`, `diagram`, `tier1_heavy`, `specialist`, `legacy` | `schemas_src/clients*.py`, Pydantic v2 + HF Transformers extraction pipeline |
+| `text_llm` | 13 | `default`, `strong`, `fast`, `irish`, `irish_fast`, `kimi`, `glm`, `m2`, `mimo`, `deepseek`, `hackathon_primary`, `hackathon_fallback_1`, `hackathon_fallback_2`, `long_context` | The 12-agent fleet, `spaces/_common/schemas_src.py` |
 | `embedder` | 3 | `default`, `english_only`, `lightweight` | All CocoIndex Apps (BGE-M3 is canonical) |
 | `rerank` | 3 | `default`, `cohere`, `aliyun` | `cocoindex_flows/_shared/reranker.py` |
 | `image_gen` | 5 | `flux`, `z_image`, `qwen`, `sdxl`, `fibo` | `agents/image_generation.py` |
@@ -126,7 +126,7 @@ mise run lint:registry            # 0 drift expected
 mise run lint:registry --strict   # exits non-zero on drift
 ```
 
-The lint walks `agents/`, `baml_src/`, `notebooks/`, `web/`,
+The lint walks `agents/`, `schemas_src/`, `notebooks/`, `web/`,
 `orchestration/`, `spaces/` and uses AST-aware regex against a tight
 family-prefix whitelist. New model strings (not in the canonical
 `MODEL_REGISTRY` key set) trip the linter.

@@ -2,7 +2,7 @@
 
 Consumes official British Isles curriculum PDFs (ROI LC/JC + England GCSE/A-Level)
 and executes the 4-path extraction ensemble using canonical `MODEL_REGISTRY` keys
-and `baml_client`, emitting incremental, merge-keyed DuckLake rows via
+and `structured_client`, emitting incremental, merge-keyed DuckLake rows via
 `biep_ensemble_manifest_source`.
 """
 from __future__ import annotations
@@ -28,27 +28,27 @@ logger = logging.getLogger(__name__)
 ENSEMBLE_PATHS: list[dict[str, str]] = [
     {
         "path": "Path 1",
-        "backend": "Docling-serve → BAML",
+        "backend": "Docling-serve → Pydantic v2",
         "model_registry_key": model_for("text_llm", "multimodal"),
-        "baml_function": "ExtractCurriculumSyllabus",
+        "structured_function": "ExtractCurriculumSyllabus",
     },
     {
         "path": "Path 2",
         "backend": "Docling-serve → Unstract",
         "model_registry_key": model_for("text_llm", "multimodal"),
-        "baml_function": "ExtractMarkingSchemeGuideline",
+        "structured_function": "ExtractMarkingSchemeGuideline",
     },
     {
         "path": "Path 3",
         "backend": model_for("ocr_vision", "primary"),
         "model_registry_key": model_for("ocr_vision", "primary"),
-        "baml_function": "ExtractSyllabusDiagram",
+        "structured_function": "ExtractSyllabusDiagram",
     },
     {
         "path": "Path 4",
         "backend": model_for("ocr_vision", "default"),
         "model_registry_key": model_for("ocr_vision", "default"),
-        "baml_function": "ExtractExamPaperLayout",
+        "structured_function": "ExtractExamPaperLayout",
     },
 ]
 
@@ -136,16 +136,16 @@ def _extract_pdf_text(pdf_path: Path) -> str:
         return ""
 
 
-def _run_path_1_baml(
+def _run_path_1_structured(
     pdf_path: Path,
     stage: str,
     subject: str,
     text: str,
-    use_live_baml: bool,
+    use_live_structured: bool,
 ) -> dict[str, Any]:
-    if use_live_baml and text and not _use_local_scrapes():
+    if use_live_structured and text and not _use_local_scrapes():
         try:
-            from baml_client.sync_client import b
+            from schemas_src import extractors as b
 
             extracted = b.ExtractCurriculumSyllabus(text[:50_000])
             payload = (
@@ -154,27 +154,27 @@ def _run_path_1_baml(
                 else dict(extracted)
             )
             return {
-                "mode": "baml_live",
-                "backend": "Docling-serve → BAML",
+                "mode": "structured_live",
+                "backend": "Docling-serve → Pydantic v2",
                 "output_type": "Pydantic row",
                 "source_pdf": str(pdf_path),
                 "stage": stage,
                 "subject": subject,
-                "baml_function": "ExtractCurriculumSyllabus",
+                "structured_function": "ExtractCurriculumSyllabus",
                 "payload": payload,
             }
         except Exception as exc:
-            logger.debug("biep_ensemble_baml_fallback: %s", exc)
+            logger.debug("biep_ensemble_structured_fallback: %s", exc)
 
     return {
         "mode": "local_text_probe",
-        "backend": "Docling-serve → BAML",
+        "backend": "Docling-serve → Pydantic v2",
         "output_type": "Pydantic row",
         "source_pdf": str(pdf_path),
         "stage": stage,
         "subject": subject,
         "text_chars": len(text),
-        "baml_function": "ExtractCurriculumSyllabus",
+        "structured_function": "ExtractCurriculumSyllabus",
     }
 
 
@@ -184,14 +184,14 @@ def run_4_path_ensemble(
     subject: str,
     language: str = "en",
     *,
-    use_live_baml: bool = False,
+    use_live_structured: bool = False,
 ) -> dict[str, Any]:
     """Run the 4-path OCR/VLM ensemble on a single curriculum PDF."""
     t0 = time.perf_counter()
     text = _extract_pdf_text(pdf_path) if pdf_path.exists() else ""
     primary_vlm = model_for("ocr_vision", "primary")
     default_vlm = model_for("ocr_vision", "default")
-    path_1 = _run_path_1_baml(pdf_path, stage, subject, text, use_live_baml)
+    path_1 = _run_path_1_structured(pdf_path, stage, subject, text, use_live_structured)
     elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
 
     return {
@@ -200,7 +200,7 @@ def run_4_path_ensemble(
         "stage": stage,
         "subject": subject,
         "language": language,
-        "path_1_baml": path_1,
+        "path_1_structured": path_1,
         "path_2_unstract": {
             "mode": "manifest",
             "backend": "Docling-serve → Unstract",
@@ -221,7 +221,7 @@ def run_4_path_ensemble(
         },
         "ragas_consensus": {
             "metric": "biep_extraction_consensus",
-            "consensus_score": 1.0 if path_1.get("mode") == "baml_live" else 0.85,
+            "consensus_score": 1.0 if path_1.get("mode") == "structured_live" else 0.85,
             "winning_path": "Path 1",
         },
         "duration_ms": elapsed_ms,
@@ -282,7 +282,7 @@ def process_stage(
 )
 def biep_ensemble_runs_resource(
     stage: str = "lc",
-    use_live_baml: bool = False,
+    use_live_structured: bool = False,
     processed_at: dlt.sources.incremental[str] = dlt.sources.incremental(  # noqa: B008
         "processed_at", initial_value="1970-01-01T00:00:00+00:00"
     ),
@@ -302,17 +302,17 @@ def biep_ensemble_runs_resource(
                         stage=stg,
                         subject=subject,
                         language="ga" if "/ga/" in str(pdf_path) else "en",
-                        use_live_baml=use_live_baml,
+                        use_live_structured=use_live_structured,
                     )
 
 
 @dlt.source(name="biep_4_path_ensemble")
 def biep_ensemble_manifest_source(
     stage: str = "lc",
-    use_live_baml: bool = False,
+    use_live_structured: bool = False,
 ):
     """Canonical `@dlt.source` for the BIEP 4-path OCR/VLM ensemble."""
-    return biep_ensemble_runs_resource(stage=stage, use_live_baml=use_live_baml)
+    return biep_ensemble_runs_resource(stage=stage, use_live_structured=use_live_structured)
 
 
 def main() -> int:

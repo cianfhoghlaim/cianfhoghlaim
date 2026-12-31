@@ -109,7 +109,7 @@ def test_phase7_generate_certificate_background_stdlib():
     assert result[:8] == b"\x89PNG\r\n\x1a\n"
 
 
-def test_phase7_baml_function_reachable():
-    """The BAML ExtractNCCAPolicyCriteria function is reachable."""
-    from baml_client.sync_client import b
+def test_phase7_structured_extractor_reachable():
+    """The structured ExtractNCCAPolicyCriteria extractor is reachable."""
+    from schemas_src import extractors as b
     assert hasattr(b, "ExtractNCCAPolicyCriteria")

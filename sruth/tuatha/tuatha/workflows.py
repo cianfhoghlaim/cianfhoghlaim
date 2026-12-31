@@ -9,7 +9,7 @@ per-subject workflow handlers are:
 - `exam_paper_workflow` — annotates an exam paper with the
   marking scheme + per-question difficulty
 - `marking_scheme_workflow` — explains a marking scheme line
-  by line with the BAML-extracted syllabus + past-paper
+  by line with the Pydantic v2-extracted syllabus + past-paper
   reference
 - `curriculum_change_workflow` — detects + reports a
   curriculum change from the NCCA / AQA / SQA / WJEC / IoM
@@ -80,9 +80,9 @@ async def study_plan_workflow(
 ) -> dict[str, Any]:
     """Build a per-subject study plan.
 
-    Per the BAML/Letta graceful-degradation pattern: this is the
-    canonical mount point. The actual BAML function call is
-    `wire.baml_prefix + 'StudyPlan'` (e.g., 'MathStudyPlan').
+    Per the Pydantic v2/Letta graceful-degradation pattern: this is the
+    canonical mount point. The actual Pydantic v2 function call is
+    `wire.py_prefix + 'StudyPlan'` (e.g., 'MathStudyPlan').
     """
     return {
         "workflow": "study_plan",
@@ -99,7 +99,7 @@ async def exam_paper_workflow(
 ) -> dict[str, Any]:
     """Annotate an exam paper with the marking scheme.
 
-    Per the BAML/Letta graceful-degradation pattern.
+    Per the Pydantic v2/Letta graceful-degradation pattern.
     """
     return {
         "workflow": "exam_paper",
@@ -116,7 +116,7 @@ async def marking_scheme_workflow(
 ) -> dict[str, Any]:
     """Explain a marking scheme line by line.
 
-    Per the BAML/Letta graceful-degradation pattern.
+    Per the Pydantic v2/Letta graceful-degradation pattern.
     """
     return {
         "workflow": "marking_scheme",
@@ -134,7 +134,7 @@ async def curriculum_change_workflow(
     """Detect + report a curriculum change from the NCCA / AQA
     / SQA / WJEC / IoM websites.
 
-    Per the BAML/Letta graceful-degradation pattern.
+    Per the Pydantic v2/Letta graceful-degradation pattern.
     """
     return {
         "workflow": "curriculum_change",

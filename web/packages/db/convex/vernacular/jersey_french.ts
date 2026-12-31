@@ -7,7 +7,7 @@
  * Re-exports the canonical ``vernacular_documents`` table from
  * ``../schema`` for Jersey French (fr-je).
  *
- * Jersey French uses the ExtractJerseyFrenchSubjectSpec BAML function.
+ * Jersey French uses the ExtractJerseyFrenchSubjectSpec Pydantic v2 function.
  * Jurisdiction: JE (Jersey — one of the Channel Islands).
  */
 

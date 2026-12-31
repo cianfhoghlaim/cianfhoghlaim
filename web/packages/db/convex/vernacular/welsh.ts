@@ -7,7 +7,7 @@
  * Re-exports the canonical ``vernacular_documents`` table from
  * ``../schema`` with the WELSH vernacular literal pre-applied.
  *
- * Welsh uses the ExtractWelshSubjectSpec BAML function.
+ * Welsh uses the ExtractWelshSubjectSpec Pydantic v2 function.
  * Jurisdiction: WL (Wales).
  */
 

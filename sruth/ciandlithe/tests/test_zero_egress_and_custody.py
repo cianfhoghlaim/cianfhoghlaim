@@ -48,10 +48,10 @@ enforce_private_vault_destination_firewall = (
     _nd_mod.enforce_private_vault_destination_firewall
 )
 
-BAML_ROOT = REPO_ROOT / "baml_src"
-VAULT_BAML_FILES = (
-    BAML_ROOT / "sruth" / "ciandlithe" / "private_case_and_email_chronology.baml",
-    BAML_ROOT / "sruth" / "ciandlithe" / "ni_roi_civil_litigation_vault.baml",
+STRUCTURED_ROOT = REPO_ROOT / "schemas_src"
+VAULT_STRUCTURED_FILES = (
+    STRUCTURED_ROOT / "sruth" / "ciandlithe" / "private_case_and_email_chronology.py",
+    STRUCTURED_ROOT / "sruth" / "ciandlithe" / "ni_roi_civil_litigation_vault.py",
 )
 
 
@@ -313,8 +313,8 @@ class TestVaultExtractorZeroEgressPinning:
             )
             assert forbidden == [], f"{vault_schema_py.name} references cloud client(s): {forbidden}"
             return
-        for baml_path in VAULT_BAML_FILES:
-            if baml_path.is_file():
-                raw = "\n".join(ln.split("//", 1)[0] for ln in baml_path.read_text(encoding="utf-8").splitlines())
+        for structured_path in VAULT_STRUCTURED_FILES:
+            if structured_path.is_file():
+                raw = "\n".join(ln.split("//", 1)[0] for ln in structured_path.read_text(encoding="utf-8").splitlines())
                 assert "client UnslothVaultOnly" in raw
                 assert "client Primary" not in raw

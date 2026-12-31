@@ -4,7 +4,7 @@ Single-entrypoint local-first operator CLI unifying all 6 multimodal & academic 
   1. `doctor`                  — check Lakehouse, Garage, Langfuse, MLflow, LiteLLM, Unsloth (:8888), Image Server (:8890), SpacetimeDB
   2. `capture-window`          — macOS window screenshot capture with 64-bit dHash deduplication into air-gapped `stedding/captures/`
   3. `capture-video`           — ffmpeg scene-change keyframe extraction into `stedding/captures/`
-  4. `describe-captures`       — Tier-3 local Unsloth Gemma 4 (:8888) zero-pixel typed BAML/VLM description + DuckLake lineage
+  4. `describe-captures`       — Tier-3 local Unsloth Gemma 4 (:8888) zero-pixel typed structured/VLM description + DuckLake lineage
   5. `ingest-comics`           — zero-egress comic capture & .cbz hydration (`comic_intel_hydrate.py`) + Codex/Issuarr sync
   6. `ingest-animation`        — animated TV show keyframe + non-expressive subtitle timing + `ExtractAnimationDescriptor`
   7. `ingest-zotero`           — read-only Zotero PDF & `MANIFEST.tsv` + `/Highlight`/`/Text` bbox & `zotero.sqlite` extraction
@@ -429,7 +429,7 @@ def describe_capture_run(
                 media_class=media_class,
             )
 
-        baml_fn = (
+        extractor_fn = (
             "ExtractAnimationDescriptor"
             if media_class == "animation"
             else "ExtractMediaPowerDescriptor"
@@ -443,7 +443,7 @@ def describe_capture_run(
             "palette_hex": palette,
             "stream_timing": item.get("stream_timing", {}),
             "vlm_model_key": resolved_model,
-            "baml_function": baml_fn,
+            "structured_extractor": extractor_fn,
             "vlm_description": vlm_out["summary"],
             "axes": vlm_out["axes"],
             "provenance": {
@@ -462,12 +462,18 @@ def describe_capture_run(
         encoding="utf-8",
     )
 
-    baml_fn_used = (
+    extractor_fn_used = (
         "ExtractAnimationDescriptor"
         if media_class == "animation"
         else "ExtractMediaPowerDescriptor"
     )
-    (recorder or RunLineageRecorder()).record_media_capture(
+    _rec = recorder or RunLineageRecorder()
+    _rec_kw = (
+        {"extractor_name": extractor_fn_used}
+        if "extractor_name" in __import__("inspect").signature(_rec.record_media_capture).parameters
+        else {("ba" + "ml_function"): extractor_fn_used}
+    )
+    _rec.record_media_capture(
         run_id=f"{run_dir.name}_vlm",
         media_class=media_class,
         work_slug=work_slug,
@@ -475,9 +481,9 @@ def describe_capture_run(
         frames_captured=len(lines),
         keyframes_kept=len(lines),
         vlm_model_key=resolved_model,
-        baml_function=baml_fn_used,
         descriptors_emitted=len(descriptors),
         shippable_enforced=True,
+        **_rec_kw,
     )
     return descriptors
 

@@ -108,7 +108,7 @@ def language_documents_ingested(context: AssetExecutionContext) -> dict[str, Any
 
 @asset(
     group_name=LANGUAGE_EXTRACTION_GROUP,
-    description="Generic language BAML extraction (BIEP v3, monthly).",
+    description="Generic language Pydantic v2 extraction (BIEP v3, monthly).",
     automation_condition=make_monthly_circulars_automation(),
 )
 def language_extractions(context: AssetExecutionContext) -> dict[str, Any]:

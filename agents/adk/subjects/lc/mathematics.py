@@ -8,7 +8,7 @@ match the canonical 13 actions emitted by the codegen pipeline
 (Phase 7, scripts/schema-codegen/copilotkit-actions.ts).
 
 The agent wires through:
-- BAML extraction: ExtractCurriculumSyllabus(text, subject='mathematics')
+- Pydantic v2 extraction: ExtractCurriculumSyllabus(text, subject='mathematics')
 - CocoIndex v1 app: ireland_lc_mathematics_untiered_en_embedding
 - DLT source: ireland_lc_extractions (from Phase 5)
 - per-subject marimo notebook: notebooks/lc/mathematics.py (Phase 9)
@@ -53,7 +53,7 @@ mathematics_agent = SubjectAgentBase(
     spec_code="",
     languages=("en", "ga"),
     board="",
-    baml_function="ExtractCurriculumSyllabus(text, subject='mathematics')",
+    structured_function="ExtractCurriculumSyllabus(text, subject='mathematics')",
     cocoindex_app="ireland_lc_mathematics_untiered_en_embedding",
     notebook_path="notebooks/lc/mathematics.py",
     web_integration={
@@ -130,8 +130,8 @@ async def semantic_search(parameters: dict[str, Any]) -> dict[str, Any]:
 
 
 async def extract_syllabus_from_pdf(parameters: dict[str, Any]) -> dict[str, Any]:
-    """Extract structured syllabus from a PDF URL (BAML extraction)."""
-    from baml_client.sync_client import b
+    """Extract structured syllabus from a PDF URL (Pydantic v2 extraction)."""
+    from schemas_src import extractors as b
     return await b.ExtractCurriculumSyllabus(
         text=parameters["pdf_text"],
         subject="mathematics",
@@ -196,8 +196,8 @@ async def get_glossary_term(parameters: dict[str, Any]) -> dict[str, Any]:
 
 
 async def extract_learning_outcome(parameters: dict[str, Any]) -> dict[str, Any]:
-    """Extract a learning outcome from text (BAML extraction)."""
-    from baml_client.sync_client import b
+    """Extract a learning outcome from text (Pydantic v2 extraction)."""
+    from schemas_src import extractors as b
     return await b.ExtractBilingualLearningOutcome(
         en_text=parameters["text"],
         ga_text="",

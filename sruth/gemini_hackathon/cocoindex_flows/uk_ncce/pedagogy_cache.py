@@ -11,7 +11,7 @@ The cache lives in two places:
 
   1. **Disk** — ``data/bi_ep/syllabi_md/uk_ncce/pedagogy_principles.json``
      keyed on ``sha256(pedagogy_principles.pdf)``. This is the primary
-     fast-path; re-runs that find a matching sha256 skip the BAML call
+     fast-path; re-runs that find a matching sha256 skip the Pydantic v2 call
      entirely.
   2. **Cognee dataset** ``gh_cognee_pedagogy_dataset`` — semantic-search
      fallback when the disk cache is cold (the cache filename includes
@@ -30,7 +30,7 @@ Per openspec
 `2026-08-31-pedagogy-overlay-renderer-v1/specs/pedagogy-overlay/spec.md`:
 
   - First run: extract from PDF, write 12 principles to disk, upload to Cognee.
-  - Second run (same sha256): O(1) cache hit, no BAML call.
+  - Second run (same sha256): O(1) cache hit, no Pydantic v2 call.
   - PDF change: detect new sha256, re-extract.
 
 Run::
@@ -159,19 +159,19 @@ def _sha256(content: bytes) -> str:
 
 
 # ---------------------------------------------------------------------------
-# BAML wrapper (graceful fallback to a deterministic stub)
+# Pydantic v2 wrapper (graceful fallback to a deterministic stub)
 # ---------------------------------------------------------------------------
 
 
-def _call_baml_extract_pedagogy_principles(markdown: str) -> list[dict[str, Any]]:
-    """Call BAML `ExtractPedagogyPrinciples`; return the principles as dicts.
+def _call_structured_extract_pedagogy_principles(markdown: str) -> list[dict[str, Any]]:
+    """Call Pydantic v2 `ExtractPedagogyPrinciples`; return the principles as dicts.
 
-    Falls back to a deterministic 12-principle stub when the BAML client
+    Falls back to a deterministic 12-principle stub when the Pydantic v2 client
     is missing. The stub is the canonical 12 principles published by the
     NCCE "Pedagogy in Action" guidance document.
     """
     try:
-        from baml_client import b  # type: ignore[import-not-found]
+        from schemas_src import extractors as b  # type: ignore[import-not-found]
 
         async def _run() -> Any:
             return await b.ExtractPedagogyPrinciples(markdown=markdown)
@@ -458,7 +458,7 @@ def build_pedagogy_cache(
     Returns a stats dict::
 
         {
-            "extracted": bool,  # True iff a fresh BAML call happened
+            "extracted": bool,  # True iff a fresh Pydantic v2 call happened
             "from_cache": bool,  # True iff the disk cache was a hit
             "n_principles": int,  # number of principles persisted
             "source_pdf_sha256": str,  # sha256 prefix (12 chars) for logs
@@ -500,9 +500,9 @@ def build_pedagogy_cache(
         )
         return stats
 
-    # Cold path: extract from PDF + BAML
+    # Cold path: extract from PDF + Pydantic v2
     md = _extract_pdf_markdown(content)
-    raw = _call_baml_extract_pedagogy_principles(md)
+    raw = _call_structured_extract_pedagogy_principles(md)
     principles = _principles_to_dataclasses(raw)
 
     fetched_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())

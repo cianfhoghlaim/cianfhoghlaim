@@ -40,7 +40,7 @@ physics_agent = SubjectAgentBase(
     spec_code="",
     languages=("en", "ga"),
     board="",
-    baml_function="ExtractCurriculumSyllabus(text, subject='physics')",
+    structured_function="ExtractCurriculumSyllabus(text, subject='physics')",
     cocoindex_app="ireland_lc_physics_untiered_en_embedding",
     notebook_path="notebooks/lc/physics.py",
     web_integration={

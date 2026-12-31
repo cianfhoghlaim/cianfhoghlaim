@@ -5,9 +5,9 @@ Per the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap (Plan 2, UC 2).
 Outputs 1 row per (paper_code, q_id, mark_allocation_id) tuple to the
 canonical meaisinfoghlaim.alignment.exam_marking_alignments table.
 
-The join uses the BAML q_id field as the canonical key:
-  - ExamPaper.q_id (from baml_src/british_isles/ireland/education/lc_extraction/exam_paper_layout.baml)
-  - MarkingScheme.q_id (from baml_src/british_isles/ireland/education/lc_extraction/marking_scheme.baml)
+The join uses the Pydantic v2 q_id field as the canonical key:
+  - ExamPaper.q_id (from schemas_src/british_isles/ireland/education/lc_extraction/exam_paper_layout.py)
+  - MarkingScheme.q_id (from schemas_src/british_isles/ireland/education/lc_extraction/marking_scheme.py)
   - MarkingScheme.mark_allocation_id (per-question mark allocation)
 
 Each ExamMarkingAlignment row carries:
@@ -17,7 +17,7 @@ Each ExamMarkingAlignment row carries:
   - related_lo_id (the canonical learning outcome linkage from ExamPaper)
 
 Generalisable: the same join works for any (jurisdiction, stage, subject,
-board, year) where BAML emits ExamPaper + MarkingScheme with consistent
+board, year) where Pydantic v2 emits ExamPaper + MarkingScheme with consistent
 q_id naming.
 """
 
@@ -59,8 +59,8 @@ class ExamMarkingAligner:
         """Join one ExamPaper + one MarkingScheme on q_id.
 
         Args:
-            exam_paper: the canonical ExamPaper dict (from BAML ExtractExamPaperLayout)
-            marking_scheme: the canonical MarkingScheme dict (from BAML ExtractMarkingSchemeGuideline)
+            exam_paper: the canonical ExamPaper dict (from Pydantic v2 ExtractExamPaperLayout)
+            marking_scheme: the canonical MarkingScheme dict (from Pydantic v2 ExtractMarkingSchemeGuideline)
             cohort_key: the canonical cohort key (e.g. 'ireland/lc/chemistry/2024/en')
 
         Returns:

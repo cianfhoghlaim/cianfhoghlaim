@@ -2,7 +2,7 @@
 
 ## Quick Navigation
 
-This document covers the type safety architecture for the data-unified platform using BAML as source of truth.
+This document covers the type safety architecture for the data-unified platform using Pydantic v2 Structured Output as source of truth.
 
 **Related Documents:**
 - [ARCHITECTURE.md](./ARCHITECTURE.md) - Core architecture reference
@@ -14,7 +14,7 @@ This document covers the type safety architecture for the data-unified platform 
 ## Table of Contents
 
 1. [Overview: Unified Domain Schema](#overview-unified-domain-schema)
-2. [BAML: Single Source of Truth](#baml-single-source-of-truth)
+2. [Pydantic v2 Structured Output: Single Source of Truth](#structured-output-single-source-of-truth)
 3. [Pydantic Models (Python)](#pydantic-models-python)
 4. [TypeScript Types & Zod Schemas](#typescript-types--zod-schemas)
 5. [Database Schema Integration](#database-schema-integration)
@@ -26,15 +26,15 @@ This document covers the type safety architecture for the data-unified platform 
 
 ## Overview: Unified Domain Schema
 
-To maintain **type consistency across the entire stack**, we define core domain classes once using **BAML (Boundary AI Markup Language)** and generate corresponding models in Python (Pydantic) and TypeScript (Zod).
+To maintain **type consistency across the entire stack**, we define core domain classes once using **Pydantic v2 Structured Output (Boundary AI Markup Language)** and generate corresponding models in Python (Pydantic) and TypeScript (Zod).
 
 ### Target Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                   BAML Definitions                          │
+│                   Pydantic v2 Structured Output Definitions                          │
 │                  (Single Source of Truth)                   │
-│                    baml_src/domain.baml                     │
+│                    schemas_src/domain.py                     │
 └────────────────┬──────────────────────────┬─────────────────┘
                  │                          │
          ┌───────┴───────┐          ┌───────┴───────┐
@@ -66,44 +66,47 @@ To maintain **type consistency across the entire stack**, we define core domain 
 
 ---
 
-## BAML: Single Source of Truth
+## Pydantic v2 Structured Output: Single Source of Truth
 
 ### Defining Domain Classes
 
-```baml
-// baml_src/domain.baml
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-class DocumentChunk {
-  id string                 @description("Unique chunk identifier")
-  repo string               @description("Repository name or ID")
-  file_path string?         @description("Source file path (if applicable)")
-  content string            @description("Text content of the chunk")
-  embedding float[]         @description("Embedding vector of the content")
-}
-
-class ToolCall {
-  tool_name string          @description("Name of the tool to invoke")
-  params map<string, any>   @description("Input parameters for the tool")
-  result any?               @description("Result returned by the tool")
-}
-
-class RepoSummary {
-  repo_name string          @description("Repository name")
-  description string        @description("High-level description")
-  main_topics string[]      @description("Key topics or technologies")
-  file_count int            @description("Number of files analyzed")
-}
-
-class UserQuery {
-  user_id string            @description("ID of the user making the query")
-  query_text string         @description("The user's question or prompt")
-  timestamp datetime        @description("When the query was made")
-}
+# // schemas_src/domain.py
+# 
+# class DocumentChunk {
+#   id string                 @description("Unique chunk identifier")
+#   repo string               @description("Repository name or ID")
+#   file_path string?         @description("Source file path (if applicable)")
+#   content string            @description("Text content of the chunk")
+#   embedding float[]         @description("Embedding vector of the content")
+# }
+# 
+# class ToolCall {
+#   tool_name string          @description("Name of the tool to invoke")
+#   params map<string, any>   @description("Input parameters for the tool")
+#   result any?               @description("Result returned by the tool")
+# }
+# 
+# class RepoSummary {
+#   repo_name string          @description("Repository name")
+#   description string        @description("High-level description")
+#   main_topics string[]      @description("Key topics or technologies")
+#   file_count int            @description("Number of files analyzed")
+# }
+# 
+# class UserQuery {
+#   user_id string            @description("ID of the user making the query")
+#   query_text string         @description("The user's question or prompt")
+#   timestamp datetime        @description("When the query was made")
+# }
 ```
 
-### BAML Type Reference
+### Pydantic v2 Structured Output Type Reference
 
-| BAML Type | Python | TypeScript | Description |
+| Pydantic v2 Structured Output Type | Python | TypeScript | Description |
 |-----------|--------|------------|-------------|
 | `string` | `str` | `string` | Text value |
 | `int` | `int` | `number` | Integer |
@@ -119,11 +122,11 @@ class UserQuery {
 
 ```bash
 # Generate Python and TypeScript clients
-baml-cli generate
+schemas_src.cli generate
 
 # Output:
-# - baml_client/types.py (Pydantic models)
-# - baml_client/types.ts (TypeScript interfaces)
+# - schemas_src/types.py (Pydantic models)
+# - schemas_src/types.ts (TypeScript interfaces)
 ```
 
 ---
@@ -133,7 +136,7 @@ baml-cli generate
 ### Auto-Generated Models
 
 ```python
-# baml_client/types.py (auto-generated)
+# schemas_src/types.py (auto-generated)
 from pydantic import BaseModel, Field
 from typing import List, Optional, Any, Dict
 
@@ -165,7 +168,7 @@ class UserQuery(BaseModel):
 
 ```python
 import dlt
-from baml_client.types import DocumentChunk
+from schemas_src.types import DocumentChunk
 
 @dlt.resource(name="document_chunks")
 def ingest_repo_chunks(repo_path: str):
@@ -194,7 +197,7 @@ pipeline.run(ingest_repo_chunks("/path/to/repo"))
 
 ```python
 import cocoindex
-from baml_client.types import DocumentChunk
+from schemas_src.types import DocumentChunk
 
 @cocoindex.flow_def(name="code_index")
 def build_code_index(flow_builder, data_scope):
@@ -217,7 +220,7 @@ def build_code_index(flow_builder, data_scope):
 
 ```python
 import cognee
-from baml_client.types import DocumentChunk, RepoSummary
+from schemas_src.types import DocumentChunk, RepoSummary
 
 # Add document chunks to knowledge graph
 for chunk in document_chunks:
@@ -239,7 +242,7 @@ typed_results = [DocumentChunk.parse_obj(r) for r in results]
 ### Auto-Generated Types
 
 ```typescript
-// baml_client/types.ts (auto-generated)
+// schemas_src/types.ts (auto-generated)
 export interface DocumentChunk {
   id: string;
   repo: string;
@@ -313,13 +316,13 @@ export type UserQuery = z.infer<typeof UserQuerySchema>;
 pip install pydantic2zod
 
 # Generate Zod from Pydantic
-pydantic2zod baml_client/types.py > src/schemas.ts
+pydantic2zod schemas_src/types.py > src/schemas.ts
 ```
 
 Or use JSON Schema as intermediate:
 
 ```python
-from baml_client.types import DocumentChunk
+from schemas_src.types import DocumentChunk
 
 # Export JSON Schema
 json_schema = DocumentChunk.schema_json()
@@ -506,8 +509,8 @@ export const DocumentChunkSchema = z.object({
 
 ### Evolution Workflow
 
-1. **Update BAML**: Modify `domain.baml` with new field
-2. **Regenerate**: Run `baml-cli generate`
+1. **Update Pydantic v2 Structured Output**: Modify `domain.py` with new field
+2. **Regenerate**: Run `schemas_src.cli generate`
 3. **Test Alignment**: Compare Pydantic ↔ Zod schemas
 4. **Migrate DB**: Run Drizzle/Convex migrations
 5. **Bump Version**: Increment `schema_version`
@@ -627,9 +630,9 @@ user.id = "user-123" DELETED
 ### 1. Never Edit Generated Files
 
 ```
-baml_src/domain.baml  ← Edit this
-baml_client/types.py  ← Don't edit (regenerated)
-baml_client/types.ts  ← Don't edit (regenerated)
+schemas_src/domain.py  ← Edit this
+schemas_src/types.py  ← Don't edit (regenerated)
+schemas_src/types.ts  ← Don't edit (regenerated)
 ```
 
 ### 2. Validate at Boundaries
@@ -678,11 +681,11 @@ if (!result.success) {
 ## References
 
 **Sources:**
-- schema-data-contracts.md (BAML, Pydantic, Zod integration)
+- schema-data-contracts.md (Pydantic v2 Structured Output, Pydantic, Zod integration)
 - data-model-relationships.md (Database schemas, ER diagrams)
 
 **External:**
-- [BAML Documentation](https://docs.boundaryml.com)
+- [Pydantic v2 Structured Output Documentation](https://docs.pydantic.dev/latest/concepts/json_schema/)
 - [Pydantic Documentation](https://docs.pydantic.dev)
 - [Zod Documentation](https://zod.dev)
 - [Drizzle ORM](https://orm.drizzle.team)

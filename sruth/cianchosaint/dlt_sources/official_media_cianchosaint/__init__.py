@@ -19,7 +19,7 @@
 Phase 1 of the ``official-media-pipeline`` openspec change. Parses the
 JSON bundle Instagram ships in the standard export format, filters
 out the noise (friends, family, celebrities) via a curated allowlist
-+ BAML fallback, and resolves the canonical official source
++ Pydantic v2 fallback, and resolves the canonical official source
 (Wikipedia + Companies House + CRO + Mastodon + Bluesky) for each
 surviving profile.
 

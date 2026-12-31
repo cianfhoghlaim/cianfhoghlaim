@@ -56,7 +56,7 @@ cianchosaint/
 │       ├── ni/             # PSNI + NI Policing Board
 │       ├── crown_dependencies/   # IoM Constabulary + States of Jersey Police + Guernsey Police
 │       └── common/         # the per-sister OSINT allowlist
-├── baml_src/               # the BAML extraction contracts (per-sister schemas)
+├── schemas_src/               # the Pydantic v2 + HF Transformers extraction contracts (per-sister schemas)
 ├── orchestration/          # the Dagster asset groups
 ├── cocoindex_flows/        # the CocoIndex v1 Apps
 ├── notebooks/              # the per-jurisdiction marimo dives

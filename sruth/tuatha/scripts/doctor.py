@@ -38,7 +38,7 @@ REPO = Path(__file__).resolve().parent.parent
 
 #: Directories excluded from every check. ``old/`` is the hard archive:
 #: it preserves superseded code verbatim and is not importable.
-EXCLUDED_PARTS = {"old", ".git", ".venv", "node_modules", "__pycache__", ".baml_client"}
+EXCLUDED_PARTS = {"old", ".git", ".venv", "node_modules", "__pycache__", ".py_client"}
 
 #: The repo tuatha must never import from. See tuatha/corpus/CONTRACT.md.
 FOREIGN_ROOTS = ("cianfhoghlaim", "cianchosaint", "ciandlithe", "gemini_hackathon")

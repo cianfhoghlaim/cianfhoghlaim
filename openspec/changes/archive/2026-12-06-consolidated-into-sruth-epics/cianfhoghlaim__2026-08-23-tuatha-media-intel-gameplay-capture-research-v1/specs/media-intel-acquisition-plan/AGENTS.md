@@ -15,7 +15,7 @@ Load this AGENTS.md when:
 
 - You add or modify a `source.yaml` in
   `dlt_sources/media/<class>/<work>/`
-- You modify the per-class BAML extractor function
+- You modify the per-class Pydantic v2 + HF Transformers extractor function
 - You modify the per-class VLM routing
 - You change the licence summary or `legal_notes` for any
   source
@@ -66,8 +66,8 @@ print(con.execute('SELECT medium, COUNT(*) FROM cianfhoghlaim.media.media_descri
   — Class E (departments sub-buckets)
 - `dlt_sources/media/celtic_history_research/{9 topics}/{source.yaml,scrape.py}`
   — the 9 Celtic-history stub sources (gated)
-- `baml_src/media/{comic,prose,animation,gameplay,official_document}_descriptor.baml`
-  — the 5 per-medium BAML extractor functions
+- `schemas_src/media/{comic,prose,animation,gameplay,official_document}_descriptor.baml`
+  — the 5 per-medium Pydantic v2 + HF Transformers extractor functions
 - `agents/meaisinfhoghlaim/media_intel/media_descriptor_agent.py`
   — the 10-tool ADK agent
 
@@ -80,7 +80,7 @@ print(con.execute('SELECT medium, COUNT(*) FROM cianfhoghlaim.media.media_descri
   — the 9 Celtic-history stub sources (gated for the
   downstream theming change)
 - [`../retro-game-design-catalogue/spec.md`](../retro-game-design-catalogue/spec.md)
-  — the existing libretro + BAML `ExtractGameplayPattern`
+  — the existing libretro + Pydantic v2 + HF Transformers `ExtractGameplayPattern`
   surface (extended; the 4 NEW stacks land as part of the
   6-file GOLD_STANDARD pattern)
 - [`../celtic-asset-generation/spec.md`](../celtic-asset-generation/spec.md)
@@ -128,7 +128,7 @@ print(con.execute('SELECT medium, COUNT(*) FROM cianfhoghlaim.media.media_descri
 |:--|:--|
 | [`centralized-registry`](../.agents/skills/centralized-registry/SKILL.md) | MODEL_REGISTRY + schema + codegen patterns |
 | [`dlt`](../.agents/skills/dlt/SKILL.md) | DLT source patterns + the `source.yaml` manifest |
-| [`baml`](../.agents/skills/baml/SKILL.md) | BAML extraction patterns + the 8-stage BAML lifecycle |
+| [`baml`](../.agents/skills/baml/SKILL.md) | Pydantic v2 + HF Transformers extraction patterns + the 8-stage Pydantic v2 + HF Transformers lifecycle |
 | [`cocoindex`](../.agents/skills/cocoindex/SKILL.md) | CocoIndex v1 App patterns + the `mount_table_target` |
 | [`lancedb`](../.agents/skills/lancedb/SKILL.md) | LanceDB HNSW patterns + the shared `BAAI/bge-m3` embedder |
 | [`firecrawl`](../.agents/skills/firecrawl/SKILL.md) | Firecrawl tool patterns + the 3-plan ladder |

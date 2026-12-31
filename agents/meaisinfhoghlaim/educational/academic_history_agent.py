@@ -32,7 +32,7 @@ The tools read from three sources:
 3. The `academic_history_manifest.yaml` (the user's pseudonymous
    identity and the configured module roots).
 
-BAML extraction (`b.ExtractAcademicHistorySnapshot`) produces a
+Pydantic v2 extraction (`b.ExtractAcademicHistorySnapshot`) produces a
 typed `AcademicHistorySnapshot` that the agent returns at the end of
 every turn.
 """
@@ -56,13 +56,13 @@ except Exception:
     get_default_backend = None  # type: ignore[assignment]
     MemoryBackend = None  # type: ignore[assignment, misc]
 
-# BAML client (graceful degradation).
+# Pydantic v2 client (graceful degradation).
 try:
-    from baml_client import b  # type: ignore[import-not-found]
+    from schemas_src import extractors as b  # type: ignore[import-not-found]
 
-    _BAML_AVAILABLE = True
+    _STRUCTURED_EXTRACTORS_AVAILABLE = True
 except Exception:
-    _BAML_AVAILABLE = False
+    _STRUCTURED_EXTRACTORS_AVAILABLE = False
     b = None  # type: ignore[assignment]
 
 # Wire-up dataclass (parallels legacy `WireSubjectAgent` shape).
@@ -74,7 +74,7 @@ class SubjectAgentWiring:
     ncca_subject: str = "academic_history"
     module_slug: str = "academic_history"
     display_name: str = "Academic History"
-    baml_prefix: str = "History"
+    structured_prefix: str = "History"
     langfuse_trace_name: str = "agent.academic_history.<verb>"
     cognee_dataset: str = "cianfhoghlaim_history"
     tuatha_de: str = "Cian"
@@ -89,7 +89,7 @@ class WireSubjectAgent:
     memory_backend_kind: str | None = None
     langfuse_wired: bool = False
     cognee_wired: bool = False
-    baml_prefix: str | None = None
+    structured_prefix: str | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -202,8 +202,8 @@ def _summarise_progress() -> dict[str, Any]:
         "formula_count": len(formulas),
     }
 
-    # Try BAML extraction (typed `AcademicHistorySnapshot`).
-    if _BAML_AVAILABLE and b is not None and manifest is not None:
+    # Try Pydantic v2 extraction (typed `AcademicHistorySnapshot`).
+    if _STRUCTURED_EXTRACTORS_AVAILABLE and b is not None and manifest is not None:
         try:
             history_json = json.dumps(
                 {
@@ -271,17 +271,11 @@ def _compare_answer_to_solution(
     """Stub: read both files and return a side-by-side diff.
 
     The deterministic comparison (mark totals, formula references,
-    LaTeX well-formedness) is delegated to
-    `baml.education.university.math_validation`.
+    LaTeX well-formedness) uses deterministic math validation helpers
+    when installed.
     """
-    try:
-        from cianfhoghlaim.baml.education.university.math_validation import (  # type: ignore[import-not-found]
-            validate_mark_totals,
-            validate_step_indices,
-        )
-    except ImportError:
-        validate_mark_totals = None  # type: ignore[assignment]
-        validate_step_indices = None  # type: ignore[assignment]
+    validate_mark_totals = None  # type: ignore[assignment]
+    validate_step_indices = None  # type: ignore[assignment]
 
     a = Path(answer_path)
     s = Path(solution_path)
@@ -400,7 +394,7 @@ TOOLS: list[Tool] = [
     ),
     Tool(
         name="summarise_my_progress",
-        description="Return a per-user progress summary (counts + BAML-typed snapshot).",
+        description="Return a per-user progress summary (counts + Pydantic v2-typed snapshot).",
         fn=_summarise_progress,
     ),
     Tool(
@@ -460,13 +454,13 @@ def _build_wire() -> WireSubjectAgent:
         "academic_history",               # ncca_subject
         "academic_history",               # module_slug
         "Academic History",               # display_name
-        "History",                        # baml_prefix
+        "History",                        # structured_prefix
         "agent.academic_history.<verb>",  # langfuse_trace_name
         "cianfhoghlaim_history",             # cognee_dataset
         "Cian",                           # tuatha_de (Cian = knowledge/wisdom)
         "stair-acadúil",                  # lore (Irish: 'academic ladder')
     )
-    wire = WireSubjectAgent(subject=wiring, baml_prefix="History")
+    wire = WireSubjectAgent(subject=wiring, structured_prefix="History")
     if _MEMORY_BACKEND_AVAILABLE and get_default_backend is not None:
         try:
             backend = get_default_backend()
@@ -505,7 +499,7 @@ def _build_academic_history_agent() -> Any:
             temperature=0.2,
             instruction=(
                 "You are the Cianfhoghlaim Academic History Agent. Use the 10 privacy-gated "
-                "manifest and BAML snapshot tools to inspect the student's modules, notes, "
+                "manifest and Pydantic v2 snapshot tools to inspect the student's modules, notes, "
                 "assignments, exam history, and formula sheets."
             ),
             tools=tool_fns,

@@ -1,5 +1,5 @@
 """The canonical ``AssetControlRecord`` — the JSON control object that
-flows from a BAML ``SyllabusDocument`` into a generative model.
+flows from a Pydantic v2 ``SyllabusDocument`` into a generative model.
 
 For Bria FIBO this is consumed verbatim — FIBO is JSON-native. For the
 other backends (InvokeAI, Unsloth Studio) we map the control record
@@ -60,7 +60,7 @@ class AssetControlRecord:
         aspect_ratio: str = "16:9",
         text_overlay: str | None = None,
     ) -> AssetControlRecord:
-        """Build a record from a BAML SyllabusDocument + a palette dict."""
+        """Build a record from a Pydantic v2 SyllabusDocument + a palette dict."""
         return cls(
             source_pdf_path=source_pdf_path,
             source_page=source_page,

@@ -819,7 +819,7 @@ def _collect_live_package_versions() -> dict[str, str]:
         ("lancedb", "lancedb"),
         ("ibis", "ibis-framework"),
         ("dagster", "dagster"),
-        ("baml_py", "baml-py"),
+        ("cianfhoghlaim.structured_output", "cianfhoghlaim-structured-output"),
         ("mlflow", "mlflow"),
         ("sentence_transformers", "sentence-transformers"),
     )
@@ -1002,7 +1002,7 @@ def trace_pdf_extraction(
         "recommended_backend": (
             "ocr-router (:8091 docling-serve / Gemma-4 VLM)"
             if is_scanned_doc
-            else "pymupdf4llm -> BAML -> EmbeddingGemma-2 (768-d bf16)"
+            else "pymupdf4llm -> Pydantic v2 -> EmbeddingGemma-2 (768-d bf16)"
         ),
         "totals": {
             "total_elapsed_ms": round((time.perf_counter() - t_start) * 1000.0, 2),

@@ -40,8 +40,11 @@ echo "=== [web:deploy:edge] 2/4 Cloudflare Free-Tier Perimeter Audit ==="
 (cd "$REPO_ROOT/bonneagar" && bun run iac/cli.ts sync:cloudflare --dry-run)
 
 echo "=== [web:deploy:edge] 2.5/4 Generate Sanitized Edge Showcase Snapshot (Zero-Vault) ==="
+(cd "$REPO_ROOT" && PYTHONPATH=packages/structured-output/src:packages/model-registry/src:. bun run scripts/schema-codegen/index.ts --step 1)
+(cd "$REPO_ROOT" && PYTHONPATH=packages/structured-output/src:packages/model-registry/src:. uv run python scripts/hydrate_e2e_structured_showcase.py --offline)
 (cd "$REPO_ROOT" && bun run scripts/generate-edge-showcase-snapshot.ts)
 (cd "$REPO_ROOT" && uv run python scripts/generate_leabharlann_edge_catalog.py)
+(cd "$REPO_ROOT" && uv run python scripts/build_elections_2027_edge_bundle.py --verify)
 (cd "$REPO_ROOT" && node scripts/generate-repo-explorer-snapshot.mjs)
 
 echo "=== [web:deploy:edge] 3/4 Build cianfhoghlaim-nua ==="
@@ -81,7 +84,7 @@ else
   fi
 
   echo "=== [web:deploy:edge] Post-deploy smoke check ==="
-  for smoke_url in "https://demo.cianfhoghlaim.ie/" "https://demo.cianfhoghlaim.ie/repo-explorer/tree.v1.json" "https://demo.cianfhoghlaim.ie/edge-snapshots/leabharlann-catalog.v1.json" "https://demo.cianfhoghlaim.ie/notebooks/manifest.json"; do
+  for smoke_url in "https://demo.cianfhoghlaim.ie/" "https://demo.cianfhoghlaim.ie/structured-lab" "https://demo.cianfhoghlaim.ie/provenance" "https://demo.cianfhoghlaim.ie/api/edge/schemas" "https://demo.cianfhoghlaim.ie/api/provenance/catalog" "https://demo.cianfhoghlaim.ie/elections" "https://demo.cianfhoghlaim.ie/api/edge/elections/atlas?contest=liverpool_2027" "https://demo.cianfhoghlaim.ie/api/edge/elections/atlas?contest=ni_2027_assembly" "https://demo.cianfhoghlaim.ie/api/edge/politics/parties" "https://demo.cianfhoghlaim.ie/edge-geo/liverpool-2027-wards-64.geojson" "https://demo.cianfhoghlaim.ie/repo-explorer/tree.v1.json" "https://demo.cianfhoghlaim.ie/edge-snapshots/leabharlann-catalog.v1.json" "https://demo.cianfhoghlaim.ie/notebooks/manifest.json"; do
     code="$(curl -sS -o /dev/null -w "%{http_code}" --max-time 10 "$smoke_url" || echo "000")"
     echo "  $smoke_url -> HTTP $code"
     if [[ "$code" -lt 200 || "$code" -ge 400 ]]; then

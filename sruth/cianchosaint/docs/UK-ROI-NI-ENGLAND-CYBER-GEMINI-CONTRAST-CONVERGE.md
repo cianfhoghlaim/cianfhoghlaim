@@ -104,7 +104,7 @@ Despite diverging statutory procedures, all four jurisdictions share the **same 
 | Model ID (`bailo_gaffer_intranet_gates.py`) | Tier & Licence | Bailo v2 State | Permitted Egress & Use |
 | :--- | :--- | :--- | :--- |
 | `google_ai_ultra/gemini-4-carbon-aistudio` | `1_zone_a_public_osint` (Commercial) | `PUBLIC_OSINT_ONLY` | `external_cloud` — Zone-A `PUBLIC` architecture, policy & OSINT only |
-| `google_ai_ultra/gemini-4-neon-aistudio` | `2_zone_a_public_osint` (Commercial) | `PUBLIC_OSINT_ONLY` | `external_cloud` — Zone-A `PUBLIC` multimodal & BAML workhorse |
+| `google_ai_ultra/gemini-4-neon-aistudio` | `2_zone_a_public_osint` (Commercial) | `PUBLIC_OSINT_ONLY` | `external_cloud` — Zone-A `PUBLIC` multimodal & Pydantic v2 + HF Transformers workhorse |
 | `google_ai_ultra/gemini-4-hydrogen-aistudio` | `2_zone_a_public_osint_fanout` (Commercial) | `PUBLIC_OSINT_ONLY` | `external_cloud` — Zone-A `PUBLIC` high-fan-out sweeps |
 | `unsloth_studio/gemma-4-26b-a4b-it-gguf` | `3_high_side_local` (**Apache-2.0**) | `INTRANET_APPROVED` | `local_only` — Air-gapped `INTERNAL`/`RESTRICTED` high-side inference |
 | `apple_mlx/gemma-4-e4b-it-4bit` | `3_apple_silicon_edge` (**Apache-2.0**) | `INTRANET_APPROVED` | `local_only` — Apple Silicon laptop/workstation edge inference |

@@ -1,6 +1,6 @@
 # `cianchosaint-bootstrap-v2` — Agent Routing
 
-> `cianchosaint-bootstrap-v2` is the umbrella capability for the wholesale-copy bootstrap — DLT + BAML + CocoIndex + agents + web + IaC + skills + CCC.
+> `cianchosaint-bootstrap-v2` is the umbrella capability for the wholesale-copy bootstrap — DLT + Pydantic v2 + HF Transformers + CocoIndex + agents + web + IaC + skills + CCC.
 
 ## Routing
 
@@ -54,7 +54,7 @@ bun run ccc:search "British Isles policing"
 - Add a `[tool.uv.sources]` cross-repo Python source map (Q24: Cianchosaint is standalone).
 - Hand-edit `dlt_sources/common/destinations_cianchosaint.py`'s `DEFAULT_NAMESPACE` or `LAKEHOUSE_DUCKDB` constants.
 - Hand-edit `cocoindex_flows/_shared/_lifespan.py`'s env var names (they're `CIANCHOSAINT_*`, not `CIANFHOGHLAIM_*`).
-- Copy the education-specific BAML schemas or DLT sources (CIEP / JC / primary / marking schemes / etc.).
+- Copy the education-specific Pydantic v2 + HF Transformers schemas or DLT sources (CIEP / JC / primary / marking schemes / etc.).
 - Copy the 8 NCCA subject specialist agents (replicate the PATTERN as per-constituency GA/MET/PSNI specialists instead).
 - Skip the R1-R4 conformance check when authoring new CocoIndex v1 Apps.
 
@@ -63,7 +63,7 @@ bun run ccc:search "British Isles policing"
 - `ccc` — for semantic code search across the wholesale-copied code
 - `openspec` — for the spec change workflow
 - `motherduck` — for the storage layer (uses `md:cianchosaint`)
-- `baml` — for the BAML extraction schemas
+- `structured-output` — for the Pydantic v2 + HF Transformers extraction schemas
 - `cocoindex` — for the CocoIndex v1 App pattern
 - `centralized-registry` — for the MODEL_REGISTRY
 - `mise` — for the slimmed task catalogue

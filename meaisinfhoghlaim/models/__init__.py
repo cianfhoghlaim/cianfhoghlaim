@@ -62,7 +62,7 @@ from meaisinfhoghlaim.models.registry import (
 from meaisinfhoghlaim.models.routing import (
     ROUTING_TABLE,
     RoutingConfig,
-    get_baml_client,
+    get_structured_client,
     get_model_name,
     list_supported_routes,
     route_language,
@@ -99,7 +99,7 @@ __all__ = [
     "all_classical_stacks",
     "all_models",
     "filter_models",
-    "get_baml_client",
+    "get_structured_client",
     "get_default_for_m4_max",
     "get_model_name",
     "get_optimal_for_m4",

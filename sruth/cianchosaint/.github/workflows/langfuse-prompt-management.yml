@@ -15,8 +15,8 @@ name: langfuse-prompt-management
 on:
   pull_request:
     paths:
-      - "baml_src/_shared/langfuse_client.py"
-      - "baml_src/_shared/langfuse_prompt_resolver.py"
+      - "schemas_src/_shared/langfuse_client.py"
+      - "schemas_src/_shared/langfuse_prompt_resolver.py"
       - "scripts/sync_langfuse_prompts.py"
       - "tests/langfuse/**"
       - "mise.toml"
@@ -24,8 +24,8 @@ on:
   push:
     branches: [main]
     paths:
-      - "baml_src/_shared/langfuse_client.py"
-      - "baml_src/_shared/langfuse_prompt_resolver.py"
+      - "schemas_src/_shared/langfuse_client.py"
+      - "schemas_src/_shared/langfuse_prompt_resolver.py"
       - "scripts/sync_langfuse_prompts.py"
       - "tests/langfuse/**"
       - "mise.toml"

@@ -11,7 +11,7 @@
 1. [Overview](#overview)
 2. [AI Compute Strategy](#ai-compute-strategy)
 3. [Multi-Agent Architecture with Agno AgentOS](#multi-agent-architecture)
-4. [Structured Outputs with BAML, Pydantic, and Zod](#structured-outputs)
+4. [Structured Outputs with Pydantic v2 Structured Output, Pydantic, and Zod](#structured-outputs)
 5. [Knowledge Management: Cognee vs CocoIndex](#knowledge-management)
 6. [Document Processing Pipeline](#document-processing-pipeline)
 7. [LLM Infrastructure with LiteLLM Gateway](#llm-infrastructure)
@@ -29,7 +29,7 @@ This document consolidates research and architectural patterns for building prod
 
 - **Tiered AI compute allocation** (planner vs worker models)
 - **Multi-agent orchestration** with Agno AgentOS
-- **Structured, schema-enforced outputs** via BAML → Pydantic (Python) and Zod (TypeScript)
+- **Structured, schema-enforced outputs** via Pydantic v2 Structured Output → Pydantic (Python) and Zod (TypeScript)
 - **Hybrid knowledge management** using Cognee and CocoIndex
 - **Advanced document processing** with Docling, Unstract, Qwen-VL, and Crawl4AI
 - **Unified LLM gateway** with LiteLLM for cost optimization and reliability
@@ -162,7 +162,7 @@ repo_analyzer = Agent(
         "4. Evaluate documentation completeness",
         "5. Provide recommendations"
     ],
-    output_schema=RepoSummary,  # BAML-defined schema
+    output_schema=RepoSummary,  # Pydantic v2 Structured Output-defined schema
     db=db,  # Shared Redis
     knowledge=knowledge  # LanceDB index
 )
@@ -290,9 +290,9 @@ app = agent_os.get_app()  # FastAPI app with MCP endpoints
 
 ## Structured Outputs
 
-### BAML (Boundary AI Markup Language)
+### Pydantic v2 Structured Output (Boundary AI Markup Language)
 
-BAML provides a DSL for defining:
+Pydantic v2 Structured Output provides a DSL for defining:
 - Agent behaviors and prompts
 - Structured output schemas
 - Tool interactions
@@ -304,38 +304,41 @@ BAML provides a DSL for defining:
 
 ### End-to-End Schema Modeling
 
-#### 1. Define Domain Classes in BAML
+#### 1. Define Domain Classes in Pydantic v2 Structured Output
 
-```baml
-// Domain schema definitions in BAML
-class DocumentChunk {
-  id string                 @description("Unique chunk identifier")
-  repo string               @description("Repository name or ID")
-  file_path string?         @description("Source file path (if applicable)")
-  content string            @description("Text content of the chunk")
-  embedding float[]         @description("Embedding vector of the content")
-}
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-class ToolCall {
-  tool_name string          @description("Name of the tool to invoke")
-  params map<string, any>   @description("Input parameters for the tool")
-  result any?               @description("Result returned by the tool")
-}
-
-class RepoSummary {
-  repo_name string          @description("Repository name")
-  description string        @description("High-level description")
-  main_topics string[]      @description("Key topics or technologies")
-  file_count int            @description("Number of files analyzed")
-}
+# // Domain schema definitions in Pydantic v2 Structured Output
+# class DocumentChunk {
+#   id string                 @description("Unique chunk identifier")
+#   repo string               @description("Repository name or ID")
+#   file_path string?         @description("Source file path (if applicable)")
+#   content string            @description("Text content of the chunk")
+#   embedding float[]         @description("Embedding vector of the content")
+# }
+# 
+# class ToolCall {
+#   tool_name string          @description("Name of the tool to invoke")
+#   params map<string, any>   @description("Input parameters for the tool")
+#   result any?               @description("Result returned by the tool")
+# }
+# 
+# class RepoSummary {
+#   repo_name string          @description("Repository name")
+#   description string        @description("High-level description")
+#   main_topics string[]      @description("Key topics or technologies")
+#   file_count int            @description("Number of files analyzed")
+# }
 ```
 
 #### 2. Generate Pydantic Models (Python)
 
-Run `baml-cli generate` to create:
+Run `schemas_src.cli generate` to create:
 
 ```python
-# Auto-generated in baml_client/types.py
+# Auto-generated in schemas_src/types.py
 from pydantic import BaseModel, Field
 from typing import List, Optional, Any, Dict
 
@@ -361,7 +364,7 @@ class RepoSummary(BaseModel):
 #### 3. Generate TypeScript Types and Zod Schemas
 
 ```typescript
-// Auto-generated in baml_client/types.ts
+// Auto-generated in schemas_src/types.ts
 export interface DocumentChunk {
   id: string;
   repo: string;
@@ -389,7 +392,7 @@ export type DocumentChunk = z.infer<typeof DocumentChunkSchema>;
 **DLT Pipeline:**
 ```python
 import dlt
-from baml_client.types import DocumentChunk
+from schemas_src.types import DocumentChunk
 
 @dlt.resource(name="document_chunks")
 def ingest_repo_chunks(repo_path: str):
@@ -1036,7 +1039,7 @@ stream_metrics = compute_metrics(risingwave_conn.table("transactions"))
 
 **Objective:** Ingest, index, and analyze local code repositories with LLM agents.
 
-**Tools:** DLT, CocoIndex, Repomix, Agno, BAML
+**Tools:** DLT, CocoIndex, Repomix, Agno, Pydantic v2 Structured Output
 
 **Steps:**
 
@@ -1426,12 +1429,12 @@ class HybridRetriever:
 
 ### Pattern 4: Schema-Driven Development
 
-**Principle:** Define schema once in BAML, generate code for all layers.
+**Principle:** Define schema once in Pydantic v2 Structured Output, generate code for all layers.
 
 **Workflow:**
 ```bash
-# 1. Define schema in BAML
-cat > baml_src/domain.baml <<EOF
+# 1. Define schema in Pydantic v2 Structured Output
+cat > schemas_src/domain.py <<EOF
 class DocumentChunk {
   id string
   content string
@@ -1440,14 +1443,14 @@ class DocumentChunk {
 EOF
 
 # 2. Generate Python (Pydantic)
-baml-cli generate --target python
+schemas_src.cli generate --target python
 
 # 3. Generate TypeScript (Zod)
-baml-cli generate --target typescript
+schemas_src.cli generate --target typescript
 
 # 4. Use in DLT pipeline
 cat > pipelines/ingest.py <<EOF
-from baml_client.types import DocumentChunk
+from schemas_src.types import DocumentChunk
 
 @dlt.resource
 def chunks():
@@ -1703,8 +1706,8 @@ EOF
        steps:
          - uses: actions/checkout@v2
 
-         - name: Generate BAML schemas
-           run: baml-cli generate
+         - name: Generate Pydantic v2 Structured Output schemas
+           run: schemas_src.cli generate
 
          - name: Run Python tests
            run: |
@@ -1727,14 +1730,17 @@ EOF
 ### Documentation Standards
 
 1. **Schema Documentation:**
-   ```baml
-   // Always include descriptions
-   class DocumentChunk {
-     id string @description("Unique identifier (UUID format)")
-     content string @description("Extracted text content, max 10000 chars")
-     embedding float[] @description("384-dim vector from all-MiniLM-L6-v2")
-   }
-   ```
+   ```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
+
+# // Always include descriptions
+#    class DocumentChunk {
+#      id string @description("Unique identifier (UUID format)")
+#      content string @description("Extracted text content, max 10000 chars")
+#      embedding float[] @description("384-dim vector from all-MiniLM-L6-v2")
+#    }
+```
 
 2. **Agent Instructions:**
    ```python
@@ -1764,7 +1770,7 @@ This consolidated guide provides a comprehensive blueprint for building producti
 
 - **Cost-effective compute allocation** through tiered model usage
 - **Robust multi-agent orchestration** with Agno AgentOS
-- **Type-safe, schema-driven development** using BAML, Pydantic, and Zod
+- **Type-safe, schema-driven development** using Pydantic v2 Structured Output, Pydantic, and Zod
 - **Flexible knowledge management** combining Cognee and CocoIndex
 - **Advanced document processing** with Docling, Qwen-VL, and Unstract
 - **Centralized LLM infrastructure** via LiteLLM gateway
@@ -1779,7 +1785,7 @@ By following these patterns and best practices, teams can build reliable, scalab
 ### Core Technologies
 
 - **Agno AgentOS:** https://github.com/agno-agi/agno
-- **BAML:** https://github.com/BoundaryML/baml
+- **Pydantic v2 Structured Output:** https://docs.pydantic.dev/latest/concepts/json_schema/
 - **LiteLLM:** https://docs.litellm.ai/
 - **DLT:** https://dlthub.com/docs/
 - **CocoIndex:** https://cocoindex.io/

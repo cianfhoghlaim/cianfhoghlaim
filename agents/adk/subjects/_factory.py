@@ -16,7 +16,7 @@ The factory generates:
 Each generated agent:
 - Inherits from SubjectAgentBase
 - Has 13 CopilotKit actions (per the codegen Phase 7 actions)
-- Wires through DuckLake + CocoIndex + BAML extraction
+- Wires through DuckLake + CocoIndex + Pydantic v2 extraction
 - Routes via MODEL_REGISTRY
 - Has a per-subject marimo notebook
 """
@@ -50,7 +50,7 @@ class ConcreteSubjectAgent:
     spec_code: str
     languages: tuple[str, ...]
     board: str
-    baml_function: str
+    structured_function: str
     cocoindex_app: str
     notebook_path: str
     web_integration: dict
@@ -77,14 +77,14 @@ def build_subject_agent_config(
     spec_code = subject_row.get("spec_code", "")
     languages = subject_row.get("languages", ("en",))
 
-    # Build the BAML function name (per the 4 canonical BAML files from Phase 4)
-    baml_function_map = {
+    # Build the Pydantic v2 function name (per the 4 canonical Pydantic v2 files from Phase 4)
+    structured_function_map = {
         "lc": f"ExtractCurriculumSyllabus(text, subject='{slug}')",
         "jc": f"ExtractJCCurriculumSyllabus(pdf_text, subject=JuniorCycleSubjectSlug.{slug.upper()}, language=JuniorCycleLanguage.EN)",
         "gcse": f"ExtractGCSECurriculumSyllabus(pdf_text, subject=GCSEPrioritySubjectSlug.{slug.upper()}, exam_board=GCSEExamBoard.{board.upper()})",
         "a_level": f"ExtractALevelCurriculumSyllabus(pdf_text, subject=ALevelPrioritySubjectSlug.{slug.upper()}, exam_board=ALevelExamBoard.{board.upper()})",
     }
-    baml_function = baml_function_map.get(stage, "")
+    structured_function = structured_function_map.get(stage, "")
 
     # Build the CocoIndex v1 App name (per the 4-stage factory from Phase 6)
     if stage == "lc":
@@ -126,7 +126,7 @@ def build_subject_agent_config(
         spec_code=spec_code,
         languages=languages,
         board=board,
-        baml_function=baml_function,
+        structured_function=structured_function,
         cocoindex_app=cocoindex_app,
         notebook_path=notebook_path,
         web_integration=web_integration,

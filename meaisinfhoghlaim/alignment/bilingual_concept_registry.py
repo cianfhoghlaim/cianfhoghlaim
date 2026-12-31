@@ -4,7 +4,7 @@ Per the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap (Plan 2).
 
 The canonical EN<->GA concept pair store. 1 row per concept pair.
 Combines:
-  - The BAML ExtractCrossLinguisticConcept output (auto-curated via BAML)
+  - The Pydantic v2 ExtractCrossLinguisticConcept output (auto-curated via Pydantic v2)
   - Operator-curated entries (manual additions)
   - Tearma.ie cross-references (via the source_url field)
 
@@ -14,9 +14,9 @@ Schema columns:
   - definition_en, definition_ga (definitions in each language)
   - language_pair (default en-ga; also en-cy, en-gd for future expansion)
   - subject_id, stage, topic_id (canonical cohort join keys)
-  - confidence (0.0-1.0; BAML extraction fidelity OR operator confidence)
+  - confidence (0.0-1.0; Pydantic v2 extraction fidelity OR operator confidence)
   - source_url (Tearma.ie link for verification)
-  - extraction_method (baml, operator_curated, hybrid)
+  - extraction_method (structured, operator_curated, hybrid)
   - created_at, updated_at
 
 Storage:

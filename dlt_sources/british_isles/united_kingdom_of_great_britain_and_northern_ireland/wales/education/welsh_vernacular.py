@@ -144,7 +144,7 @@ def welsh_vernacular_source(
                     "stage": row.stage,
                     "display_name_en": row.display_name_en,
                     "display_name_cy": row.display_name_local,
-                    "baml_function": "b.ExtractWelshSubjectSpec",
+                    "structured_function": "b.ExtractWelshSubjectSpec",
                     "language": "cy",
                     "jurisdiction": "wales",
                     "subnation_slug": "wls",

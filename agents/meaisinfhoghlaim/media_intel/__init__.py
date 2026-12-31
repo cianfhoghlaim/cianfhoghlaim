@@ -1,6 +1,6 @@
 """Canonical Media-Intel 7-Axis Descriptor Tools (`agents.meaisinfhoghlaim.media_intel`).
 
-Provides BAML-backed (`baml_client`) and deterministic description-only (`shippable=False`)
+Provides Pydantic v2-backed (`structured_client`) and deterministic description-only (`shippable=False`)
 extractors for the 5 Media-Intel classes (Class A Comics, Class B Prose, Class C Animation,
 Class D Gameplay, Class E Official Education/Government Documents) plus LanceDB/corpus
 inspection helpers for `orchestration/defs/2_materials/media_intel/assets.py` and ADK agents.
@@ -22,11 +22,11 @@ from agents.adk.media.comic_scholarship_agent import wire as media_descriptor_ag
 logger = logging.getLogger(__name__)
 
 
-def _live_baml_enabled() -> bool:
+def _live_structured_enabled() -> bool:
     return bool(
         os.getenv("GEMINI_API_KEY")
         or os.getenv("GOOGLE_API_KEY")
-        or os.getenv("CIANFHOGHLAIM_ENABLE_LIVE_BAML") == "1"
+        or os.getenv("CIANFHOGHLAIM_ENABLE_LIVE_EXTRACTION") == "1"
     )
 
 
@@ -42,7 +42,7 @@ def make_media_descriptor_record(
     palette_hex: list[str] | None = None,
     pacing_cadence: str = "measured",
     pedagogical_lens: str = "LC Comparative Study & Art Visual Literacy",
-    baml_payload: dict[str, Any] | None = None,
+    structured_payload: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build a canonical 7-axis description-only (`shippable = False`) MediaDescriptor record."""
     seed = f"{media_class}:{work}:{source_url}:{locator}"
@@ -71,18 +71,18 @@ def make_media_descriptor_record(
             "pedagogical_lens": pedagogical_lens,
         },
         "summary": summary or f"Description-only {media_class} analytical descriptor for {work or source_url}",
-        "baml_extracted": baml_payload is not None,
-        "baml_payload": baml_payload or {},
+        "structured_extracted": structured_payload is not None,
+        "structured_payload": structured_payload or {},
     }
 
 
-def _try_baml_call(fn_name: str, kwargs: dict[str, Any]) -> dict[str, Any] | None:
-    if not _live_baml_enabled():
+def _try_structured_call(fn_name: str, kwargs: dict[str, Any]) -> dict[str, Any] | None:
+    if not _live_structured_enabled():
         return None
     try:
-        from baml_client.sync_client import b as baml_sync
+        from schemas_src import extractors as structured_sync
 
-        fn = getattr(baml_sync, fn_name, None)
+        fn = getattr(structured_sync, fn_name, None)
         if not callable(fn):
             return None
         res = fn(**kwargs)
@@ -91,7 +91,7 @@ def _try_baml_call(fn_name: str, kwargs: dict[str, Any]) -> dict[str, Any] | Non
         if isinstance(res, dict):
             return res
     except Exception as exc:
-        logger.debug("Media-intel BAML %s fallback to deterministic descriptor: %s", fn_name, exc)
+        logger.debug("Media-intel Pydantic v2 %s fallback to deterministic descriptor: %s", fn_name, exc)
     return None
 
 
@@ -103,7 +103,7 @@ def extract_comic_descriptor_tool(
     work: str = "",
 ) -> dict[str, Any]:
     """Class A: Extract a 7-axis description-only comic MediaDescriptor."""
-    baml_data = _try_baml_call(
+    structured_data = _try_structured_call(
         "ExtractComicDescriptor",
         {
             "caption_text": caption_text,
@@ -120,7 +120,7 @@ def extract_comic_descriptor_tool(
         summary=caption_text,
         visual_grammar="Panel grid geometry, gutter cadence, and typographic hierarchy",
         pedagogical_lens="LC Art Visual Studies & LC English Comparative Cultural Context",
-        baml_payload=baml_data,
+        structured_payload=structured_data,
     )
 
 
@@ -131,7 +131,7 @@ def extract_prose_descriptor_tool(
     work: str = "The Wheel of Time",
 ) -> dict[str, Any]:
     """Class B: Extract a 7-axis description-only prose MediaDescriptor."""
-    baml_data = _try_baml_call(
+    structured_data = _try_structured_call(
         "ExtractProseDescriptor",
         {
             "text": text,
@@ -148,7 +148,7 @@ def extract_prose_descriptor_tool(
         summary=text[:300],
         visual_grammar="Point-of-view focalisation and sensory register",
         pedagogical_lens="LC English Comparative Study (Theme/Issue & Literary Genre)",
-        baml_payload=baml_data,
+        structured_payload=structured_data,
     )
 
 
@@ -162,7 +162,7 @@ def extract_animation_descriptor_tool(
 ) -> dict[str, Any]:
     """Class C: Extract a 7-axis description-only animation MediaDescriptor."""
     _ = audio
-    baml_data = _try_baml_call(
+    structured_data = _try_structured_call(
         "ExtractAnimationDescriptor",
         {
             "subtitle": subtitle,
@@ -180,7 +180,7 @@ def extract_animation_descriptor_tool(
         visual_grammar="Keyframe staging, elemental motion arc, and colour script",
         pacing_cadence="kinetic",
         pedagogical_lens="LC Art Film/Animation Appreciation & Comparative Vision/Viewpoint",
-        baml_payload=baml_data,
+        structured_payload=structured_data,
     )
 
 
@@ -192,7 +192,7 @@ def extract_gameplay_descriptor_tool(
     work: str = "",
 ) -> dict[str, Any]:
     """Class D: Extract a 7-axis description-only gameplay MediaDescriptor."""
-    baml_data = _try_baml_call(
+    structured_data = _try_structured_call(
         "ExtractGameplayDescriptor",
         {
             "session_log": session_log,
@@ -210,7 +210,7 @@ def extract_gameplay_descriptor_tool(
         visual_grammar="Isometric readability, feedback telegraphing, and HUD affordance",
         pacing_cadence="responsive",
         pedagogical_lens="LC Computer Science Applied Systems & Formative Feedback Design",
-        baml_payload=baml_data,
+        structured_payload=structured_data,
     )
 
 
@@ -222,7 +222,7 @@ def extract_official_document_descriptor_tool(
     work: str = "",
 ) -> dict[str, Any]:
     """Class E: Extract a 7-axis MediaDescriptor for official syllabus & statutory documents."""
-    baml_data = _try_baml_call(
+    structured_data = _try_structured_call(
         "ExtractOfficialDocumentDescriptor",
         {
             "pdf_page_url": pdf_page_url,
@@ -240,7 +240,7 @@ def extract_official_document_descriptor_tool(
         summary=metadata,
         visual_grammar="Statutory specification hierarchy, rubric tables, and strand callouts",
         pedagogical_lens="British Isles Statutory Curriculum & Assessment Alignment",
-        baml_payload=baml_data,
+        structured_payload=structured_data,
     )
 
 

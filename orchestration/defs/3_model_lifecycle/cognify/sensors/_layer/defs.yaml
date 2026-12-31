@@ -7,11 +7,11 @@ type: orchestration.components.CognifyIngestSensorsComponent
 attributes:
   sensors_module: orchestration.defs.3_model_lifecycle.cognify.sensors.cognify_sensors
   sensors:
-    - name: baml_schemas_sensor
-      cognee_script: scripts/cognee_ingest_baml_schemas.py
-      watch_path: baml_src/
+    - name: structured_schemas_sensor
+      cognee_script: scripts/cognee_ingest_structured_schemas.py
+      watch_path: schemas_src/
       interval_seconds: 60
-      target_dataset: baml_schemas
+      target_dataset: structured_schemas
     - name: dlt_sources_sensor
       cognee_script: scripts/cognee_ingest_dlt_sources.py
       watch_path: dlt_sources/

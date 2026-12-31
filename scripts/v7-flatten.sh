@@ -22,9 +22,9 @@ cd "$(git rev-parse --show-toplevel)"
 
 # 1. Move the non-conflicting cianfhoghlaim/* contents to root
 git mv cianfhoghlaim/agents .
-git mv cianfhoghlaim/baml .
-git mv cianfhoghlaim/baml_client .
-git mv cianfhoghlaim/baml_src .
+git mv cianfhoghlaim/structured .
+git mv cianfhoghlaim/schemas_src .
+git mv cianfhoghlaim/schemas_src .
 git mv cianfhoghlaim/cocoindex .
 git mv cianfhoghlaim/dlt .
 git mv cianfhoghlaim/dlthub-ai-workbench .

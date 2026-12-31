@@ -1,6 +1,6 @@
 ## Purpose
 
-This umbrella spec extends `cianfhoghlaim-pipeline` (the British Isles scoped pipeline) into a 6-region federation (British Isles + European Union + European Nations + Commonwealth + Americas + Global Official). It defines the canonical path contract, source_id shape, partition contract, DuckLake namespace shape, and cross-nation BAML classifier that all new DLT sources in the 6 supported regions must obey.
+This umbrella spec extends `cianfhoghlaim-pipeline` (the British Isles scoped pipeline) into a 6-region federation (British Isles + European Union + European Nations + Commonwealth + Americas + Global Official). It defines the canonical path contract, source_id shape, partition contract, DuckLake namespace shape, and cross-nation Pydantic v2 Structured Output classifier that all new DLT sources in the 6 supported regions must obey.
 ## Requirements
 ### Requirement: Canonical cross-region DLT path contract
 
@@ -157,24 +157,24 @@ ground-truth examples of this contract.
 - **AND** the dataset_name SHALL be
   `cianfhoghlaim_law_european_nations_fra`
 
-### Requirement: Cross-nation BAML classifier (carried forward)
+### Requirement: Cross-nation Pydantic v2 Structured Output classifier (carried forward)
 
 The system SHALL reuse the existing
-[`ExtractCrossNationSpec`](../../../../../cianfhoghlaim/baml/education/cross_nation/multi_nation_curriculum.baml)
+[`ExtractCrossNationSpec`](../../../../../cianfhoghlaim/schemas_src/british_isles/cross_nation/multi_nation_curriculum.py)
 + `AlignOutcomes` + `CompareCurricula` +
-`TranslateEducationalContent` + `IdentifyResourceSharing` BAML
+`TranslateEducationalContent` + `IdentifyResourceSharing` Pydantic v2 Structured Output
 functions across the 6 regions. The new global-expansion regions MUST
 extend the existing `Nation` enum + `NationEducationLevel` enum +
 `QualificationBoard` enum + `CurriculumFramework` enum (or, if the
 change touches too many enums, define a parallel `GlobalJurisdiction`
 + `GlobalEducationLevel` enum in
-`cianfhoghlaim/baml/global/_shared/jurisdiction.baml`).
+`cianfhoghlaim/structured-output/global/_shared/jurisdiction.py`).
 
-#### Scenario: A new global jurisdiction is classified by the BAML cross-nation function
+#### Scenario: A new global jurisdiction is classified by the Pydantic v2 Structured Output cross-nation function
 
 - **WHEN** a new source under `dlt/americas/bra/education/mec.py`
   emits a curriculum specification row
-- **THEN** the L2 BAML extraction asset SHALL call
+- **THEN** the L2 Pydantic v2 Structured Output extraction asset SHALL call
   `b.ExtractCrossNationSpec(document=..., nation="BRA",
    level=BRA_HIGHER_EDUCATION)`
 - **AND** the resulting `CrossNationCurriculumSpec` SHALL carry the
@@ -337,16 +337,16 @@ The system MUST route the EU multilingual alignment pipeline through
 the canonical cross-region path contract. The bilingual English +
 Irish extraction files live at `dlt/european_union/<institution>/`
 (unchanged), the bilingual extraction function is in
-`baml/european_union/_shared/eu_document.baml`.
+`structured-output/european_union/_shared/eu_document.py`.
 
 #### Scenario: A new bilingual extraction function is added
 
 - **WHEN** a developer adds the
   `ExtractEUDocumentBilingualEnGa` function
 - **THEN** it MUST live in
-  `baml/european_union/_shared/eu_document.baml`
+  `structured-output/european_union/_shared/eu_document.py`
 - **AND** it MUST be importable via
-  `from cianfhoghlaim.baml_client import b`
+  `from cianfhoghlaim.schemas_src import b`
 - **AND** the function MUST accept `institution: EUInstitution`
   and `language: EULanguage` parameters
 
@@ -437,27 +437,27 @@ The full path MUST match the regex
 ### Requirement: Display strings use full jurisdiction names
 
 The system MUST use the full official jurisdiction name in every
-**display string** (BAML class + function names, Python class
-names, docstrings, BAML prompt bodies, MotherDuck Dive descriptions,
+**display string** (Pydantic v2 Structured Output class + function names, Python class
+names, docstrings, Pydantic v2 Structured Output prompt bodies, MotherDuck Dive descriptions,
 Dagster `metadata.country_name` field, CocoIndex v1 App descriptions).
 
 The system MUST keep the **short ID** (ISO 3166-1 alpha-3 for
 countries, `<iso3>_<sub>` for sub-states) in every **identifier**
 (file paths, module names, variable names, `source_id` strings, asset
 keys, Dagster partition values, DuckLake table names, cache
-directory names, BAML parameter names).
+directory names, Pydantic v2 Structured Output parameter names).
 
-#### Scenario: Germany BAML class uses the full name
+#### Scenario: Germany Pydantic v2 Structured Output class uses the full name
 
 - **WHEN** the rename change is materialised
-- **THEN** the BAML class at `baml/european_nations/deu/education.baml`
+- **THEN** the Pydantic v2 Structured Output class at `structured-output/european_nations/deu/education.py`
   MUST be named `class GermanySubjectCurriculum`
   (NOT `class DEUSubjectCurriculum`)
-- **AND** the BAML function MUST be named
+- **AND** the Pydantic v2 Structured Output function MUST be named
   `function ExtractGermanySubjectCurriculum`
-- **AND** the BAML parameter MUST still be `nation: string`
+- **AND** the Pydantic v2 Structured Output parameter MUST still be `nation: string`
   (short ID preserved for compatibility)
-- **AND** the BAML prompt body MUST mention "German curriculum"
+- **AND** the Pydantic v2 Structured Output prompt body MUST mention "German curriculum"
 - **AND** the source_id string MUST still be
   `european_nations.deu.education.<subject>`
 - **AND** the Dagster partition value MUST still be `country: ["deu"]`
@@ -467,8 +467,8 @@ directory names, BAML parameter names).
 #### Scenario: Nigeria state class uses the full state name
 
 - **WHEN** the rename change is materialised
-- **THEN** the BAML class at
-  `baml/european_nations/nga/state.baml` for the Lagos state source
+- **THEN** the Pydantic v2 Structured Output class at
+  `structured-output/european_nations/nga/state.py` for the Lagos state source
   MUST be named `class LagosStateSubjectCurriculum`
 - **AND** the Python class at
   `dlt/european_nations/nga/states/nga_los/education/ministry_of_education.py`
@@ -476,9 +476,9 @@ directory names, BAML parameter names).
 - **AND** the `country_name` metadata field MUST be
   `"Lagos State, Federal Republic of Nigeria"`
 
-### Requirement: Sub-state BAML class naming
+### Requirement: Sub-state Pydantic v2 Structured Output class naming
 
-The system MUST follow the sub-state BAML class naming convention:
+The system MUST follow the sub-state Pydantic v2 Structured Output class naming convention:
 
 - Nigerian states: `<FullStateName>SubjectCurriculum` (e.g.
   `LagosStateSubjectCurriculum`)
@@ -488,10 +488,10 @@ The system MUST follow the sub-state BAML class naming convention:
 - Australian states: `<FullStateName>` CamelCase for multi-word names
   (e.g. `NewSouthWalesSubjectCurriculum`)
 
-#### Scenario: Lagos State BAML class uses the full state name
+#### Scenario: Lagos State Pydantic v2 Structured Output class uses the full state name
 
 - **WHEN** the rename change is materialised
-- **THEN** the BAML class at `baml/european_nations/nga/state.baml`
+- **THEN** the Pydantic v2 Structured Output class at `structured-output/european_nations/nga/state.py`
   for the Lagos state MUST be named
   `class LagosStateSubjectCurriculum`
 - **AND** the function MUST be named

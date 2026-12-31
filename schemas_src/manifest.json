@@ -1,0 +1,16 @@
+{
+  "source": "schemas_src/types.py + schemas_src/extractors",
+  "target": "schemas_src",
+  "runtime": "cianfhoghlaim-structured-output (Pydantic v2 + Pydantic AI + HF Transformers)",
+  "ts_runtime": "@cianfhoghlaim/structured-output (Transformers.js 4.4.0)",
+  "counts": {
+    "enums": 451,
+    "classes": 900,
+    "domains": 6,
+    "extractors": 556,
+    "tuatha_extractors": 88,
+    "browser_schemas": 3,
+    "schema_files_transpiled": 249,
+    "schema_tests_recorded": 59
+  }
+}

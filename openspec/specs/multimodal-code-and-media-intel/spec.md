@@ -12,8 +12,8 @@ commit 2026-06-26).
 
 The corresponding source code lives at `cianfhoghlaim/cocoindex/` (5
 new v1 Apps + 4 Phase 0 primitives) + `cianfhoghlaim/dlt/api_sources/`
-(4 new DLT sources) + `cianfhoghlaim/baml_src/processing/_shared/` (4
-new BAML files) + `cianfhoghlaim/orchestration/defs/3_model_lifecycle/cocoindex_v1/`
+(4 new DLT sources) + `cianfhoghlaim/schemas_src/processing/_shared/` (4
+new Pydantic v2 Structured Output files) + `cianfhoghlaim/orchestration/defs/3_model_lifecycle/cocoindex_v1/`
 (5 new L3 Component defs) + the `cocoindex-code` MCP server (3 new
 tools).
 ## Requirements
@@ -31,12 +31,12 @@ The 5 Apps are:
 
 1. `YoutubeKgEmbedding` (Phase 1) — ingests curated YouTube channels
    via yt-dlp + WhisperX + `qwen3-vl-8b` frame captioning +
-   `molmo2-8b` diagram pointing + 3 BAML fns (`ExtractVideoKnowledgeTriple`,
+   `molmo2-8b` diagram pointing + 3 Pydantic v2 Structured Output fns (`ExtractVideoKnowledgeTriple`,
    `ExtractConceptChain`, `ExtractFrameSequence`). Mounts 3 LanceDB
    tables: `video_segments`, `video_frame_captions`, `video_triples`.
 
 2. `PackageChangelogEmbedding` (Phase 2) — ingests PyPI + npm + CRAN
-   package releases via dlt `rest_api` + Firecrawl MCP + 2 BAML fns
+   package releases via dlt `rest_api` + Firecrawl MCP + 2 Pydantic v2 Structured Output fns
    (`ExtractChangelogEntry`, `ExtractAPIDiff`) routed through
    `qwen3.6-27b-mtp`. Mounts 2 LanceDB tables: `package_changelog_chunks`,
    `package_changelog_diffs`.
@@ -49,7 +49,7 @@ The 5 Apps are:
 
 4. `RepoArchDocs` (Phase 4, the RepoSwarm revival) — reads
    `codebase_index` + `codebase_graph` + `codebase_git_history` tables;
-   runs the 4 BAML fns (`ExtractOverview`, `ExtractComponents`,
+   runs the 4 Pydantic v2 Structured Output fns (`ExtractOverview`, `ExtractComponents`,
    `ExtractDataLayer`, `ExtractDependencies`) via
    `qwen3.6-27b-mtp` (primary) / `gemma-4-26B-A4B` (fallback); emits
    a `.arch.md` file per `(repo_path, git_sha)` cached tuple. Mounts
@@ -58,9 +58,9 @@ The 5 Apps are:
 5. `MediaLocalEmbedding` (Phase 5) — ingests local `.mp4`/`.mkv`/
    `.webm`/`.mp3`/`.wav`/`.m4a`/`.ogg` files from
    `stedding/ingest_queue/media/` via WhisperX + `qwen3-vl-8b` +
-   `molmo2-8b` + 2 BAML fns (`ExtractGameplaySequence`,
+   `molmo2-8b` + 2 Pydantic v2 Structured Output fns (`ExtractGameplaySequence`,
    `ExtractPlayerCommentary`) + the existing
-   `baml_src/processing/_shared/music_genre.baml`. Mounts 3 LanceDB
+   `schemas_src/processing/_shared/music_genre.py`. Mounts 3 LanceDB
    tables: `media_segments`, `media_frame_captions`, `media_triples`.
 
 #### Scenario: One MCP call fans across all 5 Apps
@@ -135,7 +135,7 @@ cognified on the same daily schedule as the existing 7 cognify clusters
   3Blue1Brown episode materialization
 - **WHEN** the `cognify_multimedia_kg` Dagster asset materialises on
   the daily cron
-- **THEN** the BAML-extracted triples are loaded into the Cognee
+- **THEN** the Pydantic v2 Structured Output-extracted triples are loaded into the Cognee
   knowledge graph alongside the existing `cianfhoghlaim_cognify_*` clusters
 - **AND** a Graphiti episode is appended with the `source_kind =
   "youtube_kg"` marker for bi-temporal tracking
@@ -168,13 +168,13 @@ are tracked under this deferred requirement.
 - `openspec/specs/indexing-and-cognition/spec.md` — the existing
   `cocoindex-code` MCP server (the surface for the 3 new MCP tools)
 - `openspec/specs/cianfhoghlaim-pipeline/spec.md` — DLT orchestration registration
-- `openspec/specs/cianfhoghlaim-baml-schemas/spec.md` — BAML schema registration
+- `openspec/specs/cianfhoghlaim-structured-schemas/spec.md` — Pydantic v2 Structured Output schema registration
 - `openspec/specs/cianfhoghlaim-cognify-knowledge-graph/spec.md` — cognify
   dataset pattern (the existing `cianfhoghlaim_cognify_*` siblings)
 - `openspec/specs/retro-game-design-catalogue/spec.md` — the canonical
   game-capture spec; Stream 5 is the player-content sibling
 - `.agents/skills/cocoindex/SKILL.md` — R1+R2+R3+R4 + `_lifespan.py`
-- `.agents/skills/baml/references/multimodal-vision.md` — BAML multimodal
+- `.agents/skills/structured-output/references/multimodal-vision.md` — Pydantic v2 Structured Output multimodal
   primitives
 - `stedding/dev/cianfhoghlaim copy/sruth/códeolas/` — the archived source of
   truth for Phase 0 primitives (`multihop_search`, `reranker`,

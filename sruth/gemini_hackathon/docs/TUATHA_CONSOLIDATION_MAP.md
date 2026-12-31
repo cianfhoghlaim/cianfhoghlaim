@@ -9,13 +9,13 @@ the formal openspec change + tasks + spec.
 
 ## What gemini_hackathon absorbed from sruth/tuath (in-tree copy)
 
-### From `sruth/tuath/baml_src/`
+### From `sruth/tuath/schemas_src/`
 
 | Source | New home |
 |---|---|
-| `celtic_curriculum.baml` (LearningOutcome / GrammarTopic / VocabularySet / Word / Example / CurriculumUnit) | `baml_extracts_education/celtic_curriculum.baml` (re-cast as British Isles education classes) |
-| `player_assessment.baml` (ProficiencyLevel CEFR / AssessmentType / PExitCardSet / PPlayerResponseAnalysis + GenerateExitCardQuestions + AnalyzePlayerResponse + ScoreLearnerMastery + new PolicyCitation) | `baml_extracts_education/player_assessment.baml` (verbatim) |
-| `clients.baml` (the 5 litellm clients: GPT4o + GPT4oMini + Claude + Qwen + OllamaIrish) | `baml_extracts/clients.baml` (extended in W1 with Tier 1 + Tier 2 + Tier 3 clients) |
+| `celtic_curriculum.py` (LearningOutcome / GrammarTopic / VocabularySet / Word / Example / CurriculumUnit) | `schemas_src/extractors/celtic_curriculum.py` (re-cast as British Isles education classes) |
+| `player_assessment.py` (ProficiencyLevel CEFR / AssessmentType / PExitCardSet / PPlayerResponseAnalysis + GenerateExitCardQuestions + AnalyzePlayerResponse + ScoreLearnerMastery + new PolicyCitation) | `schemas_src/extractors/player_assessment.py` (verbatim) |
+| `clients.py` (the 5 litellm clients: GPT4o + GPT4oMini + Claude + Qwen + OllamaIrish) | `schemas_src/clients.py` (extended in W1 with Tier 1 + Tier 2 + Tier 3 clients) |
 
 ### From `sruth/tuath/agents/adk/`
 
@@ -71,9 +71,9 @@ the formal openspec change + tasks + spec.
 | Source | New home |
 |---|---|
 | `_common/theme.py` (Celtic 5-element palette + Hades) | `gemini_hackathon_gradio/_common/theme.py` (5-stage British Isles education palette + Hades preserved) |
-| `_common/baml_client.py` (3-tier HF Inference fallback) | `gemini_hackathon_gradio/_common/baml_client.py` (3-tier LiteLLM → Unsloth → HF, rewritten for gemini_hackathon) |
+| `_common/schemas_src.py` (3-tier HF Inference fallback) | `gemini_hackathon_gradio/_common/schemas_src.py` (3-tier LiteLLM → Unsloth → HF, rewritten for gemini_hackathon) |
 | `_common/i18n.py` (bilingual EN/GA + 5 Celtic TODO) | `gemini_hackathon_gradio/_common/i18n.py` (EN/GA + Welsh/Scottish/Manx as second-tier + 2 TODO) |
-| `_common/baml_pydantic_bridge.py` (BAML → Pydantic mirror + regex fallback) | `gemini_hackathon_gradio/_common/baml_pydantic_bridge.py` (verbatim) |
+| `_common/cianfhoghlaim.structured_outputdantic_bridge.py` (Pydantic v2 + HF Transformers → Pydantic mirror + regex fallback) | `gemini_hackathon_gradio/_common/cianfhoghlaim.structured_outputdantic_bridge.py` (verbatim) |
 | `_common/anam_bonneagar.py` (per-Space footer) | `gemini_hackathon_gradio/_common/anam_bonneagar.py` (renamed to "Anam Faisnéise", updated content) |
 | `_common/hf_hub_push.py` (HF dataset pusher) | `gemini_hackathon_gradio/_common/hf_hub_push.py` (verbatim, user_id→repo_id builder) |
 | `_common/demo_recorder.py` (programmatic demo recording) | `gemini_hackathon_gradio/_common/demo_recorder.py` (verbatim) |
@@ -90,7 +90,7 @@ the formal openspec change + tasks + spec.
 | `agents/adk/{celtic_tutor,mythology_narrator,quest_guide,research_assistant,root_agent}.py` | `gemini_hackathon/agents/specialist_agent.py` (generic per-subject scaffold) + the W7 stage coordinators |
 | `dlt/per_subject.py` (the per-subject DLT factory) | Templates in `gemini_hackathon/dlt_pipelines/ireland/` (W5) |
 | `subjects/<subject>.py` (the 14 per-subject ADK agents) | W7 stage coordinator subjects (lazy-built via `build_subjects_registry()`) |
-| `baml/qpack_<subject>.baml` (the 14 per-subject qpack BAMLs) | Templates referenced in W11 docs (deferred — lift only the LC subject BAMLs that W14 needs) |
+| `structured/qpack_<subject>.py` (the 14 per-subject qpack Pydantic v2 + HF Transformerss) | Templates referenced in W11 docs (deferred — lift only the LC subject Pydantic v2 + HF Transformerss that W14 needs) |
 | `web/` (the TanStack Start web surface) | **NOT LIFTED** — the existing `gemini_hackathon/web/` (TanStack Start) is kept as the consumer surface; the new editorial canvas lives in `gemini_hackathon_gradio/` |
 | `ui/`, `game/`, `badges/`, `crates/`, `api-rs/` | **DROPPED** — Babylon 3D, PixiJS, Rust, x402 badges out of scope |
 | `notebooks/` (marimo dashboards) | Partially lifted to `gemini_hackathon/notebooks/` (W5 — see the 8-tab pattern from the 3 UoG marimo notebooks) |
@@ -100,8 +100,8 @@ the formal openspec change + tasks + spec.
 
 For full transparency — these features were deliberately dropped:
 
-- `tuath/baml_src/mythology_extraction.baml` — Celtic mythology extraction. Out of scope for the education system.
-- `tuath/baml_src/game_content.baml` — quests / NPCs / game zones. Out of scope.
+- `tuath/schemas_src/mythology_extraction.py` — Celtic mythology extraction. Out of scope for the education system.
+- `tuath/schemas_src/game_content.py` — quests / NPCs / game zones. Out of scope.
 - `tuath/agents/adk/{mythology_narrator,quest_guide}.py` — the Celtic-mythology NPC agents. Out of scope.
 - `tuath/asset_generation/exporters/{babylon,godot,unity,unreal}_exporter.py` — the 3D game-engine exporters. Out of scope (user explicitly excluded the MMO framing).
 - `tuath/dlt_sources/{geospatial,mythology}/` — the Celtic-mythology DLT sources. Out of scope.
@@ -130,9 +130,9 @@ will:
    `gemini_hackathon_assets_fibo/` (the British Isles education FIBO).
 
 3. Port the cross-cutting helpers back. The lifted modules
-   (`_common/baml_client.py`, `_common/i18n.py`, `_common/theme.py`,
+   (`_common/schemas_src.py`, `_common/i18n.py`, `_common/theme.py`,
    `_common/anam_bonneagar.py`, `_common/hf_hub_push.py`,
-   `_common/demo_recorder.py`, `_common/baml_pydantic_bridge.py`)
+   `_common/demo_recorder.py`, `_common/cianfhoghlaim.structured_outputdantic_bridge.py`)
    become the canonical shared library at `tuatha/_shared/`.
 
 4. Drop `gemini_hackathon_gradio/`. Its studios (an_scrudu,

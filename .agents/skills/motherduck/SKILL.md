@@ -1,6 +1,6 @@
 ---
 name: motherduck
-description: Master routing skill for all MotherDuck operations. Use this to determine which of the 4 task-specific MotherDuck sub-skills to invoke (architecture, data-modeling, analytics, connections), or to wire the mcp-server-motherduck (the cianfhoghlaim-preferred agent path). Powers the 4 BIEP Dives (`lc_syllabus_topics`, `lc_exam_difficulty`, `lc_marking_complexity`, `gov_circulars_archive`) + the lc6 MotherDuck Flights (scheduled DuckDB queries for BAML row backfill).
+description: Master routing skill for all MotherDuck operations. Use this to determine which of the 4 task-specific MotherDuck sub-skills to invoke (architecture, data-modeling, analytics, connections), or to wire the mcp-server-motherduck (the cianfhoghlaim-preferred agent path). Powers the 4 BIEP Dives (`lc_syllabus_topics`, `lc_exam_difficulty`, `lc_marking_complexity`, `gov_circulars_archive`) + the lc6 MotherDuck Flights (scheduled DuckDB queries for Pydantic v2 + HF Transformers row backfill).
 ---
 
 # MotherDuck Master Router
@@ -247,7 +247,7 @@ Cianfhoghlaim notebooks use 4 shared databases (`cianfhoghlaim_public`, `cianfho
 ## British-Isles Education pipeline — Canonical Cianfhoghlaim pattern (post-v4)
 
 The post-v4 lc6 pipeline (`openspec/changes/lc6-biep/`) consumes
-the BAML-extracted DuckLake tables via **4 MotherDuck Dives**
+the Pydantic v2 + HF Transformers-extracted DuckLake tables via **4 MotherDuck Dives**
 (the read-only consumer surface) and **6 MotherDuck Flights**
 (the scheduled backfill surface). All 10 are wired into the
 `oideachais` MotherDuck database under the
@@ -259,10 +259,10 @@ schemas.
 1. `lc_syllabus_topics` — module / topic coverage per LC subject,
    partitioned by `language` (en/ga) and `level` (higher/ordinary)
 2. `lc_exam_difficulty` — per-topic difficulty score derived from
-   BAML `ExtractExamPaperLayout` over the last 10 years of SEC
+   Pydantic v2 + HF Transformers `ExtractExamPaperLayout` over the last 10 years of SEC
    past papers
 3. `lc_marking_complexity` — annotation density per topic from
-   BAML `ExtractMarkingSchemeGuideline`
+   Pydantic v2 + HF Transformers `ExtractMarkingSchemeGuideline`
 4. `gov_circulars_archive` — every `gov.ie/.../circulars/...` PDF
    extracted by the `government_circulars` v1 CocoIndex App
 
@@ -290,7 +290,7 @@ save_dive(
 
 **The 6 Flights (scheduled backfills):**
 
-- `flight_lc_mathematics_backfill` — re-extracts the BAML
+- `flight_lc_mathematics_backfill` — re-extracts the Pydantic v2 + HF Transformers
   rows for Mathematics from `cianfhoghlaim.leaving_cert.mathematics_*`
   on the 1st of every month
 - `flight_lc_chemistry_backfill`, `flight_lc_geography_backfill`,
@@ -305,7 +305,7 @@ save_dive(
 - **6 LC subjects × 2 languages × 2 levels** — Mathematics,
   Chemistry, Geography, Gaeilge, English, Computer Science, each
   partitioned by `en`/`ga` and `higher`/`ordinary` (24 partitions
-  per BAML extraction stage).
+  per Pydantic v2 + HF Transformers extraction stage).
 - **`gov.ie` circulars** — the 7th subject (the
   `government_circulars` partition) ingests circulars from
   `gov.ie/.../circulars/...` for cross-referencing with NCCA
@@ -347,15 +347,15 @@ mise run core:lakehouse:health   # verify_bridge.py smoke test
 ```
 
 The canonical DuckLake namespace is `ciianfhoghlaim` (per the
-2026-10-30-biep-tertiary-baml-repair-v1 Umbrella 2 helper
-`baml_src/_shared/dltq_naming.py::DUCKLAKE_NAMESPACE`). The historical
+2026-10-30-biep-tertiary-structured-repair-v1 Umbrella 2 helper
+`schemas_src/types.pydltq_naming.py::DUCKLAKE_NAMESPACE`). The historical
 `ducklake_cianfhoghlaim` form is preserved as the
 `dlt_sources/destinations/_common.py::_LEGACY_DUCKLAKE_NAMESPACE` alias
 for the 6-month deprecation grace period.
 
 ## v7 flattening migration notes (added 2026-07-19)
 
-Per openspec/changes/2026-07-14-fix-foundation-v7-flattening-and-baml-drift-v1:
+Per openspec/changes/2026-07-14-fix-foundation-v7-flattening-and-schema-drift-v1:
 
 - The canonical MotherDuck database alias is `md:cianfhoghlaim` (NOT `md:cianfhoghlaim`
   which was the pre-v7 name). The pre-v7 BIEP Dives that referenced `md:cianfhoghlaim`

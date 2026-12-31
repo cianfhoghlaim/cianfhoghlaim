@@ -73,7 +73,7 @@
     "upstream:blog:live": "uv run cocoindex update -L cocoindex_flows.infrastructure.upstream_blog_monitor:UpstreamBlogMonitor",
     "upstream:conformance": "uv run python -c 'import asyncio; from cocoindex_flows.infrastructure.cocoindex_v1_conformance import run_conformance_check; report = asyncio.run(run_conformance_check()); print(report.summary()); import sys; sys.exit(0 if report.all_passed else 1)'",
     "upstream:api-surface": "uv run cocoindex update cocoindex_flows.infrastructure.upstream_api_surface:UpstreamApiSurface",
-    "baml:generate": "uv run baml-cli generate",
+    "schemas:generate": "bun run scripts/schema-codegen/index.ts",
     "spec:list": "openspec list",
     "spec:validate": "openspec validate",
     "spec:archive": "openspec archive",

@@ -113,7 +113,7 @@ export interface EvidenceLadderProvenance {
   readonly sha256: string;
   readonly page: number;
   readonly bbox: readonly [number, number, number, number];
-  readonly bamlFunction: string;
+  readonly extractorFunction: string;
   readonly vlmModel: string;
   readonly ragasFaithfulness: number;
   readonly ragasColorAnchorDeltaE: number;
@@ -207,7 +207,7 @@ export const FORMATIVE_CHAMBERS: Record<SubjectSlug, FormativeChamberChallenge> 
       sha256: "9b74c9897bac770ffc029102a200c5de9b74c9897bac770ffc029102a200c5de",
       page: 34,
       bbox: [0.09, 0.16, 0.91, 0.74],
-      bamlFunction: "ExtractSyllabusDiagram -> GenerateChemFormativeItem",
+      extractorFunction: "ExtractSyllabusDiagram -> GenerateChemFormativeItem",
       vlmModel: "unsloth/gemma-4-E4B-it-GGUF",
       ragasFaithfulness: 0.96,
       ragasColorAnchorDeltaE: 4.2,
@@ -233,7 +233,7 @@ export const FORMATIVE_CHAMBERS: Record<SubjectSlug, FormativeChamberChallenge> 
       sha256: "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
       page: 48,
       bbox: [0.11, 0.21, 0.88, 0.79],
-      bamlFunction: "GenerateMathsFormativeItem -> ScoreMathsFormativeResponse",
+      extractorFunction: "GenerateMathsFormativeItem -> ScoreMathsFormativeResponse",
       vlmModel: "unsloth/gemma-4-E4B-it-GGUF",
       ragasFaithfulness: 0.95,
       ragasColorAnchorDeltaE: 3.8,
@@ -259,7 +259,7 @@ export const FORMATIVE_CHAMBERS: Record<SubjectSlug, FormativeChamberChallenge> 
       sha256: "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
       page: 29,
       bbox: [0.08, 0.18, 0.92, 0.76],
-      bamlFunction: "ExtractSyllabusDiagram -> GenerateCompFormativeItem",
+      extractorFunction: "ExtractSyllabusDiagram -> GenerateCompFormativeItem",
       vlmModel: "unsloth/gemma-4-E4B-it-GGUF",
       ragasFaithfulness: 0.94,
       ragasColorAnchorDeltaE: 4.5,
@@ -285,7 +285,7 @@ export const FORMATIVE_CHAMBERS: Record<SubjectSlug, FormativeChamberChallenge> 
       sha256: "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
       page: 22,
       bbox: [0.1, 0.19, 0.9, 0.75],
-      bamlFunction: "GenerateAppmFormativeItem",
+      extractorFunction: "GenerateAppmFormativeItem",
       vlmModel: "unsloth/gemma-4-E4B-it-GGUF",
       ragasFaithfulness: 0.93,
       ragasColorAnchorDeltaE: 4.1,
@@ -311,7 +311,7 @@ export const FORMATIVE_CHAMBERS: Record<SubjectSlug, FormativeChamberChallenge> 
       sha256: "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
       page: 19,
       bbox: [0.09, 0.14, 0.89, 0.73],
-      bamlFunction: "GenerateGeogFormativeItem",
+      extractorFunction: "GenerateGeogFormativeItem",
       vlmModel: "unsloth/gemma-4-E4B-it-GGUF",
       ragasFaithfulness: 0.94,
       ragasColorAnchorDeltaE: 3.9,
@@ -337,7 +337,7 @@ export const FORMATIVE_CHAMBERS: Record<SubjectSlug, FormativeChamberChallenge> 
       sha256: "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
       page: 15,
       bbox: [0.1, 0.15, 0.88, 0.77],
-      bamlFunction: "GenerateHistFormativeItem",
+      extractorFunction: "GenerateHistFormativeItem",
       vlmModel: "unsloth/gemma-4-E4B-it-GGUF",
       ragasFaithfulness: 0.95,
       ragasColorAnchorDeltaE: 4.0,
@@ -363,7 +363,7 @@ export const FORMATIVE_CHAMBERS: Record<SubjectSlug, FormativeChamberChallenge> 
       sha256: "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451",
       page: 27,
       bbox: [0.12, 0.18, 0.87, 0.74],
-      bamlFunction: "GenerateEnglFormativeItem",
+      extractorFunction: "GenerateEnglFormativeItem",
       vlmModel: "unsloth/gemma-4-E4B-it-GGUF",
       ragasFaithfulness: 0.93,
       ragasColorAnchorDeltaE: 4.4,
@@ -389,7 +389,7 @@ export const FORMATIVE_CHAMBERS: Record<SubjectSlug, FormativeChamberChallenge> 
       sha256: "2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3",
       page: 31,
       bbox: [0.1, 0.17, 0.9, 0.78],
-      bamlFunction: "ReviewGaeilgeGramadach -> ScoreGaelFormativeResponse",
+      extractorFunction: "ReviewGaeilgeGramadach -> ScoreGaelFormativeResponse",
       vlmModel: "unsloth/gemma-4-E4B-it-GGUF",
       ragasFaithfulness: 0.97,
       ragasColorAnchorDeltaE: 3.5,

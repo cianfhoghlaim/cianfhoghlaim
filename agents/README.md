@@ -20,7 +20,7 @@ tuatha_mmo,media,operator}    stage_teams                educational/ (3 special
                                                    ▼
                                    agents/core/wiring.py (WireAgent)
                       ├─ MODEL_REGISTRY (Gemini 4 -> Vertex -> Gemma 4 :8888)
-                      ├─ baml_client (typed structured extraction)
+                      ├─ schemas_src (typed structured extraction)
                       ├─ agents/core/observability.py (Langfuse/Logfire/MLflow/RAGAS/structlog)
                       └─ agents/core/memory.py (Cognee/Graphiti/LanceDB/FalkorDB/Memgraph)
 ```
@@ -30,7 +30,7 @@ tuatha_mmo,media,operator}    stage_teams                educational/ (3 special
 | Path | Description |
 |:--|:--|
 | [`agents/core/`](core/__init__.py) | `AGENT_REGISTRY`, `AgentFleetWiring`, `MemoryLayer` cascade, 5-layer observability hooks, `ROUTING_KEYWORDS`, async workflow dispatchers, Letta archival client, Pydantic models, and exceptions. |
-| [`agents/services/`](services/__init__.py) | 3-tier LLM gateway, HITL validation, Celtic translation, vision/OCR, image generation (`ImageGenerationService`), and BAML extraction pipeline. |
+| [`agents/services/`](services/__init__.py) | 3-tier LLM gateway, HITL validation, Celtic translation, vision/OCR, image generation (`ImageGenerationService`), and Pydantic v2 + HF Transformers extraction pipeline. |
 | [`agents/adk/`](adk/AGENTS.md) | Google ADK 2.16+ agents organized into `orchestrators/`, `curriculum/`, `domain/`, `research/`, `stages/`, `subjects/`, `tuatha_mmo/`, `media/`, `operator/`, and `apps/`. |
 | [`agents/tools/`](tools/AGENTS.md) | Deduplicated Lakehouse tools (`curriculum.py`, `corpus.py`, `geospatial.py`, `statistics.py`, `translation.py`). |
 | [`agents/tuatha/`](tuatha/AGENTS.md) | 8 NCCA Leaving Certificate subject specialists (`gael`, `math`, `appm`, `chem`, `comp`, `engl`, `geog`, `hist`). |

@@ -720,7 +720,7 @@ def grade_chamber_attempt(
             "rung1_official_pdf": item.get("source_url"),
             "rung1_sha256": sha,
             "rung2_page_and_bbox": f"Page {item.get('page_number')} · BBox {item.get('bbox_norm')}",
-            "rung3_extractor": "Unsloth Gemma 4 (:8888) + BAML StemPracticals",
+            "rung3_extractor": "Unsloth Gemma 4 (:8888) + Pydantic v2 StemPracticals",
             "rung4_ragas_faithfulness": float(item.get("ragas_faithfulness") or 0.94),
             "safeguarding_policy": jur_meta["safeguarding_title"],
         },

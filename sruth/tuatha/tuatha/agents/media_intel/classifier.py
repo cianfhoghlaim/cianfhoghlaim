@@ -1,8 +1,8 @@
 """tuatha.agents.media_intel.classifier — the per-medium classifier (NEW).
 
-Routes a `MediaDescriptor` record to the correct BAML extractor
+Routes a `MediaDescriptor` record to the correct Pydantic v2 extractor
 function (comic / prose / animation / gameplay / official_document)
-based on the `medium` field + the BAML-extracted features.
+based on the `medium` field + the Pydantic v2-extracted features.
 
 Per the BUILD_PLAN.md this is one of the 2 new media_intel
 files added by the consolidation change.
@@ -13,7 +13,7 @@ from typing import Any
 
 
 async def classify_medium(media_descriptor: dict[str, Any]) -> str:
-    """Classify a `MediaDescriptor` record to its BAML extractor
+    """Classify a `MediaDescriptor` record to its Pydantic v2 extractor
     function name.
 
     This is pure dispatch with no I/O. It was declared ``async`` and

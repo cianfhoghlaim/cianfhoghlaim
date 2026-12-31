@@ -262,7 +262,7 @@ _FLOW_KEYWORDS: dict[str, tuple[str, ...]] = {
         "lancedb",
         "dagster",
         "dlt",
-        "baml",
+        "structured",
         "cocoindex",
         "marimo",
         "llm",
@@ -328,7 +328,7 @@ _IRISH_MARKERS: frozenset[str] = frozenset(
 
 _TECH_TERMS: tuple[str, ...] = (
     "DuckDB", "DuckLake", "Iceberg", "Lakekeeper", "LanceDB", "CocoIndex",
-    "Dagster", "DLT", "BAML", "Marimo", "Graphiti", "FalkorDB", "Memgraph",
+    "Dagster", "DLT", "Pydantic v2", "Marimo", "Graphiti", "FalkorDB", "Memgraph",
     "Cognee", "Gemini", "Gemma", "LiteLLM", "Langfuse", "MLflow", "Crawl4AI",
     "Firecrawl", "SpacetimeDB", "Babylon.js", "PixiJS", "Convex", "TanStack",
     "Hono", "Cloudflare", "Infisical", "Pangolin", "MotherDuck", "RisingWave",
@@ -1593,7 +1593,7 @@ def build_medallion_tables(
             else (
                 "gdoc_markdown_export"
                 if "google-apps.document" in raw["mime_type"]
-                else ("pdf_ocr_baml" if "pdf" in raw["mime_type"] else "direct_markdown_dlt")
+                else ("pdf_ocr_structured" if "pdf" in raw["mime_type"] else "direct_markdown_dlt")
             )
         )
 
@@ -1821,7 +1821,7 @@ def build_medallion_tables(
     stages = (
         "1_ingest_dlt",
         "2_classify_zone_privacy",
-        "3_baml_structured_extract",
+        "3_structured_structured_extract",
         "4_cocoindex_embed_lancedb",
         "5_graphiti_temporal_kg",
         "6_ducklake_gold_publish",

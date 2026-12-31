@@ -41,8 +41,8 @@ def _pdf_metadata(path: Path) -> dict[str, Any]:
 
 
 @dlt.source(name="chemistry_lc")
-def chem_source(language: str | None = None, use_baml: bool = True) -> list[Any]:
-    return [_chem_syllabus(language, use_baml), _chem_papers(language, use_baml), _chem_marking_schemes(language, use_baml)]
+def chem_source(language: str | None = None, use_structured: bool = True) -> list[Any]:
+    return [_chem_syllabus(language, use_structured), _chem_papers(language, use_structured), _chem_marking_schemes(language, use_structured)]
 
 
 def _list_pdfs(language: str | None) -> list[Path]:
@@ -55,12 +55,12 @@ def _list_pdfs(language: str | None) -> list[Path]:
 
 
 @dlt.resource(name="chem_syllabus", write_disposition="merge", primary_key=["sha256"])
-def _chem_syllabus(language: str | None, use_baml: bool) -> Iterator[dict[str, Any]]:
-    from baml_client import b
+def _chem_syllabus(language: str | None, use_structured: bool) -> Iterator[dict[str, Any]]:
+    from schemas_src import extractors as b
     syllabus_pdfs = [p for p in _list_pdfs(language) if "syllabus" in p.name.lower() or "SCSEC" in p.name.upper() or "Specification" in p.name]
     for pdf in syllabus_pdfs:
         meta = _pdf_metadata(pdf)
-        if not use_baml:
+        if not use_structured:
             yield {**meta, "syllabus": None}
             continue
         text = _pdf_to_text(pdf)
@@ -69,12 +69,12 @@ def _chem_syllabus(language: str | None, use_baml: bool) -> Iterator[dict[str, A
 
 
 @dlt.resource(name="chem_past_papers", write_disposition="merge", primary_key=["sha256"])
-def _chem_papers(language: str | None, use_baml: bool) -> Iterator[dict[str, Any]]:
-    from baml_client import b
+def _chem_papers(language: str | None, use_structured: bool) -> Iterator[dict[str, Any]]:
+    from schemas_src import extractors as b
     paper_pdfs = [p for p in _list_pdfs(language) if any(tag in p.name.upper() for tag in ("ALP", "GLP"))]
     for pdf in paper_pdfs:
         meta = _pdf_metadata(pdf)
-        if not use_baml:
+        if not use_structured:
             yield {**meta, "paper": None}
             continue
         text = _pdf_to_text(pdf)
@@ -83,11 +83,11 @@ def _chem_papers(language: str | None, use_baml: bool) -> Iterator[dict[str, Any
 
 
 @dlt.resource(name="chem_marking_schemes", write_disposition="merge", primary_key=["sha256"])
-def _chem_marking_schemes(language: str | None, use_baml: bool) -> Iterator[dict[str, Any]]:
-    from baml_client import b
+def _chem_marking_schemes(language: str | None, use_structured: bool) -> Iterator[dict[str, Any]]:
+    from schemas_src import extractors as b
     for pdf in _list_pdfs(language):
         meta = _pdf_metadata(pdf)
-        if not use_baml:
+        if not use_structured:
             yield {**meta, "marking_scheme": None}
             continue
         text = _pdf_to_text(pdf)

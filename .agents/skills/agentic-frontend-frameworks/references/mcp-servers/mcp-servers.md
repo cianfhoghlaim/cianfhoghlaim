@@ -377,7 +377,7 @@ logfire.instrument_mcp()
 
 # Client side
 logfire.configure(service_name='agent')
-logfire.instrument_pydantic_ai()
+logfire.instrument_google_adk()
 logfire.instrument_mcp()
 ```
 

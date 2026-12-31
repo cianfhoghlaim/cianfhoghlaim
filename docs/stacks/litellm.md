@@ -3,7 +3,7 @@
 ## Purpose for the Cianfhoghlaim project
 
 LiteLLM is the **M3 LLM gateway chokepoint** for the entire platform
-— the central place where the agent fleet, the BAML extraction
+— the central place where the agent fleet, the Pydantic v2 + HF Transformers extraction
 clients, the CocoIndex embedding flows, and the 12 subject
 specialist agents all reach the 70+ model routing. After the
 `centralise-data-plane` rewrite (2026-07-30) its only state (the

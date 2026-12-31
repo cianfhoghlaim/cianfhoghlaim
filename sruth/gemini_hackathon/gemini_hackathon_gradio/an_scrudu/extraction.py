@@ -1,24 +1,24 @@
 """gemini_hackathon_gradio.an_scrudu.extraction — mark scheme extraction for LC past papers.
 
 Lifted from `sruth/spaces/an_scrudu/extraction.py` and rewritten to use
-the shared `gemini_hackathon_gradio._common.baml_pydantic_bridge` and
-the shared `gemini_hackathon_gradio._common.baml_client` (the
+the shared `gemini_hackathon_gradio._common.cianfhoghlaim.structured_outputdantic_bridge` and
+the shared `gemini_hackathon_gradio._common.structured_client` (the
 3-tier LiteLLM → Unsloth Studio → HF Inference fallback chain).
 
 The extraction routes through:
 
-  1. The canonical BAML function in
-     `gemini_hackathon/baml_extracts/education/lc_subject/ExtractSeniorCycleSyllabus`
+  1. The canonical Pydantic v2 function in
+     `gemini_hackathon/schemas_src/education/lc_subject/ExtractSeniorCycleSyllabus`
      (when available) — provides schema validation + retries +
      Langfuse tracing.
 
-  2. The baml_pydantic_bridge fallback (`extract_with_fallback`) —
-     for tests + dev environments where the BAML client is unavailable.
+  2. The cianfhoghlaim.structured_outputdantic_bridge fallback (`extract_with_fallback`) —
+     for tests + dev environments where the Pydantic v2 client is unavailable.
 
   3. The offline regex extraction — last resort, always available.
 
 The output is a typed `MarkingSchemeExtraction` (Pydantic), mirroring
-the canonical BAML schema. The PCLM emitter (`pclm_emitter.py`)
+the canonical Pydantic v2 schema. The PCLM emitter (`pclm_emitter.py`)
 consumes this for the PCLM-XML + PDF download.
 """
 
@@ -43,7 +43,7 @@ LC_PAST_PAPER_CORPUS_DIR = Path(
 
 
 # ---------------------------------------------------------------------------
-# Pydantic schema (mirrors the BAML extraction shape)
+# Pydantic schema (mirrors the Pydantic v2 extraction shape)
 # ---------------------------------------------------------------------------
 
 
@@ -119,7 +119,7 @@ class _LegacyExtraction:
 # ---------------------------------------------------------------------------
 
 
-_BAML_PROMPT_TEMPLATE = """\
+_STRUCTURED_PROMPT_TEMPLATE = """\
 Extract the Irish Leaving Certificate past-paper marking-scheme structure from the text below.
 
 Filename: {filename}
@@ -162,9 +162,9 @@ def extract_circular(pdf_text: str, filename: str) -> MarkingSchemeExtraction:
     """Extract the mark scheme structure from a LC past paper.
 
     Routes through:
-      1. The canonical BAML function in `gemini_hackathon/baml_extracts/`
+      1. The canonical Pydantic v2 function in `gemini_hackathon/schemas_src/`
          (if available) — production path.
-      2. The baml_pydantic_bridge fallback — uses the 3-tier LLM
+      2. The cianfhoghlaim.structured_outputdantic_bridge fallback — uses the 3-tier LLM
          client to extract, validates the response against the
          Pydantic schema.
       3. The offline regex extraction — last resort.
@@ -177,18 +177,18 @@ def extract_circular(pdf_text: str, filename: str) -> MarkingSchemeExtraction:
         A typed `MarkingSchemeExtraction`. The `source_model` field
         records which path produced it.
     """
-    # Path 1: try the canonical BAML function if it's importable.
+    # Path 1: try the canonical Pydantic v2 function if it's importable.
     try:
-        # Lazy import to avoid forcing baml_client/ to exist in dev.
-        from baml_client import b
+        # Lazy import to avoid forcing structured_client/ to exist in dev.
+        from schemas_src import extractors as b
 
         result = b.ExtractSeniorCycleSyllabus(pdf_text=pdf_text[:8000], filename=filename)
-        return _baml_to_pydantic(result, source_model="baml")
+        return _structured_to_pydantic(result, source_model="structured")
     except (ImportError, AttributeError):
         pass
 
-    # Path 2: baml_pydantic_bridge.
-    from .._common.baml_pydantic_bridge import extract_with_fallback
+    # Path 2: cianfhoghlaim.structured_outputdantic_bridge.
+    from .._common.cianfhoghlaim.structured_outputdantic_bridge import extract_with_fallback
 
     messages = [
         {
@@ -201,7 +201,7 @@ def extract_circular(pdf_text: str, filename: str) -> MarkingSchemeExtraction:
         },
         {
             "role": "user",
-            "content": _BAML_PROMPT_TEMPLATE.format(filename=filename, pdf_text=pdf_text[:8000]),
+            "content": _STRUCTURED_PROMPT_TEMPLATE.format(filename=filename, pdf_text=pdf_text[:8000]),
         },
     ]
     record = extract_with_fallback(
@@ -217,26 +217,26 @@ def extract_circular(pdf_text: str, filename: str) -> MarkingSchemeExtraction:
     return _offline_extraction(pdf_text, filename)
 
 
-def _baml_to_pydantic(baml_result: Any, *, source_model: str) -> MarkingSchemeExtraction:
-    """Convert the BAML-generated result into our Pydantic schema.
+def _structured_to_pydantic(structured_result: Any, *, source_model: str) -> MarkingSchemeExtraction:
+    """Convert the Pydantic v2-generated result into our Pydantic schema.
 
-    The BAML class shape (lifted from
-    `cianfhoghlaim/baml_src/circular_extraction.baml`) has the same nested
+    The Pydantic v2 class shape (lifted from
+    `cianfhoghlaim/schemas_src/circular_extraction.py`) has the same nested
     `circular` + `scheme` structure. We map field-by-field.
     """
     return MarkingSchemeExtraction.model_validate(
         {
             "circular": {
-                "circular_number": baml_result.circular.circular_number,
-                "issued_year": baml_result.circular.issued_year,
-                "issuing_body": baml_result.circular.issuing_body,
-                "title_en": baml_result.circular.title_en,
-                "title_ga": baml_result.circular.title_ga,
-                "subject": baml_result.circular.subject,
-                "level": baml_result.circular.level,
+                "circular_number": structured_result.circular.circular_number,
+                "issued_year": structured_result.circular.issued_year,
+                "issuing_body": structured_result.circular.issuing_body,
+                "title_en": structured_result.circular.title_en,
+                "title_ga": structured_result.circular.title_ga,
+                "subject": structured_result.circular.subject,
+                "level": structured_result.circular.level,
             },
             "scheme": {
-                "total_marking_points": baml_result.scheme.total_marking_points,
+                "total_marking_points": structured_result.scheme.total_marking_points,
                 "topics": [
                     {
                         "topic_code": t.topic_code,
@@ -244,14 +244,14 @@ def _baml_to_pydantic(baml_result: Any, *, source_model: str) -> MarkingSchemeEx
                         "marking_points": t.marking_points,
                         "paper_section": t.paper_section,
                     }
-                    for t in baml_result.scheme.topics
+                    for t in structured_result.scheme.topics
                 ],
-                "estimated_paper_duration_min": baml_result.scheme.estimated_paper_duration_min,
-                "has_orale": baml_result.scheme.has_orale,
-                "has_coursework": baml_result.scheme.has_coursework,
+                "estimated_paper_duration_min": structured_result.scheme.estimated_paper_duration_min,
+                "has_orale": structured_result.scheme.has_orale,
+                "has_coursework": structured_result.scheme.has_coursework,
             },
-            "raw_text_excerpt": baml_result.raw_text_excerpt[:300],
-            "extraction_confidence": baml_result.extraction_confidence,
+            "raw_text_excerpt": structured_result.raw_text_excerpt[:300],
+            "extraction_confidence": structured_result.extraction_confidence,
             "source_model": source_model,
         }
     )

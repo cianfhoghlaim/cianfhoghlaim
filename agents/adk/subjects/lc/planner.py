@@ -9,8 +9,8 @@ Replaces the missing `agents/adk/subjects/lc/<subject>/planner.py`
 modules referenced by the per-subject handlers (the broken import that
 Phase 1 fixes).
 
-Wraps `baml_client.b.GenerateStudyPlanAssets(...)` from
-`baml_src/british_isles/_shared/study_plan.baml` (the canonical
+Wraps `structured_client.b.GenerateStudyPlanAssets(...)` from
+`schemas_src/british_isles/_shared/study_plan.py` (the canonical
 schema), rehydrates the response into the Convex `study_plans` table
 via the Hono `/api/copilotkit/lc/<subject>` route, and emits a
 Langfuse span under the `lc_study_plan` trace name.
@@ -18,7 +18,7 @@ Langfuse span under the `lc_study_plan` trace name.
 Phase 1 ships the text-plan path. The oral-plan path (Phase 6) adds
 the `b.GenerateOralStudyPlan(...)` call after the text-plan response
 arrives — the schema is already authored at
-`baml_src/british_isles/_shared/oral_study_plan.baml` (Phase 1 stub).
+`schemas_src/british_isles/_shared/oral_study_plan.py` (Phase 1 stub).
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ class PlannerConfig:
     can be invoked without instantiating a per-subject agent.
     """
 
-    baml_client_name: str = "Primary"
+    structured_client_name: str = "Primary"
     langfuse_trace_name: str = "lc_study_plan"
     hono_route_template: str = "/api/copilotkit/lc/{subject}"
     convex_table: str = "study_plans"
@@ -127,7 +127,7 @@ async def generate_study_plan(
     -------
     dict[str, Any]
         The response shape for the Convex `study_plans` row, plus a
-        `langfuse_trace_id` field. Falls back to a stub if the BAML
+        `langfuse_trace_id` field. Falls back to a stub if the Pydantic v2
         call fails (so the per-subject action handler does not break
         end-to-end during local dev).
     """
@@ -145,13 +145,13 @@ async def generate_study_plan(
     )
 
     try:
-        from baml_client.async_client import b as baml_client
+        from schemas_src import extractors as structured_client
     except ImportError:
-        baml_client = None
+        structured_client = None
 
-    if baml_client is None:
+    if structured_client is None:
         logger.warning(
-            "planner.generate_study_plan: baml_client not importable; returning stub response"
+            "planner.generate_study_plan: structured_client not importable; returning stub response"
         )
         return _stub_response(
             subject_slug=subject_slug,
@@ -161,7 +161,7 @@ async def generate_study_plan(
             normalised_lo_codes=normalised_lo_codes,
             user_id=user_id,
             trace_id=trace_id,
-            reason="baml_client_unavailable",
+            reason="structured_client_unavailable",
         )
 
     resolved_trace_id, langfuse_span = _start_langfuse_span(
@@ -175,7 +175,7 @@ async def generate_study_plan(
     )
 
     try:
-        response = await baml_client.GenerateStudyPlanAssets(
+        response = await structured_client.GenerateStudyPlanAssets(
             subject=subject_slug,
             lo_codes=normalised_lo_codes,
             duration_weeks=duration_weeks,
@@ -185,7 +185,7 @@ async def generate_study_plan(
         )
     except Exception as exc:
         logger.exception(
-            "planner.generate_study_plan: baml_client.GenerateStudyPlanAssets failed: %s",
+            "planner.generate_study_plan: structured_client.GenerateStudyPlanAssets failed: %s",
             exc,
         )
         _end_langfuse_span(langfuse_span, error=exc)
@@ -197,7 +197,7 @@ async def generate_study_plan(
             normalised_lo_codes=normalised_lo_codes,
             user_id=user_id,
             trace_id=resolved_trace_id,
-            reason=f"baml_call_failed:{type(exc).__name__}",
+            reason=f"structured_call_failed:{type(exc).__name__}",
         )
 
     serialised = _serialise_response(response)
@@ -221,10 +221,10 @@ def _stub_response(
     trace_id: str | None,
     reason: str,
 ) -> dict[str, Any]:
-    """The Phase 1 stub response — used when BAML is unavailable.
+    """The Phase 1 stub response — used when Pydantic v2 is unavailable.
 
     Preserves the response shape so the per-subject action handler does
-    not break during local dev or when the BAML client fails to import.
+    not break during local dev or when the Pydantic v2 client fails to import.
     Replaced in Phase 6 with the oral-plan companion response.
     """
     return {
@@ -244,10 +244,10 @@ def _stub_response(
 
 
 def _serialise_response(response: Any) -> dict[str, Any]:
-    """Serialise a BAML StudyPlan response to the Convex row dict shape.
+    """Serialise a Pydantic v2 StudyPlan response to the Convex row dict shape.
 
     Handles both Pydantic v2 (model_dump) and pydantic v1 (dict) for
-    forward + backward compatibility with the baml_client version.
+    forward + backward compatibility with the structured_client version.
     """
     if hasattr(response, "model_dump"):
         return response.model_dump(exclude_none=True)

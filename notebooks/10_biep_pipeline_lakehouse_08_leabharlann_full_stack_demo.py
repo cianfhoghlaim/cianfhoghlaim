@@ -8,7 +8,7 @@ default; falls back to a local DuckDB file at ``LEABHARLANN_DEMO_DB``
 (default ``/tmp/leabharlann_demo.duckdb``) for development.
 
   1. Sample PDF selection (1 UoG + 1 Zotero)
-  2. BAML extraction (ExtractUoGArtifact + ExtractZoteroMetadata)
+  2. Pydantic v2 + HF Transformers extraction (ExtractUoGArtifact + ExtractZoteroMetadata)
   3. CocoIndex v1 update status (books + zotero Apps)
   4. LanceDB target (rest | blob)
   5. Cognee dataset queue
@@ -51,7 +51,7 @@ def _(mo):
         # Leabharlann Full-Stack Demo
         ## *Cianfhoghlaim Oideachais*
 
-        End-to-end exercise of the entire Lakehouse + BAML + CocoIndex +
+        End-to-end exercise of the entire Lakehouse + Pydantic v2 + CocoIndex +
         Cognee + LanceDB stack on 2 sample PDFs (1 from
         `leabharlann/ollscoil_na_gaillimhe/irish/`, 1 from
         `leabharlann/zotero/`).
@@ -156,7 +156,7 @@ def _(mo, df):
                     "path": s.get("path", ""),
                     "extracted_chars": s.get("extracted_chars", 0),
                     "arxiv_id": s.get("arxiv_id", ""),
-                    "baml_status": s.get("baml_status", ""),
+                    "structured_status": s.get("structured_status", ""),
                     "cognee_status": s.get("cognee_status", ""),
                 }
             )
@@ -168,10 +168,10 @@ def _(mo, df):
 def _(mo):
     mo.md(
         r"""
-        ## 2. BAML extraction
+        ## 2. Pydantic v2 + HF Transformers extraction
 
-        The BAML functions are defined in
-        `cianfhoghlaim/baml_src/processing/author_archive.baml`
+        The Pydantic v2 functions are defined in
+        `cianfhoghlaim/schemas_src/processing/author_archive.py`
         and invoked via `b.ExtractUoGArtifact(pdf_text, file_name, file_type)`
         and `b.ExtractZoteroMetadata(pdf_text, file_name, arxiv_id)`. The
         client `ExtractEn` is English-only (BAAI/bge-large-en-v1.5).
@@ -237,7 +237,7 @@ if __name__ == "__main__":
     app.run()
 
 # ────────────────────────────────────────────────────────────────────────────
-# P3 — LLM-assisted analysis tab (the "Ask BAML" tab)
+# P3 — LLM-assisted analysis tab (the "Ask Pydantic v2" tab)
 # ────────────────────────────────────────────────────────────────────────────
 
 @app.cell
@@ -257,7 +257,7 @@ def _llm_tab(mo):
             "🎯 How do I query for a specific subject's curriculum_pages?",
         ],
     )
-    mo.vstack([mo.md("## 🤖 Ask BAML (via litellm → minimax-m3)"), _chat])
+    mo.vstack([mo.md("## 🤖 Ask Pydantic v2 (via litellm → minimax-m3)"), _chat])
     return (_chat,)
 
 

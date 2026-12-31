@@ -8,7 +8,7 @@ match the canonical 13 actions emitted by the codegen pipeline
 (Phase 7, scripts/schema-codegen/copilotkit-actions.ts).
 
 The agent wires through:
-- BAML extraction: ExtractCurriculumSyllabus(text, subject='chemistry')
+- Pydantic v2 extraction: ExtractCurriculumSyllabus(text, subject='chemistry')
 - CocoIndex v1 app: ireland_lc_chemistry_untiered_en_embedding
 - DLT source: ireland_lc_extractions (from Phase 5)
 - per-subject marimo notebook: notebooks/lc/chemistry.py (Phase 9)
@@ -52,7 +52,7 @@ chemistry_agent = SubjectAgentBase(
     spec_code="",
     languages=("en", "ga"),
     board="",
-    baml_function="ExtractCurriculumSyllabus(text, subject='chemistry')",
+    structured_function="ExtractCurriculumSyllabus(text, subject='chemistry')",
     cocoindex_app="ireland_lc_chemistry_untiered_en_embedding",
     notebook_path="notebooks/lc/chemistry.py",
     web_integration={

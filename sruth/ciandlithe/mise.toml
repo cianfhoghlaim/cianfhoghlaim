@@ -65,7 +65,7 @@ description = "Validate every openspec change + every canonical spec (--strict)"
 run = "openspec validate --all --strict"
 
 [tasks."ciandlithe:lint:zero-egress"]
-description = "Verify zero-egress BAML client isolation (UnslothVaultOnly declared once across baml_src/; zero cloud client refs in ciandlithe vault BAML files)"
+description = "Verify zero-egress Pydantic v2 client isolation (UnslothVaultOnly declared once across schemas_src/; zero cloud client refs in ciandlithe vault Pydantic v2 files)"
 run = '''
 python3 - <<'PY'
 import re
@@ -73,11 +73,11 @@ import sys
 from pathlib import Path
 
 repo_root = Path(".").resolve()
-while repo_root != repo_root.parent and not (repo_root / "baml_src" / "sruth" / "ciandlithe").is_dir():
+while repo_root != repo_root.parent and not (repo_root / "schemas_src" / "sruth" / "ciandlithe").is_dir():
     repo_root = repo_root.parent
-baml_root = repo_root / "baml_src"
-if not baml_root.is_dir():
-    sys.exit("ERROR: baml_src/ not found")
+structured_root = repo_root / "schemas_src"
+if not structured_root.is_dir():
+    sys.exit("ERROR: schemas_src/ not found")
 
 def strip_comments(text: str) -> str:
     return "\n".join(line.split("//", 1)[0] for line in text.splitlines())
@@ -85,7 +85,7 @@ def strip_comments(text: str) -> str:
 decl_re = re.compile(r"\bclient\s*<llm>\s+UnslothVaultOnly\b")
 decls = [
     str(p.relative_to(repo_root))
-    for p in sorted(baml_root.rglob("*.baml"))
+    for p in sorted(structured_root.rglob("*.py"))
     if decl_re.search(strip_comments(p.read_text(encoding="utf-8")))
 ]
 if len(decls) != 1:
@@ -95,13 +95,13 @@ forbidden_re = re.compile(
     r"\bclient\s+(Primary|Fallback|Gemini\w*|OpenAI\w*|Anthropic\w*|Claude\w*|GPT\w*|Cloud\w*)\b"
 )
 vault_files = [
-    baml_root / "sruth" / "ciandlithe" / "private_case_and_email_chronology.baml",
-    baml_root / "sruth" / "ciandlithe" / "ni_roi_civil_litigation_vault.baml",
+    structured_root / "sruth" / "ciandlithe" / "private_case_and_email_chronology.py",
+    structured_root / "sruth" / "ciandlithe" / "ni_roi_civil_litigation_vault.py",
 ]
 errors = []
 for vf in vault_files:
     if not vf.is_file():
-        errors.append(f"Missing vault BAML file: {vf.relative_to(repo_root)}")
+        errors.append(f"Missing vault Pydantic v2 file: {vf.relative_to(repo_root)}")
         continue
     text = strip_comments(vf.read_text(encoding="utf-8"))
     hits = forbidden_re.findall(text)
@@ -113,7 +113,7 @@ for vf in vault_files:
 if errors:
     sys.exit("ERROR:\n  - " + "\n  - ".join(errors))
 
-print(f"zero-egress BAML lint: OK (UnslothVaultOnly declared once at {decls[0]})")
+print(f"zero-egress Pydantic v2 lint: OK (UnslothVaultOnly declared once at {decls[0]})")
 PY
 '''
 
@@ -123,7 +123,7 @@ PY
 # ---------------------------------------------------------------------------
 
 [tasks."sync:all"]
-description = "14-layer knowledge sync loop: paths + ccc + cognee + skills + mcp + drift-docs + baml + openspec + dlt + cocoindex-flows + agents + lint + deploy + test"
+description = "14-layer knowledge sync loop: paths + ccc + cognee + skills + mcp + drift-docs + structured + openspec + dlt + cocoindex-flows + agents + lint + deploy + test"
 run = [
   "mise run sync:paths",
   "mise run sync:ccc",
@@ -131,7 +131,7 @@ run = [
   "mise run sync:skills",
   "mise run sync:mcp",
   "mise run sync:drift-docs",
-  "mise run sync:baml",
+  "mise run sync:schemas",
   "mise run openspec:validate-all",
   "mise run sync:dlt",
   "mise run sync:cocoindex-flows",
@@ -165,9 +165,9 @@ run = "uv run --isolated --python 3.12 python scripts/lint_mcp.py"
 description = "AGENTS.md number claim validation"
 run = "mise run lint:drift-docs"
 
-[tasks."sync:baml"]
-description = "BAML extraction schema validation"
-run = "uv run --isolated --python 3.12 python scripts/sync_baml.py"
+[tasks."sync:schemas"]
+description = "Pydantic v2 extraction schema validation"
+run = "uv run --isolated --python 3.12 python scripts/sync_structured.py"
 
 [tasks."sync:dlt"]
 description = "DLT source URL allowlist + British-Isles body check"
@@ -223,7 +223,7 @@ run = "openspec view"
 
 [tasks."ciandlithe:provider:health-check"]
 description = "Ping each of the 4 providers in the ModelProviderRouter chain; emit a health table"
-run = "uv run --isolated --python 3.12 python -m baml_src._shared.provider_health_check"
+run = "uv run --isolated --python 3.12 python -m schemas_src._shared.provider_health_check"
 
 [tasks."ciandlithe:provider:osint-audit"]
 description = "Verify every DLT source URL is in the OSINT allowlist + every allowlist entry points at a British-Isles body"
@@ -287,7 +287,7 @@ run = [
 ]
 
 [tasks."ciandlithe:composite-pilot:v1"]
-description = "Composite pilot: 7 FunctionTools + 7 BAML extractions + 7 cross-referenced dossiers (per `docs/case-study/composite-pilot.md`)"
+description = "Composite pilot: 7 FunctionTools + 7 Pydantic v2 extractions + 7 cross-referenced dossiers (per `docs/case-study/composite-pilot.md`)"
 run = [
   "mise run openspec:validate-all",
   "uv run --isolated --python 3.12 python -m agents.ciandlithe.tools.composite_pilot",
@@ -392,7 +392,7 @@ description = "Run the unified zero-egress PRIVATE_VAULT pipeline CLI (intake, e
 run = "python3 case_studies/vault_cli.py"
 
 [tasks."ciandlithe:vault:audit"]
-description = "Syntax-check all 3 zero-egress CIANDLITHE Marimo vault audit notebooks and run the zero-egress BAML lint"
+description = "Syntax-check all 3 zero-egress CIANDLITHE Marimo vault audit notebooks and run the zero-egress Pydantic v2 lint"
 run = [
   "mise run ciandlithe:lint:zero-egress",
   "python3 -m py_compile notebooks/01_vault_intake_and_backlog_audit.py notebooks/02_ni_roi_chronology_and_contradictions.py notebooks/03_disability_causation_and_damages_calculator.py",

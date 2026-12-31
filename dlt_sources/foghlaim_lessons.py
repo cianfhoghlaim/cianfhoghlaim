@@ -38,7 +38,7 @@ Safety-by-default:
 
 The downstream CocoIndex `Tg4FoghlaimEmbedding` v1 App joins on
 `lesson_id` to attach the subtitle canonical (Brightcove WebVTT) +
-audio audit (WhisperX) + frame captions + BAML triples. The
+audio audit (WhisperX) + frame captions + Pydantic v2 triples. The
 worksheet extraction (`ExtractWorksheetAnswers`) runs only when
 `has_worksheet=true`.
 """
@@ -92,7 +92,7 @@ FOGHLAIM_LEVELS: list[dict[str, str]] = [
 
 
 # The BIEP subject taxonomy — maps Foghlaim subject strings → BIEP v3
-# subject slugs. Mirrors the canonical `baml_src/celtic/grammar_patterns.baml`
+# subject slugs. Mirrors the canonical `schemas_src/celtic/grammar_patterns.py`
 # subject vocabulary. Order matters: longer/more-specific keys first.
 BIEP_SUBJECT_TAXONOMY: list[tuple[str, str]] = [
     ("Béaltriail", "gaeilge_oral"),
@@ -171,7 +171,7 @@ class FoghlaimLessonRow:
 
     The CocoIndex `Tg4FoghlaimEmbedding` v1 App joins on `lesson_id` to
     attach the subtitle canonical + audio audit + frame captions +
-    BAML triples.
+    Pydantic v2 triples.
     """
 
     lesson_id: str  # The path-segment after `/ceacht/` (primary key)
@@ -266,7 +266,7 @@ def _firecrawl_scrape_lesson_json(url: str) -> dict[str, Any]:
 
     Returns the parsed dict with `markdown` + `links` + `metadata`.
     Structured-field extraction (level, keywords, etc.) is done
-    downstream by the BAML `ClassifyTg4Episode` fn (not here).
+    downstream by the Pydantic v2 `ClassifyTg4Episode` fn (not here).
 
     Returns the dict (or empty dict on error).
     """
@@ -414,7 +414,7 @@ def foghlaim_lessons_source(
 
     The downstream CocoIndex `Tg4FoghlaimEmbedding` v1 App joins on
     `lesson_id` to attach the subtitle canonical + audio audit + frame
-    captions + BAML triples. `ExtractWorksheetAnswers` BAML fn runs only
+    captions + Pydantic v2 triples. `ExtractWorksheetAnswers` Pydantic v2 fn runs only
     on lessons with `has_worksheet=true`.
 
     Safety:

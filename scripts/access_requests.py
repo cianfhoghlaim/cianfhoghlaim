@@ -196,7 +196,7 @@ part of an open-source BIEP (British-Isles Education Pipeline) project.
 The corpus would be used for:
 
 1. Language modelling research (UD parsing, grammatical-pattern extraction,
-   Celtic-language BAML extractors).
+   Celtic-language Pydantic v2 extractors).
 2. Embedding pretraining (CocoIndex + LanceDB Lance namespace
    `cianfhoghlaim.celtic.*`).
 3. Educational dashboard marimo notebooks (operator-facing) — no

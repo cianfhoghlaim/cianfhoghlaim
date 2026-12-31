@@ -10,7 +10,7 @@ genuinely implemented, not stubs.
 
 `content_type` values are education-centric:
   - `curriculum_unit` — JC / LC / Primary / Early Years / Tertiary
-  - `learning_outcome` — a NCCA learning outcome (from BAML extract)
+  - `learning_outcome` — a NCCA learning outcome (from Pydantic v2 extract)
   - `marking_scheme` — a LC marking scheme row
   - `policy_citation` — a citation from one of the 5 NCCA policy PDFs (W2)
   - `formative_exit_card` — a formative assessment exit card

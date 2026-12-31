@@ -45,7 +45,7 @@ __all__ = [
     "connect_modern_duckdb",
     "describe_memory_tier",
     "list_snapshots",
-    "prefilter_for_baml_extraction",
+    "prefilter_for_structured_extraction",
     "query_arrow",
 ]
 
@@ -382,7 +382,7 @@ def configure_local_jev_extension(
         con.execute("SET enable_external_access = false;")
 
 
-def prefilter_for_baml_extraction(
+def prefilter_for_structured_extraction(
     con: duckdb.DuckDBPyConnection,
     source_relation_sql: str,
     condition_prompt: str,

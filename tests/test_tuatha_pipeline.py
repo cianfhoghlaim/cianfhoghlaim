@@ -66,7 +66,7 @@ def test_describe_capture_run_enforces_zero_pixel_shippable_false_for_game_and_a
     rows = describe_capture_run(run_dir=run_dir, dry_run=True, recorder=recorder)
     assert len(rows) == 1
     row = rows[0]
-    assert row["baml_function"] == "ExtractAnimationDescriptor"
+    assert row["structured_extractor"] == "ExtractAnimationDescriptor"
     assert row["provenance"]["shippable"] is False
     assert row["provenance"]["shippable_art_path"] is None
     assert row["provenance"]["licence"] == CANONICAL_LICENCE

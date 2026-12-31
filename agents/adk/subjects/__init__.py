@@ -14,7 +14,7 @@ Total: 14 + 8 + 27 + 45 = 94 per-subject agent instances
 
 Each agent inherits from SubjectAgentBase (base.py) and provides:
 - 13 CopilotKit actions (per the codegen Phase 7)
-- BAML extraction wiring (per the 4-stage BAML files Phase 4)
+- Pydantic v2 extraction wiring (per the 4-stage Pydantic v2 files Phase 4)
 - CocoIndex v1 embedding wiring (per the 4-stage factory Phase 6)
 - DLT source wiring (per the 4-stage DLT registry Phase 5)
 - per-subject marimo notebook (Phase 9)

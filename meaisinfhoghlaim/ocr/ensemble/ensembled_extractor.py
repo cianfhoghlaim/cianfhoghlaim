@@ -1,7 +1,7 @@
 """EnsembledExtractor — the BIEP v2 4-path OCR/VLM extractor (Change 3).
 
 Runs 4 paths in parallel for any incoming PDF:
-  Path 1 (BAML):          Docling-serve -> text -> BAML function
+  Path 1 (Pydantic v2):          Docling-serve -> text -> Pydantic v2 function
   Path 2 (Unstract):      Docling-serve -> Unstract workflow -> JSON
   Path 3 (gemma4_vision): gemma-4-26B-A4B-vision (LiteLLM / Unsloth Studio) page-level image -> JSON
   Path 4 (gemma4):        gemma-4-e4b (Unsloth Studio / llama-swap) page-level image -> JSON
@@ -53,7 +53,7 @@ from urllib.parse import urlparse
 
 from cianfhoghlaim.model_registry import (
     MODEL_REGISTRY,
-    build_baml_client_registry,
+    build_structured_client_registry,
     is_offline_mode,
 )
 
@@ -64,7 +64,7 @@ try:
 except ImportError:  # pragma: no cover
     logger = logging.getLogger(__name__)
 
-PathName = Literal["baml", "unstract", "gemma4_vision", "qwen3_vl", "gemma4"]
+PathName = Literal["structured", "unstract", "gemma4_vision", "qwen3_vl", "gemma4"]
 
 DEFAULT_MAX_PAGES: int = 50
 _BACKGROUND_TASKS: set[asyncio.Task[Any]] = set()
@@ -165,9 +165,9 @@ class EnsemblePathOutput:
     ragas_context_precision: float | None = None
     error: str | None = None
 
-    # BAML Collector observability fields (added by
+    # Pydantic v2 Collector observability fields (added by
     # 2026-08-17-hygiene-drift-cleanup-v1 P1.8). Populated when the
-    # path's runtime supports BAML Collector (only the BAML path
+    # path's runtime supports Pydantic v2 Collector (only the Pydantic v2 path
     # today; Unstract / gemma4_vision / gemma4 leave these None until
     # their runtimes gain Collector parity).
     usage_input_tokens: int | None = None
@@ -193,7 +193,7 @@ class EnsembleResult:
     voted_canonical_id: str | None = None
 
     # Provenance trail (so the Change 4 audit notebook can show side-by-side)
-    baml_canonical_id: str | None = None
+    structured_canonical_id: str | None = None
     unstract_canonical_id: str | None = None
     gemma4_vision_canonical_id: str | None = None
     gemma4_canonical_id: str | None = None
@@ -242,7 +242,7 @@ class EnsembledExtractor:
         (default: `http://localhost:8000/api/v1/deployment`).
     unstract_workflow_id : str | None
         The per-doc-type Unstract workflow ID (e.g. `aqa_gcse_spec`,
-        `ncca_jc_cba`, `sec_lc_marking`). If None, falls back to BAML-only.
+        `ncca_jc_cba`, `sec_lc_marking`). If None, falls back to Pydantic v2-only.
     gemma4_vision_endpoint : str | None
         The LiteLLM / Unsloth Studio endpoint for `gemma-4-26b-a4b` /
         `local/ocr/gemma-4-26B-A4B-vision` (default: `UNSLOTH_BASE_URL` or
@@ -296,18 +296,18 @@ class EnsembledExtractor:
                 assert_airgapped_endpoint(ep)
         self.ragas_threshold = ragas_threshold
         self.max_pages = max(1, int(max_pages))
-        # Stashed observations from the most recent BAML Collector
+        # Stashed observations from the most recent Pydantic v2 Collector
         # invocation (Path 1). Read by _to_path_output after the
         # asyncio.gather() completes. Added by
         # 2026-08-17-hygiene-drift-cleanup-v1 P1.8.
-        self._last_baml_collector_observations: dict[str, Any] | None = None
+        self._last_structured_collector_observations: dict[str, Any] | None = None
 
     # ─── Public API ────────────────────────────────────────────────────────
 
     def extract(
         self,
         pdf_path: str | Path,
-        baml_function: str,
+        extractor_name: str,
         jurisdiction: str = "ireland",
         scope: str = "education",
         subject: str | None = None,
@@ -320,8 +320,8 @@ class EnsembledExtractor:
         ----------
         pdf_path : str | Path
             The local path to the PDF to extract.
-        baml_function : str
-            The BAML function name to invoke for Path 1 (e.g.
+        extractor_name : str
+            The Pydantic v2 function name to invoke for Path 1 (e.g.
             `b.ExtractJCCurriculum`).
         jurisdiction : str
             The jurisdiction (`"ireland"` | `"england"` | ...) for the
@@ -351,7 +351,7 @@ class EnsembledExtractor:
         # Run the 4 paths in parallel (asyncio.gather).
         path_results = asyncio.run(
             asyncio.gather(
-                self._run_path_baml(pdf_path, baml_function),
+                self._run_path_structured(pdf_path, extractor_name),
                 self._run_path_unstract(pdf_path),
                 self._run_path_gemma4_vision(pdf_path),
                 self._run_path_gemma4(pdf_path),
@@ -363,8 +363,8 @@ class EnsembledExtractor:
         # failures — the RAGAS vote still runs on whatever succeeded).
         paths: list[EnsemblePathOutput] = [
             _to_path_output(
-                path_results[0], "baml",
-                collector_observations=self._last_baml_collector_observations,
+                path_results[0], "structured",
+                collector_observations=self._last_structured_collector_observations,
             ),
             _to_path_output(path_results[1], "unstract"),
             _to_path_output(path_results[2], "gemma4_vision"),
@@ -391,8 +391,8 @@ class EnsembledExtractor:
         # back to the DuckLake rows).
         for path in paths:
             cid = _path_canonical_id(jurisdiction, scope, subject, board, content_hash, path.path)
-            if path.path == "baml":
-                result.baml_canonical_id = cid
+            if path.path == "structured":
+                result.structured_canonical_id = cid
             elif path.path == "unstract":
                 result.unstract_canonical_id = cid
             elif path.path == "gemma4_vision":
@@ -429,17 +429,17 @@ class EnsembledExtractor:
 
     # ─── 4-path runners ─────────────────────────────────────────────────────
 
-    async def _run_path_baml(
-        self, pdf_path: Path, baml_function: str
+    async def _run_path_structured(
+        self, pdf_path: Path, extractor_name: str
     ) -> str:
-        """Path 1: Docling-serve -> text -> BAML function.
+        """Path 1: Docling-serve -> text -> Pydantic v2 function.
 
         Per the 2026-08-13-ocr-vision-activation-completion-v1 change:
-        this path now does a real BAML call against the docling-extracted
-        text. The `baml_function` parameter is the canonical BAML function
+        this path now does a real Pydantic v2 call against the docling-extracted
+        text. The `extractor_name` parameter is the canonical Pydantic v2 function
         name (e.g. `ExtractCurriculumSyllabus`, `ExtractExamPaperLayout`,
         `ExtractMarkingSchemeGuideline`, `ExtractSyllabusDiagram`); the
-        function is invoked via `baml_client.baml_client.sync_client` if
+        function is invoked via `schemas_src.extractors` if
         available, else gracefully degrades to returning the docling text
         as the path output so the orchestrator can still vote.
         """
@@ -451,44 +451,46 @@ class EnsembledExtractor:
             logger.warning("docling_text_extraction_failed", error=str(e))
             _docling_text = extract_pdf_text_fallback(pdf_path, max_pages=self.max_pages)
 
-        # Real BAML call (per 2026-08-13-ocr-vision-activation-completion-v1 / baml-py 0.226.3)
+        # Real Pydantic v2 call (per 2026-08-13-ocr-vision-activation-completion-v1 / cianfhoghlaim-structured-output 0.226.3)
         try:
-            from baml_client.sync_client import b as _baml_b  # type: ignore[import-not-found]
+            from schemas_src import extractors as _structured_b
         except ImportError:
             logger.warning(
-                "baml_client_not_available",
-                baml_function=baml_function,
-                hint="Run `mise run baml:generate` to produce the baml_client package",
+                "structured_client_not_available",
+                extractor_name=extractor_name,
+                hint="Run `uv run python -m schemas_src.cli lint` to produce the structured_client package",
             )
-            return f"[BAML_PATH] baml_client not available for {baml_function}"
+            return f"[STRUCTURED_PATH] structured_client not available for {extractor_name}"
 
         try:
-            # Invoke the BAML function dynamically via the sync client `b`.
-            # The BAML-generated `b.<Function>` accessor wraps each function
-            # directly as a callable accepting optional `baml_options`.
-            baml_fn = getattr(_baml_b, baml_function, None)
-            if baml_fn is None:
-                return f"[BAML_PATH] unknown_function: {baml_function}"
+            # Invoke the Pydantic v2 function dynamically via the sync client `b`.
+            # The Pydantic v2-generated `b.<Function>` accessor wraps each function
+            # directly as a callable accepting optional `structured_options`.
+            structured_fn = getattr(_structured_b, extractor_name, None)
+            if structured_fn is None:
+                return f"[STRUCTURED_PATH] unknown_function: {extractor_name}"
             collector = None
             try:
-                from baml_py import Collector as _BamlCollector
-                collector = _BamlCollector(name=f"biep_ocr_{baml_function}")
+                from cianfhoghlaim.structured_output import (
+                    ExtractionCollector as _ExtractionCollector,
+                )
+                collector = _ExtractionCollector(name=f"biep_ocr_{extractor_name}")
             except ImportError:
-                logger.debug("baml_py_collector_unavailable", baml_function=baml_function)
-            baml_options: dict[str, Any] = {}
+                logger.debug("structured_collector_unavailable", extractor_name=extractor_name)
+            structured_options: dict[str, Any] = {}
             if collector is not None:
-                baml_options["collector"] = collector
+                structured_options["collector"] = collector
             if is_offline_mode(pdf_path):
-                baml_options["client_registry"] = build_baml_client_registry(
+                structured_options["client_registry"] = build_structured_client_registry(
                     source_path=pdf_path
                 )
-            baml_kwargs: dict[str, Any] = {
+            structured_kwargs: dict[str, Any] = {
                 "text": _docling_text,
                 "source_pdf": str(pdf_path),
             }
-            if baml_options:
-                baml_kwargs["baml_options"] = baml_options
-            result = baml_fn(**baml_kwargs)
+            if structured_options:
+                structured_kwargs["structured_options"] = structured_options
+            result = structured_fn(**structured_kwargs)
             json_response = json.dumps(
                 result.model_dump() if hasattr(result, "model_dump") else result,
                 default=str,
@@ -498,7 +500,7 @@ class EnsembledExtractor:
             # asyncio.gather() completes (collector is per-call, not
             # per-path-output).
             if collector is not None and hasattr(collector, "last") and collector.last is not None:
-                self._last_baml_collector_observations = {
+                self._last_structured_collector_observations = {
                     "usage_input_tokens": getattr(collector.last.usage, "input_tokens", None) if collector.last.usage else None,
                     "usage_output_tokens": getattr(collector.last.usage, "output_tokens", None) if collector.last.usage else None,
                     "raw_llm_response": collector.last.raw_llm_response,
@@ -508,11 +510,11 @@ class EnsembledExtractor:
                     ],
                 }
             else:
-                self._last_baml_collector_observations = None
+                self._last_structured_collector_observations = None
             return json_response
         except Exception as e:
-            logger.warning("baml_call_failed", baml_function=baml_function, error=str(e))
-            return f"[BAML_PATH] error={e}"
+            logger.warning("structured_call_failed", extractor_name=extractor_name, error=str(e))
+            return f"[STRUCTURED_PATH] error={e}"
 
     async def _run_path_unstract(self, pdf_path: Path) -> str:
         """Path 2: Docling-serve -> Unstract workflow -> JSON."""
@@ -695,8 +697,8 @@ class EnsembledExtractor:
             scope=scope, subject=subject, board=board,
             qualification_level=qualification_level,
         )
-        backend_used = _backend_used_for(result.ragas_voted_path or "baml")
-        model = _model_for_path(result.ragas_voted_path or "baml")
+        backend_used = _backend_used_for(result.ragas_voted_path or "structured")
+        model = _model_for_path(result.ragas_voted_path or "structured")
         result_url = _result_s3_url(
             jurisdiction=jurisdiction,
             scope=scope,
@@ -770,7 +772,7 @@ def _to_path_output(
     """Normalise an asyncio path result into an EnsemblePathOutput.
 
     The optional `collector_observations` dict (only populated for the
-    BAML path today, via the `baml_py.Collector` API) populates the
+    Pydantic v2 path today, via the `ExtractionCollector` API) populates the
     observability fields on the EnsemblePathOutput. Added by
     2026-08-17-hygiene-drift-cleanup-v1 P1.8.
     """
@@ -815,7 +817,7 @@ def _ragas_vote(paths: list[EnsemblePathOutput]) -> tuple[PathName, float, str |
     )
 
     if not paths:
-        return "baml", 0.0, None
+        return "structured", 0.0, None
 
     # Build a minimal EnsembleResult so evaluate_ensemble can consume it.
     # Source PDF + provenance fields are not known at this layer; the
@@ -1347,7 +1349,7 @@ async def _call_gemma4(
 #   forms | layout | tables+latex | doctags | gaelic | english
 _PATH_TO_BACKEND: dict[str, tuple[str, str]] = {
     # path -> (backend_used, model)
-    "baml": ("docling-serve", "docling-serve"),
+    "structured": ("docling-serve", "docling-serve"),
     "unstract": ("llama-swap", "unstract-v1"),
     "gemma4_vision": ("llama-swap", MODEL_REGISTRY.resolve("text_llm", "fallback")),
     "gemma4": ("llama-swap", MODEL_REGISTRY.resolve("text_llm", "fallback_light")),

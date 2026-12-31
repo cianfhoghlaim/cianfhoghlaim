@@ -3,7 +3,7 @@
 Supports three operational tiers with primitive-specific **tri-band routing**:
   1. **Zone-A (Public)**: TypeSafe AI ``jev-1.16.0`` (LTSafe, ``/v1/systemone``)
      and MotherDuck SQL ``prompt_jev()`` -> Google ``gemini-decision-2``
-     (``POST /v1beta/decisions``) -> System-2 BAML escalation.
+     (``POST /v1beta/decisions``) -> System-2 Pydantic v2 escalation.
   2. **Zone-B (``stedding/`` Air-Gapped)**: Local ``/v1/systemone`` server
      (``LOCAL_SYSTEM1_URL``, default ``http://127.0.0.1:8892/v1/systemone``,
      e.g., Ollama ``pplx-decider-flash`` or MLX ``kev.serve``) with

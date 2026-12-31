@@ -1,6 +1,6 @@
 """tuatha.subjects.computer_science — the Computer Science ADK agent.
 
-One of 8 NCCA subject agents. BAML prefix: Comp.
+One of 8 NCCA subject agents. Pydantic v2 prefix: Comp.
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ _wire = build_wire(
     ncca_subject="computer_science",
     module_slug="comp",
     display_name="Computer Science",
-    baml_prefix="Comp",
+    schema_prefix="Comp",
     langfuse_trace_name="agent.computer_science.<verb>",
     cognee_dataset="cianfhoghlaim_lc_computer_science",
     letta_agent_id="cianfhoghlaim-computer-science-agent",
@@ -28,7 +28,7 @@ config = TuathaConfig.from_env()
 
 # The 5 per-subject tools, bound via bind_subject_tools. The
 # underlying functions are wrapped below with ``@trace_agent``
-# so every BAML call site emits the canonical
+# so every Pydantic v2 call site emits the canonical
 # ``agent.computer_science.extract`` Langfuse trace.
 _bound_tools = bind_subject_tools("computer_science")
 
@@ -91,8 +91,8 @@ comp_agent = LlmAgent(
     instruction=(
         "You are the Computer Science specialist agent for the "
         "new tuatha/ project. Route keyword-level traffic to your "
-        "5 per-subject tools and emit typed BAML responses per the "
-        "`qpack_computer_science.baml` contract.\n\n"
+        "5 per-subject tools and emit typed Pydantic v2 responses per the "
+        "`qpack_computer_science.py` contract.\n\n"
         "THE 5 TOOLS — WHEN TO USE EACH:\n"
         "- syllabus_lookup: typed SyllabusChunk rows with provenance\n"
         "- past_paper_lookup: typed ExamPaperChunk rows\n"

@@ -6,7 +6,7 @@ agent) click through and judge.
 **TL;DR — 4 commands to verify everything that can be verified without network keys:**
 
 \`\`\`bash
-make verify             # the 8-tick verify gate (imports + baml + lint + typecheck + dlt-smoke + cocoindex-smoke + gradio + dagster)
+make verify             # the 8-tick verify gate (imports + structured + lint + typecheck + dlt-smoke + cocoindex-smoke + gradio + dagster)
 make shell              # drop into a uv-managed Python REPL
 make compare-demo       # Runs the Gemini-vs-Gemma harness, writes DuckDB row
 make web                # Opens the web UI at http://localhost:3000
@@ -20,7 +20,7 @@ make web                # Opens the web UI at http://localhost:3000
 cd ~/dev/gemini_hackathon
 git log --oneline -1                                # cc848ed...39eec9f
 git status                                         # clean working tree
-which uv bun baml-cli                              # all three present
+which uv bun schemas_src.cli                              # all three present
 python -m pytest tests/ -q --tb=no                  # 164 passed, 13 skipped
 \`\`\`
 
@@ -44,7 +44,7 @@ What it asserts:
 | 6. CLI | All 6 subcommands registered |
 | 7. Observability | trace_agent emits opened + closed events |
 | 8. Compare | Stubbed harness writes a DuckDB row |
-| 9. BAML clients | Python + TypeScript generated clients exist on disk |
+| 9. Pydantic v2 + HF Transformers clients | Python + TypeScript generated clients exist on disk |
 | 10. Palette JSON | Every theme JSON file parses |
 | 11. pyproject | pyproject.toml is well-formed |
 
@@ -268,7 +268,7 @@ When the stack is up, the ADK backend container reads:
 1. Core imports (gemini_hackathon + backend + observability)
 2. 3-tier model policy (LiteLLM router config)
 3. Memory service factory (env-gated)
-4. Pipeline modules (PDF downloader + markdown extractor + BAML extractor + equivalency graph)
+4. Pipeline modules (PDF downloader + markdown extractor + Pydantic v2 + HF Transformers extractor + equivalency graph)
 
 ### Phase 8b — Dev Cloud Run deploy
 

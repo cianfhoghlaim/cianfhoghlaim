@@ -70,9 +70,9 @@ totalling 15 national sources.
 
 ### Requirement: Per-jurisdiction curriculum extraction
 
-The system MUST provide a BAML extraction function
+The system MUST provide a Pydantic v2 Structured Output extraction function
 `ExtractAmericasCurriculumSpec(jurisdiction, language, text) -> AmericasCurriculumSpec`
-at `baml/americas/<jurisdiction>/education.baml` that
+at `structured-output/americas/<jurisdiction>/education.py` that
 extracts the canonical Americas per-jurisdiction curriculum
 specification.
 
@@ -80,7 +80,7 @@ specification.
 
 - **WHEN** the California education DLT source yields a new CDE
   state-standard document
-- **THEN** the L2 BAML extraction asset MUST call
+- **THEN** the L2 Pydantic v2 Structured Output extraction asset MUST call
   `b.ExtractAmericasCurriculumSpec(jurisdiction="us_us_ca",
    language="en", text=<text>)`
 - **AND** the resulting `AmericasCurriculumSpec` MUST carry
@@ -113,7 +113,7 @@ The system MUST provide:
 - 1 MotherDuck Dive (`americas_state_standards_crosswalk`) that
   surfaces the cross-state standards cross-reference
 - 1 daily MotherDuck Flight (`americas_daily_sync_flight`) that
-  BAML-backfills the Americas sources
+  Pydantic v2 Structured Output-backfills the Americas sources
 
 #### Scenario: A new California curriculum row lands
 

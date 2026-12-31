@@ -62,7 +62,7 @@ from .security import (
 logger = logging.getLogger(__name__)
 
 
-# Lazy imports — Google ADK and BAML are optional deps at type-check time
+# Lazy imports — Google ADK and Pydantic v2 are optional deps at type-check time
 # but always available at runtime in the cianchosaint agent surface.
 try:
     from google.adk.agents import LlmAgent
@@ -116,16 +116,16 @@ def model_for(
 
 
 # ----------------------------------------------------------------------------
-# BAMLFunctionTool lazy loader (mirror cianfhoghlaim's agents/integrations/baml_function_tool.py)
+# StructuredFunctionTool lazy loader (mirror cianfhoghlaim's agents/integrations/structured_function_tool.py)
 # ----------------------------------------------------------------------------
 
 
-def _try_import_baml_function_tool() -> Any | None:
-    """Try to import `BAMLFunctionTool` from the cianchosaint integrations package."""
+def _try_import_structured_function_tool() -> Any | None:
+    """Try to import `StructuredFunctionTool` from the cianchosaint integrations package."""
     try:
-        from ..integrations.baml_function_tool import BAMLFunctionTool  # noqa: F401
+        from ..integrations.structured_function_tool import StructuredFunctionTool  # noqa: F401
 
-        return BAMLFunctionTool
+        return StructuredFunctionTool
     except ImportError:
         return None
 
@@ -178,7 +178,7 @@ def make_cianchosaint_agent(
 
     # Wrap tools with FunctionTool so ADK 2.13+ accepts them (in some
     # versions ADK auto-wraps raw callables, but the explicit wrap is safe
-    # and matches the cianfhoghlaim `agents/integrations/baml_function_tool.py`
+    # and matches the cianfhoghlaim `agents/integrations/structured_function_tool.py`
     # pattern).
     wrapped_tools: list[Any] = []
     for tool in tools or []:

@@ -11,7 +11,7 @@ Usage:
     # List the canonical 8 NCCA subjects
     uv run python scripts/fibo_render.py --list-subjects
 
-    # Show the full BAML prompt for one subject
+    # Show the full Pydantic v2 prompt for one subject
     uv run python scripts/fibo_render.py --subject chemistry --show-prompt
 
     # Render all 8 subjects in EN + GA (16 assets)
@@ -130,7 +130,7 @@ def main() -> int:
     parser.add_argument("--subject", help="Render one subject (e.g. mathematics, chemistry)")
     parser.add_argument("--language", default="en", choices=["en", "ga"])
     parser.add_argument("--list-subjects", action="store_true", help="List the 8 canonical subjects + deities + exit")
-    parser.add_argument("--show-prompt", action="store_true", help="With --subject: show the full BAML prompt + exit")
+    parser.add_argument("--show-prompt", action="store_true", help="With --subject: show the full Pydantic v2 prompt + exit")
     parser.add_argument("--render-all", action="store_true", help="Render all 8 subjects × 2 languages = 16 assets")  # noqa: RUF001
     args = parser.parse_args()
 

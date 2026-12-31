@@ -9,11 +9,11 @@ British Isles subject registry and materialises the 150 Scotland
 cohorts (50 SCQF subjects x 3 qualification levels x 1 language).
 
 Phase 11 (the 2026-09-XX-orchestration-integration-v1 change) replaces
-the prior ``getattr(b, baml_fn_name, None)`` fallback with the canonical
+the prior ``getattr(b, structured_fn_name, None)`` fallback with the canonical
 ``b.ExtractScotlandSubjectSpec(...)`` invocation defined in
-``baml_src/british_isles/sc/education/sc_extraction.baml``. The
+``schemas_src/british_isles/sc/education/sc_extraction.py``. The
 Scottish Gaelic (``gd``) vernacular overlay (defined as
-``ScottishGaelicOverlay`` in the same BAML file) is available for
+``ScottishGaelicOverlay`` in the same Pydantic v2 file) is available for
 Scottish Gaelic-medium schools.
 
 The 3 generic assets + 3 asset checks + 50 per-subject backfill jobs
@@ -44,10 +44,10 @@ from orchestration.automation.biep_scheduling import (
 )
 
 try:
-    from baml_client import b
-    BAML_AVAILABLE = True
+    from schemas_src import extractors as b
+    STRUCTURED_EXTRACTORS_AVAILABLE = True
 except ImportError:
-    BAML_AVAILABLE = False
+    STRUCTURED_EXTRACTORS_AVAILABLE = False
     b = None  # type: ignore[assignment]
 
 
@@ -58,7 +58,7 @@ def _get_jurisdiction_extractor():
     """
     import importlib
     return importlib.import_module(
-        "orchestration.defs.2_materials._base.jurisdiction_baml_extractor"
+        "orchestration.defs.2_materials._base.jurisdiction_structured_extractor"
     )
 
 
@@ -132,7 +132,7 @@ def scotland_documents_ingested(context) -> dict[str, Any]:
 @asset(
     group_name=SCOTLAND_EXTRACTION_GROUP,
     description=(
-        "Generic Scotland BAML extraction (BIEP v3). "
+        "Generic Scotland Pydantic v2 extraction (BIEP v3). "
         "Phase 11: invokes b.ExtractScotlandSubjectSpec for each cohort's "
         "canonical PDF (vs the prior getattr fallback). "
         "Triggers YEARLY (1st September 00:00 UTC)."
@@ -140,19 +140,19 @@ def scotland_documents_ingested(context) -> dict[str, Any]:
     automation_condition=make_yearly_education_automation(),
 )
 def scotland_extractions(context) -> dict[str, Any]:
-    """Layer 2 — BAML extraction for all Scotland cohorts.
+    """Layer 2 — Pydantic v2 extraction for all Scotland cohorts.
 
-    Phase 11 replaces the Phase 9 ``getattr(b, baml_fn_name, None)``
+    Phase 11 replaces the Phase 9 ``getattr(b, structured_fn_name, None)``
     fallback with the canonical ``b.ExtractScotlandSubjectSpec(...)``
     invocation (defined in
-    ``baml_src/british_isles/sc/education/sc_extraction.baml``). The
-    BAML call is wrapped in ``invoke_jurisdiction_extractor`` which
+    ``schemas_src/british_isles/sc/education/sc_extraction.py``). The
+    Pydantic v2 call is wrapped in ``invoke_jurisdiction_extractor`` which
     (a) reads the canonical PDF via pypdf, (b) invokes the function,
     (c) materialises the result to Convex's ``scotland_subject_specs``
     table.
     """
-    if not BAML_AVAILABLE:
-        context.log.warning("BAML not available; returning stub")
+    if not STRUCTURED_EXTRACTORS_AVAILABLE:
+        context.log.warning("Pydantic v2 not available; returning stub")
         return {"rows_extracted": 0, "ragas_scores": {}, "convex_written": 0}
 
     from dlt_sources.british_isles._cross.registry_api import query_by_jurisdiction

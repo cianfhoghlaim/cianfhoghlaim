@@ -1,7 +1,7 @@
 # defs.yaml — Pick-8 Ireland/law L2 (Materials) component.
 #
-# CelticMaterialsComponent that wires the 7 BAML extraction assets
-# (1 per BAML fn, scoped to the 5 Pick-8 IE/law sources) + the
+# CelticMaterialsComponent that wires the 7 Pydantic v2 extraction assets
+# (1 per Pydantic v2 fn, scoped to the 5 Pick-8 IE/law sources) + the
 # cross-source statute linkage asset to Dagster.
 #
 # Reference: openspec/changes/archive/2026-07-07-finalize-v4-landing/
@@ -13,7 +13,7 @@ attributes:
   language: en
   partition_strategy: by_nation
   asset_check_kind: row_count
-  baml_functions:
+  structured_functions:
     - b.ExtractPIABPage
     - b.ExtractCourtForm
     - b.ExtractCourtFee

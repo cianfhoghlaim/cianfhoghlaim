@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Create per-subject full_pipeline notebooks in notebooks/dashboards/education/.
 
-Per R7.1: 11 per-subject notebooks showing the full DLT→BAML→CocoIndex→Cognee
+Per R7.1: 11 per-subject notebooks showing the full DLT→Pydantic v2→CocoIndex→Cognee
 → marimo workflow.
 """
 from __future__ import annotations
@@ -28,7 +28,7 @@ ALREADY_EXISTS = {
 def generate_notebook(subject: str) -> str:
     """Generate a full-pipeline notebook for the given subject."""
     return f'''#!/usr/bin/env python3
-"""Full {subject.title()} LC pipeline: DLT → BAML → CocoIndex → Cognee → marimo.
+"""Full {subject.title()} LC pipeline: DLT → Pydantic v2 → CocoIndex → Cognee → marimo.
 
 This notebook demonstrates the complete 6-asset dagster pipeline for
 {subject}. Run it after `dagster asset materialize --select "{subject}_*"`
@@ -36,8 +36,8 @@ to see the end-to-end flow.
 
 Pipeline steps:
 1. DLT ingest the {subject} syllabus PDFs (4-12 files per level)
-2. BAML ExtractLeavingCertSyllabus to extract structured data
-3. BAML Generate{subject.title().replace(" ", "")}QuestPack for formative items
+2. Pydantic v2 ExtractLeavingCertSyllabus to extract structured data
+3. Pydantic v2 Generate{subject.title().replace(" ", "")}QuestPack for formative items
 4. CocoIndex v1 embedding into LanceDB
 5. Cognee cognify pass (subject knowledge graph)
 6. marimo notebook execution (this notebook)
@@ -58,7 +58,7 @@ def __():
 def __():
     import dlt_sources
     from cianfhoghlaim.dlt.british_isles.ireland.education.subjects.{subject} import {subject}_source
-    from cianfhoghlaim.baml_client import b
+    from schemas_src import extractors as b
     from pathlib import Path
     return b, dlt, Path, {subject}_source
 
@@ -80,7 +80,7 @@ def __(b, dlt, {subject}_source, Path):
 
 @app.cell
 def __(b, Path):
-    """Step 2: BAML ExtractLeavingCertSyllabus for each PDF."""
+    """Step 2: Pydantic v2 ExtractLeavingCertSyllabus for each PDF."""
     pdf_dir = Path("leaving_certificate/{subject}")
     rows = []
     if pdf_dir.exists():
@@ -96,7 +96,7 @@ def __(b, Path):
 
 @app.cell
 def __(b, rows):
-    """Step 3: BAML Generate{subject.title()}QuestPack."""
+    """Step 3: Pydantic v2 Generate{subject.title()}QuestPack."""
     packs = []
     for row in rows:
         if "error" in row:

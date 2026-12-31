@@ -11,7 +11,7 @@ Image Generation.md`). The participant types a free-text question
 
   1. Searches the syllabus Vector Search (Level 1's output) for the
      learning outcomes relevant to the question.
-  2. Uses BAML `ExtractCurriculumSyllabus` (re-call) to convert the
+  2. Uses Pydantic v2 `ExtractCurriculumSyllabus` (re-call) to convert the
      question into a structured `EducationAssetRequest` (per
      `gemini_hackathon_assets_fibo.models`).
   3. Calls FIBO (or, offline, a placeholder) to render the asset.
@@ -19,7 +19,7 @@ Image Generation.md`). The participant types a free-text question
      `./data/journey_assets/` in offline mode).
 
 There are 2 `#REPLACE-*` markers (REPLACE-1 + REPLACE-2). Mirrors the
-Way Back Home + the existing certificate pipeline + the Level 1 BAML
+Way Back Home + the existing certificate pipeline + the Level 1 Pydantic v2
 extraction's structure.
 """
 
@@ -82,12 +82,12 @@ async def search_syllabus_node(node_input: Any) -> dict[str, Any]:
     return {"matched_outcomes": stub_outcomes}
 
 
-async def baml_extract_asset_request(node_input: Any) -> dict[str, Any]:
-    """Node 2 — BAML `ExtractCurriculumSyllabus` re-call to turn the
+async def structured_extract_asset_request(node_input: Any) -> dict[str, Any]:
+    """Node 2 — Pydantic v2 `ExtractCurriculumSyllabus` re-call to turn the
     question into a structured `EducationAssetRequest` (subject, type,
     style, prompt text, citation list).
 
-    REPLACE-2: wire the BAML extract function here. The stub returns
+    REPLACE-2: wire the Pydantic v2 extract function here. The stub returns
     the canonical `EducationAssetRequest` shape with the question as
     the `prompt_text` + the matched outcomes as the citation list.
     """
@@ -125,7 +125,7 @@ async def baml_extract_asset_request(node_input: Any) -> dict[str, Any]:
         # models.py:105 — that's a separate Pydantic V2 migration ticket
         # and out of scope for the Journey) and the broader Exception to
         # gracefully degrade when the FIBO schema module can't be loaded.
-        logger.debug("baml_extract_asset_request: falling back to stub (%s)", exc)
+        logger.debug("structured_extract_asset_request: falling back to stub (%s)", exc)
         request_dict = {
             "asset_type": "syllabus_diagram",
             "subject_style": f"subject_{subject}",
@@ -230,7 +230,7 @@ async def run_level_5(
     n1 = await search_syllabus_node(
         {"user_question": user_question, "subnation": subnation, "subject": subject}
     )
-    n2 = await baml_extract_asset_request(
+    n2 = await structured_extract_asset_request(
         {
             "user_question": user_question,
             "subnation": subnation,
@@ -255,7 +255,7 @@ async def run_level_5(
 
 __all__ = [
     "Level5Result",
-    "baml_extract_asset_request",
+    "structured_extract_asset_request",
     "fibo_generate_node",
     "run_level_5",
     "search_syllabus_node",

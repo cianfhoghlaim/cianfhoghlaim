@@ -51,7 +51,7 @@ FIVE_STAGES: tuple[str, ...] = (
 
 # The per-subject prompt templates (replaces the 6 Celtic styles)
 # Each prompt is a JSON-serialisable dict with the same shape as the
-# `FIBO_CONFIG` BAML function output (gemini_hackathon_assets_fibo.schemas.FiboConfig).
+# `FIBO_CONFIG` Pydantic v2 function output (gemini_hackathon_assets_fibo.schemas.FiboConfig).
 EDUCATION_FIBO_PROMPTS: dict[str, dict[str, Any]] = {
     # 8 NCCA subjects
     "mathematics": {

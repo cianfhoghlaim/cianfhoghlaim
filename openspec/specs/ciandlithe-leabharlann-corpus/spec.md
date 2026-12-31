@@ -54,16 +54,16 @@ and mount LanceDB tables with vector indexes.
 - **WHEN** `leabharlann_law_flow.py` and `leabharlann_medical_flow.py` execute over the 59 law and 54 medical PDFs
 - **THEN** both flows MUST chunk and embed the documents and mount vector-indexed LanceDB tables
 
-### Requirement: The 3 BAML extraction declarations
+### Requirement: The 3 Pydantic v2 Structured Output extraction declarations
 
-The system SHALL provide 3 BAML declarations (the structured-extraction
-layer that a later change will invoke): `research_doc_extraction.baml`,
-`case_chronology_extraction.baml`, `legal_entity_extraction.baml`. These
+The system SHALL provide 3 Pydantic v2 Structured Output declarations (the structured-extraction
+layer that a later change will invoke): `research_doc_extraction.py`,
+`case_chronology_extraction.py`, `legal_entity_extraction.py`. These
 are declared but not invoked in WO-1 (which uses Python regex/heuristics).
 
-#### Scenario: BAML declarations compile cleanly
-- **WHEN** `baml-cli generate` validates `baml_src/ciandlithe/corpus/`
-- **THEN** `research_doc_extraction.baml`, `case_chronology_extraction.baml`, and `legal_entity_extraction.baml` MUST parse with zero schema errors
+#### Scenario: Pydantic v2 Structured Output declarations compile cleanly
+- **WHEN** `schemas_src.cli generate` validates `schemas_src/ciandlithe/corpus/`
+- **THEN** `research_doc_extraction.py`, `case_chronology_extraction.py`, and `legal_entity_extraction.py` MUST parse with zero schema errors
 
 ### Requirement: The case_study_loader extension
 
@@ -87,6 +87,6 @@ asserts every leabharlann PDF yields non-empty text.
 ## Cross-references
 
 - [`../../cocoindex_flows/ciandlithe/corpus/`](../../cocoindex_flows/ciandlithe/corpus/) — the corpus flows
-- [`../../baml_src/ciandlithe/corpus/`](../../baml_src/ciandlithe/corpus/) — the BAML extraction declarations
+- [`../../schemas_src/ciandlithe/corpus/`](../../schemas_src/ciandlithe/corpus/) — the Pydantic v2 Structured Output extraction declarations
 - [`../../dlt_sources/ciandlithe/cross/case_study_loader.py`](../../dlt_sources/ciandlithe/cross/case_study_loader.py) — the existing loader (extended)
 - [`../../LICENSE.md`](../../LICENSE.md) — §5.1 (OSINT ceiling) + §5.2 (PoI clause)

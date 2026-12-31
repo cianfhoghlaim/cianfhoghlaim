@@ -136,16 +136,16 @@ BIIP v1).
   4-tier `ModelProviderRouter` (per the bootstrap-v2 spec,
   Requirement: 4-tier model provider chain)
 
-#### Scenario: Each cohort has a BAML extraction function
+#### Scenario: Each cohort has a Pydantic v2 Structured Output extraction function
 
 - **WHEN** the operator runs the cohort registry's
   `get_extraction_function(cohort_id)` method
-- **THEN** the registry SHALL return the BAML extraction function
+- **THEN** the registry SHALL return the Pydantic v2 Structured Output extraction function
   for that cohort (e.g. `ExtractCrimeStatistics` for the UK policing
   cohort, `ExtractDefencePublication` for the UK military cohort)
 - **AND** the extraction function SHALL be defined in
-  `baml_src/cianchosaint/processing/<vertical>.baml` (per the
-  follow-up `cianchosaint-baml-schemas-v1` change)
+  `schemas_src/cianchosaint/processing/<vertical>.py` (per the
+  follow-up `cianchosaint-structured-schemas-v1` change)
 
 ## Cross-references
 

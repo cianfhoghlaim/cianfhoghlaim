@@ -106,7 +106,7 @@ Plus 3 evaluation/capability Dives:
 
 | Flight | Cron | TZ | Description |
 |:--|:--|:--|:--|
-| `eu_official_daily_sync_flight` | `0 5 * * *` | UTC | Daily BAML backfill for the EU institutional pipeline |
+| `eu_official_daily_sync_flight` | `0 5 * * *` | UTC | Daily Pydantic v2 + HF Transformers backfill for the EU institutional pipeline |
 | `eu_nation_daily_sync_flight` | `0 6 * * *` | UTC | EU nations + Ukraine pipeline |
 | `commonwealth_daily_sync_flight` | `0 6 * * *` | UTC | Commonwealth pipeline (aus/can/nzl/ind/zaf) |
 | `americas_daily_sync_flight` | `0 6 * * *` | UTC | Americas regional pipeline |

@@ -2,7 +2,7 @@
 
 The Evaluator is the quality control phase in the browsing pipeline.
 It validates extraction results and triggers fallbacks when needed:
-- Schema validation (BAML)
+- Schema validation (Pydantic v2)
 - Content quality assessment
 - Fallback escalation to paid services
 - Visual healing (selector failure recovery via GLM-4.6v)
@@ -268,16 +268,16 @@ async def validate_schema(
     data: dict,
     schema_name: str,
 ) -> dict:
-    """Validate extracted data against a BAML schema.
+    """Validate extracted data against a Pydantic v2 schema.
 
     Args:
         data: Extracted data to validate
-        schema_name: Name of BAML schema to use
+        schema_name: Name of Pydantic v2 schema to use
 
     Returns:
         Validation result with errors if any
     """
-    # TODO: Integrate with actual BAML validation
+    # TODO: Integrate with full schemas_src model validation
     # For now, do basic structure validation
     errors = []
     missing = []
@@ -511,7 +511,7 @@ evaluator_agent = LlmAgent(
     description="""Quality control agent for extraction validation and recovery.
 
     Capabilities:
-    - Validate data against BAML schemas
+    - Validate data against Pydantic v2 schemas
     - Assess content quality and completeness
     - Escalate to paid fallbacks when needed
     - Visual healing for selector failures (GLM-4.6v)

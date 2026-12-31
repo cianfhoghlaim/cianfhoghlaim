@@ -2,7 +2,7 @@
 
 Per the `2026-08-14-firecrawl-corpus-and-portals` change, this
 store wraps the canonical Cognee pipeline with a docs_index facade.
-Use for cross-doc graph queries like "How does BAML
+Use for cross-doc graph queries like "How does Pydantic v2
 ExtractCurriculumSyllabus relate to CocoIndex _lifespan.py?".
 
 Per the `agent-memory-systems` spec, Cognee is the canonical

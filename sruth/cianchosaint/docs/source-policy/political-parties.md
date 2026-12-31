@@ -11,8 +11,8 @@
 The 24 political party DLT sources cover the 24 active British Isles
 political parties, split across 8 jurisdictions (UK HoC + ROI Dáil +
 NI Assembly + Senedd + Holyrood + Jersey + Guernsey + Isle of Man).
-Every party uses the shared `ExtractPartyPressRelease` BAML extraction
-function defined in `baml_src/cianchosaint/processing/party.baml`.
+Every party uses the shared `ExtractPartyPressRelease` Pydantic v2 + HF Transformers extraction
+function defined in `schemas_src/cianchosaint/processing/party.py`.
 
 The political party pipeline is the canonical input layer for the
 `reform-uk-pilot-workflow` (per the
@@ -33,9 +33,9 @@ spec).
 - **Jurisdiction**: `uk_hoc`
 - **OSINT ceiling**: `Public-facing press releases + policy papers; internal party documents excluded`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
   (defined in
-  `baml_src/cianchosaint/processing/party.baml`)
+  `schemas_src/cianchosaint/processing/party.py`)
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 #### labour_party_uk — Labour Party
@@ -48,7 +48,7 @@ spec).
 - **Jurisdiction**: `uk_hoc`
 - **OSINT ceiling**: `Public-facing press releases + policy papers; internal party documents excluded`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 #### liberal_democrats_uk — Liberal Democrats
@@ -61,7 +61,7 @@ spec).
 - **Jurisdiction**: `uk_hoc`
 - **OSINT ceiling**: `Public-facing press releases + policy papers; internal party documents excluded`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 #### reform_uk — Reform UK (the canonical pilot source)
@@ -75,7 +75,7 @@ spec).
 - **OSINT ceiling**: `Public-facing press releases; Companies House donor data + Electoral Commission returns included via bulk ingest (follow-up change)`
 - **Gaps**: Internal party communications / membership data excluded;
   donor PII redacted per UK GDPR + ICO guidance
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 #### green_party_ew — Green Party of England and Wales
@@ -88,7 +88,7 @@ spec).
 - **Jurisdiction**: `uk_hoc`
 - **OSINT ceiling**: `Public-facing press releases + policy papers; internal party documents excluded`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 #### snp — Scottish National Party
@@ -101,7 +101,7 @@ spec).
 - **Jurisdiction**: `uk_hoc` + `scotland_holyrood`
 - **OSINT ceiling**: `Public-facing press releases + policy papers; internal party documents excluded`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 #### plaid_cymru — Plaid Cymru
@@ -114,7 +114,7 @@ spec).
 - **Jurisdiction**: `uk_hoc` + `wales_senedd`
 - **OSINT ceiling**: `Public-facing press releases + policy papers; Welsh-language summaries preserved verbatim`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 ### Republic of Ireland (12 parties)
@@ -129,7 +129,7 @@ spec).
 - **Jurisdiction**: `roi_dail`
 - **OSINT ceiling**: `Public-facing press releases + policy papers; Irish-language summaries preserved verbatim`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 #### fine_gael — Fine Gael
@@ -142,7 +142,7 @@ spec).
 - **Jurisdiction**: `roi_dail`
 - **OSINT ceiling**: `Public-facing press releases + policy papers`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 #### sinn_fein_roi — Sinn Féin (ROI)
@@ -155,7 +155,7 @@ spec).
 - **Jurisdiction**: `roi_dail` + `ni_assembly` (cross-listed; see also `ni/sinn_fein_ni.py`)
 - **OSINT ceiling**: `Public-facing press releases + policy papers; Irish-language summaries preserved verbatim`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 #### labour_roi — Irish Labour Party
@@ -168,7 +168,7 @@ spec).
 - **Jurisdiction**: `roi_dail`
 - **OSINT ceiling**: `Public-facing press releases + policy papers`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 #### social_democrats — Social Democrats
@@ -181,7 +181,7 @@ spec).
 - **Jurisdiction**: `roi_dail`
 - **OSINT ceiling**: `Public-facing press releases + policy papers`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 #### green_party_roi — Green Party / Comhaontas Glas
@@ -194,7 +194,7 @@ spec).
 - **Jurisdiction**: `roi_dail`
 - **OSINT ceiling**: `Public-facing press releases + policy papers; Irish-language summaries preserved verbatim`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 #### pbp_solidarity — People Before Profit–Solidarity
@@ -207,7 +207,7 @@ spec).
 - **Jurisdiction**: `roi_dail`
 - **OSINT ceiling**: `Public-facing press releases + policy papers`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 #### aontu — Aontú
@@ -220,7 +220,7 @@ spec).
 - **Jurisdiction**: `roi_dail`
 - **OSINT ceiling**: `Public-facing press releases + policy papers; Irish-language summaries preserved verbatim`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 #### irish_freedom_party — Irish Freedom Party
@@ -233,7 +233,7 @@ spec).
 - **Jurisdiction**: `roi_dail`
 - **OSINT ceiling**: `Public-facing press releases + policy papers`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 #### national_party_roi — National Party
@@ -246,7 +246,7 @@ spec).
 - **Jurisdiction**: `roi_dail`
 - **OSINT ceiling**: `Public-facing press releases + policy papers`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 #### independent_ireland — Independent Ireland
@@ -259,7 +259,7 @@ spec).
 - **Jurisdiction**: `roi_dail`
 - **OSINT ceiling**: `Public-facing press releases + policy papers`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 #### rise_roi — Rise / Republican Party
@@ -272,7 +272,7 @@ spec).
 - **Jurisdiction**: `roi_dail`
 - **OSINT ceiling**: `Public-facing press releases + policy papers`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 ### Northern Ireland Assembly (7 parties)
@@ -287,7 +287,7 @@ spec).
 - **Jurisdiction**: `ni_assembly`
 - **OSINT ceiling**: `Public-facing press releases + policy papers`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 #### sinn_fein_ni — Sinn Féin (NI)
@@ -300,7 +300,7 @@ spec).
 - **Jurisdiction**: `ni_assembly`
 - **OSINT ceiling**: `Public-facing press releases + policy papers; Irish-language summaries preserved verbatim`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 #### alliance_ni — Alliance Party
@@ -313,7 +313,7 @@ spec).
 - **Jurisdiction**: `ni_assembly`
 - **OSINT ceiling**: `Public-facing press releases + policy papers`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 #### uup — Ulster Unionist Party
@@ -326,7 +326,7 @@ spec).
 - **Jurisdiction**: `ni_assembly`
 - **OSINT ceiling**: `Public-facing press releases + policy papers`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 #### sdlp — Social Democratic and Labour Party
@@ -339,7 +339,7 @@ spec).
 - **Jurisdiction**: `ni_assembly`
 - **OSINT ceiling**: `Public-facing press releases + policy papers; Irish-language summaries preserved verbatim`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 #### tuv_ni — Traditional Unionist Voice
@@ -352,7 +352,7 @@ spec).
 - **Jurisdiction**: `ni_assembly`
 - **OSINT ceiling**: `Public-facing press releases + policy papers`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 #### pbp_ni — People Before Profit (NI)
@@ -365,7 +365,7 @@ spec).
 - **Jurisdiction**: `ni_assembly`
 - **OSINT ceiling**: `Public-facing press releases + policy papers`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 ### Wales Senedd (4 parties — Plaid Cymru already counted above)
@@ -380,7 +380,7 @@ spec).
 - **Jurisdiction**: `wales_senedd`
 - **OSINT ceiling**: `Public-facing press releases + policy papers; Welsh-language summaries preserved verbatim`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 #### conservative_wales — Welsh Conservatives
@@ -393,7 +393,7 @@ spec).
 - **Jurisdiction**: `wales_senedd`
 - **OSINT ceiling**: `Public-facing press releases + policy papers; Welsh-language summaries preserved verbatim`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 #### liberal_democrats_wales — Welsh Liberal Democrats
@@ -406,7 +406,7 @@ spec).
 - **Jurisdiction**: `wales_senedd`
 - **OSINT ceiling**: `Public-facing press releases + policy papers; Welsh-language summaries preserved verbatim`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 #### plaid_cymru_senedd — Plaid Cymru (Senedd)
@@ -419,7 +419,7 @@ spec).
 - **Jurisdiction**: `wales_senedd`
 - **OSINT ceiling**: `Public-facing press releases + policy papers; Welsh-language summaries preserved verbatim`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 ### Scotland Holyrood (5 parties — SNP already counted above)
@@ -434,7 +434,7 @@ spec).
 - **Jurisdiction**: `scotland_holyrood`
 - **OSINT ceiling**: `Public-facing press releases + policy papers`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 #### scottish_conservatives — Scottish Conservatives
@@ -447,7 +447,7 @@ spec).
 - **Jurisdiction**: `scotland_holyrood`
 - **OSINT ceiling**: `Public-facing press releases + policy papers`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 #### scottish_liberal_democrats — Scottish Liberal Democrats
@@ -460,7 +460,7 @@ spec).
 - **Jurisdiction**: `scotland_holyrood`
 - **OSINT ceiling**: `Public-facing press releases + policy papers`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 #### scottish_greens — Scottish Greens
@@ -473,7 +473,7 @@ spec).
 - **Jurisdiction**: `scotland_holyrood`
 - **OSINT ceiling**: `Public-facing press releases + policy papers`
 - **Gaps**: Internal party communications / membership data excluded
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 ### Crown Dependencies (3 parties)
@@ -489,7 +489,7 @@ spec).
 - **OSINT ceiling**: `Public-facing party press releases; the Jersey OSINT allowlist covers the 3 active parties (Reform Jersey, Jersey Liberal Conservatives, etc.)`
 - **Gaps**: Per-party press releases are aggregated at the Jersey
   government level (no per-party DLT source yet)
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 #### guernsey_party — Guernsey (active parties)
@@ -503,7 +503,7 @@ spec).
 - **OSINT ceiling**: `Public-facing party press releases`
 - **Gaps**: Per-party press releases are aggregated at the Guernsey
   government level (no per-party DLT source yet)
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 #### iom_party — Isle of Man (active parties)
@@ -517,7 +517,7 @@ spec).
 - **OSINT ceiling**: `Public-facing party press releases`
 - **Gaps**: Per-party press releases are aggregated at the IoM
   government level (no per-party DLT source yet)
-- **BAML function**: `ExtractPartyPressRelease`
+- **Pydantic v2 + HF Transformers function**: `ExtractPartyPressRelease`
 - **Milestone gate**: `reform-uk-pilot-workflow`
 
 ## Cross-references
@@ -526,8 +526,8 @@ spec).
   [`openspec/specs/cianchosaint-political-party-pipeline/spec.md`](../../openspec/specs/cianchosaint-political-party-pipeline/spec.md)
 - The CocoIndex v1 App:
   [`cocoindex_flows/cianchosaint/source_policy_aggregator.py`](../../cocoindex_flows/cianchosaint/source_policy_aggregator.py)
-- The shared BAML extraction function:
-  [`baml_src/cianchosaint/processing/party.baml`](../../baml_src/cianchosaint/processing/party.baml)
+- The shared Pydantic v2 + HF Transformers extraction function:
+  [`schemas_src/cianchosaint/processing/party.py`](../../schemas_src/cianchosaint/processing/party.py)
 - The political parties cohort registry:
   [`dlt_sources/cianchosaint/political_parties/_registry.py`](../../dlt_sources/cianchosaint/political_parties/_registry.py)
 - The Reform UK pilot workflow spec:

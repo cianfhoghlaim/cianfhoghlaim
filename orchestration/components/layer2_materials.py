@@ -1,19 +1,19 @@
 """
-Layer 2 Materials Component — the canonical BAML extraction Component
+Layer 2 Materials Component — the canonical Pydantic v2 extraction Component
 (NEW for the 5-layer rewrite).
 
-Wraps one BAML extraction function as a partitioned Dagster asset with
+Wraps one Pydantic v2 extraction function as a partitioned Dagster asset with
 a partition-aware @asset_check. This is the Layer 2 factory that
-replaces the 33 per-subject BAML extraction asset modules.
+replaces the 33 per-subject Pydantic v2 extraction asset modules.
 
     Usage (from a YAML defs file):
 
     type: cianfhoghlaim.orchestration.components.CelticMaterialsComponent
     attributes:
-      baml_function: b.ExtractLeavingCertSyllabus
+      structured_function: b.ExtractLeavingCertSyllabus
       source_asset: 1_ingestion/curriculum/ie/education
       partition_strategy: by_cycle
-      asset_check_kind: baml_fidelity
+      asset_check_kind: structured_fidelity
       subject: mathematics
       language: en
 """
@@ -27,7 +27,7 @@ import dagster as dg
 from dagster.components import Component, ComponentLoadContext, Resolvable
 
 PartitionStrategy = Literal["by_cycle", "by_subject", "by_nation", "none"]
-AssetCheckKind = Literal["row_count", "baml_fidelity", "irish_fada", "lang_detect"]
+AssetCheckKind = Literal["row_count", "structured_fidelity", "irish_fada", "lang_detect"]
 
 
 @dataclass
@@ -41,11 +41,11 @@ class CelticMaterialsComponent(Component, Resolvable):
     had), so `dg.load_defs()` raised "Component is not resolvable from
     YAML, but attributes were provided."
 
-    Wraps one BAML extraction function as a partitioned Dagster asset
+    Wraps one Pydantic v2 extraction function as a partitioned Dagster asset
     with a partition-aware @asset_check. Emits 1 @asset + 1 @asset_check.
 
     Attributes:
-        baml_function: The BAML function to call (e.g.
+        structured_function: The Pydantic v2 function to call (e.g.
             "b.ExtractLeavingCertSyllabus"). Resolved at runtime.
         source_asset: The upstream L1 asset key prefix (e.g.
             "1_ingestion/curriculum/ie/education"). Drives the deps.
@@ -56,7 +56,7 @@ class CelticMaterialsComponent(Component, Resolvable):
             - "none": No partitioning (single partition)
         asset_check_kind: The kind of @asset_check to emit. One of:
             - "row_count": Asserts the extraction recovered >= 1 row
-            - "baml_fidelity": Asserts >= 95% fidelity vs the raw PDF
+            - "structured_fidelity": Asserts >= 95% fidelity vs the raw PDF
             - "irish_fada": Asserts Irish text preserves the síneadh fada
             - "lang_detect": Asserts the detected language matches the
               partition's expected language
@@ -70,8 +70,8 @@ class CelticMaterialsComponent(Component, Resolvable):
     # a dataclass cannot place a non-default field after a defaulted one.
     subject: str
     # Singular form (most files). Optional because 5 files use the plural
-    # form below instead — see `_resolved_baml_functions` / `_resolved_source_assets`.
-    baml_function: str | None = None
+    # form below instead — see `_resolved_structured_functions` / `_resolved_source_assets`.
+    structured_function: str | None = None
     source_asset: str | None = None
     partition_strategy: PartitionStrategy = "by_cycle"
     asset_check_kind: AssetCheckKind = "row_count"
@@ -80,17 +80,17 @@ class CelticMaterialsComponent(Component, Resolvable):
 
     # --- plural form ---
     # `2_materials/{ie_law,eu_multilingual,...}/defs.yaml` describe ONE subject
-    # extracted by SEVERAL BAML functions from SEVERAL upstream assets. The
+    # extracted by SEVERAL Pydantic v2 functions from SEVERAL upstream assets. The
     # component still emits one asset per subject; the plural lists become the
     # full dep set and are recorded in metadata. Supply either the singular
     # pair or these lists, not both.
-    baml_functions: list[str] = field(default_factory=list)
+    structured_functions: list[str] = field(default_factory=list)
     source_assets: list[str] = field(default_factory=list)
-    auxiliary_baml_functions: list[str] = field(default_factory=list)
+    auxiliary_structured_functions: list[str] = field(default_factory=list)
     # The 6 `2_materials/grading/<subject>/defs.yaml` files pair a grading
     # function with an explain function (e.g. `b.GradeChemistryResponse` +
     # `b.ExplainChemistryMarkingScheme`). Surfaced in asset metadata.
-    baml_explain_function: str | None = None
+    structured_explain_function: str | None = None
 
     # --- behavioural ---
     automation: Literal["eager", "on_cron"] | None = None
@@ -102,15 +102,15 @@ class CelticMaterialsComponent(Component, Resolvable):
     cross_source_linkage: dict[str, Any] = field(default_factory=dict)
     metadata: dict[str, Any] = field(default_factory=dict)
 
-    def _resolved_baml_functions(self) -> list[str]:
-        """Normalise the singular/plural BAML function forms to one list."""
-        if self.baml_functions:
-            return list(self.baml_functions)
-        if self.baml_function:
-            return [self.baml_function]
+    def _resolved_structured_functions(self) -> list[str]:
+        """Normalise the singular/plural Pydantic v2 function forms to one list."""
+        if self.structured_functions:
+            return list(self.structured_functions)
+        if self.structured_function:
+            return [self.structured_function]
         raise ValueError(
             f"CelticMaterialsComponent[{self.subject}] needs either "
-            "`baml_function` or a non-empty `baml_functions` list."
+            "`structured_function` or a non-empty `structured_functions` list."
         )
 
     def _resolved_source_assets(self) -> list[str]:
@@ -132,15 +132,15 @@ class CelticMaterialsComponent(Component, Resolvable):
 
         # `subject` alone is not a unique identity: the 6
         # `2_materials/grading/<subject>/defs.yaml` files and the
-        # `2_materials/baml_extraction/leaving_cert_<subject>/defs.yaml` files
+        # `2_materials/structured_extraction/leaving_cert_<subject>/defs.yaml` files
         # both declare e.g. `subject: gaeilge`, so naming purely by subject
-        # produced `Duplicate asset key: gaeilge_baml_extraction`.
+        # produced `Duplicate asset key: gaeilge_structured_extraction`.
         #
         # A grading component is distinguished by carrying a
-        # `baml_explain_function` (grade + explain-the-marking-scheme); use
+        # `structured_explain_function` (grade + explain-the-marking-scheme); use
         # that to give it its own asset and group. Extraction components keep
         # their existing names, so no established asset key changes.
-        kind = "grading" if self.baml_explain_function else "baml_extraction"
+        kind = "grading" if self.structured_explain_function else "structured_extraction"
         group_name = f"2_materials_{kind}_{self.subject}"
         asset_name = f"{self.subject}_{kind}"
         partitions_def = self._resolve_partitions(ireland_curriculum_partitions)
@@ -154,15 +154,15 @@ class CelticMaterialsComponent(Component, Resolvable):
         else:
             automation_condition = dg.AutomationCondition.on_cron(self.automation_cron)
 
-        baml_functions = self._resolved_baml_functions()
+        structured_functions = self._resolved_structured_functions()
         source_assets = self._resolved_source_assets()
 
         @dg.asset(
             name=asset_name,
             group_name=group_name,
-            compute_kind="baml",
+            compute_kind="structured",
             description=(
-                f"L2 BAML extraction: {', '.join(baml_functions)} on "
+                f"L2 Pydantic v2 extraction: {', '.join(structured_functions)} on "
                 f"{', '.join(source_assets)} (subject={self.subject})"
             ),
             partitions_def=partitions_def,
@@ -174,7 +174,7 @@ class CelticMaterialsComponent(Component, Resolvable):
             # single-name validation.
             deps=[dg.AssetDep(dg.AssetKey(s.split("/"))) for s in source_assets],
         )
-        def _baml_asset(
+        def _structured_asset(
             context: dg.AssetExecutionContext,
         ) -> dg.MaterializeResult:
             from meaisinfhoghlaim.document_factory.ducklake_extractor import (
@@ -198,27 +198,27 @@ class CelticMaterialsComponent(Component, Resolvable):
                 if any(tok in joined_sources for tok in ("defence", "polic", "road_safety"))
                 else "cianfhoghlaim"
             )
-            primary_baml_fn = baml_functions[0] if baml_functions else None
+            primary_structured_fn = structured_functions[0] if structured_functions else None
 
-            # Verify declared BAML functions against generated baml_client
+            # Verify declared Pydantic v2 functions against generated structured_client
             resolved_fns: list[str] = []
             missing_fns: list[str] = []
             try:
-                from baml_client.sync_client import b as b_sync
+                from schemas_src import extractors as b_sync
 
-                for fn_ref in baml_functions:
+                for fn_ref in structured_functions:
                     fn_name = fn_ref.removeprefix("b.").strip()
                     if hasattr(b_sync, fn_name):
                         resolved_fns.append(fn_name)
                     else:
                         missing_fns.append(fn_name)
             except Exception as exc:
-                context.log.warning(f"baml_client import degraded: {exc}")
+                context.log.warning(f"structured_client import degraded: {exc}")
 
             extraction_summary = extract_documents_to_ducklake(
                 iso_slug=iso_slug,
                 domain_schema=domain_schema,
-                baml_function=primary_baml_fn if resolved_fns else None,
+                structured_function=primary_structured_fn if resolved_fns else None,
                 subject=self.subject,
                 limit=5,
             )
@@ -229,9 +229,9 @@ class CelticMaterialsComponent(Component, Resolvable):
                 f"{extraction_summary['output_table']}"
             )
             result_metadata: dict[str, Any] = {
-                "baml_functions": baml_functions,
-                "resolved_baml_functions": resolved_fns,
-                "missing_baml_functions": missing_fns,
+                "structured_functions": structured_functions,
+                "resolved_structured_functions": resolved_fns,
+                "missing_structured_functions": missing_fns,
                 "source_assets": source_assets,
                 "subject": self.subject,
                 "language": self.language,
@@ -244,11 +244,11 @@ class CelticMaterialsComponent(Component, Resolvable):
                 "total_chars": extraction_summary["total_chars"],
                 "total_fadas": extraction_summary["total_fadas"],
                 "output_table": self.output_table or extraction_summary["output_table"],
-                "baml_statuses": extraction_summary["baml_statuses"],
+                "structured_statuses": extraction_summary["structured_statuses"],
             }
             for key, value in (
-                ("auxiliary_baml_functions", self.auxiliary_baml_functions),
-                ("baml_explain_function", self.baml_explain_function),
+                ("auxiliary_structured_functions", self.auxiliary_structured_functions),
+                ("structured_explain_function", self.structured_explain_function),
                 ("validators", self.validators),
                 ("privacy_gate", self.privacy_gate),
                 ("cross_source_linkage", self.cross_source_linkage),
@@ -260,14 +260,14 @@ class CelticMaterialsComponent(Component, Resolvable):
             return dg.MaterializeResult(metadata=result_metadata)
 
         @dg.asset_check(
-            asset=_baml_asset,
+            asset=_structured_asset,
             description=(
                 f"Partition-aware {self.asset_check_kind} check for "
-                f"{self.subject} BAML extraction"
+                f"{self.subject} Pydantic v2 extraction"
             ),
             partitions_def=partitions_def,
         )
-        def _baml_check(
+        def _structured_check(
             context: dg.AssetCheckExecutionContext,
         ) -> dg.AssetCheckResult:
             from cianfhoghlaim.dlt_common import lakehouse_connection
@@ -327,7 +327,7 @@ class CelticMaterialsComponent(Component, Resolvable):
             elif self.asset_check_kind == "irish_fada":
                 needs_fada = self.language == "ga" or "gaeilge" in self.subject.lower()
                 passed = row_count >= 1 and (total_fadas > 0 if needs_fada else True)
-            elif self.asset_check_kind == "baml_fidelity":
+            elif self.asset_check_kind == "structured_fidelity":
                 passed = row_count >= 1 and avg_chars >= 100.0
             else:  # lang_detect
                 passed = row_count >= 1 and total_chars > 0
@@ -335,7 +335,7 @@ class CelticMaterialsComponent(Component, Resolvable):
             return dg.AssetCheckResult(
                 passed=passed,
                 metadata={
-                    "baml_function": self.baml_function or ",".join(baml_functions),
+                    "structured_function": self.structured_function or ",".join(structured_functions),
                     "subject": self.subject,
                     "partition_key": partition_key,
                     "check_kind": self.asset_check_kind,
@@ -346,7 +346,7 @@ class CelticMaterialsComponent(Component, Resolvable):
                 },
             )
 
-        return dg.Definitions(assets=[_baml_asset], asset_checks=[_baml_check])
+        return dg.Definitions(assets=[_structured_asset], asset_checks=[_structured_check])
 
     def _resolve_partitions(self, default_partitions) -> Any:
         """Translate the partition_strategy into a Dagster PartitionsDefinition."""

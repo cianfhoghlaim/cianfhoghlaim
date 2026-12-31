@@ -16,11 +16,11 @@
 
 `cianchosaint-langfuse-prompt-management` is the canonical Langfuse v3 prompt management capability for the cianchosaint platform. It provides:
 
-1. **Versioned prompts** — every BAML extraction function's prompt is stored in Langfuse with semantic versioning + labels (`staging`, `production`, etc.)
+1. **Versioned prompts** — every Pydantic v2 + HF Transformers extraction function's prompt is stored in Langfuse with semantic versioning + labels (`staging`, `production`, etc.)
 2. **A/B testing** — the `tag_experiment()` helper tags Langfuse traces with experiment markers + variant labels
 3. **RAGAS score reporting** — the `report_ragas_scores()` helper records per-extraction RAGAS metrics (faithfulness, answer-relevancy, context-recall, context-precision) to the Langfuse scores API
-4. **Graceful fallback** — when Langfuse is unavailable (circuit-breaker open, credentials missing, network failure), the resolver falls back to the inline BAML prompt
-5. **Bulk sync** — the `scripts/sync_langfuse_prompts.py` script reads every canonical BAML prompt + bulk-pushes to Langfuse
+4. **Graceful fallback** — when Langfuse is unavailable (circuit-breaker open, credentials missing, network failure), the resolver falls back to the inline Pydantic v2 + HF Transformers prompt
+5. **Bulk sync** — the `scripts/sync_langfuse_prompts.py` script reads every canonical Pydantic v2 + HF Transformers prompt + bulk-pushes to Langfuse
 
 This capability was the load-bearing foundation for the Garda self-hosted prompt development workflow that the user explicitly requested:
 
@@ -30,9 +30,9 @@ This capability was the load-bearing foundation for the Garda self-hosted prompt
 
 ## 2. The 3 load-bearing modules
 
-### 2.1 `baml_src/_shared/langfuse_prompt_resolver.py` — the resolver
+### 2.1 `schemas_src/_shared/langfuse_prompt_resolver.py` — the resolver
 
-The `LangfusePromptResolver` class is the canonical entrypoint for every BAML function. It:
+The `LangfusePromptResolver` class is the canonical entrypoint for every Pydantic v2 + HF Transformers function. It:
 
 - Loads the Langfuse SDK lazily (defer import errors to runtime)
 - Maintains a per-prompt 3-strike circuit-breaker (60s reset)
@@ -40,7 +40,7 @@ The `LangfusePromptResolver` class is the canonical entrypoint for every BAML fu
 - Records every resolution as a Langfuse span (when available)
 
 ```python
-from baml_src._shared.langfuse_prompt_resolver import get_default_resolver
+from schemas_src._shared.langfuse_prompt_resolver import get_default_resolver
 
 resolver = get_default_resolver()
 hit = resolver.resolve("extract_isc_report", variables={"input": "..."})
@@ -49,7 +49,7 @@ print(hit.prompt_text, hit.fallback_used, hit.prompt_version)
 
 The `get_default_resolver()` singleton is the canonical instance. Re-initialise the resolver if the Langfuse env vars change at runtime.
 
-### 2.2 `baml_src/_shared/langfuse_client.py` — the client wrapper
+### 2.2 `schemas_src/_shared/langfuse_client.py` — the client wrapper
 
 The thin wrapper around the Langfuse Python SDK v4 that:
 
@@ -59,7 +59,7 @@ The thin wrapper around the Langfuse Python SDK v4 that:
 - Provides `health_check()` for CI smoke gates
 
 ```python
-from baml_src._shared.langfuse_client import (
+from schemas_src._shared.langfuse_client import (
     get_langfuse_client,
     report_ragas_scores,
     tag_experiment,
@@ -78,7 +78,7 @@ reported = report_ragas_scores(
 
 ### 2.3 `scripts/sync_langfuse_prompts.py` — the bulk sync script
 
-Bulk-pushes every canonical prompt from `baml_src/**/*.baml` → Langfuse. Usage:
+Bulk-pushes every canonical prompt from `schemas_src/**/*.py` → Langfuse. Usage:
 
 ```bash
 # Show what would be pushed (no live write)
@@ -94,7 +94,7 @@ python3 scripts/sync_langfuse_prompts.py --list
 python3 scripts/sync_langfuse_prompts.py --promote extract_isc_report 3
 ```
 
-The 13-entry `CANONICAL_PROMPTS` registry is the durable source of truth. Every entry maps a `prompt_name` → `{file, baml_function, description}`. The script uses the regex-based `extract_baml_prompt_text()` helper to pull the inline `prompt #"..."` block from each `.baml` file at sync time.
+The 13-entry `CANONICAL_PROMPTS` registry is the durable source of truth. Every entry maps a `prompt_name` → `{file, extractor_function, description}`. The script uses the regex-based `extract_structured_prompt_text()` helper to pull the inline `prompt #"..."` block from each `.py` file at sync time.
 
 ---
 
@@ -104,7 +104,7 @@ The resolver implements the same graceful-fallback pattern as the [4-tier provid
 
 ```
 Tier 1 (PRIMARY)  Langfuse SDK (live fetch + compile + RAGAS score reporting)
-Tier 2            Inline BAML fallback (the prompt as-authored in the .baml file)
+Tier 2            Inline Pydantic v2 + HF Transformers fallback (the prompt as-authored in the .py file)
 Tier 3            Inline fallback registered via `register_inline_fallback()`
 Tier 4 (LAST)     [MISSING_PROMPT_FALLBACK] marker (returned when no inline exists)
 ```
@@ -118,10 +118,10 @@ The circuit-breaker transitions to `is_open=True` after 3 consecutive failures a
 The 7 thematic cohorts are the canonical scope of the prompt management capability. Every cohort has:
 
 - A canonical `prompt_name` in `CANONICAL_PROMPT_NAMES`
-- A canonical BAML function in `baml_src/cianchosaint/politics/bipp_v2/<cohort>.baml`
+- A canonical Pydantic v2 + HF Transformers function in `schemas_src/cianchosaint/politics/bipp_v2/<cohort>.py`
 - A `resolver "langfuse"` directive + `resolver_args { prompt_name "..." }`
 
-| Cohort | Prompt name | BAML function |
+| Cohort | Prompt name | Pydantic v2 + HF Transformers function |
 |---|---|---|
 | ROI political accountability | `extract_roi_political_dossier` | `ExtractRoiPoliticalAccountabilityDossier` |
 | NI political accountability | `extract_ni_political_dossier` | `ExtractNiPoliticalAccountabilityDossier` |
@@ -141,7 +141,7 @@ See [`./prompt-catalogue.md`](./prompt-catalogue.md) for the full list (≥ 20 e
 |---|---|
 | `mise run cianchosaint:langfuse:smoke` | Run the 58 Langfuse smoke tests (4 test files at `tests/langfuse/`) |
 | `mise run cianchosaint:langfuse:lint` | Run `ruff check` + `mypy` on `langfuse_client.py` + `langfuse_prompt_resolver.py` + `sync_langfuse_prompts.py` |
-| `mise run cianchosaint:langfuse:audit` | Verify every one of the 7 thematic cohort BAML files declares `resolver "langfuse"` + a canonical `prompt_name` |
+| `mise run cianchosaint:langfuse:audit` | Verify every one of the 7 thematic cohort Pydantic v2 + HF Transformers files declares `resolver "langfuse"` + a canonical `prompt_name` |
 | `mise run cianchosaint:langfuse:doc` | Regenerate the prompt catalogue (`docs/cianchosaint/prompt-catalogue.md`) |
 
 ---
@@ -151,9 +151,9 @@ See [`./prompt-catalogue.md`](./prompt-catalogue.md) for the full list (≥ 20 e
 | Test file | What it verifies |
 |---|---|
 | `tests/langfuse/test_langfuse_client.py` | The `LangfuseConfig` reads env vars + the `health_check()` returns the canonical `{status: "not_configured", ...}` surface in CI mode + the RAGAS metrics are populated + the `report_ragas_scores()` + `tag_experiment()` helpers tolerate the no-credentials case |
-| `tests/langfuse/test_langfuse_prompt_resolver.py` | The resolver returns a `LangfusePromptHit` with `fallback_used=True` when not configured + the 3-strike circuit-breaker opens + closes correctly + `register_inline_fallback()` stores + retrieves prompts + the canonical 20+ prompt names cover every BAML function |
-| `tests/langfuse/test_langfuse_prompt_management.py` | The sync script's `CANONICAL_PROMPTS` registry has the 13 canonical entries + the regex-based `extract_baml_prompt_text()` helper extracts inline BAML prompts (incl. multi-arg signatures) + the `push_prompt()` + `list_prompts()` + `promote_prompt()` flows work end-to-end against a stub client |
-| `tests/langfuse/test_langfuse_agent_integration.py` | Every cianchosaint BAML extraction function in the 7 thematic cohorts declares `resolver "langfuse"` + a `resolver_args { prompt_name "<canonical>" }` + the sync registry + the resolver registry agree on at least 7 prompt names + the end-to-end inline-fallback path resolves cleanly |
+| `tests/langfuse/test_langfuse_prompt_resolver.py` | The resolver returns a `LangfusePromptHit` with `fallback_used=True` when not configured + the 3-strike circuit-breaker opens + closes correctly + `register_inline_fallback()` stores + retrieves prompts + the canonical 20+ prompt names cover every Pydantic v2 + HF Transformers function |
+| `tests/langfuse/test_langfuse_prompt_management.py` | The sync script's `CANONICAL_PROMPTS` registry has the 13 canonical entries + the regex-based `extract_structured_prompt_text()` helper extracts inline Pydantic v2 + HF Transformers prompts (incl. multi-arg signatures) + the `push_prompt()` + `list_prompts()` + `promote_prompt()` flows work end-to-end against a stub client |
+| `tests/langfuse/test_langfuse_agent_integration.py` | Every cianchosaint Pydantic v2 + HF Transformers extraction function in the 7 thematic cohorts declares `resolver "langfuse"` + a `resolver_args { prompt_name "<canonical>" }` + the sync registry + the resolver registry agree on at least 7 prompt names + the end-to-end inline-fallback path resolves cleanly |
 
 ---
 
@@ -161,7 +161,7 @@ See [`./prompt-catalogue.md`](./prompt-catalogue.md) for the full list (≥ 20 e
 
 The `.github/workflows/langfuse-prompt-management.yml` workflow runs the 4 smoke tests on every PR that touches:
 
-- `baml_src/_shared/langfuse_*.py`
+- `schemas_src/_shared/langfuse_*.py`
 - `scripts/sync_langfuse_prompts.py`
 - `tests/langfuse/**`
 - `mise.toml`
@@ -173,10 +173,10 @@ This is the CI gate for the cianchosaint agent fleet's Langfuse prompt-managemen
 
 ## 8. Per-extraction RAGAS score reporting (the Garda analytics loop)
 
-The `report_ragas_scores()` helper is the load-bearing primitive for the Garda self-hosted prompt development workflow. After every BAML extraction function completes, the Garda analyst (or the cianchosaint orchestration) calls:
+The `report_ragas_scores()` helper is the load-bearing primitive for the Garda self-hosted prompt development workflow. After every Pydantic v2 + HF Transformers extraction function completes, the Garda analyst (or the cianchosaint orchestration) calls:
 
 ```python
-from baml_src._shared.langfuse_client import report_ragas_scores
+from schemas_src._shared.langfuse_client import report_ragas_scores
 
 # `trace_id` is the Langfuse trace ID for the extraction call.
 reported = report_ragas_scores(
@@ -207,11 +207,11 @@ The canonical RAGAS metrics tracked are (per `RAGAS_METRICS`):
 
 ## 9. Out of scope (follow-up changes)
 
-- The actual 7 BIPP v2 BAML extraction schemas (follow-up `cianchosaint-bipp-v2-baml-v1`)
+- The actual 7 BIPP v2 Pydantic v2 + HF Transformers extraction schemas (follow-up `cianchosaint-bipp-v2-structured-v1`)
 - The RAGAS eval pipeline (follow-up `cianchosaint-ragas-eval-pipeline-v1`)
 - The Langfuse observability dashboard web app (follow-up `cianchosaint-langfuse-dashboard-v1`)
 - The closed-loop Garda self-improvement workflow (follow-up `cianchosaint-garda-prompt-workflow-v1`)
-- Retrofitting the existing inline BAML prompts to use the resolver (deferred — the resolver supports both inline + Langfuse modes; retrofitting is a per-cohort decision)
+- Retrofitting the existing inline Pydantic v2 + HF Transformers prompts to use the resolver (deferred — the resolver supports both inline + Langfuse modes; retrofitting is a per-cohort decision)
 
 ---
 
@@ -226,7 +226,7 @@ mise run cianchosaint:langfuse:audit  # 6 passed (cohort coverage + sync registr
 mise run cianchosaint:langfuse:lint   # ruff + mypy on the 3 Langfuse modules
 
 python3 -c "
-from baml_src._shared.langfuse_prompt_resolver import get_default_resolver
+from schemas_src._shared.langfuse_prompt_resolver import get_default_resolver
 r = get_default_resolver()
 print(r.health_check())
 "

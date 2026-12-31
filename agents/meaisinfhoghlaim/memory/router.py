@@ -8,7 +8,7 @@ then selects the right backend:
   `Graphiti` (bi-temporal knowledge graph)
 - **Vector** ("What's the relevant chunk for this code query?") →
   `LanceDB` (HNSW)
-- **Graph** ("How does BAML ExtractCurriculumSyllabus relate to
+- **Graph** ("How does Pydantic v2 ExtractCurriculumSyllabus relate to
   CocoIndex _lifespan.py?") → `Cognee` (cross-doc graph)
 - **Hybrid** (default) → all 3 backends, merged + RRF-ranked
 """

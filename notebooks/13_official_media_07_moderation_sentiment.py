@@ -345,12 +345,12 @@ def _tab_layout(mo, sentiment_df, alt, pd):
         ]
     )
 
-    # --- Tab 4: BAML extractor -----------------------------------------
-    baml_result: dict = {"status": "skipped", "reason": "no candidate available"}
+    # --- Tab 4: Pydantic v2 extractor -----------------------------------------
+    structured_result: dict = {"status": "skipped", "reason": "no candidate available"}
     decision_obj = None
     target_username = None
     try:
-        from baml_client import b
+        from schemas_src import extractors as b
 
         if len(_sentiment_df) > 0:
             target_username = (
@@ -365,7 +365,7 @@ def _tab_layout(mo, sentiment_df, alt, pd):
                 ),
                 ig_external_url="https://www.gov.uk",
             )
-            baml_result = {
+            structured_result = {
                 "status": "ok",
                 "ig_username": target_username,
                 "is_official_media": decision_obj.is_official_media,
@@ -374,11 +374,11 @@ def _tab_layout(mo, sentiment_df, alt, pd):
                 "reason": decision_obj.reason,
             }
     except Exception as exc:  # noqa: BLE001
-        baml_result = {"status": "failed", "error": str(exc)[:200]}
+        structured_result = {"status": "failed", "error": str(exc)[:200]}
     tab4 = mo.vstack(
         [
-            mo.md("### BAML extractor sample"),
-            mo.md(f"```json\n{baml_result!s}\n```"),
+            mo.md("### Pydantic v2 extractor sample"),
+            mo.md(f"```json\n{structured_result!s}\n```"),
         ]
     )
 
@@ -388,12 +388,12 @@ def _tab_layout(mo, sentiment_df, alt, pd):
             "Sentiment over time": tab1,
             "Moderation flags": tab2,
             "Sentiment by category": tab3,
-            "BAML extractor": tab4,
+            "Pydantic v2 extractor": tab4,
         }
     )
     tabs
     return (
-        baml_result,
+        structured_result,
         by_cat,
         daily,
         decision_obj,
@@ -428,7 +428,7 @@ def _(mo):
         must render correctly on both narrow (mobile) and wide
         (desktop) viewports. The 4 tabs map to the 4 panels:
         sentiment over time, moderation flags, sentiment by
-        category, and the BAML extractor.
+        category, and the Pydantic v2 extractor.
 
         See ``openspec/specs/official-media-marimo/spec.md`` (R5) for
         the Streamlit-compatible layout contract and

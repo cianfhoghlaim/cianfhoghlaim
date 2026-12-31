@@ -17,7 +17,7 @@ This file reads the canonical registry
     language (en) = 70 cohorts
 
 The Irish-medium (Gaeltacht) overlay is flagged via the language field
-and can be loaded separately via the `baml_function` field of the
+and can be loaded separately via the `structured_function` field of the
 registry.
 
 ## Cianfhoghlaim patterns used

@@ -15,7 +15,7 @@ _wire = build_wire(
     ncca_subject="marking_grader",
     module_slug="marking_grader",
     display_name="Marking Grader",
-    baml_prefix="MarkGrade",
+    schema_prefix="MarkGrade",
     langfuse_trace_name="agent.marking_grader.<verb>",
     cognee_dataset="cianfhoghlaim_marking_grader",
     letta_agent_id="cianfhoghlaim-marking-grader-agent",
@@ -31,7 +31,7 @@ marking_grader_agent = LlmAgent(
         "Adaptive Marking Grader. Student uploads answer + "
         "marking scheme → instant grade + feedback. Supports the "
         "6 canonical jurisdictions {NCCA, AQA, SQA, WJEC, CCEA, IoM}. "
-        "Uses the OCR Router + BAML ScoreMarkingScheme + BAML "
+        "Uses the OCR Router + Pydantic v2 ScoreMarkingScheme + Pydantic v2 "
         "GenerateFeedback."
     ),
     instruction=(

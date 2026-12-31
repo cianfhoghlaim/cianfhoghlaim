@@ -14,7 +14,7 @@ ADDED Requirements in
 
 Production v2 wiring will replace the cache-only read path with a
 Firecrawl-crawl of the CCEA qualification finder
-(``https://ccea.org.uk/``), the BAML
+(``https://ccea.org.uk/``), the Pydantic v2
 ``ExtractCurriculumSpec`` function, and the partition pattern
 ``MultiPartitionsDefinition(cycle=["gcse", "a_level"], subject, language=["en", "ga"])``.
 

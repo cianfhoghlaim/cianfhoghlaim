@@ -8,7 +8,7 @@
 #
 # Per the openspec/changes/2026-08-26-cianchosaint-ic-ui-kit-integration-v1/
 # specs/cianchosaint-ic-ui-kit-integration/spec.md Requirement: The TRL
-# assessment BAML function + the trl_assess.py script.
+# assessment Pydantic v2 function + the trl_assess.py script.
 #
 # The script computes a heuristic TRL assessment (current_trl +
 # target_trl + gap_analysis + evidence + recommendation) by inspecting
@@ -18,8 +18,8 @@
 #   - specs/<spec-name>/spec.md (the ADDED Requirements + Scenarios)
 #   - the existence of any committed implementation files
 #
-# Optionally invokes the BAML ExtractTRLAssessment function (when the
-# baml CLI is available + the function is compiled) to produce a more
+# Optionally invokes the Pydantic v2 ExtractTRLAssessment function (when the
+# structured CLI is available + the function is compiled) to produce a more
 # thorough LLM-driven assessment; otherwise falls back to the heuristic.
 #
 # Exits 0 on success, 1 on any violation (e.g. a change with current_trl
@@ -59,7 +59,7 @@ TRL_DEFINITIONS: dict[int, str] = {
     9: "actual technology qualified through successful mission operations.",
 }
 
-# Heuristic TRL rules — per the conservative posture of the BAML
+# Heuristic TRL rules — per the conservative posture of the Pydantic v2
 # ExtractTRLAssessment prompt + per the UKRI / STFC definition for TRL 1.
 
 HEURISTIC_CURRENT_TRL_BY_ARTEFACT = [
@@ -136,7 +136,7 @@ def detect_implementation(change_dir: Path, spec_change_dirs: list[Path]) -> tup
         current_trl = max(current_trl, 4)
 
     # Look for committed implementation files referenced in the spec
-    # deltas. The heuristic counts any committed .py / .ts / .baml file
+    # deltas. The heuristic counts any committed .py / .ts / .py file
     # added by the change as a TRL 5 trigger. (More sophisticated
     # detection would inspect the git log for the change-id pattern.)
     for spec_dir in spec_change_dirs:

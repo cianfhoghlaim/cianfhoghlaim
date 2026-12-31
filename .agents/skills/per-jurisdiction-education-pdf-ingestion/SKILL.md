@@ -1,6 +1,6 @@
 ---
 name: per-jurisdiction-education-pdf-ingestion
-description: "The 5-step pattern for ingesting official education system documentation for each of the 8 British Isles subnations (IE + EN + WL + NI + IM + JE + GG + SC) and 7 vernacular languages (Welsh + Scottish Gaelic + Breton + Cornish + Manx + Channel Islands French × 2 + Ulster Scots). Use when extending the BIEP pattern to a new jurisdiction, adding a new subject's PDF extraction, or wiring a new BAML extractor + DLT source + CocoIndex embedding + Convex table. The 5 steps are: (1) raw PDF source via USE_LOCAL_SCRAPES=true cache / Crawl4AI 0.9.6 / OssBrowserRouter (Firecrawl MCP optional fallback only if USE_FIRECRAWL_FALLBACK=1), (2) DLT source with @dlt.resource, (3) BAML extractor with client Primary, (4) CocoIndex embedding factory with BGE-M3 embedder, (5) Convex table + A2UI surface. Always bilingual EN + GA per operator direction. Triggers: 'per-jurisdiction', '5-step pattern', 'NCCE pattern', 'subject extraction', 'British Isles education', 'BAML extractor', 'DLT source', 'CocoIndex factory', 'Convex table'."
+description: "The 5-step pattern for ingesting official education system documentation for each of the 8 British Isles subnations (IE + EN + WL + NI + IM + JE + GG + SC) and 7 vernacular languages (Welsh + Scottish Gaelic + Breton + Cornish + Manx + Channel Islands French × 2 + Ulster Scots). Use when extending the BIEP pattern to a new jurisdiction, adding a new subject's PDF extraction, or wiring a new Pydantic v2 + HF Transformers extractor + DLT source + CocoIndex embedding + Convex table. The 5 steps are: (1) raw PDF source via USE_LOCAL_SCRAPES=true cache / Crawl4AI 0.9.6 / OssBrowserRouter (Firecrawl MCP optional fallback only if USE_FIRECRAWL_FALLBACK=1), (2) DLT source with @dlt.resource, (3) Pydantic v2 + HF Transformers extractor with client Primary, (4) CocoIndex embedding factory with BGE-M3 embedder, (5) Convex table + A2UI surface. Always bilingual EN + GA per operator direction. Triggers: 'per-jurisdiction', '5-step pattern', 'NCCE pattern', 'subject extraction', 'British Isles education', 'Pydantic v2 + HF Transformers extractor', 'DLT source', 'CocoIndex factory', 'Convex table'."
 ---
 
 # Per-Jurisdiction Education PDF Ingestion — The 5-Step Pattern
@@ -31,9 +31,9 @@ applied to all 8 jurisdictions + 7 vernaculars.
 └──────────────────────┬──────────────────────────────────────────────┘
                        ▼
 ┌─────────────────────────────────────────────────────────────────────┐
-│ 3. BAML EXTRACTOR (client Primary)                                   │
-│    baml_src/british_isles/<jurisdiction>/education/                   │
-│      <jurisdiction>_extraction.baml                                  │
+│ 3. Pydantic v2 + HF Transformers EXTRACTOR (client Primary)                                   │
+│    schemas_src/british_isles/<jurisdiction>/education/                   │
+│      <jurisdiction>_extraction.py                                  │
 │    function Extract<Jurisdiction>SubjectSpec(                         │
 │      pdf_text: string, subject_slug: string,                         │
 │      stage: <Jurisdiction>Stage, source_url: string)                 │
@@ -69,7 +69,7 @@ checklist is:
 1. **Source PDFs** — scrape from the official education authority
    URL to `data/bi_ep/syllabi_raw/<jurisdiction>/<stage>/<subject>/`
 2. **DLT source** — `dlt_sources/education/<jurisdiction>/british_isles/<jurisdiction>_<stage>_source.py`
-3. **BAML extraction** — `baml_src/british_isles/<jurisdiction>/education/<jurisdiction>_extraction.baml`
+3. **Pydantic v2 + HF Transformers extraction** — `schemas_src/british_isles/<jurisdiction>/education/<jurisdiction>_extraction.py`
 4. **CocoIndex embedding** — extend `cocoindex_flows/biep_parity/<jurisdiction>_factory.py`
 5. **Convex persistence** — extend `web/apps/cianfhoghlaim-nua/convex/schema.ts`
 
@@ -94,7 +94,7 @@ checklist is:
 
 ## The 7 vernacular languages (Step 9)
 
-| Language | ISO | Sister-repo home | BAML extractor |
+| Language | ISO | Sister-repo home | Pydantic v2 + HF Transformers extractor |
 |---|---|---|---|
 | Welsh (Cymraeg) | cy | `ciancheiltis/` | `ExtractWelshSubjectSpec` |
 |Scottish Gaelic (Gàidhlig) | gd | `gemini_hackathon/` | `ExtractScottishGaelicSubjectSpec` |
@@ -108,10 +108,10 @@ checklist is:
 ## Anti-patterns
 
 - Do NOT use the old `dlt_sources.british_isles.<jurisdiction>.education.*` path — use the new `dlt_sources.education.<jurisdiction>.british_isles.education.*` (per the Step 1 DLT path drift fix)
-- Do NOT use `{{ input }}` in BAML prompt bodies — the renamed `{{ text }}` (per the Phase 0.5 BAML regeneration) is canonical
-- Do NOT use `catch_all` blocks — BAML 0.226.2 removed this directive (per the Phase 0.5 fix; 223 files stripped)
+- Do NOT use `{{ input }}` in Pydantic v2 + HF Transformers prompt bodies — the renamed `{{ text }}` (per the Phase 0.5 Pydantic v2 + HF Transformers regeneration) is canonical
+- Do NOT use `catch_all` blocks — Pydantic v2 + HF Transformers 0.226.2 removed this directive (per the Phase 0.5 fix; 223 files stripped)
 - Do NOT use `client_resource_fallback` — replaced with the canonical `options { }` block format
-- Do NOT use `prompt: string` as a function parameter — it's a reserved keyword in BAML 0.226.2+
+- Do NOT use `prompt: string` as a function parameter — it's a reserved keyword in Pydantic v2 + HF Transformers 0.226.2+
 
 ## See also
 
@@ -123,8 +123,8 @@ checklist is:
   — the 5-jurisdiction completion (Steps 4-8)
 - `openspec/changes/2026-09-01-cianfhoghlaim-nua-v7-vernaculars-v1/`
   — the 7 vernacular languages (Step 9)
-- `openspec/changes/2026-09-01-baml-regeneration-blocker-v1/` —
-  the BAML 0.226.2 parser fix (Step 0.5)
+- `openspec/changes/2026-09-01-structured-schema-regeneration-v1/` —
+  the Pydantic v2 + HF Transformers 0.226.2 parser fix (Step 0.5)
 - `openspec/changes/2026-09-01-dlt-path-drift-fix-v1/` — the
   Wave 1 DLT path fix (Step 1)
 - `openspec/plans/2026-09-01-cianfhoghlaim-nua-v6-era-v1.md` — the

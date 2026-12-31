@@ -6,7 +6,7 @@ change — this module provides the 11 per-tab overview helpers for the
 - `14_dev_env_tools_*.py` (6 sub-notebooks)
 - `15_observability_*.py` (3 sub-notebooks)
 - `25_dagster_sync_dashboard.py`
-- `26_baml_sync_dashboard.py`
+- `sync_health.py`
 - `27_stacks_sync_dashboard.py`
 - `28_dlt_sync_dashboard.py`
 - `29_agents_sync_dashboard.py`
@@ -19,7 +19,7 @@ The 11 sync layers (per the `knowledge-sync-loop` spec):
 - skills (.agents/skills/ validation)
 - mcp (14 MCP servers health)
 - dagster (Dagster asset sync)
-- baml (BAML schema sync)
+- structured (Pydantic v2 schema sync)
 - stacks (89 Docker Compose stacks)
 - agents (12-agent fleet sync)
 - notebooks (60+ marimo notebooks sync)
@@ -61,7 +61,7 @@ def cognee_sync_overview() -> str:
     `2026-08-24-dlt-sources-to-multi-repo-scaffold-v1` change Phase 0.8):
 
     1. `openspec_changes` — 78 cianfhoghlaim + 4 cwd openspec/changes/*/proposal.md
-    2. `baml_schemas` — 334 baml_src/**/*.baml
+    2. `structured_schemas` — 334 schemas_src/**/*.py
     3. `dagster_assets` — 89 orchestration/defs/**/*.py
     4. `agents` — 168 agents/**/*.py
     5. `dlt_sources` — 2173 dlt_sources/**/*.py
@@ -116,17 +116,17 @@ def dagster_sync_overview() -> str:
     """
 
 
-def baml_sync_overview() -> str:
-    """BAML sync overview."""
+def structured_sync_overview() -> str:
+    """Pydantic v2 sync overview."""
     return """
-    ## 📐 BAML Sync (Schema sync)
+    ## 📐 Pydantic v2 Sync (Schema sync)
 
-    The 838 BAML classes across 7 clusters + the 3 BIEPV3 clients. Verifies
-    every .baml file has the expected functions + clients.
+    The 838 Pydantic v2 classes across 7 clusters + the 3 BIEPV3 clients. Verifies
+    every .py file has the expected functions + clients.
 
-    Per the `baml-sync-loop` spec.
+    Per the `structured-sync-loop` spec.
 
-    Run `mise run sync:baml` to refresh.
+    Run `mise run sync:schemas` to refresh.
     """
 
 
@@ -194,7 +194,7 @@ SYNC_HEALTH_TABS = [
     ("Skills", skills_sync_overview),
     ("MCP", mcp_sync_overview),
     ("Dagster", dagster_sync_overview),
-    ("BAML", baml_sync_overview),
+    ("Pydantic v2", structured_sync_overview),
     ("Stacks", stacks_sync_overview),
     ("Agents", agents_sync_overview),
     ("Notebooks", notebooks_sync_overview),
@@ -227,8 +227,8 @@ def build_sync_status_grid() -> str:
         statuses["skills"] = "ok"
     if "assets registered across the 5-layer defs/" in text:
         statuses["dagster"] = "ok"
-    if ".baml files registered across the 7 clusters" in text:
-        statuses["baml"] = "ok"
+    if ".py files registered across the 7 clusters" in text:
+        statuses["structured"] = "ok"
     if "stacks registered across" in text:
         statuses["stacks"] = "ok"
     if ".py files registered across the 7 agent subdirs" in text:
@@ -259,7 +259,7 @@ __all__ = [
     "skills_sync_overview",
     "mcp_sync_overview",
     "dagster_sync_overview",
-    "baml_sync_overview",
+    "structured_sync_overview",
     "stacks_sync_overview",
     "agents_sync_overview",
     "notebooks_sync_overview",

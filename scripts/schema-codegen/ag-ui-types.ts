@@ -5,7 +5,7 @@
  * 2026-08-13-web-monorepo-consolidation-and-agent-integration-v1
  * change, Phase O).
  *
- * Emits AG-UI protocol event type wrappers per subject from the BAML/Zod
+ * Emits AG-UI protocol event type wrappers per subject from the Pydantic/Zod
  * schemas. The AG-UI protocol has 17 standard event types per
  * https://docs.ag-ui.com — we emit typed wrappers for the 5 most
  * commonly used by the per-subject agent (RUN_STARTED,
@@ -110,7 +110,7 @@ export async function runAgUiTypes(
 export function renderSubjectAgUiTypes(row: SubjectRow): string {
   const identifier = `${row.stage}_${row.subject}`;
   const PascalId =
-    identifier.charAt(0).toUpperCase() + identifier.slice(1).replace(/_(\w)/g, (_, c: string) => c.toUpperCase());
+    identifier.charAt(0).toUpperCase() + identifier.slice(1).replace(/[_-](\w)/g, (_, c: string) => c.toUpperCase());
 
   return `/**
  * AG-UI protocol event types for ${row.stage.toUpperCase()} ${row.display_name}.

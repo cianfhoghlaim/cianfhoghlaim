@@ -14,7 +14,7 @@
 #
 # The 2 manual patterns (require human review):
 #   cianfhoghlaim/dlt/          -> documented in the per-directory diagnostic report
-#   cianfhoghlaim/baml/         -> documented in the per-directory diagnostic report
+#   cianfhoghlaim/schemas/      -> documented in the per-directory diagnostic report
 
 set -uo pipefail
 mkdir -p stedding/sync-reports
@@ -23,12 +23,12 @@ REPORT="stedding/sync-reports/paths-$(date +%Y-%m-%d).md"
   echo "# Pre-v7 Path Drift Sync Report — $(date -u +%Y-%m-%dT%H:%M:%SZ)"
   echo ""
   total_drift=0
-  for pattern in 'cianfhoghlaim/dlt/' 'cianfhoghlaim/baml/' 'infrastructure/stacks/' 'infrastructure/komodo/' 'sruth/cianfhoghlaim/' 'infrastructure/iac/dagster/'; do
+  for pattern in 'cianfhoghlaim/dlt/' 'infrastructure/stacks/' 'infrastructure/komodo/' 'sruth/cianfhoghlaim/' 'infrastructure/iac/dagster/'; do
     count=$(grep -rE "$pattern" \
       --include='*.py' --include='*.ts' --include='*.toml' \
-      --include='*.yaml' --include='*.baml' --include='*.tsx' \
+      --include='*.yaml' --include='*.tsx' \
       --include='*.json' \
-      bonneagar/ dlt_sources/ orchestration/ baml_src/ cocoindex/ \
+      bonneagar/ dlt_sources/ orchestration/ schemas_src/ cocoindex_flows/ \
       motherduck/ meaisinfhoghlaim/ agents/ observability/ \
       pyproject.toml mise.toml turbo.json package.json tsconfig.json \
       2>/dev/null | wc -l | tr -d ' ')

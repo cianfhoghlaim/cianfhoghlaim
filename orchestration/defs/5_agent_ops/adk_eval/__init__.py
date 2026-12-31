@@ -4,7 +4,7 @@ Per the
 `openspec/changes/2026-08-27-tuatha-anam-capture-pipeline-port-and-xmen-corpus-v1/`
 T3.1-T3.6: Google ADK observation evals replace the 8 RAGAS
 LLM-judge asset checks. The 7 TrajectoryEvaluator subclasses
-score the trajectory (the path the agent took through BAML
+score the trajectory (the path the agent took through Pydantic v2
 functions, embedders, cross-source joins) — not just the final
 output.
 

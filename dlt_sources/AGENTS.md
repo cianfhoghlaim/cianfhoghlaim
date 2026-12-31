@@ -56,7 +56,7 @@ Non-British-Isles international scrapers (`american_nations/`, `commonwealth/`, 
 - **`lakehouse/`** — DuckLake runtime connection pool, options, health probes, and `get_destination("local" | "motherduck" | "bonneagar")` router.
 - **`common/`** — Shared HTTP factories (`_http_factories.py`, `http_client.py`), Crawl4AI `0.9.6` primary `site_crawler.py` (`OssBrowserRouter`), incremental/dedup helpers, `cli.py`, and backwards-compatible destination deprecation shims (`common/destinations.py`, `common/named_destinations.py`).
 - **`british_isles/`** — Flagship BIEP v3 pipelines across all 8 subnations + cross-jurisdiction runners:
-  - `republic_of_ireland/` (`education/` LC/JC/primary, `subjects/` 8 BAML-typed LC pipelines, `gov_ie_circulars.py`, `university/` UoG/NUI/CAO/QQI, `government/`, `law/`, `medicine/`, `statistics/`)
+  - `republic_of_ireland/` (`education/` LC/JC/primary, `subjects/` 8 Pydantic v2 + HF Transformers-typed LC pipelines, `gov_ie_circulars.py`, `university/` UoG/NUI/CAO/QQI, `government/`, `law/`, `medicine/`, `statistics/`)
   - `england/` (`england_jurisdiction_pipeline.py`, `subjects/_factory.py` 27 AQA/OCR/Edexcel pipelines with PyMuPDF + `ExtractEnglandSubjectSpec`, `cornish_vernacular.py`, `ncce_cs.py`)
   - `scotland/` (`scotland_jurisdiction_pipeline.py`, `scottish_gaelic_vernacular.py`, SQA)
   - `wales/` (`wales_jurisdiction_pipeline.py`, `welsh_vernacular.py`, Hwb CfW & WJEC)
@@ -98,7 +98,7 @@ To preserve backwards compatibility for external callers and historical tests wh
 
 1. **Idempotent Incremental Merges Only**: Every `@dlt.resource` uses `write_disposition="merge"` with explicit `primary_key` and `dlt.sources.incremental(...)` cursors where applicable (zero `write_disposition="replace"`).
 2. **Offline-First Cache (`USE_LOCAL_SCRAPES=true`)**: Every web/API pipeline checks `USE_LOCAL_SCRAPES=true` (`stedding/ingest_queue/`) before invoking self-hosted Crawl4AI `0.9.6` (`dlt_sources.common.site_crawler` / `OssBrowserRouter`) or optional Firecrawl fallback.
-3. **3-Tier Model Routing & BAML Extraction**: Typed extraction hooks import `from baml_client import b` and resolve OCR/VLM keys strictly via `meaisinfhoghlaim.models.MODEL_REGISTRY` (Gemini 4 Carbon / Neon / Hydrogen + local Unsloth Gemma 4 on `:8888`; zero banned providers).
+3. **3-Tier Model Routing & Pydantic v2 + HF Transformers Extraction**: Typed extraction hooks import `from schemas_src import b` and resolve OCR/VLM keys strictly via `meaisinfhoghlaim.models.MODEL_REGISTRY` (Gemini 4 Carbon / Neon / Hydrogen + local Unsloth Gemma 4 on `:8888`; zero banned providers).
 4. **Hard Workspace Boundaries**: `leabharlann/` bridges (`leabharlann_books.py`, `leabharlann_education_notes.py`) are strictly read-only; `stedding/` data is never committed or egressed to external cloud APIs.
 5. **Canonical Sibling Imports**: Use relative imports inside sub-trees or `from dlt_sources...` across sub-trees — never legacy `cianfhoghlaim.data_platform.*` or retired `dlt_sources.language.*`.
 
@@ -116,7 +116,7 @@ To preserve backwards compatibility for external callers and historical tests wh
 - [`README.md`](README.md) — Package quick-start & environment variables
 - [`DATA_PLATFORM_ROUTER.md`](DATA_PLATFORM_ROUTER.md) — Cross-package data platform router
 - [`LEGACY_ALIASES.md`](LEGACY_ALIASES.md) — Historical path & namespace migration map
-- [`../baml_src/AGENTS.md`](../baml_src/AGENTS.md) — BAML extraction schemas
+- [`../schemas_src/AGENTS.md`](../schemas_src/AGENTS.md) — Pydantic v2 + HF Transformers extraction schemas
 - [`../cocoindex_flows/AGENTS.md`](../cocoindex_flows/AGENTS.md) — CocoIndex v1.4 incremental embedding flows
 - [`../orchestration/AGENTS.md`](../orchestration/AGENTS.md) — Dagster 5-layer asset orchestration
 - [`../meaisinfhoghlaim/README.md`](../meaisinfhoghlaim/README.md) — OCR/HTR/VLM registry & document converters

@@ -6,11 +6,10 @@ readme = "README.md"
 requires-python = ">=3.13,<3.15"
 license = { text = "BUSL-1.1" }
 authors = [{ name = "Cianfhoghlaim Team" }]
-keywords = ["monorepo", "uv-workspace", "celtech", "dagster", "dlt", "baml", "irish", "celtic"]
+keywords = ["monorepo", "uv-workspace", "celtech", "dagster", "dlt", "pydantic", "transformers", "irish", "celtic"]
 
 dependencies = [
     "agno>=3.3.0",
-    "baml-py>=0.226.3",
     "beautifulsoup4>=4.12",
     "cianfhoghlaim-agui-bridge",
     "cianfhoghlaim-civic-resolver",
@@ -20,6 +19,7 @@ dependencies = [
     "cianfhoghlaim-model-registry",
     "cianfhoghlaim-observability",
     "cianfhoghlaim-oss-browser",
+    "cianfhoghlaim-structured-output",
     "cianfhoghlaim-theming",
     "cianfhoghlaim-web3-credentials",
     "cocoindex>=1.4.0,<2.0.0",
@@ -115,7 +115,7 @@ include = [
 exclude = [
     "_dormant_international/**",
     "downloads/**",
-    "baml_client_ts/**",
+    "packages/structured-output/**",
     "sruth/**",
     "cian_mac_an_déisigh_uí_liatháin/**",
     "notebooks/**",
@@ -191,6 +191,7 @@ cianfhoghlaim-fleet = { workspace = true }
 cianfhoghlaim-model-registry = { workspace = true }
 cianfhoghlaim-observability = { workspace = true }
 cianfhoghlaim-oss-browser = { workspace = true }
+cianfhoghlaim-structured-output = { workspace = true }
 cianfhoghlaim-theming = { workspace = true }
 cianfhoghlaim-web3-credentials = { workspace = true }
 
@@ -206,8 +207,7 @@ target-version = "py313"
 extend-exclude = [
     "_dormant_international",
     "downloads",
-    "baml_client",
-    "baml_client_ts",
+    "schemas_src/_cache",
     ".venv",
     "node_modules",
     "docs",
@@ -231,7 +231,7 @@ python_version = "3.13"
 warn_return_any = true
 warn_unused_configs = true
 ignore_missing_imports = true
-exclude = ["_dormant_international/", "downloads/", "baml_client_ts/", "scripts/_archive/", "notebooks/_archive/", "docs/", "stedding/", "dlthub/", ".venv/"]
+exclude = ["_dormant_international/", "downloads/", "scripts/_archive/", "notebooks/_archive/", "docs/", "stedding/", "dlthub/", ".venv/"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

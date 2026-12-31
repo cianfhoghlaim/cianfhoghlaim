@@ -814,7 +814,7 @@ class CelticHFDatasetFactory:
                 jurisdiction="celtic_british_isles",
                 subject_slug=dataset_name,
                 model_key=resolved_model_key,
-                converter_or_baml_fn="CelticHFDatasetFactory.export_parquet_and_croissant",
+                converter_or_structured_fn="CelticHFDatasetFactory.export_parquet_and_croissant",
                 status="completed",
                 output_table=str(output_dir),
                 rows_emitted=len(self._examples),

@@ -76,7 +76,7 @@ def _intro(mo):
 
         **Entrypoint**: `mise run biep:v3:m-primary` (the canonical 5-phase pattern).
 
-        **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['baml_class_count']} BAML)
+        **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['structured_class_count']} Pydantic v2)
         **Default LLM**: `{_ctx['default_llm']}` ({_ctx['enabled_models']} enabled)
         """
     )
@@ -103,7 +103,7 @@ def _cli_main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     asset_check_map = {
-        ("m0", "documents_ingested"): "lakehouse_smoke_test_check,baml_codegen_check,registry_seed_check,lance_namespace_check",
+        ("m0", "documents_ingested"): "lakehouse_smoke_test_check,structured_codegen_check,registry_seed_check,lance_namespace_check",
         ("m-primary", "documents_ingested"): "primary_documents_ingested_check",
         ("m-primary", "extractions_ragas"): "primary_extractions_ragas_check",
         ("m-primary", "lance_chunks"): "primary_lance_chunks_check",

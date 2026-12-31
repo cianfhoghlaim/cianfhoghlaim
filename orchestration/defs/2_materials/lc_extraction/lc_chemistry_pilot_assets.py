@@ -10,7 +10,7 @@ auto-discovered by ``dg.load_defs()`` (which recursively walks the
 
 The pilot has exactly 2 extraction paths:
 
-- PRIMARY: Gemini 4 Neon via the BAML client ``Primary`` / ``ExtractEn`` (the default
+- PRIMARY: Gemini 4 Neon via the Pydantic v2 client ``Primary`` / ``ExtractEn`` (the default
   client of ``ExtractLC6Syllabus`` / ``ExtractChemSyllabus``).
 - SECONDARY: Unsloth Studio Gemma 4 26B-A4B via ``UnslothGemma4`` cross-check.
 
@@ -35,7 +35,7 @@ this pilot.
   rows from Phase 2a (``lc5_documents(subjects=("chemistry",))``).
 - ``lc_chem_pilot_cross_checked`` — Layer 2 materials: the 3 Phase 2b
   cross-check runs (Gemini 4 primary + Unsloth Gemma 4 secondary). Degrades
-  gracefully (stub statuses, never raises) when BAML or API keys are
+  gracefully (stub statuses, never raises) when Pydantic v2 or API keys are
   unavailable.
 - ``lc_chem_pilot_loaded`` — Layer 2 materials: runs the Phase 2c
   loader (``scripts/load_lc_chemistry_pilot.py``) as a subprocess;
@@ -54,8 +54,8 @@ values. It sets only non-secret, publicly documented endpoint defaults
 import os
 
 # ---------------------------------------------------------------------------
-# Non-secret endpoint defaults — MUST be set BEFORE any baml_client import:
-# the BAML runtime snapshots os.environ at import time. These are public,
+# Non-secret endpoint defaults — MUST be set BEFORE any structured_client import:
+# the Pydantic v2 runtime snapshots os.environ at import time. These are public,
 # documented endpoint URLs (openspec change
 # 2026-08-06-token-plan-apis-..., tasks.md §1.6). NEVER any *_API_KEY —
 # keys are hydrated exclusively by the Infisical/mise secret pipeline.
@@ -76,11 +76,11 @@ from dagster import (
 )
 
 try:
-    from baml_client.sync_client import b  # type: ignore[import-not-found]
+    from schemas_src import extractors as b  # type: ignore[import-not-found]
 
-    BAML_AVAILABLE = True
+    STRUCTURED_EXTRACTORS_AVAILABLE = True
 except ImportError:
-    BAML_AVAILABLE = False
+    STRUCTURED_EXTRACTORS_AVAILABLE = False
     b = None  # type: ignore[assignment]
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
@@ -197,7 +197,7 @@ def lc_chem_pilot_ingested(context) -> dict[str, Any]:
         "extraction paths: Gemini 4 primary (client ExtractEn) + "
         "Unsloth Gemma 4 secondary. NOT the "
         "full 4-path RAGAS ensemble. Degrades gracefully (stub statuses, "
-        "never raises) when BAML or API keys are unavailable."
+        "never raises) when Pydantic v2 or API keys are unavailable."
     ),
 )
 def lc_chem_pilot_cross_checked(context) -> dict[str, Any]:
@@ -206,19 +206,19 @@ def lc_chem_pilot_cross_checked(context) -> dict[str, Any]:
         {
             "source_pdf": pdf_path.name,
             "language": language,
-            "baml_function": baml_function,
+            "structured_function": structured_function,
         }
-        for pdf_path, language, baml_function in CROSS_CHECK_RUNS
+        for pdf_path, language, structured_function in CROSS_CHECK_RUNS
     ]
 
-    if not BAML_AVAILABLE:
+    if not STRUCTURED_EXTRACTORS_AVAILABLE:
         context.log.warning(
-            "lc_chem_pilot_cross_checked: baml_client not importable; "
+            "lc_chem_pilot_cross_checked: structured_client not importable; "
             "returning stub statuses"
         )
         return {
             "runs": [
-                {**stub, "status": "skipped_baml_unavailable"}
+                {**stub, "status": "skipped_structured_unavailable"}
                 for stub in run_stubs
             ]
         }
@@ -227,7 +227,7 @@ def lc_chem_pilot_cross_checked(context) -> dict[str, Any]:
         from dlt_sources.local.lc6_cross_check import (
             MAX_TEXT_CHARS,
             CrossCheckResult,
-            _call_baml,
+            _call_structured,
             _diff_syllabus,
             _log_to_langfuse,
         )
@@ -281,11 +281,11 @@ def lc_chem_pilot_cross_checked(context) -> dict[str, Any]:
             texts[pdf_path] = ""
 
     runs: list[dict[str, Any]] = []
-    for pdf_path, language, baml_function in CROSS_CHECK_RUNS:
+    for pdf_path, language, structured_function in CROSS_CHECK_RUNS:
         run: dict[str, Any] = {
             "source_pdf": pdf_path.name,
             "language": language,
-            "baml_function": baml_function,
+            "structured_function": structured_function,
             "status": "primary_failed",
             "primary_topic_count": None,
             "primary_learning_outcome_count": None,
@@ -312,18 +312,18 @@ def lc_chem_pilot_cross_checked(context) -> dict[str, Any]:
         result = CrossCheckResult(
             source_pdf=pdf_path.name,
             language=language,
-            baml_function=baml_function,
+            structured_function=structured_function,
             status="primary_failed",
         )
         try:
-            result.primary = _call_baml(baml_function, "chemistry", text, language)
+            result.primary = _call_structured(structured_function, "chemistry", text, language)
         except Exception as exc:
             result.primary_error = str(exc)
             run["primary_error"] = result.primary_error[:200]
             context.log.warning(
                 "lc_chem_pilot_cross_checked: primary failed for %s [%s]: %s",
                 pdf_path.name,
-                baml_function,
+                structured_function,
                 result.primary_error[:200],
             )
             runs.append(run)
@@ -334,8 +334,8 @@ def lc_chem_pilot_cross_checked(context) -> dict[str, Any]:
             result.primary.learning_outcome_count
         )
         try:
-            result.secondary = _call_baml(
-                baml_function,
+            result.secondary = _call_structured(
+                structured_function,
                 "chemistry",
                 text,
                 language,
@@ -349,7 +349,7 @@ def lc_chem_pilot_cross_checked(context) -> dict[str, Any]:
                 "lc_chem_pilot_cross_checked: secondary failed for %s [%s] "
                 "(%s): %s",
                 pdf_path.name,
-                baml_function,
+                structured_function,
                 run["secondary_error_class"],
                 result.secondary_error[:200],
             )
@@ -465,7 +465,7 @@ def lc_chem_pilot_documents_check(
 
 
 __all__ = [
-    "BAML_AVAILABLE",
+    "STRUCTURED_EXTRACTORS_AVAILABLE",
     "LC_CHEM_PILOT_INGESTION_GROUP",
     "LC_CHEM_PILOT_MATERIALS_GROUP",
     "lc_chem_pilot_cross_checked",

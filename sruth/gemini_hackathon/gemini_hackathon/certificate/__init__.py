@@ -6,7 +6,7 @@ in the 5 NCCA policy documents + the learner's mastery ledger.
 
 7 stages:
 
-  1. ExtractCertificationCriteria — BAML extraction of the official
+  1. ExtractCertificationCriteria — Pydantic v2 extraction of the official
      certification criteria from the 5 NCCA PDFs (data/ireland/ncca_policy/).
   2. DecomposeOutcomes — split the learner's request into per-outcome
      parts (the LC has ~30 outcomes per subject).

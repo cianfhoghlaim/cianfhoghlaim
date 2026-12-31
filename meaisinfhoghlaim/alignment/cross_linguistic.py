@@ -2,13 +2,13 @@
 
 Per the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap (Plan 2, UC 7) and `epic-09`.
 
-Wraps the existing BAML ExtractCrossLinguisticConcept function (at
-baml_src/british_isles/ireland/education/lc_extraction/cross_linguistic.baml)
+Wraps the existing Pydantic v2 ExtractCrossLinguisticConcept function (at
+schemas_src/british_isles/ireland/education/lc_extraction/cross_linguistic.py)
 and persists the output to the bilingual_concept_registry (Plan 2 module 6).
 
 Architecture:
   1. ExtractCrossLinguisticHandler.extract(page_text) / align_bilingual_pair(...)
-     calls the BAML function or parameterized alignment pipeline
+     calls the Pydantic v2 function or parameterized alignment pipeline
   2. Supports all 7 Celtic vernaculars + Channel Islands Norman-French:
      GA (Irish), GD (Scottish Gaelic), CY (Welsh), GV (Manx), KW (Cornish),
      BR (Breton), ULS (Ulster Scots), NRF-JE (Jèrriais), NRF-GG (Guernésiais)
@@ -82,27 +82,27 @@ def format_language_pair(source_lang: str = "EN", target_lang: str = "GA") -> st
 class ExtractCrossLinguisticHandler:
     """The canonical handler for UC 7 across all Celtic + Channel Islands vernaculars.
 
-    Wraps the BAML ExtractCrossLinguisticConcept function + the bilingual
-    concept registry. Stateless beyond the optional BAML client injection.
+    Wraps the Pydantic v2 ExtractCrossLinguisticConcept function + the bilingual
+    concept registry. Stateless beyond the optional Pydantic v2 client injection.
     """
 
-    def __init__(self, baml_client: Any | None = None) -> None:
-        self._baml_client = baml_client
-        self._baml_available: bool | None = None
+    def __init__(self, structured_client: Any | None = None) -> None:
+        self._structured_client = structured_client
+        self._structured_available: bool | None = None
 
-    def _get_baml_client(self) -> Any | None:
-        """Lazy-load the BAML client; returns None if not available."""
-        if self._baml_available is False:
+    def _get_structured_client(self) -> Any | None:
+        """Lazy-load the Pydantic v2 client; returns None if not available."""
+        if self._structured_available is False:
             return None
-        if self._baml_client is not None:
-            return self._baml_client
+        if self._structured_client is not None:
+            return self._structured_client
         try:
-            from baml_client.sync_client import b  # type: ignore[import-not-found]
-            self._baml_client = b
-            self._baml_available = True
+            from schemas_src import extractors as b  # type: ignore[import-not-found]
+            self._structured_client = b
+            self._structured_available = True
             return b
         except ImportError:
-            self._baml_available = False
+            self._structured_available = False
             return None
 
     async def extract(
@@ -115,7 +115,7 @@ class ExtractCrossLinguisticHandler:
         source_lang: str | None = None,
         target_lang: str | None = None,
     ) -> list[CrossLinguisticConcept]:
-        """Run the BAML ExtractCrossLinguisticConcept function.
+        """Run the Pydantic v2 ExtractCrossLinguisticConcept function.
 
         Args:
             page_text: Source-language text (EN by default) to extract concepts from.
@@ -127,7 +127,7 @@ class ExtractCrossLinguisticHandler:
             target_lang: Optional explicit target language override.
 
         Returns:
-            list of CrossLinguisticConcept (empty list if BAML client unavailable).
+            list of CrossLinguisticConcept (empty list if Pydantic v2 client unavailable).
         """
         pair_str = (
             language_pair.value
@@ -142,20 +142,20 @@ class ExtractCrossLinguisticHandler:
             src = normalize_lang_code(source_lang)
             tgt = normalize_lang_code(target_lang)
 
-        baml = self._get_baml_client()
-        if baml is None:
+        structured_extractors = self._get_structured_client()
+        if structured_extractors is None:
             logger.warning(
-                "BAML client unavailable; ExtractCrossLinguisticHandler returns empty list "
+                "Pydantic v2 client unavailable; ExtractCrossLinguisticHandler returns empty list "
                 "(pair=%s-%s)",
                 src,
                 tgt,
             )
             return []
         try:
-            # Prefer parameterized BAML extractor if generated; otherwise fall back
+            # Prefer parameterized Pydantic v2 extractor if generated; otherwise fall back
             # to the canonical ExtractCrossLinguisticConcept(english_text, irish_text).
-            if hasattr(baml, "ExtractCrossLinguisticPair"):
-                result = baml.ExtractCrossLinguisticPair(
+            if hasattr(structured_extractors, "ExtractCrossLinguisticPair"):
+                result = structured_extractors.ExtractCrossLinguisticPair(
                     source_text=page_text,
                     target_text=target_text,
                     source_lang=src,
@@ -164,7 +164,7 @@ class ExtractCrossLinguisticHandler:
                     concept_id=concept_id,
                 )
             else:
-                result = baml.ExtractCrossLinguisticConcept(
+                result = structured_extractors.ExtractCrossLinguisticConcept(
                     english_text=page_text,
                     irish_text=target_text,
                     subject=subject,
@@ -174,7 +174,7 @@ class ExtractCrossLinguisticHandler:
                 return list(result)
             return [result]
         except Exception as exc:
-            logger.exception("BAML ExtractCrossLinguisticConcept failed: %s", exc)
+            logger.exception("Pydantic v2 ExtractCrossLinguisticConcept failed: %s", exc)
             return []
 
     def merge_into_bilingual_registry(
@@ -185,7 +185,7 @@ class ExtractCrossLinguisticHandler:
         stage: Stage,
         topic_id: str | None = None,
     ) -> list[dict[str, Any]]:
-        """Convert BAML output to bilingual_concept_registry-ready rows."""
+        """Convert Pydantic v2 output to bilingual_concept_registry-ready rows."""
         rows: list[dict[str, Any]] = []
         for concept in concepts:
             if not concept.en_term or not concept.ga_term:
@@ -202,7 +202,7 @@ class ExtractCrossLinguisticHandler:
                 "topic_id": topic_id or concept.topic_id,
                 "confidence": concept.translation_fidelity,
                 "source_url": concept.source_url,
-                "extraction_method": "baml",
+                "extraction_method": "structured",
                 "cohort_key": cohort_key,
             }
             rows.append(row)
@@ -219,7 +219,7 @@ def align_bilingual_pair(
     target_lang: str = "GA",
     subject: str | None = None,
     concept_id: str | None = None,
-    baml_client: Any | None = None,
+    structured_client: Any | None = None,
 ) -> dict[str, Any]:
     """Align a bilingual text pair across all 7 Celtic vernaculars + Channel Islands.
 
@@ -246,16 +246,16 @@ def align_bilingual_pair(
 
     pair_code = format_language_pair(src, tgt)
     schema_pair = _SCHEMA_PAIR_MAP.get((src, tgt))
-    handler = ExtractCrossLinguisticHandler(baml_client=baml_client)
-    baml = handler._get_baml_client()
+    handler = ExtractCrossLinguisticHandler(structured_client=structured_client)
+    structured_extractors = handler._get_structured_client()
 
     extracted_concepts: list[Any] = []
     extraction_method = "lexical_alignment"
 
-    if baml is not None:
+    if structured_extractors is not None:
         try:
-            if hasattr(baml, "ExtractCrossLinguisticPair"):
-                raw = baml.ExtractCrossLinguisticPair(
+            if hasattr(structured_extractors, "ExtractCrossLinguisticPair"):
+                raw = structured_extractors.ExtractCrossLinguisticPair(
                     source_text=src_text,
                     target_text=tgt_text,
                     source_lang=src,
@@ -264,17 +264,17 @@ def align_bilingual_pair(
                     concept_id=concept_id,
                 )
             else:
-                raw = baml.ExtractCrossLinguisticConcept(
+                raw = structured_extractors.ExtractCrossLinguisticConcept(
                     english_text=src_text,
                     irish_text=tgt_text,
                     subject=subject,
                     concept_id=concept_id,
                 )
             extracted_concepts = list(raw) if hasattr(raw, "__iter__") else [raw]
-            extraction_method = "baml"
+            extraction_method = "structured"
         except Exception as exc:
             logger.warning(
-                "align_bilingual_pair: BAML call failed for %s (%s); returning structural alignment",
+                "align_bilingual_pair: Pydantic v2 call failed for %s (%s); returning structural alignment",
                 pair_code,
                 exc,
             )

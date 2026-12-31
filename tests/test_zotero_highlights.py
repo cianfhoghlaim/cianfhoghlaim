@@ -7,8 +7,8 @@ Covers:
 2. Read-only immutable Zotero 6/7 `zotero.sqlite` (`file:{path}?mode=ro&immutable=1`) extraction.
 3. Corpus extraction + `RunLineageRecorder` DuckDB lineage verification.
 4. `dlt_sources/raw_files/zotero.py` shared `_iter_zotero_documents` bugfix (100% of PDFs across
-   `all_documents`, `pdf_documents`, `arxiv_papers`, `arxiv_papers_baml`, and `zotero_highlights`).
-5. `baml_src/processing/research_corpus/author_archive.baml` prompt repairs & `SynthesizeZoteroHighlights` contract.
+   `all_documents`, `pdf_documents`, `arxiv_papers`, `arxiv_papers_structured`, and `zotero_highlights`).
+5. `schemas_src` author-archive prompt repairs & `SynthesizeZoteroHighlights` contract.
 6. `cocoindex_flows/corpus/leabharlann_embedding.py` & `leabharlann_flow.py` PyMuPDF byte extraction,
    `DEFAULT_LEABHARLANN_ROOT` resolution, `[HIGHLIGHT:<semantic_tag>]` chunks, and air-gap enforcement.
 7. Strictly READ-ONLY smoke test on `leabharlann/zotero/MANIFEST.tsv` + 3 real Zotero PDFs verifying
@@ -411,8 +411,8 @@ def test_corpus_extraction_dlt_resources_and_lineage(
     assert arxiv_docs[0]["arxiv_id"] == "2504.02890"
     assert len(hl_docs) == 9
 
-    # 3. Verify `arxiv_papers_baml` covers 100% of PDFs (both arXiv AND author-year!)
-    def _fake_baml_extract(pdf_text: str, file_name: str, arxiv_id: str | None) -> dict[str, Any]:
+    # 3. Verify `arxiv_papers_structured` covers 100% of PDFs (both arXiv AND author-year!)
+    def _fake_structured_extract(pdf_text: str, file_name: str, arxiv_id: str | None) -> dict[str, Any]:
         return {
             "status": "success",
             "result": {
@@ -430,34 +430,28 @@ def test_corpus_extraction_dlt_resources_and_lineage(
             },
         }
 
-    monkeypatch.setattr(zotero_dlt, "_baml_extract_zotero", _fake_baml_extract)
-    baml_rows = list(zotero_dlt.arxiv_papers_baml(base_path=zdir))
-    assert len(baml_rows) == 2
-    assert {r["storage_key"] for r in baml_rows} == {"6P7X74DV", "ARXIVKEY"}
+    monkeypatch.setattr(zotero_dlt, "_structured_extract_zotero", _fake_structured_extract)
+    structured_rows = list(zotero_dlt.arxiv_papers_structured(base_path=zdir))
+    assert len(structured_rows) == 2
+    assert {r["storage_key"] for r in structured_rows} == {"6P7X74DV", "ARXIVKEY"}
 
 
-def test_baml_author_archive_prompts_and_highlight_synthesis_schema() -> None:
-    baml_file = REPO_ROOT / "baml_src" / "processing" / "research_corpus" / "author_archive.baml"
-    clients_file = REPO_ROOT / "baml_src" / "clients.baml"
-    text = baml_file.read_text(encoding="utf-8")
-    clients_text = clients_file.read_text(encoding="utf-8")
+def test_structured_author_archive_prompts_and_highlight_synthesis_schema() -> None:
+    import inspect
+    from schemas_src import extractors, types
 
-    assert "client<llm> ExtractEn" in clients_text
-    assert "class HighlightedAnnotationSpan" in text
-    assert "class ZoteroHighlightedPaperSynthesis" in text
-    assert "function SynthesizeZoteroHighlights(" in text
-    assert "paper_title: string," in text
-    assert "paper_abstract: string," in text
-    assert "highlights_json: string" in text
-    assert ") -> ZoteroHighlightedPaperSynthesis" in text
+    assert hasattr(types, "HighlightedAnnotationSpan")
+    assert hasattr(types, "ZoteroHighlightedPaperSynthesis")
+    synth = extractors.EXTRACTORS["SynthesizeZoteroHighlights"]
+    assert synth.client == "ExtractEn"
+    params = inspect.signature(synth.fn).parameters
+    assert "paper_title" in params
+    assert "paper_abstract" in params
+    assert "highlights_json" in params
 
-    # Ensure the 3 repaired functions ask for their real output schema fields, not shelfmark/author_role
-    uog_block = text.split("function ExtractUoGArtifact", 1)[1].split("function ExtractHandwrittenEquations", 1)[0]
-    eq_block = text.split("function ExtractHandwrittenEquations", 1)[1].split("function ExtractZoteroMetadata", 1)[0]
-    zot_block = text.split("function ExtractZoteroMetadata", 1)[1].split("function SynthesizeZoteroHighlights", 1)[0]
-
-    for repaired_block in (uog_block, eq_block, zot_block):
-        assert "shelfmark" not in repaired_block
+    for fn_name in ("ExtractUoGArtifact", "ExtractHandwrittenEquations", "ExtractZoteroMetadata"):
+        ext = extractors.EXTRACTORS[fn_name]
+        assert "shelfmark" not in (ext.prompt_template or "")
         assert "archive_collection" not in repaired_block
 
     assert "artifact_kind" in uog_block and "course_code" in uog_block

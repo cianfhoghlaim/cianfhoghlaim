@@ -2,7 +2,7 @@ from notebooks._shared._pep723_template import CANONICAL_DEPENDENCIES  # canonic
 """07 — BIEP subject full-pipeline (parameterised).
 
 Subsumes the 8 deleted `<subject>_full_pipeline.py` stubs. Executes
-the canonical 6-step BIEP pipeline (DLT → BAML → CocoIndex →
+the canonical 6-step BIEP pipeline (DLT → Pydantic v2 → CocoIndex →
 Cognee → marimo) for any of the 6 BIEP priority LC subjects.
 
 Dual-mode usage:
@@ -129,11 +129,11 @@ def _stage1_chart(selections, mo):
 
 
 @app.cell
-def _stage2_baml_syllabus(subjects, language):
-    """Stage 2: BAML ExtractCurriculumSyllabus — syllabus extraction."""
+def _stage2_structured_syllabus(subjects, language):
+    """Stage 2: Pydantic v2 ExtractCurriculumSyllabus — syllabus extraction."""
     _syllabus_rows = []
     try:
-        from baml_client import b
+        from schemas_src import extractors as b
         for _subj in subjects.value:
             try:
                 _row = b.ExtractCurriculumSyllabus(
@@ -148,14 +148,14 @@ def _stage2_baml_syllabus(subjects, language):
             except Exception as _exc:
                 _syllabus_rows.append({"subject": _subj, "error": str(_exc)[:120]})
     except ImportError as _exc:
-        _syllabus_rows = [{"error": f"baml_client unavailable: {_exc}"}]
+        _syllabus_rows = [{"error": f"schemas_src unavailable: {_exc}"}]
     _syllabus_rows
 
 
 @app.cell
 def _stage2_render(syllabus_rows, mo):
     if not syllabus_rows:
-        _stage2_md = mo.md("_Stage 2 skipped (no BAML client)._")
+        _stage2_md = mo.md("_Stage 2 skipped (no Pydantic v2 client)._")
     else:
         _rows_md = "\n".join(
             f"| `{r.get('subject', '?')}` | {r.get('lo_count', r.get('error', '?'))} |"
@@ -163,14 +163,14 @@ def _stage2_render(syllabus_rows, mo):
         )
         _stage2_md = mo.md(
             f"""
-            ## Stage 2 — BAML ExtractCurriculumSyllabus
+            ## Stage 2 — Pydantic v2 ExtractCurriculumSyllabus
 
             | subject | LOs (or error) |
             |---------|----------------|
             {_rows_md}
 
-            *(Real BAML client invocation when `litellm.cianfhoghlaim.ie` is
-            reachable. Falls back to a placeholder if BAML is unavailable.)*
+            *(Real Pydantic v2 client invocation when `litellm.cianfhoghlaim.ie` is
+            reachable. Falls back to a placeholder if Pydantic v2 is unavailable.)*
             """
         )
     _stage2_md
@@ -401,7 +401,7 @@ if __name__ == "__main__":
     app.run()
 
 # ────────────────────────────────────────────────────────────────────────────
-# P3 — LLM-assisted analysis tab (the "Ask BAML" tab)
+# P3 — LLM-assisted analysis tab (the "Ask Pydantic v2" tab)
 # ────────────────────────────────────────────────────────────────────────────
 
 def _llm_tab():
@@ -415,7 +415,7 @@ def _llm_tab():
     import marimo as mo
 
     return mo.vstack([
-        mo.md("## 🤖 Ask BAML (via litellm → minimax-m3)"),
+        mo.md("## 🤖 Ask Pydantic v2 (via litellm → minimax-m3)"),
         llm_chat_with_prompts(
             system_message=(
                 "You are the BIEP v3 lakehouse explorer assistant. You help "

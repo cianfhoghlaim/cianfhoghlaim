@@ -43,7 +43,7 @@ The system SHALL provide an on-demand Google ADK root agent at
 The system SHALL provide an `analyze_codebase` FunctionTool that
 returns a markdown summary of feature gaps found in the codebase,
 by combining `bun run ccc:search`, the source catalogue, and the
-BAML/agent gap analysis.
+Pydantic v2 Structured Output/agent gap analysis.
 
 #### Scenario: The tool returns a gap summary
 
@@ -82,8 +82,8 @@ new openspec change proposal).
 - [`./AGENTS.md`](./AGENTS.md) — the per-spec agent routing
 - [`../cianchosaint-per-constituency-agents/spec.md`](../cianchosaint-per-constituency-agents/spec.md) —
   the 24-agent fleet (Google ADK parent framework)
-- [`../cianchosaint-baml-schemas/spec.md`](../cianchosaint-baml-schemas/spec.md) —
-  the per-vertical BAML extractions (the layer this agent scans)
+- [`../cianchosaint-structured-schemas/spec.md`](../cianchosaint-structured-schemas/spec.md) —
+  the per-vertical Pydantic v2 Structured Output extractions (the layer this agent scans)
 - [`../cianchosaint-source-catalogue/spec.md`](../cianchosaint-source-catalogue/spec.md) —
   the 17-domain catalogue (the coverage baseline)
 - [`../cianchosaint-provider-router/spec.md`](../cianchosaint-provider-router/spec.md) —

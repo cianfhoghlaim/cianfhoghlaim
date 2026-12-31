@@ -9,7 +9,7 @@ flights:
     callable: build_british_isles_daily_sync_flight
     cron: "0 5 * * *"
     timezone: UTC
-    description: "Daily BAML backfill for the British Isles parity layer (Scotland / Wales / England / Northern Ireland + 3 Crown Dependencies)"
+    description: "Daily Pydantic v2 backfill for the British Isles parity layer (Scotland / Wales / England / Northern Ireland + 3 Crown Dependencies)"
     tags:
       - biep
       - parity

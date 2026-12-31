@@ -2,13 +2,13 @@
 
 DRY factory constructing the 4 canonical stage experts (`lc_subject_agent`,
 `jc_subject_agent`, `gcse_subject_agent`, `alevel_subject_agent`) via
-`make_litellm_agent` + `BAMLFunctionTool` + `agents.adk.subjects`.
+`make_litellm_agent` + `StructuredFunctionTool` + `agents.adk.subjects`.
 """
 from __future__ import annotations
 
 from typing import Any
 
-from agents.integrations.baml_function_tool import BAMLFunctionTool
+from agents.integrations.structured_function_tool import StructuredFunctionTool
 from agents.tools.curriculum import get_learning_outcomes, search_curriculum
 
 from ..litellm_agent import make_litellm_agent
@@ -58,7 +58,7 @@ ALEVEL_FUNCTIONS: list[str] = [
 
 
 def _build_stage_tools(function_names: list[str]) -> list[Any]:
-    return [BAMLFunctionTool(fn) for fn in function_names]
+    return [StructuredFunctionTool(fn) for fn in function_names]
 
 
 def build_stage_agent(

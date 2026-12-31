@@ -3,7 +3,7 @@
 > **Status (2026-12-14):** `upstream_blog_monitor.py` and
 > `upstream_api_surface.py` live under `cocoindex_flows/infrastructure/` (updated
 > to CocoIndex 1.4 with `DataDep` invalidation and `RecursiveSplitter`). Only
-> `baml_src/upstream_monitoring.baml` and `dlt_sources/domains/cross/upstream/blog_post.py`
+> `schemas_src/upstream_monitoring.py` and `dlt_sources/domains/cross/upstream/blog_post.py`
 > are absent; release/docs change tracking and mirror indexing are provided by
 > Códeolas (`packages/codeolas/` + `cocoindex_flows/infrastructure/codeolas_docs_index.py`,
 > changes `2026-12-13-codeolas-source-tracker-v1` and
@@ -28,8 +28,8 @@ platform. The corresponding source code lives at:
   DLT incremental source from the n8n webhook bridge
 - `cianfhoghlaim/dagster_defs/assets/upstream_monitoring_assets.py` —
   5 Dagster assets + 1 breaking-change sensor
-- `cianfhoghlaim/baml_src/upstream_monitoring.baml` — 3
-  BAML extraction functions (`ExtractBlogPostMetadata`,
+- `cianfhoghlaim/schemas_src/upstream_monitoring.py` — 3
+  Pydantic v2 Structured Output extraction functions (`ExtractBlogPostMetadata`,
   `ExtractCocoIndexApiChange`, `ExtractPackageRelease`)
 - `infrastructure/firecrawl/monitors/upstream_packages/*.yml` —
   4 Firecrawl monitor configs (motherduck / dlthub / lancedb /
@@ -60,7 +60,7 @@ The system SHALL expose a CocoIndex v1 App at
 `UpstreamBlogMonitor` in `coco.AppConfig`) that ingests Firecrawl
 webhook payloads for blog posts from the four upstream packages
 (motherduck / dlthub / lancedb / cocoindex), extracts structured
-metadata via BAML `ExtractBlogPostMetadata`, and publishes both
+metadata via Pydantic v2 Structured Output `ExtractBlogPostMetadata`, and publishes both
 LanceDB chunks and FalkorDB graph nodes + edges.
 
 #### Scenario: First-run materialisation
@@ -135,7 +135,7 @@ enforcing 4 conformance rules on every v1 CocoIndex App under
   R2-exempt by default (no comment required when imported
   from `_lifespan`)
 - **AND** the additional ContextKeys `KG_DB_UPSTREAM` and
-  `BAML_CLIENT_UPSTREAM` SHALL be R2-exempt when declared in
+  `structured_CLIENT_UPSTREAM` SHALL be R2-exempt when declared in
   the 3 new Apps with a `# R2-exempt:` comment
 
 #### Scenario: R3 — canonical v1 pattern
@@ -178,7 +178,7 @@ The system SHALL expose a CocoIndex v1 App at
 `UpstreamApiSurface`) that watches the canonical CocoIndex v1
 docs URLs (`/docs/skill.md`, `/docs/getting_started/quickstart`,
 `/docs/advanced_topics/live_component`, `/docs/connectors/falkordb`,
-plus `llms-full.txt`), extracts API-surface changes via BAML
+plus `llms-full.txt`), extracts API-surface changes via Pydantic v2 Structured Output
 `ExtractCocoIndexApiChange`, declares `ApiChangeNode` +
 `V1AppNode` graph nodes + `AFFECTS_APP` edges, and SHALL
 trigger the `upstream_breaking_change_sensor` Dagster sensor
@@ -245,15 +245,15 @@ monitoring pipeline watches.
   `cianfhoghlaim.core.types.Package`
 - **AND** no module SHALL redeclare a local `Package` enum
 
-#### Scenario: BAML client enforcement
+#### Scenario: Pydantic v2 Structured Output client enforcement
 
-- **GIVEN** the BAML function
+- **GIVEN** the Pydantic v2 Structured Output function
   `ExtractBlogPostMetadata(content, url) -> BlogPostMetadata` in
-  `baml_src/upstream_monitoring.baml`
+  `schemas_src/upstream_monitoring.py`
 - **WHEN** the function returns
 - **THEN** the `package` field SHALL be typed as
   `cianfhoghlaim.core.types.Package` (not a string)
-- **AND** the BAML client SHALL reject any value not in the
+- **AND** the Pydantic v2 Structured Output client SHALL reject any value not in the
   enum at validation time
 
 ### Requirement: Canonical BlogPostType Enum
@@ -264,17 +264,17 @@ The system SHALL expose a canonical `BlogPostType` enum at
 `RELEASE_NOTES`, `API_DOC`, re-exported from
 `codeolas.core.types` for the publishable wheel. The enum SHALL
 be the single source of truth for the classification of upstream
-blog posts by the `ExtractBlogPostMetadata` BAML function.
+blog posts by the `ExtractBlogPostMetadata` Pydantic v2 Structured Output function.
 
-#### Scenario: BAML client enforcement
+#### Scenario: Pydantic v2 Structured Output client enforcement
 
-- **GIVEN** the BAML function
+- **GIVEN** the Pydantic v2 Structured Output function
   `ExtractBlogPostMetadata(content, url) -> BlogPostMetadata` in
-  `baml_src/upstream_monitoring.baml`
+  `schemas_src/upstream_monitoring.py`
 - **WHEN** the function returns
 - **THEN** the `blog_post_type` field SHALL be typed as
   `cianfhoghlaim.core.types.BlogPostType` (not a string)
-- **AND** the BAML client SHALL reject any value not in the
+- **AND** the Pydantic v2 Structured Output client SHALL reject any value not in the
   enum at validation time
 - **AND** the Firecrawl monitor `--goal` strings for each of
   the 4 packages SHALL mention at least 3 of the 6 enum values
@@ -314,7 +314,7 @@ CocoIndex upstream surface.
   available Firecrawl MCP / API scrape surface
 - **WHEN** it fetches a canonical changelog, blog, docs, or GitHub
   releases URL
-- **THEN** it SHALL call BAML `ExtractPackageRelease` to extract
+- **THEN** it SHALL call Pydantic v2 Structured Output `ExtractPackageRelease` to extract
   structured release metadata
 - **AND** it SHALL write the extracted row to
   `md:cianfhoghlaim_upstream.upstream_monitoring`
@@ -336,7 +336,7 @@ CocoIndex upstream surface.
 
 The system SHALL provide 1 Dagster sensor at
 `orchestration/defs/sensors/england_change_detection_sensor.py` that
-re-runs the Change 2 England BAML extraction whenever a ChangeDetection.io
+re-runs the Change 2 England Pydantic v2 Structured Output extraction whenever a ChangeDetection.io
 monitor (per `infrastructure-stacks/spec.md` Requirement "ChangeDetection.io
 for England awarding bodies") fires for any of the 3 awarding bodies.
 

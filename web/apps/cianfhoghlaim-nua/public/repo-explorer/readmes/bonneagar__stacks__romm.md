@@ -6,7 +6,7 @@ RomM (ROM Manager) is an open-source, self-hosted game ROM library manager. It s
 
 ## Why This Matters for Kings' College Galway
 
-The `tuatha/` MMO frontend and the BAML-driven image generation pipeline produce game-like educational experiences — interactive simulations, gamified learning modules, and Scratch-style creative coding environments. RomM provides a reference library of retro educational games whose design patterns, interaction models, and visual styles inform the gamification of curriculum content. Understanding how classic educational games structured their learning loops (Number Munchers, Oregon Trail, Where in the World is Carmen Sandiego?) directly feeds into the `tuatha/ui` Scratch-style environment design.
+The `tuatha/` MMO frontend and the Pydantic v2 + HF Transformers-driven image generation pipeline produce game-like educational experiences — interactive simulations, gamified learning modules, and Scratch-style creative coding environments. RomM provides a reference library of retro educational games whose design patterns, interaction models, and visual styles inform the gamification of curriculum content. Understanding how classic educational games structured their learning loops (Number Munchers, Oregon Trail, Where in the World is Carmen Sandiego?) directly feeds into the `tuatha/ui` Scratch-style environment design.
 
 ## Key Features
 

@@ -3,7 +3,7 @@
 Phase 4a of the multi-stage plan (see AGENTS.md). Reads every row in the
 ``extracted_syllabi`` SQLite table (populated by Phase 3), groups them
 by (subnation, stage, subject_slug, language), parses the
-``syllabus_json.module_topics[]`` array, then calls BAML
+``syllabus_json.module_topics[]`` array, then calls Pydantic v2
 ``ExtractEquivalencies`` for each topic to build a cross-jurisdiction
 topic-equivalence map.
 
@@ -52,7 +52,7 @@ SQLITE_PATH: pathlib.Path = pathlib.Path(
     )
 )
 
-#: The 6 canonical jurisdictions for the equivalency graph (matches BAML).
+#: The 6 canonical jurisdictions for the equivalency graph (matches Pydantic v2).
 CANONICAL_JURISDICTIONS: tuple[str, ...] = (
     "Ireland",
     "England",
@@ -197,7 +197,7 @@ def _upsert_edge(path: pathlib.Path, edge: TopicEquivalentEdge) -> None:
 
 
 # ---------------------------------------------------------------------------
-# BAML wrapper (graceful fallback to a deterministic stub)
+# Pydantic v2 wrapper (graceful fallback to a deterministic stub)
 # ---------------------------------------------------------------------------
 
 
@@ -207,18 +207,18 @@ def _topic_key(subnation: str, topic_name: str) -> str:
     return uuid.uuid5(uuid.NAMESPACE_DNS, raw.decode("utf-8")).hex[:16]
 
 
-def _call_baml_extract_equivalencies(
+def _call_structured_extract_equivalencies(
     topic: str,
     source_jurisdiction: str,
     target_jurisdictions: list[str],
 ) -> dict[str, Any]:
-    """Call BAML ExtractEquivalencies; return the TopicMapping as dict.
+    """Call Pydantic v2 ExtractEquivalencies; return the TopicMapping as dict.
 
-    Falls back to a deterministic stub when baml_client is missing.
+    Falls back to a deterministic stub when structured_client is missing.
     """
     try:
-        from baml_client import b  # type: ignore[import-not-found]
-        from baml_client.types import TopicMapping  # type: ignore[import-not-found]
+        from schemas_src import extractors as b  # type: ignore[import-not-found]
+        from schemas_src.types import TopicMapping  # type: ignore[import-not-found]
 
         async def _run() -> Any:
             return await b.ExtractEquivalencies(
@@ -239,7 +239,7 @@ def _call_baml_extract_equivalencies(
             "source_jurisdiction": source_jurisdiction,
             "equivalents": dict.fromkeys(target_jurisdictions, topic),
             "confidence": 0.7,
-            "notes": "stub: identity equivalence; replace with real BAML call",
+            "notes": "stub: identity equivalence; replace with real Pydantic v2 call",
         }
 
 
@@ -322,8 +322,8 @@ def build_equivalency_graph(
             _upsert_topic_node(db, topic_node)
             stats["nodes_created"] += 1
 
-            # BAML call for cross-jurisdiction equivalents
-            mapping = _call_baml_extract_equivalencies(
+            # Pydantic v2 call for cross-jurisdiction equivalents
+            mapping = _call_structured_extract_equivalencies(
                 topic=topic_name,
                 source_jurisdiction=_subnation_to_jurisdiction(subnation),
                 target_jurisdictions=target_jurisdictions,
@@ -355,7 +355,7 @@ def build_equivalency_graph(
 
 
 def _subnation_to_jurisdiction(subnation: str) -> str:
-    """Map the path-style subnation slug to the BAML canonical jurisdiction name.
+    """Map the path-style subnation slug to the Pydantic v2 canonical jurisdiction name.
 
     E.g. ``aqa.org.uk`` -> ``England``, ``ncca.ie`` -> ``Ireland``.
     """

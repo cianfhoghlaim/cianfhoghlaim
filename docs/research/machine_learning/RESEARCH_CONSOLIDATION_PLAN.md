@@ -15,8 +15,8 @@
    - Key Files: `taighde_teanga/ARCHITECTURE_ANALYSIS.md`, `taighde_bonneagar/INDEX.md`.
 
 4. **Educational Platform Development (Irish EdTech)**
-   - Status: Strategy for BAML-driven syllabus extraction and agentic tutoring.
-   - Key Files: `taighde_teanga/Agentic Education Platform Development.md`, `taighde_teanga/BAML for Syllabus-Driven Data Extraction.md`.
+   - Status: Strategy for Pydantic v2 Structured Output-driven syllabus extraction and agentic tutoring.
+   - Key Files: `taighde_teanga/Agentic Education Platform Development.md`, `taighde_teanga/Pydantic v2 Structured Output for Syllabus-Driven Data Extraction.md`.
 
 5. **Geospatial & Linguistic Data**
    - Status: Integrating DuckDB Spatial and Ibis for mapping and linguistics.

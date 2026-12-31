@@ -18,7 +18,7 @@ This document outlines the strategy for fine-tuning language models for cryptocu
 
 | Use Case | Base Model | Fine-Tuning Approach | Output |
 |----------|------------|---------------------|--------|
-| Entity extraction | Qwen2.5-7B | LoRA on crypto NER data | BAML structured output |
+| Entity extraction | Qwen2.5-7B | LoRA on crypto NER data | Pydantic v2 Structured Output structured output |
 | Document analysis | Llama 3.1 70B | Full fine-tune (expensive) | Long-form analysis |
 | Chat/reasoning | Claude/GPT-4 | Few-shot prompting | Natural language |
 | Code generation | CodeLlama | LoRA on Solidity/Vyper | Smart contract code |
@@ -243,48 +243,51 @@ def setup_lora_training(
     return model, AutoTokenizer.from_pretrained(base_model)
 ```
 
-### 2. BAML Schema Integration
+### 2. Pydantic v2 Structured Output Schema Integration
 
-```baml
-// Fine-tune models to output these structured formats
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-class EntityExtractionOutput {
-  tokens Token[]
-  protocols Protocol[]
-  metrics Metric[]
-  relationships Relationship[]
-}
-
-class Token {
-  symbol string
-  name string?
-  type "native" | "erc20" | "stablecoin" | "governance" | "lp_token"
-  chain string?
-  contract_address string?
-}
-
-class RiskAnalysisOutput {
-  category "smart_contract" | "market" | "oracle" | "governance" | "regulatory"
-  severity "critical" | "high" | "medium" | "low"
-  title string
-  description string
-  affected_components string[]
-  potential_impact string
-  mitigation string[]
-  confidence float @description("0.0 to 1.0")
-}
-
-// Fine-tuning target: model outputs valid instances of these types
-function ExtractEntities(text: string) -> EntityExtractionOutput {
-  client "local/crypto-qwen-lora"  // Fine-tuned model
-
-  prompt #"
-    Extract all cryptocurrency entities from this text.
-    Output must be valid JSON matching the EntityExtractionOutput schema.
-
-    Text: {{ text }}
-  "#
-}
+# // Fine-tune models to output these structured formats
+# 
+# class EntityExtractionOutput {
+#   tokens Token[]
+#   protocols Protocol[]
+#   metrics Metric[]
+#   relationships Relationship[]
+# }
+# 
+# class Token {
+#   symbol string
+#   name string?
+#   type "native" | "erc20" | "stablecoin" | "governance" | "lp_token"
+#   chain string?
+#   contract_address string?
+# }
+# 
+# class RiskAnalysisOutput {
+#   category "smart_contract" | "market" | "oracle" | "governance" | "regulatory"
+#   severity "critical" | "high" | "medium" | "low"
+#   title string
+#   description string
+#   affected_components string[]
+#   potential_impact string
+#   mitigation string[]
+#   confidence float @description("0.0 to 1.0")
+# }
+# 
+# // Fine-tuning target: model outputs valid instances of these types
+# function ExtractEntities(text: string) -> EntityExtractionOutput {
+#   client "local/crypto-qwen-lora"  // Fine-tuned model
+# 
+#   prompt #"
+#     Extract all cryptocurrency entities from this text.
+#     Output must be valid JSON matching the EntityExtractionOutput schema.
+# 
+#     Text: {{ text }}
+#   "#
+# }
 ```
 
 ### 3. Evaluation Framework

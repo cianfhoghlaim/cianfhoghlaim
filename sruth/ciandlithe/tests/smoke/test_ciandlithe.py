@@ -5,7 +5,7 @@ These tests verify the foundational invariants of the ciandlithe repo:
 2. Every DLT source URL is on the OSINT allowlist
 3. The composite pilot FunctionTool returns the expected 7 dossiers
 4. The complaint classifier returns the expected cohort for a sample complaint
-5. Every BAML extraction schema includes `osint_ceiling_enforced: True`
+5. Every Pydantic v2 extraction schema includes `osint_ceiling_enforced: True`
 
 Run: `mise run test:smoke` or `python -m pytest tests/smoke/ -v`
 """

@@ -2,11 +2,11 @@
 """CIANCHOSAINT — harvest politicians + adjacent context from leabharlann politics PDFs.
 
 Per the openspec/changes/cianchosaint-politician-schema-v1/specs/
-cianchosaint-baml-schemas/spec.md, Requirement: The bulk-harvest
+cianchosaint-structured-schemas/spec.md, Requirement: The bulk-harvest
 script that runs across all 87 leabharlann politics PDFs + the 1 .md file
 in `leabharlann/gemini_deep_research/politics/`.
 
-The script invokes the 4 BAML extraction functions:
+The script invokes the 4 Pydantic v2 extraction functions:
 
   - ExtractPoliticianFromPDF        — bulk harvest of every politician named
                                      in each PDF (Axis A)
@@ -84,49 +84,49 @@ def _enumerate_pdfs(root: Path) -> list[Path]:
 def _extract_politicians_from_text(text: str, *, pdf_path: Path) -> list[dict[str, object]]:
     """Extract politicians from a single PDF's text.
 
-    This is a conservative regex-based fallback for when the BAML function
-    is not available (e.g. in CI without the baml_client generated code).
-    The full BAML-driven path is invoked when baml_client is importable.
+    This is a conservative regex-based fallback for when the Pydantic v2 function
+    is not available (e.g. in CI without the structured_client generated code).
+    The full Pydantic v2-driven path is invoked when structured_client is importable.
     """
     try:
-        from baml_client.b import ExtractPoliticianFromPDF  # type: ignore
+        from schemas_src.extractors import ExtractPoliticianFromPDF  # type: ignore
     except ImportError:
-        logger.warning("baml_client_not_available_falling_back_to_regex")
+        logger.warning("structured_client_not_available_falling_back_to_regex")
         return _regex_politician_extract(text, pdf_path=pdf_path)
 
     try:
         return [p.model_dump() for p in ExtractPoliticianFromPDF(input=text)]
     except Exception as exc:
-        logger.warning("baml_extract_failed_falling_back_to_regex", error=str(exc))
+        logger.warning("structured_extract_failed_falling_back_to_regex", error=str(exc))
         return _regex_politician_extract(text, pdf_path=pdf_path)
 
 
 def _extract_adjacent_context_from_text(text: str, *, pdf_path: Path) -> dict[str, object]:
     """Extract adjacent context (Axes B-E) from a single PDF's text."""
     try:
-        from baml_client.b import ExtractAdjacentContextFromPDF  # type: ignore
+        from schemas_src.extractors import ExtractAdjacentContextFromPDF  # type: ignore
     except ImportError:
-        logger.warning("baml_client_not_available_falling_back_to_empty_adjacent_context")
+        logger.warning("structured_client_not_available_falling_back_to_empty_adjacent_context")
         return _empty_adjacent_context(pdf_path=pdf_path)
 
     try:
         result = ExtractAdjacentContextFromPDF(input=text)
         return result.model_dump()
     except Exception as exc:
-        logger.warning("baml_adjacent_extract_failed", error=str(exc))
+        logger.warning("structured_adjacent_extract_failed", error=str(exc))
         return _empty_adjacent_context(pdf_path=pdf_path)
 
 
 def _regex_politician_extract(text: str, *, pdf_path: Path) -> list[dict[str, object]]:
-    """Conservative regex-based politician name extraction (BAML fallback).
+    """Conservative regex-based politician name extraction (Pydantic v2 fallback).
 
     Looks for the patterns:
     - "<Title> <Name>" where Title is in a curated set of honorifics
     - Returns a minimal Politician record (name only) for the BFS
     """
     # A small but well-known set of case-study + leabharlann-frequently
-    # mentioned names. The BAML extraction is the canonical path; this
-    # regex fallback is for environments where the baml_client is not
+    # mentioned names. The Pydantic v2 extraction is the canonical path; this
+    # regex fallback is for environments where the structured_client is not
     # available.
     name_pattern = re.compile(
         r"\b(Nigel Farage|Zack Polanski|John O'?Dowd|Gordon Lyons|Paul Givan|"
@@ -155,7 +155,7 @@ def _regex_politician_extract(text: str, *, pdf_path: Path) -> list[dict[str, ob
 
 
 def _empty_adjacent_context(*, pdf_path: Path) -> dict[str, object]:
-    """Return an empty AdjacentContext record (BAML fallback)."""
+    """Return an empty AdjacentContext record (Pydantic v2 fallback)."""
     return {
         "subject": None,
         "advisors": [],

@@ -158,7 +158,7 @@ class CelticModelLifecycleComponent(Component, Resolvable):
     frame_sample_fps: float | None = None
     quality_audit_sample_rate: float | None = None
     audio_leg: Any = None
-    baml_functions: list[str] = field(default_factory=list)
+    structured_functions: list[str] = field(default_factory=list)
     subtitle_canonical_source: str | None = None
     audio_audit_source: str | None = None
     infisical_secrets: list[str] = field(default_factory=list)

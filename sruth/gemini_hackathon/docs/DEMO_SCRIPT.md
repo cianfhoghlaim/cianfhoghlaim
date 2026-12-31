@@ -9,7 +9,7 @@
 ```bash
 cd /Users/cianmacandeisigh/dev/gemini_hackathon
 make install                                       # uv sync --all-extras
-make baml                                          # regenerate BAML client + tests
+make structured                                          # regenerate Pydantic v2 + HF Transformers client + tests
 cp .env.example .env 2>/dev/null || true           # ensure .env exists
 ```
 
@@ -61,13 +61,13 @@ You see:
 - **Pedagogy overlay** panel — the 12 NCCE pedagogy principles applied to
   every cell of the Y8 Python learning graph
 - 3 marimo iframes:
-  - **notebook 10** — NCCE learning graph end-to-end (DLT → CocoIndex → BAML → SQLite → Plotly)
+  - **notebook 10** — NCCE learning graph end-to-end (DLT → CocoIndex → Pydantic v2 + HF Transformers → SQLite → Plotly)
   - **notebook 17** — LC syllabus browser over the 87 in-scope PDFs
   - **notebook 19** — NCCA policy citation explorer (the 5 policy PDFs)
 
 **What this proves**: Docling preserves the NCCE row × column grid through
-PDF → Markdown → BAML → SQLite → Plotly without losing the learning-graph
-structure. The BAML `learning_graph.baml` (8 classes + 9 functions) drives the
+PDF → Markdown → Pydantic v2 + HF Transformers → SQLite → Plotly without losing the learning-graph
+structure. The Pydantic v2 + HF Transformers `learning_graph.py` (8 classes + 9 functions) drives the
 extraction; the pedagogy overlay applies 12 NCCE principles per cell.
 
 ## Step 4 — Generate a certificate via the ADK chat
@@ -77,7 +77,7 @@ Click **Agent** in the header (or visit `/agents`).
 Type: **"Generate a certificate for an LC Maths student named Maya who mastered Differentiation"**
 
 The ADK agent fires the `generate_asset` tool which:
-1. Calls `ExtractMathsSyllabus` (BAML) on a sample Maths PDF
+1. Calls `ExtractMathsSyllabus` (Pydantic v2 + HF Transformers) on a sample Maths PDF
 2. Runs `CertificatePipeline.run(...)` to compose a PNG certificate
 3. Emits an AG-UI `Raw` event carrying an A2UI `NccaPdfCard` + `CitationPill` surface
 
@@ -85,7 +85,7 @@ The `<A2UIRenderer>` in the chat page picks up the A2UI JSONL and renders the
 card inline. The certificate PNG is downloadable from `/tmp/certificates/`.
 
 **What this proves**: the end-to-end asset chain
-**BAML → DiffusionGemma → certificate → A2UI surface in chat** is fully wired.
+**Pydantic v2 + HF Transformers → DiffusionGemma → certificate → A2UI surface in chat** is fully wired.
 
 ## Step 5 — Drive the Gradio studio end-to-end
 
@@ -102,7 +102,7 @@ and returns a Markdown summary + the full `CertificateRecord` JSON (with PNG byt
 **What this proves**: the per-stage `CertificatePipeline` orchestration works
 for all 5 British Isles education stages (Aistear → Bunscoil → MeanScoil →
 Scoil Sinsearach → Ollscoil), with the 14-subject `SUBJECT_WIRING_REGISTRY`
-driving the per-subject BAML extractor selection.
+driving the per-subject Pydantic v2 + HF Transformers extractor selection.
 
 ## Bonus — the Gemma vision harness
 
@@ -121,7 +121,7 @@ marimo edit notebooks/20_full_pipeline_run.py
 ```
 
 Opens a marimo canvas that lists every in-scope PDF, its processing latency,
-and its BAML extraction status. Uses `scripts/process_inscope_pdfs.py` as the
+and its Pydantic v2 + HF Transformers extraction status. Uses `scripts/process_inscope_pdfs.py` as the
 underlying CLI.
 
 ## What the evaluator should look for
@@ -131,7 +131,7 @@ underlying CLI.
 2. **A2UI surfaces render in chat** — `NccaPdfCard`, `CitationPill`, `NCCEHeatmap`
    visible after the chat fires the `generate_asset` tool
 3. **Gemma vs Gemini is real, not a footnote** — the `/compare-models` page + notebook 21
-4. **The full BIEP substrate is preserved** — DLT, CocoIndex, BAML, ADK, Gradio,
+4. **The full BIEP substrate is preserved** — DLT, CocoIndex, Pydantic v2 + HF Transformers, ADK, Gradio,
    Web SPA all wired; only the corpus scope narrowed (8 jurisdictions deferred
    to a `_deferred_*` location + table per `docs/SUBMISSION_SCOPE.md`)
 

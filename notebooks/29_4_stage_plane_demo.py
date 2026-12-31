@@ -1,4 +1,4 @@
-"""4-Stage Plane End-to-End Demo — exercises the full BAML → CocoIndex → ADK → CopilotKit → Marimo flow.
+"""4-Stage Plane End-to-End Demo — exercises the full Pydantic v2 → CocoIndex → ADK → CopilotKit → Marimo flow.
 
 Per the 2026-11-25-mega-3c-marimo-and-integration-v1 change (Phase 5
 verification): this notebook demonstrates the end-to-end 4-stage plane
@@ -9,7 +9,7 @@ The PEP 723 dependencies are imported from the canonical template
 introduced in the same change.
 
 The flow:
-1. BAML: Call the canonical LC + JC + A-Level + GCSE extraction
+1. Pydantic v2: Call the canonical LC + JC + A-Level + GCSE extraction
    functions via the 4_stage_extraction.py helpers
 2. CocoIndex: Embed the extraction results via the canonical
    BAAI/bge-m3 embedder + write to the LanceDB table
@@ -24,7 +24,7 @@ The flow:
 The 4 stage agents are exposed via the 4 runtimes:
 - agents/integrations/agent_registry_runtime.py
 - agents/integrations/agent_ui_bridge.py
-- cocoindex/biep_parity/baml_runtime_integration.py
+- cocoindex/biep_parity/structured_runtime_integration.py
 - notebooks/_shared/marimo_integration_runtime.py
 """
 
@@ -57,10 +57,10 @@ def _():
 
         | Runtime | Module | Purpose |
         | -- | -- | -- |
-        | BAML → CocoIndex | `cocoindex_flows.curriculum.baml_integration` | `run_stage_extraction(stage, chunk_text, subject, **kwargs)` |
+        | Pydantic v2 → CocoIndex | `cocoindex_flows.curriculum.structured_extraction_bridge` | `run_stage_extraction(stage, chunk_text, subject, **kwargs)` |
         | ADK → CopilotKit | `agents.integrations.agent_registry_runtime` | `register_all_agents_with_copilotkit()` |
         | AG-UI Bridge | `agents.integrations.agent_ui_bridge` | `register_adk_agent(agent, name)` |
-        | Marimo Integration | `notebooks._shared.marimo_integration_runtime` | `make_baml_chat_for_stage(stage, subject)` |
+        | Marimo Integration | `notebooks._shared.marimo_integration_runtime` | `make_structured_chat_for_stage(stage, subject)` |
         """
     )
     return
@@ -72,8 +72,8 @@ def _():
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-    # BAML → CocoIndex runtime
-    from cocoindex_flows.curriculum.baml_integration import (
+    # Pydantic v2 → CocoIndex runtime
+    from cocoindex_flows.curriculum.structured_extraction_bridge import (
         run_stage_extraction,
         get_search_closure_for_stage,
         get_extraction_metrics,
@@ -95,7 +95,7 @@ def _():
 
     # Marimo integration runtime
     from notebooks._shared.marimo_integration_runtime import (
-        make_baml_chat_for_stage,
+        make_structured_chat_for_stage,
     )
 
     # The 4 stage agents
@@ -130,9 +130,9 @@ def _():
     import marimo as mo
 
     # The 4 stage runtimes
-    mo.md("## The 4 Stage Runtimes (BAML → CocoIndex)")
+    mo.md("## The 4 Stage Runtimes (Pydantic v2 → CocoIndex)")
 
-    # Try a sample BAML extraction (will be a stub if baml-py not installed)
+    # Try a sample Pydantic v2 + HF Transformers extraction (will be a stub if cianfhoghlaim-structured-output not installed)
     sample_chunk = "Students should be able to calculate the equilibrium constant for reversible reactions."
     result = await run_stage_extraction(
         "lc",
@@ -143,7 +143,7 @@ def _():
     if isinstance(result, dict) and "status" in result:
         mo.md(f"Sample extraction result:\n\n```\n{result}\n```")
     else:
-        mo.md(f"Sample extraction (baml-py not available): {result}")
+        mo.md(f"Sample extraction (cianfhoghlaim-structured-output not available): {result}")
 
     return (sample_chunk, result)
 
@@ -182,10 +182,10 @@ def _():
 def _():
     import marimo as mo
 
-    # The BAML chat for the LC stage
-    mo.md("## The BAML Chat for the LC Stage")
+    # The Pydantic v2 chat for the LC stage
+    mo.md("## The Pydantic v2 Chat for the LC Stage")
 
-    chat = make_baml_chat_for_stage("lc", "chemistry")
+    chat = make_structured_chat_for_stage("lc", "chemistry")
     mo.md(f"LC stage chat created: {type(chat).__name__}")
     return (chat,)
 

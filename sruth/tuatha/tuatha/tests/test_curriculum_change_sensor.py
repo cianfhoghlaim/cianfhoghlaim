@@ -12,13 +12,13 @@ sensor"):
 
   - NCCA + AQA + SQA + WJEC + CCEA + IoM (6 jurisdiction sites)
   - Firecrawl monitor per (jurisdiction, subject)
-  - 5-phase re-run (BAML → CocoIndex → Cognee → Graphiti → LanceDB)
+  - 5-phase re-run (Pydantic v2 → CocoIndex → Cognee → Graphiti → LanceDB)
   - Diff: ``items_changed > 0`` OR ``los_changed``
   - New ``SkillTreeBadge`` with ``version=<new_pdf_hash>``
   - Daily Merkle anchor picks it up (the Phase 3 anchor asset)
 
 The sensor is exercised end-to-end in ``--dry-run`` mode (the
-offline-dev path) so the tests don't need Firecrawl / BAML / Cognee
+offline-dev path) so the tests don't need Firecrawl / Pydantic v2 / Cognee
 to be live.
 """
 from __future__ import annotations
@@ -132,7 +132,7 @@ def test_biep_v3_phases_count_is_five():
 def test_biep_v3_phases_are_in_canonical_order():
     """The 5 phases are listed in the canonical BIEP v3 order."""
     expected = (
-        "baml_re_extract",
+        "structured_re_extract",
         "cocoindex_v1_re_embed",
         "cognee_cognify",
         "graphiti_temporal_memory",

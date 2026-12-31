@@ -6,7 +6,7 @@
 **Unsloth Studio local API** at `unsloth.cianchosaint.ie` via a
 Pangolin private resource. Unsloth Studio is the local-model
 serving layer that powers the 4-tier provider chain (Primary /
-Fallback / Emergency / Gemini — per `baml_src/clients.baml`).
+Fallback / Emergency / Gemini — per `schemas_src/clients.py`).
 
 The resource is private (not public) — only authenticated Pocket ID
 members of the `cianchosaint-ops` organisation can access the API.

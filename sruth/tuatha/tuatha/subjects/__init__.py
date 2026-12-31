@@ -6,9 +6,9 @@ marking_scheme / formative_item / response_score).
 """
 from __future__ import annotations
 
-# Per the BAML/Letta graceful-degradation pattern: this is the
+# Per the Pydantic v2/Letta graceful-degradation pattern: this is the
 # canonical mount point. The 8 subject agents are imported
-# lazily (not at package load time) so the BAML client +
+# lazily (not at package load time) so the Pydantic v2 client +
 # Langfuse + Cognee + Letta imports don't crash on import.
 try:
     from .applied_mathematics import appm_agent  # type: ignore

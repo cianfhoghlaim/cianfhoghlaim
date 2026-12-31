@@ -331,10 +331,11 @@ def test_hf_dataset_factory_uls_alias_and_lineage(
     assert lineage_db.is_file()
 
 
-def test_celtic_cocoindex_flows_use_stedding_duckdb_and_baml_prompts_fixed() -> None:
+def test_celtic_cocoindex_flows_use_stedding_duckdb_and_structured_prompts_fixed() -> None:
     from cocoindex_flows.british_isles.republic_of_ireland import canuint_embedding
     from cocoindex_flows.celtic import gaois_embedding, ud_celtic_embedding
     from cocoindex_flows.corpus import duchas_embedding
+    from schemas_src import types
 
     for mod in (duchas_embedding, gaois_embedding, ud_celtic_embedding, canuint_embedding):
         src = inspect.getsource(mod)
@@ -343,10 +344,10 @@ def test_celtic_cocoindex_flows_use_stedding_duckdb_and_baml_prompts_fixed() -> 
         assert "tuatha_workbench.duckdb" in src
 
     repo_root = Path(__file__).resolve().parents[3]
-    baml_text = (
-        repo_root / "baml_src" / "celtic" / "curriculum" / "celtic_curriculum.baml"
+    schema_text = (
+        repo_root / "schemas_src" / "extractors" / "ciancheiltis.py"
     ).read_text(encoding="utf-8")
-    assert "theme: {{ theme }}" in baml_text
-    assert "GrammarTopic" in baml_text
-    assert "VocabularySet" in baml_text
-    assert "OutcomeAssessment" in baml_text
+    assert "theme: {{ theme }}" in schema_text
+    assert hasattr(types, "GrammarTopic")
+    assert hasattr(types, "VocabularySet")
+    assert hasattr(types, "OutcomeAssessment")

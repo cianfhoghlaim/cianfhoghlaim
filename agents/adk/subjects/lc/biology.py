@@ -40,7 +40,7 @@ biology_agent = SubjectAgentBase(
     spec_code="",
     languages=("en", "ga"),
     board="",
-    baml_function="ExtractCurriculumSyllabus(text, subject='biology')",
+    structured_function="ExtractCurriculumSyllabus(text, subject='biology')",
     cocoindex_app="ireland_lc_biology_untiered_en_embedding",
     notebook_path="notebooks/lc/biology.py",
     web_integration={

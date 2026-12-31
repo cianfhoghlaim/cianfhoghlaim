@@ -266,7 +266,7 @@ RETIRED_CONCEPT_RECONCILIATION_MAP: tuple[tuple[str, str, str], ...] = (
     (
         r"\bjava[- ]primary\b|\bprimary language.{0,20}\bjava\b|\bspring boot\b",
         "java_primary_assumption",
-        "`sruth/cianchosaint/` is Python (`.py`) + TypeScript (`.ts`/`.tsx`) with 0 `.java` files; implement pipelines in `dlt`/`dagster`/`baml` and UI in TanStack Start/Hono.",
+        "`sruth/cianchosaint/` is Python (`.py`) + TypeScript (`.ts`/`.tsx`) with 0 `.java` files; implement pipelines in `dlt`/`dagster`/`structured` and UI in TanStack Start/Hono.",
     ),
     (
         r"\bgemini-2\.5-pro-deep-research\b|\bgemini-2\.5-pro\b|\bgemini-2\.0\b",
@@ -407,7 +407,7 @@ def classify_research_document(
         if team not in teams:
             teams.append(team)
     if (
-        any(k in haystack for k in ("dlt", "ducklake", "cocoindex", "dagster", "baml"))
+        any(k in haystack for k in ("dlt", "ducklake", "cocoindex", "dagster", "structured"))
         and ProjectTeam.DATA_ENGINEERING not in teams
     ):
         teams.append(ProjectTeam.DATA_ENGINEERING)
@@ -420,7 +420,7 @@ def classify_research_document(
         for k in (
             "implementation playbook",
             "re-architecting the data engineering",
-            "baml_src/",
+            "schemas_src/",
             "dlt_sources/",
             "bonneagar/stacks/",
             "cocoindex",

@@ -88,7 +88,7 @@ all_facts = await graphiti.get_all_facts()
 
 ## Reference
 
-- The `baml-dlt-integration.md` reference (in `docs/dlt/`, deleted)
+- The `structured-dlt-integration.md` reference (in `docs/dlt/`, deleted)
   is the canonical source. The same content is in the
   [getzep/graphiti](https://github.com/getzep/graphiti) repo
   under `examples/dlt_integration.py`

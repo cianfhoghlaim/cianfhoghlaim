@@ -40,5 +40,5 @@ attributes:
     dlt_source: dlt_sources.british_isles.republic_of_ireland.education.ireland_jurisdiction_pipeline
     # UPDATED 2026-08-15: stale v7 path replaced with the live
     # ireland_jurisdiction_pipeline registry runner (post-v7 flattening)
-    baml_extractor: b.ExtractLC6Syllabus(subject="gaeilge", ...)
+    structured_extractor: b.ExtractLC6Syllabus(subject="gaeilge", ...)
     notes: "Per-subject Gaeilge NCCA source; yearly 1st September 00:00 UTC cron. Honours USE_LOCAL_SCRAPES=true to read from stedding/ingest_queue/ncca/gaeilge/. Default language is `ga` (Gaeilge is taught in Irish)."

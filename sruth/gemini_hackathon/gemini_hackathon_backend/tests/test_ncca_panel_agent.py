@@ -4,9 +4,9 @@ Tests:
   1. The 3 server-side tools (cite_pdf, fetch_highlight, list_ncca_pdfs) work
      end-to-end with a stub ToolContext (no LLM call — these are pure
      Python functions).
-  2. The BAML extraction path gracefully falls back to a stub when
-     `baml_client` isn't importable (the canonical case until the
-     baml-py version mismatch ticket is resolved).
+  2. The Pydantic v2 extraction path gracefully falls back to a stub when
+     `structured_client` isn't importable (the canonical case until the
+     pydantic version mismatch ticket is resolved).
   3. The A2UI v0.9 catalog (`ncca_v1.json`) declares the 6 component
      types and 2 example surfaces the renderer expects.
   4. The full A2UI streaming JSONL envelope (createSurface → updateComponents
@@ -112,12 +112,12 @@ def test_list_ncca_pdfs_returns_all_five():
     assert "the-potential-of-technology-to-support-online-certification-and-reporting" in pdf_ids
 
 
-def test_baml_fallback_when_client_missing():
-    from gemini_hackathon_backend.agents.ncca_panel import _baml_extract_or_stub
+def test_structured_fallback_when_client_missing():
+    from gemini_hackathon_backend.agents.ncca_panel import _structured_extract_or_stub
 
-    # baml_client fails to import (see baml_client/baml_client/__init__.py:33-34)
+    # structured_client fails to import (see structured_client/structured_client/__init__.py:33-34)
     # — verify the stub returns the canonical LCSyllabusDocument-shape dict.
-    out = _baml_extract_or_stub("some pdf text", subject="mathematics")
+    out = _structured_extract_or_stub("some pdf text", subject="mathematics")
     assert out["_stub"] is True
     assert out["subject"] == "mathematics"
     assert out["language"] == "en"

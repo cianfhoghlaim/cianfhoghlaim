@@ -28,8 +28,8 @@ mise run cianchosaint:browser-tool:health-check
 
 - `openspec/specs/cianchosaint-agentic-interaction/spec.md` — the canonical umbrella spec
 - `agents/cianchosaint/` — the per-constituency Google ADK agents
-- `baml_src/_shared/provider_router.py` — the 4-tier ModelProviderRouter
-- `baml_src/_shared/browser_tool_router.py` — the BrowserToolRouter
+- `schemas_src/types.pyprovider_router.py` — the 4-tier ModelProviderRouter
+- `schemas_src/types.pybrowser_tool_router.py` — the BrowserToolRouter
 - `LICENSE.md` (repo root) — the load-bearing legal document
 
 ## Adjacent specs

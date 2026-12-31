@@ -7,14 +7,14 @@ platform. It is the **British-Isles government source enrichment
 pipeline**: turn an Instagram-export photo + caption into a structured
 record identifying the government organisation that posted it (or
 should have). The pipeline uses DLT to scrape official government
-sources, BAML `ClassifyOfficialMedia` to classify + entity-link, and a
+sources, Pydantic v2 Structured Output `ClassifyOfficialMedia` to classify + entity-link, and a
 4-lookup resolver (Mastodon webfinger + Bluesky xrpc + Wikipedia REST +
 Companies House / CRO lookup) to find the canonical identity.
 
 The corresponding source code lives at:
 
 - `cianfhoghlaim/dlt/official_media/` (the 3 jurisdictions × EN/NI/IE/Scotland prerelease DLT sources)
-- `cianfhoghlaim/baml/official_media/classify_official_media.baml`
+- `cianfhoghlaim/structured-output/official_media/classify_official_media.py`
 - `cianfhoghlaim/agents/meaisinfhoghlaim/official_media_resolver.py`
 - Dagster group `official_media` for the 2 pre-research + 3 enrichment assets
 
@@ -78,20 +78,20 @@ from private profiles (friends, family, celebrities).
 - **WHEN** `allowlist_filter.classify("i_am_uk7", bio="...")` is called
 - **THEN** it SHALL return `{"is_official": false, "stage": 1,
   "category": null, "source": "heuristic_reject"}`
-- **AND** the BAML fallback SHALL NOT be invoked
+- **AND** the Pydantic v2 Structured Output fallback SHALL NOT be invoked
 
-#### Scenario: Stage-2 BAML fallback for lookalike
+#### Scenario: Stage-2 Pydantic v2 Structured Output fallback for lookalike
 
 - **GIVEN** the username `metpolice_official2024` is in **no** allowlist
 - **AND** the cheap heuristic matches (`police` + `official` in bio)
 - **WHEN** `allowlist_filter.classify("metpolice_official2024",
   bio="The official Metropolitan Police account")` is called
-- **THEN** the BAML `ClassifyOfficialMedia` function SHALL be invoked
+- **THEN** the Pydantic v2 Structured Output `ClassifyOfficialMedia` function SHALL be invoked
   with `client "extract"` (LiteLLM gateway)
-- **AND** if BAML returns `is_official_media=true` with
+- **AND** if Pydantic v2 Structured Output returns `is_official_media=true` with
   `confidence >= 0.7`, the result SHALL be
-  `{"is_official": true, "stage": 2, "category": BAML.category,
-  "source": "baml_classifier"}`
+  `{"is_official": true, "stage": 2, "category": Pydantic v2 Structured Output.category,
+  "source": "structured_classifier"}`
 
 ### Requirement: OfficialMediaDiscovery
 

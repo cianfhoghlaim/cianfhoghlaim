@@ -6,7 +6,7 @@ sink — one row per path per PDF (4 rows per PDF).
 Schema:
     document_id   VARCHAR PRIMARY KEY
     content_hash  VARCHAR NOT NULL
-    model_used    VARCHAR NOT NULL    (baml | unstract | qwen3_vl | gemma4)
+    model_used    VARCHAR NOT NULL    (structured | unstract | qwen3_vl | gemma4)
     confidence    DOUBLE  NOT NULL
     raw_text      TEXT    NOT NULL
     latency_ms    INTEGER NOT NULL

@@ -7,7 +7,7 @@ and registered the `@spaces.GPU`-decorated handler. This test verifies:
   - `build_app()` returns a non-None `gr.Blocks`
   - The 3 tab names are present in the source
   - The `@spaces.GPU` handler is registered (or no-op'd in non-Space mode)
-  - The `_baml_syllabus_extract` function works
+  - The `_structured_syllabus_extract` function works
   - The `_save_to_firestore_stub` function works
 """
 
@@ -37,14 +37,14 @@ def test_three_tab_layout_in_source() -> None:
         )
 
 
-def test_baml_syllabus_extract_function_exists() -> None:
-    """`_baml_syllabus_extract` is exported by the module."""
+def test_structured_syllabus_extract_function_exists() -> None:
+    """`_structured_syllabus_extract` is exported by the module."""
     from gemini_hackathon_gradio.cianfhoghlaim_pdf_review import app as _app
 
-    assert hasattr(_app, "_baml_syllabus_extract"), (
-        "_baml_syllabus_extract helper missing from cianfhoghlaim_pdf_review"
+    assert hasattr(_app, "_structured_syllabus_extract"), (
+        "_structured_syllabus_extract helper missing from cianfhoghlaim_pdf_review"
     )
-    assert callable(_app._baml_syllabus_extract)
+    assert callable(_app._structured_syllabus_extract)
 
 
 def test_save_to_firestore_stub_function_exists() -> None:
@@ -82,11 +82,11 @@ def test_gpu_suggestion_handler_is_registered() -> None:
     assert callable(_app._gpu_suggestion_handler)
 
 
-def test_baml_syllabus_extract_returns_dict() -> None:
-    """`_baml_syllabus_extract(subject, language)` returns a JSON-friendly dict."""
+def test_structured_syllabus_extract_returns_dict() -> None:
+    """`_structured_syllabus_extract(subject, language)` returns a JSON-friendly dict."""
     from gemini_hackathon_gradio.cianfhoghlaim_pdf_review import app as _app
 
-    out = _app._baml_syllabus_extract(subject="mathematics", language="EN")
+    out = _app._structured_syllabus_extract(subject="mathematics", language="EN")
     assert isinstance(out, dict)
     assert "subject" in out or "_stub" in out
 

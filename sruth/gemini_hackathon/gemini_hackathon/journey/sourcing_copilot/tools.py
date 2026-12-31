@@ -229,15 +229,15 @@ def recommend_next_steps() -> dict[str, Any]:
     elif (status.get("normalised") or 0) < (status.get("sourced_ok") or 0):
         rec["recommendation"] = "normalised"
         rec["reasons"].append(f"{status['normalised']}/{status['sourced_ok']} docs normalised")
-    elif (status.get("baml_extracted") or 0) < (status.get("normalised") or 0):
-        rec["recommendation"] = "extract-baml"
+    elif (status.get("structured_extracted") or 0) < (status.get("normalised") or 0):
+        rec["recommendation"] = "extract-structured"
         rec["reasons"].append(
-            f"{status['baml_extracted']}/{status['normalised']} docs BAML-extracted"
+            f"{status['structured_extracted']}/{status['normalised']} docs Pydantic v2-extracted"
         )
     else:
         rec["recommendation"] = "journey:level_1"
         rec["reasons"].append(
-            "All docs sourced + normalised + BAML-extracted — ready for the Journey orchestrator"
+            "All docs sourced + normalised + Pydantic v2-extracted — ready for the Journey orchestrator"
         )
     rec["status"] = status
     return rec

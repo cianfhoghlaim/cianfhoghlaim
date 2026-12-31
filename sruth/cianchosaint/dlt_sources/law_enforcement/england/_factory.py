@@ -81,7 +81,7 @@ class EnglandLawEnforcementPipeline(JurisdictionPipelineBase):
                 "subject": resource_name,
                 "qualification_level": "n_a",
                 "language": "en",
-                "baml_function": "law_enforcement_intelligence_row",
+                "extractor_function": "law_enforcement_intelligence_row",
                 "concept": (
                     f"BI law-enforcement intelligence source "
                     f"({resource_name}) for England"

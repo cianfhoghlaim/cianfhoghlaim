@@ -7,7 +7,7 @@
 Every specialist is constructed via `build_ncca_subject_agent()` (`make_litellm_agent` -> `MODEL_REGISTRY`) and exposes 5 Lakehouse-grounded tools:
 1. `search_syllabus` — 768-d LanceDB + DuckLake curriculum search (`agents.tools.curriculum.search_curriculum`)
 2. `get_learning_outcomes` — NCCA LO lookup (`agents.tools.curriculum.get_learning_outcomes`)
-3. `build_study_plan` — Phase 1 BAML + Langfuse study planner (`agents.adk.subjects.lc.planner.generate_study_plan`)
+3. `build_study_plan` — Phase 1 Pydantic v2 + HF Transformers + Langfuse study planner (`agents.adk.subjects.lc.planner.generate_study_plan`)
 4. `lookup_irish_terminology` — Bilingual EN <-> GA Téarma lookup (`agents.tools.translation.search_terminology_async`, powering the 1.5x Celtic vernacular bonus)
 5. `compare_cross_jurisdiction` — Cross-nation equivalency mapping (`agents.tools.curriculum.compare_curricula`)
 

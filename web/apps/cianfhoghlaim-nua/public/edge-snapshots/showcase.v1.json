@@ -1,13 +1,16 @@
 {
   "schema_version": "showcase.v1",
-  "generated_at": "2026-12-26T21:47:22.285Z",
+  "generated_at": "2026-12-29T17:00:59.235Z",
   "zone": "cloudflare_public_edge",
   "public_readonly_mode": true,
   "zero_vault_egress_verified": true,
   "repo_metrics": {
     "bonneagar_stacks": 121,
     "dlt_source_groups": 38,
-    "baml_src_dirs": 17,
+    "structured_models_count": 900,
+    "structured_enums_count": 451,
+    "structured_extractors_count": 556,
+    "schema_domains_count": 6,
     "cocoindex_flow_dirs": 19,
     "sruth_verticals": 6,
     "lakehouse_containers_arm1": 11,
@@ -472,7 +475,7 @@
         "flagship_qualifications": "Ofqual GCSE (9–1) · GCE A-Level (A*–E) · T-Levels",
         "vernacular_medium": "English + Kernewek (Cornwall heritage elective)",
         "hydrated_pdfs": 125,
-        "highlight": "Phase 4: 5 NCCE PDFs, 6 per-subject learning-graph BAML extractors & 48 cell-level NCCE↔NCCA equivalencies"
+        "highlight": "Phase 4: 5 NCCE PDFs, 6 per-subject learning-graph Pydantic v2 extractors & 48 cell-level NCCE↔NCCA equivalencies"
       },
       {
         "code": "SCT",
@@ -835,14 +838,14 @@
     "ok": true,
     "clearance_scope": "PUBLIC",
     "title": "HMGCC Co-Creation Challenge — Counterfeit Phone Hardware Anomaly Detection",
-    "source_pipeline": "Google Docs Deep Research (Infisical OAuth) → BAML Typed Extraction → DLT → arm1-oci DuckLake + LanceDB → Google ADK Specialist",
+    "source_pipeline": "Google Docs Deep Research (Infisical OAuth) → Pydantic v2 Typed Extraction → DLT → arm1-oci DuckLake + LanceDB → Google ADK Specialist",
     "jurisdiction_focus": "England / UK (HMGCC) with ROI & NI cross-border supply-chain applicability",
     "modalities": [
       {
         "id": "usb-pd",
         "name": "USB-PD & Current-Draw Fingerprinting",
         "signal": "Boot-sequence transient current profile, PMIC negotiation timing & charge-IC ripple signatures",
-        "model": "1D-CNN / Time-Series Anomaly + BAML Report"
+        "model": "1D-CNN / Time-Series Anomaly + Pydantic Report"
       },
       {
         "id": "rf-baseband",
@@ -895,7 +898,7 @@
         "eng": "UK CDPA 1988 s.29A (enforces shippable=false zero-pixel media rule).",
         "escalation": [
           "1. Automated Licence & Opt-Out Check",
-          "2. Description-Only BAML Schema Gate",
+          "2. Description-Only Pydantic Schema Gate",
           "3. DuckLake Provenance Ledger"
         ],
         "docuseal_template": "TDM Lawful-Access & Research Compliance Record"
@@ -992,7 +995,7 @@
       "private_academic_chunks": 121,
       "marking_schemes": 11,
       "marking_schemes_extraction_mode": [
-        "local_offline_baml_compatible"
+        "local_offline_pydantic_compatible"
       ],
       "kg_nodes": 88,
       "kg_edges": 94,
@@ -2142,61 +2145,61 @@
         "subnation": "ie",
         "subject": "geography",
         "total_marks": 100,
-        "extraction_mode": "local_offline_baml_compatible"
+        "extraction_mode": "local_offline_pydantic_compatible"
       },
       {
         "subnation": "ie",
         "subject": "geography",
         "total_marks": 320,
-        "extraction_mode": "local_offline_baml_compatible"
+        "extraction_mode": "local_offline_pydantic_compatible"
       },
       {
         "subnation": "ie",
         "subject": "geography",
         "total_marks": 320,
-        "extraction_mode": "local_offline_baml_compatible"
+        "extraction_mode": "local_offline_pydantic_compatible"
       },
       {
         "subnation": "ie",
         "subject": "geography",
         "total_marks": 320,
-        "extraction_mode": "local_offline_baml_compatible"
+        "extraction_mode": "local_offline_pydantic_compatible"
       },
       {
         "subnation": "ie",
         "subject": "geography",
         "total_marks": 320,
-        "extraction_mode": "local_offline_baml_compatible"
+        "extraction_mode": "local_offline_pydantic_compatible"
       },
       {
         "subnation": "ie",
         "subject": "general",
         "total_marks": 400,
-        "extraction_mode": "local_offline_baml_compatible"
+        "extraction_mode": "local_offline_pydantic_compatible"
       },
       {
         "subnation": "ie",
         "subject": "general",
         "total_marks": 400,
-        "extraction_mode": "local_offline_baml_compatible"
+        "extraction_mode": "local_offline_pydantic_compatible"
       },
       {
         "subnation": "sct",
         "subject": "chemistry",
         "total_marks": 20,
-        "extraction_mode": "local_offline_baml_compatible"
+        "extraction_mode": "local_offline_pydantic_compatible"
       },
       {
         "subnation": "im",
         "subject": "gaelg",
         "total_marks": 100,
-        "extraction_mode": "local_offline_baml_compatible"
+        "extraction_mode": "local_offline_pydantic_compatible"
       },
       {
         "subnation": "je",
         "subject": "jerriais",
         "total_marks": 100,
-        "extraction_mode": "local_offline_baml_compatible"
+        "extraction_mode": "local_offline_pydantic_compatible"
       }
     ],
     "mlflow_experiment": "track1-british-isles-education-768d"
@@ -2287,7 +2290,7 @@
       "cianchosaint",
       "codeolas",
       "dlt_sources",
-      "baml_src",
+      "schemas_src",
       "orchestration",
       "cocoindex_flows",
       "graphiti / falkordb / memgraph / cognee"
@@ -2298,7 +2301,7 @@
     "clearance_scope": "PUBLIC",
     "snapshot_date": "2026-12-24",
     "source_fixture": "dlt_sources/british_isles/fixtures/allowlist_parties.yaml",
-    "allowlist_party_count": 24,
+    "allowlist_party_count": 26,
     "verified_accounts": 3,
     "observed_posts": 18,
     "handles": [
@@ -2306,7 +2309,7 @@
       "@plaidcymruwales",
       "@welshgovernment"
     ],
-    "note": "3 verified accounts (@thesnp, @plaidcymruwales, @welshgovernment) · 24 parties in allowlist_parties.yaml",
+    "note": "3 verified accounts (@thesnp, @plaidcymruwales, @welshgovernment) · 26 parties in allowlist_parties.yaml",
     "pipeline_status": "STOPPED (manual/sensor opt-in)",
     "accounts": [
       {

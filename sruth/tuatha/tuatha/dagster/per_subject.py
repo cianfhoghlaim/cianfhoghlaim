@@ -12,7 +12,7 @@ def per_subject_l1(context: AssetExecutionContext) -> dict:
     return {"phase": "rung-1", "status": "dispatched"}
 
 
-@asset(group_name="tuatha_per_subject", compute_kind="baml")
+@asset(group_name="tuatha_per_subject", compute_kind="structured")
 def per_subject_l2(context: AssetExecutionContext) -> dict:
     context.add_output_metadata({"status": "extracted"})
     return {"phase": "rung-3_to_rung-4", "status": "dispatched"}

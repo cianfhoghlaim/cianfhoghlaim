@@ -4,10 +4,10 @@ One of 8 NCCA subject agents (math / appm / chem / geog / hist
 / engl / gael / comp). The agent routes keyword-level traffic
 to its 5 per-subject tools (syllabus / past_paper /
 marking_scheme / formative_item / response_score) and emits
-typed BAML responses per the `qpack_mathematics.baml` contract.
+typed Pydantic v2 responses per the `qpack_mathematics.py` contract.
 
 Per the academic_history_agent.py pattern (the canonical
-reference): the agent is constructed with `_BAML_AVAILABLE`
+reference): the agent is constructed with `_STRUCTURED_AVAILABLE`
 + `_LANGFUSE_AVAILABLE` graceful degradation so the import
 never crashes.
 
@@ -31,7 +31,7 @@ _wire = build_wire(
     ncca_subject="mathematics",
     module_slug="math",
     display_name="Mathematics",
-    baml_prefix="Math",
+    schema_prefix="Math",
     langfuse_trace_name="agent.mathematics.<verb>",
     cognee_dataset="cianfhoghlaim_lc_mathematics",
     letta_agent_id="cianfhoghlaim-mathematics-agent",
@@ -43,7 +43,7 @@ config = TuathaConfig.from_env()
 
 # The 5 per-subject tools, bound via bind_subject_tools. The
 # underlying functions are wrapped below with ``@trace_agent``
-# so every BAML call site emits the canonical
+# so every Pydantic v2 call site emits the canonical
 # ``agent.mathematics.extract`` Langfuse trace.
 _bound_tools = bind_subject_tools("mathematics")
 
@@ -112,8 +112,8 @@ math_agent = LlmAgent(
         "You route keyword-level traffic to your 5 per-subject "
         "tools (syllabus_lookup / past_paper_lookup / "
         "marking_scheme_lookup / formative_item_generate / "
-        "response_score) and emit typed BAML responses per the "
-        "`qpack_mathematics.baml` contract.\n\n"
+        "response_score) and emit typed Pydantic v2 responses per the "
+        "`qpack_mathematics.py` contract.\n\n"
         "THE 5 TOOLS — WHEN TO USE EACH:\n"
         "- syllabus_lookup: 'what does the syllabus say about X' → "
         "typed SyllabusChunk rows with provenance (source_pdf + "

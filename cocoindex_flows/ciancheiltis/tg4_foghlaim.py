@@ -2,7 +2,7 @@
 
 Reads `cianfhoghlaim.tg4.player_shows` and `cianfhoghlaim.tg4.foghlaim_lessons` from
 DuckLake via `read_ducklake_rows(...)`, parses canonical WebVTT subtitles into 30-second
-windows, optionally samples frames and runs the 4 BAML TG4 extractors (`ClassifyTg4Episode`,
+windows, optionally samples frames and runs the 4 Pydantic v2 TG4 extractors (`ClassifyTg4Episode`,
 `ExtractSpeakerLineup`, `ExtractWorksheetAnswers`, `AuditTranscriptQuality`), embeds via
 shared `EMBEDDER` (`google/embeddinggemma-2`, 768-d default), and mounts 4 LanceDB tables
 with vector + BM25 FTS indices:
@@ -120,7 +120,7 @@ class Tg4FrameCaptionRecord:
 
 @dataclass
 class Tg4TripleRecord:
-    """One typed knowledge triple extracted by the 4 BAML TG4 functions."""
+    """One typed knowledge triple extracted by the 4 Pydantic v2 TG4 functions."""
 
     __coco_memo_type_id__ = "cianfhoghlaim.media.Tg4TripleRecord/v1"
 
@@ -289,7 +289,7 @@ if COCOINDEX_AVAILABLE_LOCAL and coco is not None:
         triples_table: lancedb.TableTarget[Tg4TripleRecord],
         quality_audits_table: lancedb.TableTarget[Tg4QualityAuditRecord],
     ) -> dict[str, list[Any]]:
-        """Per-episode pipeline: WebVTT canonical + frame captions + BAML + LanceDB rows."""
+        """Per-episode pipeline: WebVTT canonical + frame captions + Pydantic v2 + LanceDB rows."""
         pid = str(row.get("pid", ""))
         mp4_path = DEFAULT_STAGING_DIR / f"{pid}.mp4"
         vtt_path = DEFAULT_STAGING_DIR / f"{pid}.vtt"
@@ -359,10 +359,10 @@ if COCOINDEX_AVAILABLE_LOCAL and coco is not None:
             )
 
         try:
-            from baml_client import b as baml_b  # type: ignore[import-not-found]
+            from schemas_src import extractors as structured_b  # type: ignore[import-not-found]
 
             with coco.timeout(datetime.timedelta(minutes=5)):
-                classification = baml_b.ClassifyTg4Episode(
+                classification = structured_b.ClassifyTg4Episode(
                     title=str(row.get("title", "")),
                     description=str(row.get("description", "")),
                     genre=str(row.get("english_label", "") or genre_gaelic),
@@ -386,7 +386,7 @@ if COCOINDEX_AVAILABLE_LOCAL and coco is not None:
                             f"{dialect}, purity={irish_purity_score:.2f})"
                         ),
                         confidence=classification.confidence,
-                        source_kind="baml_classify",
+                        source_kind="structured_classify",
                         chain_summary=classification.rationale,
                         biep_subject=biep_subject,
                     )
@@ -396,7 +396,7 @@ if COCOINDEX_AVAILABLE_LOCAL and coco is not None:
                     seg.dialect = dialect
                     seg.irish_purity_score = irish_purity_score
 
-                lineup = baml_b.ExtractSpeakerLineup(
+                lineup = structured_b.ExtractSpeakerLineup(
                     vtt_cues_json=json.dumps(cues, ensure_ascii=False),
                     duration_s=int(row.get("duration_s", 0)),
                     show_context=series,
@@ -410,17 +410,17 @@ if COCOINDEX_AVAILABLE_LOCAL and coco is not None:
                             verb="speaks_from",
                             object=f"{turn.t_start_s:.1f}s->{turn.t_end_s:.1f}s",
                             confidence=0.9,
-                            source_kind="baml_speaker",
+                            source_kind="structured_speaker",
                             chain_summary=turn.transcript[:500],
                             biep_subject=biep_subject,
                         )
                     )
         except Exception as exc:
-            logger.warning("tg4_baml_classify_failed", pid=pid, error=str(exc))
+            logger.warning("tg4_structured_classify_failed", pid=pid, error=str(exc))
 
         if _should_audit(pid, has_worksheet, biep_subject):
             try:
-                from baml_client import b as baml_b  # type: ignore[import-not-found]
+                from schemas_src import extractors as structured_b  # type: ignore[import-not-found]
 
                 whisperx_segments_json = json.dumps(
                     [
@@ -435,7 +435,7 @@ if COCOINDEX_AVAILABLE_LOCAL and coco is not None:
                 )
                 if whisperx_segments_json != "[]":
                     with coco.timeout(datetime.timedelta(minutes=5)):
-                        audit = baml_b.AuditTranscriptQuality(
+                        audit = structured_b.AuditTranscriptQuality(
                             vtt_cues_json=json.dumps(cues, ensure_ascii=False),
                             whisperx_segments_json=whisperx_segments_json,
                             show_context=series,

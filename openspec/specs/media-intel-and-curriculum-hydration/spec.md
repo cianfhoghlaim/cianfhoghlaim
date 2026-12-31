@@ -18,7 +18,7 @@ openspec/plans/2026-10-10-tuatha-curriculum-media-saga-v1.md).
 
 ### Requirement: Cross-media power descriptor schema
 
-The system MUST provide a `MediaPowerDescriptor` BAML class that
+The system MUST provide a `MediaPowerDescriptor` Pydantic v2 Structured Output class that
 generalises the 7-axis per-medium descriptors across all four media
 classes, plus the supporting `PowerUseEvent`, `MediaVisualGrammar`,
 `PaletteSignature`, `ComparativeStudyLens`, and `MediaPowerProvenance`
@@ -26,7 +26,7 @@ classes, and the enums `PowerSystemKind` (`DivineBoon` | `ElementalBending`
 | `MutantGene` | `Channeling` | `Cosmic` | `Other`), `MediaMedium` (`Game`
 | `Animation` | `Comic` | `Prose` | `Film`), `ElementalAxis`, and
 `PowerScaleTier`. The schema MUST live in
-`baml_src/media/media_power_system.baml`.
+`schemas_src/media/media_power_system.py`.
 
 #### Scenario: Hades boon maps onto the cross-media schema
 - **GIVEN** a Hades boon-selection frame (Class D)
@@ -41,8 +41,8 @@ classes, and the enums `PowerSystemKind` (`DivineBoon` | `ElementalBending`
 
 ### Requirement: Wheel of Time per-chapter schema
 
-The system MUST provide a `WotChapterSchema` BAML class in
-`baml_src/media/wheel_of_time.baml` that describes **one chapter** of the
+The system MUST provide a `WotChapterSchema` Pydantic v2 Structured Output class in
+`schemas_src/media/wheel_of_time.py` that describes **one chapter** of the
 Wheel of Time (not one passage), including `book`, `book_index`,
 `chapter_number`, `chapter_title`, `pov_character`, `summary`,
 `power_events[]` (each a `WotPowerUseEvent` with a `WotPowerSystem` and,
@@ -82,16 +82,16 @@ The system MUST provide `agents/adk/tools/media_library.py` with a
 `MEDIA_LIBRARY` listing at least one entry per class:
 `hades` (Class D, `Game`), `avatar_the_last_airbender` (Class C,
 `Animation`), `xmen_hickman` (Class A, `Comic`), `wheel_of_time` (Class
-B, `Prose`). Each entry MUST name its `power_system_kind`, its BAML
+B, `Prose`). Each entry MUST name its `power_system_kind`, its Pydantic v2 Structured Output
 extraction function, and its model family (resolved via `MODEL_REGISTRY`;
 no hardcoded model strings). The retro entries MUST remain, marked
 `media_class = "retro"` + `artifact = true`.
 
-#### Scenario: Every class resolves to a BAML function
+#### Scenario: Every class resolves to a Pydantic v2 Structured Output function
 - **GIVEN** the `MEDIA_LIBRARY`
 - **WHEN** `power_descriptor_targets()` is called
 - **THEN** each returned target names an extraction function that exists
-  in the generated `baml_client`
+  in the generated `schemas_src`
 
 ### Requirement: CocoIndex media-power + per-chapter embedding
 
@@ -162,14 +162,14 @@ for cross-work comparison.
 - **THEN** the four LC English axes + three LC Art axes are shown for
   both works side by side
 
-### Requirement: BAML project builds
+### Requirement: Pydantic v2 Structured Output project builds
 
-The system MUST build its BAML project. `baml-cli generate` MUST exit 0
+The system MUST build its Pydantic v2 Structured Output project. `schemas_src.cli generate` MUST exit 0
 and inject the new `ExtractMediaPowerDescriptor` + `ExtractWotChapterSchema`
-functions into `baml_client/`.
+functions into `schemas_src/`.
 
 #### Scenario: Generation succeeds
 - **GIVEN** a clean checkout
-- **WHEN** `./.venv/bin/baml-cli generate --from ./baml_src` runs
+- **WHEN** `./.venv/bin/schemas_src.cli generate --from ./schemas_src` runs
 - **THEN** it exits 0 and `ExtractWotChapterSchema` appears in
-  `baml_client/baml_client/async_client.py`
+  `schemas_src/schemas_src/async_client.py`

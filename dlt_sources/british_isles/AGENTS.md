@@ -5,7 +5,7 @@
 ## Structure
 
 - `_cross/` — `JurisdictionPipelineBase` (`jurisdiction_pipeline_base.py`), `registry_loader.py` (all 8 subnation subject loaders), `registry_api.py`, `connection.py`, and `biep_4_path_ensemble_runner.py` (`biep_ensemble_manifest_source`).
-- `republic_of_ireland/` — Flagship ROI `education/` (`ireland_jurisdiction_pipeline.py`, `gov_ie_circulars.py`, `ncca*.py`, `curriculum.py`, `subjects/` 8 BAML-typed LC pipelines, `junior_cycle_*/`, `university/` UoG/NUI/CAO/QQI), `government/`, `law/`, `medicine/`, and `statistics/`.
+- `republic_of_ireland/` — Flagship ROI `education/` (`ireland_jurisdiction_pipeline.py`, `gov_ie_circulars.py`, `ncca*.py`, `curriculum.py`, `subjects/` 8 Pydantic v2 + HF Transformers-typed LC pipelines, `junior_cycle_*/`, `university/` UoG/NUI/CAO/QQI), `government/`, `law/`, `medicine/`, and `statistics/`.
 - `england/` — `england_jurisdiction_pipeline.py`, `subjects/_factory.py` (27 AQA/OCR/Edexcel GCSE & A-Level pipelines with PyMuPDF + `ExtractEnglandSubjectSpec`), `ncce_cs.py`, and `cornish_vernacular.py` (`kw`).
 - `scotland/` — `scotland_jurisdiction_pipeline.py` (CfE & SQA) and `scottish_gaelic_vernacular.py` (`gd`).
 - `wales/` — `wales_jurisdiction_pipeline.py` (Hwb CfW & WJEC) and `welsh_vernacular.py` (`cy`).

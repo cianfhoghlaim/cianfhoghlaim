@@ -4,7 +4,7 @@ Mirrors `UoGExamVLMConfig` (in `dlt_sources/.../uog_exam_vlm.py`)
 but targets the **public-side** official documents surface: every
 UoG / NUI / Students' Union / British Isles university document
 that flows through the Stage-0 audit + Stage-1 collector +
-Stage-2 BAML extraction.
+Stage-2 Pydantic v2 extraction.
 
 The canonical 4-VLM registry (`gemma-4-26b-a4b-vision` + `gemma-4-26B-A4B`
 + `olmocr-2-7b-1025` + `gemma-4-E2B` via `MODEL_REGISTRY`) is reused, tuned for the
@@ -84,7 +84,7 @@ def run_official_doc_vlm_eval(
 ) -> dict[str, Any]:
     """Run one VLM extraction of an official-doc PDF.
 
-    Returns the BAML JSON dict plus a `meta` block. Returns
+    Returns the Pydantic v2 JSON dict plus a `meta` block. Returns
     `{"status": "no_images"}` if PyMuPDF is missing — never
     raises so the upstream Dagster asset keeps going.
     """
@@ -97,15 +97,15 @@ def run_official_doc_vlm_eval(
             "config": cfg.__dict__,
         }
     try:
-        from baml_client import b as _baml_b  # type: ignore
+        from schemas_src import extractors as _structured_b  # type: ignore
     except ImportError:
         return {
-            "status": "baml_client_missing",
+            "status": "structured_client_missing",
             "document_id": document_id,
-            "hint": "Run `baml generate` first.",
+            "hint": "Run `structured generate` first.",
         }
     try:
-        result = _baml_b.ExtractUoGOfficialDocument(
+        result = _structured_b.ExtractUoGOfficialDocument(
             prompt=_bytes_to_data_url(images[0]),
             source_url=str(pdf_path),
         )

@@ -6,7 +6,7 @@ in the 5 NCCA policy documents + the learner's mastery ledger.
 
 7 stages:
 
-  1. ExtractCertificationCriteria — BAML extraction of the official
+  1. ExtractCertificationCriteria — Pydantic v2 extraction of the official
      certification criteria from the 5 NCCA PDFs (data/ireland/ncca_policy/).
   2. DecomposeOutcomes — split the learner's request into per-outcome
      parts (the LC has ~30 outcomes per subject).
@@ -178,13 +178,13 @@ class CertificatePipeline:
 
         Stub: returns a populated record from the 5 NCCA PDF filenames.
         The real implementation calls
-        `baml_extracts_education.certification_criteria.ExtractSeniorCycleCertificationCriteria`.
+        `schemas_src/extractors.certification_criteria.ExtractSeniorCycleCertificationCriteria`.
         """
         citations = [
             CertificationCitation(
                 source_pdf=pdf,
                 page=12 if "Programme" in pdf else 7,
-                quote=f"[Stub quote for {pdf} — replaced by BAML in production]",
+                quote=f"[Stub quote for {pdf} — replaced by Pydantic v2 in production]",
                 relevance=f"Certification criterion for {subject_slug} in {stage}",
             )
             for pdf in NCCA_POLICY_PDFS

@@ -11,7 +11,7 @@
 
 steps:
   # 0. Build the Python backend image (multi-stage; uv for dependency
-  #    resolution + baml-cli generate; runtime image is python:3.11-slim).
+  #    resolution + python -m schemas_src.cli check; runtime image is python:3.11-slim).
   - name: "gcr.io/cloud-builders/docker:latest"
     id: "build"
     entrypoint: "bash"

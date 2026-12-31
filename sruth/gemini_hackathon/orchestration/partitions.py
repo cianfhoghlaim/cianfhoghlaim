@@ -5,13 +5,13 @@ Dagster MultiPartitionsDefinition for subject × language × level × year).
 
 The full Dagster implementation is OUT OF SCOPE for the 4-day
 hackathon — what we ship is the named-destination interface that the
-DLT + CocoIndex + BAML pipelines will read from.
+DLT + CocoIndex + Pydantic v2 pipelines will read from.
 
 This file:
   - Provides `subject_partitions()` — yields the 280 partition keys
     (8 NCCA LC subjects × 2 languages × 5 stages × 3.5 year cohorts)
   - Provides `pipeline_partitions()` — yields the 80 partition keys
-    for the 5 BAML operations × 16 CocoIndex Apps
+    for the 5 Pydantic v2 operations × 16 CocoIndex Apps
   - Provides `get_partition_name()` — the canonical `gemini_hackathon.<jurisdiction>.<stage>.<subject>.<lang>` key
 
 Reference: cianfhoghlaim/orchestration/partitions.py:1-500
@@ -86,7 +86,7 @@ def subject_partitions(
 
 
 def pipeline_partitions() -> Iterator[PipelinePartition]:
-    """Yield the 80 partition keys for the 5 BAML operations × 16 CocoIndex Apps."""
+    """Yield the 80 partition keys for the 5 Pydantic v2 operations × 16 CocoIndex Apps."""
     yield from subject_partitions(stages=("scoil_sinsearach",))
 
 

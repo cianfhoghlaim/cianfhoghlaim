@@ -9,7 +9,7 @@ Validates:
 
 1. Every politician DLT source URL is in the OSINT allowlist
    (dlt_sources/cianchosaint/common/osint_allowlist.yaml).
-2. Every politician BAML function declares a Langfuse prompt resolver.
+2. Every politician Pydantic v2 function declares a Langfuse prompt resolver.
 3. Every politician FunctionTool is wired to PoliticalGraphStore.
 4. Every politician cohort row has the 8 conservative-posture flags
    (osint_ceiling_enforced=True, analyst_review_required=True, etc.).

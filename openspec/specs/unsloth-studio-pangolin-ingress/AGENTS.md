@@ -27,7 +27,7 @@ mise run cianchosaint:pangolin:resources:apply
 - `openspec/specs/unsloth-studio-pangolin-ingress/spec.md` — the canonical spec
 - `bonneagar/pangolin/unsloth_studio_resource.yaml` ⭐ — the canonical Pangolin resource definition
 - `bonneagar/stacks/unsloth-serve/` — the wholesale-copied Unsloth Studio container stack (the upstream target)
-- `baml_src/clients.baml` — the 4-tier provider chain (`Primary` / `Fallback` / `Emergency` / `Gemini`) that consumes the Unsloth Studio API
+- `packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py` — the 4-tier provider chain (`Primary` / `Fallback` / `Emergency` / `Gemini`) that consumes the Unsloth Studio API
 - `LICENSE.md` (repo root) — the BUSL-1.1 v2 load-bearing legal document
 
 ## Adjacent specs
@@ -49,7 +49,7 @@ mise run cianchosaint:pangolin:resources:apply
 
 ## Skill pointers
 
-- `ccc` — for semantic code search across the BAML clients + the
+- `ccc` — for semantic code search across the Pydantic v2 + HF Transformers clients + the
   Unsloth Studio stack
 - `openspec` — for the spec change workflow
 - `pangolin` — for the wholesale-copied Pangolin ops pattern

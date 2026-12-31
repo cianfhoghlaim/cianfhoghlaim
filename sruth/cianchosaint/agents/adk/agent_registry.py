@@ -49,7 +49,7 @@ class AgentWiring(NamedTuple):
     agent: object  # The LlmAgent instance
     description: str
     stage: str | None  # "lc" | "jc" | "alevel" | "gcse" | None
-    tools: list[object]  # The BAMLFunctionTool-wrapped tools
+    tools: list[object]  # The StructuredFunctionTool-wrapped tools
 
 
 def _try_import(name: str, module_path: str, attr: str) -> object | None:
@@ -77,7 +77,7 @@ def _build_registry() -> dict[str, AgentWiring]:
     from .alevel_subject_agent import alevel_subject_agent, ALEVEL_FUNCTIONS
     from .gcse_subject_agent import gcse_subject_agent, GCSE_FUNCTIONS
 
-    from agents.integrations.baml_function_tool import BAMLFunctionTool
+    from agents.integrations.structured_function_tool import StructuredFunctionTool
 
     registry: dict[str, AgentWiring] = {
         # === 4 stage agents (per the 4-stage plane architecture) ===
@@ -100,14 +100,14 @@ def _build_registry() -> dict[str, AgentWiring]:
             agent=alevel_subject_agent,
             description="Expert on England A-Level subjects (15 × 3 boards).",
             stage="alevel",
-            tools=[BAMLFunctionTool(fn) for fn in ALEVEL_FUNCTIONS],
+            tools=[StructuredFunctionTool(fn) for fn in ALEVEL_FUNCTIONS],
         ),
         "gcse_subject_agent": AgentWiring(
             name="gcse_subject_agent",
             agent=gcse_subject_agent,
             description="Expert on England GCSE subjects (9 × 3 boards).",
             stage="gcse",
-            tools=[BAMLFunctionTool(fn) for fn in GCSE_FUNCTIONS],
+            tools=[StructuredFunctionTool(fn) for fn in GCSE_FUNCTIONS],
         ),
     }
 

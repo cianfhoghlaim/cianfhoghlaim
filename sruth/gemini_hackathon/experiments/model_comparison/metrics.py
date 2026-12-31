@@ -8,7 +8,7 @@ Public API:
   ``field_level_f1(predicted, ground_truth, tolerance=2)`` — F1 across
     field-level values with Levenshtein tolerance for typo forgiveness.
   ``schema_validity(parsed)`` — True when the parsed value is a non-empty
-    dict (the BAML stub always returns a valid dict; a real LLM call
+    dict (the Pydantic v2 stub always returns a valid dict; a real LLM call
     can return text or partial JSON).
 """
 
@@ -116,7 +116,7 @@ def field_level_f1(
 def schema_validity(parsed: Any) -> bool:
     """True when ``parsed`` looks like a valid extraction result.
 
-    The BAML stub returns a non-empty dict with at least one key. Real
+    The Pydantic v2 stub returns a non-empty dict with at least one key. Real
     LLM calls can return text, partial JSON, or a structured object —
     this heuristic accepts dicts and rejects everything else.
     """

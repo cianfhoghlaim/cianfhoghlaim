@@ -23,7 +23,7 @@ Usage::
 
     uv run python scripts/materialise_annotated_learning_graphs.py
     # or:
-    BAML_TEST_MODE=true uv run python scripts/materialise_annotated_learning_graphs.py
+    STRUCTURED_TEST_MODE=true uv run python scripts/materialise_annotated_learning_graphs.py
 """
 
 from __future__ import annotations

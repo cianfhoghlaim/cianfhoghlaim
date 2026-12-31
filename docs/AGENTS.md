@@ -12,7 +12,7 @@
 | Docker Compose stacks catalog | [STACKS-CATALOG.md](STACKS-CATALOG.md) |
 | Security, Infisical/Locket & edge | [SECURITY-SECRETS-AND-EDGE.md](SECURITY-SECRETS-AND-EDGE.md) |
 | Observability (Langfuse, MLflow, Logfire, OTEL) | [OBSERVABILITY.md](OBSERVABILITY.md) |
-| Models, BAML & OCR/VLM | [MODELS-BAML-AND-OCR.md](MODELS-BAML-AND-OCR.md) |
+| Models, Pydantic v2 + HF Transformers & OCR/VLM | [MODELS-Pydantic v2 + HF Transformers-AND-OCR.md](MODELS-Pydantic v2 + HF Transformers-AND-OCR.md) |
 | Curriculum & BIEP | [CURRICULUM-AND-BIEP.md](CURRICULUM-AND-BIEP.md) |
 | Scraping & Crawl4AI/browser stack | [SCRAPING-AND-BROWSER-MIGRATION.md](SCRAPING-AND-BROWSER-MIGRATION.md) |
 | Runnable prompts & workflows index | [EXAMPLES-AND-WORKFLOWS.md](EXAMPLES-AND-WORKFLOWS.md) |

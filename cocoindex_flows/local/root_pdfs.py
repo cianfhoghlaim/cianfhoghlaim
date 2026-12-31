@@ -88,7 +88,7 @@ class RootPdfChunk:
 
     id: int
     table_slug: str
-    baml_type: str
+    structured_type: str
     source_path: str
     content: str
     extracted_at: str
@@ -105,7 +105,7 @@ if COCOINDEX_AVAILABLE:
     async def _process_root_pdf(
         file: FileLike,  # type: ignore[valid-type]
         table_slug: str,
-        baml_type: str,
+        structured_type: str,
         table: lancedb.TableTarget[RootPdfChunk],
     ) -> None:
         """Process one extracted root PDF file into LanceDB rows."""
@@ -127,7 +127,7 @@ if COCOINDEX_AVAILABLE:
                 row=RootPdfChunk(
                     id=row_id,
                     table_slug=table_slug,
-                    baml_type=baml_type,
+                    structured_type=structured_type,
                     source_path=source_path,
                     content=chunk.text,
                     extracted_at=extracted_at,
@@ -139,7 +139,7 @@ if COCOINDEX_AVAILABLE:
     async def _root_pdfs_main(source_root: pathlib.Path) -> None:
         """Mount all 5 NCCA root PDF LanceDB tables and walk their source directories."""
         schema = await lancedb.TableSchema.from_class(RootPdfChunk, primary_key=["id"])
-        for table_slug, baml_type in _ROOT_PDFS:
+        for table_slug, structured_type in _ROOT_PDFS:
             with coco.stats_group(table_slug):
                 target_table = await lancedb.mount_table_target(
                     LANCE_DB,
@@ -163,7 +163,7 @@ if COCOINDEX_AVAILABLE:
                     _process_root_pdf,
                     files.items(),
                     table_slug,
-                    baml_type,
+                    structured_type,
                     target_table,
                 )
 

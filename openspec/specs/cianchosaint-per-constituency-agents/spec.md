@@ -52,7 +52,7 @@ orchestrates the GA specialist agents.
 - **WHEN** the GA root agent dispatches a query about Irish law to
   the `irish_statute_book_agent` or `courts_ie_agent`
 - **THEN** the specialist agent SHALL use the lateralised
-  Cianfhoghlaim DLT sources + BAML schemas (see
+  Cianfhoghlaim DLT sources + Pydantic v2 Structured Output schemas (see
   `cianchosaint-agentic-interaction` Requirement: Lateralised GA
   pipelines)
 
@@ -91,7 +91,7 @@ orchestrates the MET specialist agents.
   `crime_statistics_agent` (which queries `data.police.uk` via
   the new `dlt_sources/cianchosaint/uk/met_police/data_police_uk.py`)
 - **AND** SHALL extract the structured crime statistics using the
-  BAML `ExtractCrimeStatistics` schema
+  Pydantic v2 Structured Output `ExtractCrimeStatistics` schema
 
 ### Requirement: MET specialist agents (5 specialists)
 
@@ -126,7 +126,7 @@ PSNI specialist agents.
 - **THEN** the root agent SHALL dispatch to the `ni_justice_agent`
   (which queries justice-ni.gov.uk)
 - **AND** SHALL extract the structured NI legislation using the
-  BAML `ExtractNIStatute` schema
+  Pydantic v2 Structured Output `ExtractNIStatute` schema
 
 ### Requirement: PSNI specialist agents (5 specialists)
 
@@ -147,7 +147,7 @@ under `agents/cianchosaint/psni_specialists/`:
   FunctionTool
 - **AND** SHALL query both psni.police.uk and garda.ie in parallel
   using the `BrowserToolRouter`
-- **AND** SHALL use the BAML `ExtractCrossJurisdictionFinding` schema
+- **AND** SHALL use the Pydantic v2 Structured Output `ExtractCrossJurisdictionFinding` schema
   to reconcile the two sources
 
 ### Requirement: Cross-constituency form-filling tools

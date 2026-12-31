@@ -1,20 +1,4 @@
-"""Smoke tests for the Langfuse v3 client wrapper.
-
-Per `openspec/changes/cianchosaint-langfuse-prompt-management-v1/`
-these tests verify the thin client wrapper at
-`baml_src/_shared/langfuse_client.py` connects + authenticates
-correctly in the no-credentials CI mode and returns the expected
-`not_configured` health surface.
-
-The tests are READ-ONLY on `baml_src/_shared/langfuse_client.py`
-and assert the public contract documented in the spec delta at
-`openspec/changes/cianchosaint-langfuse-prompt-management-v1/
-specs/cianchosaint-langfuse-prompt-management/spec.md`.
-
-This file is intended to be invoked by the
-`mise run cianchosaint:langfuse:smoke` task and by the
-`.github/workflows/langfuse-prompt-management.yml` CI gate.
-"""
+"""Smoke tests for the Langfuse v3 client wrapper (`schemas_src._shared.langfuse_client`)."""
 
 from __future__ import annotations
 
@@ -26,24 +10,25 @@ from pathlib import Path
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SHARED_DIR = REPO_ROOT / "baml_src" / "_shared"
+MONOREPO_ROOT = REPO_ROOT.parents[1]
+SHARED_DIR = REPO_ROOT / "schemas_src" / "_shared"
 
-# Ensure the project root is on sys.path so `baml_src._shared.*` imports resolve.
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+for _p in (str(MONOREPO_ROOT), str(REPO_ROOT)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 
 @pytest.fixture(scope="module")
 def langfuse_client_module():
     """Reload the langfuse_client module to pick up env-var-only config."""
-    import baml_src._shared.langfuse_client as mod
+    import schemas_src._shared.langfuse_client as mod
 
     importlib.reload(mod)
     return mod
 
 
 class TestLangfuseConfig:
-    """The LangfuseConfig dataclass reads env vars at construction time."""
+    """The LangfuseConfig class reads env vars at construction time."""
 
     def test_default_host_is_local_canary(
         self, langfuse_client_module, monkeypatch: pytest.MonkeyPatch
@@ -102,7 +87,6 @@ class TestHealthCheck:
         monkeypatch.delenv("LANGFUSE_PUBLIC_KEY", raising=False)
         monkeypatch.delenv("LANGFUSE_SECRET_KEY", raising=False)
         result = langfuse_client_module.health_check()
-        # `json.dumps` must not raise — the field types must be JSON-native.
         json.dumps(result)
 
 
@@ -114,7 +98,6 @@ class TestGetLangfuseClientSingleton:
     ) -> None:
         monkeypatch.delenv("LANGFUSE_PUBLIC_KEY", raising=False)
         monkeypatch.delenv("LANGFUSE_SECRET_KEY", raising=False)
-        # Reset the singleton so the test sees the new env.
         langfuse_client_module._CLIENT = None
         with pytest.raises(RuntimeError, match="not configured"):
             langfuse_client_module.get_langfuse_client()
@@ -153,9 +136,6 @@ class TestReportRagasScores:
     ) -> None:
         monkeypatch.delenv("LANGFUSE_PUBLIC_KEY", raising=False)
         monkeypatch.delenv("LANGFUSE_SECRET_KEY", raising=False)
-        # Unknown metrics are filtered silently when no client is configured
-        # (the helper catches the no-client RuntimeError). The point is that
-        # we don't crash with KeyError or TypeError on unknown metric names.
         result = langfuse_client_module.report_ragas_scores(
             "trace-x", {"not.a.real.metric": 0.5}
         )
@@ -170,7 +150,6 @@ class TestTagExperiment:
     ) -> None:
         monkeypatch.delenv("LANGFUSE_PUBLIC_KEY", raising=False)
         monkeypatch.delenv("LANGFUSE_SECRET_KEY", raising=False)
-        # The helper must log-and-swallow the RuntimeError, not propagate it.
         langfuse_client_module.tag_experiment(
             trace_id="trace-x",
             experiment_name="ci_smoke",

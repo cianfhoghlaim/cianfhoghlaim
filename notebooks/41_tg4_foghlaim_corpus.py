@@ -40,7 +40,7 @@ def _intro(mo):
 
         - **TG4 player catalog** — `dlt_sources/api_sources/tg4_player_shows.py`
         - **Foghlaim lessons** — `dlt_sources/api_sources/foghlaim_lessons.py`
-        - **BAML classification** — `baml_src/media/broadcast/tg4_classification.baml`
+        - **Pydantic v2 classification** — `schemas_src/media/broadcast/tg4_classification.py`
         - **v1 embedding App** — `cocoindex_flows/languages/tg4_foghlaim.py`
         - **Dagster asset group** — `orchestration/defs/2_materials/tg4_foghlaim/`
 
@@ -277,7 +277,7 @@ def _section_5_export(mo):
 
         - **License**: CC-BY-SA-4.0
         - **NOT included**: the MP4 video files (TG4 broadcast content is copyrighted)
-        - **Included**: VTT subtitles, frame captions, BAML triples,
+        - **Included**: VTT subtitles, frame captions, Pydantic v2 triples,
           quality audits, and the per-episode metadata
         """
     )

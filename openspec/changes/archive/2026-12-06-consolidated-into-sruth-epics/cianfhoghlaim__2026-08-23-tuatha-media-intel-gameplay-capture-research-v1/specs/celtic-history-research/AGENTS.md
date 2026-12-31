@@ -50,8 +50,8 @@ openspec validate 2026-08-23-tuatha-media-intel-gameplay-capture-research-v1 --s
   exclusively; the 9 Celtic-history topics do NOT belong in
   Class E)
 - [`../../centralized-schema-registry/spec.md`](../../centralized-schema-registry/spec.md)
-  — the BAML-as-source-of-truth contract (the per-source
-  `BAML function set` is empty for the 9 stubs)
+  — the Pydantic v2 + HF Transformers-as-source-of-truth contract (the per-source
+  `Pydantic v2 + HF Transformers function set` is empty for the 9 stubs)
 
 ## DO NOT
 

@@ -258,7 +258,7 @@ def export_notebook_to_wasm(notebook_path: Path, output_root: Path) -> dict[str,
             f"<body><h1>{bundle_name}</h1>"
             f"<p>This is a Marimo WASM placeholder. Run with <code>marimo</code> on "
             f"PATH to generate the real bundle. See scripts/marimo_wasm_export.py "
-            f"and openspec/changes/2026-07-14-fix-foundation-v7-flattening-and-baml-drift-v1/.</p>"
+            f"and openspec/changes/2026-07-14-fix-foundation-v7-flattening-and-structured-drift-v1/.</p>"
             f"</body></html>"
         )
         bundle_size = placeholder.stat().st_size

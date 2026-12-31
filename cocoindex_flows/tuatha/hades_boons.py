@@ -2,7 +2,7 @@
 
 Watches `s3://cianfhoghlaim-tuatha-raw/hades/<run_id>/{keyframes,bursts}/`
 (or local `TUATHA_RAW_HADES_BUCKET`) emitted by the `tuatha-capture` daemon.
-Downscales frames to <=1024px, extracts typed `HadesBoon` via BAML, embeds
+Downscales frames to <=1024px, extracts typed `HadesBoon` via Pydantic v2, embeds
 via `EMBEDDER` (`google/embeddinggemma-2`, 768-d), and writes to
 `cianfhoghlaim.tuatha.hades.boons` with vector + FTS indices.
 """
@@ -67,8 +67,8 @@ async def _downscale(raw: bytes, max_side: int = 1024) -> bytes:
     return buf.getvalue()
 
 
-async def _baml_extract_hades_boon(thumb: bytes) -> dict[str, Any]:
-    from baml_client.sync_client import b  # type: ignore[import-not-found]
+async def _structured_extract_hades_boon(thumb: bytes) -> dict[str, Any]:
+    from schemas_src import extractors as b  # type: ignore[import-not-found]
 
     result = b.ExtractHadesBoon(image=thumb)
     return {
@@ -97,7 +97,7 @@ async def process_hades_keyframe(
     raw = await file.read()
     thumb = await _downscale(raw)
     with coco.timeout(datetime.timedelta(minutes=5)):
-        boon = await _baml_extract_hades_boon(thumb)
+        boon = await _structured_extract_hades_boon(thumb)
     desc_text = (
         f"{boon['god']} {boon['tier']} {boon['slot']}: "
         f"{boon['effect_text']} - {boon['particle_motion']}"

@@ -14,7 +14,7 @@
 # processing for high-volume log data BEFORE the DLT sources ingest it
 # (e.g. ``craw4ai`` browser logs → stroom XSL transform → structured
 # "page change" event → ``changedetection`` DLT source →
-# ``ExtractPageChange`` BAML function).
+# ``ExtractPageChange`` Pydantic v2 function).
 #
 # Wholesale source: hmgcc/stroom/ (Apache 2.0).
 #

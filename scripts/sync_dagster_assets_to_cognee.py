@@ -125,7 +125,7 @@ def render_per_layer_summary(summary: dict[str, dict[str, int]]) -> str:
             "## Canonical 5-Layer Convention",
             "",
             "The 5 layers (per the dagster-5-layer-component-architecture spec) are:",
-            "1. `1_ingestion/` — DLT pipelines + Firecrawl monitors + Ireland/England BAML",
+            "1. `1_ingestion/` — DLT pipelines + Firecrawl monitors + Ireland/England Pydantic v2",
             "2. `2_materials/` — Per-jurisdiction asset wrappers (Ireland, England, JC, etc.)",
             "3. `3_model_lifecycle/` — Model registry + sync_health (this asset lives here)",
             "4. `4_asset_generation/` — Education asset assets (curriculum, exams)",

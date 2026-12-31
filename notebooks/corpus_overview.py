@@ -56,7 +56,7 @@ def _intro(mo):
         Consolidates the 8 legacy corpus overview sub-notebooks into a
         single 7-tab grouped marimo notebook.
 
-        **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['baml_class_count']} BAML)
+        **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['structured_class_count']} Pydantic v2)
         **Default LLM**: `{_ctx['default_llm']}` ({_ctx['enabled_models']} enabled)
         """
     )
@@ -85,7 +85,7 @@ def _llm_tab(mo):
         prompts=[
             "📚 How many BIEP tables cover Ireland LC Mathematics?",
             "🔍 Search Leabharlann for documents about 'Celtic Revival'",
-            "🧠 What's in the Cognee 'baml_schemas' cluster?",
+            "🧠 What's in the Cognee 'structured_schemas' cluster?",
             "🧮 What % of BIEP tables have BGE-M3 embeddings?",
             "🧭 Navigate across BIEP + Leabharlann for 'atomic structure'",
         ],

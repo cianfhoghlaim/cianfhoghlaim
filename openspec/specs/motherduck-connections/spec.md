@@ -27,6 +27,6 @@ inventory. The 5 surfaces are listed in `agentic-frontend-frameworks/spec.md`.
 - **GIVEN** the 5 schema helpers in `notebooks/_shared/schema.py`
 - **WHEN** the MotherDuck stack needs to introspect the BIEP lakehouse
 - **THEN** `schema_introspect_full(connect_md())` returns the union of
-  DuckDB + LanceDB + BAML columns
+  DuckDB + LanceDB + Pydantic v2 Structured Output columns
 - **AND** the deployment control panel Tab 3 "Datasets" displays this surface
 

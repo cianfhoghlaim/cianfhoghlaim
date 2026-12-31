@@ -61,15 +61,15 @@ include_patterns:
 
 All 7 queries returned `docs/` files with strong relevance. Docs results frequently outranked code results for the same query.
 
-### Query 1: "BAML extraction patterns for Irish education"
+### Query 1: "Pydantic v2 + HF Transformers extraction patterns for Irish education"
 
 | Rank | File | Score | Type |
 |------|------|-------|------|
 | #1 | `docs/meaisínfhoghlaim/model-ecosystem.md` | 0.774 | docs |
-| #2 | `openspec/.../baml-extraction/spec.md` | 0.766 | spec |
+| #2 | `openspec/.../structured-extraction/spec.md` | 0.766 | spec |
 | #3 | `docs/old/...-Backend Strategy...` | 0.761 | docs/old |
 | #4 | `docs/teanga/Backend Strategy...` | 0.761 | docs |
-| #5 | `docs/context/.../baml.md` | 0.756 | docs |
+| #5 | `docs/context/.../structured-output.md` | 0.756 | docs |
 | #6 | `docs/CURRICULUM-AND-BIEP.md` | 0.755 | docs |
 
 **Assessment**: Excellent. All top hits are docs/specs. The comprehensive guide appears alongside older duplicative copies — consolidation will help.
@@ -174,7 +174,7 @@ All 7 queries returned `docs/` files with strong relevance. Docs results frequen
 |------|----------------------|--------|
 | `docs/INDEX.md` | No | Bare `# Docs Index` header |
 | `docs/web/convex-core-features-architecture.md` | No | Bare `# Convex: Core Features...` header |
-| `docs/CURRICULUM-AND-BIEP.md` | No | Bare `# BAML Comprehensive Guide...` header |
+| `docs/CURRICULUM-AND-BIEP.md` | No | Bare `# Pydantic v2 + HF Transformers Comprehensive Guide...` header |
 | `docs/context/package-ecosystem/ai-frameworks/google-adk.md` | No | Bare `# Google ADK...` header |
 | `docs/data_engineering/dagster-comprehensive.md` | No | Bare `# Dagster Comprehensive Guide` header |
 | `docs/legacy/tuatha/celtic_mmo.md` | No | Bare `# Building an "Anam"...` header |
@@ -256,7 +256,7 @@ related_docs:
 ### Adoption strategy
 
 1. **Phase 1** — Add frontmatter to `docs/context/package-ecosystem/` files (already structured, small, high-impact)
-2. **Phase 2** — Add frontmatter to consolidated "comprehensive" guides (dagster, BAML, ADK, Convex)
+2. **Phase 2** — Add frontmatter to consolidated "comprehensive" guides (dagster, Pydantic v2 + HF Transformers, ADK, Convex)
 3. **Phase 3** — Add frontmatter to domain indexes (data_engineering/, bonneagar/, agents/tuatha/)
 4. **Phase 4** — Script it: a Python script that reads `INDEX.md`, infers domain/entities from file paths and headings, generates frontmatter stubs
 
@@ -304,7 +304,7 @@ A significant finding: 4 of 7 queries returned the **identical chunk from duplic
 
 3. **Deduplicate before consolidating** — remove `docs/old/` copies and nested `docs/legacy/tuatha/agents/tuatha/` copies first, then rebuild the index once.
 
-4. **Create a `guides.yml`** in `.cocoindex_code/` with concept guides for cross-cutting topics that span docs/ and code/ (e.g., "BAML extraction pipeline end-to-end", "Oideachais curriculum ingestion flow", "Tuath MMO x402 payment flow").
+4. **Create a `guides.yml`** in `.cocoindex_code/` with concept guides for cross-cutting topics that span docs/ and code/ (e.g., "Pydantic v2 + HF Transformers extraction pipeline end-to-end", "Oideachais curriculum ingestion flow", "Tuath MMO x402 payment flow").
 
 5. **Standardize on `--path docs/`** for agent queries that need documentation context (not code). Combine with `--lang markdown` if needed.
 
@@ -317,7 +317,7 @@ A significant finding: 4 of 7 queries returned the **identical chunk from duplic
 All searches were performed via `cocoindex-code_search` tool (MCP bridge to ccc):
 
 ```
-"BAML extraction patterns for Irish education"
+"Pydantic v2 + HF Transformers extraction patterns for Irish education"
 "Dagster asset partition definition"
 "Convex schema design"
 "Firecrawl pipeline configuration"

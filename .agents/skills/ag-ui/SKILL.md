@@ -1,6 +1,6 @@
 ---
 name: ag-ui
-description: AG-UI — the open SSE-based protocol for agent↔UI streaming. Use when wiring any UI (CopilotKit, custom React) to any agent backend (Pydantic AI, Agno, Google ADK, BAML), decoding agent event streams, or defining custom events / shared state across the UI↔agent boundary.
+description: AG-UI — the open SSE-based protocol for agent↔UI streaming. Use when wiring any UI (CopilotKit, custom React) to any agent backend (Google ADK + google-genai, Agno, Google ADK, Pydantic v2 + HF Transformers), decoding agent event streams, or defining custom events / shared state across the UI↔agent boundary.
 ---
 
 # AG-UI — Agent-User Interaction Protocol
@@ -9,8 +9,8 @@ description: AG-UI — the open SSE-based protocol for agent↔UI streaming. Use
 
 Use when you need to:
 
-- "Wire a CopilotKit UI to my Pydantic AI / Agno / Google ADK
-  / BAML agent"
+- "Wire a CopilotKit UI to my Google ADK + google-genai / Agno / Google ADK
+  / Pydantic v2 + HF Transformers agent"
 - "Stream partial agent results (tokens, tool calls) to the
   UI as they're produced"
 - "Define a custom event type that the UI subscribes to"
@@ -37,8 +37,8 @@ bun add @ag-ui/core
 # Python
 uv add ag-ui
 
-# Pydantic AI (built-in adapter)
-uv add 'pydantic-ai-slim[ag-ui]'
+# Google ADK + google-genai (built-in adapter)
+uv add 'google-adk-slim[ag-ui]'
 ```
 
 ## Wire format
@@ -104,7 +104,7 @@ the v2 import patterns + the migration table.
 ## Stack integration
 
 The Cianfhoghlaim stack uses AG-UI as the bridge between the UI (CopilotKit)
-and the agent backends (Pydantic AI, Agno, Google ADK, BAML):
+and the agent backends (Google ADK + google-genai, Agno, Google ADK, Pydantic v2 + HF Transformers):
 
 ```
    ┌──────────────────┐
@@ -126,25 +126,25 @@ and the agent backends (Pydantic AI, Agno, Google ADK, BAML):
             │ calls
             ▼
    ┌──────────────────┐
-   │  Agent           │  ← Pydantic AI / Agno / Google
-   │                  │    ADK / BAML
+   │  Agent           │  ← Google ADK + google-genai / Agno / Google
+   │                  │    ADK / Pydantic v2 + HF Transformers
    └──────────────────┘
 ```
 
 The AG-UI server-side adapter is per-backend:
 
-- **Pydantic AI** — `pydantic_ai.ui.ag_ui.AGUIAdapter`
+- **Google ADK + google-genai** — `google_adk.ui.ag_ui.AGUIAdapter`
 - **Agno** — `agno.os.AGUIInterface` (AgentOS)
 - **Google ADK** — `google.adk.ag_ui.adapter`
-- **BAML** — hand-rolled (BAML functions stream via
+- **Pydantic v2 + HF Transformers** — hand-rolled (Pydantic v2 + HF Transformers functions stream via
   `b.stream.<Function>(...)`)
 
 ## Server side — Starlette / FastAPI handler
 
 ```python
-from pydantic_ai import Agent
-from pydantic_ai.ui.ag_ui import AGUIAdapter
-from pydantic_ai.models.openai import OpenAIModel
+from google_adk import Agent
+from google_adk.ui.ag_ui import AGUIAdapter
+from google_adk.models.openai import OpenAIModel
 
 agent = Agent(
     model=OpenAIModel("gpt-4o-mini"),
@@ -360,6 +360,6 @@ for the 191-line official Kotlin SDK reference.
 - AG- docs: <https://ag-ui.com/>
 - A2UI: <https://a2ui.org/>
 - CopilotKit: <https://docs.copilotkit.ai/>
-- Pydantic AI AG-UI adapter: <https://ai.pydantic.dev/ui/ag-ui>
+- Google ADK + google-genai AG-UI adapter: <https://ai.pydantic.dev/ui/ag-ui>
 - Cianfhoghlaim AG-UI client: `web/apps/cianfhoghlaim-web/src/lib/ag-ui/`
 - AG-UI Kotlin SDK: <https://github.com/ag-ui-protocol/ag-ui/tree/main/sdks/community/kotlin>

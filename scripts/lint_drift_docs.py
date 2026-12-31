@@ -52,7 +52,7 @@ AGENTS_FILES = [
     REPO_ROOT / "motherduck" / "AGENTS.md",
     REPO_ROOT / "bonneagar" / "AGENTS.md",
     REPO_ROOT / "orchestration" / "AGENTS.md",  # NEW Phase 2 T2.4
-    REPO_ROOT / "baml_src" / "AGENTS.md",        # NEW Phase 2 T2.4
+    REPO_ROOT / "schemas_src" / "AGENTS.md",        # NEW Phase 2 T2.4
     REPO_ROOT / "meaisinfhoghlaim" / "AGENTS.md",  # NEW Phase 2 T2.4
     REPO_ROOT / "notebooks" / "AGENTS.md",      # NEW Phase 2 T2.4
     REPO_ROOT / "web" / "AGENTS.md",            # NEW Phase 2 T2.4

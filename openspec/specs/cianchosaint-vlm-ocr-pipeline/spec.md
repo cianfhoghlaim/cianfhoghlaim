@@ -4,9 +4,9 @@
 
 `cianchosaint-vlm-ocr-pipeline` is the capability that aggregates
 the per-source VLM/OCR extraction results across all 7 per-vertical
-BAML extraction functions (the 7 existing at
-`baml_src/cianchosaint/processing/` + the new `political_party.baml`
-per the `cianchosaint-baml-schemas-v1` change) into a single
+Pydantic v2 Structured Output extraction functions (the 7 existing at
+`schemas_src/cianchosaint/processing/` + the new `political_party.py`
+per the `cianchosaint-structured-schemas-v1` change) into a single
 queryable surface — both a LanceDB table (`cianchosaint.vlm_pipeline_dashboard`)
 and a Convex table (`vlmPipelineDashboard`) — that the UI can read.
 
@@ -25,18 +25,18 @@ The capability ships:
 
 ## Background
 
-Cianchosaint's 7 per-vertical BAML extraction functions each pick a
+Cianchosaint's 7 per-vertical Pydantic v2 Structured Output extraction functions each pick a
 VLM model + OCR backend that fits its document shape:
 
-| Vertical | BAML file | VLM/OCR backend |
+| Vertical | Pydantic v2 Structured Output file | VLM/OCR backend |
 |:--|:--|:--|
-| Irish law | `irish_legal_extraction.baml` | `trocr-base-printed` |
-| UK 43 forces | `met_police_extraction.baml` | `dots.ocr-1b` |
-| PSNI + NI Justice | `psni_extraction.baml` | `paddleocr-v4` |
-| UK military | `uk_military_extraction.baml` | `trocr-large-handwritten` |
-| Defence Forces of Ireland | `ireland_defence_forces_extraction.baml` | `pylaia-cer` |
-| Intelligence oversight | `intelligence_oversight_extraction.baml` | `tesseract-5-llm` |
-| Shared political-party | `political_party.baml` (new) | `dots.ocr-1b` |
+| Irish law | `irish_legal_extraction.py` | `trocr-base-printed` |
+| UK 43 forces | `met_police_extraction.py` | `dots.ocr-1b` |
+| PSNI + NI Justice | `psni_extraction.py` | `paddleocr-v4` |
+| UK military | `uk_military_extraction.py` | `trocr-large-handwritten` |
+| Defence Forces of Ireland | `ireland_defence_forces_extraction.py` | `pylaia-cer` |
+| Intelligence oversight | `intelligence_oversight_extraction.py` | `tesseract-5-llm` |
+| Shared political-party | `political_party.py` (new) | `dots.ocr-1b` |
 | Reform UK pilot | (already shipped) | `dots.ocr-1b` |
 
 Today, no operator / analyst / lawyer / judge / oversight officer
@@ -115,8 +115,8 @@ The Python file SHALL be valid Python 3.13 parseable by
   table after running the App
 - **THEN** the table SHALL contain exactly one row per active
   per-vertical source (7 rows for the 7 existing verticals + 1
-  row for the new `political_party.baml` from the sibling
-  `cianchosaint-baml-schemas-v1` change → 8 rows total)
+  row for the new `political_party.py` from the sibling
+  `cianchosaint-structured-schemas-v1` change → 8 rows total)
 
 #### Scenario: The App assigns a status badge per source
 

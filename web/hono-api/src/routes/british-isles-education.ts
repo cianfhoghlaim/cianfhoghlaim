@@ -50,7 +50,7 @@ export const BRITISH_ISLES_SUBNATIONS: BritishIslesSubnation[] = [
     flagship_qualifications: "Ofqual GCSE (9–1) · GCE A-Level (A*–E) · T-Levels",
     vernacular_medium: "English + Kernewek (Cornwall heritage elective)",
     hydrated_pdfs: 125,
-    highlight: "Phase 4: 5 NCCE PDFs, 6 per-subject learning-graph BAML extractors & 48 cell-level NCCE↔NCCA equivalencies",
+    highlight: "Phase 4: 5 NCCE PDFs, 6 per-subject learning-graph Pydantic v2 extractors & 48 cell-level NCCE↔NCCA equivalencies",
   },
   {
     code: "SCT",

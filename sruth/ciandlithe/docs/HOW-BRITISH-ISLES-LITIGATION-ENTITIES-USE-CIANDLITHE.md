@@ -22,9 +22,9 @@ You don't need to be a senior platform engineer to use ciandlithe. The 4-tier pr
 
 | Skill | How the platform abstracts it |
 |---|---|
-| OpenAI-compatible API key management | The 4-tier `ModelProviderRouter` abstracts it — see `baml_src/_shared/provider_router.py` |
+| OpenAI-compatible API key management | The 4-tier `ModelProviderRouter` abstracts it — see `schemas_src/_shared/provider_router.py` |
 | Docker orchestration debugging | The 6-file GOLD_STANDARD pattern (compose.yaml + sidecar.yaml + secrets.env + pangolin.yaml + blueprint.yaml + .env.example) |
-| VLM / OCR model selection | BAML abstracts it — see `baml_src/ciandlithe/ireland/law/*.baml` + `baml_src/ciandlithe/case_studies/*.baml` |
+| VLM / OCR model selection | Pydantic v2 + HF Transformers abstracts it — see `schemas_src/ciandlithe/ireland/law/*.py` + `schemas_src/ciandlithe/case_studies/*.py` |
 | Vector embedding | LanceDB + BAAI/bge-m3 abstracts it — see `cocoindex_flows/_shared/_lifespan.py` |
 | Knowledge graph construction | Cognee + Graphiti abstracts it — see `agents/meaisinfhoghlaim/firecrawl_mcp/memory/` |
 | Browser automation | Stagehand + Crawl4AI + headless Chrome abstracts it |
@@ -33,11 +33,11 @@ You don't need to be a senior platform engineer to use ciandlithe. The 4-tier pr
 | Reverse proxy + identity | Pangolin abstracts it |
 | Resource-sync + procedure engine | Komodo abstracts it |
 | CocoIndex embedding pipeline | CocoIndex v1 abstracts it |
-| Litigation-form lookup | The BAML extraction schemas abstract it — see `baml_src/ciandlithe/ireland/law/courts.baml:CourtForm` |
-| Court-rules lookup | | `court_rules.baml:CourtRule` |
-| Court-judgment lookup | | `judgements.baml:Judgement` |
-| PIAB application generation | | `piab.baml:PIABPage` |
-| Legal-aid application generation | | `legal_aid.baml:LegalAidForm` |
+| Litigation-form lookup | The Pydantic v2 + HF Transformers extraction schemas abstract it — see `schemas_src/ciandlithe/ireland/law/courts.py:CourtForm` |
+| Court-rules lookup | | `court_rules.py:CourtRule` |
+| Court-judgment lookup | | `judgements.py:Judgement` |
+| PIAB application generation | | `piab.py:PIABPage` |
+| Legal-aid application generation | | `legal_aid.py:LegalAidForm` |
 
 You only need to:
 1. Run `mise run core` (the full bootstrap)
@@ -116,7 +116,7 @@ The composite pilot validates the workflow end-to-end before any expansion to mu
 1. **Do NOT submit forms to courts.ie / irishstatutebook.ie / nidirect.gov.uk / scotcourts.gov.uk / judiciary.uk / courtserve.net or any other British-Isles court / tribunal / regulator endpoint.** The platform is read-only + manual-review-only for these endpoints. Per `LICENSE.md §3.8`.
 2. **Do NOT ingest URLs not on the OSINT allowlist.** Per `LICENSE.md §5.1`. Add new URLs to `dlt_sources/ciandlithe/common/osint_allowlist.yaml` via PR + openspec change FIRST.
 3. **Do NOT surface the names of non-public individuals in any shared view** (without analyst review). Per `LICENSE.md §5.2`. Use the `[redacted per PoI clause]` placeholder pattern.
-4. **Do NOT bypass the 4-tier provider chain.** Per `baml_src/_shared/provider_router.py`. The 4 tiers are the only source of truth for LLM calls.
+4. **Do NOT bypass the 4-tier provider chain.** Per `schemas_src/_shared/provider_router.py`. The 4 tiers are the only source of truth for LLM calls.
 
 ## §8 — Where to get help
 

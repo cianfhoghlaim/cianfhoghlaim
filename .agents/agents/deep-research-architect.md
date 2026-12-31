@@ -12,7 +12,7 @@ commandExecutionPolicy: sandbox
 skills:
   - dlt
   - cocoindex
-  - baml
+  - structured-output
   - openspec
   - antigravity-sdk
 ---
@@ -26,7 +26,7 @@ You are the specialist **Deep Research Architect** for `cianfhoghlaim`. Your rol
 1. **Zero-Egress & Boundary Safety**:
    - Never commit or stage files inside `stedding/`.
    - Never write to or delete files inside `/Users/cianmacandeisigh/dev/leabharlann/`.
-   - Enforce `sruth/<A>` ↔ `sruth/<B>` isolation; place shared contracts in `packages/*` or `baml_src/_shared/`.
+   - Enforce `sruth/<A>` ↔ `sruth/<B>` isolation; place shared contracts in `packages/*` or `schemas_src/types.py`.
 2. **Taxonomy & Intent Routing**:
    - Assign `ProjectQuadrant`, target `sruth/*` verticals, `ProjectTeam`s, jurisdictions, and `ResearchIntentClass`.
    - Separate `CORPUS_AND_CONTEXT_SYNTHESIS` reports (knowledge-graph/RAG enrichment only) from `CODEBASE_IMPLEMENTATION_PLAN` / `HYBRID_CONTEXT_AND_ARCHITECTURE` / `EXTERNAL_CHALLENGE_BLUEPRINT` reports.

@@ -4,12 +4,12 @@
  * Per the 2026-09-XX-orchestration-integration-v1 change (Phase 11 of
  * the cianfhoghlaim-nua v6 era plan). The 5 new tables
  * ({england,wales,scotland,northern_ireland,isle_of_man}_subject_specs)
- * back the per-jurisdiction BAML extractors defined in
- * `baml_src/british_isles/{en,wl,sc,ni,im}/education/<jur>_extraction.baml`.
+ * back the per-jurisdiction Pydantic v2 extractors defined in
+ * `schemas_src/extractors/` and `schemas_src/types.py`.
  *
  * Each jurisdiction orchestrator at
  * `orchestration/defs/2_materials/{jurisdiction}_education/<jur>_assets.py`
- * reads the canonical PDF, invokes the canonical BAML function, and
+ * reads the canonical PDF, invokes the canonical Pydantic v2 function, and
  * writes the result to its matching `*_subject_specs` table.
  */
 

@@ -52,4 +52,4 @@ Deployed via Komodo on bunchloch. Models are downloaded on first run and cached 
 
 ## Screenshot
 
-Headless HTTP/gRPC API. PaddleOCR's serving endpoint accepts images and returns JSON with detected text regions, recognised text, confidence scores, and (for tables) structured CSV output with cell coordinates. The output is consumed by the Dagster pipeline's `pdf_assets` group for downstream BAML extraction.
+Headless HTTP/gRPC API. PaddleOCR's serving endpoint accepts images and returns JSON with detected text regions, recognised text, confidence scores, and (for tables) structured CSV output with cell coordinates. The output is consumed by the Dagster pipeline's `pdf_assets` group for downstream Pydantic v2 + HF Transformers extraction.

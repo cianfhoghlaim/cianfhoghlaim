@@ -11,6 +11,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
 
+import { ThinkingTraceAccordion } from "@cianfhoghlaim/a2ui";
 import { getApiBaseUrl } from "../copilot/agui-bridge";
 import { DocumentWorkbenchCanvas } from "../components/workbench/DocumentWorkbenchCanvas";
 
@@ -58,7 +59,7 @@ interface GeneratedArtifactItem {
   detail: string;
   formula_or_spec: string;
   citation_region_ids: string[];
-  baml_field_path: string;
+  schema_field_path?: string;
   verification_note: string;
 }
 
@@ -99,9 +100,14 @@ interface SyllabusProvenanceBundle {
     chunk_ids: string[];
     extracted_markdown: string;
   };
-  tile_3_baml_schema: {
-    baml_files: string[];
+  tile_3_structured_schema?: {
+    schema_modules: string[];
+    pydantic_model: string;
+    zod_contract: string;
     functions: string[];
+    runtime: string;
+    enable_thinking: boolean;
+    thinking_trace_excerpt: string;
     validated_json: Record<string, unknown>;
   };
   tile_4_generated_artifacts: {
@@ -239,7 +245,7 @@ export function SyllabusProvenancePage(): React.ReactElement {
   return (
     <div className="space-y-6">
       {/* Editorial Hero Header + Sub-Nation Hierarchy */}
-      <header className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-5">
+      <header className="rounded-2xl border border-[var(--cf-border)] bg-[var(--cf-surface)] p-6 shadow-xs space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-3xl space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
@@ -250,10 +256,10 @@ export function SyllabusProvenancePage(): React.ReactElement {
                 6 Sub-Nations · Complete Subject Catalog
               </span>
             </div>
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900">
-              Sub-Nation → Qualification → Syllabus Page → Proven BAML Schema
+            <h2 className="text-2xl font-bold tracking-tight text-[var(--cf-text)]">
+              Sub-Nation → Qualification → Syllabus Page → Pydantic v2 &amp; Transformers 4.4 Schema
             </h2>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-[var(--cf-text-muted)]">
               Prioritising <strong>Republic of Ireland, Northern Ireland &amp; England</strong> (Tier 1)
               with <strong>Scotland, Wales &amp; Isle of Man</strong> (Tier 2) wired for English-medium
               cross-jurisdiction transfer. Click any detail in <strong>Tile 4</strong> to trace its exact
@@ -263,7 +269,7 @@ export function SyllabusProvenancePage(): React.ReactElement {
           <div className="flex flex-wrap gap-2">
             <Link
               to="/ops"
-              className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--cf-text)] hover:bg-[var(--cf-surface-2)]"
             >
               13.5 GB Storage Map →
             </Link>
@@ -277,7 +283,7 @@ export function SyllabusProvenancePage(): React.ReactElement {
         </div>
 
         {/* Tier 1 + Tier 2 Sub-Nation Selector */}
-        <div className="space-y-3 border-t border-slate-100 pt-4">
+        <div className="space-y-3 border-t border-[var(--cf-border)] pt-4">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
               Tier 1 Priority:
@@ -291,7 +297,7 @@ export function SyllabusProvenancePage(): React.ReactElement {
                   "rounded-lg border px-3 py-1.5 text-xs font-semibold transition " +
                   (subnation === s.code
                     ? "border-indigo-700 bg-indigo-700 text-white"
-                    : "border-slate-200 bg-slate-50 text-slate-800 hover:border-indigo-300")
+                    : "border-[var(--cf-border)] bg-[var(--cf-surface-2)] text-[var(--cf-text)] hover:border-indigo-300")
                 }
               >
                 {s.name}{" "}
@@ -300,7 +306,7 @@ export function SyllabusProvenancePage(): React.ReactElement {
                 </span>
               </button>
             ))}
-            <span className="ml-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <span className="ml-2 text-[11px] font-bold uppercase tracking-wider text-[var(--cf-text-muted)]">
               Tier 2 Transfer:
             </span>
             {tier2.map((s) => (
@@ -312,7 +318,7 @@ export function SyllabusProvenancePage(): React.ReactElement {
                   "rounded-lg border px-3 py-1.5 text-xs font-semibold transition " +
                   (subnation === s.code
                     ? "border-indigo-700 bg-indigo-700 text-white"
-                    : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300")
+                    : "border-[var(--cf-border)] bg-[var(--cf-surface)] text-[var(--cf-text-muted)] hover:border-indigo-300")
                 }
               >
                 {s.name}{" "}
@@ -336,7 +342,7 @@ export function SyllabusProvenancePage(): React.ReactElement {
                       "rounded-md border px-2.5 py-1 text-xs font-semibold " +
                       (activeQual?.qualification === q.qualification
                         ? "border-emerald-700 bg-emerald-700 text-white"
-                        : "border-slate-200 bg-white text-slate-700 hover:border-emerald-400")
+                        : "border-[var(--cf-border)] bg-[var(--cf-surface)] text-[var(--cf-text)] hover:border-emerald-400")
                     }
                   >
                     {q.label} ({q.hydrated_subject_count}/{q.subject_count})
@@ -348,9 +354,9 @@ export function SyllabusProvenancePage(): React.ReactElement {
                   value={subjectSearch}
                   onChange={(e) => setSubjectSearch(e.target.value)}
                   placeholder="Filter subjects…"
-                  className="w-48 rounded-lg border border-slate-300 px-2.5 py-1 text-xs"
+                  className="w-48 rounded-lg border border-[var(--cf-border)] px-2.5 py-1 text-xs"
                 />
-                <label className="flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer">
+                <label className="flex items-center gap-1.5 text-xs font-medium text-[var(--cf-text)] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={showFiltered}
@@ -377,7 +383,7 @@ export function SyllabusProvenancePage(): React.ReactElement {
                       ? "border-emerald-300 bg-emerald-50 text-emerald-900 hover:border-emerald-500"
                       : s.status === "hydrated_on_disk"
                         ? "border-teal-200 bg-teal-50/70 text-teal-900 hover:border-teal-400"
-                        : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-400")
+                        : "border-[var(--cf-border)] bg-[var(--cf-surface-2)] text-[var(--cf-text-muted)] hover:border-slate-400")
                 }
               >
                 {s.label}
@@ -394,7 +400,7 @@ export function SyllabusProvenancePage(): React.ReactElement {
       <p className="cf-muted text-xs">Learn: trace each syllabus claim back to its source PDF, extraction run and verification state.</p>
 
       {provQ.isLoading || !data ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
+        <div className="rounded-xl border border-[var(--cf-border)] bg-[var(--cf-surface)] p-8 text-center text-sm text-[var(--cf-text-muted)]">
           Loading 5-tile provenance for <strong>{subnation.toUpperCase()} · {subject}</strong>…
         </div>
       ) : (
@@ -412,7 +418,7 @@ export function SyllabusProvenancePage(): React.ReactElement {
                     setQualification(tl.qualification);
                     setSubject(tl.subject);
                   }}
-                  className="rounded-md border border-indigo-300 bg-white px-2.5 py-1 font-semibold text-indigo-800 hover:bg-indigo-100"
+                  className="rounded-md border border-indigo-300 bg-[var(--cf-surface)] px-2.5 py-1 font-semibold text-indigo-800 hover:bg-indigo-100"
                 >
                   {tl.subnation_name} ({tl.qualification.replace("_", " ").toUpperCase()}) ⇄
                 </button>
@@ -422,21 +428,21 @@ export function SyllabusProvenancePage(): React.ReactElement {
 
           {/* Primary Interactive Workspace: Tile 1 (Left) <-> Tile 4 Citation Trace (Right) */}
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4 lg:col-span-6">
+            <section className="rounded-2xl border border-[var(--cf-border)] bg-[var(--cf-surface)] p-5 shadow-xs space-y-4 lg:col-span-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span className="font-mono text-xs font-bold text-indigo-700">
                     TILE 1 · {data.subnation_name?.toUpperCase() ?? "OFFICIAL"} SYLLABUS PAGE
                   </span>
-                  <h3 className="text-base font-bold text-slate-900">
+                  <h3 className="text-base font-bold text-[var(--cf-text)]">
                     {data.tile_1_source_page.page_title}
                   </h3>
                 </div>
-                <span className="rounded bg-slate-100 px-2 py-1 font-mono text-[11px] text-slate-700">
+                <span className="rounded bg-[var(--cf-surface-2)] px-2 py-1 font-mono text-[11px] text-[var(--cf-text)]">
                   p.{data.page_number} · sha:{data.sha256_8}
                 </span>
               </div>
-              <div className="font-mono text-[11px] text-slate-600 break-all">
+              <div className="font-mono text-[11px] text-[var(--cf-text-muted)] break-all">
                 Source PDF: <strong>{data.source_pdf}</strong> ({data.ncca_code})
               </div>
 
@@ -465,7 +471,7 @@ export function SyllabusProvenancePage(): React.ReactElement {
                 emptyFallbackLabel={`PDF page ${data.page_number} (${data.source_pdf}) — interactive normalized bbox blueprint`}
               />
 
-              <div className="space-y-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 p-4">
+              <div className="space-y-2.5 rounded-xl border-2 border-[var(--cf-border)] bg-[var(--cf-surface-2)] p-4">
                 {data.tile_1_source_page.regions
                   .filter((r) => showFiltered || r.kind !== "irrelevant_filtered")
                   .map((region) => {
@@ -485,11 +491,11 @@ export function SyllabusProvenancePage(): React.ReactElement {
                               ? "border-emerald-600 bg-emerald-50/80 ring-2 ring-emerald-200"
                               : isSelected
                                 ? "border-indigo-500 bg-indigo-50/50"
-                                : "border-slate-200 bg-white hover:border-indigo-300")
+                                : "border-[var(--cf-border)] bg-[var(--cf-surface)] hover:border-indigo-300")
                         }
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                          <span className="font-bold text-slate-900">{region.label}</span>
+                          <span className="font-bold text-[var(--cf-text)]">{region.label}</span>
                           <div className="flex items-center gap-1.5">
                             {isCited ? (
                               <span className="rounded-full bg-emerald-700 px-2 py-0.5 text-[10px] font-bold text-white">
@@ -514,10 +520,10 @@ export function SyllabusProvenancePage(): React.ReactElement {
                         {region.kind === "relevant_diagram" ? (
                           <div className="mt-2 grid grid-cols-1 items-center gap-3 sm:grid-cols-3">
                             <DiagramMiniSvg kind={region.diagram_svg_kind} />
-                            <p className="text-xs text-slate-700 sm:col-span-2">{region.verbatim_text}</p>
+                            <p className="text-xs text-[var(--cf-text)] sm:col-span-2">{region.verbatim_text}</p>
                           </div>
                         ) : (
-                          <p className={"mt-1.5 text-xs " + (isFiltered ? "text-rose-800 line-through" : "text-slate-700")}>
+                          <p className={"mt-1.5 text-xs " + (isFiltered ? "text-rose-800 line-through" : "text-[var(--cf-text)]")}>
                             {region.verbatim_text}
                           </p>
                         )}
@@ -534,13 +540,13 @@ export function SyllabusProvenancePage(): React.ReactElement {
             </section>
 
             {/* TILE 4: Provenance-Linked Generative AI Output */}
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4 lg:col-span-6">
+            <section className="rounded-2xl border border-[var(--cf-border)] bg-[var(--cf-surface)] p-5 shadow-xs space-y-4 lg:col-span-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span className="font-mono text-xs font-bold text-emerald-700">
                     TILE 4 · PROVEN GENERATIVE AI OUTPUT (CLICK TO TRACE)
                   </span>
-                  <h3 className="text-base font-bold text-slate-900">
+                  <h3 className="text-base font-bold text-[var(--cf-text)]">
                     Click any detail to highlight where it came from on Page {data.page_number}
                   </h3>
                 </div>
@@ -549,8 +555,8 @@ export function SyllabusProvenancePage(): React.ReactElement {
                 </span>
               </div>
 
-              <div className="flex flex-wrap gap-2 text-xs text-slate-600">
-                <span className="rounded bg-slate-100 px-2 py-1 font-mono">
+              <div className="flex flex-wrap gap-2 text-xs text-[var(--cf-text-muted)]">
+                <span className="rounded bg-[var(--cf-surface-2)] px-2 py-1 font-mono">
                   {data.tile_4_generated_artifacts.model_tier}
                 </span>
                 <span className="rounded bg-emerald-50 px-2 py-1 font-mono font-semibold text-emerald-800">
@@ -573,7 +579,7 @@ export function SyllabusProvenancePage(): React.ReactElement {
                         "w-full rounded-xl border-2 p-4 text-left transition " +
                         (isActive
                           ? "border-emerald-600 bg-emerald-50/60 shadow-xs"
-                          : "border-slate-200 bg-slate-50/40 hover:border-indigo-300")
+                          : "border-[var(--cf-border)] bg-[var(--cf-surface-2)]/40 hover:border-indigo-300")
                       }
                     >
                       <div className="flex items-center justify-between gap-2 text-[11px]">
@@ -582,13 +588,13 @@ export function SyllabusProvenancePage(): React.ReactElement {
                           Cites: {item.citation_region_ids.join(", ")}
                         </span>
                       </div>
-                      <div className="mt-1 text-sm font-bold text-slate-900">{item.title}</div>
-                      <p className="mt-1 text-xs text-slate-700">{item.detail}</p>
+                      <div className="mt-1 text-sm font-bold text-[var(--cf-text)]">{item.title}</div>
+                      <p className="mt-1 text-xs text-[var(--cf-text)]">{item.detail}</p>
                       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                         <code className="rounded bg-slate-900 px-2 py-0.5 font-mono text-emerald-300">
                           {item.formula_or_spec}
                         </code>
-                        <span className="text-slate-600">BAML: <code>{item.baml_field_path}</code></span>
+                        <span className="text-[var(--cf-text-muted)]">Schema: <code>{item.schema_field_path}</code></span>
                       </div>
                       <div className="mt-1.5 text-[11px] font-medium text-emerald-800">
                         ✓ {item.verification_note}
@@ -600,56 +606,76 @@ export function SyllabusProvenancePage(): React.ReactElement {
             </section>
           </div>
 
-          {/* Middle Row: Tile 2 (Indexing) + Tile 3 (Typed BAML Schema) */}
+          {/* Middle Row: Tile 2 (Indexing) + Tile 3 (Typed Pydantic v2 Schema) */}
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-3 lg:col-span-5">
+            <section className="rounded-2xl border border-[var(--cf-border)] bg-[var(--cf-surface)] p-5 shadow-xs space-y-3 lg:col-span-5">
               <span className="font-mono text-xs font-bold text-indigo-700">
                 TILE 2 · MULTI-ENGINE INDEXING &amp; DUCKLAKE
               </span>
-              <h3 className="text-base font-bold text-slate-900">{data.tile_2_indexing.ocr_engine}</h3>
-              <div className="space-y-1 text-xs text-slate-700">
-                <div><strong>DuckLake:</strong> <code className="rounded bg-slate-100 px-1.5 py-0.5">{data.tile_2_indexing.ducklake_table}</code></div>
-                <div><strong>LanceDB:</strong> <code className="rounded bg-slate-100 px-1.5 py-0.5">{data.tile_2_indexing.lance_table}</code></div>
+              <h3 className="text-base font-bold text-[var(--cf-text)]">{data.tile_2_indexing.ocr_engine}</h3>
+              <div className="space-y-1 text-xs text-[var(--cf-text)]">
+                <div><strong>DuckLake:</strong> <code className="rounded bg-[var(--cf-surface-2)] px-1.5 py-0.5">{data.tile_2_indexing.ducklake_table}</code></div>
+                <div><strong>LanceDB:</strong> <code className="rounded bg-[var(--cf-surface-2)] px-1.5 py-0.5">{data.tile_2_indexing.lance_table}</code></div>
               </div>
               <pre className="overflow-x-auto rounded-lg bg-slate-900 p-3 text-[11px] text-slate-100 whitespace-pre-wrap">
                 {data.tile_2_indexing.extracted_markdown}
               </pre>
             </section>
 
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-3 lg:col-span-7">
+            <section className="rounded-2xl border border-[var(--cf-border)] bg-[var(--cf-surface)] p-5 shadow-xs space-y-3 lg:col-span-7">
               <span className="font-mono text-xs font-bold text-indigo-700">
-                TILE 3 · TYPED BAML SCHEMA EXTRACTION
+                TILE 3 · PYDANTIC V2 &amp; HF TRANSFORMERS 4.4 EXTRACTION
               </span>
-              <h3 className="text-base font-bold text-slate-900">{data.tile_3_baml_schema.functions.join(" · ")}</h3>
-              <pre className="max-h-72 overflow-auto rounded-lg bg-slate-900 p-3.5 text-[11px] text-emerald-300">
-                {JSON.stringify(data.tile_3_baml_schema.validated_json, null, 2)}
+              <h3 className="text-base font-bold text-[var(--cf-text)]">
+                {(data.tile_3_structured_schema?.functions ?? []).join(" · ")}
+              </h3>
+              {data.tile_3_structured_schema?.thinking_trace_excerpt ? (
+                <ThinkingTraceAccordion
+                  reasoning={data.tile_3_structured_schema.thinking_trace_excerpt}
+                  modelBadge="enable_thinking: true"
+                />
+              ) : null}
+              <pre className="max-h-72 overflow-auto rounded-lg bg-[var(--cf-code-bg)] p-3.5 text-[11px] text-[var(--cf-code-text)]">
+                {JSON.stringify(
+                  data.tile_3_structured_schema?.validated_json ?? {},
+                  null,
+                  2,
+                )}
               </pre>
+              <div className="flex flex-wrap gap-2 pt-1 text-[11px]">
+                <Link to="/structured-lab" className="cf-btn cf-btn-quiet text-[11px]">
+                  Test in Transformers.js 4.4 Lab →
+                </Link>
+                <Link to="/repo" search={{ path: "schemas_src" } as never} className="cf-chip font-mono text-[10px]">
+                  schemas_src/
+                </Link>
+              </div>
             </section>
           </div>
 
           {/* TILE 5: Secondary Downstream Layer */}
-          <section className="rounded-2xl border border-slate-200 bg-slate-100/70 p-5 space-y-2">
+          <section className="rounded-2xl border border-[var(--cf-border)] bg-[var(--cf-surface-2)]/70 p-5 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-xs font-bold text-slate-700">
+              <span className="font-mono text-xs font-bold text-[var(--cf-text)]">
                 TILE 5 · STAGE 2 SECONDARY VISUAL LAYER (DOWNSTREAM OF PROVEN ACCURACY)
               </span>
-              <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-[11px] font-semibold text-slate-800">
+              <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--cf-text)]">
                 shippable = {String(data.tile_5_downstream_secondary.optional_media_inspiration.shippable)}
               </span>
             </div>
-            <p className="text-xs text-slate-700">{data.tile_5_downstream_secondary.priority_note}</p>
+            <p className="text-xs text-[var(--cf-text)]">{data.tile_5_downstream_secondary.priority_note}</p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs pt-1">
-              <div className="rounded-lg border border-slate-200 bg-white p-3">
-                <div className="font-semibold text-slate-500">SpacetimeDB Gate-G7 Table</div>
-                <div className="mt-1 font-mono font-bold text-slate-900">{data.tile_5_downstream_secondary.stdb_table}</div>
+              <div className="rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface)] p-3">
+                <div className="font-semibold text-[var(--cf-text-muted)]">SpacetimeDB Gate-G7 Table</div>
+                <div className="mt-1 font-mono font-bold text-[var(--cf-text)]">{data.tile_5_downstream_secondary.stdb_table}</div>
               </div>
-              <div className="rounded-lg border border-slate-200 bg-white p-3">
-                <div className="font-semibold text-slate-500">Subject Interactive Client</div>
-                <div className="mt-1 font-semibold text-slate-900">{data.tile_5_downstream_secondary.client_surface}</div>
+              <div className="rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface)] p-3">
+                <div className="font-semibold text-[var(--cf-text-muted)]">Subject Interactive Client</div>
+                <div className="mt-1 font-semibold text-[var(--cf-text)]">{data.tile_5_downstream_secondary.client_surface}</div>
               </div>
-              <div className="rounded-lg border border-slate-200 bg-white p-3">
-                <div className="font-semibold text-slate-500">Optional Game Graphics Inspiration</div>
-                <div className="mt-1 text-slate-700">{data.tile_5_downstream_secondary.optional_media_inspiration.note}</div>
+              <div className="rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface)] p-3">
+                <div className="font-semibold text-[var(--cf-text-muted)]">Optional Game Graphics Inspiration</div>
+                <div className="mt-1 text-[var(--cf-text)]">{data.tile_5_downstream_secondary.optional_media_inspiration.note}</div>
               </div>
             </div>
           </section>

@@ -30,7 +30,7 @@ Datasets produced (2 resources):
   tertiary_cao_courses       — one row per (cao_code, year)
   tertiary_cao_application_rounds — one row per (round_id, year)
 
-BAML extraction (per `baml/education/university/university_extraction.baml`):
+Pydantic v2 extraction (per `structured/education/university/university_extraction.py`):
   b.ExtractCAOChoice(text, cao_code) -> CaliforniaOChoice
 """
 
@@ -101,8 +101,8 @@ def tertiary_cao_courses() -> Iterator[dict[str, Any]]:
     """One row per (cao_code, year) — the CAO course catalog.
 
     Phase 1 emits no rows from the registry (the live CAO catalog has
-    ~1,400 entries; deferring to Phase 2 with BAML extraction). When
-    the cache has BAML-extracted rows, layer them on top.
+    ~1,400 entries; deferring to Phase 2 with Pydantic v2 extraction). When
+    the cache has Pydantic v2-extracted rows, layer them on top.
     """
     if CAO_CACHE_DIR.exists():
         courses = CAO_CACHE_DIR / "cao_courses"
@@ -120,7 +120,7 @@ def tertiary_cao_courses() -> Iterator[dict[str, Any]]:
                         row.setdefault("kind", "cao_course")
                         row.setdefault("stage", "tertiary")
                         row.setdefault("sector", "ie_cao")
-                        row.setdefault("baml_extraction_status", "baml")
+                        row.setdefault("structured_extraction_status", "structured")
                         row.setdefault("extracted_at", datetime.now(UTC).isoformat())
                         yield row
                 except (OSError, ValueError) as e:
@@ -130,7 +130,7 @@ def tertiary_cao_courses() -> Iterator[dict[str, Any]]:
                         error=str(e),
                     )
 
-    # Also yield any BAML-extracted `cao_choices.json` shards.
+    # Also yield any Pydantic v2-extracted `cao_choices.json` shards.
     if CAO_CACHE_DIR.exists():
         choices = CAO_CACHE_DIR / "cao_choices"
         if choices.exists():
@@ -151,7 +151,7 @@ def tertiary_cao_courses() -> Iterator[dict[str, Any]]:
                         row.setdefault("kind", "cao_course")
                         row.setdefault("stage", "tertiary")
                         row.setdefault("sector", "ie_cao")
-                        row.setdefault("baml_extraction_status", "baml")
+                        row.setdefault("structured_extraction_status", "structured")
                         row.setdefault("extracted_at", datetime.now(UTC).isoformat())
                         yield row
                 except (OSError, ValueError) as e:

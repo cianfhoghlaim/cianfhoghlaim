@@ -172,7 +172,7 @@ visibly tracks where you are in the journey.""",
             label="Notebook",
         )
 
-        # The "explain" section — the matching journey_orchestrator stage + BAML function.
+        # The "explain" section — the matching journey_orchestrator stage + Pydantic v2 function.
         explain_out = gr.Markdown()
 
         def _on_pick(subnation_display: str, stage: str) -> tuple[dict, str, str]:

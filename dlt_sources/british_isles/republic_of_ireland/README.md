@@ -21,6 +21,6 @@
 
 ## Downstream Wiring
 
-- **Extraction & Indexing:** `baml_src/` typed schemas + `meaisinfhoghlaim/` OCR/PDF extraction + `cocoindex_flows/` (`embeddinggemma-2`).
+- **Extraction & Indexing:** `schemas_src/` typed schemas + `meaisinfhoghlaim/` OCR/PDF extraction + `cocoindex_flows/` (`embeddinggemma-2`).
 - **Orchestration & Storage:** `orchestration/` Dagster assets (Layer 1–3) → DuckLake / DuckDB + LanceDB hybrid indices (all `@dlt.resource` tables use `write_disposition="merge"` with explicit primary keys and `USE_LOCAL_SCRAPES=true` offline-first caching).
 - **Public Demo:** Surfaced under `/demo#pipeline`, `/demo#education`, and `/demo#research`.

@@ -19,6 +19,8 @@ infisical_secret
 dlthub
 .gemini/*
 !.gemini/mcp_config.template.json
+!.gemini/mcp_config.optional.json
+!.gemini/settings.json
 .antigravitycli/
 .DS_Store
 
@@ -149,19 +151,6 @@ ducklake.files/
 oideachais/datasets/
 
 # -----------------------------------------------------------------------------
-# BAML
-# -----------------------------------------------------------------------------
-baml_client/
-baml_client_tests/
-.baml_events/
-# baml_src is a regen-time symlink that points at baml/ (so the BAML CLI,
-# which hardcodes baml_src/ as the source directory, can discover the new
-# 3-cluster taxonomy). It is NOT a runtime dependency — consumers import
-# from cianfhoghlaim.baml_client, not from cianfhoghlaim.baml_src.
-/cianfhoghlaim/baml_src
-/cianfhoghlaim/baml_client_tests/
-
-# -----------------------------------------------------------------------------
 # IDE & EDITORS
 # -----------------------------------------------------------------------------
 .idea/
@@ -183,12 +172,18 @@ baml_client_tests/
 # ENVIRONMENT & SECRETS
 # -----------------------------------------------------------------------------
 .env
-.env.local
-.env.*.local
-*.env.local
-!.env.example
-!.env.template
-!.env.op
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.*.example
+!**/.env.template
+!**/.env.*.template
+!**/.env.locket-dev-placeholder
+!**/.infisical.env
+!**/secrets.env
+!**/secrets.*.env.template
+**/infisical_secret
+**/rclone.conf
 
 # 1Password injection lock files
 .env.lock
@@ -374,9 +369,6 @@ id_*
 .scratch/
 EMAIL-DRAFT-awootank.md.tmp_dagster_home_nhzffdhn/
 leabharlann/saontacht_oideachais
-# BAML sweep backup directories (created by the 478 stub + 375 catch sweepers)
-.baml_catch_backup/
-.baml_stubs_backup/
 
 # Local workspace symlinks & third-party research clones (never commit)
 /stedding

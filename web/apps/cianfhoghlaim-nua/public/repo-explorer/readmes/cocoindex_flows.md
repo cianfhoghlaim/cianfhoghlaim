@@ -30,7 +30,7 @@ uv run python -m cocoindex_flows._shared.cli status
 | **British Isles** | [`british_isles/`](british_isles/__init__.py) | Ireland education & law, UK/England education, Crown Dependencies, tertiary (`bi_universities`), and `hmgcc/` (`hmgcc_app`) |
 | **Ciancheiltis** | [`ciancheiltis/`](ciancheiltis/__init__.py) | Celtic & insular vernaculars, Gaeilge/Caighdeán, folklore (`duchas`), cultural claims, heritage sites, mythology, TG4 Foghlaim |
 | **Crypteolas** | [`crypteolas/`](crypteolas/__init__.py) | Chain, DeFi, and protocol docs (`chain_app`, `defi_app`, `docs_app`) |
-| **Curriculum** | [`curriculum/`](curriculum/__init__.py) | Scotland, Wales, Crown Dependencies, 4-stage BAML factory, government circulars, OCR syllabus, cross-subject |
+| **Curriculum** | [`curriculum/`](curriculum/__init__.py) | Scotland, Wales, Crown Dependencies, 4-stage Pydantic v2 + HF Transformers factory, government circulars, OCR syllabus, cross-subject |
 | **Geospatial** | [`geospatial/`](geospatial/__init__.py) | British Isles boundaries & GeoParquet metadata (`boundaries_app`, `geoparquet_app`) |
 | **Local** | [`local/`](local/__init__.py) | Codebase, API, config, filesystem, storage, docs/skills, `leabharlann`, `apple_photos/`, `portfolio/`, upstream monitors, and `cocoindex_v1_conformance.py` |
 | **Tuatha** | [`tuatha/`](tuatha/__init__.py) | Media descriptors, cross-medium compare, comics, Wheel of Time, retro design, image generation, Celtic assets, `anam_particles`, `comic_particles`, `gba_magic`, `hades_boons` |

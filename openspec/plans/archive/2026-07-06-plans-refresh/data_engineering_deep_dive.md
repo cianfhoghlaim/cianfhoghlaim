@@ -16,20 +16,20 @@ The data pipeline architecture follows a robust Extract, Load, Transform (ELT) p
 
 The asset hierarchy in the pipeline follows this progression:
 1. `curriculum.{nation}.pages`: Raw crawled web pages and documents.
-2. `curriculum.{nation}.structured`: BAML-extracted structured data.
+2. `curriculum.{nation}.structured`: Pydantic v2 Structured Output-extracted structured data.
 3. `curriculum.unified.outcomes`: Normalized learning outcomes.
 4. `curriculum.unified.embeddings`: Vector embeddings for semantic search.
 5. `curriculum.unified.alignments`: Cross-nation outcome alignments.
 
 ## Cross-Border Scraping, Indexing, and Standardizing
 
-The pipeline elegantly manages the diversity of educational systems by centralizing unstructured scraping through `dlt` and applying structured standardization via domain-specific Pydantic models and BAML (an LLM-based structured data extraction tool).
+The pipeline elegantly manages the diversity of educational systems by centralizing unstructured scraping through `dlt` and applying structured standardization via domain-specific Pydantic models and Pydantic v2 Structured Output (an LLM-based structured data extraction tool).
 
 ### English Standardization (GCSE / A-Level)
 For England, the pipeline targets the National Curriculum (gov.uk) and major exam boards (AQA, Edexcel, OCR).
 - **Dagster Assets**: Assets like `england_national_curriculum` and `england_exam_boards` encapsulate the extraction logic.
 - **Scraping Scope**: It scrapes Key Stages 1-5, GCSE subject content, and A-Level subject content, alongside PDF specification links from the respective exam boards.
-- **Standardization**: Extracted content is pushed to a unified dataset. The data models handle the specific nomenclature of the English system (Key Stages, GCSE, A-Level) and align them into a standardized format (`CrossNationCurriculumSpec` and `CrossNationLearningOutcome`) via the unified BAML extraction step (`curriculum_structured_extraction`).
+- **Standardization**: Extracted content is pushed to a unified dataset. The data models handle the specific nomenclature of the English system (Key Stages, GCSE, A-Level) and align them into a standardized format (`CrossNationCurriculumSpec` and `CrossNationLearningOutcome`) via the unified Pydantic v2 Structured Output extraction step (`curriculum_structured_extraction`).
 
 ### Irish Standardization (Junior Cycle / Senior Cycle)
 For Ireland, the curriculum is sourced from multiple origins: `curriculumonline.ie`, `ncca.ie`, and `examinations.ie`, plus CPD resources from `oide.ie`.
@@ -55,7 +55,7 @@ Once the raw pages are ingested from both English and Irish systems (as well as 
 2. **Integration with Firecrawl**: `dlt` seamlessly wraps the `FirecrawlApp` logic, executing highly concurrent web scraping across multiple sites and converting the resulting HTML/Markdown into standardized Python dictionaries.
 3. **Schema Inference and Typing**: `dlt` automatically infers schema types from the yielded dictionaries and handles the robust insertion logic (`write_disposition="merge"` based on primary keys like `content_hash`).
 4. **Tie-in with Infrastructure Storage**: The pipelines defined in `dlt` explicitly target **DuckDB** as the analytical database (`destination="duckdb"`). This integrates directly with the infrastructure storage layer (Lakehouse pattern), where DuckDB files (e.g., `curriculum_unified.duckdb`) act as the high-performance local analytical store, enabling single-threaded but blazing-fast queries before the heavy embeddings are offloaded to **LanceDB**.
-5. **Dagster Orchestration**: Through `DagsterDltResource`, Dagster seamlessly orchestrates these `dlt` pipelines within its asset graph, allowing complex dependencies (like waiting for `dlt` extraction to finish before running BAML extraction or LanceDB embedding generation) to be managed reliably.
+5. **Dagster Orchestration**: Through `DagsterDltResource`, Dagster seamlessly orchestrates these `dlt` pipelines within its asset graph, allowing complex dependencies (like waiting for `dlt` extraction to finish before running Pydantic v2 Structured Output extraction or LanceDB embedding generation) to be managed reliably.
 
 In summary, the Data Engineering layer provides a sophisticated, multi-national data harmonization engine, heavily utilizing `dlt` to abstract the complexity of ingestion and DuckDB/LanceDB to manage the structured and semantic data workloads.
 ---

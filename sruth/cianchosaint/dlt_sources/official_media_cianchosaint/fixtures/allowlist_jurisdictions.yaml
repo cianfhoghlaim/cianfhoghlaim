@@ -2,7 +2,7 @@
 #
 # All active British Isles government, police, defence, and critical
 # national information accounts. The Instagram-export filter matches
-# against this list as the Stage-1 candidate classifier; the BAML
+# against this list as the Stage-1 candidate classifier; the Pydantic v2
 # Stage-2 fallback handles lookalike handles.
 #
 # Verified via Wikipedia + each body's own home page + the relevant

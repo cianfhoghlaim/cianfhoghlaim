@@ -196,7 +196,7 @@ def _build_registry() -> dict[str, AgentWiring]:
             "personal_archive_module_assistant",
             "agents.adk.operator.personal_archive_module_assistant",
             "personal_archive_module_assistant",
-            "UoG personal archive BAML + 768-d semantic search assistant.",
+            "UoG personal archive Pydantic v2 + 768-d semantic search assistant.",
         ),
         (
             "dev_env_demo_agent",

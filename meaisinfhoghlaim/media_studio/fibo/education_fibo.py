@@ -17,7 +17,7 @@ from typing import Any
 # The 8 subject-specific FIBO prompt templates
 EDUCATION_FIBO_PROMPTS: dict[str, dict[str, Any]] = {
     "mathematics": {
-        "baml_color": "var(--ci-subject-mathematics)",
+        "structured_color": "var(--ci-subject-mathematics)",
         "tuatha_de_deity": "The Dagda",
         "tuatha_de_treasure": "The Cauldron of Plenty",
         "game_ui_inspiration": "Clair Obscur Belle Époque (Obsidian/Black Marble/Gold Leaf) + Khan Academy Mastery Levels",
@@ -33,7 +33,7 @@ EDUCATION_FIBO_PROMPTS: dict[str, dict[str, Any]] = {
         ),
     },
     "applied_mathematics": {
-        "baml_color": "var(--ci-subject-applied-mathematics)",
+        "structured_color": "var(--ci-subject-applied-mathematics)",
         "tuatha_de_deity": "Lugh (samildanach)",
         "tuatha_de_treasure": "The Spear of Lugh (never misses)",
         "game_ui_inspiration": "Clair Obscur Belle Époque + BitCraft Recipe Tree (the algorithm-design-pattern visualisation)",
@@ -46,7 +46,7 @@ EDUCATION_FIBO_PROMPTS: dict[str, dict[str, Any]] = {
         ),
     },
     "chemistry": {
-        "baml_color": "var(--ci-subject-chemistry)",
+        "structured_color": "var(--ci-subject-chemistry)",
         "tuatha_de_deity": "Dian Cecht (healing)",
         "tuatha_de_treasure": "The Sword of Nuada (Caladbolg)",
         "game_ui_inspiration": "Hades shadow-first palette + Clair Obscur material library (bronze + verdigris + iron)",
@@ -59,7 +59,7 @@ EDUCATION_FIBO_PROMPTS: dict[str, dict[str, Any]] = {
         ),
     },
     "geography": {
-        "baml_color": "var(--ci-subject-geography)",
+        "structured_color": "var(--ci-subject-geography)",
         "tuatha_de_deity": "Manannán mac Lir (sea)",
         "tuatha_de_treasure": "The Chariot of the king of Sidrach",
         "game_ui_inspiration": "WoW map zones + hex-based claims + BiTcraft Empire Panel",
@@ -73,7 +73,7 @@ EDUCATION_FIBO_PROMPTS: dict[str, dict[str, Any]] = {
         ),
     },
     "history": {
-        "baml_color": "var(--ci-subject-history)",
+        "structured_color": "var(--ci-subject-history)",
         "tuatha_de_deity": "The Morrígan (war + death)",
         "tuatha_de_treasure": "The Helmet + Breastplate of the king of Clochur",
         "game_ui_inspiration": "WoW raid frames + grid-based unit frames",
@@ -86,7 +86,7 @@ EDUCATION_FIBO_PROMPTS: dict[str, dict[str, Any]] = {
         ),
     },
     "english": {
-        "baml_color": "var(--ci-subject-england)",  # also maps to english subject
+        "structured_color": "var(--ci-subject-england)",  # also maps to english subject
         "tuatha_de_deity": "Brigid (poetry + healing)",
         "tuatha_de_treasure": "The Whelp of the king of Ioruaidh",
         "game_ui_inspiration": "Clair Obscur brushstroke textures + skill tree",
@@ -98,7 +98,7 @@ EDUCATION_FIBO_PROMPTS: dict[str, dict[str, Any]] = {
         ),
     },
     "gaeilge": {
-        "baml_color": "var(--ci-subject-gaeilge)",
+        "structured_color": "var(--ci-subject-gaeilge)",
         "tuatha_de_deity": "Ogma (eloquence + learning, inventor of Ogham)",
         "tuatha_de_treasure": "The Cooking Spit of the woman of Innis Cera",
         "game_ui_inspiration": "Insular Art (Book of Kells knotwork) + Uncial/Insular script",
@@ -112,7 +112,7 @@ EDUCATION_FIBO_PROMPTS: dict[str, dict[str, Any]] = {
         ),
     },
     "computer_science": {
-        "baml_color": "var(--ci-subject-computer_science)",
+        "structured_color": "var(--ci-subject-computer_science)",
         "tuatha_de_deity": "— (modern subject, no Tuatha Dé mapping)",
         "tuatha_de_treasure": "—",
         "game_ui_inspiration": "BitCraft Recipe Tree + Clair Obscur skill tree",
@@ -135,7 +135,7 @@ def get_fibo_prompt(subject: str, language: str = "en") -> dict[str, Any]:
         language: 'en' or 'ga' (the bilingual mode)
 
     Returns:
-        Dict with 'baml_color', 'tuatha_de_deity', 'tuatha_de_treasure',
+        Dict with 'structured_color', 'tuatha_de_deity', 'tuatha_de_treasure',
         'game_ui_inspiration', 'prompt', and 'language'.
     """
     template = EDUCATION_FIBO_PROMPTS.get(subject)

@@ -34,7 +34,7 @@ class EpisodeSourceType(Enum):
 
     CONVERSATION = "conversation"  # User conversation thread
     DOCUMENT = "document"  # Document ingestion
-    EXTRACTION = "extraction"  # BAML extraction
+    EXTRACTION = "extraction"  # Pydantic v2 extraction
     USER_INPUT = "user_input"  # Direct user input
     AGENT = "agent"  # Agent-generated
     CURRICULUM_UPDATE = "curriculum_update"  # Curriculum change event

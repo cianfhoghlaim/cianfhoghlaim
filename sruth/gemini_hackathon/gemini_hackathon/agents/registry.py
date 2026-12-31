@@ -7,7 +7,7 @@ TIER 3 manifest + docs drift fix").
 Adapted for the British Isles education system:
 
   - SubjectAgentWiring is the canonical 8-field record
-    (ncca_subject / module_slug / display_name / baml_prefix /
+    (ncca_subject / module_slug / display_name / schema_prefix /
     langfuse_trace_name / cognee_dataset / memory_namespace /
     litellm_routing_key).
   - The 14-subject registry (8 NCCA + 6 NCCA-adjacent) is the canonical
@@ -27,7 +27,7 @@ Used by:
 Deferred consolidation: when the cianfhoghlaim `tuatha/` project
 absorbs this file back, the canonical registry stays here. The
 `subapp_manifest.yaml` in `/dev/tuatha/` already declares
-`depends_on_tier_1: [...model-registry, ...baml-helpers, ...observability, ...db, ...auth]`
+`depends_on_tier_1: [...model-registry, ...structured-output, ...observability, ...db, ...auth]`
 — the registry stays gemini_hackathon-owned.
 """
 
@@ -42,7 +42,7 @@ class SubjectAgentWiring:
 
     Pattern (verbatim from the parent cianfhoghlaim registry):
     - 5 positional fields: ncca_subject / module_slug / display_name /
-      baml_prefix / langfuse_trace_name / cognee_dataset
+      schema_prefix / langfuse_trace_name / cognee_dataset
     - Plus: memory_namespace (per-agent Vertex AI Memory Bank / MarkdownMemoryService namespace)
     - Plus: litellm_routing_key (the LiteLLM routing key)
 
@@ -53,7 +53,7 @@ class SubjectAgentWiring:
     ncca_subject: str
     module_slug: str
     display_name: str
-    baml_prefix: str
+    schema_prefix: str
     langfuse_trace_name: str
     cognee_dataset: str
     memory_namespace: str
@@ -64,7 +64,7 @@ def build_wire(
     ncca_subject: str,
     module_slug: str,
     display_name: str,
-    baml_prefix: str,
+    schema_prefix: str,
     langfuse_trace_name: str,
     cognee_dataset: str,
     memory_namespace: str,
@@ -80,7 +80,7 @@ def build_wire(
         ncca_subject=ncca_subject,
         module_slug=module_slug,
         display_name=display_name,
-        baml_prefix=baml_prefix,
+        schema_prefix=schema_prefix,
         langfuse_trace_name=langfuse_trace_name,
         cognee_dataset=cognee_dataset,
         memory_namespace=memory_namespace,
@@ -97,7 +97,7 @@ SUBJECT_WIRING_REGISTRY: dict[str, SubjectAgentWiring] = {
         ncca_subject="mathematics",
         module_slug="math",
         display_name="Mathematics",
-        baml_prefix="Math",
+        schema_prefix="Math",
         langfuse_trace_name="agent.mathematics.<verb>",
         cognee_dataset="cianfhoghlaim_lc_mathematics",
         memory_namespace="gemini-hackathon-mathematics-agent",
@@ -106,7 +106,7 @@ SUBJECT_WIRING_REGISTRY: dict[str, SubjectAgentWiring] = {
         ncca_subject="applied_mathematics",
         module_slug="appm",
         display_name="Applied Mathematics",
-        baml_prefix="AppM",
+        schema_prefix="AppM",
         langfuse_trace_name="agent.applied_mathematics.<verb>",
         cognee_dataset="cianfhoghlaim_lc_applied_mathematics",
         memory_namespace="gemini-hackathon-applied-mathematics-agent",
@@ -115,7 +115,7 @@ SUBJECT_WIRING_REGISTRY: dict[str, SubjectAgentWiring] = {
         ncca_subject="chemistry",
         module_slug="chem",
         display_name="Chemistry",
-        baml_prefix="Chem",
+        schema_prefix="Chem",
         langfuse_trace_name="agent.chemistry.<verb>",
         cognee_dataset="cianfhoghlaim_lc_chemistry",
         memory_namespace="gemini-hackathon-chemistry-agent",
@@ -124,7 +124,7 @@ SUBJECT_WIRING_REGISTRY: dict[str, SubjectAgentWiring] = {
         ncca_subject="geography",
         module_slug="geog",
         display_name="Geography",
-        baml_prefix="Geog",
+        schema_prefix="Geog",
         langfuse_trace_name="agent.geography.<verb>",
         cognee_dataset="cianfhoghlaim_lc_geography",
         memory_namespace="gemini-hackathon-geography-agent",
@@ -133,7 +133,7 @@ SUBJECT_WIRING_REGISTRY: dict[str, SubjectAgentWiring] = {
         ncca_subject="history",
         module_slug="hist",
         display_name="History",
-        baml_prefix="Hist",
+        schema_prefix="Hist",
         langfuse_trace_name="agent.history.<verb>",
         cognee_dataset="cianfhoghlaim_lc_history",
         memory_namespace="gemini-hackathon-history-agent",
@@ -142,7 +142,7 @@ SUBJECT_WIRING_REGISTRY: dict[str, SubjectAgentWiring] = {
         ncca_subject="english",
         module_slug="eng",
         display_name="English",
-        baml_prefix="Eng",
+        schema_prefix="Eng",
         langfuse_trace_name="agent.english.<verb>",
         cognee_dataset="cianfhoghlaim_lc_english",
         memory_namespace="gemini-hackathon-english-agent",
@@ -151,7 +151,7 @@ SUBJECT_WIRING_REGISTRY: dict[str, SubjectAgentWiring] = {
         ncca_subject="gaeilge",
         module_slug="gae",
         display_name="Gaeilge (Irish)",
-        baml_prefix="Gae",
+        schema_prefix="Gae",
         langfuse_trace_name="agent.gaeilge.<verb>",
         cognee_dataset="cianfhoghlaim_lc_gaeilge",
         memory_namespace="gemini-hackathon-gaeilge-agent",
@@ -160,7 +160,7 @@ SUBJECT_WIRING_REGISTRY: dict[str, SubjectAgentWiring] = {
         ncca_subject="computer_science",
         module_slug="cs",
         display_name="Computer Science",
-        baml_prefix="CS",
+        schema_prefix="CS",
         langfuse_trace_name="agent.computer_science.<verb>",
         cognee_dataset="cianfhoghlaim_lc_computer_science",
         memory_namespace="gemini-hackathon-cs-agent",
@@ -170,7 +170,7 @@ SUBJECT_WIRING_REGISTRY: dict[str, SubjectAgentWiring] = {
         ncca_subject="accounting",
         module_slug="acc",
         display_name="Accounting",
-        baml_prefix="Acc",
+        schema_prefix="Acc",
         langfuse_trace_name="agent.accounting.<verb>",
         cognee_dataset="cianfhoghlaim_lc_accounting",
         memory_namespace="gemini-hackathon-accounting-agent",
@@ -179,7 +179,7 @@ SUBJECT_WIRING_REGISTRY: dict[str, SubjectAgentWiring] = {
         ncca_subject="biology",
         module_slug="bio",
         display_name="Biology",
-        baml_prefix="Bio",
+        schema_prefix="Bio",
         langfuse_trace_name="agent.biology.<verb>",
         cognee_dataset="cianfhoghlaim_lc_biology",
         memory_namespace="gemini-hackathon-biology-agent",
@@ -188,7 +188,7 @@ SUBJECT_WIRING_REGISTRY: dict[str, SubjectAgentWiring] = {
         ncca_subject="business",
         module_slug="bus",
         display_name="Business",
-        baml_prefix="Bus",
+        schema_prefix="Bus",
         langfuse_trace_name="agent.business.<verb>",
         cognee_dataset="cianfhoghlaim_lc_business",
         memory_namespace="gemini-hackathon-business-agent",
@@ -197,7 +197,7 @@ SUBJECT_WIRING_REGISTRY: dict[str, SubjectAgentWiring] = {
         ncca_subject="french",
         module_slug="fr",
         display_name="French",
-        baml_prefix="Fr",
+        schema_prefix="Fr",
         langfuse_trace_name="agent.french.<verb>",
         cognee_dataset="cianfhoghlaim_lc_french",
         memory_namespace="gemini-hackathon-french-agent",
@@ -206,7 +206,7 @@ SUBJECT_WIRING_REGISTRY: dict[str, SubjectAgentWiring] = {
         ncca_subject="irish_t2",
         module_slug="ir2",
         display_name="Irish T2 (non-Gaeltacht learner pathway)",
-        baml_prefix="Ir2",
+        schema_prefix="Ir2",
         langfuse_trace_name="agent.irish_t2.<verb>",
         cognee_dataset="cianfhoghlaim_lc_irish_t2",
         memory_namespace="gemini-hackathon-irish-t2-agent",
@@ -215,7 +215,7 @@ SUBJECT_WIRING_REGISTRY: dict[str, SubjectAgentWiring] = {
         ncca_subject="physics",
         module_slug="phys",
         display_name="Physics",
-        baml_prefix="Phys",
+        schema_prefix="Phys",
         langfuse_trace_name="agent.physics.<verb>",
         cognee_dataset="cianfhoghlaim_lc_physics",
         memory_namespace="gemini-hackathon-physics-agent",

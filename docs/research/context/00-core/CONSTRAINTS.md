@@ -119,38 +119,41 @@ table.add(large_batch)  # 20x slower with index!
 | 50-1000 | Drop/recreate | 10x |
 | >1000 | Drop/recreate | 20x |
 
-## BAML Constraints
+## Pydantic v2 Structured Output Constraints
 
 ### Schema Validation: REQUIRED
 
 **Severity:** MEDIUM - Violation causes type errors and extraction failures
 
-**Rule:** All LLM extractions must use validated BAML schemas.
+**Rule:** All LLM extractions must use validated Pydantic v2 Structured Output schemas.
 
 **Implementation:**
-```baml
-// CORRECT: Defined schema with validation
-class MarkingPoint {
-  correct_answer: string
-  marks_awarded: int
-  valid_alternatives: string[]
-}
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-function ExtractMarks(text: string) -> MarkingPoint[] {
-  client "anthropic/claude-sonnet-4-20250514"
-  prompt #"
-    Extract marking points from:
-    {{ text }}
-    {{ ctx.output_format }}
-  "#
-}
-
-// WRONG: Unstructured extraction
+# // CORRECT: Defined schema with validation
+# class MarkingPoint {
+#   correct_answer: string
+#   marks_awarded: int
+#   valid_alternatives: string[]
+# }
+# 
+# function ExtractMarks(text: string) -> MarkingPoint[] {
+#   client "anthropic/claude-sonnet-4-20250514"
+#   prompt #"
+#     Extract marking points from:
+#     {{ text }}
+#     {{ ctx.output_format }}
+#   "#
+# }
+# 
+# // WRONG: Unstructured extraction
 # result = llm.complete("Extract the marks from: " + text)
 ```
 
 **Validation Checklist:**
-- [ ] Schema defined in `baml_src/`
+- [ ] Schema defined in `schemas_src/`
 - [ ] Types match expected output
 - [ ] Tested with sample documents
 - [ ] Error handling for validation failures
@@ -225,8 +228,8 @@ embeddings = embed_texts(texts)
 print(f'Embedded {len(embeddings)} texts')
 "
 
-# Test BAML schema
-uv run baml test --filter curriculum
+# Test Pydantic v2 Structured Output schema
+uv run structured-output test --filter curriculum
 
 # Verify Irish model access
 curl -X POST https://api.uccix.ie/v1/completions \
@@ -260,6 +263,6 @@ Before any data operation:
 - [ ] Using SerialDatabaseExecutor for DuckDB?
 - [ ] Batch size ≥100 for embeddings?
 - [ ] HNSW indexes dropped for bulk >50 rows?
-- [ ] BAML schema validated?
+- [ ] Pydantic v2 Structured Output schema validated?
 - [ ] Irish content using specialized models?
 - [ ] Deduplication applied to multi-result queries?

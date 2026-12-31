@@ -33,7 +33,7 @@ Datasets produced (2 resources):
   tertiary_solas_courses    — one row per (course_code, etb_slug)
   tertiary_solas_apprenticeships — one row per (apprenticeship_code)
 
-BAML extraction (per `baml/education/university/university_extraction.baml`):
+Pydantic v2 extraction (per `structured/education/university/university_extraction.py`):
   b.ExtractSOLASCourse(text, course_code) -> SOLASCourse
 """
 
@@ -102,7 +102,7 @@ def tertiary_solas_courses() -> Iterator[dict[str, Any]]:
 
     Phase 1 emits no rows from the registry (the live SOLAS catalog
     has thousands of courses across the 16 ETBs; deferring to Phase 2
-    with BAML extraction). When the cache has BAML-extracted rows,
+    with Pydantic v2 extraction). When the cache has Pydantic v2-extracted rows,
     layer them on top.
     """
     if SOLAS_CACHE_DIR.exists():
@@ -121,7 +121,7 @@ def tertiary_solas_courses() -> Iterator[dict[str, Any]]:
                         row.setdefault("kind", "solas_course")
                         row.setdefault("stage", "tertiary")
                         row.setdefault("sector", "ie_solas")
-                        row.setdefault("baml_extraction_status", "baml")
+                        row.setdefault("structured_extraction_status", "structured")
                         row.setdefault("extracted_at", datetime.now(UTC).isoformat())
                         yield row
                 except (OSError, ValueError) as e:
@@ -141,7 +141,7 @@ def tertiary_solas_apprenticeships() -> Iterator[dict[str, Any]]:
     """One row per apprenticeship_code — the SOLAS apprenticeship catalog.
 
     Phase 1 emits the 16 ETBs as the canonical scaffolding (the
-    apprenticeship codes themselves are BAML-extracted in Phase 2).
+    apprenticeship codes themselves are Pydantic v2-extracted in Phase 2).
     """
     for etb in SOLAS_ETBS:
         yield {
@@ -158,7 +158,7 @@ def tertiary_solas_apprenticeships() -> Iterator[dict[str, Any]]:
                 f"{etb['etb_slug']}"
             ),
             "extracted_at": datetime.now(UTC).isoformat(),
-            "baml_extraction_status": "registry",
+            "structured_extraction_status": "registry",
         }
 
     if SOLAS_CACHE_DIR.exists():
@@ -177,7 +177,7 @@ def tertiary_solas_apprenticeships() -> Iterator[dict[str, Any]]:
                         row.setdefault("kind", "solas_apprenticeship")
                         row.setdefault("stage", "tertiary")
                         row.setdefault("sector", "ie_solas")
-                        row.setdefault("baml_extraction_status", "baml")
+                        row.setdefault("structured_extraction_status", "structured")
                         row.setdefault("extracted_at", datetime.now(UTC).isoformat())
                         yield row
                 except (OSError, ValueError) as e:

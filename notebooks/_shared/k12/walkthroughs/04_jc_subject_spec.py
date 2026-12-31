@@ -10,7 +10,7 @@ _phase_status() cell querying DuckLake).
 Reference surfaces:
 dlt_sources/.../education/junior_cycle.py + 
 cocoindex_flows/subjects/junior_cycle_embedding.py + 
-baml_src/.../junior_cycle_extraction/jc_subject_extraction.baml
+schemas_src/.../junior_cycle_extraction/jc_subject_extraction.py
 
 Run with:
     uv run marimo edit notebooks/_shared/k12/walkthroughs/04_jc_subject_spec.py
@@ -35,13 +35,13 @@ def _intro() -> None:
         This notebook walks through **18 NCCA Junior Cycle subject specifications** — what it is, how it works, where the docs live, and how to query the live DuckLake data.
 
         ## Reference surfaces
-\n        - dlt_sources/.../education/junior_cycle.py\n        - cocoindex_flows/subjects/junior_cycle_embedding.py\n        - baml_src/.../junior_cycle_extraction/jc_subject_extraction.baml
+\n        - dlt_sources/.../education/junior_cycle.py\n        - cocoindex_flows/subjects/junior_cycle_embedding.py\n        - schemas_src/.../junior_cycle_extraction/jc_subject_extraction.py
 
         See:
         - `openspec/changes/2026-09-23-k12-teacher-student-pipeline-v1/specs/`
         - `openspec/changes/2026-09-23-uog-tertiary-real-data-upgrade-v1/specs/cianfhoghlaim-tertiary-pipeline/spec.md`
         - `.agents/skills/uoa-tertiary-pipeline/SKILL.md`
-        - `baml_src/british_isles/ireland/education/stages/aistear.baml`
+        - `schemas_src/british_isles/ireland/education/stages/aistear.py`
         - `cocoindex_flows/british_isles/ireland/education/_shared.py`
         """
     )

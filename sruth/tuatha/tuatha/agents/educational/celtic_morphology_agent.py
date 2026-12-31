@@ -15,7 +15,7 @@ _wire = build_wire(
     ncca_subject="celtic_morphology",
     module_slug="celtic_morphology",
     display_name="Celtic Morphology",
-    baml_prefix="CeltMorph",
+    schema_prefix="CeltMorph",
     langfuse_trace_name="agent.celtic_morphology.<verb>",
     cognee_dataset="cianfhoghlaim_celtic_morphology",
     letta_agent_id="cianfhoghlaim-celtic-morphology-agent",
@@ -37,7 +37,7 @@ celtic_morphology_agent = LlmAgent(
         "You are the Celtic morphology specialist agent. You "
         "handle queries about the morphology of the 6 Celtic "
         "languages. Route keyword-level traffic and emit typed "
-        "BAML responses per the `qpack_celtic_morphology.baml` contract.\n\n"
+        "Pydantic v2 responses per the `qpack_celtic_morphology.py` contract.\n\n"
         "LANGUAGE: English by default; Irish (Gaeilge) for Irish queries."
     ),
     output_key="celtic_morphology_response",

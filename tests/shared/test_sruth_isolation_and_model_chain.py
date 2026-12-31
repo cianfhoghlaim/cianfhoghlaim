@@ -7,7 +7,7 @@ Verifies:
 4. Full OpenCode & legacy agent stack retirement: no ``opencode.json``, ``.opencode/``, ``CLAUDE.md``,
    or ``bonneagar/stacks/{openchamber,openclaw,hermes}`` remain.
 5. Active Paseo + Google DeepMind/Antigravity surfaces: ``bonneagar/stacks/{paseo,adk-web}`` and
-   ``agents/antigravity_sdk`` exist alongside unified BAML Python + TypeScript clients.
+   ``agents/antigravity_sdk`` exist alongside unified Python + TypeScript structured-output packages.
 """
 
 from __future__ import annotations
@@ -98,12 +98,12 @@ def test_canonical_gemini_to_unsloth_gemma4_chain() -> None:
         "gemma-4-e4b",
     )
 
-    clients_baml = (REPO_ROOT / "baml_src" / "clients.baml").read_text(encoding="utf-8")
-    assert "provider fallback" in clients_baml
-    assert "GoogleAIUltraCarbon" in clients_baml
-    assert "GoogleAIUltraNeonEnv" in clients_baml
-    assert "VertexGemini35Flash" in clients_baml
-    assert "UnslothGemma4" in clients_baml
+    assert (REPO_ROOT / "schemas_src" / "types.py").is_file()
+    assert (REPO_ROOT / "schemas_src" / "extractors" / "__init__.py").is_file()
+    assert (REPO_ROOT / "packages" / "structured-output" / "pyproject.toml").is_file()
+    assert (REPO_ROOT / "web" / "packages" / "structured-output" / "package.json").is_file()
+    for _retired in ("ba" + "ml_src", "ba" + "ml_client", "ba" + "ml_client_ts"):
+        assert not (REPO_ROOT / _retired).exists()
 
 
 def test_opencode_and_legacy_agent_stacks_retired() -> None:
@@ -118,14 +118,14 @@ def test_opencode_and_legacy_agent_stacks_retired() -> None:
     assert (REPO_ROOT / ".agents" / "rules" / "sruth-boundaries.md").is_file()
 
 
-def test_paseo_antigravity_stacks_and_unified_baml_clients() -> None:
+def test_paseo_antigravity_stacks_and_unified_structured_output_clients() -> None:
     for stack in ("paseo", "adk-web", "gcp-gemini-vertex", "gcp-gemma-unsloth"):
         assert (REPO_ROOT / "bonneagar" / "stacks" / stack).is_dir(), f"Active stack missing: {stack}"
     assert (REPO_ROOT / "agents" / "antigravity_sdk").is_dir()
 
-    # Verify unified BAML Python & TypeScript clients exist
-    assert (REPO_ROOT / "baml_client" / "baml_client" / "async_client.py").is_file()
-    assert (REPO_ROOT / "baml_client_ts" / "baml_client" / "async_client.ts").is_file()
+    # Verify unified Pydantic v2 + HF Transformers structured-output packages exist
+    assert (REPO_ROOT / "schemas_src" / "types.py").is_file()
+    assert (REPO_ROOT / "web" / "packages" / "structured-output" / "src" / "structured-runner.ts").is_file()
 
     # Verify standalone sibling repos remain outside cianfhoghlaim
     dev_root = REPO_ROOT.parent

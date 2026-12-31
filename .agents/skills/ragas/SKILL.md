@@ -324,10 +324,10 @@ from ragas import evaluate
 from trl import DPOConfig, DPOTrainer
 
 
-def build_preference_dataset(baml_outputs: list[BAMLOutput]) -> list[dict]:
+def build_preference_dataset(structured_outputs: list[StructuredExtractionOutput]) -> list[dict]:
     """RAGAS ≥ 0.8 → chosen; RAGAS < 0.5 → rejected."""
     preferences = []
-    for out in baml_outputs:
+    for out in structured_outputs:
         ragas_scores = evaluate(
             dataset=out.to_ragas_dataset(),
             metrics=[faithfulness, answer_relevancy],

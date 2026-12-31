@@ -1,7 +1,7 @@
 # Phase 0 fix: G12 — no source PDFs in the public repo
 sources/corpus/**/*.pdf
-# Auto-generated BAML client
-**/.baml_client/
+# Auto-generated Pydantic v2 client
+**/.py_client/
 # Python
 __pycache__/
 *.py[cod]

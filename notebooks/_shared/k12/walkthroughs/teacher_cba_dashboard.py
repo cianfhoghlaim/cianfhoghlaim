@@ -1,10 +1,10 @@
 """marimo notebook: teacher_cba_dashboard — JC CBA timeline + Achievement Level dashboard for the K-12 teacher.
 
 Per openspec/changes/2026-09-23-k12-teacher-student-pipeline-v1/.
-Pulls from the BAML-extracted `cba_task_extraction` schema (per `baml_src/british_isles/ireland/k12/cba_task_extraction.baml`).
+Pulls from the Pydantic v2-extracted `cba_task_extraction` schema (per `schemas_src/british_isles/ireland/k12/cba_task_extraction.py`).
 
 Reference surfaces:
-- baml_src/british_isles/ireland/k12/cba_task_extraction.baml
+- schemas_src/british_isles/ireland/k12/cba_task_extraction.py
 - dlt_sources/british_isles/ireland/teacher_workload/
 - agents/meaisinfhoghlaim/educational/teachers/agents.py (cba_planner sub-agent)
 
@@ -30,7 +30,7 @@ def _intro() -> None:
         Each JC core subject has **2 CBAs** (Classroom-Based Assessments). Each CBA
         has **4 Achievement Levels** (Yet to meet expectations → Exceptional).
 
-        The `cba_task_extraction.baml` schema extracts:
+        The `cba_task_extraction.py` schema extracts:
         - subject (English, Irish, Mathematics, …)
         - cba_number (1 or 2)
         - title, brief, format
@@ -39,7 +39,7 @@ def _intro() -> None:
 
         ## Reference surfaces
 
-        - `baml_src/british_isles/ireland/k12/cba_task_extraction.baml`
+        - `schemas_src/british_isles/ireland/k12/cba_task_extraction.py`
         - `dlt_sources/british_isles/ireland/junior_cycle/`
         - `agents/meaisinfhoghlaim/educational/teachers/agents.py:cba_planner`
         """
@@ -57,7 +57,7 @@ def _phase_status() -> None:
 
 
 @app.cell
-def _baml_schema_ref() -> None:
+def _structured_schema_ref() -> None:
     import marimo as mo
 
     mo.md(

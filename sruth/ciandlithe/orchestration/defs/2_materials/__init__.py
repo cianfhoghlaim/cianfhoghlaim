@@ -4,7 +4,7 @@ from __future__ import annotations
 from .assets import (
     LAYER2_ASSETS,
     ciandlithe_audio_asr_transcripts,
-    ciandlithe_baml_vault_labels,
+    ciandlithe_structured_vault_labels,
     ciandlithe_image_vlm_spans,
     ciandlithe_pdf_multimodal_spans,
 )
@@ -28,7 +28,7 @@ __all__ = [
     "check_email_iso_timestamp_coverage",
     "check_zero_cloud_egress_env",
     "ciandlithe_audio_asr_transcripts",
-    "ciandlithe_baml_vault_labels",
+    "ciandlithe_structured_vault_labels",
     "ciandlithe_image_vlm_spans",
     "ciandlithe_pdf_multimodal_spans",
     "evaluate_criminal_hold_civil_bundle_isolation",

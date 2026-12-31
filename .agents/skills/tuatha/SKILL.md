@@ -12,7 +12,7 @@ description: |
   `gv`/`kw`/`br`/`sco`/`nrf`), the 5-rung Evidence Ladder & Statutory
   School Safeguarding Drawer, the 3 educational agents, the 4 BIEP
   hackathon features, and the 11-tool `media_intel` descriptor pipeline.
-when_to_use: "tuatha sruth/tuatha British Isles Formative Assessment MMO PixiJS 2.5D Babylon.js 3D SpacetimeDB tuath-game wgpu particle-system ANAM Sol companion BAML DLT Dagster CocoIndex marimo"
+when_to_use: "tuatha sruth/tuatha British Isles Formative Assessment MMO PixiJS 2.5D Babylon.js 3D SpacetimeDB tuath-game wgpu particle-system ANAM Sol companion Pydantic v2 + HF Transformers DLT Dagster CocoIndex marimo"
 ---
 
 # `tuatha` — The British Isles Formative Assessment MMO (`sruth/tuatha/`)
@@ -38,7 +38,7 @@ Per `openspec/changes/epic-06-sruth-tuatha-mmo-3d-and-media-intel` (which explic
 3. **Agents, Asset Generation & Pipelines (`tuatha/`)**:
    - **8 NCCA Subject Specialists** (`tuatha/subjects/`): `mathematics`, `applied_mathematics`, `chemistry`, `geography`, `history`, `english`, `gaeilge` (6 tools including `review_gael_gramadach`), `computer_science`.
    - **3 Educational Agents** (`tuatha/agents/educational/`) + **4 BIEP Hackathon Agents** (`tuatha/agents/hackathon/`).
-   - **11-Tool Media-Intel Descriptor Agent** (`tuatha/agents/media_intel/`): 6 BAML extractors (`from baml_client import b`) + 5 corpus introspection tools, resolved via `MODEL_REGISTRY` with `shippable: False` enforced on every record.
+   - **11-Tool Media-Intel Descriptor Agent** (`tuatha/agents/media_intel/`): 6 Pydantic v2 + HF Transformers extractors (`from schemas_src import b`) + 5 corpus introspection tools, resolved via `MODEL_REGISTRY` with `shippable: False` enforced on every record.
    - **FIBO & Unsloth Local Endpoints** (`tuatha/asset_generation/`): VLM validation defaults to `unsloth/gemma-4-E4B-it-GGUF` on `http://localhost:8888/v1`; image generation defaults to `http://localhost:8890/v1` (with `/v1` normalization so `/v1/v1` never occurs).
    - **Data & Orchestration**: `google-adk>=2.16`, `cocoindex>=1.3.1` v1 Apps (`tuatha/cocoindex/anam/`), `dagster>=1.13.32` (`tuatha/dagster/`), and non-financial educational credential badges (`tuatha/badges/`).
 

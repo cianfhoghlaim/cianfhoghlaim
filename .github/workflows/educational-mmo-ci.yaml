@@ -8,7 +8,7 @@ on:
       - "cianfhoghlaim/dlt/subjects/**"
       - "cianfhoghlaim/dagster/assets/{mathematics,applied_mathematics,chemistry,gaeilge,english,history,geography,computer_science}_assets.py"
       - "cianfhoghlaim/cocoindex/{mathematics,applied_mathematics,chemistry,gaeilge,english,history,geography,computer_science}_embedding.py"
-      - "cianfhoghlaim/baml/qpack_*.baml"
+      - "sruth/tuatha/tuatha/schemas/**"
       - "cianfhoghlaim/tests/_badges/**"
       - "cianfhoghlaim/tests/_educational_mmo/**"
       - "infrastructure/contracts/**"

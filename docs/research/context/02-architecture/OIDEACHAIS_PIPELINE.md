@@ -17,7 +17,7 @@ This project merges three sruth pipelines into a single, observable platform:
 | **Data Sources** | 30+ DLT sources for curriculum, statistics, and language data |
 | **Geospatial** | DuckDB Spatial with 60k+ statistical area boundaries |
 | **Vector Search** | LanceDB semantic search across curriculum content |
-| **LLM Extraction** | BAML schemas for type-safe structured outputs |
+| **LLM Extraction** | Pydantic v2 Structured Output schemas for type-safe structured outputs |
 | **AI Agents** | ADK-based multi-agent system with domain routing |
 | **Observability** | Full Datadog, MLflow, Langfuse, Ragas, Kafka integration |
 

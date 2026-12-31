@@ -11,10 +11,10 @@
 3. **Verify**, run `mise run lint:license` (the OSINT allowlist CI gate).
 4. **Validate**, run `openspec validate --all --strict`.
 
-### §1.2 — Add a new BAML extraction function
+### §1.2 — Add a new Pydantic v2 + HF Transformers extraction function
 
-1. **First**, add a new openspec change (`ciandlithe-baml-schemas-v1` follow-up).
-2. **Then**, add the new `.baml` file at `baml_src/ciandlithe/<cohort>/<file>.baml`. **Must include `osint_ceiling_enforced: bool = True` in every return schema.**
+1. **First**, add a new openspec change (`ciandlithe-structured-schemas-v1` follow-up).
+2. **Then**, add the new `.py` file at `schemas_src/ciandlithe/<cohort>/<file>.py`. **Must include `osint_ceiling_enforced: bool = True` in every return schema.**
 3. **Validate**, run `openspec validate --all --strict`.
 
 ### §1.3 — Add a new CocoIndex flow
@@ -52,7 +52,7 @@ openspec archive <change-id> --yes  # after deploy
 
 - **Python:** ruff (line-length 100) + mypy (strict mode). See `pyproject.toml`.
 - **TypeScript:** biome (the 7 web apps). See `package.json`.
-- **BAML:** follow the existing per-cohort schema pattern. Always include `osint_ceiling_enforced` + `analyst_review_required` flags.
+- **Pydantic v2 + HF Transformers:** follow the existing per-cohort schema pattern. Always include `osint_ceiling_enforced` + `analyst_review_required` flags.
 - **Markdown:** conventional commits style for PR titles. e.g. `feat(openspec): <change-id>`.
 
 ## §3 — Cross-references

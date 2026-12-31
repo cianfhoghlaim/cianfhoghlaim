@@ -1166,7 +1166,7 @@ def process_annotated_exam_directory(
                 jurisdiction=artefact.jurisdiction,
                 subject_slug=artefact.subject,
                 model_key=registry_key,
-                converter_or_baml_fn="ExtractCompletedLCExamScript",
+                converter_or_structured_fn="ExtractCompletedLCExamScript",
                 duration_ms=duration_ms,
                 input_tokens=total_in_tok,
                 output_tokens=total_out_tok,

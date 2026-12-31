@@ -1,6 +1,6 @@
 # Agentic UI learning pipeline: a multi-agent architecture for automated web scraping and design system extraction
 
-**The architecture combines Agno's A2A protocol for multi-agent orchestration, Browserbase for browser automation, Z.AI GLM 4.6V vision tools for UI analysis, Cognee for knowledge graph memory, BAML for structured outputs, and AG-UI for generative UI prototyping.** This system enables autonomous scraping, visual analysis, pattern learning, and UI recreation without pixel-perfect fidelity—instead capturing layout patterns, component hierarchies, and design tokens that evolve into an expert ontology. The pipeline creates domain-scoped knowledge graphs (educational, frontend, documentation) that improve over time through feedback loops and memory enhancement.
+**The architecture combines Agno's A2A protocol for multi-agent orchestration, Browserbase for browser automation, Z.AI GLM 4.6V vision tools for UI analysis, Cognee for knowledge graph memory, Pydantic v2 Structured Output for structured outputs, and AG-UI for generative UI prototyping.** This system enables autonomous scraping, visual analysis, pattern learning, and UI recreation without pixel-perfect fidelity—instead capturing layout patterns, component hierarchies, and design tokens that evolve into an expert ontology. The pipeline creates domain-scoped knowledge graphs (educational, frontend, documentation) that improve over time through feedback loops and memory enhancement.
 
 ---
 
@@ -57,7 +57,7 @@ The pipeline uses Agno's **coordinate** team mode where a team leader orchestrat
 | Agent | Role | Tools | Outputs |
 |-------|------|-------|---------|
 | **Scraper Agent** | Browser control, navigation, screenshot capture | Browserbase SDK, Stagehand | Screenshots, HTML, DOM structure |
-| **Vision Agent** | Screenshot analysis, component extraction | Z.AI GLM MCP tools | Structured UI data, BAML-typed components |
+| **Vision Agent** | Screenshot analysis, component extraction | Z.AI GLM MCP tools | Structured UI data, Pydantic v2 Structured Output-typed components |
 | **Memory Agent** | Knowledge graph management, ontology building | Cognee APIs | Graph updates, pattern associations |
 | **UI Generator Agent** | Prototype recreation from learned patterns | AG-UI, component library | Generative UI specifications |
 
@@ -188,63 +188,66 @@ GLM 4.6V's native multimodal function calling allows screenshots to pass directl
 | `understand_technical_diagram` | Parse architecture/flow diagrams | Component relationships, data flow |
 | `analyze_data_visualization` | Read charts and dashboards | Data points, trends, metric summaries |
 
-### Integration with BAML for structured extraction
+### Integration with Pydantic v2 Structured Output for structured extraction
 
-The Vision Agent uses BAML schemas to enforce structured output:
+The Vision Agent uses Pydantic v2 Structured Output schemas to enforce structured output:
 
-```baml
-enum ComponentType {
-  Button @description("Interactive clickable element")
-  Input @description("Text entry field")
-  Card @description("Contained content block")
-  Navigation @description("Menu or nav bar")
-  Container @description("Layout wrapper")
-  Modal @description("Overlay dialog")
-  Table @description("Tabular data display")
-}
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-class DesignToken {
-  name string @description("Token name, e.g., 'color-primary'")
-  value string @description("Token value, e.g., '#3B82F6'")
-  category "color" | "spacing" | "typography" | "border" | "shadow"
-}
-
-class UIComponent {
-  id string
-  type ComponentType
-  variant string? @description("e.g., 'primary', 'outline', 'ghost'")
-  layout "flex" | "grid" | "stack" | "absolute" | null
-  children UIComponent[]?
-  design_tokens DesignToken[]?
-  is_interactive bool
-  accessibility_label string?
-  @@dynamic  // Allow runtime extension for new component types
-}
-
-class ScreenAnalysis {
-  screen_name string
-  platform "web" | "ios" | "android"
-  root_component UIComponent
-  detected_patterns PatternMatch[]
-  extracted_tokens DesignToken[]
-}
-
-function AnalyzeUIScreen(screenshot: image) -> ScreenAnalysis {
-  client "zai/glm-4.6v"
-  prompt #"
-    {{ _.role("user") }}
-    Analyze this UI screenshot. Focus on:
-    1. Component hierarchy (not pixel positions)
-    2. Layout patterns (flex, grid, stack)
-    3. Design tokens (colors, spacing, typography)
-    4. Reusable patterns (cards, nav bars, forms)
-    
-    Do NOT reproduce exact pixels. Extract semantic structure.
-    
-    {{ screenshot }}
-    {{ ctx.output_format }}
-  "#
-}
+# enum ComponentType {
+#   Button @description("Interactive clickable element")
+#   Input @description("Text entry field")
+#   Card @description("Contained content block")
+#   Navigation @description("Menu or nav bar")
+#   Container @description("Layout wrapper")
+#   Modal @description("Overlay dialog")
+#   Table @description("Tabular data display")
+# }
+# 
+# class DesignToken {
+#   name string @description("Token name, e.g., 'color-primary'")
+#   value string @description("Token value, e.g., '#3B82F6'")
+#   category "color" | "spacing" | "typography" | "border" | "shadow"
+# }
+# 
+# class UIComponent {
+#   id string
+#   type ComponentType
+#   variant string? @description("e.g., 'primary', 'outline', 'ghost'")
+#   layout "flex" | "grid" | "stack" | "absolute" | null
+#   children UIComponent[]?
+#   design_tokens DesignToken[]?
+#   is_interactive bool
+#   accessibility_label string?
+#   @@dynamic  // Allow runtime extension for new component types
+# }
+# 
+# class ScreenAnalysis {
+#   screen_name string
+#   platform "web" | "ios" | "android"
+#   root_component UIComponent
+#   detected_patterns PatternMatch[]
+#   extracted_tokens DesignToken[]
+# }
+# 
+# function AnalyzeUIScreen(screenshot: image) -> ScreenAnalysis {
+#   client "zai/glm-4.6v"
+#   prompt #"
+#     {{ _.role("user") }}
+#     Analyze this UI screenshot. Focus on:
+#     1. Component hierarchy (not pixel positions)
+#     2. Layout patterns (flex, grid, stack)
+#     3. Design tokens (colors, spacing, typography)
+#     4. Reusable patterns (cards, nav bars, forms)
+#     
+#     Do NOT reproduce exact pixels. Extract semantic structure.
+#     
+#     {{ screenshot }}
+#     {{ ctx.output_format }}
+#   "#
+# }
 ```
 
 ---
@@ -386,10 +389,10 @@ await cognee.search(
 await cognee.memify()  # Strengthens validated associations
 ```
 
-### BAML dynamic types for ontology evolution
+### Pydantic v2 Structured Output dynamic types for ontology evolution
 
 ```python
-from baml_client.type_builder import TypeBuilder
+from schemas_src.type_builder import TypeBuilder
 
 # Runtime schema extension as new patterns are learned
 tb = TypeBuilder()
@@ -526,7 +529,7 @@ The full pipeline orchestrates data through all components:
 ┌─────────────────────────────────────────────────────────────────┐
 │  2. Z.AI GLM VISION ANALYSIS                                    │
 │  ┌─────────────────┐    ┌─────────────────┐                    │
-│  │ ui_to_artifact  │───▶│ BAML-structured │                    │
+│  │ ui_to_artifact  │───▶│ Pydantic v2 Structured Output-structured │                    │
 │  │ Component Detect│    │ ScreenAnalysis  │                    │
 │  └─────────────────┘    └─────────────────┘                    │
 │  ┌─────────────────┐    ┌─────────────────┐                    │
@@ -704,8 +707,8 @@ This architecture makes several deliberate choices that optimize for long-term l
 
 **Domain scoping via NodeSets**. Cognee's NodeSet mechanism isolates educational content from frontend designs from documentation. Queries can cross boundaries when needed (`query_text="what UI patterns are discussed in React tutorials?"`) but default to domain-specific retrieval.
 
-**Feedback-driven ontology evolution**. The combination of explicit OWL definitions, BAML dynamic types, and Cognee's `memify()` creates an ontology that grows with usage. The `save_interaction=True` and `SearchType.FEEDBACK` patterns close the learning loop.
+**Feedback-driven ontology evolution**. The combination of explicit OWL definitions, Pydantic v2 Structured Output dynamic types, and Cognee's `memify()` creates an ontology that grows with usage. The `save_interaction=True` and `SearchType.FEEDBACK` patterns close the learning loop.
 
 **Protocol-first integration**. A2A for agent communication, MCP for tool exposure, and AG-UI for frontend streaming provide clean boundaries between components. Any agent can be replaced without rewriting the pipeline.
 
-The critical path for implementation is: **Browserbase session management → Z.AI MCP tool configuration → Cognee NodeSet schema → BAML output types → AG-UI event handlers**. Starting with the finance example's `YFinanceTools` pattern and replacing with the UI analysis tools provides a working baseline within a day.
+The critical path for implementation is: **Browserbase session management → Z.AI MCP tool configuration → Cognee NodeSet schema → Pydantic v2 Structured Output output types → AG-UI event handlers**. Starting with the finance example's `YFinanceTools` pattern and replacing with the UI analysis tools provides a working baseline within a day.

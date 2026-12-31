@@ -1,6 +1,6 @@
 ---
 name: google-adk
-description: "Expert assistance for building AI agents with Google's Agent Development Kit. Use when users need multi-agent coordination via the Multi-Agent Workflow Engine + NodeRunner, Native Inter-Agent Routing (v2.1+), the A2A Protocol for cross-agent communication, neuro-symbolic OWL truth-anchoring, or production deployment to Agent Engine. cianfhoghlaim-specific: agent chain is OCR → BAML → embedding → Graphiti → RAGAS."
+description: "Expert assistance for building AI agents with Google's Agent Development Kit. Use when users need multi-agent coordination via the Multi-Agent Workflow Engine + NodeRunner, Native Inter-Agent Routing (v2.1+), the A2A Protocol for cross-agent communication, neuro-symbolic OWL truth-anchoring, or production deployment to Agent Engine. cianfhoghlaim-specific: agent chain is OCR → Pydantic v2 + HF Transformers → embedding → Graphiti → RAGAS."
 ---
 
 # Google ADK - Agent Development Kit
@@ -80,7 +80,7 @@ pipeline = SequentialAgent(
     name="ocr_to_kg_pipeline",
     sub_agents=[
         ocr_agent,        # step 1: PDF → text
-        baml_extractor,   # step 2: text → typed BAML class
+        structured_extractor,   # step 2: text → typed Pydantic v2 + HF Transformers class
         embedder,         # step 3: text → vector embedding
         kg_writer,        # step 4: embedding + metadata → Graphiti
     ],
@@ -323,7 +323,7 @@ pipeline = SequentialAgent(
     name="ingestion",
     sub_agents=[
         ocr_agent,        # PDF → text (Docling, PaddleOCR, ColPali)
-        baml_extractor,   # text → typed BAML class
+        structured_extractor,   # text → typed Pydantic v2 + HF Transformers class
         embedder,         # text → vector (BGE-M3 or BGE-large-en)
         graphiti_agent,   # vector + metadata → Graphiti episode
         ragas_evaluator,  # run 6 deterministic evals
@@ -363,7 +363,7 @@ Memory Bank or a custom backend).
   (the primary KG) for long-term context
 - Eval: **RAGAS** (project eval) for end-to-end agent quality
 - Related skills: `.agents/skills/agno/`,
-  `.agents/skills/pydantic-ai/`, `.agents/skills/baml/`,
+  `.agents/skills/google-adk/`, `.agents/skills/structured-output/`,
   `.agents/skills/litellm/`, `.agents/skills/langfuse/`,
   `.agents/skills/ragas/`
 
@@ -378,9 +378,9 @@ Memory Bank or a custom backend).
 - Cianfhoghlaim examples: `cianfhoghlaim/saoi/` (the canonical Cianfhoghlaim ADK
   project layout)
 
-## Framework comparison (when to use this vs Pydantic AI / Agno)
+## Framework comparison (when to use this vs Google ADK + google-genai / Agno)
 
-| Use case | Google ADK | Pydantic AI | Agno |
+| Use case | Google ADK | Google ADK + google-genai | Agno |
 |:--|:--|:--|:--|
 | Gemini Live API / voice | ✅ first-class | ⚠️ via OpenAI | ⚠️ via OpenAI |
 | A2A Protocol | ✅ built-in | ⚠️ via adapter | ✅ built-in |
@@ -393,7 +393,7 @@ Memory Bank or a custom backend).
 | AG-UI SSE integration | ⚠️ via adapter | ✅ first-class | ✅ first-class |
 
 **Rule of thumb**: use **Google ADK** for Gemini-heavy
-workflows (Live API, A2A, Agent Engine); use **Pydantic AI**
+workflows (Live API, A2A, Agent Engine); use **Google ADK + google-genai**
 for type-safe I/O with Pydantic models (the Cianfhoghlaim standard);
 use **Agno** for multi-agent teams with Z.ai GLM-4.6
 (cost-effective).
@@ -447,7 +447,7 @@ is the agent-platform sub-agent's scope, but the ADK framework
 patterns (SequentialAgent, LoopAgent, citation_callbacks, A2A
 Protocol) are reused as-is — see
 [`.agents/skills/cianfhoghlaim-email-triage/SKILL.md`](../cianfhoghlaim-email-triage/SKILL.md)
-for the full BAML + Dagster + marimo + cognify wiring.
+for the full Pydantic v2 + HF Transformers + Dagster + marimo + cognify wiring.
 
 
 

@@ -14,14 +14,14 @@ aspirational. One asset per Leaving Cert subject
    re-reads the filesystem instead of depending on that source).
 2. Classifies each PDF as a syllabus, past exam paper, or marking-
    scheme guideline by filename heuristic (``_classify_pdfs``).
-3. Extracts each into the real v3 BAML types (``SyllabusDocument``,
+3. Extracts each into the real v3 Pydantic v2 types (``SyllabusDocument``,
    ``ExamPaper``, ``MarkingScheme``) via
    ``ExtractCurriculumSyllabus`` / ``ExtractExamPaperLayout`` /
    ``ExtractMarkingSchemeGuideline``
-   (``baml_src/british_isles/ireland/education/lc_extraction/``).
+   (``schemas_src/british_isles/ireland/education/lc_extraction/``).
 4. Calls the subject's ``Generate<Prefix>QuestPack`` function
-   (``baml_src/british_isles/ireland/education/subjects/
-   qpack_<subject>.baml``) to produce one docs-grounded quest pack at
+   (``schemas_src/british_isles/ireland/education/subjects/
+   qpack_<subject>.py``) to produce one docs-grounded quest pack at
    Higher Level (the one level every subject's corpus reliably
    covers — see ``_extract_subject_materials``'s docstring for the
    per-level scoping call).
@@ -69,11 +69,11 @@ from typing import Any
 from dagster import asset
 
 try:
-    from baml_client.sync_client import b  # type: ignore[import-not-found]
+    from schemas_src import extractors as b  # type: ignore[import-not-found]
 
-    BAML_AVAILABLE = True
+    STRUCTURED_EXTRACTORS_AVAILABLE = True
 except ImportError:
-    BAML_AVAILABLE = False
+    STRUCTURED_EXTRACTORS_AVAILABLE = False
     b = None  # type: ignore[assignment]
 
 try:
@@ -98,9 +98,9 @@ GENERATION_LEVEL = "LC_HL"
 # pathologically long documents blowing the context window.
 MAX_TEXT_CHARS = 60_000
 
-# subject slug -> qpack_<subject>.baml's class/function name prefix
+# subject slug -> qpack_<subject>.py's class/function name prefix
 # (e.g. "mathematics" -> GenerateMathQuestPack / MathQuestPack).
-SUBJECT_BAML_PREFIX: dict[str, str] = {
+SUBJECT_SCHEMA_PREFIX: dict[str, str] = {
     "mathematics": "Math",
     "chemistry": "Chem",
     "geography": "Geog",
@@ -219,17 +219,17 @@ def _extract_pdf_text(pdf_path: Path) -> str:
 def _extract_subject_materials(
     context, subject: str
 ) -> dict[str, Any] | None:
-    """Run the real BAML extraction chain for one subject's EN corpus,
+    """Run the real Pydantic v2 extraction chain for one subject's EN corpus,
     then generate its Higher Level quest pack.
 
     Returns None (asset materialises to an explicit empty/skip state,
     not a Failure) when the corpus has no syllabus PDF or when
-    BAML/pypdf aren't available — a missing corpus is an expected,
+    Pydantic v2/pypdf aren't available — a missing corpus is an expected,
     documented gap for some subjects, not an error to crash the whole
     Dagster run over.
     """
-    if not BAML_AVAILABLE:
-        context.log.warning("%s_quest_pack: baml_client not importable; skipping", subject)
+    if not STRUCTURED_EXTRACTORS_AVAILABLE:
+        context.log.warning("%s_quest_pack: structured_client not importable; skipping", subject)
         return None
     if not PYPDF_AVAILABLE:
         context.log.warning("%s_quest_pack: pypdf not importable; skipping", subject)
@@ -324,17 +324,17 @@ def _extract_subject_materials(
     # AttributeError at materialisation time. Route through the
     # consolidated entry instead.
     try:
-        from baml_client.types import (
+        from schemas_src.types import (
             NCCASubjectSlug,
             QuestPackLanguage,
             QuestPackStage,
         )
     except ImportError:
-        from baml_client import b as _baml_fallback
+        from schemas_src import extractors as _structured_fallback
 
-        NCCASubjectSlug = getattr(_baml_fallback, "NCCASubjectSlug", None)
-        QuestPackStage = getattr(_baml_fallback, "QuestPackStage", None)
-        QuestPackLanguage = getattr(_baml_fallback, "QuestPackLanguage", None)
+        NCCASubjectSlug = getattr(_structured_fallback, "NCCASubjectSlug", None)
+        QuestPackStage = getattr(_structured_fallback, "QuestPackStage", None)
+        QuestPackLanguage = getattr(_structured_fallback, "QuestPackLanguage", None)
 
     # Map subject slug -> NCCASubjectSlug enum value
     _subject_slug_upper = subject.upper()
@@ -375,7 +375,7 @@ def _extract_subject_materials(
 
     # Serialise the syllabus_doc to a single string for the consolidated
     # `syllabus_extract` parameter (the consolidated function takes a
-    # text extract, not the full BAML object).
+    # text extract, not the full Pydantic v2 object).
     if hasattr(syllabus_doc, "model_dump_json"):
         syllabus_extract = syllabus_doc.model_dump_json()
     elif hasattr(syllabus_doc, "model_dump"):
@@ -529,10 +529,10 @@ applied_mathematics_quest_pack = _make_quest_pack_asset("applied_mathematics")
 
 
 __all__ = [
-    "BAML_AVAILABLE",
+    "STRUCTURED_EXTRACTORS_AVAILABLE",
     "GENERATION_LEVEL",
     "PYPDF_AVAILABLE",
-    "SUBJECT_BAML_PREFIX",
+    "SUBJECT_SCHEMA_PREFIX",
     "applied_mathematics_quest_pack",
     "chemistry_quest_pack",
     "computer_science_quest_pack",

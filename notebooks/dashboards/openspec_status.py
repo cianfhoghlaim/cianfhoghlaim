@@ -154,7 +154,7 @@ def _actions() -> None:
         ## What to do next
 
         - **Active changes > 80**: open the next umbrella from the saga
-          (Umbrella 1 housekeeping + Umbrella 2 BAML repair + Umbrella 3
+          (Umbrella 1 housekeeping + Umbrella 2 Pydantic v2 repair + Umbrella 3
           lakehouse bring-up) so the new work lands in a separate PR.
         - **Specs < 108**: the `media-intel-and-curriculum-hydration` spec
           wasn't registered. Re-run:
@@ -177,7 +177,7 @@ def _actions() -> None:
         [2026-10-30 Platform Reset Saga](../../../openspec/plans/2026-10-30-platform-reset-saga-v1.md):
 
         1. **Umbrella 1**: housekeeping + code de-sprawl (PR #209, MERGEABLE)
-        2. **Umbrella 2**: BAML repair + schema-naming convergence (PR #210, MERGEABLE)
+        2. **Umbrella 2**: Pydantic v2 repair + schema-naming convergence (PR #210, MERGEABLE)
         3. **Umbrella 3**: lakehouse bridge bring-up (12 services, awaiting OrbStack recovery)
         4. **Umbrella 4** (this one): openspec backlog triage (52 archives + 5 KEEP stubs + spec registered + skill lint)
         """

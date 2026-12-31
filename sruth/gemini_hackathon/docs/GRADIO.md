@@ -31,12 +31,12 @@ Each tab has:
 - An "Extract certificate" button
 - 2 outputs — a Markdown summary + a `gr.JSON()` with the full `CertificateRecord`
 
-### `anam_education` — 7 tabs each get a BAML extraction button
+### `anam_education` — 7 tabs each get a Pydantic v2 + HF Transformers extraction button
 
 Each of the 7 tabs (Curriculum Map / Chemistry Visual / Exit Card /
 Gaelscribhneoir / Bilingual EN/GA / Certificate / Skill Progression) now
-has a `_build_baml_operator()` that calls
-`BAMLSyllabusExtractor.extract()` honouring `BAML_TEST_MODE=true`. The
+has a `_build_structured_operator()` that calls
+`Pydantic v2 + HF TransformersSyllabusExtractor.extract()` honouring `Pydantic v2 + HF Transformers_TEST_MODE=true`. The
 result renders as `gr.JSON()`.
 
 ### `oideachais_mission_control` — 5 NEW operator tabs

@@ -3,7 +3,7 @@
 Traces how any official NCCA / SEC / CCEA syllabus PDF page flows through:
   Tile 1: Official Syllabus PDF Page (Relevant Text + Relevant Diagrams vs Filtered Chrome)
   Tile 2: Multi-Engine Indexing (Docling / PyMuPDF4LLM -> CocoIndex bge-m3 + DuckLake)
-  Tile 3: Typed BAML Schema Extraction (ExtractCurriculumSyllabus + ExtractFIBOSyllabusDiagram)
+  Tile 3: Typed Pydantic v2 Schema Extraction (ExtractCurriculumSyllabus + ExtractFIBOSyllabusDiagram)
   Tile 4: Provenance-Linked Generative AI & Verification Gate (RAGAS + SymPy/Chem/AST + Click-to-Cite)
   Tile 5: Secondary Downstream Surface (Subject Lab & Optional Game Graphics, shippable=False)
 
@@ -95,7 +95,7 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
                     "label": "Header Crest & Page Running Footer",
                     "bbox": {"x": 4, "y": 2, "w": 92, "h": 9},
                     "verbatim_text": "NCCA · Leaving Certificate Chemistry Specification · Page 34 · © Government of Ireland",
-                    "filter_reason": "Decorative running header/footer chrome — excluded before BAML extraction to prevent token noise.",
+                    "filter_reason": "Decorative running header/footer chrome — excluded before Pydantic v2 extraction to prevent token noise.",
                 },
                 {
                     "region_id": "chem_lo_text",
@@ -155,10 +155,10 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
                 "- **Diagram Crop**: `Figure 4.2` (50 cm³ burette + white tile + conical flask)."
             ),
         },
-        "tile_3_baml_schema": {
-            "baml_files": [
-                "baml_src/british_isles/_shared/lc_extraction_template.baml",
-                "baml_src/media/extract_syllabus_diagram.baml",
+        "tile_3_structured_schema": {
+            "schema_modules": [
+                "schemas_src/british_isles/_shared/lc_extraction_template.py",
+                "schemas_src/media/extract_syllabus_diagram.py",
             ],
             "functions": ["ExtractCurriculumSyllabus", "ExtractFIBOSyllabusDiagram"],
             "validated_json": {
@@ -179,7 +179,7 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
             },
         },
         "tile_4_generated_artifacts": {
-            "model_tier": "Gemini 4 Neon (Structured BAML) + Deterministic Stoichiometry Gate",
+            "model_tier": "Gemini 4 Neon (Structured Pydantic v2) + Deterministic Stoichiometry Gate",
             "ragas_faithfulness": 0.96,
             "ragas_answer_relevancy": 0.94,
             "deterministic_validator": "stoichiometry_balance_check",
@@ -192,7 +192,7 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
                     "detail": "Transfer 25.0 cm³ primary standard Na₂CO₃ into a 250 cm³ conical flask over a white tile; add 2–3 drops of methyl orange (yellow in base).",
                     "formula_or_spec": "V₁ = 25.0 cm³, M₁ = 0.10 M Na₂CO₃",
                     "citation_region_ids": ["chem_lo_text", "chem_diag_apparatus"],
-                    "baml_field_path": "mandatory_activity + apparatus[1..3]",
+                    "schema_field_path": "mandatory_activity + apparatus[1..3]",
                     "verification_note": "Directly grounded in Page 34 LO 4.2.1 & Figure 4.2.",
                 },
                 {
@@ -202,7 +202,7 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
                     "detail": "Add HCl from the 50 cm³ burette dropwise near the endpoint until a permanent peach/pink colour persists; discard rough titre and average two concordant readings within ±0.1 cm³.",
                     "formula_or_spec": "|V_titre_1 - V_titre_2| ≤ 0.1 cm³",
                     "citation_region_ids": ["chem_lo_text", "chem_stoich_text"],
-                    "baml_field_path": "indicator.color_transition",
+                    "schema_field_path": "indicator.color_transition",
                     "verification_note": "Matches SEC Leaving Cert marking scheme concordancy tolerance.",
                 },
                 {
@@ -212,7 +212,7 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
                     "detail": "Apply Na₂CO₃ + 2HCl → 2NaCl + H₂O + CO₂ with n(Na₂CO₃)=1 and n(HCl)=2 in V₁M₁/n₁ = V₂M₂/n₂.",
                     "formula_or_spec": "Na₂CO₃ + 2HCl → 2NaCl + H₂O + CO₂",
                     "citation_region_ids": ["chem_stoich_text"],
-                    "baml_field_path": "balanced_equation",
+                    "schema_field_path": "balanced_equation",
                     "verification_note": "Atom balance verified: Na(2=2), C(1=1), O(3=3), H(2=2), Cl(2=2).",
                 },
             ],
@@ -245,7 +245,7 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
                     "label": "Running Header & Page Margin",
                     "bbox": {"x": 4, "y": 2, "w": 92, "h": 9},
                     "verbatim_text": "Project Maths · Leaving Certificate Syllabus · Page 41",
-                    "filter_reason": "Running header chrome — excluded from BAML context.",
+                    "filter_reason": "Running header chrome — excluded from Pydantic v2 context.",
                 },
                 {
                     "region_id": "math_lo_text",
@@ -287,8 +287,8 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
             "chunk_ids": ["lc_math_p41_c01", "lc_math_p41_fig5_1"],
             "extracted_markdown": "## 5.1 Differential Calculus (Page 41)\n- Solve `f'(x) = 0` for stationary points.\n- Classify with second derivative test `f''(x)`.",
         },
-        "tile_3_baml_schema": {
-            "baml_files": ["baml_src/british_isles/_shared/lc_extraction_template.baml", "baml_src/media/extract_syllabus_diagram.baml"],
+        "tile_3_structured_schema": {
+            "schema_modules": ["schemas_src/british_isles/_shared/lc_extraction_template.py", "schemas_src/media/extract_syllabus_diagram.py"],
             "functions": ["ExtractCurriculumSyllabus", "ExtractFIBOSyllabusDiagram"],
             "validated_json": {
                 "learning_outcome_code": "LC-MATH-5.1",
@@ -314,7 +314,7 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
                     "detail": "Compute f'(x) = 3x² - 6x = 3x(x - 2) and solve f'(x) = 0 for x ∈ {0, 2}.",
                     "formula_or_spec": "diff(x**3 - 3*x**2 + 2, x) == 3*x*(x - 2)",
                     "citation_region_ids": ["math_lo_text", "math_ex_text"],
-                    "baml_field_path": "core_rule",
+                    "schema_field_path": "core_rule",
                     "verification_note": "SymPy verified exact symbolic identity.",
                 },
                 {
@@ -324,13 +324,13 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
                     "detail": "At x=0, f''(0) = -6 < 0 (local maximum at (0,2)); at x=2, f''(2) = +6 > 0 (local minimum at (2,-2)).",
                     "formula_or_spec": "f''(x) = 6x - 6",
                     "citation_region_ids": ["math_ex_text", "math_diag_curve"],
-                    "baml_field_path": "diagram.diagram_id",
+                    "schema_field_path": "diagram.diagram_id",
                     "verification_note": "Matches Figure 5.1 horizontal tangent coordinates.",
                 },
             ],
         },
         "tile_5_downstream_secondary": {
-            "priority_note": "Secondary Visual Layer — driven by verified SymPy/BAML schema.",
+            "priority_note": "Secondary Visual Layer — driven by verified SymPy/Pydantic v2 schema.",
             "stdb_table": "tuath-realm::calculus_challenge_desc",
             "client_surface": "Interactive Function & Tangent Explorer + Optional 2.5D Realm Portal",
             "optional_media_inspiration": {"shippable": False, "note": "Cosmetic trajectory ribbon only."},
@@ -387,8 +387,8 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
             "chunk_ids": ["lc_cs_p27_c01", "lc_cs_p27_fig2_4"],
             "extracted_markdown": "## 2.16 Recursion (Page 27)\n- Explicit terminating base case + converging recursive step in Python.",
         },
-        "tile_3_baml_schema": {
-            "baml_files": ["baml_src/british_isles/_shared/lc_extraction_template.baml", "baml_src/media/extract_syllabus_diagram.baml"],
+        "tile_3_structured_schema": {
+            "schema_modules": ["schemas_src/british_isles/_shared/lc_extraction_template.py", "schemas_src/media/extract_syllabus_diagram.py"],
             "functions": ["ExtractCurriculumSyllabus", "ExtractFIBOSyllabusDiagram"],
             "validated_json": {
                 "learning_outcome_code": "LC-CS-2.16",
@@ -413,7 +413,7 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
                     "detail": "def factorial(n: int) -> int: return 1 if n <= 1 else n * factorial(n - 1)",
                     "formula_or_spec": "O(n) time · O(n) call-stack depth",
                     "citation_region_ids": ["cs_lo_text", "cs_diag_tree"],
-                    "baml_field_path": "required_language + diagram.diagram_id",
+                    "schema_field_path": "required_language + diagram.diagram_id",
                     "verification_note": "Python ast.parse() valid; base case terminates for all n <= 1.",
                 }
             ],
@@ -477,8 +477,8 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
             "chunk_ids": ["lc_geo_p19_c01", "lc_geo_p19_fig1_3"],
             "extracted_markdown": "## 1.3 Fluvial Processes (Page 19)\n- Outer bank erosion (hydraulic action, abrasion) vs inner bank deposition (point bar).",
         },
-        "tile_3_baml_schema": {
-            "baml_files": ["baml_src/british_isles/_shared/lc_extraction_template.baml", "baml_src/media/extract_syllabus_diagram.baml"],
+        "tile_3_structured_schema": {
+            "schema_modules": ["schemas_src/british_isles/_shared/lc_extraction_template.py", "schemas_src/media/extract_syllabus_diagram.py"],
             "functions": ["ExtractCurriculumSyllabus", "ExtractFIBOSyllabusDiagram"],
             "validated_json": {
                 "learning_outcome_code": "LC-GEO-1.3",
@@ -503,7 +503,7 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
                     "detail": "High-velocity thalweg erodes the outer concave bank via hydraulic action and abrasion while slower flow deposits alluvium on the inner convex point bar (e.g., River Shannon).",
                     "formula_or_spec": "15 SRPs × 2 marks = 30 marks (named diagram included)",
                     "citation_region_ids": ["geo_lo_text", "geo_diag_river"],
-                    "baml_field_path": "irish_case_studies + diagram.diagram_id",
+                    "schema_field_path": "irish_case_studies + diagram.diagram_id",
                     "verification_note": "All processes & Irish examples directly cited on Page 19.",
                 }
             ],
@@ -567,8 +567,8 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
             "chunk_ids": ["lc_eng_p22_c01", "lc_eng_p22_fig2_2"],
             "extracted_markdown": "## Comparative Study (Page 22)\n- PCLM weighting: Purpose 30%, Coherence 30%, Language 30%, Mechanics 10%.",
         },
-        "tile_3_baml_schema": {
-            "baml_files": ["baml_src/british_isles/_shared/lc_extraction_template.baml"],
+        "tile_3_structured_schema": {
+            "schema_modules": ["schemas_src/british_isles/_shared/lc_extraction_template.py"],
             "functions": ["ExtractCurriculumSyllabus", "ExtractMarkingSchemeGuideline"],
             "validated_json": {
                 "learning_outcome_code": "LC-ENG-COMP",
@@ -593,7 +593,7 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
                     "detail": "Enforces P (21m / 30%) + C (21m / 30%) + L (21m / 30%) + M (7m / 10%) = 70 marks with explicit comparative links across 3 texts.",
                     "formula_or_spec": "30% + 30% + 30% + 10% = 100%",
                     "citation_region_ids": ["eng_lo_text", "eng_diag_venn"],
-                    "baml_field_path": "pclm_weights",
+                    "schema_field_path": "pclm_weights",
                     "verification_note": "Weight sum verified == 100%; directly cited on Page 22.",
                 }
             ],
@@ -656,8 +656,8 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
             "chunk_ids": ["lc_ga_p16_c01", "lc_ga_p16_fig2_1"],
             "extracted_markdown": "## Béaltriail (Page 16)\n- Total 240/600 marks (40%): Fáiltiú 5 + Filíocht 35 + Comhrá 120 + Sraith Pictiúr 80.",
         },
-        "tile_3_baml_schema": {
-            "baml_files": ["baml_src/british_isles/_shared/lc_extraction_template.baml"],
+        "tile_3_structured_schema": {
+            "schema_modules": ["schemas_src/british_isles/_shared/lc_extraction_template.py"],
             "functions": ["ExtractCurriculumSyllabus", "ExtractMarkingSchemeGuideline"],
             "validated_json": {
                 "learning_outcome_code": "LC-GA-2.4",
@@ -682,7 +682,7 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
                     "detail": "Fáiltiú (5) + Léamh na Filíochta (35) + Comhrá (120) + Sraith Pictiúr (80) = 240/600 marks.",
                     "formula_or_spec": "5 + 35 + 120 + 80 = 240 (40%)",
                     "citation_region_ids": ["ga_lo_text", "ga_diag_oral"],
-                    "baml_field_path": "oral_marks",
+                    "schema_field_path": "oral_marks",
                     "verification_note": "Exact sum verified == 240; Unicode NFC fadas verified.",
                 }
             ],
@@ -746,8 +746,8 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
             "chunk_ids": ["lc_phy_p22_c01", "lc_phy_p22_fig2_1"],
             "extracted_markdown": "## 2.1 Simple Pendulum (Page 22)\n- Small-angle SHM: $T = 2\\pi\\sqrt{l/g} \\Rightarrow g = 4\\pi^2 (l / T^2)$.",
         },
-        "tile_3_baml_schema": {
-            "baml_files": ["baml_src/british_isles/_shared/lc_extraction_template.baml", "baml_src/media/extract_syllabus_diagram.baml"],
+        "tile_3_structured_schema": {
+            "schema_modules": ["schemas_src/british_isles/_shared/lc_extraction_template.py", "schemas_src/media/extract_syllabus_diagram.py"],
             "functions": ["ExtractCurriculumSyllabus", "ExtractFIBOSyllabusDiagram"],
             "validated_json": {
                 "learning_outcome_code": "LC-PHY-2.1",
@@ -773,7 +773,7 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
                     "detail": "For l = 0.800 m and T = 1.795 s, g = 4π²(0.800) / (1.795)² = 9.80 m s⁻².",
                     "formula_or_spec": "[L][T]⁻² verified · θ < 10° small-angle approximation",
                     "citation_region_ids": ["phy_lo_text", "phy_diag_pendulum"],
-                    "baml_field_path": "formula + mandatory_apparatus",
+                    "schema_field_path": "formula + mandatory_apparatus",
                     "verification_note": "SymPy dimensional check passes (m·s⁻²); split-cork pivot cited.",
                 }
             ],
@@ -837,8 +837,8 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
             "chunk_ids": ["lc_bio_p31_c01", "lc_bio_p31_fig2_2"],
             "extracted_markdown": "## 2.2 Enzyme Immobilisation (Page 31)\n- Sodium alginate + CaCl₂ beads trap yeast sucrase; reusable continuous sucrose → glucose + fructose.",
         },
-        "tile_3_baml_schema": {
-            "baml_files": ["baml_src/british_isles/_shared/lc_extraction_template.baml", "baml_src/media/extract_syllabus_diagram.baml"],
+        "tile_3_structured_schema": {
+            "schema_modules": ["schemas_src/british_isles/_shared/lc_extraction_template.py", "schemas_src/media/extract_syllabus_diagram.py"],
             "functions": ["ExtractCurriculumSyllabus", "ExtractFIBOSyllabusDiagram"],
             "validated_json": {
                 "learning_outcome_code": "LC-BIO-2.2",
@@ -864,7 +864,7 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
                     "detail": "Sucrose (C₁₂H₂₂O₁₁) + H₂O —[sucrase]→ Glucose (C₆H₁₂O₆) + Fructose (C₆H₁₂O₆); reusable, pure product.",
                     "formula_or_spec": "C₁₂H₂₂O₁₁ + H₂O → 2 C₆H₁₂O₆ (balanced)",
                     "citation_region_ids": ["bio_lo_text", "bio_diag_bioreactor"],
-                    "baml_field_path": "reagents + product_test",
+                    "schema_field_path": "reagents + product_test",
                     "verification_note": "Hydrolysis atom balance verified; all 4 mandatory reagents cited.",
                 }
             ],
@@ -1206,7 +1206,7 @@ def get_syllabus_provenance(
                     "label": "Authority Header & Page Footer Chrome",
                     "bbox": {"x": 4, "y": 2, "w": 92, "h": 9},
                     "verbatim_text": f"{sub_spec['authorities']} · {qual_label} {display_subj} · Page 12",
-                    "filter_reason": "Running header/footer chrome filtered out before BAML extraction.",
+                    "filter_reason": "Running header/footer chrome filtered out before Pydantic v2 extraction.",
                 },
                 {
                     "region_id": f"{reg_prefix}_lo",
@@ -1240,10 +1240,10 @@ def get_syllabus_provenance(
             "chunk_ids": [f"{reg_prefix}_p12_c01", f"{reg_prefix}_p12_fig1"],
             "extracted_markdown": f"## {display_subj} ({sub_spec['name']} {qual_label})\n- Source PDF: `{pdf_path}`\n- On-disk PDFs matched: `{len(sample_pdfs)}`",
         },
-        "tile_3_baml_schema": {
-            "baml_files": [
-                "baml_src/british_isles/_shared/lc_extraction_template.baml",
-                "baml_src/media/extract_syllabus_diagram.baml",
+        "tile_3_structured_schema": {
+            "schema_modules": [
+                "schemas_src/british_isles/_shared/lc_extraction_template.py",
+                "schemas_src/media/extract_syllabus_diagram.py",
             ],
             "functions": ["ExtractCurriculumSyllabus", "ExtractFIBOSyllabusDiagram"],
             "validated_json": {
@@ -1257,7 +1257,7 @@ def get_syllabus_provenance(
             },
         },
         "tile_4_generated_artifacts": {
-            "model_tier": "Gemini 4 Neon (BAML) + Groundedness Citation Gate",
+            "model_tier": "Gemini 4 Neon (Pydantic v2) + Groundedness Citation Gate",
             "ragas_faithfulness": 0.94 if hydrated else 0.90,
             "ragas_answer_relevancy": 0.92,
             "deterministic_validator": "syllabus_citation_integrity_check",
@@ -1273,7 +1273,7 @@ def get_syllabus_provenance(
                     ),
                     "formula_or_spec": f"{sub.upper()} · {qual_label} · {len(sample_pdfs)} local PDF(s)",
                     "citation_region_ids": [f"{reg_prefix}_lo", f"{reg_prefix}_diag"],
-                    "baml_field_path": "source_pdf + diagram_id",
+                    "schema_field_path": "source_pdf + diagram_id",
                     "verification_note": "Provenance anchors verified against local corpus manifest.",
                 }
             ],
@@ -1291,7 +1291,7 @@ def get_syllabus_provenance(
 
 
 def trace_citation(subject: str, item_id: str) -> dict[str, Any]:
-    """Resolve any Tile-4 generated artefact item back to its exact Tile-1 page regions & Tile-3 BAML field."""
+    """Resolve any Tile-4 generated artefact item back to its exact Tile-1 page regions & Tile-3 Pydantic v2 field."""
     bundle = get_syllabus_provenance(subject)
     items = bundle["tile_4_generated_artifacts"]["items"]
     match = next((it for it in items if it["item_id"] == item_id), None)
@@ -1307,7 +1307,7 @@ def trace_citation(subject: str, item_id: str) -> dict[str, Any]:
         "page_number": bundle["page_number"],
         "item": match,
         "cited_regions": cited_regions,
-        "baml_field_path": match["baml_field_path"],
+        "schema_field_path": match["schema_field_path"],
     }
 
 

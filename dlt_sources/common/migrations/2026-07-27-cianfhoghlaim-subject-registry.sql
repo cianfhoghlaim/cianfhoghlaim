@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS cianfhoghlaim.education._registry.subjects (
     ncca_spec_code         VARCHAR,
 
     -- Operational
-    baml_function          VARCHAR NOT NULL,
+    structured_function          VARCHAR NOT NULL,
     source                 VARCHAR NOT NULL,
     status                 VARCHAR NOT NULL DEFAULT 'ACTIVE',
     first_introduced       VARCHAR,

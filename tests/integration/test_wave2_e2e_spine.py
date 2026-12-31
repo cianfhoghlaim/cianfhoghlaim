@@ -3,7 +3,7 @@
 Verifies the canonical wiring across Domains 1-8:
 - Domain 1: Unified `observability.env_config`, DuckLake `lake` catalog, LanceDB `data/lancedb`
 - Domain 2: Canonical 8-subnation `BI_EDUCATION_PIPELINES` (`<iso>_education_pipeline`) + DuckLake tables
-- Domain 3: `extracted_documents` Gaelic fada preservation + Tier-3 `stedding/` vault BAML registry
+- Domain 3: `extracted_documents` Gaelic fada preservation + Tier-3 `stedding/` vault StructuredClientRegistry
 - Domain 4: `search_extracted_chunks()` BM25/vector retrieval + CocoIndex co-import safety
 - Domain 5: Dagster L1 canonical schema routing (`cianfhoghlaim`/`ciandlithe`/`cianchosaint`) + L2 fada check
 - Domain 6: `MEMORY_LAYERS` canonical ports, `search_curriculum()`, and FastAPI `/health` + `/api/agui/*`
@@ -70,7 +70,7 @@ def test_domain2_dlt_education_pipelines_and_ducklake() -> None:
 
 def test_domain3_extracted_documents_and_vault_routing() -> None:
     from cianfhoghlaim.dlt_common import lakehouse_connection
-    from cianfhoghlaim.model_registry.offline_registry import build_baml_client_registry
+    from cianfhoghlaim.model_registry.offline_registry import build_structured_client_registry
 
     with lakehouse_connection(attach_lance=False, attach_lake=True, read_only=True) as con:
         row = con.execute(
@@ -88,7 +88,7 @@ def test_domain3_extracted_documents_and_vault_routing() -> None:
         "stedding/chosaint_vault/sample.pdf",
         "stedding/identity/sample.pdf",
     ):
-        assert build_baml_client_registry(source_path=vault_path) is not None
+        assert build_structured_client_registry(source_path=vault_path) is not None
 
 
 def test_domain4_lancedb_search_and_cocoindex_coimport() -> None:

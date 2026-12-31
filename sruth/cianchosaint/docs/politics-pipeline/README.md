@@ -7,14 +7,14 @@
 The user said:
 > "we want to again and use the same graph database that we were doing like FALKORDB and other latest version features of DUCKLAKE COCOINDEX and all of the other preexisting data engineering stack that we already decided on for cianfhoghlaim but now for every file in the politic directory of Gemini_deep_research"
 
-So this pipeline processes **all 98 files** in `leabharlann/gemini_deep_research/politics/`, using the same BAML + CocoIndex + FalkorDB + DuckLake + MotherDuck (with `prompt_jev()`) stack.
+So this pipeline processes **all 98 files** in `leabharlann/gemini_deep_research/politics/`, using the same Pydantic v2 + HF Transformers + CocoIndex + FalkorDB + DuckLake + MotherDuck (with `prompt_jev()`) stack.
 
 ## File index (3 files in this directory)
 
 | # | File | Purpose |
 |--:|:--|:--|
 | 1 | `README.md` | This file |
-| 2 | `baml-schemas.md` | The BAML extraction schemas for the politics entities |
+| 2 | `structured-schemas.md` | The Pydantic v2 + HF Transformers extraction schemas for the politics entities |
 | 3 | `openspec-change.md` | The openspec change that ships this work |
 
 ## The 98 politics files (input)
@@ -33,7 +33,7 @@ The user wants every file in `leabharlann/gemini_deep_research/politics/` proces
 - `arlene_foster_research_plan_generation.pdf` (371K) — DUP / NI politics
 - ... (90 more)
 
-## The 4 BAML extraction schemas (per `baml-schemas.md`)
+## The 4 Pydantic v2 + HF Transformers extraction schemas (per `structured-schemas.md`)
 
 1. **PoliticalParty** — name, leader, ideology, jurisdiction, parent_party, etc.
 2. **PoliticalEvent** — type (election, conference, protest, etc.), date, location, participants
@@ -47,7 +47,7 @@ Politics PDF (98 files in leabharlann/gemini_deep_research/politics/)
   ↓
 DLT source: dlt_sources/cianchosaint/political_parties/  (extends existing pattern)
   ↓
-BAML extraction (per the 4 schemas)
+Pydantic v2 + HF Transformers extraction (per the 4 schemas)
   ↓
 CocoIndex flow: cocoindex_flows/european_nations_cross/ + new politics-specific flow
   ↓
@@ -76,7 +76,7 @@ The politics graft joins to:
 
 The cianchosaint sister has:
 - `dlt_sources/cianchosaint/political_parties/` (per `cross-references.md`)
-- `baml_src/cianchosaint/political_parties/` (the BAML schemas)
+- `schemas_src/cianchosaint/political_parties/` (the Pydantic v2 schemas (`schemas_src/`))
 - `openspec/changes/2026-08-22-sister-umbrella-mirror-v1/` (the existing umbrella)
 
 The politics pipeline extends cianchosaint's political_parties work to also include the 98 Gemini Deep Research politics files.
@@ -90,11 +90,11 @@ The politics pipeline extends cianchosaint's political_parties work to also incl
 Phase 4c of the 7-phase plan includes this work:
 - The graft database pattern (FalkorDB + DuckLake + CocoIndex) is the same
 - The processing target is the politics dir of Gemini_deep_research (98 files)
-- The openspec change is filed + the BAML schemas + DLT sources + CocoIndex flow are written
+- The openspec change is filed + the Pydantic v2 schemas (`schemas_src/`) + DLT sources + CocoIndex flow are written
 
 ## See also
 
-- `baml-schemas.md` — the 4 BAML extraction schemas
+- `structured-schemas.md` — the 4 Pydantic v2 + HF Transformers extraction schemas
 - `openspec-change.md` — the openspec change
 - `../../2026-medical-sodium-valproate-case-study/cross-references.md` — the medical pipeline's cross-references
 - `../../2026-09-13-cross-repo-reintegration/openspec/12-pending-changes.md` — the active umbrellas

@@ -29,10 +29,10 @@ Certificate subjects (e.g., a 9th subject, or a new sub-specialty).
 
 ### Steps
 
-1. **Create the BAML contract** at
-   `tuatha/baml/qpack_<subject>.baml` (the per-subject BAML
+1. **Create the Pydantic v2 contract** at
+   `tuatha/structured/qpack_<subject>.py` (the per-subject Pydantic v2
    client). Pattern: copy from
-   `tuatha/baml/qpack_mathematics.baml` and adapt the
+   `tuatha/structured/qpack_mathematics.py` and adapt the
    `Generate<Subject>FormativeItem`,
    `Generate<Subject>QuestPack`,
    `Score<Subject>FormativeResponse` functions.
@@ -41,7 +41,7 @@ Certificate subjects (e.g., a 9th subject, or a new sub-specialty).
    `tuatha/tools/<subject>_<tool>.py` (8 subjects × 5 tools = 40
    files). Pattern: copy from
    `tuatha/tools/mathematics_syllabus_lookup.py` and adapt the
-   LanceDB query, the BAML function call, the return type.
+   LanceDB query, the Pydantic v2 function call, the return type.
 
 3. **Create the subject agent** at
    `tuatha/subjects/<subject>.py`. Pattern: copy from
@@ -79,14 +79,14 @@ Certificate subjects (e.g., a 9th subject, or a new sub-specialty).
 ### Example: Adding a 9th subject "Physics"
 
 ```bash
-# 1. Create the BAML contract
-cp tuatha/baml/qpack_mathematics.baml tuatha/baml/qpack_physics.baml
+# 1. Create the Pydantic v2 contract
+cp tuatha/structured/qpack_mathematics.py tuatha/structured/qpack_physics.py
 # (edit the 3 function bodies to reference the Physics syllabus)
 
 # 2. Create the 5 tools
 for tool in syllabus_lookup past_paper_lookup marking_scheme_lookup formative_item_generate response_score; do
   cp tuatha/tools/mathematics_${tool}.py tuatha/tools/physics_${tool}.py
-  # (edit the LanceDB query + the BAML function call)
+  # (edit the LanceDB query + the Pydantic v2 function call)
 done
 
 # 3. Create the subject agent
@@ -117,8 +117,8 @@ celtic_morphology_agent).
 
 ### Steps
 
-1. **Create the BAML contract** at
-   `tuatha/baml/<educational_agent>.baml` (per the academic
+1. **Create the Pydantic v2 contract** at
+   `tuatha/structured/<educational_agent>.py` (per the academic
    history / celtic grammar / celtic morphology pattern).
 
 2. **Create the agent** at
@@ -161,10 +161,10 @@ equivalency_generator + curriculum_change_sensor).
 
 ### Steps
 
-1. **Create the BAML contract** at
-   `tuatha/baml/<feature>.baml` (per the existing
-   marking_grader.baml + adaptive_tutor.baml +
-   equivalency_table.baml pattern).
+1. **Create the Pydantic v2 contract** at
+   `tuatha/structured/<feature>.py` (per the existing
+   marking_grader.py + adaptive_tutor.py +
+   equivalency_table.py pattern).
 
 2. **Create the feature** at
    `tuatha/agents/hackathon/<feature>.py`.
@@ -207,14 +207,14 @@ official_document).
 
 ### Steps
 
-1. **Create the new per-medium BAML contract** at
-   `tuatha/baml/media_descriptor.baml` (add a new function
+1. **Create the new per-medium Pydantic v2 contract** at
+   `tuatha/structured/media_descriptor.py` (add a new function
    alongside the existing 5).
 
-2. **Update the BAML registry** at
-   `tuatha/baml/clients.baml` (add the new client if needed).
+2. **Update the Pydantic v2 registry** at
+   `tuatha/structured/clients.py` (add the new client if needed).
 
-3. **Add the new BAML extractor function wrapper** at
+3. **Add the new Pydantic v2 extractor function wrapper** at
    `tuatha/agents/media_intel/media_descriptor_agent.py` (add a
    new async function alongside the existing 5).
 
@@ -243,12 +243,12 @@ official_document).
 
 ## Cross-cutting invariants (apply to every pattern)
 
-- **The BAML contract is the single source of truth** for
+- **The Pydantic v2 contract is the single source of truth** for
   every extractor (per `centralized-schema-registry`)
 - **Every model string routes through
   `MODEL_REGISTRY.resolve(family, role)`** (no hardcoded model
   strings)
-- **Every BAML function emits to Pydantic + Zod + Convex +
+- **Every Pydantic v2 function emits to Pydantic + Zod + Convex +
   DuckLake DDL** per the codegen contract
 - **Per-source `rights_holder` + `licence` are declared
   correctly** (CC-BY-SA-4.0 for Wikipedia, OGL-3.0 for UK gov, PSI
@@ -329,7 +329,7 @@ tuatha/                              # the new independent repo
 │   │   ├── educational/                # the 3 educational agents
 │   │   ├── media_intel/                # the 10-tool ADK agent
 │   │   └── hackathon/                   # the 4 BIEP hackathon features
-│   ├── baml/                           # the BAML surface
+│   ├── structured/                           # the Pydantic v2 surface
 │   ├── dlt/                            # the DLT sources
 │   ├── dagster/                        # the Dagster asset groups
 │   ├── cocoindex/                      # the CocoIndex v1 Apps

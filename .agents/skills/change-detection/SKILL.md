@@ -89,13 +89,13 @@ Each monitor's webhook → n8n workflow
 (which validates the payload + writes to
 `s3://cianfhoghlaim-upstream-webhooks/<package>/<YYYY-MM-DD>/...jsonl`)
 → DLT incremental source `cianfhoghlaim.dlt.domains.cross.upstream.blog_post`
-→ CocoIndex v1 App `upstream_blog_monitor` (BAML `ExtractBlogPostMetadata` +
+→ CocoIndex v1 App `upstream_blog_monitor` (Pydantic v2 + HF Transformers `ExtractBlogPostMetadata` +
 FalkorDB `BlogPostNode` + `PackageNode` + `PUBLISHED_BY` edges) →
 Dagster asset `upstream_blog_monitor_ingest`.
 
 For cocoindex docs (not a blog — a docs surface), the dedicated
 `upstream_api_surface` CocoIndex v1 App watches 5 URLs + `llms-full.txt`,
-BAML-extracts `ApiChange` records via `ExtractCocoIndexApiChange`, and
+Pydantic v2 + HF Transformers-extracts `ApiChange` records via `ExtractCocoIndexApiChange`, and
 writes `ApiChangeNode` + `AFFECTS_APP` edges to the
 `upstream_packages_graph` FalkorDB graph. The
 `upstream_breaking_change_sensor` (5-min poll) fires Slack alerts to

@@ -9,9 +9,9 @@ Wires 6 asset groups:
 - england_a_level_edexcel_loaded
 
 Phase 11 (the 2026-09-XX-orchestration-integration-v1 change) replaces the
-Phase 9 ``getattr(b, baml_fn_name, None)`` fallback with the canonical
+Phase 9 ``getattr(b, structured_fn_name, None)`` fallback with the canonical
 ``b.ExtractEnglandSubjectSpec(...)`` invocation defined in
-``baml_src/british_isles/en/education/en_extraction.baml``.
+``schemas_src/british_isles/en/education/en_extraction.py``.
 
 Each England cohort (a board x subject x qualification tuple) gets its
 canonical PDF read via pypdf, fed through ``ExtractEnglandSubjectSpec``,
@@ -54,15 +54,15 @@ def _get_jurisdiction_extractor():
     """
     import importlib
     return importlib.import_module(
-        "orchestration.defs.2_materials._base.jurisdiction_baml_extractor"
+        "orchestration.defs.2_materials._base.jurisdiction_structured_extractor"
     )
 
 
 try:
-    from baml_client import b  # type: ignore[import-not-found]
-    BAML_AVAILABLE = True
+    from schemas_src import extractors as b  # type: ignore[import-not-found]
+    STRUCTURED_EXTRACTORS_AVAILABLE = True
 except ImportError:
-    BAML_AVAILABLE = False
+    STRUCTURED_EXTRACTORS_AVAILABLE = False
     b = None  # type: ignore[assignment]
 
 
@@ -76,7 +76,7 @@ def _england_loaded_asset(qualification: str, board: str, dlt_source):
     the name via ``fn.__name__ = f"..."`` after decoration, which is a
     no-op for Dagster).
 
-    Phase 11 adds the L2 BAML-extraction step: each cohort's canonical
+    Phase 11 adds the L2 Pydantic v2-extraction step: each cohort's canonical
     PDF is fed through ``b.ExtractEnglandSubjectSpec(...)`` and the
     resulting ``ENSubjectSpec`` is materialised to Convex's
     ``england_subject_specs`` table.
@@ -87,7 +87,7 @@ def _england_loaded_asset(qualification: str, board: str, dlt_source):
         group_name="2_materials_england_education",
         description=(
             f"England {qualification.upper()} {board.upper()} ingestion: "
-            f"DLT source + BAML `ExtractEnglandSubjectSpec` + Convex materialisation. "
+            f"DLT source + Pydantic v2 `ExtractEnglandSubjectSpec` + Convex materialisation. "
             f"Per the 2026-08-10-england-biep-pipeline-v1 change + the "
             f"2026-09-XX-orchestration-integration-v1 change (Phase 11)."
         ),
@@ -97,10 +97,10 @@ def _england_loaded_asset(qualification: str, board: str, dlt_source):
         rows = list(dlt_source())
         context.log.info(f"england_{board}_{qualification}_ingested: {len(rows)} rows")
 
-        # Phase 11: invoke the canonical BAML extractor per row (best-effort;
-        # silently no-ops when BAML isn't available or no PDF path is set).
-        baml_extractions: dict[str, dict[str, Any]] = {}
-        if BAML_AVAILABLE:
+        # Phase 11: invoke the canonical Pydantic v2 extractor per row (best-effort;
+        # silently no-ops when Pydantic v2 isn't available or no PDF path is set).
+        structured_extractions: dict[str, dict[str, Any]] = {}
+        if STRUCTURED_EXTRACTORS_AVAILABLE:
             _extractor_module = _get_jurisdiction_extractor()
             for row in rows:
                 subject = row.get("subject")
@@ -115,16 +115,16 @@ def _england_loaded_asset(qualification: str, board: str, dlt_source):
                     source_url=source_url,
                     stage="LEAVING_CERT",
                 )
-                baml_extractions[subject] = result
+                structured_extractions[subject] = result
 
         extracted_count = sum(
-            1 for r in baml_extractions.values() if r["extracted"]
+            1 for r in structured_extractions.values() if r["extracted"]
         )
         convex_count = sum(
-            1 for r in baml_extractions.values() if r["convex_written"]
+            1 for r in structured_extractions.values() if r["convex_written"]
         )
         context.log.info(
-            "england_%s_%s_baml_extractions: %d extracted, %d convex-written",
+            "england_%s_%s_structured_extractions: %d extracted, %d convex-written",
             board, qualification, extracted_count, convex_count,
         )
 
@@ -132,7 +132,7 @@ def _england_loaded_asset(qualification: str, board: str, dlt_source):
             "qualification": qualification,
             "board": board,
             "row_count": len(rows),
-            "baml_extractions": baml_extractions,
+            "structured_extractions": structured_extractions,
             "extracted_count": extracted_count,
             "convex_written_count": convex_count,
             "subjects": sorted(set(r["subject"] for r in rows)),

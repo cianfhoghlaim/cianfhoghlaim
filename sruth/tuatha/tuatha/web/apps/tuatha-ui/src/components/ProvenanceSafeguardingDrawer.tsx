@@ -5,7 +5,7 @@
  * 1. Official PDF URL
  * 2. SHA-256 cryptographic digest (Evidence Ladder G7 gate)
  * 3. Page & Normalized Bounding Box
- * 4. Gemma 4 / BAML Extraction & RAGAS Gate
+ * 4. Gemma 4 / Pydantic v2 Extraction & RAGAS Gate
  * 5. Statutory School Safeguarding Framework (jurisdiction-specific)
  */
 
@@ -129,10 +129,10 @@ export function ProvenanceSafeguardingDrawer({
           className="rounded-lg border border-slate-800 bg-slate-950/70 p-3"
         >
           <span className="font-mono text-xs uppercase text-teal-400">
-            Rung 4 · Gemma 4 / BAML Extraction &amp; RAGAS Gate
+            Rung 4 · Gemma 4 / Pydantic v2 Extraction &amp; RAGAS Gate
           </span>
           <p className="mt-1 font-mono text-xs text-slate-200">
-            VLM: {evidence.vlmModel} · Pipeline: {evidence.bamlFunction}
+            VLM: {evidence.vlmModel} · Pipeline: {evidence.pyFunction}
           </p>
           <p className="mt-1 text-xs text-emerald-300">
             RAGAS Faithfulness: {(evidence.ragasFaithfulness * 100).toFixed(1)}% (Gate ≥ 85%) ·

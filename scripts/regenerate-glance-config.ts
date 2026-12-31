@@ -29,14 +29,14 @@ const FORCE = process.env.CROILAR_GLANCE_REGEN_FORCE === "true";
 interface Route { project: string; route: string; file: string; }
 interface ConvexFunction { project: string; name: string; kind: string; file: string; }
 interface CloudflareResource { project: string; kind: string; name: string; }
-interface BamlSchema { project: string; file: string; classCount: number; functionCount: number; enumCount: number; }
+interface StructuredSchema { project: string; file: string; classCount: number; functionCount: number; enumCount: number; }
 interface MarimoNotebook { project: string; slug: string; file: string; cellCount: number; }
 interface Snapshot {
   generatedAt: number;
   tanstackRoutes: Route[];
   convexFunctions: ConvexFunction[];
   cloudflareResources: CloudflareResource[];
-  bamlSchemas: BamlSchema[];
+  structuredSchemas: StructuredSchema[];
   marimoNotebooks: MarimoNotebook[];
 }
 
@@ -86,8 +86,8 @@ function projectRoutes(s: Snapshot, p: Project): Route[] {
 function projectFunctions(s: Snapshot, p: Project): ConvexFunction[] {
   return s.convexFunctions.filter((f) => f.project === p);
 }
-function projectBaml(s: Snapshot, p: Project): BamlSchema[] {
-  return s.bamlSchemas.filter((b) => b.project === p);
+function projectSchemas(s: Snapshot, p: Project): StructuredSchema[] {
+  return s.structuredSchemas.filter((b) => b.project === p);
 }
 function projectCf(s: Snapshot, p: Project): CloudflareResource[] {
   return s.cloudflareResources.filter((c) => c.project === p);
@@ -99,7 +99,7 @@ function projectNotebooks(s: Snapshot, p: Project): MarimoNotebook[] {
 function renderProjectPage(p: Project, s: Snapshot): string {
   const routes = projectRoutes(s, p);
   const fns = projectFunctions(s, p);
-  const baml = projectBaml(s, p);
+  const structured = projectSchemas(s, p);
   const cf = projectCf(s, p);
   const nb = projectNotebooks(s, p);
   const rss = RSS_BY_PROJECT[p] ?? [];
@@ -113,7 +113,7 @@ function renderProjectPage(p: Project, s: Snapshot): string {
     .slice(0, 25)
     .map((f) => `              - text: "${f.kind} ${f.name} — ${f.file}"`)
     .join("\n");
-  const bamlList = baml
+  const schemaList = structured
     .slice(0, 10)
     .map((b) => `              - text: "${b.file} (${b.classCount}c ${b.functionCount}f ${b.enumCount}e)"`)
     .join("\n");
@@ -175,10 +175,10 @@ ${fnList ? `              - type: list
                 title: "Convex functions (${fns.length})"
                 items:
 ${fnList}` : ""}
-${bamlList ? `              - type: list
-                title: "BAML schemas (${baml.length})"
+${schemaList ? `              - type: list
+                title: "Pydantic v2 schemas (${structured.length})"
                 items:
-${bamlList}` : ""}
+${schemaList}` : ""}
 ${cfList ? `              - type: list
                 title: "Cloudflare (${cf.length})"
                 items:
@@ -194,7 +194,7 @@ function buildYaml(s: Snapshot): string {
   const pages = PROJECTS.map((p) => renderProjectPage(p, s)).join("\n");
   const widgetCount = s.tanstackRoutes.length
     + s.convexFunctions.length
-    + s.bamlSchemas.length
+    + s.structuredSchemas.length
     + s.cloudflareResources.length
     + s.marimoNotebooks.length
     + 5;
@@ -248,7 +248,7 @@ async function main() {
   await writeFile(targetPath, yaml, "utf-8");
   const st = await stat(targetPath);
   console.error(
-    `wrote ${st.size} bytes to ${targetPath} (${payload.snapshot.tanstackRoutes.length} routes, ${payload.snapshot.convexFunctions.length} functions, ${payload.snapshot.bamlSchemas.length} baml, ${payload.snapshot.cloudflareResources.length} cf, ${payload.snapshot.marimoNotebooks.length} notebooks)`,
+    `wrote ${st.size} bytes to ${targetPath} (${payload.snapshot.tanstackRoutes.length} routes, ${payload.snapshot.convexFunctions.length} functions, ${payload.snapshot.structuredSchemas.length} structured, ${payload.snapshot.cloudflareResources.length} cf, ${payload.snapshot.marimoNotebooks.length} notebooks)`,
   );
   process.stdout.write(
     JSON.stringify({
@@ -269,7 +269,7 @@ async function buildPayload(): Promise<BuildPayload> {
   const snapshot = JSON.parse(text) as Snapshot;
   const widgetCount = snapshot.tanstackRoutes.length
     + snapshot.convexFunctions.length
-    + snapshot.bamlSchemas.length
+    + snapshot.structuredSchemas.length
     + snapshot.cloudflareResources.length
     + snapshot.marimoNotebooks.length
     + 5;

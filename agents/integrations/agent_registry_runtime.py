@@ -166,7 +166,7 @@ def build_copilotkit_runtime_config() -> dict[str, Any]:
 
     The configuration includes:
     - agents: the list of AG-UI registration events
-    - tools: the list of registered BAMLFunctionTool-wrapped tools
+    - tools: the list of registered StructuredFunctionTool-wrapped tools
     - metadata: the runtime metadata (version, deployment, etc.)
 
     Returns:

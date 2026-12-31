@@ -16,7 +16,7 @@ TUTORIAL_STEP = {
     "slug": "dlt_cache_first_ingestion",
     "title": "02 — DLT Cache-First Ingestion",
     "prev_notebook": "01_overview_and_architecture.py",
-    "next_notebook": "03_lazypdf_and_baml_extraction.py",
+    "next_notebook": "03_lazypdf_and_structured_extraction.py",
 }
 
 
@@ -86,7 +86,7 @@ def _nav_footer(mo):
     mo.md(
         """
         ---
-        **Previous:** `01_overview_and_architecture.py` | **Next:** `marimo edit notebooks/tutorial/03_lazypdf_and_baml_extraction.py`
+        **Previous:** `01_overview_and_architecture.py` | **Next:** `marimo edit notebooks/tutorial/03_lazypdf_and_structured_extraction.py`
         """
     )
     return

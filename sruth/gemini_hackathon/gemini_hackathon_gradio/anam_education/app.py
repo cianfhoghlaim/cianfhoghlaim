@@ -22,8 +22,8 @@ studio on Cloud Run). This package provides the per-feature modules
 that the editorial canvas wires together.
 
 Phase 4 (the `2026-08-31-journey-gradio-polish-v1` openspec change)
-added a per-tab BAML extraction operator (`_build_baml_operator`) that
-calls `BAMLSyllabusExtractor.extract()` honouring `BAML_TEST_MODE=true`.
+added a per-tab Pydantic v2 extraction operator (`_build_structured_operator`) that
+calls `StructuredSyllabusExtractor.extract()` honouring `STRUCTURED_TEST_MODE=true`.
 """
 
 from __future__ import annotations
@@ -38,15 +38,15 @@ except ImportError:
     gr = None  # type: ignore[assignment]
 
 try:
-    from gemini_hackathon.syllabus.baml_extractor import BAMLSyllabusExtractor
-except ImportError as _baml_exc:
-    # Phase 5 owns the baml_extracts / per_topic_schema wiring. Until
+    from gemini_hackathon.syllabus.structured_extractor import StructuredSyllabusExtractor
+except ImportError as _structured_exc:
+    # Phase 5 owns the schemas_src / per_topic_schema wiring. Until
     # that's stable we tolerate the missing import and fall back to a
-    # stub dict from `_on_run_baml_extraction()`.
-    BAMLSyllabusExtractor = None  # type: ignore[assignment,misc]
-    _BAML_IMPORT_ERROR = _baml_exc
+    # stub dict from `_on_run_structured_extraction()`.
+    StructuredSyllabusExtractor = None  # type: ignore[assignment,misc]
+    _STRUCTURED_IMPORT_ERROR = _structured_exc
 else:
-    _BAML_IMPORT_ERROR = None
+    _STRUCTURED_IMPORT_ERROR = None
 
 from .._common import (
     GRADIO_CSS,
@@ -79,7 +79,7 @@ def _load_syllabi_rows(limit: int = 25) -> list[list]:
     try:
         with sqlite3.connect(_SYLLABI_SQLITE) as con:
             rows = con.execute(
-                "SELECT id, pdf_path, baml_function, extracted_at, confidence_avg "
+                "SELECT id, pdf_path, extractor_function, extracted_at, confidence_avg "
                 "FROM extracted_syllabi ORDER BY id DESC LIMIT ?",
                 (limit,),
             ).fetchall()
@@ -113,7 +113,7 @@ def _list_syllabi_pdfs() -> list[str]:
     return sorted(str(p) for p in _SYLLABI_PDF_DIR.glob("**/*.pdf"))
 
 
-# The 7 Phase 4 polish subjects (the per-tab BAML extraction picks one).
+# The 7 Phase 4 polish subjects (the per-tab Pydantic v2 extraction picks one).
 # The 8th ("cross-subject") is the default for the Curriculum Map tab.
 _ANAM_SUBJECT_CHOICES: tuple[str, ...] = (
     "chemistry",
@@ -127,10 +127,10 @@ _ANAM_SUBJECT_CHOICES: tuple[str, ...] = (
 )
 
 
-def _on_run_baml_extraction(subject: str, language: str) -> dict:
-    """Run the BAMLSyllabusExtractor (Phase 4 polish — sub-task 4.2).
+def _on_run_structured_extraction(subject: str, language: str) -> dict:
+    """Run the StructuredSyllabusExtractor (Phase 4 polish — sub-task 4.2).
 
-    Honours the `BAML_TEST_MODE=true` env var so the workshop demo runs
+    Honours the `STRUCTURED_TEST_MODE=true` env var so the workshop demo runs
     offline against the canonical `TestMock` client. The result is the
     `ExtractedSyllabus` serialised as a JSON-friendly dict.
 
@@ -141,19 +141,19 @@ def _on_run_baml_extraction(subject: str, language: str) -> dict:
     Returns:
         A dict representation of the ExtractedSyllabus.
     """
-    if BAMLSyllabusExtractor is None:
+    if StructuredSyllabusExtractor is None:
         return {
             "_stub": True,
             "_stub_reason": (
-                f"BAML extractor import failed: {_BAML_IMPORT_ERROR}. "
-                f"Phase 5 owns the baml_extracts / per_topic_schema wiring."
+                f"Pydantic v2 extractor import failed: {_STRUCTURED_IMPORT_ERROR}. "
+                f"Phase 5 owns the schemas_src / per_topic_schema wiring."
             ),
             "subject": subject,
             "language": language,
             "module_topics": [],
             "total_learning_outcomes": 0,
         }
-    extractor = BAMLSyllabusExtractor()
+    extractor = StructuredSyllabusExtractor()
     try:
         result = extractor.extract(
             subject=subject,
@@ -184,23 +184,23 @@ def _on_run_baml_extraction(subject: str, language: str) -> dict:
             "assessment_objectives": d.get("assessment_objectives", []),
             "prescribed_texts": d.get("prescribed_texts", []),
             "formulas": d.get("formulas", []),
-            "extraction_method": getattr(result, "extraction_method", "baml"),
+            "extraction_method": getattr(result, "extraction_method", "structured"),
             "extraction_confidence": getattr(result, "extraction_confidence", 0.95),
             "extraction_latency_ms": getattr(result, "extraction_latency_ms", 0),
         }
     return {"_stub": True, "reason": f"unknown return type {type(result).__name__}"}
 
 
-def _build_baml_operator(*, default_subject: str, accent_class: str) -> None:
-    """Build the per-tab BAML extraction operator (Phase 4 polish).
+def _build_structured_operator(*, default_subject: str, accent_class: str) -> None:
+    """Build the per-tab Pydantic v2 extraction operator (Phase 4 polish).
 
     Adds 3 widgets to the enclosing gr.Tabs context:
 
       - `subject_dropdown` — sourced from `_ANAM_SUBJECT_CHOICES`
-      - `baml_btn` — the trigger button
-      - `baml_json` — JSON output
+      - `structured_btn` — the trigger button
+      - `structured_json` — JSON output
 
-    The actual click handler is `_on_run_baml_extraction` (defined above).
+    The actual click handler is `_on_run_structured_extraction` (defined above).
     """
     if gr is None:  # defensive
         return
@@ -208,7 +208,7 @@ def _build_baml_operator(*, default_subject: str, accent_class: str) -> None:
         subject_dropdown = gr.Dropdown(
             choices=list(_ANAM_SUBJECT_CHOICES),
             value=default_subject,
-            label="Subject (BAML extraction)",
+            label="Subject (Pydantic v2 extraction)",
             scale=2,
         )
         language_dropdown = gr.Dropdown(
@@ -217,12 +217,12 @@ def _build_baml_operator(*, default_subject: str, accent_class: str) -> None:
             label="Language",
             scale=1,
         )
-    baml_btn = gr.Button("Run BAML extraction", variant="secondary")
-    baml_json = gr.JSON(label="ExtractedSyllabus (BAML or stub)")
-    baml_btn.click(
-        fn=_on_run_baml_extraction,
+    structured_btn = gr.Button("Run Pydantic v2 extraction", variant="secondary")
+    structured_json = gr.JSON(label="ExtractedSyllabus (Pydantic v2 or stub)")
+    structured_btn.click(
+        fn=_on_run_structured_extraction,
         inputs=[subject_dropdown, language_dropdown],
-        outputs=[baml_json],
+        outputs=[structured_json],
     )
 
 
@@ -259,22 +259,22 @@ system, on one canvas. Each tab maps to one of the 5 stage coordinators
         )
 
         with gr.Tabs():
-            # 1. Curriculum Map — top-N rows from the BAML-extracted syllabi
+            # 1. Curriculum Map — top-N rows from the Pydantic v2-extracted syllabi
             with gr.Tab("Curriculum Map", elem_classes="stage-bunscoil"):
                 gr.Markdown(
-                    "**Per-subject LC + JC syllabus map.** Reads the BAML "
+                    "**Per-subject LC + JC syllabus map.** Reads the Pydantic v2 "
                     "extractions from `data/bi_ep/extracted_syllabi.sqlite` "
                     "(Lane A owns the W5 DLT pipeline that populates it)."
                 )
                 cm_refresh = gr.Button("Refresh", variant="primary")
                 cm_df = gr.Dataframe(
-                    headers=["id", "pdf_path", "baml_function", "extracted_at", "confidence_avg"],
+                    headers=["id", "pdf_path", "extractor_function", "extracted_at", "confidence_avg"],
                     value=_load_syllabi_rows(),
                     interactive=False,
                     wrap=True,
                 )
                 cm_refresh.click(fn=_load_syllabi_rows, outputs=[cm_df])
-                _build_baml_operator(
+                _build_structured_operator(
                     default_subject="computer_science", accent_class="stage-bunscoil"
                 )
 
@@ -304,9 +304,9 @@ system, on one canvas. Each tab maps to one of the 5 stage coordinators
                     gr.Plot(value=fig, label="Reactivity curve")
                 except ImportError:
                     gr.Markdown("Install `plotly` to see the placeholder chart.")
-                _build_baml_operator(default_subject="chemistry", accent_class="stage-meanscoil")
+                _build_structured_operator(default_subject="chemistry", accent_class="stage-meanscoil")
 
-            # 3. Exit Card — BAML-driven formative assessment stub
+            # 3. Exit Card — Pydantic v2-driven formative assessment stub
             with gr.Tab("Exit Card", elem_classes="stage-scoil-sinsearach"):
                 gr.Markdown(
                     "**Formative-assessment exit-card generator.** "
@@ -359,7 +359,7 @@ system, on one canvas. Each tab maps to one of the 5 stage coordinators
                     inputs=[ec_topic, ec_learner],
                     outputs=[ec_out, ec_status],
                 )
-                _build_baml_operator(
+                _build_structured_operator(
                     default_subject="biology", accent_class="stage-scoil-sinsearach"
                 )
 
@@ -404,7 +404,7 @@ system, on one canvas. Each tab maps to one of the 5 stage coordinators
                     return "\n".join(notes)
 
                 gs_btn.click(fn=_gaelscribhneoir_check, inputs=[gs_input], outputs=[gs_out])
-                _build_baml_operator(default_subject="gaeilge", accent_class="stage-aistear")
+                _build_structured_operator(default_subject="gaeilge", accent_class="stage-aistear")
 
             # 5. Bilingual EN/GA — side-by-side toggle
             with gr.Tab("Bilingual EN/GA", elem_classes="stage-ollscoil"):
@@ -434,7 +434,7 @@ system, on one canvas. Each tab maps to one of the 5 stage coordinators
                     )
 
                 bil_btn.click(fn=_render_bilingual, inputs=[en_text, ga_text], outputs=[bil_out])
-                _build_baml_operator(default_subject="english", accent_class="stage-ollscoil")
+                _build_structured_operator(default_subject="english", accent_class="stage-ollscoil")
 
             # 6. Certificate — gallery of syllabus PDFs
             with gr.Tab("Certificate", elem_classes="stage-ollscoil"):
@@ -453,7 +453,7 @@ system, on one canvas. Each tab maps to one of the 5 stage coordinators
                     )
                 else:
                     gr.Markdown("_No PDFs in `data/syllabi/`._")
-                _build_baml_operator(default_subject="geography", accent_class="stage-ollscoil")
+                _build_structured_operator(default_subject="geography", accent_class="stage-ollscoil")
 
             # 7. Skill Progression — DuckDB mastery ledger
             with gr.Tab("Skill Progression", elem_classes="stage-ollscoil"):
@@ -477,7 +477,7 @@ system, on one canvas. Each tab maps to one of the 5 stage coordinators
                     wrap=True,
                 )
                 sp_refresh.click(fn=_load_skill_progression, outputs=[sp_df])
-                _build_baml_operator(default_subject="physics", accent_class="stage-ollscoil")
+                _build_structured_operator(default_subject="physics", accent_class="stage-ollscoil")
 
         render_anam_bonneagar_footer(
             space_id="cianfhoghlaim/gemini-hackathon-anam-education",

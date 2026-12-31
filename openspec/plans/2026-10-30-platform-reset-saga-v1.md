@@ -4,13 +4,13 @@
 > (2026-10-01) for the 4-week+ campaign beyond it. The convergence saga
 > shipped 7 of 8 plans; the Stage 8 fresh-slate handoff is documented.
 > This saga drives the repo from 126 active openspec changes → ≤ 80, from
-> 21 pre-existing BAML errors → 0, from 13 tracked `.DS_Store` files → 0,
+> 21 pre-existing Pydantic v2 Structured Output errors → 0, from 13 tracked `.DS_Store` files → 0,
 > and from a stale lakehouse bridge to 12 healthy services.
 >
 > **The constraint**: visible interim updates between every umbrella so
 > the operator can demo progress. One marimo dashboard per umbrella
 > (mirrors the convergence saga's C6 quality-of-life pattern). One PR
-> per umbrella, ordered housekeeping → BAML → triage → lakehouse.
+> per umbrella, ordered housekeeping → Pydantic v2 Structured Output → triage → lakehouse.
 
 ## Status
 
@@ -19,10 +19,10 @@
 | Umbrella | PR | Merged | Notes |
 |:--|:--|:--|:--|
 | 1 — `2026-10-30-housekeeping-sprawl-cleanup-v1` | [#209](https://github.com/cianfhoghlaim/cianfhoghlaim/pull/209) | 2026-10-30 | untrack 13 `.DS_Store`, move 5 root orphans, add `core:housekeeping:status` + `housekeeping:autofix` |
-| 2 — `2026-10-30-biep-tertiary-baml-repair-v1` | [#210](https://github.com/cianfhoghlaim/cianfhoghlaim/pull/210) | 2026-10-30 | `dltq_naming` schema-naming convergence + BAML lint + 4 → 3 BAML errors (the 3 remaining are a `baml-cli 0.226.1` parser bug) |
+| 2 — `2026-10-30-biep-tertiary-structured-repair-v1` | [#210](https://github.com/cianfhoghlaim/cianfhoghlaim/pull/210) | 2026-10-30 | `dltq_naming` schema-naming convergence + Pydantic v2 Structured Output lint + 4 → 3 Pydantic v2 Structured Output errors (the 3 remaining are a `schemas_src.cli 0.226.1` parser bug) |
 | 3 — `2026-10-30-lakehouse-bridge-bring-up-v1` | [#212](https://github.com/cianfhoghlaim/cianfhoghlaim/pull/212) | 2026-10-30 | OrbStack recovery runbook + `core:lakehouse:health` + `core:lakehouse:up` mise tasks + `lakehouse_health.py` marimo; runtime bridge-verify deferred to operator |
 | 4 — `2026-10-30-openspec-backlog-triage-v1` | [#211](https://github.com/cianfhoghlaim/cianfhoghlaim/pull/211) | 2026-10-30 | 52 archives + 5 KEEP stubs + `media-intel` spec registered + `core:lint:skills` + `core:openspec:status` mise tasks |
-| saga-closure — `2026-10-30-saga-closure-and-baml-repair-v1` | this change | (pending) | fixes the 4 follow-on issues — see "What was deferred" below |
+| saga-closure — `2026-10-30-saga-closure-and-structured-repair-v1` | this change | (pending) | fixes the 4 follow-on issues — see "What was deferred" below |
 
 ## What was deferred
 
@@ -51,7 +51,7 @@ their `tasks.md`. This saga-closure change addresses those deferrals:
    bring-up + schema-naming rollout; F1 12-services smoke test; F3
    subagent assignment).
 4. **Saga-deferred STATUS.md + AGENTS.md + CHEATSHEET.md updates** — the
-   3 merged umbrellas (housekeeping, baml-repair, openspec-triage) all
+   3 merged umbrellas (housekeeping, structured-output-repair, openspec-triage) all
    had "STATUS.md update" + "skill doc reference" + "PR merge" boxes
    marked DEFERRED. With PRs #209, #210, #211 all merged on main, those
    boxes are now ticked honestly in their respective `tasks.md` files.
@@ -69,10 +69,10 @@ folder with a `proposal.md`, `tasks.md`, and `specs/<capability>/spec.md`.
 **Umbrella 0** is this document (the meta-plan).
 
 Each umbrella:
-- Has a single domain focus (housekeeping, BAML, lakehouse, or spec/skill)
+- Has a single domain focus (housekeeping, Pydantic v2 Structured Output, lakehouse, or spec/skill)
 - Is PR-able independently in any order, BUT the recommended order
-  is housekeeping → BAML → triage → lakehouse (because the lakehouse
-  umbrella depends on the BAML project building green)
+  is housekeeping → Pydantic v2 Structured Output → triage → lakehouse (because the lakehouse
+  umbrella depends on the Pydantic v2 Structured Output project building green)
 - Ships 1 visible marimo demo + 1 mise task + 1 stub-to-real conversion
 - Uses 1+ subagents for parallel work
 - Closes 1 of the Stage 8 fresh-slate gaps + 1 of the convergence saga's
@@ -109,7 +109,7 @@ files, 1,801 untracked `.DS_Store` files, 2,000+ `__pycache__` dirs,
    `cian_mac*/` patterns (4 of 5 are already in `.gitignore`; verify
    `cian_mac*/` coverage)
 6. Consolidate the `_legacy` / `_archive` / `_cross` / `_shared`
-   directory-prefix conventions across the 6 BAML clusters
+   directory-prefix conventions across the 6 Pydantic v2 Structured Output clusters
 7. Recreate `agents/adk/tools/retro_capture.py` (the file disappeared
    mid-session and was never tracked) as a minimal stub re-exporting
    `MEDIA_LIBRARY` from `media_library.py`
@@ -133,66 +133,66 @@ files, 1,801 untracked `.DS_Store` files, 2,000+ `__pycache__` dirs,
 - C3: All 4 sub-asks pass `openspec validate --strict`
 - C6: 1 subagent runs the dirty-tree untrack + 1 subagent runs the root-file moves
 
-## 3. Umbrella 2 — `2026-10-30-biep-tertiary-baml-repair-v1`
+## 3. Umbrella 2 — `2026-10-30-biep-tertiary-structured-repair-v1`
 
 ### Domain
 
-**BAML full repair** + **schema-naming convergence**. The 21 pre-existing
-BAML errors documented in F1 of `2026-10-10-media-intel-and-curriculum-hydration-v1`
-are out of scope for that change but block every other BAML consumer.
+**Pydantic v2 Structured Output full repair** + **schema-naming convergence**. The 21 pre-existing
+Pydantic v2 Structured Output errors documented in F1 of `2026-10-10-media-intel-and-curriculum-hydration-v1`
+are out of scope for that change but block every other Pydantic v2 Structured Output consumer.
 The Stage 8 handoff's Gap 1 (schema-naming convergence) and Gap 3
 (parser workaround) are also closed here.
 
 ### What this umbrella ships
 
-1. The 21 pre-existing BAML errors → 0 (file-by-file repair; the 4
+1. The 21 pre-existing Pydantic v2 Structured Output errors → 0 (file-by-file repair; the 4
    duplicate class/function defs collapse to canonical, the 3 module_handbook
    collisions resolve, the enum-as-class pattern converts to UpperCamelCase
-   enums, the 8 university_extraction.baml cascades re-parse, the
-   teacher_extraction.baml:17 error is inspected and fixed)
-2. The 3 parser-quirk contracts (`extract_syllabus_diagram.baml`,
-   `extract_design_pattern.baml`, `gameplay_descriptor.baml`) convert to
+   enums, the 8 university_extraction.py cascades re-parse, the
+   teacher_extraction.py:17 error is inspected and fixed)
+2. The 3 parser-quirk contracts (`extract_syllabus_diagram.py`,
+   `extract_design_pattern.py`, `gameplay_descriptor.py`) convert to
    single-line `@description("...")` style
-3. The `scripts/lint_baml_frontmatter.py` CI lint that prevents the
+3. The `scripts/lint_structured_frontmatter.py` CI lint that prevents the
    multi-line regression
-4. The `baml_src/_shared/dltq_naming.py::to_dlq_table_name(quadrant, table)`
+4. The `schemas_src/_shared/dltq_naming.py::to_dlq_table_name(quadrant, table)`
    helper that converges the 3 conflicting naming conventions
 5. The deprecation alias shim for the legacy `ducklake_<x>` and
    `oideachais_<x>` patterns (6-month grace period per Stage 8)
 6. The 4 wiring points (per the Stage 8 handoff): `agents/agent_registry.py:AGENT_REGISTRY`,
    `cocoindex_flows/media/{gaeilge,cymraeg,...}/asset_index.py`,
    `dlt_sources/destinations/_common.py:DUCKLAKE_NAMESPACE`,
-   `baml_src/_shared/dltq_naming.py` itself
-7. The `notebooks/dashboards/baml_build_status.py` marimo (visibility)
+   `schemas_src/_shared/dltq_naming.py` itself
+7. The `notebooks/dashboards/structured_build_status.py` marimo (visibility)
 
 ### Files touched
 
-- `baml_src/british_isles/ireland/education/teacher/teacher_extraction.baml` (1 error)
-- `baml_src/british_isles/ireland/tertiary/module_handbook.baml` (3 errors, resolve to canonical)
-- `baml_src/british_isles/ireland/tertiary/past_paper.baml` (2 errors, delete duplicate)
-- `baml_src/british_isles/ireland/education/_legacy/pdfs/leaving_cert_past_paper.baml` (2 errors, delete)
-- `baml_src/british_isles/ireland/tertiary/university_extraction.baml` (8 cascading errors, repair)
-- `baml_src/british_isles/ireland/tertiary/reading_list.baml` (1 error)
-- `baml_src/british_isles/ireland/education/stages/tertiary.baml` (1 error)
-- `baml_src/british_isles/ireland/education/student/jc_workflows.baml` (2 errors, parser quirk)
-- `baml_src/british_isles/_shared/lc_extraction_template.baml:581` (1 warning, enum string)
+- `schemas_src/british_isles/ireland/education/teacher/teacher_extraction.py` (1 error)
+- `schemas_src/british_isles/ireland/tertiary/module_handbook.py` (3 errors, resolve to canonical)
+- `schemas_src/british_isles/ireland/tertiary/past_paper.py` (2 errors, delete duplicate)
+- `schemas_src/british_isles/ireland/education/_legacy/pdfs/leaving_cert_past_paper.py` (2 errors, delete)
+- `schemas_src/british_isles/ireland/tertiary/university_extraction.py` (8 cascading errors, repair)
+- `schemas_src/british_isles/ireland/tertiary/reading_list.py` (1 error)
+- `schemas_src/british_isles/ireland/education/stages/tertiary.py` (1 error)
+- `schemas_src/british_isles/ireland/education/student/jc_workflows.py` (2 errors, parser quirk)
+- `schemas_src/british_isles/_shared/lc_extraction_template.py:581` (1 warning, enum string)
 - 5 files with the `class X { earth string; air string; ... }` enum-as-class pattern
-  (likely `animation_descriptor.baml`, `comic_descriptor.baml`,
-  `prose_descriptor.baml`, `gameplay_descriptor.baml`, `reading_list.baml`)
-- `scripts/lint_baml_frontmatter.py` (new)
-- `baml_src/_shared/dltq_naming.py` (new)
+  (likely `animation_descriptor.py`, `comic_descriptor.py`,
+  `prose_descriptor.py`, `gameplay_descriptor.py`, `reading_list.py`)
+- `scripts/lint_structured_frontmatter.py` (new)
+- `schemas_src/_shared/dltq_naming.py` (new)
 - `agents/agent_registry.py` (call site, 13 entries)
 - `cocoindex_flows/media/{gaeilge,cymraeg,...}/asset_index.py` (call site, 6 entries)
 - `dlt_sources/destinations/_common.py` (call site, 1 entry)
-- `notebooks/dashboards/baml_build_status.py` (new)
-- `mise.toml` (add `core:baml:status` + wire `lint_baml_frontmatter.py` into `core:lint`)
+- `notebooks/dashboards/structured_build_status.py` (new)
+- `mise.toml` (add `core:structured-output:status` + wire `lint_structured_frontmatter.py` into `core:lint`)
 
 ### Cross-cutting tie-off
 
-- C1: `baml-cli generate` exits 0 + the lint blocks future regressions
-- C2: `.agents/skills/baml/SKILL.md` updates the "21 pre-existing errors" table to "0"
+- C1: `schemas_src.cli generate` exits 0 + the lint blocks future regressions
+- C2: `.agents/skills/structured-output/SKILL.md` updates the "21 pre-existing errors" table to "0"
 - C3: `openspec validate --strict` passes
-- C6: 2 subagents run in parallel (1 for the file-by-file BAML repair, 1 for the dltq_naming helper + 4 call sites)
+- C6: 2 subagents run in parallel (1 for the file-by-file Pydantic v2 Structured Output repair, 1 for the dltq_naming helper + 4 call sites)
 
 ## 4. Umbrella 3 — `2026-10-30-lakehouse-bridge-bring-up-v1`
 
@@ -287,7 +287,7 @@ The 80 skills have 1 known conformance failure (per `_tmp_lint.sh`); the
 ## 6. Cross-cutting concerns (C1–C6, run in parallel)
 
 - **C1 — CI gate suite** — every PR runs the 4 new validation gates:
-  `core:housekeeping:status`, `baml-cli generate`, `core:lakehouse:health`,
+  `core:housekeeping:status`, `schemas_src.cli generate`, `core:lakehouse:health`,
   `openspec:status`. Add to `mise run core:lint` + the GitHub Actions workflow.
 - **C2 — Documentation update** — every PR that touches a quadrant's
   surface updates its `AGENTS.md` and the corresponding
@@ -296,7 +296,7 @@ The 80 skills have 1 known conformance failure (per `_tmp_lint.sh`); the
   `openspec validate --strict` before merge. Mirrors the convergence saga's C2.
 - **C4 — Vis demo per umbrella** — 1 marimo notebook per umbrella
   (matches the convergence saga's C6 quality-of-life pattern). The 4
-  notebooks: `housekeeping_status`, `baml_build_status`, `lakehouse_health`,
+  notebooks: `housekeeping_status`, `structured_build_status`, `lakehouse_health`,
   `openspec_status`.
 - **C5 — DuckLake dev-first invariant** — every DLT pipeline must use
   the local DuckLake default + the `to_dlq_table_name` helper from
@@ -313,7 +313,7 @@ and is wired into the control panel):
 
 1. **`housekeeping_status.py`** — dirty-tree count, untracked `.DS_Store`
    count, `__pycache__` count, change backlog by progress bucket.
-2. **`baml_build_status.py`** — `baml-cli generate` exit code, error
+2. **`structured_build_status.py`** — `schemas_src.cli generate` exit code, error
    count (target 0), function/class counts.
 3. **`lakehouse_health.py`** — the 12 services with green/yellow/red
    status, the 4 DuckLake destinations.
@@ -324,10 +324,10 @@ and is wired into the control panel):
 
 | Risk | Mitigation | Rollback |
 |--|--|--|
-| `baml-cli generate` is broken across the BIEP tertiary surface | Umbrella 2 Group A repairs all 21 errors; lint prevents re-introduction | `git revert` Umbrella 2 PR; `baml-cli` returns to broken state (no worse than baseline) |
+| `schemas_src.cli generate` is broken across the BIEP tertiary surface | Umbrella 2 Group A repairs all 21 errors; lint prevents re-introduction | `git revert` Umbrella 2 PR; `schemas_src.cli` returns to broken state (no worse than baseline) |
 | OrbStack Docker daemon socket missing | Umbrella 3 Group A diagnoses + fixes; the bring-up scripts are already in place | `git revert` Umbrella 3 PR; lakehouse remains down (no worse than baseline) |
 | The 79-stalled-change triage is subjective | Use the 30/20/29 breakdown as the starting position; the operator can override per-change | `openspec unarchive <change>` for any change misclassified |
-| The 4 PRs conflict on shared files | Verified by file-path analysis: Umbrella 1 changes root files, Umbrella 2 changes BAML files, Umbrella 3 changes lakehouse compose + DLT destinations, Umbrella 4 archives openspec changes | Re-base the conflicting PRs |
+| The 4 PRs conflict on shared files | Verified by file-path analysis: Umbrella 1 changes root files, Umbrella 2 changes Pydantic v2 Structured Output files, Umbrella 3 changes lakehouse compose + DLT destinations, Umbrella 4 archives openspec changes | Re-base the conflicting PRs |
 | The new saga exceeds the 8-week estimate | Cut Umbrella 3 Group C (the schema-naming rollout) first; everything else is shippable independently | The other 3 umbrellas ship; the rollout is a follow-on |
 | 13 tracked `.DS_Store` files have already been untracked | The `git rm --cached` is a no-op; the lint still applies | N/A |
 
@@ -338,6 +338,6 @@ and is wired into the control panel):
 - V6 era plan (informs Umbrella 1 + 2): `openspec/plans/2026-09-01-cianfhoghlaim-nua-v6-era-v1.md`
 - Stage 8 handoff (informs Umbrella 2 + 3 + 4): `openspec/plans/2026-10-26-stage-8-fresh-slate-spec-handoff-v1.md`
 - Media-intel saga (this saga's predecessor): `openspec/plans/2026-10-10-tuatha-curriculum-media-saga-v1.md`
-- F1 entry (the 21 pre-existing BAML errors): `openspec/changes/2026-10-10-media-intel-and-curriculum-hydration-v1/tasks.md`
-- BAML Phase B TODO notes: `baml_src/AGENTS.md`, `cocoindex_flows/AGENTS.md`, `dlt_sources/AGENTS.md`
+- F1 entry (the 21 pre-existing Pydantic v2 Structured Output errors): `openspec/changes/2026-10-10-media-intel-and-curriculum-hydration-v1/tasks.md`
+- Pydantic v2 Structured Output Phase B TODO notes: `schemas_src/AGENTS.md`, `cocoindex_flows/AGENTS.md`, `dlt_sources/AGENTS.md`
 - `_tmp_lint.sh` (the existing skill conformance checker): `_tmp_lint.sh` (to be promoted to `scripts/lint_skills.sh` in Umbrella 1)

@@ -7,12 +7,12 @@ artefacts at ``data/bi_ep/syllabi_raw/uk_ncce/curriculum/`` + emits
 
   - 5 PDF rows  (3 learning graphs + 1 pedagogy + 1 curriculum journey)
   - 6 per-subject rows that point at the same 5 PDFs but tagged with
-    each priority subject (so the per-subject BAML extractors in
-    ``baml_extracts/learning_graph.baml`` can find their source).
+    each priority subject (so the per-subject Pydantic v2 extractors in
+    ``schemas_src/learning_graph.py`` can find their source).
 
 The canonical schema (per ``dlt_pipelines/_shared.py:OFFICIAL_DOC_COLUMNS``)
 is the same 12-tuple the other British Isles jurisdictions use, so
-downstream consumers (BAML extractors, Dagster assets, the BIEP v3
+downstream consumers (Pydantic v2 extractors, Dagster assets, the BIEP v3
 lakehouse) handle UK NCCE rows the same way as Ireland / England / etc.
 
 Run as a module to execute the full pipeline::
@@ -116,7 +116,7 @@ CURRICULUM_JOURNEY_BASENAME: str = "curriculum_journey_full_2024_2025.pdf"
 CURRICULUM_JOURNEY_PLACEHOLDER: str = "curriculum_journey_full_2024_2025.placeholder.json"
 
 #: The 6 priority subjects tagged against the NCCE artefacts so the
-#: per-subject BAML extractors can find their source.
+#: per-subject Pydantic v2 extractors can find their source.
 PRIORITY_SUBJECTS: tuple[str, ...] = (
     "computer_science",
     "mathematics",
@@ -218,7 +218,7 @@ def uk_ncce_learning_graphs_documents() -> Iterator[dict[str, Any]]:
         placeholder) + 6 per-subject rows = 11 rows total.
 
     The 6 per-subject rows tag the same PDFs against each of the 6
-    priority subjects so the per-subject BAML extractors
+    priority subjects so the per-subject Pydantic v2 extractors
     (``ExtractCSLearningGraph`` / ``ExtractMathsLearningGraph`` / ...) can
     find their source via the canonical ``(jurisdiction, subject)`` tuple.
     """
@@ -283,7 +283,7 @@ def uk_ncce_learning_graphs_documents() -> Iterator[dict[str, Any]]:
             )
 
     # The 6 per-subject rows — same source PDFs but tagged per priority subject.
-    # These rows let the per-subject BAML extractors (`ExtractCSLearningGraph`,
+    # These rows let the per-subject Pydantic v2 extractors (`ExtractCSLearningGraph`,
     # `ExtractMathsLearningGraph`, etc.) find their source via a simple
     # `(jurisdiction, subject)` lookup without needing to know which PDF
     # holds which subject.

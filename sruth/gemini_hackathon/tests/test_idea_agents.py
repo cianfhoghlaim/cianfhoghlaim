@@ -10,7 +10,7 @@
 * :class:`CurriculumChangeSensor` returns a list of :class:`ChangeEvent`.
 
 All tests use the :func:`mock_call_llm` fixture from
-:mod:`tests.conftest` — no live API calls, no live BAML extraction.
+:mod:`tests.conftest` — no live API calls, no live Pydantic v2 extraction.
 The :func:`tmp_themes_dir` fixture provides the palette fixtures.
 """
 

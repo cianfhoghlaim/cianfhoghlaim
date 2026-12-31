@@ -28,7 +28,7 @@ This document details the machine learning architecture for processing 8,000+ pa
 │  ├── Diagrams → ColPali → Visual embeddings                     │
 │  └── Tables → Granite-Docling → Structured extraction          │
 │  ↓                                                              │
-│  BAML Structured Extraction → Metadata + JSON                   │
+│  Pydantic v2 Structured Output Structured Extraction → Metadata + JSON                   │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
@@ -196,33 +196,36 @@ Standard semantic chunking fails around equations. Use **semantic double-pass me
 
 ---
 
-## 5. BAML Schema Enforcement
+## 5. Pydantic v2 Structured Output Schema Enforcement
 
 ### 5.1 Exam Paper Extraction Schema
 
-```baml
-class MathQuestion {
-  number: string
-  text: string @description("Full question in original language")
-  text_irish: string?
-  marks: int
-  topic: "Algebra" | "Geometry" | "Calculus" | "Statistics"
-  marking_criteria: MarkingCriterion[]
-  requires_diagram: bool
-}
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-function ExtractExamPaper(document: pdf) -> ParsedExam {
-  client "anthropic/claude-sonnet-4-20250514"
-  prompt #"
-    Extract all questions from this Leaving Certificate exam paper.
-    Identify marks, topics, and any diagrams required.
-    {{ document }}
-    {{ ctx.output_format }}
-  "#
-}
+# class MathQuestion {
+#   number: string
+#   text: string @description("Full question in original language")
+#   text_irish: string?
+#   marks: int
+#   topic: "Algebra" | "Geometry" | "Calculus" | "Statistics"
+#   marking_criteria: MarkingCriterion[]
+#   requires_diagram: bool
+# }
+# 
+# function ExtractExamPaper(document: pdf) -> ParsedExam {
+#   client "anthropic/claude-sonnet-4-20250514"
+#   prompt #"
+#     Extract all questions from this Leaving Certificate exam paper.
+#     Identify marks, topics, and any diagrams required.
+#     {{ document }}
+#     {{ ctx.output_format }}
+#   "#
+# }
 ```
 
-### 5.2 Benefits of BAML
+### 5.2 Benefits of Pydantic v2 Structured Output
 
 - Type-safe clients for Python and TypeScript
 - Compile-time verification of extraction schemas
@@ -316,7 +319,7 @@ with mlflow.start_run():
 │  ├── Diagrams → ColPali → Visual embeddings                     │
 │  └── Tables → Granite-Docling → Structured extraction          │
 │  ↓                                                              │
-│  BAML Structured Extraction → Metadata + JSON                   │
+│  Pydantic v2 Structured Output Structured Extraction → Metadata + JSON                   │
 └─────────────────────────────────────────────────────────────────┘
                               ↓
 ┌─────────────────────────────────────────────────────────────────┐
@@ -335,7 +338,7 @@ with mlflow.start_run():
 ┌─────────────────────────────────────────────────────────────────┐
 │                 GENERATION (Fine-tuned Model)                   │
 │  Qwen2.5-Math-7B fine-tuned via Unsloth on LC exam data        │
-│  BAML functions for step-by-step solutions, bilingual output   │
+│  Pydantic v2 Structured Output functions for step-by-step solutions, bilingual output   │
 │  Deployment: Modal (serverless) or vLLM (self-hosted)          │
 └─────────────────────────────────────────────────────────────────┘
 ```
@@ -345,8 +348,8 @@ with mlflow.start_run():
 ## 9. Rapid Prototyping Roadmap
 
 ### Days 1-3 (Foundation)
-- Set up BAML project with exam paper schemas
-- PDF extraction: PyMuPDF4LLM + BAML
+- Set up Pydantic v2 Structured Output project with exam paper schemas
+- PDF extraction: PyMuPDF4LLM + Pydantic v2 Structured Output
 - ChromaDB for initial vector storage
 - Streamlit chat interface
 - Single exam paper end-to-end demo
@@ -380,7 +383,7 @@ with mlflow.start_run():
 | Modal compute (with free credits) | $100-200 |
 | Qdrant Cloud (small tier) | $25 |
 | Storage (R2/S3) | $10-20 |
-| API calls (BAML extraction) | $50-100 |
+| API calls (Pydantic v2 Structured Output extraction) | $50-100 |
 
 ### Development Hardware (One-Time)
 

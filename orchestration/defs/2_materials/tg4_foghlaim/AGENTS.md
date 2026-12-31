@@ -32,7 +32,7 @@ mise run dagster:dev
 | `tg4_foghlaim_assets.py` | The 6 Dagster assets (2 ingestion + 1 download + 1 subtitle + 1 embedding + 1 audit) |
 | `dlt_sources/api_sources/tg4_player_shows.py` | The TG4 player catalog DLT source |
 | `dlt_sources/api_sources/foghlaim_lessons.py` | The Foghlaim lessons DLT source |
-| `baml_src/media/broadcast/tg4_classification.baml` | The 4 BAML fns |
+| `schemas_src/media/broadcast/tg4_classification.py` | The 4 Pydantic v2 + HF Transformers fns |
 | `cocoindex_flows/languages/tg4_foghlaim.py` | The v1 App |
 | `orchestration/defs/3_model_lifecycle/cocoindex_v1/tg4_foghlaim/defs.yaml` | The L3 Component |
 

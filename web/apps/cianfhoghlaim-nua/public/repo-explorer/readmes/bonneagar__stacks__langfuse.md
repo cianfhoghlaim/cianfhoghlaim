@@ -6,7 +6,7 @@ Langfuse is an open-source LLM observability platform that traces every LLM call
 
 ## Why This Matters for Kings' College Galway
 
-Every LLM call in this project flows through the LiteLLM gateway, which automatically traces to Langfuse. This means every BAML extraction run (10 functions across 50+ exam papers), every curriculum embedding generation, and every study asset image prompt gets a full trace with input/output/tokens/latency/cost. When a RAGAS evaluation flags a learning outcome extraction as low-faithfulness, the Langfuse trace shows exactly which model, which prompt, and which document produced the poor result. This audit trail is essential for an educational platform — every piece of generated content must be traceable back to its source syllabus and its LLM invocation.
+Every LLM call in this project flows through the LiteLLM gateway, which automatically traces to Langfuse. This means every Pydantic v2 + HF Transformers extraction run (10 functions across 50+ exam papers), every curriculum embedding generation, and every study asset image prompt gets a full trace with input/output/tokens/latency/cost. When a RAGAS evaluation flags a learning outcome extraction as low-faithfulness, the Langfuse trace shows exactly which model, which prompt, and which document produced the poor result. This audit trail is essential for an educational platform — every piece of generated content must be traceable back to its source syllabus and its LLM invocation.
 
 ## Key Features
 

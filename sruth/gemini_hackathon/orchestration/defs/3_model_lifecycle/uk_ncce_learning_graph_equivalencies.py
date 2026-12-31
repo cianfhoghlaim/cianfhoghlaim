@@ -11,7 +11,7 @@ For each of the 7 target jurisdictions (`ENGLAND`, `WALES`,
 
   1. Loads the corresponding NCCE source `LearningGraph` (produced by
      `uk_ncce_learning_graphs.<subject>_learning_graph` from Change A).
-  2. For every cell in the source graph, calls BAML
+  2. For every cell in the source graph, calls Pydantic v2
      `ExtractCellEquivalencies(source_cell, source_jurisdiction=UK_NCCE,
      target_jurisdictions=[<target>])`.
   3. Materialises a `LearningGraphCrossReference` to:
@@ -29,7 +29,7 @@ Example:
     uk_ncce_computer_science_england_equivalencies
 
 The ``_subject_slug`` and ``_jurisdiction_slug`` use snake_case
-conventions matching the BAML `Jurisdiction` + `PrioritySubject` enums.
+conventions matching the Pydantic v2 `Jurisdiction` + `PrioritySubject` enums.
 
 Sister module: `learning_graph_equivalency_graph.py` owns the
 aggregation step that builds the unified cross-walk graph from the
@@ -302,7 +302,7 @@ def _persist(
 
 
 # ---------------------------------------------------------------------------
-# BAML wrapper (graceful fallback to a deterministic stub)
+# Pydantic v2 wrapper (graceful fallback to a deterministic stub)
 # ---------------------------------------------------------------------------
 
 
@@ -311,15 +311,15 @@ def _call_extract_cell_equivalencies(
     *,
     target_jurisdiction: str,
 ) -> dict[str, Any] | None:
-    """Call BAML `ExtractCellEquivalencies` for one target jurisdiction.
+    """Call Pydantic v2 `ExtractCellEquivalencies` for one target jurisdiction.
 
-    Falls back to a deterministic stub when `baml_client` is missing —
+    Falls back to a deterministic stub when `structured_client` is missing —
     the canonical 12-curve stub returns a confidence-weighted placeholder
     so the dev SQLite + Firestore schema stay valid.
     """
     try:
-        from baml_client import b  # type: ignore[import-not-found]
-        from baml_client.types import (  # type: ignore[import-not-found]
+        from schemas_src import extractors as b  # type: ignore[import-not-found]
+        from schemas_src.types import (  # type: ignore[import-not-found]
             CellEquivalent,
             Jurisdiction,
             LearningGraphCell,
@@ -354,7 +354,7 @@ def _call_extract_cell_equivalencies(
             "notes": "stub: identity equivalence for offline dev",
         }
     except Exception as exc:
-        logger.warning("_call_extract_cell_equivalencies: BAML call failed: %s", exc)
+        logger.warning("_call_extract_cell_equivalencies: Pydantic v2 call failed: %s", exc)
         return None
 
 

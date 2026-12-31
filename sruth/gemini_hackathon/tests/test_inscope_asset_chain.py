@@ -1,12 +1,12 @@
-"""tests/test_inscope_asset_chain.py — verify the BAML → certificate → A2UI chain.
+"""tests/test_inscope_asset_chain.py — verify the Pydantic v2 → certificate → A2UI chain.
 
 Per `docs/SUBMISSION_SCOPE.md` + the `2026-08-31-submission-scope-realignment-v1`
 openspec change, the headline demo flow is:
 
-  BAML Extract<Subject>Syllabus → CertificatePipeline.run() → PNG bytes → A2UI surface
+  Pydantic v2 Extract<Subject>Syllabus → CertificatePipeline.run() → PNG bytes → A2UI surface
 
 This test verifies that the chain produces non-empty output even when the
-BAML client / certificate pipeline / etc. are stubbed.
+Pydantic v2 client / certificate pipeline / etc. are stubbed.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ class _FakeToolContext:
         self.state: dict = {"citations": [], "a2ui_raw_events": []}
 
 
-def _stub_baml_extraction() -> dict:
+def _stub_structured_extraction() -> dict:
     return {
         "_stub": True,
         "subject": "mathematics",

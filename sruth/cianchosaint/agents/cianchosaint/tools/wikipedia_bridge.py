@@ -63,8 +63,8 @@ async def wikipedia_bridge(
             multilingual_Wikipedia surface in Axis E).
 
     Returns:
-        A `WikipediaArchives` dict (per the BAML schema in
-        `baml_src/cianchosaint/politics/politician_extraction.baml`):
+        A `WikipediaArchives` dict (per the Pydantic v2 schema in
+        `schemas_src/cianchosaint/politics/politician_extraction.py`):
         - wikipedia_archives_id
         - subject_canonical_name
         - wikidata_qid

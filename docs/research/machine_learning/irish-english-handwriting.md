@@ -118,7 +118,7 @@ def train_vlm(dataset_path: str):
     )
 ```
 
-**BAML** integrates for structured extraction post-recognition, providing type-safe schema-aligned parsing with retry policies and VSCode playground for prompt testing.
+**Pydantic v2 Structured Output** integrates for structured extraction post-recognition, providing type-safe schema-aligned parsing with retry policies and VSCode playground for prompt testing.
 
 ## Dataset creation requires PAGE XML with JSON conversion for training
 

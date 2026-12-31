@@ -25,14 +25,14 @@ Each asset:
   2. Mirrors the artefact to ``data/bi_ep/extracted_syllabi.sqlite`` (via sqlite3)
   3. Emits the canonical ``AssetMaterialization`` metadata (``row_count``, ``sha256``)
 
-The actual BAML extraction is delegated to the canonical 9 functions in
-``baml_extracts/learning_graph.baml`` via the generated ``baml_client``
-package. When the BAML client isn't installed (offline dev), the modules
+The actual Pydantic v2 extraction is delegated to the canonical 9 functions in
+``schemas_src/learning_graph.py`` via the generated ``structured_client``
+package. When the Pydantic v2 client isn't installed (offline dev), the modules
 degrade to writing a placeholder JSON with the row schema so the asset
 still runs cleanly.
 
 Idempotency: every asset is a pure function of its PDF input + the
-BAML client configuration; running twice produces the same output
+Pydantic v2 client configuration; running twice produces the same output
 (verified by sha256 metadata). The sibling sensor
 ``sensors/uk_ncce_pdf_sensor.py`` fires when a new PDF lands in
 ``data/bi_ep/syllabi_raw/uk_ncce/curriculum/`` and triggers the
@@ -214,7 +214,7 @@ def _build_pdf_asset_payload(
     subject: str | None,
     year_level: int | None,
 ) -> dict[str, Any]:
-    """Build the deterministic payload for one PDF asset (degrades without BAML)."""
+    """Build the deterministic payload for one PDF asset (degrades without Pydantic v2)."""
     pdf_path = SYLLABI_RAW_ROOT / basename
     sha256 = _sha256_file(pdf_path)
     payload: dict[str, Any] = {
@@ -226,16 +226,16 @@ def _build_pdf_asset_payload(
         "year_level": year_level,
         "source_pdf": str(pdf_path),
         "source_sha256": sha256,
-        "extracted_via": "baml_extracts.learning_graph" if _baml_available() else "stub",
+        "extracted_via": "schemas_src.learning_graph" if _structured_available() else "stub",
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
     return payload
 
 
-def _baml_available() -> bool:
-    """True when the generated baml_client package is importable."""
+def _structured_available() -> bool:
+    """True when the generated structured_client package is importable."""
     try:
-        from baml_client import baml_client as _bc  # type: ignore[import-not-found]
+        from schemas_src import extractors as _bc  # type: ignore[import-not-found]
 
         return True
     except ImportError:
@@ -259,7 +259,7 @@ def _build_per_subject_payload(
         "source_pdf": str(showcase_pdf),
         "source_sha256": _sha256_file(showcase_pdf),
         "extracted_via": function_name,
-        "extracted_via_backend": "baml_extracts.learning_graph" if _baml_available() else "stub",
+        "extracted_via_backend": "schemas_src.learning_graph" if _structured_available() else "stub",
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
     return payload

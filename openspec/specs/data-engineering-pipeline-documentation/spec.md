@@ -2,22 +2,22 @@
 
 ## Purpose
 
-`data-engineering-pipeline-documentation` is a capability of the Cianfhoghlaim platform. This document is the canonical capability spec; the corresponding source code lives at `cianfhoghlaim/STATUS.md`, `cianfhoghlaim/REFACTORING.md`, the per-area READMEs in `cianfhoghlaim/{dlt_sources,cocoindex_flows,dagster_defs}/`, `baml_src/README.md`, the agent READMEs in `cianfhoghlaim/agents/{adk,agno}/README.md`, and the end-to-end stack overview at `docs/06-infrastructure/leabharlann-stack-overview.md`. See `docs/00_index.md` for the quadrant map and `docs/00-core/CLAUDE.md` for the project identity.
+`data-engineering-pipeline-documentation` is a capability of the Cianfhoghlaim platform. This document is the canonical capability spec; the corresponding source code lives at `cianfhoghlaim/STATUS.md`, `cianfhoghlaim/REFACTORING.md`, the per-area READMEs in `cianfhoghlaim/{dlt_sources,cocoindex_flows,dagster_defs}/`, `schemas_src/README.md`, the agent READMEs in `cianfhoghlaim/agents/{adk,agno}/README.md`, and the end-to-end stack overview at `docs/06-infrastructure/leabharlann-stack-overview.md`. See `docs/00_index.md` for the quadrant map and `docs/00-core/CLAUDE.md` for the project identity.
 
-Single source of truth for the British Isles education data-engineering pipeline state, plus per-area READMEs that demystify the Lakehouse + Infisical + Locket + Komodo + Dagster + BAML + CocoIndex + Cognee + FalkorDB + Graphiti + LanceDB stack.
+Single source of truth for the British Isles education data-engineering pipeline state, plus per-area READMEs that demystify the Lakehouse + Infisical + Locket + Komodo + Dagster + Pydantic v2 Structured Output + CocoIndex + Cognee + FalkorDB + Graphiti + LanceDB stack.
 ## Requirements
 ### Requirement: STATUS.md is the single source of truth
 The system SHALL maintain `cianfhoghlaim/STATUS.md` as a single source of truth for the British Isles data-engineering pipeline state.
 
-#### Scenario: BAML × dlt × Dagster × CocoIndex matrix
+#### Scenario: Pydantic v2 Structured Output × dlt × Dagster × CocoIndex matrix
 - **GIVEN** a user reads `cianfhoghlaim/STATUS.md`
-- **WHEN** they look up the row for `baml_src/primary.baml`
+- **WHEN** they look up the row for `schemas_src/primary.py`
 - **THEN** the row SHALL list the matching dlt source file (e.g. `cianfhoghlaim/dlt_sources/ireland/primary.py`), the matching Dagster asset, the matching CocoIndex flow (v0 or v1), and the matching Cognee cognify pass
 
 #### Scenario: Per-nation × per-cycle coverage
 - **GIVEN** a user reads `cianfhoghlaim/STATUS.md`
 - **WHEN** they look up the row for `England × Key Stage 4`
-- **THEN** the row SHALL list the dlt source file, the BAML extractor (if any), the Dagster asset, and the embedding/cognify status
+- **THEN** the row SHALL list the dlt source file, the Pydantic v2 Structured Output extractor (if any), the Dagster asset, and the embedding/cognify status
 
 #### Scenario: CocoIndex v0 vs v1 status
 - **GIVEN** a user reads `cianfhoghlaim/STATUS.md`
@@ -33,10 +33,10 @@ The system SHALL maintain `cianfhoghlaim/REFACTORING.md` as a refactor backlog w
 - **THEN** the item SHALL have a `Status` field of `done`, `in_progress`, or `backlog`
 - **AND** the item SHALL link to a tracking openspec change (where applicable)
 
-#### Scenario: BAML-without-dlt gap
+#### Scenario: Pydantic v2 Structured Output-without-dlt gap
 - **GIVEN** a user reads `cianfhoghlaim/REFACTORING.md`
-- **WHEN** they look up the BAML-without-dlt gap
-- **THEN** the row SHALL list the 4+ BAML functions defined in `baml_src/` but not invoked from any dlt `extraction_metadata` resource
+- **WHEN** they look up the Pydantic v2 Structured Output-without-dlt gap
+- **THEN** the row SHALL list the 4+ Pydantic v2 Structured Output functions defined in `schemas_src/` but not invoked from any dlt `extraction_metadata` resource
 - **AND** the row SHALL link to the queued openspec change for Feature 1
 
 ### Requirement: Per-area READMEs
@@ -45,7 +45,7 @@ The system SHALL maintain READMEs in each pipeline area, mapping source code to 
 #### Scenario: dlt source README
 - **GIVEN** a user reads `cianfhoghlaim/dlt_sources/uk/README.md`
 - **WHEN** they look up `Northern Ireland × Key Stage 3`
-- **THEN** the row SHALL list the dlt source filename, the BAML extractor (if any), the Dagster asset, the Cognee cognify pass (if any), and the source URL
+- **THEN** the row SHALL list the dlt source filename, the Pydantic v2 Structured Output extractor (if any), the Dagster asset, the Cognee cognify pass (if any), and the source URL
 
 #### Scenario: CocoIndex flow README
 - **GIVEN** a user reads `cianfhoghlaim/cocoindex_flows/README.md`
@@ -55,11 +55,11 @@ The system SHALL maintain READMEs in each pipeline area, mapping source code to 
 #### Scenario: Dagster asset catalogue
 - **GIVEN** a user reads `cianfhoghlaim/dagster_defs/assets/README.md`
 - **WHEN** they look up the `leabharlann_assets` module
-- **THEN** the row SHALL list the 7 assets, their group name (`leabharlann_ingestion`), their compute kinds (`dlt` × 3, `baml` × 1, `embedding` × 3), and their partition definitions
+- **THEN** the row SHALL list the 7 assets, their group name (`leabharlann_ingestion`), their compute kinds (`dlt` × 3, `structured-output` × 1, `embedding` × 3), and their partition definitions
 
-#### Scenario: BAML schema catalogue
-- **GIVEN** a user reads `baml_src/README.md`
-- **WHEN** they look up `baml_src/author_archive.baml`
+#### Scenario: Pydantic v2 Structured Output schema catalogue
+- **GIVEN** a user reads `schemas_src/README.md`
+- **WHEN** they look up `schemas_src/author_archive.py`
 - **THEN** the row SHALL list the 12 classes, the 4 extraction functions, the consumer pipelines, and the test coverage
 
 ### Requirement: Agent surface READMEs
@@ -81,15 +81,15 @@ The system SHALL maintain `docs/06-infrastructure/leabharlann-stack-overview.md`
 #### Scenario: How a leabharlann PDF flows
 - **GIVEN** a user reads `docs/06-infrastructure/leabharlann-stack-overview.md`
 - **WHEN** they read the "How a leabharlann PDF flows through the stack" section
-- **THEN** the section SHALL describe the 5 stages: (1) Komodo + Infisical + Locket secret injection, (2) dlt filesystem scan with SHA-256 dedup, (3) BAML structured extraction, (4) CocoIndex v1 incremental embedding to LanceDB, (5) Cognee cognify + FalkorDB + Graphiti cross-archive knowledge graph
+- **THEN** the section SHALL describe the 5 stages: (1) Komodo + Infisical + Locket secret injection, (2) dlt filesystem scan with SHA-256 dedup, (3) Pydantic v2 Structured Output structured extraction, (4) CocoIndex v1 incremental embedding to LanceDB, (5) Cognee cognify + FalkorDB + Graphiti cross-archive knowledge graph
 
 #### Scenario: Stack layer diagram
 - **GIVEN** a user reads `docs/06-infrastructure/leabharlann-stack-overview.md`
 - **WHEN** they look at the stack diagram
-- **THEN** the diagram SHALL label the 4 layers (source trees, control plane, storage, machine learning) and the 5 integration points (dlt, BAML, CocoIndex, Cognee, LanceDB)
+- **THEN** the diagram SHALL label the 4 layers (source trees, control plane, storage, machine learning) and the 5 integration points (dlt, Pydantic v2 Structured Output, CocoIndex, Cognee, LanceDB)
 
 ### Requirement: Canonical spec SHALL list 9 files
-The system SHALL maintain the 9 documentation files listed in the canonical `data-engineering-pipeline-documentation` spec: `cianfhoghlaim/STATUS.md`, `cianfhoghlaim/REFACTORING.md`, `cianfhoghlaim/dlt_sources/uk/README.md`, `cianfhoghlaim/dlt_sources/ireland/README.md`, `cianfhoghlaim/cocoindex_flows/README.md`, `cianfhoghlaim/dagster_defs/assets/README.md`, `baml_src/README.md`, `cianfhoghlaim/agents/{adk,agno}/README.md`, and `docs/06-infrastructure/leabharlann-stack-overview.md`.
+The system SHALL maintain the 9 documentation files listed in the canonical `data-engineering-pipeline-documentation` spec: `cianfhoghlaim/STATUS.md`, `cianfhoghlaim/REFACTORING.md`, `cianfhoghlaim/dlt_sources/uk/README.md`, `cianfhoghlaim/dlt_sources/ireland/README.md`, `cianfhoghlaim/cocoindex_flows/README.md`, `cianfhoghlaim/dagster_defs/assets/README.md`, `schemas_src/README.md`, `cianfhoghlaim/agents/{adk,agno}/README.md`, and `docs/06-infrastructure/leabharlann-stack-overview.md`.
 
 #### Scenario: All 9 files exist
 - **GIVEN** a user checks the documentation surface
@@ -102,7 +102,7 @@ The data engineering pipeline documentation capability MUST be discoverable via 
 
 #### Scenario: Agent finds the documentation router
 
-- **WHEN** an agent searches for "STATUS.md", "REFACTORING.md", "BAML × dlt × Dagster matrix", or "pipeline status"
+- **WHEN** an agent searches for "STATUS.md", "REFACTORING.md", "Pydantic v2 Structured Output × dlt × Dagster matrix", or "pipeline status"
 - **THEN** the loader matches `.agents/skills/data-engineering-pipeline-documentation/SKILL.md`
 - **AND** the skill points at the canonical docs without duplicating their content
 
@@ -136,9 +136,9 @@ The system SHALL add 3 entries to `STATUS.md` + 3 entries to
    the registry; 96 Pydantic duplicates removed."
 
 2. `centralized-schema-registry` — `STATUS.md` entry:
-   "BAML TypeScript codegen activated (`baml_client_ts/`); 96
-   hand-written Pydantic duplicates replaced with BAML-generated
-   types; bi-ep.gen.ts rewritten from BAML TS (was 671 LOC of
+   "Pydantic v2 Structured Output TypeScript codegen activated (`schemas_src_ts/`); 96
+   hand-written Pydantic duplicates replaced with Pydantic v2 Structured Output-generated
+   types; bi-ep.gen.ts rewritten from Pydantic v2 Structured Output TS (was 671 LOC of
    DuckDB-introspection-derived Zod); `notebooks/_shared/schema.py`
    exposes `schema_introspect()` for every BIEP table."
 

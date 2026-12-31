@@ -46,7 +46,7 @@ def _intent_selector(mo):
     intent_picker = mo.ui.dropdown(
         options={
             "Architecture & Cross-Jurisdiction Mapping": "architecture",
-            "BAML Syllabus Extraction & OCR": "extraction",
+            "Pydantic v2 Syllabus Extraction & OCR": "extraction",
             "High-Fan-Out Metadata Classification": "fanout",
             "Air-Gapped Stedding Vault Query": "vault",
         },
@@ -61,7 +61,7 @@ def _intent_selector(mo):
 def _routing_preview(intent_picker, mo):
     routes = {
         "architecture": ("Gemini 4 Carbon (pro)", "curriculum_comparison_agent", "orpc.curriculum.equivalencyGraph"),
-        "extraction": ("Gemini 4 Neon (flash)", "curriculum_specialist_agent", "orpc.baml.extractSyllabus"),
+        "extraction": ("Gemini 4 Neon (flash)", "curriculum_specialist_agent", "orpc.py.extractSyllabus"),
         "fanout": ("Gemini 4 Hydrogen (flash_lite)", "corpus_classifier_agent", "orpc.corpus.batchTag"),
         "vault": ("Local Unsloth Gemma 4 (:8888)", "zero_egress_vault_agent", "local.mcp.vaultRecall"),
     }

@@ -105,7 +105,7 @@ The backbone of the system is a large multimodal model (LMM) capable of "Deep Re
 
 * **Input Processing:** The model ingests the PDF specifications of the Leaving Cert Physics and Chemistry syllabi. Its massive context window (128k tokens) allows it to hold the entire syllabus in memory, understanding the relationships between different experiments (e.g., how the concept of moles in Strand 1 relates to titrations in Strand 3).  
 * **Semantic Extraction:** The model identifies keywords ("verify", "measure", "titration", "rate of reaction") to classify the activity. It parses the procedural text of the syllabus (e.g., "measure the extension of a spring for different loads") into structured data.  
-* **Structured Output with BAML:** Using **BAML (Boundary Abstract Model Language)**, the model extracts the experiment parameters into a strict, type-safe JSON schema. This addresses the "hallucination" problem common in LLMs. Instead of generating unstructured text, the model produces a validated object:  
+* **Structured Output with Pydantic v2 + HF Transformers:** Using **Pydantic v2 + HF Transformers (Boundary Abstract Model Language)**, the model extracts the experiment parameters into a strict, type-safe JSON schema. This addresses the "hallucination" problem common in LLMs. Instead of generating unstructured text, the model produces a validated object:  
   JSON  
   {  
     "experiment\_id": "LC\_PHYS\_HookesLaw",  
@@ -120,7 +120,7 @@ The backbone of the system is a large multimodal model (LMM) capable of "Deep Re
 The **Agno framework** coordinates a hierarchy of specialized agents, each responsible for a specific domain of the simulation generation.
 
 * **Agent 1: The Pedagogical Architect (The Overseer)**  
-  * **Role:** Analyzes the syllabus learning outcomes and the BAML output.  
+  * **Role:** Analyzes the syllabus learning outcomes and the Pydantic v2 + HF Transformers output.  
   * **Task:** Determines *what* needs to be visualized to meet the educational standard. For a pendulum, it decides that the angle $\\theta$, length $L$, and period $T$ must be displayed, and that a graph of $T^2$ vs $L$ is required for the analysis.  
   * **Output:** An "Instruction Manifest" that dictates the scene composition and interaction logic.  
 * **Agent 2: The Simulation Engineer (The Coder)**  
@@ -148,7 +148,7 @@ The Pedagogical Architect parses the Physics Syllabus and identifies the key mat
 * **Variables:** Length ($L$) is the independent variable, Period ($T$) is the dependent variable.  
 * **Constraint:** The experiment requires a "small angle of swing" ($\\theta \< 5^\\circ$) for the simple harmonic motion approximation to hold true.
 
-It produces the following **BAML-compliant JSON**:
+It produces the following **Pydantic v2 + HF Transformers-compliant JSON**:
 
 JSON
 
@@ -336,14 +336,14 @@ Titration involves the gradual addition of a liquid (titrant) to another (analyt
 
 To realize this pipeline, specific technical components from the "Reverse Engineering" document are repurposed and adapted for "Forward Engineering."
 
-### **6.1 BAML for Curriculum Parsing**
+### **6.1 Pydantic v2 + HF Transformers for Curriculum Parsing**
 
-**BAML (Boundary Abstract Model Language)** is essential for ensuring the LLM extracts experiment details correctly. Without a strict schema, an LLM might hallucinate non-existent chemicals or physically impossible steps. BAML enforces a typed structure on the output.  
-**Example BAML Schema for Experiment Extraction:**
+**Pydantic v2 + HF Transformers (Boundary Abstract Model Language)** is essential for ensuring the LLM extracts experiment details correctly. Without a strict schema, an LLM might hallucinate non-existent chemicals or physically impossible steps. Pydantic v2 + HF Transformers enforces a typed structure on the output.  
+**Example Pydantic v2 + HF Transformers Schema for Experiment Extraction:**
 
 TypeScript
 
-// BAML Schema Definition  
+// Pydantic v2 + HF Transformers Schema Definition  
 class ExperimentStep {  
   step\_number: int;  
   action: string; // e.g., "Add", "Measure", "Heat"  
@@ -361,7 +361,7 @@ class ScienceExperiment {
 }
 
 function ExtractExperiment(text: string) \-\> ScienceExperiment {  
-  // The LLM prompt logic is handled here by the BAML compiler  
+  // The LLM prompt logic is handled here by the Pydantic v2 + HF Transformers compiler  
   // ensuring the output strictly matches the ScienceExperiment class structure.  
 }
 

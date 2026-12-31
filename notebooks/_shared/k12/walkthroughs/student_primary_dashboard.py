@@ -5,7 +5,7 @@ Pulls from the Primary DLT source at `dlt_sources/british_isles/ireland/primary/
 
 Reference surfaces:
 - dlt_sources/british_isles/ireland/primary/
-- baml_src/british_isles/ireland/k12/primary_curriculum_extraction.baml
+- schemas_src/british_isles/ireland/k12/primary_curriculum_extraction.py
 
 Run with:
     uv run marimo edit notebooks/_shared/k12/walkthroughs/student_primary_dashboard.py
@@ -60,7 +60,7 @@ def _render() -> None:
         ### Reference surfaces
 
         - `dlt_sources/british_isles/ireland/primary/`
-        - `baml_src/british_isles/ireland/k12/primary_curriculum_extraction.baml`
+        - `schemas_src/british_isles/ireland/k12/primary_curriculum_extraction.py`
         - `agents/meaisinfhoghlaim/educational/teachers/agents.py:lesson_planner` (consumes)
         """
     )

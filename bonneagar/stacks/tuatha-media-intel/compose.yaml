@@ -41,24 +41,23 @@ services:
         wait
       "
 
-  # The BAML codegen sidecar — regenerates baml_client/ from .baml sources.
-  baml-codegen:
-    image: docker.io/cianfhoghlaim/baml-codegen:0.200.0
+  # The schema codegen sidecar — regenerates JSON Schema / Zod v4 contracts from schemas_src/.
+  schema-codegen:
+    image: docker.io/cianfhoghlaim/schema-codegen:1.0.0
     restart: on-failure
     volumes:
       - ${TUATHA_MONOREPO_ROOT}:/monorepo:ro
-      - baml_generated:/monorepo/baml_client
+      - schemas_generated:/monorepo/web/packages/contracts/src/generated
     environment:
       TUATHA_MONOREPO_ROOT: /monorepo
-      BAML_LICENSE_KEY: ${BAML_LICENSE_KEY}
     labels:
       pangolin.cianfhoghlaim.ie/stack: tuatha-media-intel
-      pangolin.cianfhoghlaim.ie/component: baml-codegen
+      pangolin.cianfhoghlaim.ie/component: schema-codegen
       pangolin.cianfhoghlaim.ie/visibility: internal
       pangolin.cianfhoghlaim.ie/criticality: low
       pangolin.cianfhoghlaim.ie/owner: tuatha
       pangolin.cianfhoghlaim.ie/version: v1
-    command: bash -c "while true; do baml-cli generate; sleep 300; done"
+    command: bash -c "while true; do bun run /monorepo/scripts/schema-codegen/index.ts --step 1; sleep 300; done"
 
   # The RAGAS evaluator — runs nightly quality checks + logs to MLflow.
   ragas-evaluator:
@@ -100,4 +99,4 @@ services:
 volumes:
   cocoindex_state:
   tuatha_lance_data:
-  baml_generated:
+  schemas_generated:

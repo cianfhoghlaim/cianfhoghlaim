@@ -118,7 +118,7 @@ run = "openspec view"
 
 [tasks."cianchosaint:provider:health-check"]
 description = "Ping the 4-tier provider chain (Unsloth Studio / LiteLLM / MiniMax / Gemini) + report health table"
-run = "python3 -m baml_src._shared.provider_router.health_check"
+run = "python3 -m schemas_src._shared.provider_router.health_check"
 
 
 # ---------------------------------------------------------------------------
@@ -127,15 +127,15 @@ run = "python3 -m baml_src._shared.provider_router.health_check"
 
 [tasks."cianchosaint:browser-tool:health-check"]
 description = "Ping BrowserToolRouter (Crawl4AI / Stagehand / Firecrawl / BrowserBase) + report health table"
-run = "python3 -m baml_src._shared.browser_tool_router.health_check"
+run = "python3 -m schemas_src._shared.browser_tool_router.health_check"
 
 [tasks."cianchosaint:crawl4ai:smoke"]
 description = "Crawl4AI smoke test (verifies the open-source browser tool is reachable)"
-run = "python3 -m baml_src._shared.browser_tool_router.smoke_test crawl4ai"
+run = "python3 -m schemas_src._shared.browser_tool_router.smoke_test crawl4ai"
 
 [tasks."cianchosaint:stagehand:smoke"]
 description = "Stagehand smoke test (verifies the browser automation tool is reachable)"
-run = "python3 -m baml_src._shared.browser_tool_router.smoke_test stagehand"
+run = "python3 -m schemas_src._shared.browser_tool_router.smoke_test stagehand"
 
 
 # ---------------------------------------------------------------------------
@@ -254,7 +254,7 @@ description = "CyberChef smoke test (verifies the GCHQ CyberChef wholesale sourc
 run = "python3 -m dlt_sources.cianchosaint.uk.cyberchef.recipe_extraction"
 
 [tasks."cianchosaint:cyberchef:extract-recipe"]
-description = "Extract a CyberChef recipe from a user's analysis request (delegates to the ExtractCyberChefRecipe BAML function)"
+description = "Extract a CyberChef recipe from a user's analysis request (delegates to the ExtractCyberChefRecipe Pydantic v2 function)"
 run = "python3 -c \"import asyncio; from agents.cianchosaint.tools.cyberchef_execute import cyberchef_execute; print(asyncio.run(cyberchef_execute(operations=['From_Base64','JSON_Beautify'], input_text='eyJoZWxsbyI6IndvcmxkIn0=', recipe_name='decode-base64+json-beautify', analyst_user_id='cianchosaint_analyst')))\""
 
 
@@ -298,7 +298,7 @@ run = "bash web/apps/ciafagent-self-host/scripts/setup_ncsc_device_security.sh &
 # ---------------------------------------------------------------------------
 
 [tasks."cianchosaint:pdf-reference:extract"]
-description = "Extract the HMGCC wargaming-audio PDF text via pdftotext + cache the BAML-extracted PDFReference record at dlt_sources/cianchosaint/uk/intelligence_agencies/hmgcc_pdf_reference.json"
+description = "Extract the HMGCC wargaming-audio PDF text via pdftotext + cache the Pydantic v2-extracted PDFReference record at dlt_sources/cianchosaint/uk/intelligence_agencies/hmgcc_pdf_reference.json"
 run = "mkdir -p dlt_sources/cianchosaint/uk/intelligence_agencies/ && pdftotext hmgcc/a176bba9_de078709_1777299087.pdf /tmp/opencode/hmgcc_challenge.txt && python3 -m agents.cianchosaint.tools.pdf_reference_search"
 
 [tasks."cianchosaint:pdf-reference:search"]
@@ -334,12 +334,12 @@ run = "python3 -m pytest tests/langfuse/ -v"
 [tasks."cianchosaint:langfuse:lint"]
 description = "Lint the Langfuse client + resolver + sync script with ruff + mypy"
 run = [
-  "ruff check baml_src/_shared/langfuse_client.py baml_src/_shared/langfuse_prompt_resolver.py scripts/sync_langfuse_prompts.py",
-  "mypy baml_src/_shared/langfuse_client.py baml_src/_shared/langfuse_prompt_resolver.py",
+  "ruff check schemas_src/_shared/langfuse_client.py schemas_src/_shared/langfuse_prompt_resolver.py scripts/sync_langfuse_prompts.py",
+  "mypy schemas_src/_shared/langfuse_client.py schemas_src/_shared/langfuse_prompt_resolver.py",
 ]
 
 [tasks."cianchosaint:langfuse:audit"]
-description = "Audit every cianchosaint BAML extraction function for Langfuse prompt-management coverage (the 7 thematic cohorts)"
+description = "Audit every cianchosaint Pydantic v2 extraction function for Langfuse prompt-management coverage (the 7 thematic cohorts)"
 run = "python3 -m pytest tests/langfuse/test_langfuse_agent_integration.py -v"
 
 [tasks."cianchosaint:langfuse:doc"]
@@ -356,7 +356,7 @@ run = "python3 scripts/sync_langfuse_prompts.py --list"
 
 [tasks."cianchosaint:langfuse:health-check"]
 description = "Ping Langfuse + return health table"
-run = "python3 -m baml_src._shared.langfuse_client"
+run = "python3 -m schemas_src._shared.langfuse_client"
 
 [tasks."cianchosaint:langfuse:prompts:dry-run"]
 description = "Show what would be pushed to Langfuse without actually pushing"
@@ -370,11 +370,11 @@ run = "python3 scripts/sync_langfuse_prompts.py --dry-run"
 
 [tasks."cianchosaint:bailo:health-check"]
 description = "Ping the Bailo (GCHQ ML model registry) instance + report health"
-run = "python3 -m baml_src._shared.bailo_integration"
+run = "python3 -m schemas_src._shared.bailo_integration"
 
 [tasks."cianchosaint:bailo:register-models"]
 description = "Register the 4 tier-chain models in Bailo (unsloth_studio/minimax-m3, litellm/minimax-m3, minimax_token_plan/minimax-m3, gemini_api/gemini-2.5-pro)"
-run = "python3 -c 'from baml_src._shared.bailo_integration import BailoClient; from dlt_sources.cianchosaint.uk.bailo.model_registry import BAILO_TIER_CHAIN_MODELS; c = BailoClient(); [c.register_model(m[\"model_id\"], m[\"provider\"], m[\"model_name\"]) for m in BAILO_TIER_CHAIN_MODELS]; print(\"registered\", len(BAILO_TIER_CHAIN_MODELS), \"models\")'"
+run = "python3 -c 'from schemas_src._shared.bailo_integration import BailoClient; from dlt_sources.cianchosaint.uk.bailo.model_registry import BAILO_TIER_CHAIN_MODELS; c = BailoClient(); [c.register_model(m[\"model_id\"], m[\"provider\"], m[\"model_name\"]) for m in BAILO_TIER_CHAIN_MODELS]; print(\"registered\", len(BAILO_TIER_CHAIN_MODELS), \"models\")'"
 
 
 # ---------------------------------------------------------------------------
@@ -384,7 +384,7 @@ run = "python3 -c 'from baml_src._shared.bailo_integration import BailoClient; f
 
 [tasks."cianchosaint:gaffer:health-check"]
 description = "Ping the Gaffer (GCHQ graph database) instance + report health"
-run = "python3 -m baml_src._shared.gaffer_integration"
+run = "python3 -m schemas_src._shared.gaffer_integration"
 
 [tasks."cianchosaint:gaffer:build-graph"]
 description = "Build the cross-source relationship graph from the per-source policy aggregator + write to stedding/gaffer_graph.json"
@@ -428,7 +428,7 @@ arg "<change-id>" help="The openspec change id (e.g. cianchosaint-source-policy-
 # ---------------------------------------------------------------------------
 
 [tasks."cianchosaint:politician:harvest-leabharlann"]
-description = "Bulk harvest every politician named in the 87 leabharlann politics PDFs + the 1 .md (uses the ExtractPoliticianFromPDF BAML function + a regex fallback)"
+description = "Bulk harvest every politician named in the 87 leabharlann politics PDFs + the 1 .md (uses the ExtractPoliticianFromPDF Pydantic v2 function + a regex fallback)"
 run = "python3 scripts/harvest_politicians_from_leabharlann.py"
 
 [tasks."cianchosaint:politician:harvest-leabharlann-dry-run"]
@@ -447,7 +447,7 @@ description = "Resolve all 7 case-study politicians (Farage, Polanski, O'Dowd, L
 run = "python3 scripts/bulk_resolve_politicians.py"
 
 [tasks."cianchosaint:politician:lint"]
-description = "CI gate: validate every politician DLT source URL is in the OSINT allowlist + every BAML function declares a Langfuse resolver + every FunctionTool is wired to PoliticalGraphStore"
+description = "CI gate: validate every politician DLT source URL is in the OSINT allowlist + every Pydantic v2 function declares a Langfuse resolver + every FunctionTool is wired to PoliticalGraphStore"
 run = "python3 scripts/lint_politician_schema.py"
 
 

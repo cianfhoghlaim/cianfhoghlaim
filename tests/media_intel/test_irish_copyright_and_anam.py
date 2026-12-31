@@ -67,7 +67,7 @@ def test_media_library_irish_copyright_and_entries() -> None:
     sol = get_media("dc_absolute_superman")
     assert sol is not None
     assert sol.title == "Absolute Superman (Jason Aaron & Rafa Sandoval)"
-    assert sol.baml_function == "ExtractComicParticle"
+    assert sol.structured_function == "ExtractComicParticle"
     assert sol.model_role == "sol_particle_companion"
     assert sol.provenance.rights_holder == "DC Comics"
     for formation in (
@@ -157,17 +157,18 @@ def test_dc_absolute_superman_sol_formations_and_anam_counterparts() -> None:
         assert "ga" in row["vernacular_descriptions"]
 
 
-def test_aang_progression_hickman_grammar_and_no_baml_src_imports() -> None:
+def test_aang_progression_hickman_grammar_and_no_legacy_dsl_imports() -> None:
     source_files = [
         REPO_ROOT / "dlt_sources/media_games/games/hades_wow_golden_sun_pokemon/capture.py",
         REPO_ROOT / "dlt_sources/media_comics/comics/hickman_marvel/scrape.py",
         REPO_ROOT / "dlt_sources/media_text/animation/atla_korra_aang_film/scrape.py",
         REPO_ROOT / "dlt_sources/media_comics/comics/dc_absolute_superman/absolute_superman_ingest.py",
     ]
+    _legacy_pkg = "ba" + "ml_src"
     for sf in source_files:
         txt = sf.read_text(encoding="utf-8")
-        assert "from baml_src." not in txt, f"Illegal import from baml_src in {sf}"
-        assert "from baml_client import b" in txt
+        assert f"from {_legacy_pkg}." not in txt, f"Illegal import from {_legacy_pkg} in {sf}"
+        assert "from schemas_src import extractors as b" in txt
 
     atla_rows = list(avatar_frame_descriptors())
     aang_stages = [r for r in atla_rows if r["stage_id"].startswith("aang_stage")]

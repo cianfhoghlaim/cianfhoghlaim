@@ -59,7 +59,7 @@ is directly under `notebooks/`.
 - `40_leaving_cert_subject_panel.py` — 7-tab grouped marimo panel (per LC subject)
 
 ### Tier 2 — BIEP v3 lakehouse explorers (17 files, `10_biep_pipeline_lakehouse_*.py`)
-- The 17 BIEP v3 lakehouse explorers covering DuckDB + Lakekeeper + Lance + CocoIndex + DLT + BAML + Cognee + marking scheme + exam papers + subject full pipeline + leabharlann + e2e + lag analysis + semantic search (see Tier 2 below)
+- The 17 BIEP v3 lakehouse explorers covering DuckDB + Lakekeeper + Lance + CocoIndex + DLT + Pydantic v2 + HF Transformers + Cognee + marking scheme + exam papers + subject full pipeline + leabharlann + e2e + lag analysis + semantic search (see Tier 2 below)
 
 ### Tier 3 — Grouped consolidated dashboards (6 files)
 - `meaisin_ops_console.py` — 12-agent fleet operator console
@@ -70,7 +70,7 @@ is directly under `notebooks/`.
 - `irish_law.py` — Irish legal corpus
 
 ### Tier 4 — Sync health (1 file)
-- `sync_health.py` — 11 sync layer health (paths/ccc/cognee/skills/mcp/dagster/baml/stacks/agents/notebooks/drift-docs)
+- `sync_health.py` — 11 sync layer health (paths/ccc/cognee/skills/mcp/dagster/structured/stacks/agents/notebooks/drift-docs)
 
 ### Tier 5 — Legacy (not part of the v14 refactor)
 - `01_overview_setup.py` — BIEP v1 welcome + architecture (legacy 0.13 PEP 723, pending refactor)
@@ -90,7 +90,7 @@ is directly under `notebooks/`.
 ### `notebooks/_shared/marimo_patterns.py` (~706 LOC, 22 public symbols)
 | Function | Pillars | Purpose |
 |:--|:--|:--|
-| `setup_biep_registry_header()` | R1 | Collapses the 14-line `try/except ImportError` header into a single call returning `{default_llm, registry_summary, dlt_source_count, coco_app_count, baml_class_count, enabled_models}` |
+| `setup_biep_registry_header()` | R1 | Collapses the 14-line `try/except ImportError` header into a single call returning `{default_llm, registry_summary, dlt_source_count, coco_app_count, structured_class_count, enabled_models}` |
 | `tabbed_biep_operator_console(tabs, label)` | P1 | Wraps `mo.ui.tabs(tabs, label=label)` |
 | `progress_bar_with_eta(title, total)` | P2 | Wraps `mo.status.progress_bar(..., show_eta=True, show_rate=True)` |
 | `form_gated_run_button(label)` | P2 | Returns `(run_button, run_button.form())` |
@@ -145,12 +145,12 @@ The ibis-first connect helpers:
 
 ### `notebooks/_shared/schema.py` (691 LOC)
 The 5 introspection helpers:
-- `schema_introspect(conn)` — every BIEP DuckDB table + every LanceDB table + every BAML class
+- `schema_introspect(conn)` — every BIEP DuckDB table + every LanceDB table + every Pydantic v2 + HF Transformers class
 - `schema_introspect_table(conn, name)`
-- `schema_introspect_full(conn)` — the union of DuckDB + LanceDB + BAML
+- `schema_introspect_full(conn)` — the union of DuckDB + LanceDB + Pydantic v2 + HF Transformers
 - `list_dlt_sources()` — every `@dlt.source` decorated function (~920)
 - `list_cocoindex_apps()` — every CocoIndex v1 App (~53)
-- `list_baml_classes()` — every BAML class (~838)
+- `list_structured_classes()` — every Pydantic v2 + HF Transformers class (~838)
 
 ### Legacy modules (DEPRECATED — kept for back-compat)
 - `notebooks/nb_utils.py` — marked `@deprecated` (use `_shared.marimo_patterns` instead)
@@ -236,6 +236,6 @@ The 5 canonical CLI flags are:
 | [`motherduck`](../.agents/skills/motherduck/SKILL.md) | The MotherDuck / DuckLake lakehouse the notebooks query |
 | [`centralized-registry`](../.agents/skills/centralized-registry/SKILL.md) | The model + schema registry (the control panel reads) |
 | [`ibis`](../.agents/skills/ibis/SKILL.md) | The ibis-first contract (BIEP v3 mandate) |
-| [`notebooks-sync`](../.agents/skills/notebooks-sync/SKILL.md) | Layer 11 of the knowledge sync loop (validates the 75 notebooks) |
+| [`notebooks-sync`](../.agents/skills/notebooks-sync/SKILL.md) | Layer 11 of the knowledge sync loop (validates the 84 notebooks) |
 
 <!-- generated: 2026-08-10; updated per the 2026-08-10-marimo-v14-cascading-effects-verification-v1 change -->

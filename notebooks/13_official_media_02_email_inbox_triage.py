@@ -43,7 +43,7 @@ def _(mo):
         5-section manual-triage surface for the `cianfhoghlaim_email_inbox`
         cognify dataset + the `cianfhoghlaim_inbox_messages` LanceDB
         table. Backed by the new `leabharlann_email_inbox` DLT source +
-        the `email.baml` BAML functions + the
+        the `email.py` Pydantic v2 functions + the
         `leabharlann_inbox_embedding` CocoIndex v1 App.
 
         > **Zone-B Zero-Egress Rule**: Legal-case and medical-access inbox threads
@@ -201,10 +201,10 @@ def _(mo):
         r"""
         ## 2. Legal-case prioritisation
 
-        Threads where `baml_class == "legal_case"`. Each row links to
+        Threads where `structured_class == "legal_case"`. Each row links to
         the top-3 Gemini Deep Research PDFs from
         `leabharlann/gemini_deep_research/law/` via the
-        `LinkEmailToResearch` BAML function.
+        `LinkEmailToResearch` Pydantic v2 function.
         """
     )
     return
@@ -215,7 +215,7 @@ def _(mo, inbox_legal_df):
     if inbox_legal_df is None or len(inbox_legal_df) == 0:
         mo.md(
             "**No legal-class threads yet.** Run "
-            "`leabharlann_inbox_baml_classify` first."
+            "`leabharlann_inbox_structured_classify` first."
         )
     else:
         mo.md(
@@ -237,7 +237,7 @@ def _(mo):
         r"""
         ## 3. Medical-access prioritisation
 
-        Threads where `baml_class == "medical_access"`. Each row links
+        Threads where `structured_class == "medical_access"`. Each row links
         to the top-3 Gemini Deep Research PDFs from
         `leabharlann/gemini_deep_research/medical/`.
         """
@@ -253,7 +253,7 @@ def _(mo, inbox_index_df):
         medical = inbox_index_df[inbox_index_df.get("legal_flag", False) == False]
         mo.md(
             f"**{len(medical)} medical-access candidates** (placeholder "
-            f"filter — will be replaced by the BAML `medical_access` "
+            f"filter — will be replaced by the Pydantic v2 `medical_access` "
             f"class once the classify asset has run)."
         )
     return
@@ -336,7 +336,7 @@ def _(mo):
 
         Search the `cianfhoghlaim_inbox_messages` LanceDB table via the
         `search_inbox` query handler. Filters: `account`, `year`,
-        `baml_class`, `urgency_min`. Default limit: 20.
+        `structured_class`, `urgency_min`. Default limit: 20.
         """
     )
     return
@@ -348,10 +348,10 @@ def _(mo):
         value="HSE Ireland malpractice appeal",
         label="Query",
     )
-    baml_class_filter = mo.ui.dropdown(
+    structured_class_filter = mo.ui.dropdown(
         options=["", "legal_case", "medical_access", "personal_correspondence", "other"],
         value="legal_case",
-        label="BAML class filter",
+        label="Pydantic v2 class filter",
     )
     account_filter = mo.ui.text(
         value="",
@@ -364,12 +364,12 @@ def _(mo):
         value=0.0,
         label="Min urgency",
     )
-    mo.vstack([query_input, baml_class_filter, account_filter, urgency_filter])
-    return account_filter, baml_class_filter, query_input, urgency_filter
+    mo.vstack([query_input, structured_class_filter, account_filter, urgency_filter])
+    return account_filter, structured_class_filter, query_input, urgency_filter
 
 
 @app.cell
-async def _(mo, query_input, baml_class_filter, account_filter, urgency_filter):
+async def _(mo, query_input, structured_class_filter, account_filter, urgency_filter):
     """Run the ``search_inbox`` query handler.
 
     The actual search is wired through the v1 CocoIndex App at
@@ -383,7 +383,7 @@ async def _(mo, query_input, baml_class_filter, account_filter, urgency_filter):
         results = await _search_inbox(
             query=query_input.value,
             account=account_filter.value or None,
-            baml_class=baml_class_filter.value or None,
+            structured_class=structured_class_filter.value or None,
             urgency_min=float(urgency_filter.value) if urgency_filter.value else None,
             limit=20,
         )

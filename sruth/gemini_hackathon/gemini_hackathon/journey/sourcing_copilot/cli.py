@@ -41,7 +41,7 @@ def _print_status_table(counts: dict[str, Any]) -> None:
         "sourced_fail",
         "excluded",
         "normalised",
-        "baml_extracted",
+        "structured_extracted",
         "ocr_consensus_done",
         "mastery_done",
         "asset_done",
@@ -75,15 +75,15 @@ def _recommend_next_steps_one_shot(counts: dict[str, Any]) -> dict[str, Any]:
     elif (counts.get("normalised") or 0) < (counts.get("sourced_ok") or 0):
         rec["recommendation"] = "normalised"
         rec["reasons"].append(f"{counts['normalised']}/{counts['sourced_ok']} docs normalised")
-    elif (counts.get("baml_extracted") or 0) < (counts.get("normalised") or 0):
-        rec["recommendation"] = "extract-baml"
+    elif (counts.get("structured_extracted") or 0) < (counts.get("normalised") or 0):
+        rec["recommendation"] = "extract-structured"
         rec["reasons"].append(
-            f"{counts['baml_extracted']}/{counts['normalised']} docs BAML-extracted"
+            f"{counts['structured_extracted']}/{counts['normalised']} docs Pydantic v2-extracted"
         )
     else:
         rec["recommendation"] = "journey:level_1"
         rec["reasons"].append(
-            "All docs sourced + normalised + BAML-extracted — ready for the Journey orchestrator"
+            "All docs sourced + normalised + Pydantic v2-extracted — ready for the Journey orchestrator"
         )
     return rec
 

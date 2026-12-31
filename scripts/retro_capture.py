@@ -17,7 +17,7 @@ The CLI runs the full chain:
 4. ingest_pattern_simple(...) → record for LanceDB upsert
 
 All steps gracefully fall back to stub mode when their downstream
-service (libretro + SAM3 + BAML) isn't running.
+service (libretro + SAM3 + Pydantic v2) isn't running.
 """
 from __future__ import annotations
 
@@ -94,7 +94,7 @@ async def capture_one(
     segs = await sam3_segment(ss.path, classes=["character_portrait", "ui_button", "boon_icon"])
     print(f"    → {len(segs)} segments: classes={[s.get('class') for s in segs]}")
 
-    print("\n  STEP 3: BAML ExtractGameplayPattern")
+    print("\n  STEP 3: Pydantic v2 ExtractGameplayPattern")
     pat = await extract_retro_pattern(
         screenshot_path=ss.path,
         game_id=game_id,

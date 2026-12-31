@@ -14,7 +14,7 @@ const scottishGaelicApp = buildVernacularApp({
   vernacular: "scottish_gaelic",
   display_name: "Scottish Gaelic (Gàidhlig)",
   jurisdiction: "SC",
-  baml_function: "ExtractScottishGaelicSubjectSpec",
+  extractor_name: "ExtractScottishGaelicSubjectSpec",
   language_code: "gd",
 });
 

@@ -40,7 +40,9 @@ const PREVIEW_ROOTS = [
   "dlt_sources",
   "orchestration",
   "cocoindex_flows",
-  "baml_src",
+  "schemas_src",
+  "packages/structured-output",
+  "web/packages/structured-output",
   "agents",
   "notebooks",
   "packages",
@@ -51,7 +53,6 @@ const PREVIEW_EXTS = new Set([
   ".py",
   ".ts",
   ".tsx",
-  ".baml",
   ".yaml",
   ".yml",
   ".sql",
@@ -71,6 +72,7 @@ const EXCLUDED_DIR_NAMES = new Set([
   ".venv",
   "venv",
   "node_modules",
+  "_dormant_international",
   "stedding",
   "leabharlann",
   "identity",
@@ -114,7 +116,6 @@ const EXT_TO_LANG = new Map([
   [".json", "JSON"],
   [".sql", "SQL"],
   [".sh", "Shell"],
-  [".baml", "BAML"],
   [".rs", "Rust"],
   [".css", "CSS"],
   [".html", "HTML"],
@@ -132,9 +133,19 @@ const CURATED_META = {
       "Offline-first DLT ingestion pipelines for British Isles curricula, public political-party evidence, Instagram case studies, and local corpora.",
     feeds: ["pipeline", "education", "research", "cianchosaint"],
   },
-  baml_src: {
+  schemas_src: {
     description:
-      "Typed BAML LLM extraction schemas powering syllabus, exam paper, marking scheme, and visual media extraction.",
+      "Canonical Pydantic v2 extraction models (901 classes, 452 enums) and 556 @structured_extractor prompt specifications.",
+    feeds: ["pipeline", "education"],
+  },
+  "packages/structured-output": {
+    description:
+      "Python 3-tier Pydantic AI + Hugging Face Transformers 5.x response-parsing and thinking-aware constrained decoding runtime.",
+    feeds: ["pipeline", "education"],
+  },
+  "web/packages/structured-output": {
+    description:
+      "TypeScript / WebGPU Transformers.js 4.4 StructuredOutputProcessor, scoped host env isolation, and AG-UI 1.0 region streaming bridge.",
     feeds: ["pipeline", "education"],
   },
   cocoindex_flows: {
@@ -289,10 +300,6 @@ function extractSymbolsFromText(text, ext, bucket) {
     for (const m of text.matchAll(/@coco\.fn\b[^\n]*\n(?:async\s+)?def\s+([A-Za-z_][A-Za-z0-9_]*)/g)) {
       bucket.coco_flows.add(m[1]);
     }
-  } else if (ext === ".baml") {
-    for (const m of text.matchAll(/^\s*(?:function|class|enum)\s+([A-Za-z_][A-Za-z0-9_]*)/gm)) {
-      bucket.baml_defs.add(m[1]);
-    }
   }
 }
 
@@ -350,7 +357,7 @@ function buildPreviewBundle(absDir, relDir) {
     dlt_sources: new Set(),
     dlt_resources: new Set(),
     assets: new Set(),
-    baml_defs: new Set(),
+    schema_defs: new Set(),
     coco_flows: new Set(),
   };
 
@@ -397,7 +404,7 @@ function buildPreviewBundle(absDir, relDir) {
     dlt_sources: [...symbols.dlt_sources].sort().slice(0, 12),
     dlt_resources: [...symbols.dlt_resources].sort().slice(0, 12),
     assets: [...symbols.assets].sort().slice(0, 12),
-    baml_defs: [...symbols.baml_defs].sort().slice(0, 12),
+    schema_defs: [...symbols.schema_defs].sort().slice(0, 12),
     coco_flows: [...symbols.coco_flows].sort().slice(0, 12),
   };
 
@@ -416,7 +423,7 @@ function buildPreviewBundle(absDir, relDir) {
     if (symbolObj.dlt_sources.length) parts.push(`${symbolObj.dlt_sources.length} DLT source(s)`);
     if (symbolObj.dlt_resources.length) parts.push(`${symbolObj.dlt_resources.length} DLT resource(s)`);
     if (symbolObj.assets.length) parts.push(`${symbolObj.assets.length} Dagster asset(s)`);
-    if (symbolObj.baml_defs.length) parts.push(`${symbolObj.baml_defs.length} BAML def(s)`);
+    if (symbolObj.schema_defs.length) parts.push(`${symbolObj.schema_defs.length} schema def(s)`);
     if (symbolObj.coco_flows.length) parts.push(`${symbolObj.coco_flows.length} CocoIndex flow(s)`);
     explanation = parts.length
       ? `Directory \`${relDir}\` contains ${candidateFiles.length} code file(s) defining ${parts.join(", ")}.`

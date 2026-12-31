@@ -19,7 +19,7 @@ from cianfhoghlaim.model_registry.offline_registry import (
 )
 
 if TYPE_CHECKING:
-    from baml_client.types import DeepResearchPromptSpec
+    from schemas_src.types import DeepResearchPromptSpec
 
 _ZONE_B_PATTERN = re.compile(
     r"\b(" + "|".join(re.escape(m) for m in ZONE_B_MARKERS) + r")\b",

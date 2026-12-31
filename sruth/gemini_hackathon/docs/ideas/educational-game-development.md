@@ -176,12 +176,12 @@ Syllabus PDF → [PEDAGOGICAL ARCHITECT] → Instruction Manifest
 
 | Agent | Responsibility | Output |
 |-------|----------------|--------|
-| **Pedagogical Architect** | Analyzes learning outcomes | BAML-compliant JSON |
+| **Pedagogical Architect** | Analyzes learning outcomes | Pydantic v2 + HF Transformers-compliant JSON |
 | **Simulation Engineer** | Generates physics code | C#/C++/Rust scripts |
 | **Visualization Director** | Creates math overlays | Manim Python scripts |
 | **Asset Manager** | Assembles scene | Engine-specific project |
 
-### 4.3 BAML Schema for Experiments
+### 4.3 Pydantic v2 + HF Transformers Schema for Experiments
 
 ```typescript
 class ExperimentStep {

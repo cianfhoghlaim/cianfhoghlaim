@@ -15,12 +15,12 @@ Usage:
     uv run python scripts/celtic_assets.py --list-langs
 
 The CLI:
-1. Calls the per-language BAML function (GenerateIrishAsset / GenerateWelshAsset / etc.)
+1. Calls the per-language Pydantic v2 function (GenerateIrishAsset / GenerateWelshAsset / etc.)
 2. Renders the asset via the litellm gateway (falls back to a placeholder PNG when offline)
 3. Indexes the asset in the per-language LanceDB table (via the per-language CocoIndex flow)
 4. Prints a summary table
 
-When the BAML client isn't generated + the litellm gateway is unreachable
+When the Pydantic v2 client isn't generated + the litellm gateway is unreachable
 (the typical offline dev mode), every step gracefully falls back to stub
 behaviour that returns a deterministic asset record.
 """
@@ -54,7 +54,7 @@ SUPPORTED_LANGS = [
 def _print_langs() -> None:
     print("\n  SUPPORTED CELTIC LANGUAGES (per Plan 7 of the 2026-10 convergence saga)")
     print("  " + "-" * 70)
-    print(f"  {'Code':<6s} {'Label':<14s} {'Native':<14s} BAML Function")
+    print(f"  {'Code':<6s} {'Label':<14s} {'Native':<14s} Pydantic v2 Function")
     print("  " + "-" * 70)
     for lang in SUPPORTED_LANGS:
         print(f"  {lang['code']:<6s} {lang['label']:<14s} {lang['native']:<14s} {lang['function']}")
@@ -62,7 +62,7 @@ def _print_langs() -> None:
 
 
 def _stub_generate_one(lang_code: str, prompt: str, subject: str = "mathematics") -> dict:
-    """Stub asset generation for offline dev mode (no BAML client + no litellm)."""
+    """Stub asset generation for offline dev mode (no Pydantic v2 client + no litellm)."""
     return {
         "asset_id": uuid.uuid4().hex[:16],
         "language": lang_code,
@@ -76,7 +76,7 @@ def _stub_generate_one(lang_code: str, prompt: str, subject: str = "mathematics"
         "palette_hex": ["#1a0e1a", "#d4af37", "#f0e6d2"],
         "role": "default",
         "stub": True,
-        "stub_note": f"BAML client not generated + litellm gateway unreachable; stub asset for {lang_code}",
+        "stub_note": f"Pydantic v2 client not generated + litellm gateway unreachable; stub asset for {lang_code}",
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
 

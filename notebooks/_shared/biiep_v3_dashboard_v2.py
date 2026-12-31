@@ -20,7 +20,7 @@ import marimo as mo
 
 
 # The 4 stages (per the 4-stage plane architecture from the
-# 2026-08-18-mega-3-roadmap-v1 + 2026-08-26-mega-3a-baml-and-adk-v1)
+# 2026-08-18-mega-3-roadmap-v1 + 2026-08-26-mega-3a-structured-and-adk-v1)
 JURISDICTIONS = (
     "ireland_lc",        # Leaving Cycle
     "ireland_jc",        # Junior Cycle
@@ -62,7 +62,7 @@ def _intro(jurisdiction: str, milestone: str):
         Cross-references:
         - `openspec/changes/2026-11-25-mega-3c-marimo-and-integration-v1/`
         - `notebooks/00_marimo_patterns_tour.py` (the canonical patterns tour)
-        - `agents/integrations/baml_function_tool.py` (the BAMLFunctionTool helper)
+        - `agents/integrations/structured_function_tool.py` (the Pydantic v2FunctionTool helper)
         """
     )
     return

@@ -1,4 +1,4 @@
-"""3-Tier BAML cross-check extraction for the Leaving Certificate pilot.
+"""3-Tier Pydantic v2 cross-check extraction for the Leaving Certificate pilot.
 
 Runs each LC6 syllabus extraction twice using the canonical 3-Tier routing chain:
 - PRIMARY: Tier-1 Google AI Ultra (`Primary` / Gemini 4 Neon)
@@ -19,7 +19,7 @@ from typing import TYPE_CHECKING, Any
 import structlog
 
 if TYPE_CHECKING:
-    from baml_client.types import LCSyllabus
+    from schemas_src.types import LCSyllabus
 
 logger = structlog.get_logger(__name__)
 
@@ -41,8 +41,8 @@ _ENDPOINT_DEFAULTS: dict[str, str] = {
     "LANGFUSE_HOST": "http://localhost:3000",
 }
 
-_baml_cache: Any = None
-_baml_loaded: bool = False
+_structured_cache: Any = None
+_structured_loaded: bool = False
 
 
 @dataclass
@@ -51,7 +51,7 @@ class CrossCheckResult:
 
     source_pdf: str
     language: str
-    baml_function: str
+    structured_function: str
     status: str  # "agree" | "disagree" | "secondary_failed" | "primary_failed"
     primary: LCSyllabus | None = None
     secondary: LCSyllabus | None = None
@@ -63,7 +63,7 @@ class CrossCheckResult:
 def _ensure_endpoint_defaults() -> None:
     """Set documented non-secret endpoint env vars, only if absent.
 
-    Must run BEFORE the first baml_client import: the BAML runtime
+    Must run BEFORE the first structured_client import: the Pydantic v2 runtime
     snapshots os.environ at import time. Never touches API keys.
     """
     for name, value in _ENDPOINT_DEFAULTS.items():
@@ -72,44 +72,44 @@ def _ensure_endpoint_defaults() -> None:
             logger.info("endpoint_default_set", var=name, value=value)
 
 
-def _load_baml() -> Any:
-    """Lazily import the generated BAML sync client (cached)."""
-    global _baml_cache, _baml_loaded
-    if _baml_loaded:
-        return _baml_cache
+def _load_structured() -> Any:
+    """Lazily import the generated Pydantic v2 sync client (cached)."""
+    global _structured_cache, _structured_loaded
+    if _structured_loaded:
+        return _structured_cache
     try:
-        from baml_client import b
+        from schemas_src import extractors as b
     except ImportError:
         try:
-            from baml_client.sync_client import b
+            from schemas_src import extractors as b
         except ImportError:
             b = None
     if b is None:
-        logger.warning("baml_client_not_importable")
-    _baml_cache = b
-    _baml_loaded = True
+        logger.warning("structured_client_not_importable")
+    _structured_cache = b
+    _structured_loaded = True
     return b
 
 
-def _call_baml(
-    baml_function: str,
+def _call_structured(
+    structured_function: str,
     subject: str,
     text: str,
     language: str,
     client_override: str | None = None,
 ) -> LCSyllabus:
-    """Dispatch one BAML extraction call, optionally to a named client."""
-    b = _load_baml()
+    """Dispatch one Pydantic v2 extraction call, optionally to a named client."""
+    b = _load_structured()
     if b is None:
-        raise RuntimeError("baml_client not importable")
+        raise RuntimeError("structured_client not importable")
     kwargs: dict[str, Any] = {}
     if client_override is not None:
-        kwargs["baml_options"] = {"client": client_override}
-    if baml_function == "ExtractLC6Syllabus":
+        kwargs["structured_options"] = {"client": client_override}
+    if structured_function == "ExtractLC6Syllabus":
         return b.ExtractLC6Syllabus(subject, text, language, **kwargs)
-    if baml_function == "ExtractChemSyllabus":
+    if structured_function == "ExtractChemSyllabus":
         return b.ExtractChemSyllabus(text, language, **kwargs)
-    raise ValueError(f"unsupported baml_function: {baml_function}")
+    raise ValueError(f"unsupported structured_function: {structured_function}")
 
 
 def _scalars(syllabus: LCSyllabus) -> dict[str, Any]:
@@ -168,7 +168,7 @@ def _log_to_langfuse(result: CrossCheckResult) -> None:
             metadata={
                 "source_pdf": result.source_pdf,
                 "language": result.language,
-                "baml_function": result.baml_function,
+                "structured_function": result.structured_function,
                 "status": result.status,
             },
             tags=["lc6", "cross-check", "chemistry-pilot"],
@@ -213,31 +213,31 @@ def extract_with_cross_check(
     subject: str,
     language: str,
     source_pdf: str,
-    baml_function: str = "ExtractLC6Syllabus",
+    structured_function: str = "ExtractLC6Syllabus",
 ) -> CrossCheckResult:
     """Run Tier-1 Primary / Tier-3 LocalGemma extraction and diff them."""
     result = CrossCheckResult(
         source_pdf=source_pdf,
         language=language,
-        baml_function=baml_function,
+        structured_function=structured_function,
         status="primary_failed",
     )
 
     try:
-        result.primary = _call_baml(baml_function, subject, text, language)
+        result.primary = _call_structured(structured_function, subject, text, language)
     except Exception as exc:
         result.primary_error = str(exc)
         logger.error(
             "cross_check_primary_failed",
             source_pdf=source_pdf,
-            baml_function=baml_function,
+            structured_function=structured_function,
             error=result.primary_error[:200],
         )
         return result
 
     try:
-        result.secondary = _call_baml(
-            baml_function,
+        result.secondary = _call_structured(
+            structured_function,
             subject,
             text,
             language,
@@ -249,7 +249,7 @@ def extract_with_cross_check(
         logger.warning(
             "cross_check_secondary_failed",
             source_pdf=source_pdf,
-            baml_function=baml_function,
+            structured_function=structured_function,
             client=SECONDARY_CLIENT,
             error=result.secondary_error[:200],
         )
@@ -261,7 +261,7 @@ def extract_with_cross_check(
     logger.info(
         "cross_check_complete",
         source_pdf=source_pdf,
-        baml_function=baml_function,
+        structured_function=structured_function,
         status=result.status,
         disagreements=result.disagreements,
     )
@@ -290,7 +290,7 @@ def _summarize(result: CrossCheckResult, char_count: int) -> str:
     if result.primary_error:
         primary_err = f" primary_error={result.primary_error[:200]!r}"
     return (
-        f"{result.source_pdf} [{result.baml_function}/{result.language}] "
+        f"{result.source_pdf} [{result.structured_function}/{result.language}] "
         f"chars={char_count} status={result.status} "
         f"topic_count primary={p_tc} secondary={s_tc} "
         f"lo_count primary={p_lo} secondary={s_lo} "
@@ -303,7 +303,7 @@ def main() -> int:
     if str(repo_root) not in sys.path:
         sys.path.insert(0, str(repo_root))
 
-    # Must precede any baml_client import (env snapshot at import time).
+    # Must precede any structured_client import (env snapshot at import time).
     _ensure_endpoint_defaults()
     logger.info(
         "env_presence",
@@ -341,11 +341,11 @@ def main() -> int:
         )
 
     print("=== lc6_cross_check dev runner ===")
-    for pdf_path, language, baml_function in runs:
+    for pdf_path, language, structured_function in runs:
         text = texts.get(pdf_path, "")
         if not text.strip():
             print(
-                f"{pdf_path.name} [{baml_function}/{language}] "
+                f"{pdf_path.name} [{structured_function}/{language}] "
                 f"SKIPPED: no extractable text layer (empty pypdf output); "
                 f"not fabricating text"
             )
@@ -363,7 +363,7 @@ def main() -> int:
             subject="chemistry",
             language=language,
             source_pdf=pdf_path.name,
-            baml_function=baml_function,
+            structured_function=structured_function,
         )
         print(_summarize(result, len(text)) + (f" TRUNCATED={truncated}" if truncated else ""))
 

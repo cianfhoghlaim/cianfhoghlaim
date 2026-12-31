@@ -155,10 +155,10 @@ The optimal workflow for leveraging the M4 Max is as follows:
 4. **Local Server:** The llama.cpp server (./server) will be run. This instantly creates a high-performance, OpenAI-compatible API endpoint on http://localhost:8080.39
 5. **LiteLLM Integration:** Both direct llama.cpp and llama-swap endpoints will be added as providers in a *development-specific* config.dev.yaml for the LiteLLM proxy (e.g., model\_name: "local\_dev\_model", litellm\_params: { "model": "openai/local-model", "api\_base": "http://localhost:8080/v1" }).32
 
-This setup enables the "Dev-Loop" architecture, which is the "best way" to use the M4 Max. The development of complex Agno agents and BAML-structured outputs will require thousands of iterative test calls. Performing this iteration against the premium GPT-5 Pro API would be financially disastrous.  
+This setup enables the "Dev-Loop" architecture, which is the "best way" to use the M4 Max. The development of complex Agno agents and Pydantic v2 Structured Output-structured outputs will require thousands of iterative test calls. Performing this iteration against the premium GPT-5 Pro API would be financially disastrous.  
 Instead, the developer's workflow will be:
 
-1. Write a new Agno agent or BAML file.  
+1. Write a new Agno agent or Pydantic v2 Structured Output file.  
 2. Run the local test suite.  
 3. The test suite is configured to call the local LiteLLM proxy.  
 4. The proxy, using the config.dev.yaml, sees the call (e.g., to "planner\_agent") and routes it to the "local\_dev\_model" alias, which points to the llama.cpp server on localhost:8080.  
@@ -213,7 +213,7 @@ This provides the concrete, step-by-step commands for executing the "Dev-Loop" a
 
    This starts the LiteLLM proxy on http://localhost:4000.32  
 5. Step 5\. Develop & Test:  
-   All Python scripts (Agno agents, BAML tests) will be configured with os.environ \= "http://localhost:4000/v1". Now, all application code runs against the local M4 Max for free.27
+   All Python scripts (Agno agents, Pydantic v2 Structured Output tests) will be configured with os.environ \= "http://localhost:4000/v1". Now, all application code runs against the local M4 Max for free.27
 
 ### **2.2 VSCode Super-Stack for Polyglot Development**
 
@@ -227,7 +227,7 @@ The suite of AI extensions is not redundant. When used strategically, they form 
   * **Workflow:** This is an *active* loop. When a developer highlights an existing block of code, they will invoke the VSCode Chat view or a right-click context menu. Claude is noted for its superior ability to gather context from the entire file or project 43 and is the ideal choice for high-context tasks like: "Refactor this function," "Explain this complex class," or "Generate unit tests for this highlighted block." This layer is for *improving* existing code.  
 * **Layer 3: Agentic Generation (The "Builder")**  
   * **Tools:** **RooCode** and **Agno Agents**.44  
-  * **Workflow:** This is a *generative* loop. This is not for writing code line-by-line, but for *scaffolding* new features from a high-level command. The developer will use the RooCode panel to issue a natural language directive, such as: "Build a new Hono API route using the BAML schema 'UserProfile'" or "Create a new Dagger pipeline function to build the frontend." The RooCode 45 or an integrated Agno agent will then plan and execute this task, creating new files, modifying existing ones, and scaffolding the feature.  
+  * **Workflow:** This is a *generative* loop. This is not for writing code line-by-line, but for *scaffolding* new features from a high-level command. The developer will use the RooCode panel to issue a natural language directive, such as: "Build a new Hono API route using the Pydantic v2 Structured Output schema 'UserProfile'" or "Create a new Dagger pipeline function to build the frontend." The RooCode 45 or an integrated Agno agent will then plan and execute this task, creating new files, modifying existing ones, and scaffolding the feature.  
 * **Layer 4: Web Utility (The "Quick-Check")**  
   * **Tool:** **CodeWebChat**.47  
   * **Workflow:** This is the "out-of-band" utility. When a developer has a general, non-project-specific question (e.g., "What is the syntax for a Dagger recursive function?" or "What's the difference between two Python libraries?"), they will use the CodeWebChat panel. This provides a quick, free 48 interface to a web-based model like ChatGPT or Gemini 47 without polluting the project's chat context or requiring a browser.
@@ -306,7 +306,7 @@ A central Dagger pipeline script (e.g., ci/pipeline.py) will be created to orche
 
 * **Unified Build Function:** A single build() function will orchestrate the building of all containerizeable components in parallel.  
   * build\_frontend(): A Dagger function that starts from a node:20 container, mounts the frontend/ directory, executes npm install and npm run build using Dagger's caching, and exports the resulting dist folder.  
-  * build\_agent\_service(): A Dagger function starting from a python:3.11 container, mounting the backend/ directory, running pip install, and packaging the Agno, BAML, and LiteLLM proxy application code.  
+  * build\_agent\_service(): A Dagger function starting from a python:3.11 container, mounting the backend/ directory, running pip install, and packaging the Agno, Pydantic v2 Structured Output, and LiteLLM proxy application code.  
   * build\_data\_pipeline(): A separate Dagger function for containerizing the DLT/Crawl4AI ingestion scripts.  
 * **Unified Test Function:** A test() function will execute all integration tests. This function will leverage Dagger's **service container** capability 14 to spin up ephemeral services needed for testing, such as a PostgreSQL database (for DLT/SQLMesh), a DragonflyDB container (for caching tests), and the local llama.cpp server (for agent logic tests). This ensures tests run in a clean, isolated, and production-like environment every time.  
 * **Unified Publish Function:** A main ci() function will be the entry point. It will call build() and test(). If both succeed, it will build the final, production-ready Docker images, tag them (e.g., with the Git SHA), and publish() them to a container registry (like GitHub Container Registry or a private HF Pro registry).
@@ -328,7 +328,7 @@ This section details the automated handoff from Dagger (CI) to Komodo (CD), foll
 
 ## **Part 5: The Agentic Reasoning & Application Layer**
 
-This part details the implementation of the "brain" of the system. It integrates the Agno agent framework, the BAML reliability layer, and the centralized compute gateway from Part 1 to build the "Crypto Analysis AI Agent System".14
+This part details the implementation of the "brain" of the system. It integrates the Agno agent framework, the Pydantic v2 Structured Output reliability layer, and the centralized compute gateway from Part 1 to build the "Crypto Analysis AI Agent System".14
 
 ### **5.1 Architecting the Agno Multi-Agent System**
 
@@ -342,14 +342,14 @@ The system will be built using Agno's multi-agent framework 59, based on the hie
     2. query\_knowledge\_base(query: str): A tool to perform semantic search against the CocoIndex/Cognee vector store.14  
     3. search\_web(query: str): A tool for real-time data acquisition.  
 * **The "Worker" Agents:** A pool of specialized agents will be created to execute concrete tasks delegated by the Planner.  
-  * **DataExtractorAgent:** This agent runs on the "worker\_agent" alias (Gemini 2.5 Flash). Its sole purpose is to receive a URL or block of text and a BAML schema name, and return the extracted structured JSON.11  
+  * **DataExtractorAgent:** This agent runs on the "worker\_agent" alias (Gemini 2.5 Flash). Its sole purpose is to receive a URL or block of text and a Pydantic v2 Structured Output schema name, and return the extracted structured JSON.11  
   * **CodeAnalysisAgent:** This agent runs on the "z.ai-glm-max" alias. It receives a code snippet (e.g., from the Repomix context) and a task (e.g., "Find potential bugs," "Write documentation for this function").  
   * **VLMAnalysisAgent:** This agent runs on the "gemini-2.5-pro" alias (or the custom "custom/qwen-vl-crypto" alias). It receives an image or PDF page and a visual query.
 
-### **5.2 Ensuring Reliability with BAML (AI-Generated BAML)**
+### **5.2 Ensuring Reliability with Pydantic v2 Structured Output (AI-Generated Pydantic v2 Structured Output)**
 
-A core requirement for a production agentic system is reliability. LLM outputs are probabilistic, but application code is not. We will use Boundary AI Markup Language (BAML) to enforce strict, schema-aligned, structured outputs from all agents.14  
-This project will take a "meta-generative" approach to creating these BAML files. Writing complex BAML prompts and functions is a time-consuming task. The most powerful code-generation models (GPT-5 Pro, Claude Code Max) will be used to generate these BAML files.  
+A core requirement for a production agentic system is reliability. LLM outputs are probabilistic, but application code is not. We will use Boundary AI Markup Language (Pydantic v2 Structured Output) to enforce strict, schema-aligned, structured outputs from all agents.14  
+This project will take a "meta-generative" approach to creating these Pydantic v2 Structured Output files. Writing complex Pydantic v2 Structured Output prompts and functions is a time-consuming task. The most powerful code-generation models (GPT-5 Pro, Claude Code Max) will be used to generate these Pydantic v2 Structured Output files.  
 The workflow will be:
 
 1. **Step 1: Define Intent (Python):** The developer defines the desired output structure as a simple Python dataclass or Pydantic model.  
@@ -361,11 +361,11 @@ The workflow will be:
        key\_arguments: List\[str\]  
        impact\_assessment: str
 
-2. **Step 2: Generate BAML (AI):** The developer uses a VSCode script (or the RooCode extension) to feed this class to **Claude Code Max** with a prompt: "Generate a BAML file that defines a function summarize\_proposal(text: str) \-\> CryptoProposalSummary. The function should robustly extract all fields from the provided text, paying close attention to the list of key\_arguments."  
-3. **Step 3: AI Creates BAML:** The AI model generates the required .baml file.60  
-4. **Step 4: Use in Agent (Python):** The BAML compiler generates Pydantic models from the `.baml` file. The Agno agent code can now use these generated Pydantic models as `response_model`, which is *guaranteed* to return a valid, type-checked CryptoProposalSummary object or raise an exception.
+2. **Step 2: Generate Pydantic v2 Structured Output (AI):** The developer uses a VSCode script (or the RooCode extension) to feed this class to **Claude Code Max** with a prompt: "Generate a Pydantic v2 Structured Output file that defines a function summarize\_proposal(text: str) \-\> CryptoProposalSummary. The function should robustly extract all fields from the provided text, paying close attention to the list of key\_arguments."  
+3. **Step 3: AI Creates Pydantic v2 Structured Output:** The AI model generates the required schemas_src/*.py file.60  
+4. **Step 4: Use in Agent (Python):** The Pydantic v2 Structured Output compiler generates Pydantic models from the `schemas_src/*.py` file. The Agno agent code can now use these generated Pydantic models as `response_model`, which is *guaranteed* to return a valid, type-checked CryptoProposalSummary object or raise an exception.
 
-> **Note**: Agno uses Pydantic `response_model` natively. BAML's role is to define schemas in a DSL and generate the corresponding Pydantic models. The workflow is: BAML schema → Pydantic model → Agno agent.
+> **Note**: Agno uses Pydantic `response_model` natively. Pydantic v2 Structured Output's role is to define schemas in a DSL and generate the corresponding Pydantic models. The workflow is: Pydantic v2 Structured Output schema → Pydantic model → Agno agent.
 
 This "AI-to-build-AI" workflow accelerates development, produces more robust and sophisticated prompts, and leverages the premium AI assets for the highest-leverage task: creating the reliability layer for all other agents.
 
@@ -425,7 +425,7 @@ This project will be executed in four distinct phases to manage complexity and e
   2. **Parsing Pipeline:** Implement the Docling VlmPipeline 14, configuring it to route to the LiteLLM proxy (which can then select between the local Qwen-VL or cloud Gemini 2.5 Pro).  
   3. **Orchestration:** Create a Dagger run\_ingestion() function that containerizes and executes this entire data pipeline.  
 * **Phase 4: Agentic System (The Brain)**  
-  1. **Reliability Layer:** Define all agent output schemas as Python Pydantic models. Use the premium code models (Claude Code Max, GPT-5 Pro) to "meta-generate" the corresponding BAML files.60  
+  1. **Reliability Layer:** Define all agent output schemas as Python Pydantic models. Use the premium code models (Claude Code Max, GPT-5 Pro) to "meta-generate" the corresponding Pydantic v2 Structured Output files.60  
   2. **Agent Orchestration:** Build the Agno multi-agent system, defining the "Master Planner" and its "Worker" agents.59  
   3. **Final Integration:** Connect the Agno agents to the LiteLLM proxy's public URL, as detailed in Part 5.3, to complete the end-to-end system.35
 
@@ -435,7 +435,7 @@ This analysis of the available assets and project goals concludes with three pri
 
 1. **Abstraction is Key:** The LiteLLM proxy is the single most strategic asset in this stack. It *must* be implemented as a central, self-hosted gateway. It is the only component that should hold provider-level API keys. All other applications (Agno, Dagger, VSCode) must be configured to call the LiteLLM proxy's unified endpoint. This decouples the application logic from the rapidly changing compute market, controls costs, and provides total observability.  
 2. **Tier Your Compute:** The "Planner/Worker" (or "Plan and Act") model is the only financially and technically viable way to use the specified portfolio of APIs. The premium, high-cost models (GPT-5 Pro, Claude Code Max) must be reserved *only* for high-reasoning orchestration and synthesis tasks. The fast, low-cost models (Gemini 2.5 Flash, Z.ai GLM) must be used for all high-volume, parallelizable execution tasks.  
-3. **Leverage AI to Build AI:** The project has access to SOTA code generation models. These should be used for the highest-leverage meta-tasks to accelerate development and improve reliability. This includes using them to write the BAML reliability files (as described in Part 5.2) and to scaffold the DLT data pipelines (as described in Part 3.1).14 This approach treats the AI as a force multiplier for building the system itself.
+3. **Leverage AI to Build AI:** The project has access to SOTA code generation models. These should be used for the highest-leverage meta-tasks to accelerate development and improve reliability. This includes using them to write the Pydantic v2 Structured Output reliability files (as described in Part 5.2) and to scaffold the DLT data pipelines (as described in Part 3.1).14 This approach treats the AI as a force multiplier for building the system itself.
 
 #### **Works cited**
 

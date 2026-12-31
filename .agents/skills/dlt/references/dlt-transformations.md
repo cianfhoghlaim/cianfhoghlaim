@@ -101,9 +101,9 @@ The destination has 3 tables: `raw_text`, `chunk`, `entity`.
 The Cianfhoghlaim stack uses `dlt.transformer` in:
 
 - `dlt/british_isles/ireland/` — chain raw pages → parsed
-  curriculum → BAML-extracted outcomes
+  curriculum → Pydantic v2 + HF Transformers-extracted outcomes
 - `dlt/leabharlann/` — chain Takeout files
-  → extracted text → BAML entities
+  → extracted text → Pydantic v2 + HF Transformers entities
 
 ## Reference
 

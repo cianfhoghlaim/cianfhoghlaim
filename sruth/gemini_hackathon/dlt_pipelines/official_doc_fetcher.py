@@ -18,7 +18,7 @@ BIEP corpus) and computes SHA256 + page_count per PDF.
 
 The remaining 7 jurisdictions are **remote-URL-based** — they yield
 catalog rows from a curated `KNOWN_OFFICIAL_URLS` dict so the schema is
-uniform and downstream BAML extraction can resolve them later.
+uniform and downstream Pydantic v2 extraction can resolve them later.
 
 Run as a module to execute the full pipeline:
     python -m dlt_pipelines.official_doc_fetcher
@@ -160,7 +160,7 @@ IRELAND_LC_LEVELS: dict[str, str] = {
 # ---------------------------------------------------------------------------
 
 #: Canonical "specification" PDFs per jurisdiction. These are NOT downloaded
-#: by this pipeline — they're yielded as catalog rows so the BAML
+#: by this pipeline — they're yielded as catalog rows so the Pydantic v2
 #: `ExtractSourcePalette` runner can fetch them later. Tuple per source:
 #: `(subject, language, official_url, source_name_override)`.
 KNOWN_OFFICIAL_URLS: dict[str, list[dict[str, str]]] = {

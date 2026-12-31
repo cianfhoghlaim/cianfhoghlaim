@@ -6,7 +6,7 @@ This document covers agent frameworks, knowledge graphs, and AI memory systems f
 
 **Related Documents:**
 - [ARCHITECTURE.md](./ARCHITECTURE.md) - Core architecture reference
-- [SCHEMAS_AND_TYPES.md](./SCHEMAS_AND_TYPES.md) - BAML, Pydantic, Zod type system
+- [SCHEMAS_AND_TYPES.md](./SCHEMAS_AND_TYPES.md) - Pydantic v2 Structured Output, Pydantic, Zod type system
 - [IMPLEMENTATION_GUIDE.md](./IMPLEMENTATION_GUIDE.md) - Step-by-step patterns
 
 ---
@@ -15,7 +15,7 @@ This document covers agent frameworks, knowledge graphs, and AI memory systems f
 
 1. [Overview: AI Memory Architecture](#overview-ai-memory-architecture)
 2. [Agno AgentOS](#agno-agentos)
-3. [BAML: Structured LLM Outputs](#baml-structured-llm-outputs)
+3. [Pydantic v2 Structured Output: Structured LLM Outputs](#structured-output-structured-llm-outputs)
 4. [Cognee: AI Memory Engine](#cognee-ai-memory-engine)
 5. [CocoIndex: AI-Native Indexing](#cocoindex-ai-native-indexing)
 6. [CocoIndex vs Cognee: Overlap Analysis](#cocoindex-vs-cognee-overlap-analysis)
@@ -33,7 +33,7 @@ The AI memory stack combines agent frameworks with knowledge stores to provide L
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                   Agent Orchestration                       │
-│                   (Agno AgentOS + BAML)                     │
+│                   (Agno AgentOS + Pydantic v2 Structured Output)                     │
 └─────────────────────────┬───────────────────────────────────┘
                           │
                           │ MCP / Tool Calls
@@ -67,7 +67,7 @@ The AI memory stack combines agent frameworks with knowledge stores to provide L
 | Component | Role | Strengths |
 |-----------|------|-----------|
 | **Agno AgentOS** | Agent runtime & orchestration | MCP support, 20+ vector DB connectors |
-| **BAML** | Structured LLM outputs | Type-safe prompts, schema enforcement |
+| **Pydantic v2 Structured Output** | Structured LLM outputs | Type-safe prompts, schema enforcement |
 | **Cognee** | Memory retrieval engine | Hybrid search, GraphRAG, MCP server |
 | **CocoIndex** | Indexing pipeline | Incremental updates, custom extraction |
 
@@ -124,9 +124,9 @@ agent = Agent(
 
 ---
 
-## BAML: Structured LLM Outputs
+## Pydantic v2 Structured Output: Structured LLM Outputs
 
-BAML (Boundary AI Markup Language) defines agent behaviors, prompts, and expected output formats.
+Pydantic v2 Structured Output (Boundary AI Markup Language) defines agent behaviors, prompts, and expected output formats.
 
 ### Core Concepts
 
@@ -135,38 +135,41 @@ BAML (Boundary AI Markup Language) defines agent behaviors, prompts, and expecte
 - **Tool Definitions**: Specify tool interfaces for agents
 - **Traceable Reasoning**: Make agent logic debuggable
 
-### BAML Tool Definition
+### Pydantic v2 Structured Output Tool Definition
 
-```baml
-// Define tool for vector search
-function SearchCodebase {
-  input QueryInput {
-    query string @description("Natural language query")
-    top_k int @description("Number of results to return")
-  }
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-  output SearchResult[] {
-    filename string
-    content string
-    score float
-  }
-}
-
-// Define agent with structured output
-function AnalyzeRepository {
-  input RepoContext {
-    files string @description("Repository content from Repomix")
-  }
-
-  output RepoAnalysis {
-    summary string @description("High-level summary")
-    key_findings string[] @description("Notable observations")
-    conclusion string @description("Final recommendations")
-  }
-}
+# // Define tool for vector search
+# function SearchCodebase {
+#   input QueryInput {
+#     query string @description("Natural language query")
+#     top_k int @description("Number of results to return")
+#   }
+# 
+#   output SearchResult[] {
+#     filename string
+#     content string
+#     score float
+#   }
+# }
+# 
+# // Define agent with structured output
+# function AnalyzeRepository {
+#   input RepoContext {
+#     files string @description("Repository content from Repomix")
+#   }
+# 
+#   output RepoAnalysis {
+#     summary string @description("High-level summary")
+#     key_findings string[] @description("Notable observations")
+#     conclusion string @description("Final recommendations")
+#   }
+# }
 ```
 
-### Agent with BAML Schema
+### Agent with Pydantic v2 Structured Output Schema
 
 ```python
 from agno.agent import Agent
@@ -628,38 +631,41 @@ agent = Agent(
 )
 ```
 
-### Pattern 3: BAML + Cognee for Agentic RAG
+### Pattern 3: Pydantic v2 Structured Output + Cognee for Agentic RAG
 
-```baml
-// Define tools in BAML
-function VectorSearch {
-  input { query string, top_k int }
-  output DocumentChunk[]
-}
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-function GraphSearch {
-  input { entity string, depth int }
-  output Entity[]
-}
-
-// Agent decides which tool to use
-function AgenticRAG {
-  input UserQuestion { question string }
-
-  output Answer {
-    reasoning string @description("Explain which tools were used")
-    sources DocumentChunk[]
-    answer string
-  }
-}
+# // Define tools in Pydantic v2 Structured Output
+# function VectorSearch {
+#   input { query string, top_k int }
+#   output DocumentChunk[]
+# }
+# 
+# function GraphSearch {
+#   input { entity string, depth int }
+#   output Entity[]
+# }
+# 
+# // Agent decides which tool to use
+# function AgenticRAG {
+#   input UserQuestion { question string }
+# 
+#   output Answer {
+#     reasoning string @description("Explain which tools were used")
+#     sources DocumentChunk[]
+#     answer string
+#   }
+# }
 ```
 
 ```python
-# Python implementation using BAML-defined tools
-from baml_client import b
+# Python implementation using Pydantic v2 Structured Output-defined tools
+from schemas_src import b
 
 async def answer_question(question: str):
-    # BAML ensures structured output
+    # Pydantic v2 Structured Output ensures structured output
     result = await b.AgenticRAG(question=question)
 
     # result.reasoning explains tool usage
@@ -684,7 +690,7 @@ End-to-end workflow for analyzing local Git repositories.
                                                       │
                                                       ▼
 ┌─────────────────────────────────────────────────────────────────┐
-│                      4. Agno + BAML                             │
+│                      4. Agno + Pydantic v2 Structured Output                             │
 │  ┌─────────────────┐    ┌─────────────────┐    ┌─────────────┐ │
 │  │ Summarize Code  │───▶│ Review Docs     │───▶│ Conclusions │ │
 │  └─────────────────┘    └─────────────────┘    └─────────────┘ │
@@ -777,7 +783,7 @@ repomix --compress
 # Output: repomix-output.xml (single AI-friendly file)
 ```
 
-### Step 4: Analyze with Agno + BAML
+### Step 4: Analyze with Agno + Pydantic v2 Structured Output
 
 ```python
 from agno.agent import Agent
@@ -849,7 +855,7 @@ result = repo_analyzer.run(repo_context)
 
 ### 4. Define Clear Output Schemas
 
-- BAML ensures structured LLM outputs
+- Pydantic v2 Structured Output ensures structured LLM outputs
 - Pydantic/Zod provide runtime validation
 - Consistent schemas across the stack
 
@@ -864,11 +870,11 @@ result = repo_analyzer.run(repo_context)
 ## References
 
 **Sources:**
-- agents-knowledge-management.md (AgentOS, BAML, Cognee, CocoIndex integration)
+- agents-knowledge-management.md (AgentOS, Pydantic v2 Structured Output, Cognee, CocoIndex integration)
 
 **External:**
 - [Agno Documentation](https://docs.agno.com)
-- [BAML Documentation](https://docs.boundaryml.com)
+- [Pydantic v2 Structured Output Documentation](https://docs.pydantic.dev/latest/concepts/json_schema/)
 - [Cognee Documentation](https://www.cognee.ai)
 - [CocoIndex Documentation](https://cocoindex.io/docs)
 

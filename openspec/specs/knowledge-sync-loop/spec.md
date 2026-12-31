@@ -8,7 +8,7 @@ The 5-layer pull-based sync architecture that keeps all 8 knowledge surfaces in 
 
 The system SHALL provide a `mise run sync:paths` task that detects
 pre-v4 / pre-v7 path drift across the 8 target subdirectories
-(bonneagar, dlt_sources, orchestration, baml_src, cocoindex,
+(bonneagar, dlt_sources, orchestration, schemas_src, cocoindex,
 motherduck, meaisinfoghlaim, agents) + the canonical IaC root
 (bonneagar) + the root manifests (pyproject.toml, mise.toml,
 turbo.json, package.json, tsconfig.json).
@@ -16,7 +16,7 @@ turbo.json, package.json, tsconfig.json).
 #### Scenario: Path sync runs cleanly
 - **WHEN** `mise run sync:paths` is invoked
 - **THEN** the task SHALL grep for 6 pre-v7 path patterns
-  (`cianfhoghlaim/dlt/`, `cianfhoghlaim/baml/`, `infrastructure/stacks/`,
+  (`cianfhoghlaim/dlt/`, `cianfhoghlaim/structured-output/`, `infrastructure/stacks/`,
   `infrastructure/komodo/`, `sruth/cianfhoghlaim/`,
   `infrastructure/iac/dagster/`)
 - **AND** the task SHALL write a per-pattern report to
@@ -367,24 +367,24 @@ The system SHALL ensure that `sync_health_job` and
   `dagster_sync_health_every_4h`
 - **AND** the `Daily sync_health cron` requirement is satisfied
 
-### Requirement: sync:baml extension for the 5 stage templates (Phase 5)
+### Requirement: sync:structured extension for the 5 stage templates (Phase 5)
 
 The system SHALL extend the `knowledge-sync-loop` architecture with a
-`sync:baml` layer that validates the 5 BAML stage templates
-(`lc_extraction_template.baml`, `junior_cycle_template.baml`,
-`alevel_extraction_template.baml`, `gcse_extraction_template.baml`,
-`qpack_template.baml`).
+`sync:structured` layer that validates the 5 Pydantic v2 Structured Output stage templates
+(`lc_extraction_template.py`, `junior_cycle_template.py`,
+`alevel_extraction_template.py`, `gcse_extraction_template.py`,
+`qpack_template.py`).
 
-#### Scenario: sync:baml validates all 5 templates
+#### Scenario: sync:structured validates all 5 templates
 
-- **WHEN** the operator runs `mise run sync:baml`
+- **WHEN** the operator runs `mise run sync:structured`
 - **THEN** the system reports each template's coverage:
- - `lc_extraction_template.baml` → 14 LC subjects
- - `junior_cycle_template.baml` → 8 JC subjects
- - `alevel_extraction_template.baml` → 15 A-Level × 3 boards
- - `gcse_extraction_template.baml` → 9 GCSE × 3 boards
- - `qpack_template.baml` → 46 subjects (cross-stage)
-- **AND** any drift report is written to `stedding/sync-reports/baml-{date}.md`
+ - `lc_extraction_template.py` → 14 LC subjects
+ - `junior_cycle_template.py` → 8 JC subjects
+ - `alevel_extraction_template.py` → 15 A-Level × 3 boards
+ - `gcse_extraction_template.py` → 9 GCSE × 3 boards
+ - `qpack_template.py` → 46 subjects (cross-stage)
+- **AND** any drift report is written to `stedding/sync-reports/structured-output-{date}.md`
 
 ## Cross-references
 

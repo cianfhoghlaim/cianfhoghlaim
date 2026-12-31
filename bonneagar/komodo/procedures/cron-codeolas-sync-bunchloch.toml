@@ -17,7 +17,7 @@ name = "codeolas-upstream-code-index"
 server_id = "bunchloch"
 command = "uv run codeolas index --upstream-code --clone-missing"
 timeout_s = 900
-description = "Refresh shallow clones (cocoindex, dlt, dagster, baml) and incrementally index changed code"
+description = "Refresh shallow clones (cocoindex, dlt, dagster, pydantic) and incrementally index changed code"
 
 [[stage.action]]
 type = "RunShellCommand"

@@ -1,10 +1,10 @@
 """Exam papers handler — UoG exam papers + Leaving Cert + GCSE.
 
-Pipeline: exam_papers → VLM extraction → BAML structured fields → embeddings
+Pipeline: exam_papers → VLM extraction → Pydantic v2 structured fields → embeddings
 
 Generates 2 assets per exam-papers source:
 1. exam_papers_extracted — VLM extraction of the PDF exam paper
-2. exam_papers_structured — BAML-extracted structured fields
+2. exam_papers_structured — Pydantic v2-extracted structured fields
 """
 from typing import TYPE_CHECKING
 
@@ -42,12 +42,12 @@ class ExamPapersHandler:
             return dg.MaterializeResult(metadata={"source": source_name, "kind": "vlm"})
 
         @dg.asset(
-            name=f"{source_name}_baml_structured",
+            name=f"{source_name}_structured_structured",
             group_name=f"exam_papers_{source_name}",
-            compute_kind="baml",
-            description=f"BAML extraction of structured fields from {source_name} exam paper.",
+            compute_kind="structured",
+            description=f"Pydantic v2 extraction of structured fields from {source_name} exam paper.",
         )
-        def baml_structured(context) -> dg.MaterializeResult:
-            return dg.MaterializeResult(metadata={"source": source_name, "kind": "baml"})
+        def structured_structured(context) -> dg.MaterializeResult:
+            return dg.MaterializeResult(metadata={"source": source_name, "kind": "structured"})
 
-        return [vlm_extraction, baml_structured]
+        return [vlm_extraction, structured_structured]

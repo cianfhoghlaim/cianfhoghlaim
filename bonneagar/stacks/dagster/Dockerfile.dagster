@@ -76,7 +76,7 @@ RUN uv pip install --system \
     "grpcio-tools<1.70,>=1.66.2" \
     "protobuf<6,>=5.26"
 
-# Layer 2: Cianfhoghlaim deps (BAML + DuckDB + LanceDB + pyarrow +
+# Layer 2: Cianfhoghlaim deps (google-genai + DuckDB + LanceDB + pyarrow +
 # LLM SDKs). These are the app-side deps that the dagster instance
 # needs to spin up the 5 Cianfhoghlaim Components from
 # `cianfhoghlaim.dagster.definitions` and execute the 260+ assets.
@@ -84,7 +84,7 @@ RUN uv pip install --system \
 # OCR/VLM/memory Python packages for the LC5 + Gemini 6-corpus pipelines.
 ARG CIANFHOGHLAIM_VERSION=0.5.0
 RUN uv pip install --system \
-    "baml-py>=0.222.0" \
+    "google-genai>=1.0.0" \
     "duckdb>=1.0.0" \
     "lancedb>=0.24.0" \
     "pyarrow>=15.0.0" \

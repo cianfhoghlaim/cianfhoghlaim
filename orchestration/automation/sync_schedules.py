@@ -53,18 +53,18 @@ def dagster_sync_health_every_4h(context) -> RunRequest:
 
 @schedule(
     cron_schedule="30 */4 * * *",  # offset by 30 min from sync_health
-    job_name="baml_sync_health_refresh",
+    job_name="structured_sync_health_refresh",
     execution_timezone="UTC",
     description=(
-        "Materialises the baml_sync_health asset every 4 hours "
+        "Materialises the structured_sync_health asset every 4 hours "
         "(offset by 30 min from sync_health + 15 min from dagster_sync_health "
         "so the all-report is available by the time this asset reads it). "
-        "Layer 7 of the knowledge-sync-loop (per the 2026-08-15-baml-sync-loop-v1 change)."
+        "Layer 7 of the knowledge-sync-loop (per the 2026-08-15-structured-schema-sync-loop-v1 change)."
     ),
 )
-def baml_sync_health_every_4h(context) -> RunRequest:
-    """Cron entry-point that triggers the baml_sync_health job."""
-    return RunRequest(run_key=f"baml_sync_health_cron_{context.scheduled_execution_time.isoformat()}")
+def structured_sync_health_every_4h(context) -> RunRequest:
+    """Cron entry-point that triggers the structured_sync_health job."""
+    return RunRequest(run_key=f"structured_sync_health_cron_{context.scheduled_execution_time.isoformat()}")
 
 
 # Explicit schedule registry so `dagster dev` + `dagster-daemon` can
@@ -72,12 +72,12 @@ def baml_sync_health_every_4h(context) -> RunRequest:
 sync_schedules = [
     sync_health_every_4h,
     dagster_sync_health_every_4h,
-    baml_sync_health_every_4h,
+    structured_sync_health_every_4h,
 ]
 
 
 __all__ = [
-    "baml_sync_health_every_4h",
+    "structured_sync_health_every_4h",
     "dagster_sync_health_every_4h",
     "sync_health_every_4h",
     "sync_schedules",

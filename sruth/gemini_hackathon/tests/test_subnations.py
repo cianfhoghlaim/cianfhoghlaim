@@ -3,7 +3,7 @@ subnations (Ireland, England, NI, Wales, Scotland, IoM) + the 2 deferred
 expansion-pack subnations (Jersey, Guernsey).
 
 Updated 2026-08-31 (Phase 6): exercises the public API + 2 lookup helpers
-that are referenced from the ADK agent + BAML extracts + DLT pipelines.
+that are referenced from the ADK agent + Pydantic v2 extracts + DLT pipelines.
 """
 
 from __future__ import annotations

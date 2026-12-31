@@ -27,8 +27,8 @@
 Cross-references:
 - `web/apps/ciafagent-self-host/scripts/setup_ncsc_device_security.sh`
   (the canonical pre-flight script)
-- `baml_client.b.ExtractNCSCConfigStatus(raw_json)`
-  (BAML extraction)
+- `schemas_src.extractors.ExtractNCSCConfigStatus(raw_json)`
+  (Pydantic v2 extraction)
 - `web/apps/ciafagent-self-host/docs/ncsc-device-security/README.md`
   (the canonical doc)
 

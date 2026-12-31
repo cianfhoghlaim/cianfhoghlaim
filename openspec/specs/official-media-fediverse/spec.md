@@ -14,7 +14,7 @@ used by the official-media-pipeline. It exposes:
 The library is reusable by any agent in the fleet (the
 side-loadable-app phase planned post-v5) — it's an isolated package at
 `cianfhoghlaim/core/fediverse/` with no dependencies on the DLT or
-BAML stack.
+Pydantic v2 Structured Output stack.
 
 Migrated from `author-archive-web-scraping` (the prototype pre-research
 backend was the origin of this resolver library post-v4).

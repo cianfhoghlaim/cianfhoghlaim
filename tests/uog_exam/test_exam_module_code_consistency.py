@@ -1,6 +1,6 @@
 r"""Deterministic eval — exam module code consistency.
 
-The thesis contract: every `UoGExamPaper` row emitted by the BAML
+The thesis contract: every `UoGExamPaper` row emitted by the structured
 extractor must have a `module_code` matching the regex
 `^[A-Z]{2,4}\d{3,4}$`.
 
@@ -21,7 +21,7 @@ def exam_module_code_consistency(rows: Iterable) -> list[str]:
 
     Mirrors the deterministic eval in
     `openspec/changes/2026-08-23-uog-exam-papers-sso-v1/specs/
-     cianfhoghlaim-uog-exam-papers/spec.md` (Scenario: BAML round-trip
+     cianfhoghlaim-uog-exam-papers/spec.md` (Scenario: Structured round-trip
     preserves the new fields).
     """
     failures: list[str] = []

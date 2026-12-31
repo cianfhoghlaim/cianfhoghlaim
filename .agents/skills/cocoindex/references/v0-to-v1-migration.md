@@ -22,7 +22,7 @@ must update v0 code.
 | `SplitRecursively` (decorator) | `RecursiveSplitter` (instance) |
 | `DetectProgrammingLanguage` (decorator) | `detect_code_language(filename=...)` (function) |
 | `SentenceTransformerEmbed` (decorator) | `SentenceTransformerEmbedder(model=...)` (instance) |
-| `ExtractByLlm` (decorator) | Wrap a BAML or DSPy call in a `@coco.fn` |
+| `ExtractByLlm` (decorator) | Wrap a Pydantic v2 + HF Transformers or DSPy call in a `@coco.fn` |
 | `cocoindex.transform_flow()` | Define a `@coco.fn` and call `.eval(...)` |
 | `cocoindex.FlowLiveUpdater(...)` | `cocoindex update -L main` (CLI) |
 | `my_flow.setup()` / `.update()` / `.drop()` | `cocoindex setup main` / `update main` / `drop main` |

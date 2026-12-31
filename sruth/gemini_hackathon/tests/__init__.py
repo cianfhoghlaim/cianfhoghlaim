@@ -20,7 +20,7 @@ Layout:
 * :mod:`tests.test_dlt_pipelines` — 4 smoke tests for the 3 DLT
   pipelines (official_doc_fetcher / safeguarding_fetcher /
   pdf_page_metadata).
-* :mod:`tests.test_baml` — 4 smoke tests for the BAML extraction
+* :mod:`tests.test_structured` — 4 smoke tests for the Pydantic v2 extraction
   functions + the client roster.
 * :mod:`tests.test_model_policy_exclusion` — 5 tests verifying the
   Cloudflare Workers AI + Qwen3-coder exclusion patterns.

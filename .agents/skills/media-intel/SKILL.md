@@ -48,17 +48,17 @@ are never written to LanceDB or DuckLake.
 
 ## The 4 media classes
 
-| Class | Work | Medium | Default model family | BAML function | Source file |
+| Class | Work | Medium | Default model family | Pydantic v2 + HF Transformers function | Source file |
 |:--|:--|:--|:--|:--|:--|
-| **A** | X-Men (Hickman run) | Comic | `ocr_vision` (`xmen_scene`) | `ExtractComicDescriptor` | `baml_src/media/comic_descriptor.baml` |
-| **B** | The Wheel of Time | Prose (+ per-chapter) | `text_llm` (`Primary`) | `ExtractWotChapterSchema` | `baml_src/media/wheel_of_time.baml` |
-| **C** | Avatar: The Last Airbender (+ Korra) | Animation | `ocr_vision` (`media_descriptor`) | `ExtractAnimationDescriptor` | `baml_src/media/animation_descriptor.baml` |
-| **D** | Hades / Hades 2 | Game | `ocr_vision` (`hades_boon`) | `ExtractHadesBoon` | `baml_src/media/gameplay_descriptor.baml` |
+| **A** | X-Men (Hickman run) | Comic | `ocr_vision` (`xmen_scene`) | `ExtractComicDescriptor` | `schemas_src/media/comic_descriptor.py` |
+| **B** | The Wheel of Time | Prose (+ per-chapter) | `text_llm` (`Primary`) | `ExtractWotChapterSchema` | `schemas_src/media/wheel_of_time.py` |
+| **C** | Avatar: The Last Airbender (+ Korra) | Animation | `ocr_vision` (`media_descriptor`) | `ExtractAnimationDescriptor` | `schemas_src/media/animation_descriptor.py` |
+| **D** | Hades / Hades 2 | Game | `ocr_vision` (`hades_boon`) | `ExtractHadesBoon` | `schemas_src/media/gameplay_descriptor.py` |
 
 Every class emits a 7-axis record (`power_event`, `visual_grammar`,
 `palette`, `vfx_vocabulary`, `narrative_beat`, `transferability`,
 `provenance`) under the cross-media frame
-`baml_src/media/media_power_system.baml`. The Wheel of Time is the
+`schemas_src/media/media_power_system.py`. The Wheel of Time is the
 prose sibling — per-chapter, not per-passage — and uses the
 `WotChapterSchema` for chapter-level indexing.
 
@@ -71,9 +71,9 @@ the "where we came from" homage tier.
 | Artifact | Path |
 |:--|:--|
 | Canonical media library | `agents/adk/tools/media_library.py` |
-| Cross-media power schema | `baml_src/media/media_power_system.baml` |
-| Per-chapter WoT schema | `baml_src/media/wheel_of_time.baml` |
-| Per-medium extractors (existing) | `baml_src/media/{comic,animation,prose,gameplay,official_document}_descriptor.baml` |
+| Cross-media power schema | `schemas_src/media/media_power_system.py` |
+| Per-chapter WoT schema | `schemas_src/media/wheel_of_time.py` |
+| Per-medium extractors (existing) | `schemas_src/media/{comic,animation,prose,gameplay,official_document}_descriptor.py` |
 | Curriculum hydration CLI | `scripts/curriculum_hydrate.py` |
 | Curriculum table schemas | `scripts/_curriculum_table_schemas.py` |
 | CocoIndex flow (cross-media) | `cocoindex_flows/media/media_power_embedding.py` |
@@ -81,12 +81,12 @@ the "where we came from" homage tier.
 | CocoIndex flow (curriculum hydration) | `cocoindex_flows/media/curriculum_hydration.py` |
 | Retro capture (legacy) | `agents/adk/tools/retro_capture.py` |
 
-## BAML functions
+## Pydantic v2 + HF Transformers functions
 
 All 3 routable via the `MediaIntelPrimary` client:
 
 ```python
-from baml_client import b
+from schemas_src import b
 from pathlib import Path
 
 # 1. Cross-media (Hades / Avatar / X-Men / Film)
@@ -112,7 +112,7 @@ chapter = b.ExtractWotChapterSchema(
 )
 # chapter.provenance.shippable == False
 
-# 3. Media library routing table (Python-side, no BAML call)
+# 3. Media library routing table (Python-side, no Pydantic v2 + HF Transformers call)
 from agents.adk.tools.media_library import (
     MEDIA_LIBRARY, first_class_media, power_descriptor_targets,
 )
@@ -120,10 +120,10 @@ targets = power_descriptor_targets()
 # List[dict] — one row per first-class entry, with model_family / role / resolved model
 ```
 
-The 3 BAML test cases (`avatar_katara_waterbending`,
+The 3 Pydantic v2 + HF Transformers test cases (`avatar_katara_waterbending`,
 `xmen_jean_grey_telekinesis`, `hades_athena_boon`,
-`tEotW_ch12`) live at the bottom of their respective `baml_src/media/*.baml`
-files. Run with `./.venv/bin/baml-cli test`.
+`tEotW_ch12`) live at the bottom of their respective `schemas_src/media/*schemas_src/*.py`
+files. Run with `./.venv/bin/uv run pytest tests/structured_output/`.
 
 ## Curriculum hydration
 
@@ -182,12 +182,12 @@ Embedder: shared `BAAI/bge-m3` (1024-d, multilingual) per
 | I want to... | Look at... |
 |:--|:--|
 | Add a new reference work to `MEDIA_LIBRARY` | `agents/adk/tools/media_library.py` — append a `MediaEntry(...)`; `__post_init__` enforces `shippable = False` |
-| Add a new field to the cross-media descriptor | `baml_src/media/media_power_system.baml` — extend `MediaPowerDescriptor` + `ExtractMediaPowerDescriptor`'s prompt |
-| Add a new field to the per-chapter WoT schema | `baml_src/media/wheel_of_time.baml` — extend `WotChapterSchema` + `ExtractWotChapterSchema` |
+| Add a new field to the cross-media descriptor | `schemas_src/media/media_power_system.py` — extend `MediaPowerDescriptor` + `ExtractMediaPowerDescriptor`'s prompt |
+| Add a new field to the per-chapter WoT schema | `schemas_src/media/wheel_of_time.py` — extend `WotChapterSchema` + `ExtractWotChapterSchema` |
 | Hydrate a new syllabus table | `scripts/curriculum_hydrate.py` + `scripts/_curriculum_table_schemas.py` (add a `TypedDict` + register in `TABLE_SCHEMAS`) |
 | Run a curriculum hydration | `mise run core:hydrate:curriculum` (alias for `python scripts/curriculum_hydrate.py --all`) |
 | Embed a new media-power row | the `media_power_embedding` CocoIndex v1 App — run from the marimo comparative-study dashboard |
-| Map descriptors onto LC English Comparative Study axes | `ComparativeStudyLens` (`baml_src/media/media_power_system.baml:108`) |
+| Map descriptors onto LC English Comparative Study axes | `ComparativeStudyLens` (`schemas_src/media/media_power_system.py:108`) |
 | Map descriptors onto LC Art palette/composition axes | `PaletteSignature` + `MediaVisualGrammar.composition` |
 
 ## DO NOT
@@ -215,8 +215,8 @@ Embedder: shared `BAAI/bge-m3` (1024-d, multilingual) per
   — the umbrella change (proposal + spec + tasks)
 - [`.agents/skills/retro-gameplay/SKILL.md`](../retro-gameplay/SKILL.md)
   — the legacy retro tier (still the "where we came from" reference)
-- [`.agents/skills/baml-schema-sync/SKILL.md`](../baml-schema-sync/SKILL.md)
-  — the BAML codegen skill
+- [`.agents/skills/structured-schema-sync/SKILL.md`](../structured-schema-sync/SKILL.md)
+  — the Pydantic v2 + HF Transformers codegen skill
 - [`.agents/skills/dlt/SKILL.md`](../dlt/SKILL.md) — DLT conventions
   for the curriculum hydration CLI
 - [`.agents/skills/cocoindex/SKILL.md`](../cocoindex/SKILL.md) —

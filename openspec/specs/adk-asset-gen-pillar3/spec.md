@@ -88,8 +88,8 @@ when the agent's role involves visual asset generation (the
 
 ### Requirement: Per-language asset generation (6 Celtic)
 
-The system MUST ship `baml_src/british_isles/_cross/asset_generation.baml` (new file)
-that defines 6 asset-generation BAML functions (one per Celtic language):
+The system MUST ship `schemas_src/british_isles/_cross/asset_generation.py` (new file)
+that defines 6 asset-generation Pydantic v2 Structured Output functions (one per Celtic language):
 `GenerateIrishAsset`, `GenerateWelshAsset`, `GenerateScottishGaelicAsset`,
 `GenerateManxAsset`, `GenerateCornishAsset`, `GenerateBretonAsset`.
 Each function MUST:
@@ -103,12 +103,12 @@ Each function MUST:
 
 #### Scenario: Irish asset generation
 - **WHEN** the operator runs `python scripts/celtic_assets.py "An Irish round tower"` with `lang=gaeilge`
-- **THEN** `GenerateIrishAsset` is called via BAML
+- **THEN** `GenerateIrishAsset` is called via Pydantic v2 Structured Output
 - **AND** the asset lands in `lance://media.image_gen_chunks_gaeilge`
 - **AND** the marimo notebook at `notebooks/dashboards/asset_gen_gaeilge.py` shows it
 
 #### Scenario: 6-language parallel generation
 - **WHEN** the operator runs `python scripts/celtic_assets.py "round tower"` with no lang
-- **THEN** the 6 BAML functions fire in parallel
+- **THEN** the 6 Pydantic v2 Structured Output functions fire in parallel
 - **AND** all 6 assets land in their respective LanceDB tables
 - **AND** the runtime is < 30s (parallelised)

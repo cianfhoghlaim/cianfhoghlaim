@@ -19,13 +19,13 @@ except ImportError:
 
 
 @sensor(
-    job_name="cognee_ingest_baml_schemas_job",
+    job_name="cognee_ingest_structured_schemas_job",
     minimum_interval_seconds=60,
-    description="Watch baml_src/ for changes and trigger cognee_ingest_baml_schemas.py",
+    description="Watch schemas_src/ for changes and trigger cognee_ingest_structured_schemas.py",
 )
-def baml_schemas_sensor(context: SensorEvaluationContext) -> None:
-    """Trigger on any .baml file change."""
-    yield RunRequest(run_key=f"baml-schemas-{context.cursor or '0'}")
+def structured_schemas_sensor(context: SensorEvaluationContext) -> None:
+    """Trigger on any .py file change."""
+    yield RunRequest(run_key=f"structured-schemas-{context.cursor or '0'}")
 
 
 @sensor(
@@ -84,7 +84,7 @@ def notebooks_sensor(context: SensorEvaluationContext) -> None:
 
 __all__ = [
     "agent_definitions_sensor",
-    "baml_schemas_sensor",
+    "structured_schemas_sensor",
     "dlt_sources_sensor",
     "notebooks_sensor",
     "openspec_sensor",

@@ -1,6 +1,6 @@
 """tuatha.subjects.geography — the Geography ADK agent.
 
-One of 8 NCCA subject agents. BAML prefix: Geog.
+One of 8 NCCA subject agents. Pydantic v2 prefix: Geog.
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ _wire = build_wire(
     ncca_subject="geography",
     module_slug="geog",
     display_name="Geography",
-    baml_prefix="Geog",
+    schema_prefix="Geog",
     langfuse_trace_name="agent.geography.<verb>",
     cognee_dataset="cianfhoghlaim_lc_geography",
     letta_agent_id="cianfhoghlaim-geography-agent",
@@ -28,7 +28,7 @@ config = TuathaConfig.from_env()
 
 # The 5 per-subject tools, bound via bind_subject_tools. The
 # underlying functions are wrapped below with ``@trace_agent``
-# so every BAML call site emits the canonical
+# so every Pydantic v2 call site emits the canonical
 # ``agent.geography.extract`` Langfuse trace.
 _bound_tools = bind_subject_tools("geography")
 
@@ -92,8 +92,8 @@ geog_agent = LlmAgent(
     instruction=(
         "You are the Geography specialist agent for the new "
         "tuatha/ project. Route keyword-level traffic to your 5 "
-        "per-subject tools and emit typed BAML responses per the "
-        "`qpack_geography.baml` contract.\n\n"
+        "per-subject tools and emit typed Pydantic v2 responses per the "
+        "`qpack_geography.py` contract.\n\n"
         "THE 5 TOOLS — WHEN TO USE EACH:\n"
         "- syllabus_lookup: typed SyllabusChunk rows with provenance\n"
         "- past_paper_lookup: typed ExamPaperChunk rows\n"

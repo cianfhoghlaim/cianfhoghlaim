@@ -7,12 +7,12 @@ shims for at least one release cycle.**
 
 ## European nations — ISO 3-letter → full snake_case
 
-40 jurisdictions, ISO-3 → full snake_case. See `baml_src/LEGACY_ALIASES.md`
+40 jurisdictions, ISO-3 → full snake_case. See `schemas_src/README.md`
 for the canonical mapping; same applies here.
 
 ## Commonwealth
 
-Same as `baml_src/LEGACY_ALIASES.md`:
+Same as `schemas_src/README.md`:
 - `aus → australia`, `can → canada`, `ind → india`, `nga → nigeria`,
   `nzl → new_zealand`, `zaf → south_africa`
 - Canada provinces nest under `canada/provinces/{alberta,...}`

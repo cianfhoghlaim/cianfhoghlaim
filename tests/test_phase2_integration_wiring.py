@@ -1,19 +1,11 @@
 """Phase 2 integration tests — wire the 4 integration runtimes into production call sites.
 
-Per the 2026-12-XX-mega-3d-baml-quality-v1 change (Phase 2: wire
-production call sites). These tests verify that each of the 4
-integration runtimes is correctly wired into a real production call
-site (not just importable).
-
 Tests:
-- test_marimo_chat_lc: make_baml_chat_for_stage("lc", ...) is callable
-- test_marimo_chat_jc: make_baml_chat_for_stage("jc", ...) is callable
-- test_marimo_chat_alevel: make_baml_chat_for_stage("alevel", ...) is callable
-- test_marimo_chat_gcse: make_baml_chat_for_stage("gcse", ...) is callable
-- test_marimo_dashboard_lc_has_chat: the LC dashboard imports the chat helper
-- test_marimo_dashboard_jc_has_chat: the JC dashboard imports the chat helper
-- test_marimo_dashboard_alevel_has_chat: the A-Level dashboard imports the chat helper
-- test_marimo_dashboard_gcse_has_chat: the GCSE dashboard imports the chat helper
+- test_marimo_chat_lc: make_structured_chat_for_stage("lc", ...) is callable
+- test_marimo_chat_jc: make_structured_chat_for_stage("jc", ...) is callable
+- test_marimo_chat_alevel: make_structured_chat_for_stage("alevel", ...) is callable
+- test_marimo_chat_gcse: make_structured_chat_for_stage("gcse", ...) is callable
+- test_marimo_dashboard_has_chat: each stage dashboard imports the chat helper
 """
 from __future__ import annotations
 
@@ -44,39 +36,32 @@ def _load_module(name: str, rel_path: str):
 
 
 # ---------------------------------------------------------------------------
-# Tests 1-4: the make_baml_chat_for_stage helper is callable for each stage
+# Tests 1-4: the make_structured_chat_for_stage helper is callable for each stage
 # ---------------------------------------------------------------------------
 
 
 def test_marimo_chat_lc():
-    """make_baml_chat_for_stage('lc', subject=None) is callable.
-
-    The runtime helper from marimo_integration_runtime.py should
-    return either a mo.ui.chat widget or None (if baml-py is not
-    installed). Both outcomes are valid — the test just verifies the
-    function is callable for the LC stage.
-    """
+    """make_structured_chat_for_stage('lc', subject=None) is callable."""
     runtime = _load_module(
         "notebooks._shared.marimo_integration_runtime",
         "notebooks/_shared/marimo_integration_runtime.py",
     )
     assert runtime is not None
-    fn = getattr(runtime, "make_baml_chat_for_stage", None)
+    fn = getattr(runtime, "make_structured_chat_for_stage", None)
     assert fn is not None and callable(fn)
 
     result = fn(stage="lc", subject=None)
-    # Either a chat widget or None (when baml-py is not installed)
     assert result is None or result is not None
 
 
 def test_marimo_chat_jc():
-    """make_baml_chat_for_stage('jc', subject=None) is callable."""
+    """make_structured_chat_for_stage('jc', subject=None) is callable."""
     runtime = _load_module(
         "notebooks._shared.marimo_integration_runtime",
         "notebooks/_shared/marimo_integration_runtime.py",
     )
     assert runtime is not None
-    fn = getattr(runtime, "make_baml_chat_for_stage", None)
+    fn = getattr(runtime, "make_structured_chat_for_stage", None)
     assert fn is not None and callable(fn)
 
     result = fn(stage="jc", subject=None)
@@ -84,13 +69,13 @@ def test_marimo_chat_jc():
 
 
 def test_marimo_chat_alevel():
-    """make_baml_chat_for_stage('alevel', subject=None) is callable."""
+    """make_structured_chat_for_stage('alevel', subject=None) is callable."""
     runtime = _load_module(
         "notebooks._shared.marimo_integration_runtime",
         "notebooks/_shared/marimo_integration_runtime.py",
     )
     assert runtime is not None
-    fn = getattr(runtime, "make_baml_chat_for_stage", None)
+    fn = getattr(runtime, "make_structured_chat_for_stage", None)
     assert fn is not None and callable(fn)
 
     result = fn(stage="alevel", subject=None)
@@ -98,13 +83,13 @@ def test_marimo_chat_alevel():
 
 
 def test_marimo_chat_gcse():
-    """make_baml_chat_for_stage('gcse', subject=None) is callable."""
+    """make_structured_chat_for_stage('gcse', subject=None) is callable."""
     runtime = _load_module(
         "notebooks._shared.marimo_integration_runtime",
         "notebooks/_shared/marimo_integration_runtime.py",
     )
     assert runtime is not None
-    fn = getattr(runtime, "make_baml_chat_for_stage", None)
+    fn = getattr(runtime, "make_structured_chat_for_stage", None)
     assert fn is not None and callable(fn)
 
     result = fn(stage="gcse", subject=None)
@@ -125,19 +110,13 @@ DASHBOARD_FILES = {
 
 @pytest.mark.parametrize("stage,notebook", list(DASHBOARD_FILES.items()))
 def test_marimo_dashboard_has_chat(stage, notebook):
-    """The {stage} dashboard imports the make_baml_chat_for_stage helper.
-
-    The Mega-3d Phase 2 wire-up adds a chat cell to each of the 4
-    stage dashboards. The test verifies the source file references
-    the canonical import.
-    """
+    """The {stage} dashboard imports the make_structured_chat_for_stage helper."""
     path = REPO_ROOT / notebook
     assert path.exists(), f"Dashboard not found: {notebook}"
 
     content = path.read_text()
-    assert "make_baml_chat_for_stage" in content, (
-        f"{notebook}: missing `make_baml_chat_for_stage` import "
-        f"(Mega-3d Phase 2 wire-up not applied)"
+    assert "make_structured_chat_for_stage" in content, (
+        f"{notebook}: missing `make_structured_chat_for_stage` import"
     )
     assert f'stage="{stage}"' in content, (
         f"{notebook}: missing `stage=\"{stage}\"` argument in chat cell"

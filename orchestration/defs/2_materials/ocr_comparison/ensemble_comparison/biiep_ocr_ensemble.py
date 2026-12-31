@@ -43,9 +43,9 @@ except ImportError:
     RAGASScore = None  # type: ignore[assignment]
 
 
-# The 4 BAML functions that can be the Path 1 target (per the BIEP v2
+# The 4 Pydantic v2 functions that can be the Path 1 target (per the BIEP v2
 # jurisdiction pipelines).
-DEFAULT_BAML_FUNCTION = "b.ExtractJCCurriculum"
+DEFAULT_STRUCTURED_FUNCTION = "b.ExtractJCCurriculum"
 
 
 # ============================================================================

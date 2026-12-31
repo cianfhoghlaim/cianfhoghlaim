@@ -127,18 +127,18 @@ roster.
 
 ---
 
-## The BAML `ExtractSourcePalette` function
+## The Pydantic v2 + HF Transformers `ExtractSourcePalette` function
 
 The palettes were originally extracted from the official PDFs by
-the BAML `ExtractSourcePalette(pdf_path, source_name) ->
+the Pydantic v2 + HF Transformers `ExtractSourcePalette(pdf_path, source_name) ->
 SourcePalette` function. The function is defined at
-`baml_src/gemini_hackathon/extract_source_palette.baml`.
+`schemas_src/gemini_hackathon/extract_source_palette.py`.
 
-The function returns a `SourcePalette` BAML class with the same
+The function returns a `SourcePalette` Pydantic v2 + HF Transformers class with the same
 fields as the JSON palette above. The class also includes the
 `LineageEnvelope`:
 
-```baml
+```python
 class SourcePalette {
   sourceKey string
   sourceName string

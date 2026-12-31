@@ -13,5 +13,5 @@
 | I want to... | Look at... |
 |:--|:--|
 | View the composite pilot dossier + political-accountability context | `agents/ciandlithe/tools/composite_pilot.py` |
-| Cross-reference a BLIP v1 cohort with BIPP v2 | `baml_src/ciandlithe/case_studies/reform_civil_suit_dossier.baml` |
+| Cross-reference a BLIP v1 cohort with BIPP v2 | `schemas_src/ciandlithe/case_studies/reform_civil_suit_dossier.py` |
 | View the BIPP v2 source-of-truth | `../ciandlithe-blip-v1/` (planned) |

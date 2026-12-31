@@ -19,13 +19,13 @@ both rigorous and engaging. The 8 NCCA LC subject asset groups
 (see "The 11 NCCA Leaving Cert subject asset groups" above) generate
 the syllabus-accurate assets; the educational game (the
 [Cianfhoghlaim MMO](https://github.com/cianfhoghlaim/cianfhoghlaim-mmo))
-turns those assets into a quest-driven, NPC-guided, BAML-graded
+turns those assets into a quest-driven, NPC-guided, Pydantic v2-graded
 experience. This section summarises the openspec plans for both
 halves of the loop and how they interlock.
 
 ### Real, syllabus-accurate assets (the 8 NCCA LC subject asset groups)
 
-The 8 NCCA Leaving Cert subjects with full DLT + BAML + CocoIndex
+The 8 NCCA Leaving Cert subjects with full DLT + Pydantic v2 + CocoIndex
 + Cognee + RAGAS pipelines are the **authoritative asset layer**.
 For each of `mathematics`, `english`, `gaeilge`, `applied_mathematics`,
 `chemistry`, `computer_science`, `biology`, `business`, `french`,
@@ -35,11 +35,11 @@ mature have full end-to-end coverage):
 - **The 6-asset dagster pattern** (per subject) produces:
   1. `*_syllabus_raw` — DLT ingest of the NCCA syllabus PDFs into
      DuckLake (per level x language partition: HL/OL/FL x en/ga)
-  2. `*_syllabus_structured` — BAML `ExtractLeavingCertSyllabus` per
+  2. `*_syllabus_structured` — Pydantic v2 `ExtractLeavingCertSyllabus` per
      PDF row, with `confidence ≥ 0.7` threshold (the
      `low_confidence_review` asset_check flags the rest for human
      review)
-  3. `*_quest_pack` — BAML `Generate{Subject}QuestPack` per level
+  3. `*_quest_pack` — Pydantic v2 `Generate{Subject}QuestPack` per level
      (FL/OL/HL), producing 4-step graduated-hint items aligned to
      the NCCA learning outcomes
   4. `*_embedding` — CocoIndex v1 embedding of the syllabus into
@@ -50,7 +50,7 @@ mature have full end-to-end coverage):
 - **The 8-asset PDF processing pipeline** (per the PDF processing
   section above) processes the 133 leaving_certificate/ PDFs through:
   discover → convert (5 converters) → ocr_compare (24 OCR models) →
-  extract_baml (3 BAML extraction functions) → embed_cocoindex →
+  extract_structured (3 Pydantic v2 extraction functions) → embed_cocoindex →
   cognify → evaluate (RAGAS) → quality_check (fada + dialect)
 
 - **The 5-converter stack** at
@@ -68,7 +68,7 @@ mature have full end-to-end coverage):
 
 The 8 mature subjects each have a marimo notebook in
 `notebooks/dashboards/education/{subject}_full_pipeline.py` that
-demonstrates the full DLT → BAML → CocoIndex → Cognee → marimo
+demonstrates the full DLT → Pydantic v2 → CocoIndex → Cognee → marimo
 end-to-end flow on real NCCA syllabus PDFs.
 
 ### The educational game (the Cianfhoghlaim MMO) and the in-game questions
@@ -76,11 +76,11 @@ end-to-end flow on real NCCA syllabus PDFs.
 The [Cianfhoghlaim MMO](https://github.com/cianfhoghlaim/cianfhoghlaim-mmo)
 (the educational MMO front-end in `web/apps/cianfhoghlaim-mmo/`)
 turns the syllabus-accurate assets into a quest-driven, NPC-guided,
-BAML-graded learning experience. The 8 NCCA subject quest-packs
+Pydantic v2-graded learning experience. The 8 NCCA subject quest-packs
 are the source of truth for the in-game questions:
 
-- **Quest generation**: each `qpack_*.baml` file (in
-  `baml/education/subjects/`) defines a `Generate{Subject}QuestPack`
+- **Quest generation**: each `qpack_*.py` file (in
+  `structured/education/subjects/`) defines a `Generate{Subject}QuestPack`
   function that produces formative items with:
   - `BilingualText` (Irish canonical + optional English helper)
   - `4 graduated hints` (Level 1 nudge → Level 4 step-by-step)
@@ -109,7 +109,7 @@ are the source of truth for the in-game questions:
 ### The asset ↔ game loop (the complete workflow)
 
 The asset and game halves interlock via the `*_quest_pack` dagster
-assets and the BAML `Generate{Subject}QuestPack` functions:
+assets and the Pydantic v2 `Generate{Subject}QuestPack` functions:
 
 1. **Asset production** — the 6-asset pattern produces
    `*_quest_pack` artifacts in DuckLake (one per subject x level).
@@ -117,7 +117,7 @@ assets and the BAML `Generate{Subject}QuestPack` functions:
    learning outcomes.
 
 2. **Game consumption** — the MMO reads the `*_quest_pack`
-   artifacts via the `baml_client.b.{Subject}QuestPackResponse`
+   artifacts via the `schemas_src.b.{Subject}QuestPackResponse`
    Pydantic models and renders them as NPC dialogue.
 
 3. **Feedback loop** — when a student submits an answer, the MMO
@@ -137,14 +137,14 @@ assets and the BAML `Generate{Subject}QuestPack` functions:
 The openspec plans for the educational assets and the educational game
 are documented in:
 
-- [`refactor-dlt-cocoindex-baml-dagster-with-pdf-pipeline/`](openspec/changes/refactor-dlt-cocoindex-baml-dagster-with-pdf-pipeline/proposal.md)
-  — the 7-phase R1-R7 plan (R1 baml drift, R2 cocoindex drift, R3
+- [`refactor-dlt-cocoindex-structured-dagster-with-pdf-pipeline/`](openspec/changes/refactor-dlt-cocoindex-structured-dagster-with-pdf-pipeline/proposal.md)
+  — the 7-phase R1-R7 plan (R1 structured drift, R2 cocoindex drift, R3
   dlt drift, R4 dagster reorg, R5 11 subject asset files, R6 PDF
   processing pipeline, R7 extensive notebooks)
-- [`baml-reorganize-by-cluster/`](openspec/changes/baml-reorganize-by-cluster/proposal.md)
-  — the 3-cluster BAML taxonomy (education/celtic/processing) that
+- [`structured-reorganize-by-cluster/`](openspec/changes/structured-reorganize-by-cluster/proposal.md)
+  — the 3-cluster Pydantic v2 taxonomy (education/celtic/processing) that
   the 8 subject asset groups + the PDF processing pipeline consume
-- [`wire-baml-to-consolidated-pipelines/`](openspec/changes/wire-baml-to-consolidated-pipelines/proposal.md)
+- [`wire-structured-to-consolidated-pipelines/`](openspec/changes/wire-structured-to-consolidated-pipelines/proposal.md)
   — the consumer wiring that updated 17 dagster/cocoindex/notebooks
   files to use the canonical cianfhoghlaim.dlt.* paths
 - [`consolidate-cianfhoghlaim-subdirs/`](openspec/changes/consolidate-cianfhoghlaim-subdirs/proposal.md)
@@ -163,10 +163,10 @@ are documented in:
 
 The combination of the 6-asset dagster pattern, the 8-asset PDF
 processing pipeline, the 5-converter + 24-OCR-model stack, the
-3-cluster BAML taxonomy, the 8 NCCA LC subject quest-packs, and the
+3-cluster Pydantic v2 taxonomy, the 8 NCCA LC subject quest-packs, and the
 12-agent fleet feeding the Cianfhoghlaim MMO is the concrete
 operationalisation of the 30-year Cultural Archipelago roadmap. It
-is, in essence, the v4 platform: a working BAML+DLT+CocoIndex+Cognee
+is, in essence, the v4 platform: a working Pydantic v2+DLT+CocoIndex+Cognee
 loop that produces syllabus-accurate Celtic-language assets and
 turns them into graded, in-game, NPC-delivered formative assessment
 for Leaving Cert students across the 8 nations.

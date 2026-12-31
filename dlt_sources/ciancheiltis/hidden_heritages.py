@@ -9,7 +9,7 @@ Resources yielded by `@dlt.source(name="hidden_heritages")`:
 - `tales`: Bilingual `ga` + `gd` tales with ATU (Aarne-Thompson-Uther) folktale types,
   scribes/collectors (e.g. Liam Mac Coisdealbha, Seosamh Ó Dálaigh, Calum Maclean),
   Logainm / townland WGS84 coordinates, manuscript scan image URLs, diplomatic HTR
-  text + `CaighdeanTransform` standardized Irish, and optional BAML
+  text + `CaighdeanTransform` standardized Irish, and optional Pydantic v2
   `ExtractHiddenHeritagesTale` enrichment.
 - `manuscript_lines`: Transkribus HTR line-level transcripts with bounding boxes and
   per-line HTR confidence scores.
@@ -368,10 +368,10 @@ def _matches_collection_filter(record_collection: str, collection_filter: str | 
     return filt == rec
 
 
-def _maybe_enrich_with_baml(page_content: str, tale_id: str) -> dict[str, Any] | None:
-    """Optionally invoke `baml_client.b.ExtractHiddenHeritagesTale` when requested."""
+def _maybe_enrich_with_structured(page_content: str, tale_id: str) -> dict[str, Any] | None:
+    """Optionally invoke `structured_client.b.ExtractHiddenHeritagesTale` when requested."""
     try:
-        from baml_client import b  # type: ignore[import-not-found]
+        from schemas_src import extractors as b  # type: ignore[import-not-found]
 
         extracted = b.ExtractHiddenHeritagesTale(
             page_content=page_content,
@@ -381,7 +381,7 @@ def _maybe_enrich_with_baml(page_content: str, tale_id: str) -> dict[str, Any] |
             return extracted.model_dump()
         return dict(extracted)  # type: ignore[arg-type]
     except Exception as exc:
-        logger.warning("hidden_heritages_baml_enrichment_skipped", tale_id=tale_id, error=str(exc))
+        logger.warning("hidden_heritages_structured_enrichment_skipped", tale_id=tale_id, error=str(exc))
         return None
 
 
@@ -561,7 +561,7 @@ def hidden_heritages_source(
     language: str | Sequence[str] | None = ("ga", "gd"),
     collection: str | None = None,
     max_tales: int = 100,
-    enrich_with_baml: bool = False,
+    enrich_with_structured: bool = False,
     use_local_scrapes: bool | None = None,
 ) -> Iterator[DltResource]:
     """
@@ -571,7 +571,7 @@ def hidden_heritages_source(
         language: Target language(s) in `("ga", "gd", "en")` or `"all"` (defaults to `("ga", "gd")`).
         collection: Optional collection filter (`"CBE"`/`"nfc"`, `"SSS"`/`"sa"`, or `None` for all).
         max_tales: Maximum tales per language to yield.
-        enrich_with_baml: Whether to run optional `ExtractHiddenHeritagesTale` BAML enrichment.
+        enrich_with_structured: Whether to run optional `ExtractHiddenHeritagesTale` Pydantic v2 enrichment.
         use_local_scrapes: Override `USE_LOCAL_SCRAPES` env var for deterministic offline seed data.
     """
     target_langs = _resolve_target_languages(language)
@@ -625,9 +625,9 @@ def hidden_heritages_source(
                 if item["language"] == "ga"
                 else diplomatic
             )
-            baml_payload = (
-                _maybe_enrich_with_baml(diplomatic, item["tale_id"])
-                if enrich_with_baml and diplomatic
+            structured_payload = (
+                _maybe_enrich_with_structured(diplomatic, item["tale_id"])
+                if enrich_with_structured and diplomatic
                 else None
             )
 
@@ -665,7 +665,7 @@ def hidden_heritages_source(
                 "source_url": item["source_url"],
                 "htr_model": item.get("htr_model"),
                 "htr_confidence": item.get("htr_confidence"),
-                "baml_enrichment": baml_payload,
+                "structured_enrichment": structured_payload,
                 "source": "hiddenheritages.ai",
                 "fetched_at": datetime.now(UTC).isoformat(),
             }
@@ -681,9 +681,9 @@ def hidden_heritages_source(
             source_sha256=hashlib.sha256(f"{source_uri}:{emitted}".encode()).hexdigest(),
             jurisdiction="IE_GB_SCT",
             subject_slug="gaeilge_gaidhlig",
-            converter_or_baml_fn=(
+            converter_or_structured_fn=(
                 "ExtractHiddenHeritagesTale"
-                if enrich_with_baml
+                if enrich_with_structured
                 else "dlt_sources.cultural_heritage.hidden_heritages"
             ),
             duration_ms=(time.monotonic() - t0) * 1000.0,

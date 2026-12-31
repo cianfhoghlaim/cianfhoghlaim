@@ -3,7 +3,7 @@
 ## Purpose
 
 `cianfhoghlaim-email-triage` is a capability of the Cianfhoghlaim
-platform. It composes the leabharlann DLT + BAML + CocoIndex + Dagster +
+platform. It composes the leabharlann DLT + Pydantic v2 Structured Output + CocoIndex + Dagster +
 ADK + marimo + Cognee + Mailcow + openclaw sub-systems into a single
 end-to-end email-triage surface for the user's personal + professional
 email (4 accounts: DKIT.ie M365, 2 Gmail, Hotmail).
@@ -11,7 +11,7 @@ email (4 accounts: DKIT.ie M365, 2 Gmail, Hotmail).
 The corresponding source code lives at:
 
 - `cianfhoghlaim/dlt/leabharlann/email_inbox.py` (the MBOX DLT source `leabharlann_email_inbox`)
-- `cianfhoghlaim/baml/email.baml` (the `ClassifyEmail`, `ExtractEmailThread`, `LinkEmailToResearch` BAML functions)
+- `cianfhoghlaim/structured-output/email.py` (the `ClassifyEmail`, `ExtractEmailThread`, `LinkEmailToResearch` Pydantic v2 Structured Output functions)
 - `cianfhoghlaim/cocoindex/leabharlann_inbox_embedding.py` (the 4th v1 CocoIndex App `leabharlann_inbox_embedding`)
 - `cianfhoghlaim/agents/adk/email_triage_agent.py` (the Google ADK `email_triage` agent on port 7778)
 - `cianfhoghlaim/notebooks/dashboards/email_inbox_triage.py` (the marimo notebook — the primary manual surface)
@@ -49,9 +49,9 @@ the DLT source reads the MBOX and yields one row per email.
 - **THEN** the source SHALL only yield emails with `received_at` > the previous high-water mark
 - **AND** the previous high-water mark SHALL be persisted in `leabharlann_email_inbox._dlt_loads`
 
-### Requirement: email.baml classification + extraction + linking
+### Requirement: email.py classification + extraction + linking
 
-The system SHALL provide 3 BAML functions in `email.baml`:
+The system SHALL provide 3 Pydantic v2 Structured Output functions in `email.py`:
 
 - `ClassifyEmail(input: EmailInput) -> EmailClass` — one of `PERSONAL`,
   `WORK_DKIT`, `WORK_RESEARCH`, `WORK_CLIENT`, `NOTIFICATION`, `SPAM`,

@@ -2,7 +2,7 @@
 
 ## **1\. Architectural Imperatives and the Universal Application of the Backend Strategy**
 
-The rigorous analysis of the "Backend Strategy for Educational Tutoring System" 1 established a foundational blueprint for a bilingual, temporally aware, and pedagogically valid AI tutor for Mathematics. However, the Irish Senior Cycle curriculum is a vast and heterogeneous landscape comprising over 30 distinct subjects, ranging from the highly deterministic logic of Physics to the interpretive complexity of English Literature and the causal density of History. To transition from a pilot Mathematics system to a comprehensive national tutoring infrastructure, the architectural primitives identified in the research—FalkorDB, Cognee, BAML, Graphiti, and Cocoindex—must be radically extrapolated. This report serves as the definitive technical specification for this expansion, analyzing the curriculum structures, assessment logics, and data ingestion requirements for the full spectrum of Leaving Certificate subjects.
+The rigorous analysis of the "Backend Strategy for Educational Tutoring System" 1 established a foundational blueprint for a bilingual, temporally aware, and pedagogically valid AI tutor for Mathematics. However, the Irish Senior Cycle curriculum is a vast and heterogeneous landscape comprising over 30 distinct subjects, ranging from the highly deterministic logic of Physics to the interpretive complexity of English Literature and the causal density of History. To transition from a pilot Mathematics system to a comprehensive national tutoring infrastructure, the architectural primitives identified in the research—FalkorDB, Cognee, Pydantic v2 + HF Transformers, Graphiti, and Cocoindex—must be radically extrapolated. This report serves as the definitive technical specification for this expansion, analyzing the curriculum structures, assessment logics, and data ingestion requirements for the full spectrum of Leaving Certificate subjects.
 
 ### **1.1 The Theoretical Framework: Pedagogical Content Knowledge (PCK) as a Graph**
 
@@ -12,7 +12,7 @@ The "Strand" structure, identified in the Senior Cycle documentation 1, acts as 
 ### **1.2 The "Ground Truth" Problem across Domains**
 
 The research identifies the "Examination Paper" and its associated "Marking Scheme" as the ultimate source of truth.1 This is a critical architectural constraint. The State Examinations Commission (SEC) does not grade based on general correctness but on adherence to specific "Marking Scales" (e.g., Scale 10C).1 Expanding this to the humanities introduces a massive challenge: Subjectivity.  
-In Mathematics, a "Scale 10C" (High/Mid/Low Partial Credit) is assigned based on definitive steps.1 In English, a similar scale is assigned based on "PCLM" (Purpose, Coherence, Language, Mechanics). The backend cannot simply look for keyword matches. It must implement a "Rubric-Based Evaluation Engine" within the BAML extraction layer. This engine requires not just the extraction of the marking scheme text, but the semantic vectorization of the *qualitative descriptors* provided by the Chief Examiner. When a Marking Scheme says "Reward independent thought," the system must translate "independent thought" into a vector embedding derived from a corpus of high-grade sample essays, allowing the AI to benchmark student work against a nebulous standard.
+In Mathematics, a "Scale 10C" (High/Mid/Low Partial Credit) is assigned based on definitive steps.1 In English, a similar scale is assigned based on "PCLM" (Purpose, Coherence, Language, Mechanics). The backend cannot simply look for keyword matches. It must implement a "Rubric-Based Evaluation Engine" within the Pydantic v2 + HF Transformers extraction layer. This engine requires not just the extraction of the marking scheme text, but the semantic vectorization of the *qualitative descriptors* provided by the Chief Examiner. When a Marking Scheme says "Reward independent thought," the system must translate "independent thought" into a vector embedding derived from a corpus of high-grade sample essays, allowing the AI to benchmark student work against a nebulous standard.
 
 ### **1.3 The Bilingual Mandate in a Multi-Subject Context**
 
@@ -34,12 +34,12 @@ The primary architectural innovation for Physics is the implementation of **Cros
 * **Implementation:** The Cognee adapter must be configured to create "inter-graph edges." A node :Topic {name: "Velocity-Time Graphs", subject: "Physics"} must have a specific edge type :REQUIRES\_MATH\_CONCEPT pointing to :Topic {name: "The Line", subject: "Maths"}.  
 * **Operational Logic:** When the AI detects a student failing a Physics question on velocity, it traverses this edge. If the student has a low mastery score on the linked Math node (stored in Graphiti), the tutor diagnoses the failure not as a *Physics* error but as a *Math* error, prompting a revision of the Math concept. This nuanced diagnosis is only possible through the rigorous interlinking of the two domain graphs.
 
-#### **2.1.2 BAML Extraction for Scientific Notation**
+#### **2.1.2 Pydantic v2 + HF Transformers Extraction for Scientific Notation**
 
-The BAML extraction logic defined for Math questions 1 focuses on converting formulas to LaTeX. For Physics, this must be extended to handle **Dimensional Analysis**.
+The Pydantic v2 + HF Transformers extraction logic defined for Math questions 1 focuses on converting formulas to LaTeX. For Physics, this must be extended to handle **Dimensional Analysis**.
 
 * **Schema Extension:** The ExtractQuestions function must be modified to identify "Units." A number in Physics is meaningless without its unit ($ms^{-2}$, $N$, $J$).  
-* **BAML Code:**  
+* **Pydantic v2 + HF Transformers Code:**  
   Code snippet  
   class PhysicsValue {  
       magnitude: float  
@@ -71,8 +71,8 @@ The maths\_curriculum.owl ontology 1 is insufficient. We require a biology.owl t
 
 Biology exams are visually dense. The "Layout Analysis" transformation in Cocoindex 1 must be upgraded with a specialized Computer Vision (CV) model trained on scientific diagrams.
 
-* **The Problem:** A BAML extractor reading text from a PDF will miss the unlabeled diagram of a heart which is the central component of the question.  
-* **The Solution:** The Cocoindex pipeline must include a "Diagram Segmentation" step before BAML extraction.  
+* **The Problem:** A Pydantic v2 + HF Transformers extractor reading text from a PDF will miss the unlabeled diagram of a heart which is the central component of the question.  
+* **The Solution:** The Cocoindex pipeline must include a "Diagram Segmentation" step before Pydantic v2 + HF Transformers extraction.  
   1. **Detection:** Identify regions containing line art/diagrams.  
   2. **Labeling:** Use a Multimodal LLM to generate a textual description of the diagram (e.g., "Diagram of a vertical section of a human heart, labels A and B pointing to the Aorta and Ventricle").  
   3. Embedding: Embed this description alongside the question text in the Vector Index.  
@@ -84,7 +84,7 @@ Chemistry requires a unique ingestion strategy due to its reliance on chemical s
 
 #### **2.3.1 Chemical Markup Language (CML) Integration**
 
-The BAML extractor must be prompted to recognize and format chemical equations not just as LaTeX, but specifically using packages like mhchem or as SMILES strings for organic molecules.
+The Pydantic v2 + HF Transformers extractor must be prompted to recognize and format chemical equations not just as LaTeX, but specifically using packages like mhchem or as SMILES strings for organic molecules.
 
 * **Searchability:** Storing "Benzene" as a word is insufficient. Storing it as a SMILES string C1=CC=CC=C1 allows for substructure searching.  
 * **Graph Structure:** The "Family" structure of Organic Chemistry (Alkanes, Alkenes, Alcohols) maps perfectly to the Strand \-\> Topic hierarchy.  
@@ -127,7 +127,7 @@ The graph must enforce "Causal Chains."
   * :Event {name: "Anglo-Irish Treaty"}.  
   * :Perspective {name: "Pro-Treaty"} \----\> :Event.  
   * :Perspective {name: "Anti-Treaty"} \----\> :Event.  
-  * When a student writes an essay, the BAML evaluator checks if the student has referenced *both* perspective nodes, fulfilling the marking scheme requirement for "balance."
+  * When a student writes an essay, the Pydantic v2 + HF Transformers evaluator checks if the student has referenced *both* perspective nodes, fulfilling the marking scheme requirement for "balance."
 
 #### **3.1.3 The Research Study Report (RSR)**
 
@@ -151,7 +151,7 @@ FalkorDB supports geospatial queries. We must leverage this.
 
 The Geography marking scheme is mechanically unique. It operates on the "SRP" system—typically 2 marks per Significant Relevant Point.1
 
-* **BAML Extraction:** The extractor for Marking Schemes must be tuned to identify SRPs.  
+* **Pydantic v2 + HF Transformers Extraction:** The extractor for Marking Schemes must be tuned to identify SRPs.  
   * *Input Text:* "Award 2 marks for stating that interaction of air masses causes rain."  
   * *Extracted Object:* SRP { content: "Air mass interaction causes rain", marks: 2 }.  
 * **Grading Logic:** When grading a student essay, the backend does not look for holistic quality. It performs a "Semantic Hit Count." It segments the student's text into sentences, compares each sentence against the database of valid SRPs using vector similarity, and increments the score for each match. This mimics the exact mechanical grading process of a state examiner.
@@ -224,7 +224,7 @@ A unique feature of Leaving Cert English is the "Comparative Study," where stude
 These follow the Gaeilge structure but with a stronger emphasis on "Reading Comprehension."
 
 * **Contextual Retrieval:** The system needs a vast corpus of target-language texts (newspaper articles, literary excerpts) indexed by *difficulty level*.  
-* **Dynamic generation:** Using the BAML extraction logic, the system can scrape current news (e.g., Le Monde), extract an article, and dynamically generate "Leaving Cert Style" questions (Find the synonym, Answer in English) based on the patterns learned from the 10-year archive of past papers stored in FalkorDB.
+* **Dynamic generation:** Using the Pydantic v2 + HF Transformers extraction logic, the system can scrape current news (e.g., Le Monde), extract an article, and dynamically generate "Leaving Cert Style" questions (Find the synonym, Answer in English) based on the patterns learned from the 10-year archive of past papers stored in FalkorDB.
 
 ## **5\. Domain Analysis: The Business Group (Business, Accounting, Economics)**
 
@@ -239,7 +239,7 @@ Accounting is, structurally, a graph problem. Every transaction is an edge betwe
   * :Account {name: "Sales"}.  
   * Transaction: Debit Bank, Credit Sales.  
 * **Error Detection:** The backend can model a student's answer as a set of graph transactions. If the graph does not "balance" (Sum of Debits\!= Sum of Credits), the system can traverse the graph to find the specific node (account) where the error originated.  
-* **Table Extraction:** The "Layout Analysis" in Cocoindex 1 is critical here. Accounting questions are effectively massive tables. BAML must preserve the row/column structure perfectly to allow for cell-by-cell grading.
+* **Table Extraction:** The "Layout Analysis" in Cocoindex 1 is critical here. Accounting questions are effectively massive tables. Pydantic v2 + HF Transformers must preserve the row/column structure perfectly to allow for cell-by-cell grading.
 
 ### **5.2 Business: The Structured Long Answer**
 
@@ -252,13 +252,13 @@ Business requires "Structured Answers" (State, Explain, Example).
   * *Sentence 3:* "e.g., A manager asks a supervisor to do the roster." (Example \- Match).  
 * If the "Example" component is missing, the system awards 4/5 marks, citing the specific missing structural element.
 
-## **6\. Advanced Data Ingestion: The BAML Specification**
+## **6\. Advanced Data Ingestion: The Pydantic v2 + HF Transformers Specification**
 
-The quality of the tutoring system is entirely dependent on the fidelity of the data extracted from the raw exam papers. The standard BAML schema for Math 1 must be diversified.
+The quality of the tutoring system is entirely dependent on the fidelity of the data extracted from the raw exam papers. The standard Pydantic v2 + HF Transformers schema for Math 1 must be diversified.
 
 ### **6.1 The Universal Assessment Item Schema**
 
-We define a polymorphic BAML class structure that can handle any subject.
+We define a polymorphic Pydantic v2 + HF Transformers class structure that can handle any subject.
 
 Code snippet
 
@@ -305,7 +305,7 @@ class MarkingSchemeLogic {
 Many subjects (History, Geog, Ag Science, Politics) have a coursework component (20%). The ingestion pipeline must handle "Briefs."
 
 * **Brief Extraction:** The SEC releases a "Brief" each year (e.g., "Research a local historical event").  
-* **Constraint Modeling:** BAML must extract the constraints: "Word count: 1500", "Must use 3 sources", "Must have an evaluation section."  
+* **Constraint Modeling:** Pydantic v2 + HF Transformers must extract the constraints: "Word count: 1500", "Must use 3 sources", "Must have an evaluation section."  
 * **Validation:** These constraints are stored as properties on the Assignment node. The student's submission is validated against these properties *before* semantic grading begins.
 
 ## **7\. The Persistence Layer: FalkorDB Configuration for Scale**
@@ -351,7 +351,7 @@ The system must optimize the "Forgetting Curve" across 30 distinct strands (appr
 
 * **Algorithm:** The backend calculates the "Optimal Review Time" for every topic.  
 * **Conflict Resolution:** If "Math:Calculus" and "Biology:Genetics" are both due for review, which takes precedence?  
-* **Priority Logic:** The logic leverages the exam weightings. If Calculus is worth 15% of the Math grade and Genetics is 5% of Biology, Calculus wins. This weighting data is extracted from the Syllabus PDFs via BAML and stored as node properties.
+* **Priority Logic:** The logic leverages the exam weightings. If Calculus is worth 15% of the Math grade and Genetics is 5% of Biology, Calculus wins. This weighting data is extracted from the Syllabus PDFs via Pydantic v2 + HF Transformers and stored as node properties.
 
 ## **9\. Infrastructure and Deployment Strategy**
 
@@ -362,9 +362,9 @@ We cannot run a single Cocoindex flow for all subjects. We need a "Subject Route
 * **Source:** Watcher monitors /data/raw.  
 * **Router:** A Classifier detects the subject based on filename or content.  
 * **Sub-Flows:**  
-  * Flow\_Math: OCR \-\> BAML (LaTeX) \-\> FalkorDB.  
-  * Flow\_Language: OCR \-\> Audio Transcribe \-\> BAML (PCLM) \-\> FalkorDB.  
-  * Flow\_Visual: OCR \-\> Layout Analysis \-\> Vision Model \-\> BAML \-\> FalkorDB.  
+  * Flow\_Math: OCR \-\> Pydantic v2 + HF Transformers (LaTeX) \-\> FalkorDB.  
+  * Flow\_Language: OCR \-\> Audio Transcribe \-\> Pydantic v2 + HF Transformers (PCLM) \-\> FalkorDB.  
+  * Flow\_Visual: OCR \-\> Layout Analysis \-\> Vision Model \-\> Pydantic v2 + HF Transformers \-\> FalkorDB.  
     This ensures that compute-heavy resources (Vision Models) are only invoked when necessary.
 
 ### **9.2 The "Live" Update Cycle**
@@ -380,7 +380,7 @@ The expansion of the Irish Leaving Certificate AI Tutoring System from a Mathema
 The proposed architecture handles this by:
 
 1. **Generalizing the "Strand" Metamodel:** Using the NCCA's own structure as the root ontology.  
-2. **Specializing the Extraction Layer:** Using polymorphic BAML schemas to handle everything from poems to balance sheets.  
+2. **Specializing the Extraction Layer:** Using polymorphic Pydantic v2 schemas (`schemas_src/`) to handle everything from poems to balance sheets.  
 3. **Enhancing the Graph Logic:** Introducing temporal, spatial, and causal edges to FalkorDB.  
 4. **Deepening the Student Model:** Using Graphiti to track mastery and fatigue across the entire curriculum.
 
@@ -391,7 +391,7 @@ By rigorously applying these principles, the system can provide a "Unified Educa
 | Feature | Mathematics | Experimental Sciences | Humanities (History/Geog) | Languages | Applied (Business/Eng) |
 | :---- | :---- | :---- | :---- | :---- | :---- |
 | **Ontology Model** | Derivation Tree | Taxonomy & System | Causal & Spatial Graph | Thematic & Semantic Web | Transaction & Structural |
-| **BAML Focus** | LaTeX, Formulas | Diagrams, Taxonomies | SRPs, DBQs, Time | PCLM, Sentiment, Dialect | Tables, Briefs, CAD |
+| **Pydantic v2 + HF Transformers Focus** | LaTeX, Formulas | Diagrams, Taxonomies | SRPs, DBQs, Time | PCLM, Sentiment, Dialect | Tables, Briefs, CAD |
 | **Key Edge Types** | :PREREQUISITE | :FLOWS\_TO, :INTERACTS | :CAUSED, :LOCATED\_AT | :EXPLORES, :TRANSLATES | :DEBITS, :ASSEMBLES |
 | **Assessment Logic** | Step-Based (Scale) | Keyword/Hit-Count | SRP Count / Argument | Rubric (Subjective) | Exact Layout / Values |
 | **Data Modality** | Text \+ Symbolic | Text \+ Diagram | Text \+ Map \+ Image | Text \+ Audio | Text \+ Table \+ Drawing |

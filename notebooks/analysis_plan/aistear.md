@@ -27,9 +27,9 @@ reads from the `oideachais.aistear` Cognee dataset and the
 ## Data Sources
 
 - **LanceDB**: `aistear_knowledge_graph` table
-- **Cognee**: `oideachais.aistear` dataset (BAML-extracted)
+- **Cognee**: `oideachais.aistear` dataset (Pydantic v2-extracted)
 - **DLT**: `aistear_curriculum` source (aistear_documents, naionra_listings)
-- **BAML**: `baml_src/aistear.baml` (`AistearDocument`, `AistearPrinciple`,
+- **Pydantic v2**: `schemas_src/aistear.py` (`AistearDocument`, `AistearPrinciple`,
   `AistearLearningGoal`, `Naionra`, `BridgeEdge`)
 
 ## Chart Specs (for the marimo build)

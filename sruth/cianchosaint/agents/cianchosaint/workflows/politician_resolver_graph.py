@@ -6,7 +6,7 @@
 #   START → fetch_party_profile (function, 0 LLM) → JoinNode
 #         → fetch_wikipedia (function, 0 LLM)      ↗
 #         → router (if scrape fails → fallback regex)
-#         → agent(BAML ExtractPoliticianFromWebPage) → done
+#         → agent(Pydantic v2 ExtractPoliticianFromWebPage) → done
 #
 # Wholesale-adapted from cianfhoghlaim's `docs/google_examples/adk2-tutorial/L2b_router`.
 #
@@ -17,7 +17,7 @@
 Builds the canonical politician resolver pipeline:
 - 2 zero-LLM function nodes (party profile + Wikipedia) bundle into a JoinNode
 - A deterministic router branches to fallback regex extraction if the scrape fails
-- An agent node runs BAML extraction on the bundled payload
+- An agent node runs Pydantic v2 extraction on the bundled payload
 - The fallback path is the existing `politician_account_resolver` (the regex fallback)
 """
 
@@ -92,7 +92,7 @@ def _build_join_inputs():
 
 # Lazy agent factory (per cianchosaint-agent-factory-v1)
 def _make_extractor_agent() -> Any:
-    """Build the extractor LlmAgent (BAML extraction specialist)."""
+    """Build the extractor LlmAgent (Pydantic v2 extraction specialist)."""
     try:
         from agents.cianchosaint._factory import make_cianchosaint_agent
 
@@ -100,7 +100,7 @@ def _make_extractor_agent() -> Any:
             name="politician_resolver_extractor",
             description=(
                 "Extracts a structured Politician record from the bundled "
-                "party-profile + Wikipedia payload via the BAML ExtractPoliticianFromWebPage function."
+                "party-profile + Wikipedia payload via the Pydantic v2 ExtractPoliticianFromWebPage function."
             ),
             instruction=(
                 "You are a British Isles political-research analyst. Given the bundled "
@@ -154,7 +154,7 @@ def politician_resolver_graph() -> Any:
         return {"bundled": bundled, "route": route}
 
     def _run_extractor(ctx: Any, router_out: dict[str, Any]) -> dict[str, Any]:
-        """Extract node: invoke the BAML extractor on the bundled payload."""
+        """Extract node: invoke the Pydantic v2 extractor on the bundled payload."""
         if extractor is None:
             return {"result": router_out.get("bundled", {})}
         try:

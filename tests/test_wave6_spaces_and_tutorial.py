@@ -24,7 +24,7 @@ TUTORIAL_DIR = REPO_ROOT / "notebooks" / "tutorial"
 EXPECTED_TUTORIAL_NOTEBOOKS: tuple[str, ...] = (
     "01_overview_and_architecture.py",
     "02_dlt_cache_first_ingestion.py",
-    "03_lazypdf_and_baml_extraction.py",
+    "03_lazypdf_and_structured_extraction.py",
     "04_cocoindex_1_4_incremental_indexing.py",
     "05_hybrid_rrf_and_leabharlann.py",
     "06_adk_agents_and_orpc_auto_mcp.py",

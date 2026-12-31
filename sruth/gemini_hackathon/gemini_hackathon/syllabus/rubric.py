@@ -1,6 +1,6 @@
 """gemini_hackathon.syllabus.rubric — the extraction-comparison rubric.
 
-Per the user's "BAML vs VLM" comparison ask, we score each extraction
+Per the user's "Pydantic v2 vs VLM" comparison ask, we score each extraction
 on 4 objective metrics + 1 LLM-judge subjective score:
 
   - Jaccard on topic titles (how similar are the topic sets)
@@ -110,7 +110,7 @@ class ExtractionRubric:
 
     subject: str
     extraction_method: str
-    jaccard_vs_baml: float
+    jaccard_vs_structured: float
     lo_coverage: float
     pydantic_conformance: float
     judge_score: int  # 1-5
@@ -124,7 +124,7 @@ class ExtractionRubric:
         return {
             "subject": self.subject,
             "extraction_method": self.extraction_method,
-            "jaccard_vs_baml": self.jaccard_vs_baml,
+            "jaccard_vs_structured": self.jaccard_vs_structured,
             "lo_coverage": self.lo_coverage,
             "pydantic_conformance": self.pydantic_conformance,
             "judge_score": self.judge_score,

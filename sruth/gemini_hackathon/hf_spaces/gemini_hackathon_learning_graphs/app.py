@@ -199,7 +199,7 @@ def _build_app() -> gr.Blocks:
         with gr.Tab("Generate from PDF"):
             gr.Markdown(
                 "**Tab 3 — Generate from PDF.** Upload a syllabus PDF and run "
-                "the per-subject BAML extractor. The canonical `generate_tab` "
+                "the per-subject Pydantic v2 extractor. The canonical `generate_tab` "
                 "lives in `gemini_hackathon_gradio.an_learning_graph.generate_tab`."
             )
         with gr.Tab("Pedagogy overlay"):

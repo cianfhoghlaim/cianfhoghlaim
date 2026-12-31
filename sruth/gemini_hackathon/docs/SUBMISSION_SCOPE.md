@@ -25,7 +25,7 @@
 ## Why (the hackathon argument)
 
 For an agentic AI hackathon, running 8-subnation scrapers would burn hours of compute
-for marginal demo value. The BIEP substrate (DLT + CocoIndex + BAML + Google ADK + Gemma 4 +
+for marginal demo value. The BIEP substrate (DLT + CocoIndex + Pydantic v2 + HF Transformers + Google ADK + Gemma 4 +
 Gemini 3.5 + A2UI + Gradio + Web SPA) is already wired and demonstrated against the
 97 in-scope PDFs. The full multi-subnation orchestration is preserved in code; what
 changes is which corpus is exercised end-to-end at the demo surface.
@@ -56,7 +56,7 @@ All UI surfaces (web SPA, Gradio studios, marimo notebooks) query this view rath
 
 - **Layout (PDF→MD)**: Docling (`_docling_grid_segmenter.py` — preserves NCCE row × column grids)
 - **OCR fallback**: `gemma-4-26b-a4b-vision` via llama-swap
-- **BAML extraction**: `gemini-3.5-flash` via Vertex AI (`BIEPV3Extract` client)
+- **Pydantic v2 + HF Transformers extraction**: `gemini-3.5-flash` via Vertex AI (`BIEPV3Extract` client)
 - **Embedding**: `BAAI/bge-m3` local (1024-d, multilingual)
 - **Vector**: LanceDB local; swap to Firestore when `VECTOR_BACKEND=firestore`
 - **Asset generation**: `diffusiongemma-26b-a4b` (per registry; Tier 2 = `fibo`)

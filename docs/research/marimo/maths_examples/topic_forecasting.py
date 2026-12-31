@@ -20,8 +20,8 @@ Mathematical foundations from:
 - /Users/cliste/dev/mata/MP307 - Modelling 2/1. Queueing Theory/L3. Ergodic Markov Chains.pdf
 - /Users/cliste/dev/mata/MP307 - Modelling 2/1. Queueing Theory/L5. Poisson Process.pdf
 
-BAML schema reference:
-- TopicAnalysis, TopicOccurrence classes from gaeilge/baml_src/classes.baml
+Pydantic v2 Structured Output schema reference:
+- TopicAnalysis, TopicOccurrence classes from gaeilge/schemas_src/classes.py
 """
 
 import marimo
@@ -112,7 +112,7 @@ def _(np, pd, mo):
     """
     Simulated topic occurrence data for demonstration.
 
-    In production, this would come from TopicAnalysis BAML extractions
+    In production, this would come from TopicAnalysis Pydantic v2 Structured Output extractions
     from actual exam papers.
     """
 
@@ -178,7 +178,7 @@ def _(np, pd, mo):
     Analyzing **{len(math_topics)} topics** over **{len(years)} years** ({years[0]}-{years[-1]})
 
     *Note: This is simulated data for demonstration. In production, this would be
-    extracted from exam papers using the TopicAnalysis BAML schema.*
+    extracted from exam papers using the TopicAnalysis Pydantic v2 Structured Output schema.*
     """)
     return math_topics, years, base_probs, topic_occurrences
 
@@ -617,7 +617,7 @@ def _(mo):
 
     ### Applications for Gaeilge Project
 
-    - Feed **TopicAnalysis** BAML extractions into this model
+    - Feed **TopicAnalysis** Pydantic v2 Structured Output extractions into this model
     - Generate **prediction_notes** for each topic
     - Support curriculum advisors with data-driven insights
     - Identify topics that are "overdue" for examination

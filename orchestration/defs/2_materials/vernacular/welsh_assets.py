@@ -2,7 +2,7 @@
 
 Per the 2026-09-01-cianfhoghlaim-nua-v7-vernaculars-pipelines-v1
 change (Phase 14 of the cianfhoghlaim-nua v6 era plan). Adds the
-Welsh vernacular pipeline: DLT ingestion + BAML extraction via
+Welsh vernacular pipeline: DLT ingestion + Pydantic v2 extraction via
 ``b.ExtractWelshSubjectSpec`` + CocoIndex embedding + Convex
 materialisation.
 
@@ -27,10 +27,10 @@ from orchestration.automation.biep_scheduling import (
 )
 
 try:
-    from baml_client import b
-    BAML_AVAILABLE = True
+    from schemas_src import extractors as b
+    STRUCTURED_EXTRACTORS_AVAILABLE = True
 except ImportError:
-    BAML_AVAILABLE = False
+    STRUCTURED_EXTRACTORS_AVAILABLE = False
     b = None  # type: ignore[assignment]
 
 logger = logging.getLogger(__name__)
@@ -48,7 +48,7 @@ WELSH_EMBEDDING_GROUP = "3_model_lifecycle_vernacular_welsh_embeddings"
         "Welsh-medium (Cymraeg) DLT ingestion (Phase 14). "
         "Reads from the ``welsh_vernacular_source`` DLT source — "
         "crawls Welsh-medium education pages + emits a single PDF "
-        "spec stub for the BAML extraction layer."
+        "spec stub for the Pydantic v2 extraction layer."
     ),
     automation_condition=make_yearly_education_automation(),
 )
@@ -77,7 +77,7 @@ def welsh_vernacular_documents_ingested(context) -> dict[str, Any]:
 @asset(
     group_name=WELSH_EXTRACTION_GROUP,
     description=(
-        "Welsh (Cymraeg) BAML extraction (Phase 14). Calls "
+        "Welsh (Cymraeg) Pydantic v2 extraction (Phase 14). Calls "
         "``b.ExtractWelshSubjectSpec(pdf_text, subject_slug, stage, "
         "source_url)`` and materialises the result to Convex "
         "``vernacular_documents`` table."
@@ -85,9 +85,9 @@ def welsh_vernacular_documents_ingested(context) -> dict[str, Any]:
     automation_condition=make_yearly_education_automation(),
 )
 def welsh_vernacular_extractions(context) -> dict[str, Any]:
-    """Layer 2 — BAML extraction for Welsh vernacular."""
-    if not BAML_AVAILABLE:
-        context.log.warning("BAML not available; returning stub")
+    """Layer 2 — Pydantic v2 extraction for Welsh vernacular."""
+    if not STRUCTURED_EXTRACTORS_AVAILABLE:
+        context.log.warning("Pydantic v2 not available; returning stub")
         return {"rows_extracted": 0}
     fn = getattr(b, "ExtractWelshSubjectSpec", None)
     rows_extracted = 0
@@ -103,7 +103,7 @@ def welsh_vernacular_extractions(context) -> dict[str, Any]:
         except Exception as e:
             context.log.warning("ExtractWelshSubjectSpec soft-fail: %s", e)
             rows_extracted = 0
-    return {"rows_extracted": rows_extracted, "baml_function": "ExtractWelshSubjectSpec"}
+    return {"rows_extracted": rows_extracted, "structured_function": "ExtractWelshSubjectSpec"}
 
 
 @asset(

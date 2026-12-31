@@ -1,438 +1,587 @@
 /**
- * `/` — Repository Overview HomePage.
+ * `/` — 60-Second Executive Overview & Four-Pillar Interactive Portal (`home.tsx`).
  *
- * Ordered for progressive learning (Google Antigravity / developer-docs rhythm):
- *   Hero -> Start Here (4 equal-height paths) -> Uniform KPI Strip (5 cards)
- *   -> Core Architecture Pillars (12 ordered equal-height cards + Other Directories)
- *   -> Visual Repository Map (RepoTreemap) -> Root README (#root-readme).
+ * Replaces the old ~7,500px vertical card wall with:
+ *   1. Crisp Human-First Hero + Sleek 5-Metric Inline Ribbon
+ *   2. Above-the-Fold PostHog-Style 4-Pillar Interactive Stage (`Cianfhoghlaim`,
+ *      `Cianchosaint`, `Ciandlithe`, `Bonneagar`) with live visual diagrams & deep-links
+ *   3. Tabbed Architecture / Monorepo Treemap / Root README Inspector (`0` scroll fatigue)
  */
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
 
 import {
   collectDirPaths,
-  countDirs,
-  DEMO_SECTION_LABELS,
-  dirChildren,
   formatCount,
   formatSize,
   GITHUB_REPO,
-  normalizePath,
   ReadmeViewer,
-  type RepoNode,
   RepoTreemap,
   useRepoSnapshot,
 } from "../components/repo";
+import type { PillarId } from "../components/stitch/PillarWorkspaceShell";
+import { showcaseBundleOptions } from "../lib/edge-data/snapshot-client";
 
-const START_HERE_CARDS: ReadonlyArray<{
-  step: string;
-  title: string;
-  description: string;
-  cta: string;
-  to: "/repo" | "/demo";
-  search?: { path: string };
-}> = [
-  {
-    step: "01 · Read",
-    title: "Architecture & Docs",
-    description:
-      "Start with the consolidated handbooks, deployment guides, and architecture map in docs/.",
-    cta: "Open docs/ →",
-    to: "/repo",
-    search: { path: "docs" },
-  },
-  {
-    step: "02 · Build",
-    title: "Data & Lakehouse",
-    description:
-      "Explore cache-first dlt sources, BAML schemas, CocoIndex flows, and DuckLake pipelines.",
-    cta: "Open dlt_sources/ →",
-    to: "/repo",
-    search: { path: "dlt_sources" },
-  },
-  {
-    step: "03 · Research",
-    title: "Agents & Academic Library",
-    description:
-      "Browse the 7-pillar academic library alongside ADK tools and neutral discourse analytics.",
-    cta: "Open docs/academic/ →",
-    to: "/repo",
-    search: { path: "docs/academic" },
-  },
-  {
-    step: "04 · Explore",
-    title: "Interactive Demo",
-    description:
-      "Inspect sanitized snapshots across pipeline stages, infra, education, notebooks, and research.",
-    cta: "Open /demo →",
-    to: "/demo",
-  },
-];
-
-const CORE_PILLAR_ORDER: ReadonlyArray<{
+interface PillarPreviewSpec {
+  id: PillarId;
   name: string;
-  label: string;
-  fallbackDesc: string;
-}> = [
-  {
-    name: "docs",
-    label: "Documentation Hub",
-    fallbackDesc: "Authored handbooks, consolidated digests, and the 7-pillar academic library.",
-  },
-  {
-    name: "bonneagar",
-    label: "Zero-Trust Infra",
-    fallbackDesc: "116 active Docker Compose stacks, Komodo GitOps, Pangolin, and Infisical.",
-  },
-  {
-    name: "dlt_sources",
-    label: "Ingestion Layer",
-    fallbackDesc: "Cache-first dlt pipelines, party evidence, and read-only corpus mirrors.",
-  },
-  {
-    name: "baml_src",
-    label: "Typed Extraction",
-    fallbackDesc: "240 BAML schemas generating Python Pydantic and TypeScript Zod clients.",
-  },
-  {
-    name: "cocoindex_flows",
-    label: "Incremental Indexing",
-    fallbackDesc: "CocoIndex 1.4 embedding flows feeding hybrid LanceDB and graph indices.",
-  },
-  {
-    name: "orchestration",
-    label: "Dagster Control",
-    fallbackDesc: "Software-defined assets, YAML components, checks, and Layer 1–3 schedules.",
-  },
-  {
-    name: "meaisinfhoghlaim",
-    label: "Document & ML Core",
-    fallbackDesc: "LazyPDFFactory, OCR/VLM ensemble, model registry, and alignment pipelines.",
-  },
-  {
-    name: "agents",
-    label: "Agent Fleet & Tools",
-    fallbackDesc: "Google ADK workflows, Antigravity SDK bridge, and neutral analytics tools.",
-  },
-  {
-    name: "sruth",
-    label: "Domain Verticals",
-    fallbackDesc: "Six isolated verticals covering education, law, OSINT, languages, and MMO.",
-  },
-  {
-    name: "web",
-    label: "Web & Edge Apps",
-    fallbackDesc: "TanStack Start UI, Hono/oRPC API gateway, and Cloudflare Workers demo.",
-  },
-  {
-    name: "notebooks",
-    label: "Marimo Dashboards",
-    fallbackDesc: "Reactive Python notebooks exported to standalone Pyodide WASM bundles.",
-  },
-  {
-    name: "packages",
-    label: "Shared Packages",
-    fallbackDesc: "Reusable uv workspace libraries including Codeolas upstream change tracking.",
-  },
-];
-
-function countReadmes(node: RepoNode): number {
-  let total = node.readme ? 1 : 0;
-  for (const child of node.children ?? []) {
-    if (child.kind === "dir") total += countReadmes(child);
-  }
-  return total;
+  gaelicGloss: string;
+  subtitle: string;
+  accentHex: string;
+  to: string;
+  headline: string;
+  plainEnglish: string;
+  audiences: string[];
+  highlights: Array<{ label: string; value: string; detail: string }>;
+  deepLinks: Array<{ label: string; to: string; tab?: string }>;
+  repoRoots: string[];
 }
 
+const PILLAR_PREVIEWS: ReadonlyArray<PillarPreviewSpec> = [
+  {
+    id: "cianfhoghlaim",
+    name: "Cianfhoghlaim",
+    gaelicGloss: "Learning & Languages",
+    subtitle: "8 British Isles Curricula & 8 Vernaculars",
+    accentHex: "#2dd4bf",
+    to: "/cianfhoghlaim",
+    headline: "Cross-walk every school qualification, exam paper, and Celtic language across 8 jurisdictions.",
+    plainEnglish:
+      "Unifies official syllabi and marking schemes across Ireland, Northern Ireland, England, Scotland, Wales, Isle of Man, Jersey, and Guernsey—linking verbatim PDF pages to study plans, Seanchló handwriting transcription, and the Túatha historical atlas.",
+    audiences: ["Students & Parents", "Secondary Teachers", "Celtic Linguists"],
+    highlights: [
+      { label: "Extracted Official PDFs", value: "5,194", detail: "NCCA · SEC · CCEA · DfE · SQA · WJEC" },
+      { label: "Cross-Border Equivalencies", value: "74 pairs", detail: "CAO ↔ UCAS ↔ SCQF ↔ EQF bands" },
+      { label: "Insular & Celtic Languages", value: "8 langs", detail: "Gaeilge, Gàidhlig, Cymraeg, Gaelg, Kernewek…" },
+    ],
+    deepLinks: [
+      { label: "8-Subnation Map & Grading Parity", to: "/cianfhoghlaim", tab: "curricula" },
+      { label: "5-Tile Syllabus PDF Provenance", to: "/cianfhoghlaim", tab: "provenance" },
+      { label: "Ciancheiltis 8 Languages & HTR", to: "/cianfhoghlaim", tab: "languages" },
+      { label: "Túatha Historical & Syllabus Atlas", to: "/cianfhoghlaim", tab: "atlas" },
+    ],
+    repoRoots: ["dlt_sources/british_isles", "sruth/ciancheiltis", "sruth/tuatha"],
+  },
+  {
+    id: "cianchosaint",
+    name: "Cianchosaint",
+    gaelicGloss: "Civic Safeguard & OSINT",
+    subtitle: "May 2027 Elections & Accountable Evidence",
+    accentHex: "#60a5fa",
+    to: "/cianchosaint",
+    headline: "Inspect May 2027 ward & constituency maps, statutory party finance, and primary PDF sources.",
+    plainEnglish:
+      "Combines official ONS/OSNI boundary maps, PR-STV & FPTP seat simulators for Liverpool (64 wards) and Northern Ireland (90 MLAs / 462 councillors), windowed 2024–2026 Electoral Commission & SIPO registers, and multi-source discourse comparison designed to counter single-feed radicalisation.",
+    audiences: ["Voters & Journalists", "Electoral Researchers", "Civic Oversight"],
+    highlights: [
+      { label: "May 2027 Contests", value: "64 + 18 + 11", detail: "Liverpool wards, NI Assembly & 11 councils" },
+      { label: "12-Party Evidence Ledger", value: "3 Pillars", detail: "Statutory Finance · Equal-Weight NLP · Votes" },
+      { label: "NI Deep Research Provenance", value: "26 PDFs", detail: "7 dossiers · 1,520 chunks · 5-tile citations" },
+    ],
+    deepLinks: [
+      { label: "May 2027 Electoral Maps & Simulators", to: "/cianchosaint", tab: "elections" },
+      { label: "12-Party Finance, Policies & Votes", to: "/cianchosaint", tab: "parties" },
+      { label: "NI 7-Dossier Verbatim PDF Provenance", to: "/cianchosaint", tab: "provenance" },
+      { label: "Anti-Radicalisation Method & HMGCC", to: "/cianchosaint", tab: "methodology" },
+    ],
+    repoRoots: ["dlt_sources/british_isles/elections", "sruth/cianchosaint"],
+  },
+  {
+    id: "ciandlithe",
+    name: "Ciandlithe",
+    gaelicGloss: "Public Law & Statutes",
+    subtitle: "7 Citizen Pathways Across 5 Jurisdictions",
+    accentHex: "#f08cae",
+    to: "/ciandlithe",
+    headline: "Navigate statutory rights, tribunals, and ombudsman steps side-by-side across ROI, NI, England, Scotland & Wales.",
+    plainEnglish:
+      "Translates dense primary legislation into clear, non-auto-submitting procedural maps for citizens and researchers—covering Workplace Relations (WRC/Industrial Tribunals), Health Complaints, Self-Represented Civil Courts, Personal Injury (IRB), Coroners/Inquests, and Legal Aid, while keeping private case vaults strictly offline.",
+    audiences: ["Citizens & Litigants", "Legal Researchers", "Advocacy Groups"],
+    highlights: [
+      { label: "Guided Citizen Pathways", value: "7 cohorts", detail: "Self-Rep · WRC · Health · PIAB · Coroner · Legal Aid" },
+      { label: "Jurisdictions Compared", value: "5 systems", detail: "ROI · NI · England · Scotland · Wales" },
+      { label: "Statutory Citations & Edges", value: "634 / 525", detail: "Zero automated court/tribunal filing" },
+    ],
+    deepLinks: [
+      { label: "7 Citizen Pathways & Escalation Map", to: "/ciandlithe", tab: "pathways" },
+      { label: "6-Domain Comparative Law Matrix", to: "/ciandlithe", tab: "matrix" },
+      { label: "Frozen DuckLake Legal SQL Explorer", to: "/ciandlithe", tab: "sql" },
+      { label: "Zone-B (:8888) Private Vault Boundary", to: "/ciandlithe", tab: "privacy" },
+    ],
+    repoRoots: ["sruth/ciandlithe", "schemas_src/extractors"],
+  },
+  {
+    id: "bonneagar",
+    name: "Bonneagar",
+    gaelicGloss: "Self-Hosted Foundation",
+    subtitle: "Two-Node Infra, DuckLake Triad & TanStack 14",
+    accentHex: "#fb923c",
+    to: "/bonneagar",
+    headline: "The $0/month zero-trust infrastructure, self-healing lakehouse, and <75 KiB edge stack powering everything above.",
+    plainEnglish:
+      "Pairs an always-on ARM64 cloud lakehouse (arm1-oci) with local Apple Silicon GPU inference (bunchloch :8888) over Pangolin WireGuard, running 116 Docker Compose stacks, self-healing DuckDB 2.0 + DuckLake 1.0 + MotherDuck pipelines (15/15 checks PASS), and all 14 TanStack libraries on Cloudflare Workers.",
+    audiences: ["Platform & Data Engineers", "Self-Hosters", "Frontend Architects"],
+    highlights: [
+      { label: "Self-Hosted Docker Stacks", value: "116 stacks", detail: "Pangolin · Infisical · Komodo v2.4 GitOps" },
+      { label: "Duck Triad Self-Healer", value: "15 / 15 PASS", detail: "85 data incidents auto-healed → 5 Parquets" },
+      { label: "TanStack 14 Edge Bundle", value: "< 70 KiB", detail: "14/14 wired · $0 MIT vs $999/seat AG Grid" },
+    ],
+    deepLinks: [
+      { label: "Two-Node Topology & Active Services", to: "/bonneagar", tab: "topology" },
+      { label: "Duck Triad & 15/15 Self-Healer WASM", to: "/bonneagar", tab: "lakehouse" },
+      { label: "TanStack 14-Library Benchmark Studio", to: "/bonneagar", tab: "tanstack" },
+      { label: "Monorepo Code & Academic Corpus", to: "/bonneagar", tab: "repo" },
+    ],
+    repoRoots: ["bonneagar", "packages/dlt-common", "web/apps/cianfhoghlaim-nua"],
+  },
+];
+
 export function HomePage(): React.ReactElement {
+  const [selectedPillar, setSelectedPillar] = React.useState<PillarId>("cianfhoghlaim");
+  const [bottomTab, setBottomTab] = React.useState<"architecture" | "treemap" | "readme">(
+    "architecture",
+  );
+  const [selectedStageIdx, setSelectedStageIdx] = React.useState<number>(2);
+
+  const showcaseQ = useQuery(showcaseBundleOptions());
   const snapQ = useRepoSnapshot();
   const root = snapQ.data?.snapshot.root ?? null;
-
   const knownDirs = React.useMemo(
     () => (root ? collectDirPaths(root) : new Set<string>([""])),
     [root],
   );
-  const topDirs = React.useMemo(() => (root ? dirChildren(root) : []), [root]);
-  const dirCount = React.useMemo(() => (root ? countDirs(root) : 0), [root]);
-  const readmeCount = React.useMemo(() => (root ? countReadmes(root) : 0), [root]);
+  const active =
+    PILLAR_PREVIEWS.find((p) => p.id === selectedPillar) ?? PILLAR_PREVIEWS[0]!;
 
-  const { orderedPillars, otherDirs } = React.useMemo(() => {
-    const byName = new Map(topDirs.map((d) => [d.name, d]));
-    const coreSet = new Set(CORE_PILLAR_ORDER.map((p) => p.name));
-    const ordered = CORE_PILLAR_ORDER.map((meta, idx) => ({
-      index: String(idx + 1).padStart(2, "0"),
-      meta,
-      node: byName.get(meta.name) ?? null,
-    }));
-    const rest = topDirs.filter((d) => !coreSet.has(d.name));
-    return { orderedPillars: ordered, otherDirs: rest };
-  }, [topDirs]);
+  const ARCH_STAGES = [
+    {
+      title: "1. Zero-Trust Self-Hosted Infra",
+      tag: "bonneagar/",
+      summary:
+        "116 Docker Compose stacks orchestrated by Komodo v2.4 GitOps, Pangolin WireGuard tunnels, and Infisical RAM-only tmpfs secrets across arm1-oci (24/7 ARM64) and bunchloch (M4 Max :8888).",
+      repoPath: "bonneagar",
+      pillarLink: "/bonneagar",
+    },
+    {
+      title: "2. Cache-First Ingest & Pydantic v2 Schemas",
+      tag: "dlt_sources/ + schemas_src/",
+      summary:
+        "38 DLT source groups, LazyPDFFactory OCR/VLM extraction, 901 Pydantic v2 models (556 @structured_extractor specs), and CocoIndex 1.4 incremental embeddings transform raw PDFs into validated rows.",
+      repoPath: "dlt_sources",
+      pillarLink: "/cianfhoghlaim",
+    },
+    {
+      title: "3. Self-Healing DuckLake Triad",
+      tag: "DuckDB 2 · DuckLake · MotherDuck",
+      summary:
+        "Centralized DuckLake 1.0 catalog + Garage S3 + LanceDB vectors validated by 15 automated cross-vertical checks (lakehouse_self_healer.py), promoting 5 zstd Frozen Parquet tables to the edge.",
+      repoPath: "packages/dlt-common",
+      pillarLink: "/bonneagar",
+    },
+    {
+      title: "4. 14-Library TanStack Edge UI",
+      tag: "Cloudflare Workers (<70 KiB)",
+      summary:
+        "All 14 TanStack packages (Start, Router, Query, DB, Table v9, Virtual, Form, Store, Pacer, Hotkeys, Ranger, AI, Devtools, Intent) deliver instant interactive maps, SQL & provenance at $0/mo.",
+      repoPath: "web/apps/cianfhoghlaim-nua",
+      pillarLink: "/tanstack",
+    },
+  ] as const;
 
-  const commitShort = snapQ.data?.snapshot.commit
-    ? snapQ.data.snapshot.commit.slice(0, 9)
-    : "—";
+  const activeStage = ARCH_STAGES[selectedStageIdx] ?? ARCH_STAGES[0];
 
   return (
-    <div className="min-w-0 max-w-full space-y-10">
-      {/* Hero — compact so Start Here sits cleanly above/at the fold */}
-      <section className="cf-hero-motif rounded-2xl border border-[#233344] px-6 py-7 text-[#edf1f2] shadow-md sm:px-8 sm:py-8">
+    <div className="min-w-0 max-w-full space-y-6">
+      {/* 1. Compact Editorial Hero + Integrated 5-Metric Ribbon */}
+      <section className="cf-hero-motif overflow-hidden rounded-2xl border border-[#233344] text-[#edf1f2] shadow-md">
         <div className="cf-hero-rings" aria-hidden="true" />
-        <div className="relative z-10 max-w-3xl space-y-3">
-          <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-            <span className="rounded-full bg-[#0c5d56]/55 px-2.5 py-0.5 text-[#99f6e4] ring-1 ring-[#5eead4]/35">
-              Repo-First Public Demo
-            </span>
-            <span className="rounded-full bg-[#9a6b16]/35 px-2.5 py-0.5 text-[#f2cf66] ring-1 ring-[#f2cf66]/35">
-              Sanitized Snapshot · Zero Vault Data
-            </span>
-          </div>
-
-          <h1 className="cf-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Cianfhoghlaim
-          </h1>
-          <div
-            aria-hidden="true"
-            className="h-0.5 w-14 rounded-full"
-            style={{ background: "linear-gradient(90deg, #f2cf66 0%, #2dd4bf 100%)" }}
-          />
-          <p className="text-sm leading-relaxed text-[#cfd8dc] sm:text-base">
-            Polyglot monorepo uniting self-hosted zero-trust infrastructure, domain-transferable
-            data and AI pipelines, and bounded British Isles verticals—built to be read, audited,
-            and reused piece by piece.
-          </p>
-
-          <div className="flex flex-wrap items-center gap-2.5 pt-1">
-            <Link
-              to={"/repo" as never}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#2dd4bf] px-4 py-2 text-xs font-bold text-[#081214] transition hover:bg-[#5eead4]"
-            >
-              Explore Repository →
-            </Link>
-            <Link
-              to={"/demo" as never}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#f2cf66]/45 bg-[#9a6b16]/25 px-4 py-2 text-xs font-semibold text-[#f8e3a1] transition hover:bg-[#9a6b16]/40"
-            >
-              Open Interactive Demo →
-            </Link>
-            <a
-              href="#root-readme"
-              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-medium text-[#cbd5e1] underline underline-offset-4 transition hover:text-white"
-            >
-              Jump to README ↓
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* Section 1 — Start Here (4 equal-height cards) */}
-      <section aria-labelledby="start-here-heading" className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <div className="cf-eyebrow">Learning Path</div>
-            <h2 id="start-here-heading" className="cf-display mt-0.5 text-2xl font-bold">
-              Start Here
-            </h2>
-          </div>
-          <a
-            href={GITHUB_REPO}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="cf-link text-xs font-semibold"
-          >
-            View source on GitHub ↗
-          </a>
-        </div>
-
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-          {START_HERE_CARDS.map((card) => (
-            <Link
-              key={card.title}
-              to={card.to as never}
-              search={(card.search ?? {}) as never}
-              className="cf-card cf-card-interactive flex h-full flex-col gap-2 p-4"
-            >
-              <div className="cf-eyebrow">{card.step}</div>
-              <h3 className="text-sm font-bold text-[var(--cf-text)]">{card.title}</h3>
-              <p className="line-clamp-2 text-xs leading-relaxed cf-muted">{card.description}</p>
-              <span className="mt-auto pt-2 text-xs font-semibold text-[var(--cf-accent)]">
-                {card.cta}
+        <div className="relative z-10 grid grid-cols-1 gap-6 px-5 py-6 sm:px-8 sm:py-7 lg:grid-cols-[1.45fr_1fr] lg:items-center">
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+              <span className="rounded-full bg-[#0c5d56]/60 px-2.5 py-0.5 text-[#99f6e4] ring-1 ring-[#5eead4]/35">
+                British Isles Public-Interest Suite
               </span>
-            </Link>
-          ))}
-        </div>
-      </section>
+              <span className="rounded-full bg-[#9a6b16]/35 px-2.5 py-0.5 text-[#f2cf66] ring-1 ring-[#f2cf66]/35">
+                $0/mo Edge · Zero Private Vault Egress
+              </span>
+            </div>
 
-      {/* Section 2 — Uniform KPI Strip (5 equal-width cards) */}
-      {root ? (
-        <section aria-label="Repository metrics" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {[
-            { label: "Tracked Files", value: formatCount(root.fileCount), sub: formatSize(root.sizeKb) },
-            { label: "Embedded READMEs", value: formatCount(readmeCount), sub: `${formatCount(dirCount)} dirs` },
-            { label: "Core Pillars", value: "12", sub: "ordered by flow" },
-            { label: "Root Commit", value: commitShort, sub: "public snapshot", mono: true },
-            { label: "Demo Sections", value: "8", sub: "interactive /demo" },
-          ].map((kpi) => (
-            <div key={kpi.label} className="cf-card flex h-full flex-col justify-between p-4">
-              <div className="cf-eyebrow">{kpi.label}</div>
-              <div
-                className={`mt-1.5 font-bold text-[var(--cf-text)] ${
-                  kpi.mono ? "font-mono text-lg" : "cf-display text-2xl"
-                }`}
+            <h1 className="cf-display text-2xl font-bold tracking-tight text-white sm:text-4xl">
+              One self-hosted lakehouse powering three public-interest platforms.
+            </h1>
+            <p className="max-w-2xl text-sm leading-relaxed text-[#cfd8dc]">
+              Built on <strong className="text-[#fed7aa]">Bonneagar</strong> (self-hosted
+              infrastructure, DuckLake 1.0 &amp; 14-library TanStack edge) to serve{" "}
+              <strong className="text-[#99f6e4]">Cianfhoghlaim</strong> (8-jurisdiction education &amp;
+              Celtic languages), <strong className="text-[#bfdbfe]">Cianchosaint</strong> (May 2027
+              elections &amp; civic OSINT), and <strong className="text-[#fbcfe8]">Ciandlithe</strong>{" "}
+              (5-jurisdiction public law).
+            </p>
+
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <Link
+                to="/demo"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#2dd4bf] px-4 py-2 text-xs font-bold text-[#081214] transition hover:bg-[#5eead4]"
               >
-                {kpi.value}
-              </div>
-              <div className="mt-0.5 text-[11px] cf-muted">{kpi.sub}</div>
-            </div>
-          ))}
-        </section>
-      ) : null}
-
-      {snapQ.data?.source === "fixture" ? (
-        <div
-          className="rounded-lg border px-4 py-2 text-xs"
-          style={{
-            borderColor: "var(--cf-warn-border)",
-            background: "var(--cf-warn-bg)",
-            color: "var(--cf-warn-text)",
-          }}
-        >
-          Showing development fixture because <code>/repo-explorer/tree.v1.json</code> was not
-          found. Run <code>bun run repo:snapshot</code> to generate the live snapshot.
-        </div>
-      ) : null}
-
-      {snapQ.isPending ? (
-        <div className="cf-card p-6 text-sm cf-muted" role="status">
-          Loading repository snapshot…
-        </div>
-      ) : snapQ.isError || !root ? (
-        <div
-          className="rounded-xl border p-5 text-sm"
-          style={{
-            borderColor: "var(--cf-warn-border)",
-            background: "var(--cf-warn-bg)",
-            color: "var(--cf-warn-text)",
-          }}
-          role="alert"
-        >
-          <strong>Repository snapshot unavailable.</strong>{" "}
-          {snapQ.error?.message ?? "Missing tree.v1.json."}{" "}
-          <a href={GITHUB_REPO} target="_blank" rel="noopener noreferrer" className="cf-link">
-            Browse the repository on GitHub ↗
-          </a>
-        </div>
-      ) : (
-        <>
-          {/* Section 3 — Core Architecture Pillars (uniform equal-height grid) */}
-          <section aria-labelledby="pillars-heading" className="space-y-4">
-            <div className="flex flex-wrap items-end justify-between gap-2 border-b border-[var(--cf-border)] pb-3">
-              <div>
-                <div className="cf-eyebrow">Architecture Flow</div>
-                <h2 id="pillars-heading" className="cf-display mt-0.5 text-2xl font-bold">
-                  Core Architecture Pillars
-                </h2>
-              </div>
-              <Link to={"/repo" as never} className="cf-link text-xs font-semibold">
-                Open full tree explorer →
+                Start 7-Stage Guided Tour →
               </Link>
+              <Link
+                to="/repo"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/8 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/15"
+              >
+                Browse Monorepo Code
+              </Link>
+              <a
+                href={GITHUB_REPO}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-2 py-2 text-xs font-medium text-[#cbd5e1] underline underline-offset-4 hover:text-white"
+              >
+                GitHub ↗
+              </a>
             </div>
+          </div>
 
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-              {orderedPillars.map(({ index, meta, node }) => {
-                const target = node ? normalizePath(node.path) : meta.name;
-                const primaryFeed = node?.feeds?.[0];
-                const desc = node?.description ?? meta.fallbackDesc;
+          {/* Right: Visual 1-Foundation -> 3-Domains Mini Topology */}
+          <div className="rounded-xl border border-white/12 bg-[#080d12]/70 p-3.5 backdrop-blur-xs">
+            <div className="mb-2 flex items-center justify-between text-[10px] font-bold tracking-wider uppercase text-slate-400">
+              <span>Click Any Pillar to Preview Below</span>
+              <span className="font-mono text-[#5eead4]">4 Separated Domains</span>
+            </div>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {PILLAR_PREVIEWS.slice(0, 3).map((p) => {
+                const isSel = p.id === selectedPillar;
                 return (
-                  <article
-                    key={meta.name}
-                    className="cf-card cf-card-interactive flex h-full min-w-0 flex-col p-4"
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => setSelectedPillar(p.id)}
+                    className={`cursor-pointer rounded-lg border p-2.5 text-left transition ${
+                      isSel
+                        ? "border-white/50 bg-white/14"
+                        : "border-white/10 bg-white/5 hover:bg-white/10"
+                    }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="cf-eyebrow">
-                        {index} · {meta.name}
-                      </span>
-                      {node ? (
-                        <span className="shrink-0 font-mono text-[10px] cf-muted">
-                          {formatCount(node.fileCount)} · {formatSize(node.sizeKb)}
-                        </span>
-                      ) : null}
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className="h-2 w-2 rounded-full"
+                        style={{ background: p.accentHex }}
+                      />
+                      <span className="text-xs font-bold text-white">{p.name}</span>
                     </div>
-                    <h3 className="mt-1.5 text-sm font-bold text-[var(--cf-text)]">
-                      {meta.label}
-                    </h3>
-                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed cf-muted">{desc}</p>
-                    <div className="mt-auto flex flex-wrap items-center gap-1.5 border-t border-[var(--cf-border)] pt-3">
-                      <Link
-                        to={"/repo" as never}
-                        search={{ path: target } as never}
-                        className="cf-chip cf-chip-accent"
-                      >
-                        Browse dir →
-                      </Link>
-                      {primaryFeed ? (
-                        <a href={`/demo#${primaryFeed}`} className="cf-chip cf-chip-gold">
-                          Demo: {DEMO_SECTION_LABELS[primaryFeed] ?? primaryFeed} →
-                        </a>
-                      ) : null}
+                    <div className="mt-1 text-[10px] leading-snug text-slate-300">
+                      {p.gaelicGloss}
                     </div>
-                  </article>
+                  </button>
                 );
               })}
             </div>
-
-            {otherDirs.length > 0 ? (
-              <div className="cf-card space-y-2.5 p-4">
-                <div className="cf-eyebrow">Other Directories ({otherDirs.length})</div>
-                <div className="flex flex-wrap gap-1.5">
-                  {otherDirs.map((dir) => {
-                    const tp = normalizePath(dir.path);
-                    return (
-                      <Link
-                        key={dir.path}
-                        to={"/repo" as never}
-                        search={(tp ? { path: tp } : {}) as never}
-                        className="cf-chip font-mono"
-                      >
-                        {dir.name}/
-                        <span className="cf-muted font-sans text-[10px]">
-                          {formatCount(dir.fileCount)}
-                        </span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-            ) : null}
-          </section>
-
-          {/* Section 4 — Visual Repository Map */}
-          <section aria-labelledby="treemap-heading" className="space-y-3">
-            <div>
-              <div className="cf-eyebrow">Proportional Overview</div>
-              <h2 id="treemap-heading" className="cf-display mt-0.5 text-2xl font-bold">
-                Visual Repository Map
-              </h2>
-              <p className="mt-1 text-xs cf-muted">
-                Each rectangle is sized proportionally by indexed file count and colored across the
-                Atlantic-to-Gold palette. Select any block to open its directory and README.
-              </p>
+            <div className="my-1.5 text-center font-mono text-[10px] text-slate-400">
+              ▲ powered by shared substrate ▼
             </div>
-            <div className="cf-card p-4">
+            <button
+              type="button"
+              onClick={() => setSelectedPillar("bonneagar")}
+              className={`flex w-full cursor-pointer items-center justify-between rounded-lg border px-3 py-2 text-left transition ${
+                selectedPillar === "bonneagar"
+                  ? "border-[#fb923c]/70 bg-[#331d12]/80"
+                  : "border-white/12 bg-white/5 hover:bg-white/10"
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-[#fb923c]" />
+                <span className="text-xs font-bold text-white">Bonneagar</span>
+                <span className="text-[11px] text-slate-300">
+                  Two-Node Infra · DuckLake 1.0 · TanStack 14
+                </span>
+              </span>
+              <span className="font-mono text-[10px] text-[#fed7aa]">116 stacks</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Integrated Bottom Metric Ribbon inside Hero */}
+        <div className="relative z-10 grid grid-cols-2 border-t border-white/12 bg-black/25 text-xs sm:grid-cols-5">
+          {[
+            {
+              k: "Curriculum PDFs",
+              v: (
+                showcaseQ.data?.british_isles_education?.total_hydrated_pdfs ?? 5194
+              ).toLocaleString(),
+              s: "8 subnations",
+            },
+            {
+              k: "May 2027 Seats",
+              v: "85 + 90 / 462",
+              s: "Liverpool & NI",
+            },
+            {
+              k: "Legal Pathways",
+              v: "7 × 5",
+              s: "cohorts × systems",
+            },
+            {
+              k: "Lakehouse Checks",
+              v: "15 / 15 PASS",
+              s: "5 edge Parquets",
+            },
+            {
+              k: "Monorepo Footprint",
+              v: root ? formatCount(root.fileCount) : "4,800+",
+              s: root ? formatSize(root.sizeKb) : "TanStack <70 KiB",
+            },
+          ].map((item, idx) => (
+            <div
+              key={item.k}
+              className={`px-4 py-2.5 ${idx > 0 ? "border-l border-white/10" : ""}`}
+            >
+              <div className="text-[10px] font-semibold tracking-wider uppercase text-slate-400">
+                {item.k}
+              </div>
+              <div className="mt-0.5 flex items-baseline gap-1.5">
+                <span className="font-mono text-sm font-bold text-white tabular-nums">
+                  {item.v}
+                </span>
+                <span className="truncate text-[11px] text-slate-400">{item.s}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 2. Above-the-Fold 4-Pillar Master-Detail Interactive Switcher (PostHog Rhythm) */}
+      <section aria-labelledby="four-pillars-heading" className="cf-band space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <div className="cf-eyebrow">Separated Four-Pillar Architecture</div>
+            <h2 id="four-pillars-heading" className="cf-display text-xl font-bold sm:text-2xl">
+              Explore Each Platform Pillar — Zero Scroll Hunting
+            </h2>
+          </div>
+          <span className="text-xs text-[var(--cf-text-muted)]">
+            Select a pillar on the left to inspect its purpose, live figures &amp; direct views
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[270px_minmax(0,1fr)]">
+          {/* Left Pillar Rail */}
+          <div role="tablist" aria-label="Four platform pillars" className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-1">
+            {PILLAR_PREVIEWS.map((p) => {
+              const selected = p.id === active.id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setSelectedPillar(p.id)}
+                  className={`cursor-pointer rounded-xl border p-3 text-left transition ${
+                    selected
+                      ? "border-[var(--cf-text)] bg-[var(--cf-surface)] shadow-xs"
+                      : "border-[var(--cf-border)] bg-[var(--cf-surface-2)]/55 hover:bg-[var(--cf-surface)]"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-2 font-bold text-sm text-[var(--cf-text)]">
+                      <span
+                        className="h-2.5 w-2.5 shrink-0 rounded-full"
+                        style={{ background: p.accentHex }}
+                      />
+                      {p.name}
+                    </span>
+                    <span className="hidden font-mono text-[10px] text-[var(--cf-text-muted)] sm:inline">
+                      /{p.id}
+                    </span>
+                  </div>
+                  <div className="mt-1 text-xs text-[var(--cf-text-muted)] line-clamp-1">
+                    {p.subtitle}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Right Live Preview Stage (tinted with active pillar scope!) */}
+          <div
+            data-pillar={active.id}
+            role="tabpanel"
+            className="rounded-2xl border border-[var(--cf-border)] bg-[var(--cf-surface)] p-5 shadow-xs space-y-4"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--cf-border)] pb-3.5">
+              <div className="space-y-1 max-w-2xl">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className="rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase"
+                    style={{ background: "var(--cf-accent-soft)", color: "var(--cf-accent)" }}
+                  >
+                    {active.name} · {active.gaelicGloss}
+                  </span>
+                  {active.audiences.map((a) => (
+                    <span key={a} className="cf-chip text-[10px]">
+                      {a}
+                    </span>
+                  ))}
+                </div>
+                <h3 className="cf-display text-xl font-bold text-[var(--cf-text)]">
+                  {active.headline}
+                </h3>
+              </div>
+              <Link to={active.to as never} className="cf-btn shrink-0 text-xs">
+                Open {active.name} Workspace →
+              </Link>
+            </div>
+
+            <p className="text-sm leading-relaxed text-[var(--cf-text-muted)]">
+              {active.plainEnglish}
+            </p>
+
+            {/* 3 Inline Domain Proof Strips (border-left accent, not heavy nested boxes) */}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {active.highlights.map((h) => (
+                <div
+                  key={h.label}
+                  className="border-l-2 pl-3 py-0.5"
+                  style={{ borderColor: "var(--cf-accent)" }}
+                >
+                  <div className="text-[11px] font-semibold text-[var(--cf-text-muted)]">
+                    {h.label}
+                  </div>
+                  <div className="font-mono text-lg font-bold text-[var(--cf-text)] tabular-nums">
+                    {h.value}
+                  </div>
+                  <div className="text-[11px] text-[var(--cf-text-muted)]">{h.detail}</div>
+                </div>
+              ))}
+            </div>
+
+            {/* 1-Click Direct Jump Links into Specific Workspace Views */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--cf-border)] pt-3.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] font-semibold text-[var(--cf-text-muted)] mr-1">
+                  Jump directly to view:
+                </span>
+                {active.deepLinks.map((dl) => (
+                  <Link
+                    key={dl.label}
+                    to={dl.to as never}
+                    search={(dl.tab ? { tab: dl.tab } : {}) as never}
+                    className="cf-chip cf-chip-accent text-xs font-semibold"
+                  >
+                    {dl.label} →
+                  </Link>
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {active.repoRoots.map((rp) => (
+                  <Link
+                    key={rp}
+                    to="/repo"
+                    search={{ path: rp } as never}
+                    className="font-mono text-[11px] cf-link"
+                  >
+                    {rp}/
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Tabbed Architecture, Monorepo Treemap & Root README Band (eliminates 5,000px scroll wall) */}
+      <section aria-label="Technical architecture and repository explorer" className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--cf-border)] pb-2.5">
+          <div className="flex flex-wrap gap-1.5" role="tablist">
+            {(
+              [
+                { id: "architecture", label: "1. How the Stack Connects" },
+                { id: "treemap", label: "2. Visual Repository Map" },
+                { id: "readme", label: "3. Root README.md" },
+              ] as const
+            ).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={bottomTab === t.id}
+                onClick={() => setBottomTab(t.id)}
+                className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  bottomTab === t.id
+                    ? "bg-[var(--cf-accent)] text-[var(--cf-surface)]"
+                    : "bg-[var(--cf-surface-2)] text-[var(--cf-text-muted)] hover:text-[var(--cf-text)]"
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+          <Link to="/repo" className="cf-link text-xs font-semibold">
+            Full Repository Explorer →
+          </Link>
+        </div>
+
+        {bottomTab === "architecture" ? (
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+              {ARCH_STAGES.map((st, idx) => {
+                const isAct = idx === selectedStageIdx;
+                return (
+                  <button
+                    key={st.title}
+                    type="button"
+                    onClick={() => setSelectedStageIdx(idx)}
+                    className={`cursor-pointer rounded-xl border p-3.5 text-left transition ${
+                      isAct
+                        ? "border-[var(--cf-accent)] bg-[var(--cf-accent-soft)]/50"
+                        : "border-[var(--cf-border)] bg-[var(--cf-surface)] hover:bg-[var(--cf-surface-2)]/60"
+                    }`}
+                  >
+                    <div className="font-mono text-[10px] font-bold text-[var(--cf-accent)]">
+                      {st.tag}
+                    </div>
+                    <div className="mt-1 text-xs font-bold text-[var(--cf-text)]">{st.title}</div>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--cf-border)] bg-[var(--cf-surface)] p-4 text-xs">
+              <p className="max-w-3xl leading-relaxed text-[var(--cf-text-muted)]">
+                <strong className="text-[var(--cf-text)]">{activeStage.title}:</strong>{" "}
+                {activeStage.summary}
+              </p>
+              <div className="flex shrink-0 gap-2">
+                <Link
+                  to="/repo"
+                  search={{ path: activeStage.repoPath } as never}
+                  className="cf-btn cf-btn-quiet text-xs"
+                >
+                  Inspect {activeStage.repoPath}/ →
+                </Link>
+                <Link to={activeStage.pillarLink as never} className="cf-btn text-xs">
+                  Live Workspace →
+                </Link>
+              </div>
+            </div>
+          </div>
+        ) : bottomTab === "treemap" ? (
+          root ? (
+            <div className="rounded-xl border border-[var(--cf-border)] bg-[var(--cf-surface)] p-4">
               <RepoTreemap node={root} />
             </div>
-          </section>
-
-          {/* Section 5 — Root README */}
-          <div id="root-readme" className="scroll-mt-24">
-            <ReadmeViewer
-              readmeUrl={root.readme}
-              dirPath=""
-              knownDirs={knownDirs}
-              title="Root README"
-            />
+          ) : (
+            <div className="p-4 text-xs text-[var(--cf-text-muted)]">Loading repository treemap…</div>
+          )
+        ) : (
+          <div className="max-h-[560px] overflow-y-auto">
+            {root ? (
+              <ReadmeViewer readmeUrl={root.readme} dirPath="" knownDirs={knownDirs} />
+            ) : (
+              <p className="p-4 text-xs text-[var(--cf-text-muted)]">Loading README.md…</p>
+            )}
           </div>
-        </>
-      )}
+        )}
+      </section>
     </div>
   );
 }

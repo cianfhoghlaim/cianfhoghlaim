@@ -7,7 +7,7 @@ Reference: openspec/specs/centralized-schema-registry/spec.md
 Five canonical helpers that expose the lakehouse schema in a unified way:
 
 1. ``schema_introspect(conn)`` — every BIEP DuckDB table + every LanceDB
-   table + every BAML class as ``{table_name, schema_name, column_name,
+   table + every Pydantic v2 class as ``{table_name, schema_name, column_name,
    column_type, source}``.
 
 2. ``schema_introspect_table(conn, table_name)`` — the canonical column
@@ -21,9 +21,9 @@ Five canonical helpers that expose the lakehouse schema in a unified way:
    LanceDB mount targets + their embedders (via AST parsing of
    ``cocoindex_flows/**/*.py``).
 
-5. ``list_baml_classes()`` — all 838 BAML classes + their parent
-   BAML files + their clients (via AST parsing of
-   ``baml_src/**/*.baml``).
+5. ``list_structured_classes()`` — all Pydantic v2 `StructuredModel` classes +
+   their parent `schemas_src/` modules + their clients (via AST parsing of
+   ``schemas_src/types.py``).
 
 All 5 helpers are read-only and safe to call from notebooks, the
 control panel marimo notebook, the web UI control panel, or the CLI.
@@ -35,7 +35,7 @@ Usage:
         schema_introspect_table,
         list_dlt_sources,
         list_cocoindex_apps,
-        list_baml_classes,
+        list_structured_classes,
     )
     from notebooks._shared.db import connect_md
 
@@ -49,8 +49,8 @@ Usage:
     apps = list_cocoindex_apps()
     print(f"Found {len(apps)} CocoIndex Apps")
 
-    classes = list_baml_classes()
-    print(f"Found {len(classes)} BAML classes")
+    classes = list_structured_classes()
+    print(f"Found {len(classes)} Pydantic v2 classes")
 """
 
 from __future__ import annotations
@@ -70,13 +70,13 @@ _REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 
 @dataclass
 class ColumnInfo:
-    """One column in one table (DuckDB or BAML)."""
+    """One column in one table (DuckDB or Pydantic v2)."""
 
     table_name: str
     schema_name: str
     column_name: str
     column_type: str
-    source: str  # "duckdb" | "lance" | "baml"
+    source: str  # "duckdb" | "lance" | "structured"
     is_nullable: bool = True
     notes: str = ""
 
@@ -104,12 +104,12 @@ class CocoIndexInfo:
 
 
 @dataclass
-class BAMLClassInfo:
-    """One BAML class (from a .baml file)."""
+class StructuredSchemaClassInfo:
+    """One Pydantic v2 structured-output model from `schemas_src/`."""
 
     class_name: str
     file_path: str
-    parent_baml: str
+    source_module: str
     client: str | None
 
 
@@ -128,7 +128,7 @@ def schema_introspect(conn: Any) -> list[dict[str, Any]]:
         ``column_name``, ``column_type``, ``source``.
         ``source`` is always ``"duckdb"`` for this helper — see
         the mixed ``schema_introspect_full`` for the union with
-        LanceDB + BAML.
+        LanceDB + Pydantic v2.
 
     Notes:
         This helper queries ``information_schema.columns`` for every
@@ -188,11 +188,11 @@ def schema_introspect(conn: Any) -> list[dict[str, Any]]:
 
 
 def schema_introspect_full(conn: Any) -> list[dict[str, Any]]:
-    """Introspect BIEP DuckDB + LanceDB + BAML — union of all 3 sources.
+    """Introspect BIEP DuckDB + LanceDB + Pydantic v2 — union of all 3 sources.
 
     Returns the same shape as ``schema_introspect``, augmented with:
         - ``source: "lance"`` entries for every LanceDB table mount
-        - ``source: "baml"`` entries for every BAML class
+        - ``source: "structured"`` entries for every Pydantic v2 class
 
     This is the canonical helper for the control-panel notebook
     Tab 3 "Datasets". For pure DuckDB introspection, use
@@ -207,10 +207,10 @@ def schema_introspect_full(conn: Any) -> list[dict[str, Any]]:
     except Exception:
         pass
 
-    # Add BAML rows
+    # Add Pydantic v2 structured-schema rows
     try:
-        baml_rows = _baml_introspect()
-        rows.extend(baml_rows)
+        structured_rows = _structured_introspect()
+        rows.extend(structured_rows)
     except Exception:
         pass
 
@@ -321,40 +321,24 @@ def _lance_introspect() -> list[dict[str, Any]]:
     return rows
 
 
-# ─── 3. BAML class introspection ───────────────────────────────────────────
+# ─── 3. Pydantic v2 class introspection ───────────────────────────────────────────
 
 
-def _baml_introspect() -> list[dict[str, Any]]:
-    """Introspect BAML classes (read from .baml files)."""
+def _structured_introspect() -> list[dict[str, Any]]:
+    """Introspect Pydantic v2 `StructuredModel` classes from `schemas_src/types.py`."""
     rows: list[dict[str, Any]] = []
-    baml_src = _REPO_ROOT / "baml_src"
-    if not baml_src.exists():
-        return rows
-
-    # Walk every .baml file, parse class definitions
-    for baml_path in baml_src.rglob("*.baml"):
-        try:
-            text = baml_path.read_text(encoding="utf-8", errors="ignore")
-        except (OSError, UnicodeDecodeError):
-            continue
-
-        # Find class definitions: "class ClassName {" ... "}"
-        # Heuristic regex (BAML doesn't have a public AST)
-        rel_path = str(baml_path.relative_to(_REPO_ROOT))
-        for match in re.finditer(
-            r"\bclass\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?:\(.*?\))?\s*\{",
-            text,
-        ):
-            class_name = match.group(1)
-            rows.append({
-                "schema_name": "baml",
-                "table_name": f"{rel_path}::{class_name}",
-                "column_name": class_name,
-                "column_type": "baml_class",
-                "source": "baml",
-                "is_nullable": False,
-                "notes": rel_path,
-            })
+    for item in list_structured_classes():
+        class_name = item["class_name"]
+        rel_path = item["file_path"]
+        rows.append({
+            "schema_name": "schemas_src",
+            "table_name": f"{rel_path}::{class_name}",
+            "column_name": class_name,
+            "column_type": "structured_model",
+            "source": "structured",
+            "is_nullable": False,
+            "notes": rel_path,
+        })
     return rows
 
 
@@ -535,44 +519,61 @@ def list_cocoindex_apps() -> list[dict[str, Any]]:
     return rows
 
 
-# ─── 6. list_baml_classes — AST-style scan of baml_src/ ───────────────────
+# ─── 6. list_structured_classes — AST/introspection scan of schemas_src/ ────
 
 
-def list_baml_classes() -> list[dict[str, Any]]:
-    """List every BAML class from baml_src/**/*.baml.
+def list_structured_classes() -> list[dict[str, Any]]:
+    """List every Pydantic v2 `StructuredModel` class in `schemas_src/types.py`.
 
-    Per the audit, there are ~838 BAML class definitions. We extract:
+    Returns dicts with:
         - class_name
         - file_path
-        - parent_baml (the .baml file)
-        - client (the @client<llm, X> used in the same file, if any)
+        - source_module
+        - client
     """
-    baml_root = _REPO_ROOT / "baml_src"
-    if not baml_root.exists():
+    import ast
+
+    types_path = _REPO_ROOT / "schemas_src" / "types.py"
+    if not types_path.exists():
         return []
 
+    try:
+        tree = ast.parse(types_path.read_text(encoding="utf-8", errors="ignore"))
+    except (OSError, SyntaxError):
+        return []
+
+    rel_path = str(types_path.relative_to(_REPO_ROOT))
     rows: list[dict[str, Any]] = []
-    for baml_path in baml_root.rglob("*.baml"):
-        try:
-            text = baml_path.read_text(encoding="utf-8", errors="ignore")
-        except (OSError, UnicodeDecodeError):
-            continue
+    for node in tree.body:
+        if isinstance(node, ast.ClassDef):
+            rows.append(
+                {
+                    "class_name": node.name,
+                    "file_path": rel_path,
+                    "source_module": "schemas_src.types",
+                    "client": "Primary",
+                }
+            )
+    return rows
 
-        rel_path = str(baml_path.relative_to(_REPO_ROOT))
-        client_match = re.search(r"client\s+([A-Za-z_][A-Za-z0-9_]*)", text)
-        client_name = client_match.group(1) if client_match else None
 
-        for match in re.finditer(
-            r"\bclass\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?:\(.*?\))?\s*\{",
-            text,
-        ):
-            class_name = match.group(1)
-            rows.append({
-                "class_name": class_name,
-                "file_path": rel_path,
-                "parent_baml": rel_path,
-                "client": client_name,
-            })
+def list_structured_extractors() -> list[dict[str, Any]]:
+    """List every `@structured_extractor` callable registered in `schemas_src.extractors`."""
+    try:
+        from schemas_src.extractors import EXTRACTORS
+    except Exception:
+        return []
+    names = EXTRACTORS.list_names() if hasattr(EXTRACTORS, "list_names") else list(getattr(EXTRACTORS, "_items", ()))
+    rows: list[dict[str, Any]] = []
+    for name in sorted(names):
+        ext = EXTRACTORS.get(name)
+        rows.append(
+            {
+                "extractor_name": name,
+                "client": getattr(ext, "client", "Primary"),
+                "source_module": getattr(ext, "__module__", "schemas_src.extractors"),
+            }
+        )
     return rows
 
 
@@ -843,11 +844,12 @@ __all__ = [
     "list_pipelines",
     "ColumnInfo",
     "CocoIndexInfo",
-    "BAMLClassInfo",
+    "StructuredSchemaClassInfo",
     "DLTInfo",
     "deployment_choice_path",
     "lakehouse_health",
-    "list_baml_classes",
+    "list_structured_classes",
+    "list_structured_extractors",
     "list_cocoindex_apps",
     "list_dlt_sources",
     "read_deployment_choice",

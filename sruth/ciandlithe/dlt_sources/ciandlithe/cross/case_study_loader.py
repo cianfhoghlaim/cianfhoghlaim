@@ -2,7 +2,7 @@
 
 Loads the 7 leabharlann gemini_deep_research PDFs (one per composite-pilot
 party) as read-only context for the composite pilot FunctionTool + the
-per-cohort BAML extraction functions.
+per-cohort Pydantic v2 extraction functions.
 
 The PDFs are NOT ingested via DLT (they are NOT public-sector sources;
 they are Gemini Deep Research outputs based on public-sector sources).

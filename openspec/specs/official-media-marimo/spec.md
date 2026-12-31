@@ -10,7 +10,7 @@ The marimo mission control provides:
 - A chronological timeline view of all enriched official-media records
 - A side-by-side identity comparison (the 4-lookup resolver results)
 - A strong-stance footer card with the government organisation's
-  policy positions, verified via the BAML `ClassifyOfficialMedia`
+  policy positions, verified via the Pydantic v2 Structured Output `ClassifyOfficialMedia`
   extraction
 - A Cognee dataset `cianfhoghlaim_official_media` with 4 edge types joining
   the records to other leabharlann corpora
@@ -150,9 +150,9 @@ capability. The 5 dashboards SHALL:
    dataset when the lakehouse is unreachable.
 6. Each dashboard SHALL render 3–5 altair visualisations
    (`mo.ui.altair_chart` + `alt.Chart`).
-7. Each dashboard SHALL invoke at least 1 BAML extractor
-   (`b.ClassifyOfficialMedia`) via the `cianfhoghlaim.baml_client`
-   package, in a try/except wrapper so missing BAML runtime
+7. Each dashboard SHALL invoke at least 1 Pydantic v2 Structured Output extractor
+   (`b.ClassifyOfficialMedia`) via the `cianfhoghlaim.schemas_src`
+   package, in a try/except wrapper so missing Pydantic v2 Structured Output runtime
    (`USE_LOCAL_SCRAPES=true` mode) does not crash the notebook.
 
 The 5 dashboards are:
@@ -167,7 +167,7 @@ The 5 dashboards are:
   link strength by category, NCCA subject coverage, deployment status
   (3 panels).
 - `07_moderation_sentiment.py` — R5 multi-column tabs: sentiment over
-  time, moderation flags, sentiment by category, BAML extractor
+  time, moderation flags, sentiment by category, Pydantic v2 Structured Output extractor
   (4 tabs via `mo.ui.tabs({...})`).
 
 #### Scenario: All 5 dashboards AST-parse
@@ -200,7 +200,7 @@ The 5 dashboards are:
 - **GIVEN** `07_moderation_sentiment.py` renders
 - **WHEN** the user opens the dashboard
 - **THEN** the 4 tabs (Sentiment over time, Moderation flags,
-  Sentiment by category, BAML extractor) SHALL be visible as a
+  Sentiment by category, Pydantic v2 Structured Output extractor) SHALL be visible as a
   horizontal tab bar
 - **AND** selecting a tab SHALL switch the content area without a
   full page reload (per the R5 Streamlit-compatible layout contract)

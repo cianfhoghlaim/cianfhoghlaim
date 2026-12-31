@@ -16,7 +16,7 @@ Reference library, scraped upstream documentation, authored synthesis briefs, an
 | Category | What lives here | Edit policy |
 | --- | --- | --- |
 | **Authored briefs & patterns** | `leabharlann_briefs/`, `patterns/`, `all-things-agentic/`, `context/` | Maintained via scripts or curated synthesis |
-| **Domain research & scraped docs** | `agents/`, `baml/`, `crawl4ai/`, `dagster/`, `dlt/`, `ducklake/`, `game/`, `geospatial/`, `infrastructure/`, `lakefs/`, `lance/`, `machine_learning/`, `marimo/`, `web/`, `cocoindex/` | Reference snapshots — avoid editing upstream READMEs |
+| **Domain research & scraped docs** | `agents/`, `schemas_src/`, `crawl4ai/`, `dagster/`, `dlt/`, `ducklake/`, `game/`, `geospatial/`, `infrastructure/`, `lakefs/`, `lance/`, `machine_learning/`, `marimo/`, `web/`, `cocoindex/` | Reference snapshots — avoid editing upstream READMEs |
 | **Cloned upstream repos (relocated, gitignored)** | `stedding/reference_examples/research_clones/` (23,556 files / 718 MB, 0 tracked) | Read-only local clones — never commit |
 | **Loose top-level snapshots** | 88 files at `docs/research/*.md` (plus 1 PDF) | Historical scraped docs & early architecture notes |
 
@@ -27,7 +27,7 @@ Reference library, scraped upstream documentation, authored synthesis briefs, an
 | Directory | Files | Tracked | Contents |
 | --- | ---: | ---: | --- |
 | [`leabharlann_briefs/`](leabharlann_briefs/) | 6 | 6 | Sanitized Repository Context Briefs compiled from `leabharlann/` via `scripts/leabharlann/context_engine.py compile-briefs`: `aigne_pedagogy_brief.md`, `gaeilge_corpus_brief.md`, `gemini_deep_research_brief.md`, `mata_engineering_canon_brief.md`, `uog_curriculum_map_brief.md`, `zotero_methods_brief.md`. |
-| [`patterns/`](patterns/) | 8 | 8 | Consolidated engineering pattern guides: `PATTERNS_AGENTS.md`, `PATTERNS_BAML.md`, `PATTERNS_DAGGER.md`, `PATTERNS_DATA_PIPELINE.md`, `PATTERNS_EMBEDDINGS.md`, `PATTERNS_OBSERVABILITY.md`, `PATTERNS_STORAGE.md`, `PATTERNS_WEB.md`. |
+| [`patterns/`](patterns/) | 8 | 8 | Consolidated engineering pattern guides: `PATTERNS_AGENTS.md`, `PATTERNS_DATA_PIPELINE.md`, `PATTERNS_DAGGER.md`, `PATTERNS_DATA_PIPELINE.md`, `PATTERNS_EMBEDDINGS.md`, `PATTERNS_OBSERVABILITY.md`, `PATTERNS_STORAGE.md`, `PATTERNS_WEB.md`. |
 | [`all-things-agentic/`](all-things-agentic/) | 1 | 1 | Hackathon research report ([`all-things-agentic/AGENTS.md`](all-things-agentic/AGENTS.md)) covering AG-UI, CopilotKit, Google Cloud ADK, Material Design 3, Vercel, and React Flow. |
 | [`context/`](context/) | 68 | 67 | Curated 9-category NotebookLM/LLM context pack (generated 2025-12-30). Start at [`context/INDEX.md`](context/INDEX.md). |
 
@@ -40,7 +40,7 @@ Mix of scraped vendor documentation, example projects, and PDFs grouped by techn
 | Directory | Files | Tracked | Primary focus |
 | --- | ---: | ---: | --- |
 | [`agents/`](agents/) | 2 | 1 | Scraped agent/MCP docs (`MCP _ Better Auth(1).md`). |
-| [`baml/`](baml/) | 92 | 87 | BAML guides (`baml-comprehensive-guide.md`, `baml-dlt-integration.md`, `baml.md`) and dated upstream example snapshots (`2025-09-09-generative-uis`, `2025-09-30-dyanmic-schemas`, `2025-12-09-git-worktrees`, `extract-anything`). |
+| [`schemas_src/`](../../_dormant_international/README.md) | 92 | 87 | Quarantined legacy extraction archive & guides (superseded by `schemas_src/` + `packages/structured-output/` Pydantic v2 + `google-genai` + HF Transformers runtime) and dated upstream example snapshots (`2025-09-09-generative-uis`, `2025-09-30-dyanmic-schemas`, `2025-12-09-git-worktrees`, `extract-anything`). |
 | [`cocoindex/`](cocoindex/) | 690 | 92 | Upstream CocoIndex example flows, docs, and reference pipelines (see `cocoindex/README.md`). |
 | [`crawl4ai/`](crawl4ai/) | 26 | 25 | Crawl4AI analysis, OpenAPI research, anti-bot notes, Python SDK/hook examples, and `firecrawl/` comparison subdir. |
 | [`dagster/`](dagster/) | 189 | 181 | Scraped Dagster docs, API quick reference, DuckLake/DSPy notes, and orchestration design patterns. |
@@ -61,8 +61,8 @@ Mix of scraped vendor documentation, example projects, and PDFs grouped by techn
 
 Previously at `docs/research/clones/`, relocated into gitignored `stedding/reference_examples/research_clones/` (23,556 files / 718 MB, 0 tracked):
 
-- `agents/`: `agno`, `browserbase`, `convex`, `durable`, `google-adk`, `pydantic_ai`, `smolagents`, `z_ai`
-- `baml/`: `2025-12-02-multimodal-evals`
+- `agents/`: `agno`, `browserbase`, `convex`, `durable`, `google-adk`, `google_adk`, `smolagents`, `z_ai`
+- `schemas_src/`: `2025-12-02-multimodal-evals`
 - `cocoindex/`: 19 upstream example apps including `cocoindex-code-mcp-server`, `docs_to_knowledge_graph`, `meeting_notes_graph`, `pdf_embedding`, `text_embedding_lancedb`
 - `dagster/`: `dagster-ducklake`, `dagster-evidence`, `dagster-iceberg`, `dagster-modal`, `dagster-sqlmesh`, `dlt_github`
 - `dlt/`: `small-data-sf-2025`
@@ -91,7 +91,7 @@ Never commit files from `docs/research/clones/` or edit upstream repositories in
 
 ## 5. Loose Top-Level Files & Known Hygiene Notes
 
-There are **88** top-level files directly in `docs/research/` (87 Markdown files + 1 PDF: `naty-clementi-ibis-duckdb-and-geoparquet-making-geospatial-analytics-fast-simple-and-pythonic.pdf`). Most are scraped vendor docs (MotherDuck, dlt, Dagster, Logfire, Pydantic AI, Firecrawl, RisingWave, Olake, Feast, Gradio, Memgraph, DuckDB/DuckLake, Graphiti) or early architecture drafts.
+There are **88** top-level files directly in `docs/research/` (87 Markdown files + 1 PDF: `naty-clementi-ibis-duckdb-and-geoparquet-making-geospatial-analytics-fast-simple-and-pythonic.pdf`). Most are scraped vendor docs (MotherDuck, dlt, Dagster, Logfire, Google ADK + google-genai, Firecrawl, RisingWave, Olake, Feast, Gradio, Memgraph, DuckDB/DuckLake, Graphiti) or early architecture drafts.
 
 Notable stale/naming quirks left intact for future triage (not deleted here):
 

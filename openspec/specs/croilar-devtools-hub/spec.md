@@ -5,7 +5,7 @@
 `croilar-devtools-hub` is a capability of the Cianfhoghlaim platform. It
 is the **croilar-internal dev-tools hub** — a single TanStack Start app
 that surfaces the monorepo's web-stack inventory (TanStack Start + React
-Server Components + Vinxi + Convex + BetterAuth + Hono + BAML +
+Server Components + Vinxi + Convex + BetterAuth + Hono + Pydantic v2 Structured Output +
 CopilotKit) plus the 4-persona portfolio preview surfaces (aleyum +
 cianfhoghlaim + carlcashman). The hub is the developer entry point for
 the croilar sub-tree (`cianfhoghlaim/web/apps/croilar-web/` +
@@ -116,10 +116,10 @@ The system SHALL ship 3 new marimo notebooks that visualize the new observabilit
 - **THEN** the notebook SHALL connect to Convex and pull `convexFunctionCalls`
 - **AND** it SHALL render p50 and p95 latency per function
 
-#### Scenario: baml_extraction_quality
+#### Scenario: structured_extraction_quality
 
-- **WHEN** a user opens `notebooks/streams/teaching/baml_extraction_quality.py`
-- **THEN** the notebook SHALL connect to Langfuse (via the LLM gateway) and pull BAML extraction traces
+- **WHEN** a user opens `notebooks/streams/teaching/structured_extraction_quality.py`
+- **THEN** the notebook SHALL connect to Langfuse (via the LLM gateway) and pull Pydantic v2 Structured Output extraction traces
 - **AND** it SHALL render confidence histograms per schema
 
 ### Requirement: Infisical Secret

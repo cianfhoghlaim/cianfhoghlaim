@@ -1,25 +1,25 @@
-"""Layer 2 Materials — University of Galway personal archive BAML extraction & transcript join."""
+"""Layer 2 Materials — University of Galway personal archive Pydantic v2 extraction & transcript join."""
 from dagster import AssetExecutionContext, AssetKey, MaterializeResult, asset
 
 
 @asset(
-    key=["uog_personal_archive", "baml_extract"],
+    key=["uog_personal_archive", "structured_extract"],
     group_name="2_materials_education_ie_uog_personal_archive",
-    compute_kind="baml",
+    compute_kind="structured",
     description=(
         "Stage 2 — invokes ExtractUoGPersonalArchiveArtefact, ExtractUoGAssignmentQuestions, "
         "ExtractUoGTopicList, ExtractUoGReadingItem, ExtractUoGCodeCell, and ExtractStudentTranscriptRow."
     ),
     deps=[AssetKey(["uog_personal_archive", "stage1_collect"])],
 )
-def uog_personal_archive_baml_extract(context: AssetExecutionContext) -> MaterializeResult:
+def uog_personal_archive_structured_extract(context: AssetExecutionContext) -> MaterializeResult:
     try:
-        from baml_client import b as _baml_b  # noqa: F401
+        from schemas_src import extractors as _structured_b  # noqa: F401
     except ImportError:
         return MaterializeResult(
             metadata={
-                "status": "skipped_no_baml_client",
-                "hint": "Run `mise run baml:generate` to produce baml_client.",
+                "status": "skipped_no_structured_client",
+                "hint": "Run `uv run python -m schemas_src.cli lint` to produce structured_client.",
             }
         )
     return MaterializeResult(
@@ -60,7 +60,7 @@ def uog_personal_archive_baml_extract(context: AssetExecutionContext) -> Materia
         "Stage 2.5 — joins personal_archive_artefacts + personal_archive_questions + "
         "personal_archive_ca_marks to student_transcripts on (module_code, academic_year)."
     ),
-    deps=[AssetKey(["uog_personal_archive", "baml_extract"])],
+    deps=[AssetKey(["uog_personal_archive", "structured_extract"])],
 )
 def uog_personal_archive_typed_join(context: AssetExecutionContext) -> MaterializeResult:
     try:
@@ -81,6 +81,6 @@ def uog_personal_archive_typed_join(context: AssetExecutionContext) -> Materiali
 
 
 __all__ = [
-    "uog_personal_archive_baml_extract",
+    "uog_personal_archive_structured_extract",
     "uog_personal_archive_typed_join",
 ]

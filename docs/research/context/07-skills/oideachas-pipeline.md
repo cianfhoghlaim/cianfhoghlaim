@@ -151,11 +151,11 @@ db.execute("CREATE INDEX embedding_idx ON curriculum USING HNSW(embedding)")
 1. **Always batch embeddings** - Minimum 100 texts per API call
 2. **Single-threaded DuckDB** - Use SerialDatabaseExecutor
 3. **Irish models** - Use UCCIX or GaBERT for Irish text
-4. **BAML validation** - Schema validation for LLM extraction
+4. **Pydantic v2 Structured Output validation** - Schema validation for LLM extraction
 
 ## Resources
 
 - **OpenSpec:** `openspec/specs/oideachais-pipeline/spec.md`
 - **Dagster Docs:** https://docs.dagster.io
 - **CocoIndex Docs:** https://cocoindex.io/docs
-- **Related Skills:** dagster, cocoindex, dlt, lancedb, baml
+- **Related Skills:** dagster, cocoindex, dlt, lancedb, structured-output

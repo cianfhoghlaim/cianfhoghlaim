@@ -20,8 +20,8 @@ Mathematical foundations from:
 - /Users/cliste/dev/mata/CS4423 - Networks/Notebooks/networks04.ipynb (Bipartite graphs)
 - /Users/cliste/dev/mata/ST311 - Applied Statistics 1/ (Correlation)
 
-BAML schema reference:
-- Language enum, QuestionMarkingSchemePair from classes.baml
+Pydantic v2 Structured Output schema reference:
+- Language enum, QuestionMarkingSchemePair from classes.py
 - Bilingual alignment fields across all classes
 """
 

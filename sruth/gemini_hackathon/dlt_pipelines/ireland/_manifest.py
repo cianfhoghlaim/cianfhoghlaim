@@ -3,7 +3,7 @@
 Lifted from `cianfhoghlaim/dlt_sources/education/ireland/british_isles/subjects/manifest.py:70`.
 
 Reads the bilingual JSON manifests (stages.json, lc_subjects.json)
-and exposes a typed lookup API used by the BAML context loaders,
+and exposes a typed lookup API used by the Pydantic v2 context loaders,
 the DLT source router, and the SPA's route metadata.
 """
 

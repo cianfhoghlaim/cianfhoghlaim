@@ -9,7 +9,7 @@ The ciandlithe platform has 7 configuration surfaces. Every deployment footprint
 Single Python package `ciandlithe`. Depends on:
 - `dlt[duckdb]>=1.4.0`
 - `dagster>=1.13.0`
-- `baml-py>=0.223.0`
+- `pydantic>=0.223.0`
 - `cocoindex>=1.0.14`
 - `lancedb>=0.20.0`
 - `duckdb>=1.4.0`
@@ -53,7 +53,7 @@ DevDependencies:
 - `turbo`
 - `@biomejs/biome`
 
-## §4 — `baml_src/clients.baml` (4-tier client chain)
+## §4 — `packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py` (4-tier client chain)
 
 The 4 LLM clients:
 - `Primary` (Unsloth Studio)
@@ -61,7 +61,7 @@ The 4 LLM clients:
 - `Emergency` (MiniMax Token Plan)
 - `LastResort` (Gemini API)
 
-## §5 — `baml_src/_shared/provider_router_config.yaml` (per-deployment overrides)
+## §5 — `schemas_src/_shared/provider_router_config.yaml` (per-deployment overrides)
 
 8 British-Isles jurisdiction overrides (IRELAND / NI / SCOTLAND / WALES / ENGLAND / JERSEY / GUERNSEY / IOM) + 7 BLIP v1 cohort overrides (medical_malpractice / civil_litigation_forms / personal_injury_piab_nhs / workplace_relations_wrc_et / hse_nhs_complaints / statutes_si_court_rules / court_judgments_tribunal_decisions).
 
@@ -87,8 +87,8 @@ The 5 subagents per the cianfhoghlaim precedent:
 - [`pyproject.toml`](../../pyproject.toml)
 - [`mise.toml`](../../mise.toml)
 - [`package.json`](../../package.json)
-- [`baml_src/clients.baml`](../../baml_src/clients.baml)
-- [`baml_src/_shared/provider_router_config.yaml`](../../baml_src/_shared/provider_router_config.yaml)
+- [`packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py`](../../packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py)
+- [`schemas_src/_shared/provider_router_config.yaml`](../../schemas_src/_shared/provider_router_config.yaml)
 - [`.infisical.env`](../../.infisical.env)
 - [`dlt_sources/ciandlithe/common/osint_allowlist.yaml`](../../dlt_sources/ciandlithe/common/osint_allowlist.yaml)
 - [`opencode.json`](../../opencode.json)

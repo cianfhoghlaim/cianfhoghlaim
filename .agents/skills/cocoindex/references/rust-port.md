@@ -14,7 +14,7 @@ examples are in the upstream cocoindex repo).
 - **Edge / WASM**: CocoIndex Rust is the basis for the WASM build
 
 For most Cianfhoghlaim use cases, the Python v1 Apps are sufficient and the
-ergonomics of `@coco.fn` + BAML are better.
+ergonomics of `@coco.fn` + Pydantic v2 + HF Transformers are better.
 
 ## Module map (Rust port)
 

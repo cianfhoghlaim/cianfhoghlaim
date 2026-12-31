@@ -468,7 +468,7 @@ class UnifiedCelticHTRDatasetBuilder:
             status="completed",
             jurisdiction="IE,SC",
             subject_slug="gaeilge,gaidhlig,mathematics,computer_science",
-            converter_or_baml_fn="UnifiedCelticHTRDatasetBuilder.export_all",
+            converter_or_structured_fn="UnifiedCelticHTRDatasetBuilder.export_all",
             duration_ms=round((time.monotonic() - t0) * 1000.0, 2),
             output_table="celtic_htr_v1",
             rows_emitted=sum(len(v) for v in splits.values()),

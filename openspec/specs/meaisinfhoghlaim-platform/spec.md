@@ -139,13 +139,13 @@ Llama-3.2-3B-Irish, gaBERT, gaHealth, etc.).
 
 The system SHALL support Irish-language TTS via Chatterbox
 (9.7 GB Resemble AI model) for pronunciation guides, audio
-study notes, and AI tutor speech, with a BAML→TTS pipeline
-that converts BAML-extracted curriculum text to audio files
+study notes, and AI tutor speech, with a Pydantic v2 Structured Output→TTS pipeline
+that converts Pydantic v2 Structured Output-extracted curriculum text to audio files
 stored in Garage S3.
 
-#### Scenario: BAML→TTS audio generation
+#### Scenario: Pydantic v2 Structured Output→TTS audio generation
 
-- **GIVEN** a BAML-extracted curriculum passage (e.g. a
+- **GIVEN** a Pydantic v2 Structured Output-extracted curriculum passage (e.g. a
   NCCA Irish Leaving Cert grammar explanation)
 - **WHEN** the `cianfhoghlaim/tts/` service is invoked with
   the passage + voice ID
@@ -187,7 +187,7 @@ Dagster asset.
 
 #### Scenario: RAGAS-driven DPO training run
 
-- **GIVEN** a BAML extraction with 1000 examples, each
+- **GIVEN** a Pydantic v2 Structured Output extraction with 1000 examples, each
   scored by RAGAS (faithfulness, answer-relevancy, etc.)
 - **WHEN** the `trl_dpo_training` Dagster asset runs
 - **THEN** examples with RAGAS faithfulness ≥ 0.8 SHALL be
@@ -297,11 +297,11 @@ imported by any production code.
 - **AND** `ls cianfhoghlaim/<sub>/` returns either empty
   output or contains only `__init__.py`
 
-### Requirement: AGENTS.md BAML reference points to canonical path
+### Requirement: AGENTS.md Pydantic v2 Structured Output reference points to canonical path
 
 `cianfhoghlaim/AGENTS.md` MUST reference the canonical
-BAML schema home as `cianfhoghlaim/baml_src/` (the actual
-on-disk path). The future rename `baml_src → scéimre` was
+Pydantic v2 Structured Output schema home as `cianfhoghlaim/schemas_src/` (the actual
+on-disk path). The future rename `schemas_src → scéimre` was
 explicitly deferred per the `lateralise-british-isles-domains`
 decision and is documented in
 `openspec/specs/meaisinfhoghlaim-platform/spec.md` (Known issues
@@ -314,9 +314,9 @@ forward-reference a non-existent path.
   `cianfhoghlaim/scéimre/`
 - **WHEN** the deferred rename has not yet been executed
 - **THEN** AGENTS.md MUST instead reference
-  `cianfhoghlaim/baml_src/`
+  `cianfhoghlaim/schemas_src/`
 - **AND** the parenthetical explanation MUST note that the
-  `baml_src → scéimre` rename is deferred per
+  `schemas_src → scéimre` rename is deferred per
   `lateralise-british-isles-domains`
 - **AND** `grep -rn "cianfhoghlaim/scéimre" cianfhoghlaim/*.md`
   returns 0 hits in the AGENTS.md file (it MAY still appear in
@@ -747,7 +747,7 @@ in the root_agent without a manual code edit.
 - **WHEN** `dg launch --select 5_agent_ops/adk/curriculum_agent/agent_health_curriculum_agent` runs
 - **THEN** the asset materialises with `MaterializeResult(metadata={"healthy": false, "status_code": 503})`
 - **AND** a Sensor is fired (`5_agent_ops/adk/curriculum_agent_down`) that pages the operator via n8n
-- **AND** the downstream `2_materials/baml_extraction/leaving_cert_math` asset is BLOCKED via `AutomationCondition.all_deps_blocked()` until the health asset recovers
+- **AND** the downstream `2_materials/structured_extraction/leaving_cert_math` asset is BLOCKED via `AutomationCondition.all_deps_blocked()` until the health asset recovers
 
 #### Scenario: The pipecat voice agent is deferred
 
@@ -833,8 +833,8 @@ preserved as the OCR/VLM subset view (`MODEL_REGISTRY.filter(family="ocr_vision"
 
 - **GIVEN** the 5 schema introspection helpers in `notebooks/_shared/schema.py`
 - **WHEN** the meaisinfhoghlaim-platform is queried for model + schema inventory
-- **THEN** `list_dlt_sources()` + `list_cocoindex_apps()` + `list_baml_classes()` are the canonical API
-- **AND** the count surfaces 1963 DLT sources + 92 CocoIndex Apps + 844 BAML classes
+- **THEN** `list_dlt_sources()` + `list_cocoindex_apps()` + `list_structured_classes()` are the canonical API
+- **AND** the count surfaces 1963 DLT sources + 92 CocoIndex Apps + 844 Pydantic v2 Structured Output classes
 
 ### Requirement: ml-agents-upgrade-tasks
 
@@ -864,7 +864,7 @@ agno / pipecat / copilotkit) + 1 omnibus task. Per the
 | 2 | No `[tool.uv.sources]` block; sibling workspace members are not declared as local-path dependencies | `cianfhoghlaim/pyproject.toml` | high — blocks cross-quadrant imports |
 | 3 | The 6 Celtic-language subdirs are stubs | the 6 subdirs | medium |
 | 4 | No production dagster code-location (only the 4 heartbeats) | `cianfhoghlaim/dagster_defs/assets/healthchecks.py` | medium |
-| 5 | The `baml_src → scéimre` rename was deferred per `lateralise-british-isles-domains` | the AGENTS.md | low — deferred |
+| 5 | The `schemas_src → scéimre` rename was deferred per `lateralise-british-isles-domains` | the AGENTS.md | low — deferred |
 
 ## Cross-references
 

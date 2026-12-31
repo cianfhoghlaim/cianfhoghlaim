@@ -10,7 +10,7 @@ Visualises the 9 requirements of the
   R4: Cross-archive edges (FalkorDB)
   R5: Cross-archive graph query API
   R6: Daily cognify cron
-  R7: BAML TypeBuilder dynamic schema
+  R7: Pydantic v2 TypeBuilder dynamic schema
   R8: DLT -> Cognee -> Memgraph multi-destination fan-out
   R9: Runtime evals + auto-retry loop on cognify inputs
 
@@ -71,7 +71,7 @@ def _intro(mo):
         - **R4**: 3 cross-archive FalkorDB edges
           (BIEP → leabharlann, BIEP → official-media,
           leabharlann ↔ culture-heritage)
-        - **R5-R9**: Cron + API + BAML dynamic + DLT fan-out + evals
+        - **R5-R9**: Cron + API + Pydantic v2 dynamic + DLT fan-out + evals
 
         Falls back to a synthetic 60-node KG when the lakehouse /
         FalkorDB / Cognee are unreachable.
@@ -444,7 +444,7 @@ def _summary_table(edges_df, mo, nodes_df):
         "R4 — Cross-archive edges (3 FalkorDB)": "✅ BIEP→leabharlann + BIEP→official-media + leabharlann→culture-heritage",
         "R5 — Cross-archive graph query API": "✅ cianfhoghlaim/agents/api/_cianfhoghlaim_api/routes/cross_archive_graph.py",
         "R6 — Daily cognify cron (02:00 UTC)": "✅ cognee_cron_sensor Dagster asset",
-        "R7 — BAML TypeBuilder dynamic schema": "✅ GenerateCognifySchema + ExecuteCognify({{@@dynamic}})",
+        "R7 — Pydantic v2 TypeBuilder dynamic schema": "✅ GenerateCognifySchema + ExecuteCognify({{@@dynamic}})",
         "R8 — DLT → Cognee → Memgraph fan-out": "✅ pipeline.run([curriculum, lancedb_adapter, cognee_destination, memgraph_destination])",
         "R9 — Runtime evals + auto-retry loop": "✅ 6 evals (sum / positive / subtotal / unit_price / grand_total / completeness)",
     }
@@ -460,7 +460,7 @@ if __name__ == "__main__":
     app.run()
 
 # ────────────────────────────────────────────────────────────────────────────
-# P3 — LLM-assisted analysis tab (the "Ask BAML" tab)
+# P3 — LLM-assisted analysis tab (the "Ask Pydantic v2" tab)
 # ────────────────────────────────────────────────────────────────────────────
 
 def _llm_tab():
@@ -474,7 +474,7 @@ def _llm_tab():
     import marimo as mo
 
     return mo.vstack([
-        mo.md("## 🤖 Ask BAML (via litellm → minimax-m3)"),
+        mo.md("## 🤖 Ask Pydantic v2 (via litellm → minimax-m3)"),
         llm_chat_with_prompts(
             system_message=(
                 "You are the BIEP v3 lakehouse explorer assistant. You help "

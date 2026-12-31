@@ -1,7 +1,7 @@
 """ANAM particle cross-source joiner — CocoIndex 1.4 App.
 
 Reads rows from the 3 source tables (`hades.boons`, `comic.particles`, `gba.magic`)
-via DuckDB `lance_scan()` or DuckLake fallback, runs BAML `MapToAnamParticle`,
+via DuckDB `lance_scan()` or DuckLake fallback, runs Pydantic v2 `MapToAnamParticle`,
 and writes description-only ANAM particle rows (`shippable=false`) to
 `cianfhoghlaim.tuatha.anam_particles` with vector + FTS indices.
 """
@@ -48,12 +48,12 @@ class AnamParticleRow:
     embedding: Annotated[NDArray[Any], EMBEDDER]
 
 
-async def _baml_map_to_anam(
+async def _structured_map_to_anam(
     source: str,
     source_payload: dict[str, Any],
     bias_mode: str,
 ) -> dict[str, Any]:
-    from baml_client.sync_client import b  # type: ignore[import-not-found]
+    from schemas_src import extractors as b  # type: ignore[import-not-found]
 
     result = b.MapToAnamParticle(
         source=source,
@@ -83,7 +83,7 @@ async def _baml_map_to_anam(
 
 
 async def _cross_linguistic_anam(anam_en: str, target_lang: str) -> str | None:
-    from baml_client.sync_client import b  # type: ignore[import-not-found]
+    from schemas_src import extractors as b  # type: ignore[import-not-found]
 
     if target_lang not in {"ga", "irish", "Gaeilge"}:
         return None
@@ -100,8 +100,8 @@ async def process_source_row(
     bias_mode: str,
     table: lancedb.TableTarget[AnamParticleRow],
 ) -> None:
-    """Per source row: BAML MapToAnamParticle -> bilingual ANAM row."""
-    anam = await _baml_map_to_anam(source=source, source_payload=row, bias_mode=bias_mode)
+    """Per source row: Pydantic v2 MapToAnamParticle -> bilingual ANAM row."""
+    anam = await _structured_map_to_anam(source=source, source_payload=row, bias_mode=bias_mode)
     desc_ga = anam["description_ga"] or await _cross_linguistic_anam(anam["description_en"], "ga")
     combined = (
         f"{anam['celtic_deity']}: {anam['anam_motion']} | {anam['description_en']}"

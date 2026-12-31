@@ -10,11 +10,11 @@ _l3 = importlib.import_module("orchestration.defs.3_model_lifecycle.tertiary.uog
 uog_official_docs_stage0_audit = _l1.uog_official_docs_stage0_audit
 uog_official_docs_stage1_collect = _l1.uog_official_docs_stage1_collect
 uog_official_docs_duckdb_sink = _l1.uog_official_docs_duckdb_sink
-uog_official_docs_baml_extract = _l2.uog_official_docs_baml_extract
+uog_official_docs_structured_extract = _l2.uog_official_docs_structured_extract
 uog_official_docs_embed_lance = _l3.uog_official_docs_embed_lance
 
 __all__ = [
-    "uog_official_docs_baml_extract",
+    "uog_official_docs_structured_extract",
     "uog_official_docs_duckdb_sink",
     "uog_official_docs_embed_lance",
     "uog_official_docs_stage0_audit",

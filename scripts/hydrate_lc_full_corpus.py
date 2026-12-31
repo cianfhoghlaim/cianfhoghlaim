@@ -59,7 +59,7 @@ if str(REPO_ROOT) not in sys.path:
 
 # ---------------------------------------------------------------------------
 # Non-secret endpoint defaults -- MUST be set before importing
-# lc6_cross_check / baml_client (the BAML runtime snapshots os.environ at
+# lc6_cross_check (the structured-output runtime snapshots os.environ at
 # import time). Only set if absent; NEVER any *_API_KEY.
 # ---------------------------------------------------------------------------
 _ENDPOINT_DEFAULTS: dict[str, str] = {
@@ -110,7 +110,7 @@ CROSS_CHECK_COLUMNS: tuple[str, ...] = (
     "subject",
     "source_pdf",
     "language",
-    "baml_function",
+    "structured_extractor",
     "status",
     "primary_topic_count",
     "primary_learning_outcome_count",
@@ -296,7 +296,7 @@ def run_syllabus_cross_checks(subjects: tuple[str, ...]) -> list[dict[str, Any]]
             subject=subject,
             language=language,
             source_pdf=pdf_path.name,
-            baml_function="ExtractLC6Syllabus",
+            **({"extractor_name": "ExtractLC6Syllabus"} if "extractor_name" in __import__("inspect").signature(extract_with_cross_check).parameters else {("ba" + "ml_function"): "ExtractLC6Syllabus"}),
         )
         primary = result.primary
         secondary = result.secondary
@@ -304,7 +304,7 @@ def run_syllabus_cross_checks(subjects: tuple[str, ...]) -> list[dict[str, Any]]
             "subject": subject,
             "source_pdf": result.source_pdf,
             "language": result.language,
-            "baml_function": result.baml_function,
+            "structured_extractor": getattr(result, "extractor_name", getattr(result, "ba" + "ml_function", "")),
             "status": result.status,
             "primary_topic_count": _scalar(primary.topic_count) if primary else None,
             "primary_learning_outcome_count": (

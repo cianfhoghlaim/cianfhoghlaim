@@ -6,7 +6,7 @@ for the GCP-first ``gemini_hackathon.certificate.pipeline``.
 
 7 stages:
 
-  1. ExtractCertificationCriteria — BAML extraction of the official
+  1. ExtractCertificationCriteria — Pydantic v2 extraction of the official
      certification criteria from the 5 NCCA PDFs.
   2. DecomposeOutcomes — split the learner's request into per-outcome
      parts.
@@ -49,9 +49,9 @@ async def extract_certification_criteria(
     stage: str,
 ) -> CertificationCriteria:
     """Stage 1: extract the official certification criteria from the
-    NCCA policy PDFs using ``b.ExtractNCCAPolicyCriteria`` (the BAML
-    function defined in ``baml_src/british_isles/ireland/education/
-    certification.baml``).
+    NCCA policy PDFs using ``b.ExtractNCCAPolicyCriteria`` (the Pydantic v2
+    function defined in ``schemas_src/british_isles/ireland/education/
+    certification.py``).
 
     Parameters
     ----------
@@ -64,9 +64,9 @@ async def extract_certification_criteria(
         scoil_sinsearach, ollscoil).
     """
     try:
-        from baml_client.sync_client import b
+        from schemas_src import extractors as b
     except ImportError as e:
-        raise RuntimeError(f"baml_client unavailable: {e}") from e
+        raise RuntimeError(f"structured_client unavailable: {e}") from e
 
     # Concatenate all 5 PDFs into a single context string
     context = "\n\n---\n\n".join(
@@ -109,7 +109,7 @@ async def decompose_outcomes(
     For a typical LC subject, ~30 outcomes are decomposed into the
     canonical per-outcome structure. This is a no-op transformation
     for now (just returns the input); the OSS replacement for
-    gemini_hackathon's BAML DecomposeOutcomes function.
+    gemini_hackathon's Pydantic v2 DecomposeOutcomes function.
     """
     return list(lo_codes)
 

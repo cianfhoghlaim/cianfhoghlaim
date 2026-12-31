@@ -20,11 +20,11 @@ Gaelic, Breton, Cornish, Manx).
 - **AND** MUST yield a `gemini_deep_research_report` row
 
 ### Requirement: Embedding handoff to cianfhoghlaim
-The BAML extraction output MUST be uploaded to `cianfhoghlaim`'s
+The Pydantic v2 Structured Output extraction output MUST be uploaded to `cianfhoghlaim`'s
 shared CocoIndex `_lifespan.py` (`BAAI/bge-m3` 1024-d embedder)
 for cross-language embedding parity.
 
 #### Scenario: Embedding handoff
-- **WHEN** `baml_extract_agent` returns a row
+- **WHEN** `structured_extract_agent` returns a row
 - **THEN** the row MUST be tagged with `embedding_target="cianfhoghlaim.shared"`
 - **AND** `cocoindex_index_agent` MUST use the parent repo's embedder

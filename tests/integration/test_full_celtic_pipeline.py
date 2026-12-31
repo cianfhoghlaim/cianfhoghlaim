@@ -34,36 +34,25 @@ REPO_ROOT = Path("/Users/cianmacandeisigh/dev/cianfhoghlaim")
 
 
 class TestCelticLanguageUnified:
-    """Stage 1.1 — single source-of-truth for CelticLanguage enum."""
+    """Stage 1.1 — single source-of-truth for CelticLanguage enum in schemas_src.types."""
 
     def test_celtic_language_enum_single_canonical_declaration(self):
-        """Exactly 1 `^enum CelticLanguage` declaration across all BAML files."""
-        result = subprocess.run(
-            ["grep", "-rE", "^enum CelticLanguage ",
-             "baml_src/", "baml_extracts_education/",
-             "--include=*.baml"],
-            cwd=str(REPO_ROOT),
-            capture_output=True, text=True,
-        )
-        lines = [ln for ln in result.stdout.strip().splitlines() if ln]
-        assert len(lines) == 1, (
-            f"Expected exactly 1 CelticLanguage enum, found {len(lines)}:\n"
-            + "\n".join(lines)
-        )
+        """Exactly 1 `class CelticLanguage` declaration in `schemas_src/types.py`."""
+        src = (REPO_ROOT / "schemas_src" / "types.py").read_text(encoding="utf-8")
+        matches = [ln for ln in src.splitlines() if ln.startswith("class CelticLanguage(")]
+        assert len(matches) == 1, f"Expected 1 CelticLanguage declaration, found {len(matches)}"
 
     def test_celtic_language_enum_has_9_entries(self):
         """The canonical CelticLanguage enum has 9 entries: GA, GD, CY, GV, KW, BR, EN, SCO, ULS."""
-        result = subprocess.run(
-            ["grep", "-A12", "^enum CelticLanguage ", "baml_src/celtic/sources.baml"],
-            cwd=str(REPO_ROOT),
-            capture_output=True, text=True,
-        )
+        from schemas_src.types import CelticLanguage
+
+        members = set(CelticLanguage.__members__.keys())
         for entry in ["GA", "GD", "CY", "GV", "KW", "BR", "EN", "SCO", "ULS"]:
-            assert entry in result.stdout, f"Missing {entry} in CelticLanguage enum"
+            assert entry in members, f"Missing {entry} in CelticLanguage enum"
 
 
 class TestCaighdeanStandardize:
-    """Stage 1.3 — caighdean_standardize + BAML wrappers."""
+    """Stage 1.3 — caighdean_standardize + structured wrappers."""
 
     def test_caighdean_module_importable(self):
         sys.path.insert(0, str(REPO_ROOT))
@@ -76,40 +65,28 @@ class TestCaighdeanStandardize:
 
 
 class TestIrishMutationEnum:
-    """Stage 1.2 — IrishMutation 9-value enum."""
+    """Stage 1.2 — IrishMutation 9-value enum in `schemas_src.types`."""
 
     def test_irish_mutation_enum_has_9_entries(self):
         """The canonical IrishMutation enum must have all 9 Irish mutations."""
-        result = subprocess.run(
-            ["grep", "-A12", "^enum IrishMutation ", "baml_src/celtic/grammar_patterns.baml"],
-            cwd=str(REPO_ROOT),
-            capture_output=True, text=True,
-        )
+        from schemas_src.types import IrishMutation
+
+        members = set(IrishMutation.__members__.keys())
         for entry in ["S_FADA", "S_NO_FADA", "URU", "ECLIPSIS_L", "ECLIPSIS_N", "ECLIPSIS_T", "ECLIPSIS_D", "ECLIPSIS_G", "NO_MUTATION"]:
-            assert entry in result.stdout, f"Missing {entry} in IrishMutation enum"
+            assert entry in members, f"Missing {entry} in IrishMutation enum"
 
     def test_irish_mutation_wired_into_mutation_trigger_pattern(self):
-        """MutationTriggerPattern.mutation_type must reference IrishMutation (not the undefined MutationType)."""
-        result = subprocess.run(
-            ["grep", "-n", "mutation_type IrishMutation", "baml_src/celtic/grammar_patterns.baml"],
-            cwd=str(REPO_ROOT),
-            capture_output=True, text=True,
-        )
-        assert "mutation_type IrishMutation" in result.stdout, (
-            "MutationTriggerPattern.mutation_type must reference IrishMutation; "
-            "the old MutationType reference is undefined (only lives in _archive/)"
-        )
+        """MutationTriggerPattern.mutation_type must reference IrishMutation."""
+        from schemas_src.types import MutationTriggerPattern
+
+        assert "mutation_type" in MutationTriggerPattern.model_fields
+        ann = str(MutationTriggerPattern.model_fields["mutation_type"].annotation)
+        assert "IrishMutation" in ann
 
     def test_irish_mutation_replaces_morphologytype(self):
-        """morphology.baml must reference IrishMutation (not the undefined MutationType)."""
-        result = subprocess.run(
-            ["grep", "-n", "MutationType", "baml_src/celtic/morphology.baml"],
-            cwd=str(REPO_ROOT),
-            capture_output=True, text=True,
-        )
-        assert result.stdout.strip() == "", (
-            f"morphology.baml still references undefined MutationType:\n{result.stdout}"
-        )
+        """`schemas_src/types.py` must not reference undefined MutationType."""
+        src = (REPO_ROOT / "schemas_src" / "types.py").read_text(encoding="utf-8")
+        assert "class MutationType(" not in src
 
 
 class TestStandardizeHelpers:
@@ -139,13 +116,10 @@ class TestStandardizeHelpers:
         assert len(links) == 2
         assert all("teanglann.ie" in link for link in links)
 
-    def test_standardize_baml_wrappers_compile(self):
-        """The 3 standardize.baml wrappers reach the generated Python client."""
-        # Import-time check (baml-cli generate must have run successfully;
-        # if it didn't, the import will fail)
+    def test_standardize_structured_wrappers_registered(self):
+        """The 3 Standardize* extractors are registered in `schemas_src.extractors`."""
         sys.path.insert(0, str(REPO_ROOT))
-        sys.path.insert(0, str(REPO_ROOT / "baml_client"))
-        from baml_client.sync_client import b
+        from schemas_src import extractors as b
         funcs = [n for n in dir(b) if n.startswith("Standardize")]
         assert "StandardizeIrish" in funcs
         assert "StandardizeScottishGaelic" in funcs
@@ -153,13 +127,12 @@ class TestStandardizeHelpers:
 
 
 class TestLCSyllabusDocumentDialectVariants:
-    """Stage 1.4 — ireland_lc_stage.baml + dialect_variants on LCSyllabusDocument."""
+    """Stage 1.4 — LCSyllabusDocument & JCSubjectSpecification dialect_variants fields."""
 
     def test_lc_syllabus_document_has_dialect_variants_field(self):
         """The LCSyllabusDocument class must have the new dialect_variants field."""
         sys.path.insert(0, str(REPO_ROOT))
-        sys.path.insert(0, str(REPO_ROOT / "baml_client"))
-        from baml_client.types import LCSyllabusDocument
+        from schemas_src.types import LCSyllabusDocument
         assert "dialect_variants" in LCSyllabusDocument.model_fields, (
             "LCSyllabusDocument must have dialect_variants field (Phase 1.4)"
         )
@@ -167,30 +140,27 @@ class TestLCSyllabusDocumentDialectVariants:
     def test_lc_syllabus_document_has_audio_links_field(self):
         """The LCSyllabusDocument class must have the new audio_links field (Teanglann capture)."""
         sys.path.insert(0, str(REPO_ROOT))
-        sys.path.insert(0, str(REPO_ROOT / "baml_client"))
-        from baml_client.types import LCSyllabusDocument
+        from schemas_src.types import LCSyllabusDocument
         assert "audio_links" in LCSyllabusDocument.model_fields
 
     def test_dialect_variant_class_exists(self):
-        """The DialectVariant class must be importable from the generated client."""
+        """The DialectVariant class must be importable from `schemas_src.types`."""
         sys.path.insert(0, str(REPO_ROOT))
-        sys.path.insert(0, str(REPO_ROOT / "baml_client"))
-        from baml_client.types import DialectVariant
+        from schemas_src.types import DialectVariant
         fields = DialectVariant.model_fields
         for expected in ["segment_id", "original", "standardised", "changes", "confidence"]:
             assert expected in fields, f"DialectVariant missing field: {expected}"
 
-    def test_ireland_lc_stage_template_documents_standardize_pretxt(self):
-        """The ireland_lc_stage.baml template must document that text is pre-standardised."""
-        content = (REPO_ROOT / "baml_src/_shared/templates/ireland_lc_stage.baml").read_text()
-        assert "StandardizeIrish" in content
-        assert "dialect_variants" in content or "Phase 1.4" in content
+    def test_ireland_lc_stage_extractor_registered(self):
+        """The LC syllabus extractor + StandardizeIrish are registered in `schemas_src.extractors`."""
+        from schemas_src import extractors
+        assert "StandardizeIrish" in extractors.EXTRACTORS
+        assert "ExtractCurriculumSyllabus" in extractors.EXTRACTORS
 
     def test_jc_syllabus_document_has_dialect_variants_field(self):
         """The JCSubjectSpecification class must have the new dialect_variants field (Phase 1.5)."""
         sys.path.insert(0, str(REPO_ROOT))
-        sys.path.insert(0, str(REPO_ROOT / "baml_client"))
-        from baml_client.types import JCSubjectSpecification
+        from schemas_src.types import JCSubjectSpecification
         assert "dialect_variants" in JCSubjectSpecification.model_fields, (
             "JCSubjectSpecification must have dialect_variants field (Phase 1.5)"
         )
@@ -246,11 +216,10 @@ class TestGaeilgeCaighdeanPostProcessor:
         assert "caighdean_changes" in content, "GaelChunk must have caighdean_changes field (Phase 1.6)"
         assert "standardize_gaeilge_chunk" in content, "gaeilge_embedding.py must call standardize_gaeilge_chunk"
 
-    def test_ireland_jc_stage_template_documents_standardize_pretxt(self):
-        """The ireland_jc_stage.baml template must document that text is pre-standardised."""
-        content = (REPO_ROOT / "baml_src/_shared/templates/ireland_jc_stage.baml").read_text()
-        assert "StandardizeIrish" in content
-        assert "dialect_variants" in content or "Phase 1.5" in content
+    def test_ireland_jc_stage_extractor_registered(self):
+        """The Ireland JC syllabus extractor is registered in `schemas_src.extractors`."""
+        from schemas_src import extractors
+        assert "ExtractIrelandJCSyllabus" in extractors.EXTRACTORS
 
 
 class TestSisterLiftsProvenance:
@@ -379,17 +348,16 @@ class TestCelticHFSurface:
         )
 
 
-class TestCelticBAMLLift:
-    """Phase 1 + Phase 5 — the canonical 8-entry CelticLanguage enum + the new
-    standardize.baml must reach runtime via baml-cli generate."""
+class TestCelticStructuredSchemasLift:
+    """Phase 1 + Phase 5 — `schemas_src.cli lint` validates all Pydantic v2 models & extractors."""
 
-    def test_baml_cli_generates(self):
-        """baml-cli generate must succeed without errors."""
+    def test_schemas_src_cli_lint_passes(self):
+        """`uv run python -m schemas_src.cli lint` must succeed without errors."""
         result = subprocess.run(
-            ["uv", "run", "baml-cli", "generate"],
+            ["uv", "run", "--no-sync", "python", "-m", "schemas_src.cli", "lint"],
             cwd=str(REPO_ROOT),
             capture_output=True, text=True,
         )
         assert result.returncode == 0, (
-            f"baml-cli generate failed:\n{result.stdout}\n{result.stderr}"
+            f"schemas_src.cli lint failed:\n{result.stdout}\n{result.stderr}"
         )

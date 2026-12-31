@@ -6,11 +6,11 @@ Pastemax is an open-source, self-hosted pastebin for code snippets and text. It 
 
 ## Why This Matters for Kings' College Galway
 
-Debugging across 5 programming languages and 89 stacks often requires sharing code snippets, error logs, and configuration excerpts between team members. Pastemax provides a private pastebin where code can be shared internally without exposing it to public pastebin services. Syntax highlighting for Python, TypeScript, BAML, SQL, and YAML ensures code is readable. Expiration controls prevent stale snippets from accumulating.
+Debugging across 5 programming languages and 89 stacks often requires sharing code snippets, error logs, and configuration excerpts between team members. Pastemax provides a private pastebin where code can be shared internally without exposing it to public pastebin services. Syntax highlighting for Python, TypeScript, Pydantic v2 + HF Transformers, SQL, and YAML ensures code is readable. Expiration controls prevent stale snippets from accumulating.
 
 ## Key Features
 
-- **Syntax highlighting** — Supports Python, TypeScript, SQL, YAML, JSON, BAML, and more
+- **Syntax highlighting** — Supports Python, TypeScript, SQL, YAML, JSON, Pydantic v2 + HF Transformers, and more
 - **Expiration controls** — Set paste expiry (hours, days, weeks, or never)
 - **Private sharing** — Share URLs internally via Pangolin
 - **Lightweight** — Minimal container, no database required

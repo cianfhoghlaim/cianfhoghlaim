@@ -91,15 +91,15 @@ COPY pyproject.toml uv.lock README.md ./
 COPY gemini_hackathon ./gemini_hackathon
 COPY gemini_hackathon_gradio ./gemini_hackathon_gradio
 COPY gemini_hackathon_assets_fibo ./gemini_hackathon_assets_fibo
-COPY baml_extracts ./baml_extracts
-COPY baml_extracts_education ./baml_extracts_education
+COPY schemas_src ./schemas_src
+COPY schemas_src/extractors ./schemas_src/extractors
 COPY cocoindex_flows ./cocoindex_flows
 COPY dlt_pipelines ./dlt_pipelines
 COPY themes ./themes
 COPY data/ireland ./data/ireland
 
 RUN uv sync --all-extras
-RUN uv run baml-cli generate
+RUN uv run python -m schemas_src.cli check
 
 # ===== Stage 2: runtime =====
 FROM python:3.12-slim AS runtime
@@ -111,7 +111,7 @@ COPY --from=builder /app/.venv /app/.venv
 COPY --from=builder /app/gemini_hackathon /app/gemini_hackathon
 COPY --from=builder /app/gemini_hackathon_gradio /app/gemini_hackathon_gradio
 COPY --from=builder /app/gemini_hackathon_assets_fibo /app/gemini_hackathon_assets_fibo
-COPY --from=builder /app/baml_client /app/baml_client
+COPY --from=builder /app/structured_client /app/structured_client
 COPY --from=builder /app/data/ireland /app/data/ireland
 COPY --from=builder /app/themes /app/themes
 

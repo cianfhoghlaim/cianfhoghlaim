@@ -41,7 +41,7 @@ gaeilge_agent = SubjectAgentBase(
     spec_code="",
     languages=("ga",),
     board="",
-    baml_function="ExtractCurriculumSyllabus(text, subject='gaeilge')",
+    structured_function="ExtractCurriculumSyllabus(text, subject='gaeilge')",
     cocoindex_app="ireland_lc_gaeilge_untiered_en_embedding",
     notebook_path="notebooks/lc/gaeilge.py",
     web_integration={
@@ -61,7 +61,7 @@ gaeilge_agent = SubjectAgentBase(
 # the planner (Phase 1 forwards `connacht` / `munster` / `ulster` /
 # `standard`; Phase 6 wires the oral-plan companion call to the
 # `GenerateOralStudyPlan` stub at
-# `baml_src/british_isles/_shared/oral_study_plan.baml`).
+# `schemas_src/british_isles/_shared/oral_study_plan.py`).
 # ---------------------------------------------------------------------------
 
 

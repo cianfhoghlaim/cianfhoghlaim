@@ -537,7 +537,7 @@ class BaseDomainScraper(ABC):
 
     @abstractmethod
     def get_extraction_schema(self) -> dict[str, Any]:
-        """Get BAML/JSON schema for data extraction.
+        """Get Pydantic/JSON schema for data extraction.
 
         Returns:
             Schema definition for structured extraction.

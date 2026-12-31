@@ -15,18 +15,18 @@
  *   languages: en, ga
  */
 
-import { defineTable } from "convex/server";
-import { v } from "convex/values";
+import { defineTable, v, defineSchema } from "convex/schema";
+import { frenchType } from "./french.types";
 
 export const french = defineTable({
-  app: v.literal("cianfhoghlaim"),
+  app: v.literal("oideachais"),
   stage: v.literal("lc"),
   subject: v.literal("french"),
   language: v.union(
     v.literal("en"),
     v.literal("ga"),
   ),
-  // Per-subject BAML-extracted fields:
+  // Per-subject Pydantic v2-extracted fields:
   syllabus_topic_code: v.string(),
   syllabus_topic_title: v.string(),
   learning_outcome_code: v.string(),
@@ -39,11 +39,8 @@ export const french = defineTable({
     v.literal("evaluate"),
     v.literal("create"),
   ),
-  // BAML frenchPayload fields (the structured extraction output).
-  // The BAML payload shape is a discriminated union of 4 extraction outputs
-  // and has no generated Convex validator record, so it is stored opaquely.
-  // The compile-time shape is `frenchType` in ./french.types.
-  payload: v.any(),
+  // Pydantic v2 frenchPayload fields (the structured extraction output):
+  payload: v.object(frenchType),
   // Metadata:
   ncca_code: v.string(),
   created_at: v.number(),  // epoch ms

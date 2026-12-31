@@ -6,13 +6,13 @@ source:
   firecrawl_plan: plan_a_keyless
   vlm_primary: olmocr-2-7b-1025
   vlm_secondary: gemma-4-26B-A4B
-  baml_functions:
+  structured_functions:
     - ExtractOfficialDocumentDescriptor
   lance_table: media_descriptors
   ducklake_schema: cianfhoghlaim.media.official.ie
   licence_summary: PSI         # Public Sector Information Licence (Ireland)
   shippable_default: false
-  legal_notes: "Éire government + Garda + Defence + Oireachtas + Acts + Treaties. PSI licence. The BAML extractor emits a structured summary, NEVER a verbatim copy."
+  legal_notes: "Éire government + Garda + Defence + Oireachtas + Acts + Treaties. PSI licence. The Pydantic v2 extractor emits a structured summary, NEVER a verbatim copy."
   acquisition_path:
     - firecrawl_scrape_html
     - firecrawl_parse_pdfs

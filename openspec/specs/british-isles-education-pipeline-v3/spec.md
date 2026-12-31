@@ -39,7 +39,7 @@ The platform has been ingesting education content from NCCA and SEC
 since 2026-03 (the pre-v4 `cianfhoghlaim-pipeline`). BIEP v3 brings the
 full 8-jurisdiction + 2 scanner rollout to a fully-runnable end-to-end
 state with:
-- 18 BAML functions (6 new + 8 existing + 3 board-specific + 1 generic)
+- 18 Pydantic v2 Structured Output functions (6 new + 8 existing + 3 board-specific + 1 generic)
 - 380+ CocoIndex v1 Apps
 - 200+ Dagster assets + 30+ asset checks
 - 14 MotherDuck Dives
@@ -54,7 +54,7 @@ The system SHALL provide the canonical 5-milestone sequential plan
 (M0 → M4) for Ireland + England, where each milestone has an explicit
 acceptance gate:
 
-- **M0** (Foundation): lakehouse + BAML + registry + namespace
+- **M0** (Foundation): lakehouse + Pydantic v2 Structured Output + registry + namespace
 - **M1** (Ireland LC): 12 cohorts (6 subjects × 2 langs)
 - **M2** (Ireland JC): 88 cohorts (36 + 16 + 36)
 - **M3** (England A-Level): 147 cohorts (49 × 3 boards)
@@ -132,7 +132,7 @@ The system SHALL implement the canonical 5-phase pattern for every
 BIEP v3 cohort:
 
 1. **Phase A — Ingestion**: DLT sources land raw PDFs + scraped HTML into `s3://garage/cianfhoghlaim/<jurisdiction>/<stage>/<subject>/<language>/<year>/<file>.pdf` with snake_case metadata sidecar
-2. **Phase B — Extraction**: `EnsembledExtractor.extract()` runs the 4-path OCR ensemble (BAML/Docling + Unstract + qwen3-vl-8b + gemma-4-26B-A4B) + RAGAS `biep_extraction_consensus` vote
+2. **Phase B — Extraction**: `EnsembledExtractor.extract()` runs the 4-path OCR ensemble (Pydantic v2 Structured Output/Docling + Unstract + qwen3-vl-8b + gemma-4-26B-A4B) + RAGAS `biep_extraction_consensus` vote
 3. **Phase C — Embedding**: per-jurisdiction CocoIndex v1 Apps chunk + embed via `BAAI/bge-m3` 1024-d multilingual embedder + write to LanceDB
 4. **Phase D — ibis logging**: 1 audit row per cohort in `cianfhoghlaim.education.<jurisdiction>._audit.daily_sync_status`
 5. **Phase E — Analytics**: marimo notebook renders the per-jurisdiction cohort matrix + MotherDuck Dive
@@ -256,16 +256,16 @@ jurisdiction pipeline can run:
 4. A `LanceNamespaceResource` that connects to
    `rest://lakehouse-lance-namespace:8182`.
 5. A `LanceDBResource` with `embedding_model = "BAAI/bge-m3"` (1024-d).
-6. The canonical 3 BAML clients (`BIEPV3Extract` /
+6. The canonical 3 Pydantic v2 Structured Output clients (`BIEPV3Extract` /
    `BIEPV3ExtractStrong` / `BIEPV3Vision`) in
-   `baml_src/clients_biep_v3.py`.
-7. The generic `ExtractUKQualSpec(board: ExamBoard, ...)` BAML function in
-   `baml_src/british_isles/england/education/curriculum_syllabus.baml`.
-8. The `ExtractSyllabusDiagram(pdf_text) -> SyllabusDiagram` BAML function
-   in `baml_src/british_isles/ireland/education/lc_extraction/syllabus_diagram.baml`.
+   `schemas_src/clients_biep_v3.py`.
+7. The generic `ExtractUKQualSpec(board: ExamBoard, ...)` Pydantic v2 Structured Output function in
+   `schemas_src/british_isles/england/education/curriculum_syllabus.py`.
+8. The `ExtractSyllabusDiagram(pdf_text) -> SyllabusDiagram` Pydantic v2 Structured Output function
+   in `schemas_src/british_isles/ireland/education/lc_extraction/syllabus_diagram.py`.
 9. The `ExtractCrossLinguisticConcept(pdf_text) -> CrossLinguisticConcept`
-   BAML function in
-   `baml_src/british_isles/ireland/education/lc_extraction/cross_linguistic.baml`.
+   Pydantic v2 Structured Output function in
+   `schemas_src/british_isles/ireland/education/lc_extraction/cross_linguistic.py`.
 10. The British Isles Subject Registry seeded to ≥210 rows for Ireland +
     England via `seed_registry()`.
 11. The `cianhoghlaim` Lance namespace created in Lakekeeper.
@@ -276,7 +276,7 @@ jurisdiction pipeline can run:
 
 - **WHEN** the operator runs
   `mise run biep:v3:m0`
-- **THEN** all 4 assets (`lakehouse_smoke_test`, `baml_codegen_gate`,
+- **THEN** all 4 assets (`lakehouse_smoke_test`, `structured_codegen_gate`,
   `registry_seed_count`, `lance_namespace_ready`) materialise within 30
   seconds
 - **AND** all 4 asset checks pass
@@ -337,7 +337,7 @@ The system SHALL, for each of the 428 BIEP v3 cohorts, run the canonical
 
 The system SHALL run all 4 OCR/VLM paths on every BIEP v3 PDF:
 
-1. Docling → BAML (via `BIEPV3Extract`)
+1. Docling → Pydantic v2 Structured Output (via `BIEPV3Extract`)
 2. Docling → Unstract
 3. qwen3-vl-8b page-image VLM (via `BIEPV3ExtractStrong`)
 4. gemma-4-26B-A4B page-image VLM (via `BIEPV3Vision`)
@@ -457,23 +457,23 @@ manual-only badges).
 - **WHEN** `dg list defs --json | jq '.[] | select(.key | startswith("3_model_lifecycle/federated_ocr")) | .automation_condition' | sort -u` runs
 - **THEN** the output is `["manual"]` (the only automation condition across the federated_ocr assets)
 
-### Requirement: 6 LC subjects × real BAML extraction prompts
+### Requirement: 6 LC subjects × real Pydantic v2 Structured Output extraction prompts
 
 The system SHALL replace the stub `"Auto-generated extraction prompt."`
 strings with real subject-specific extraction prompts for all 6 LC
 subjects × 4 extraction kinds (chemistry, mathematics, geography,
 gaeilge, english, computer_science × curriculum_syllabus,
 exam_paper_layout, marking_scheme_guideline, syllabus_diagram) =
-24 real prompts (per the `2026-08-10-baml-extraction-completion-v1`
+24 real prompts (per the `2026-08-10-structured-extraction-completion-v1`
 change proposal).
 
 Each prompt SHALL follow the canonical `{{ _.role("user") }}` +
 `{{ ctx.output_format }}` marker pattern and SHALL pass the
-`mise run lint:baml-stub-prompts` lint gate.
+`mise run lint:structured-output-stub-prompts` lint gate.
 
 #### Scenario: Chemistry syllabus extraction
 
-- **GIVEN** `baml_src/british_isles/ireland/education/lc_extraction/curriculum_syllabus.baml`
+- **GIVEN** `schemas_src/british_isles/ireland/education/lc_extraction/curriculum_syllabus.py`
   declares `@function ExtractChemSyllabus(text, source_pdf) -> ChemSyllabus`
 - **WHEN** the function is invoked against an Ireland LC Chemistry
   syllabus PDF (e.g. `LC022ACS000EV.pdf` or equivalent)
@@ -485,34 +485,34 @@ Each prompt SHALL follow the canonical `{{ _.role("user") }}` +
 
 #### Scenario: All 24 prompts are real (no stubs)
 
-- **WHEN** `mise run lint:baml-stub-prompts` runs
+- **WHEN** `mise run lint:structured-output-stub-prompts` runs
 - **THEN** all 24 LC subject × extraction kind prompts pass the lint
-- **AND** `baml-cli generate --from baml_src` regenerates the 14
-  BAML client files successfully
+- **AND** `schemas_src.cli generate --from schemas_src` regenerates the 14
+  Pydantic v2 Structured Output client files successfully
 
-### Requirement: BAML ClientRegistry for OCR ensemble
+### Requirement: Pydantic v2 Structured Output ClientRegistry for OCR ensemble
 
-The OCR ensemble Path 1 (BAML) SHALL use the BAML `ClientRegistry`
-pattern (declared in `baml_src/clients.baml`) for primary + fallback
-chains per the `baml-schemas` spec added by Mega-6.
+The OCR ensemble Path 1 (Pydantic v2 Structured Output) SHALL use the Pydantic v2 Structured Output `ClientRegistry`
+pattern (declared in `schemas_src/clients.py`) for primary + fallback
+chains per the `structured-schemas` spec added by Mega-6.
 
 #### Scenario: Path 1 primary client fails
 
 - **GIVEN** the OCR ensemble runs Path 1 against an Ireland LC PDF
 - **WHEN** the primary client `ExtractorPrimary` (minimax-m3) returns
   a 429 rate-limit error
-- **THEN** the BAML runtime MUST automatically retry with
+- **THEN** the Pydantic v2 Structured Output runtime MUST automatically retry with
   `ExtractorFallback` (qwen3.7-plus via DashScope token plan)
-- **AND** the BAML Collector MUST record both attempts in
+- **AND** the Pydantic v2 Structured Output Collector MUST record both attempts in
   `collector.last.calls` (2 entries)
 - **AND** the MLflow experiment `biep_v3` MUST record both runs
   with token usage metrics
 
-### Requirement: Irish-language BAML client path
+### Requirement: Irish-language Pydantic v2 Structured Output client path
 
 The system SHALL use the `gaeilge_lc_client` (routed through
 `uccix-mistral-24b` per the `centralized-model-registry` spec) for
-the 2 Gaeilge-specific BAML functions:
+the 2 Gaeilge-specific Pydantic v2 Structured Output functions:
 `ExtractBilingualLearningOutcome` and `ExtractCrossLinguisticGA`.
 
 Per the `meaisinfhoghlaim-ocr-htr` spec, this client is the canonical
@@ -568,29 +568,29 @@ The BIEP v3 lakehouse SHALL host the 4 canonical MotherDuck Dives
 ### Requirement: BIEP v3 lineage viewer SSE streaming
 
 The system SHALL expose a Server-Sent Events (SSE) streaming endpoint
-at `/api/lineage/stream` that streams BAML `@@stream.done` outputs
+at `/api/lineage/stream` that streams Pydantic v2 Structured Output `@@stream.done` outputs
 from the 5 lc6 extraction functions to the BIEP v3 lineage viewer
-in real-time (per the 2026-08-26-mega-3a-baml-and-adk-v1 change
+in real-time (per the 2026-08-26-mega-3a-structured-and-adk-v1 change
 D.7).
 
-#### Scenario: SSE endpoint streams BAML extraction progress
+#### Scenario: SSE endpoint streams Pydantic v2 Structured Output extraction progress
 
-- **GIVEN** the operator starts a BAML extraction pipeline for an NCCA PDF
+- **GIVEN** the operator starts a Pydantic v2 Structured Output extraction pipeline for an NCCA PDF
 - **WHEN** the lineage viewer opens `/api/lineage/stream?source_pdf=<path>`
 - **THEN** the endpoint streams `data: { stage: "extract_curriculum",
   status: "in_progress", progress: 0.25 }` events as the extraction progresses
 
-### Requirement: Marimo `mo.ui.code_editor` for the BAML prompt editor
+### Requirement: Marimo `mo.ui.code_editor` for the Pydantic v2 Structured Output prompt editor
 
 The system SHALL use `mo.ui.code_editor(...)` to allow the operator
-to edit the BAML extraction prompt at runtime.
+to edit the Pydantic v2 Structured Output extraction prompt at runtime.
 
 #### Scenario: The operator edits the prompt
 
 - **GIVEN** a BIEP v3 dashboard
 - **WHEN** the operator clicks the "Edit Prompt" button
 - **THEN** the dashboard renders a `mo.ui.code_editor` with the
-  current BAML prompt + a "Save" button
+  current Pydantic v2 Structured Output prompt + a "Save" button
 
 ### Requirement: Marimo `mo.ui.table` for the lineage view
 
@@ -599,7 +599,7 @@ metadata in a tabular form (per the lineage viewer requirement).
 
 #### Scenario: The lineage table renders
 
-- **GIVEN** a BAML extraction has produced 100 lineage rows
+- **GIVEN** a Pydantic v2 Structured Output extraction has produced 100 lineage rows
 - **WHEN** the lineage viewer opens
 - **THEN** the dashboard renders a `mo.ui.table` with the 100 rows
 
@@ -655,7 +655,7 @@ artefacts: BA Maths & Education, HDip Software Design, Diploma in
 Irish C1) plus the transcript PDFs in
 `cian_mac_an_déisigh_uí_liatháin/achievement/*transcript*.pdf` to
 **feature parity with the leaving-cycle subject pipeline** via a new
-DLT source (`uog_personal_archive`), a BAML schema with the typed
+DLT source (`uog_personal_archive`), a Pydantic v2 Structured Output schema with the typed
 artefact / assignment / question / topic / reading-item / code-cell /
 CA-mark / transcript-row classes, 9 DuckLake tables under
 `cianfhoghlaim.education.ie.personal_archive_*` +
@@ -669,7 +669,7 @@ Apps (`UoGPersonalArchiveArtefactsApp` + `…QuestionsApp` +
 `Artefact-PROVIDED_BY-Lecturer`, `CodeCell-DEMONSTRATES-Topic`,
 `ReadingItem-CITED_IN-LectureArtefact`), 6 Dagster assets
 (`uog_personal_archive_stage0_audit` → `…stage1_collect` →
-`…baml_extract` → `…typed_join` → `…embed_lance` → `…duckdb_sink`),
+`…structured_extract` → `…typed_join` → `…embed_lance` → `…duckdb_sink`),
 an 8-tab Marimo notebook at `notebooks/15_personal_archive.py`,
 Convex actions (`chatOverMyArchive` + 4 queries/actions),
 CopilotKit panel (`AskMyArchive.tsx`), Genie tile
@@ -685,7 +685,7 @@ Per the openspec change `2026-08-23-uog-personal-archive-tertiary-modules-v1/`.
 
 - **WHEN** the operator runs `dagster asset materialize --select uog_personal_archive_duckdb_sink`
 - **THEN** the 6-asset chain materialises (Stage 0 audit → Stage 1
-  collect → BAML extract → typed join → embed Lance → DuckLake sink)
+  collect → Pydantic v2 Structured Output extract → typed join → embed Lance → DuckLake sink)
 - **AND** the 4 CocoIndex v1 Apps (`UoGPersonalArchive{Artefacts,
   Questions,Topics,LectureNotes}App`) are wired and degrade gracefully
   when CocoIndex is unavailable
@@ -712,7 +712,7 @@ Per the openspec change `2026-08-23-uog-personal-archive-tertiary-modules-v1/`.
 - `docs/CURRICULUM-AND-BIEP.md` — the canonical newcomer guide
 - `docs/CURRICULUM-AND-BIEP.md` — the "first 30 minutes" guide
 - `docs/CURRICULUM-AND-BIEP.md` — the canonical FAQ
-- `docs/MODELS-BAML-AND-OCR.md` — how to invoke the 6 new Extract* functions from Python
+- `docs/MODELS-Pydantic v2 Structured Output-AND-OCR.md` — how to invoke the 6 new Extract* functions from Python
 - `docs/CURRICULUM-AND-BIEP.md` — the DuckLake + Lance + MotherDuck layout
 - `docs/CURRICULUM-AND-BIEP.md` — the 4-cadence scheduling policy in detail
 - `docs/CURRICULUM-AND-BIEP.md` — the 8-jurisdiction rollout + the 2 scanner domains

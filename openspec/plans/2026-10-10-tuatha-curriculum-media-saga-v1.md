@@ -38,35 +38,35 @@ the two subjects whose assessment already asks students to compare media.
 
 ## The 4 media classes (the cross-media frame)
 
-| Class | Work | Medium | Default model | BAML file |
+| Class | Work | Medium | Default model | Pydantic v2 Structured Output file |
 |-------|------|--------|---------------|-----------|
-| A | X-Men (Hickman run) | comic | qwen3-vl-8b (`ocr_vision`, `media_descriptor`) | `baml_src/media/comic_descriptor.baml` |
-| B | The Wheel of Time | prose (+ per-chapter) | text model (`Primary`) | `baml_src/media/prose_descriptor.baml`, `baml_src/media/wheel_of_time.baml` |
-| C | Avatar: The Last Airbender | animation | qwen3-vl-8b | `baml_src/media/animation_descriptor.baml` |
-| D | Hades / Hades 2 | game | qwen3-vl-8b | `baml_src/media/gameplay_descriptor.baml` |
+| A | X-Men (Hickman run) | comic | qwen3-vl-8b (`ocr_vision`, `media_descriptor`) | `schemas_src/media/comic_descriptor.py` |
+| B | The Wheel of Time | prose (+ per-chapter) | text model (`Primary`) | `schemas_src/media/prose_descriptor.py`, `schemas_src/media/wheel_of_time.py` |
+| C | Avatar: The Last Airbender | animation | qwen3-vl-8b | `schemas_src/media/animation_descriptor.py` |
+| D | Hades / Hades 2 | game | qwen3-vl-8b | `schemas_src/media/gameplay_descriptor.py` |
 
 Every class emits a 7-axis record (power_event, visual_grammar, palette,
 vfx_vocabulary, narrative_beat, transferability, provenance) with
 `provenance.shippable = false` enforced. The cross-media frame
-(`baml_src/media/media_power_system.baml`) adds a single
+(`schemas_src/media/media_power_system.py`) adds a single
 `MediaPowerDescriptor` that any class can map onto, plus the
 `ComparativeStudyLens` (LC English) and the Art comparative-study axes.
 
 ## Plans (this saga)
 
 ### Plan 1 — Cross-media power schema (DONE in this change)
-- `baml_src/media/media_power_system.baml` — `PowerSystemKind`
+- `schemas_src/media/media_power_system.py` — `PowerSystemKind`
   (DivineBoon / ElementalBending / MutantGene / Channeling / Cosmic /
   Other), `ElementalAxis`, `PowerScaleTier`, `MediaMedium`,
   `PowerUseEvent`, `MediaVisualGrammar`, `PaletteSignature`,
   `ComparativeStudyLens`, `MediaPowerProvenance`, `MediaPowerDescriptor`,
   `ExtractMediaPowerDescriptor`.
-- `baml_src/media/wheel_of_time.baml` — `WotChapterSchema`,
+- `schemas_src/media/wheel_of_time.py` — `WotChapterSchema`,
   `WotPowerUseEvent`, `WotCharacterMention`, `WotPowerSystem`, `WotFlow`,
   `ExtractWotChapterSchema`. **Per-chapter**, not per-passage.
 - Fix the pre-existing build break in
-  `baml_src/british_isles/_cross/asset_generation.baml` (invalid inline
-  client id + un-comma'd params) so `baml-cli generate` builds the whole
+  `schemas_src/british_isles/_cross/asset_generation.py` (invalid inline
+  client id + un-comma'd params) so `schemas_src.cli generate` builds the whole
   project again.
 
 ### Plan 2 — Media library replacing the retro placeholder
@@ -110,7 +110,7 @@ vfx_vocabulary, narrative_beat, transferability, provenance) with
 ### Plan 4 — LC Art + LC English Comparative Study lens
 - The `ComparativeStudyLens` axis (theme/issue, cultural context,
   literary genre, general vision + Art composition/palette) lands in
-  `media_power_system.baml`; the marimo dashboard renders it.
+  `media_power_system.py`; the marimo dashboard renders it.
 
 ### Plan 5 — Skills + docs tie-off
 - Broaden `.agents/skills/retro-gameplay/SKILL.md` → a `media-intel`
@@ -125,6 +125,6 @@ vfx_vocabulary, narrative_beat, transferability, provenance) with
   reference.
 
 ## Verification
-- `./.venv/bin/baml-cli generate --from ./baml_src` exits 0.
+- `./.venv/bin/schemas_src.cli generate --from ./schemas_src` exits 0.
 - `bunx openspec validate 2026-10-10-media-intel-and-curriculum-hydration-v1 --strict` passes.
 - `ruff check` + `mypy` clean on the touched Python.

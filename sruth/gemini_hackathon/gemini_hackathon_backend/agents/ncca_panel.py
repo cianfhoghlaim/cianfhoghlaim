@@ -19,11 +19,11 @@ A2UI emission: the agent surfaces A2UI JSONL inside AG-UI `Raw` events
 JSONL into the panels. Without A2UI, the agent still answers normally —
 A2UI is a strict enhancement, not a hard dependency.
 
-The BAML integration (`b.ExtractCurriculumSyllabus`) is wrapped in a
-try/except so the agent still works offline / when the BAML client isn't
-built (the repo's `baml_client/baml_client/__init__.py` currently fails
-on import — see `docs/ideas/sourcing_integration.md` + the BAML
-compatibility ticket for the upstream fix). When BAML is available the
+The Pydantic v2 integration (`b.ExtractCurriculumSyllabus`) is wrapped in a
+try/except so the agent still works offline / when the Pydantic v2 client isn't
+built (the repo's `structured_client/structured_client/__init__.py` currently fails
+on import — see `docs/ideas/sourcing_integration.md` + the Pydantic v2
+compatibility ticket for the upstream fix). When Pydantic v2 is available the
 tool returns the structured extraction; when it isn't the tool returns
 a deterministic stub dict with the same shape.
 """
@@ -82,17 +82,17 @@ def _find_pdf(pdf_id: str) -> dict[str, str] | None:
     return next((p for p in _NCCA_PDFS if p["pdf_id"] == pdf_id), None)
 
 
-def _baml_extract_or_stub(pdf_text: str, subject: str = "") -> dict[str, Any]:
-    """Run the BAML ExtractCurriculumSyllabus call when available; otherwise
+def _structured_extract_or_stub(pdf_text: str, subject: str = "") -> dict[str, Any]:
+    """Run the Pydantic v2 ExtractCurriculumSyllabus call when available; otherwise
     return a deterministic stub dict that matches the LCSyllabusDocument shape.
 
-    The BAML client is currently broken in the dev env (baml-py version
+    The Pydantic v2 client is currently broken in the dev env (pydantic version
     mismatch with the generated 0.222.0 client — see repo's
-    `baml_client/baml_client/__init__.py:33-34`). We always try the real
+    `structured_client/structured_client/__init__.py:33-34`). We always try the real
     import first; the stub is a clean deterministic fallback.
     """
     try:
-        from baml_client.sync_client import b  # type: ignore
+        from schemas_src import extractors as b  # type: ignore
 
         return b.ExtractCurriculumSyllabus(
             pdf_text=pdf_text, subject=subject, language="en"
@@ -513,14 +513,14 @@ def generate_certificate(
     mastery_score: float,
     tool_context,
 ) -> dict[str, Any]:
-    """Run the full BAML → DiffusionGemma → certificate → A2UI surface chain.
+    """Run the full Pydantic v2 → DiffusionGemma → certificate → A2UI surface chain.
 
     Per `docs/SUBMISSION_SCOPE.md` + the `2026-08-31-submission-scope-realignment-v1`
     openspec change, this is the **headline demo tool**. It demonstrates
     that the end-to-end asset pipeline is fully wired.
 
     Pipeline:
-      1. Call `Extract<Subject>Syllabus` (BAML) — or fallback stub
+      1. Call `Extract<Subject>Syllabus` (Pydantic v2) — or fallback stub
       2. Run `CertificatePipeline.run(...)` to compose a PNG certificate
       3. Emit an AG-UI `Raw` event carrying an A2UI `NccaPdfCard` +
          `CitationPill` surface so the `<A2UIRenderer>` in the chat
@@ -556,9 +556,9 @@ def generate_certificate(
         mastery=mastery_score,
     )
 
-    # 1. BAML extraction (stub fallback)
+    # 1. Pydantic v2 extraction (stub fallback)
     try:
-        from baml_client.sync_client import b
+        from schemas_src import extractors as b
 
         syllabus = b.ExtractCurriculumSyllabus(
             pdf_text=f"{subject} syllabus — {topic}",
@@ -646,11 +646,11 @@ def generate_certificate(
         "blurb": (
             f"Mastered '{topic}' at {mastery_score:.0%}. {status}. "
             f"PNG bytes: {asset_bytes_len}. "
-            f"BAML extracted {syllabus.get('total_learning_outcomes', 0)} learning outcomes."
+            f"Pydantic v2 extracted {syllabus.get('total_learning_outcomes', 0)} learning outcomes."
         ),
         "pdf_id": f"{subject}-lc",
         "page": 1,
-        "snippet": f"BAML extracted {syllabus.get('total_learning_outcomes', 0)} learning outcomes; certificate generated via DiffusionGemma asset chain.",
+        "snippet": f"Pydantic v2 extracted {syllabus.get('total_learning_outcomes', 0)} learning outcomes; certificate generated via DiffusionGemma asset chain.",
     }
     record_a2ui_raw_event(tool_context, wrap_a2ui_in_raw_event(surface_id, components, data))
 
@@ -687,7 +687,7 @@ def _flush_a2ui_surfaces(tool_context) -> list[dict[str, Any]]:
 __all__ = [
     "NCCA_PANEL_INSTRUCTION",
     "_NCCA_PDFS",
-    "_baml_extract_or_stub",
+    "_structured_extract_or_stub",
     "_find_pdf",
     "_flush_a2ui_surfaces",
     "_persist_session_to_memory",

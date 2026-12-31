@@ -14,7 +14,7 @@ const guernseyFrenchApp = buildVernacularApp({
   vernacular: "guernsey_french",
   display_name: "Guernsey French (Guernésiais)",
   jurisdiction: "GG",
-  baml_function: "ExtractGuernseyFrenchSubjectSpec",
+  extractor_name: "ExtractGuernseyFrenchSubjectSpec",
   language_code: "fr-gg",
 });
 

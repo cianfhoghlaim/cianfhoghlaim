@@ -127,7 +127,7 @@ Certificate subjects are:
 - computer_science
 
 Each subject has:
-- A `qpack_<subject>.baml` BAML contract
+- A `qpack_<subject>.py` Pydantic v2 contract
 - A `<subject>_agent.py` ADK agent (8 total — math/appm/chem/geog/hist/engl/gael/comp)
 - 5 per-subject tools (syllabus / past_paper / marking_scheme / formative_item / response_score)
 - A per-subject DLT source + Dagster asset group + CocoIndex App + marimo notebook
@@ -147,7 +147,7 @@ Each subject has:
 - The 3 educational agents (academic_history_agent + celtic_grammar_agent + celtic_morphology_agent)
 - The 4 BIEP hackathon features (Marking Grader + Adaptive Tutor + Equivalency Generator + Curriculum Change Sensor)
 - The media_intel pipeline (10-tool media descriptor agent + the 5-class source registry)
-- The BAML extraction + DLT + Dagster + CocoIndex + marimo pipeline stack
+- The Pydantic v2 extraction + DLT + Dagster + CocoIndex + marimo pipeline stack
 - The Hono + Convex + TanStack Start + CopilotKit web stack
 - The LiteLLM + Cognee + Graphiti + LanceDB + Letta memory stack
 - The educational-credential badge system (the `badges/` subdir; the previous `crypteolas/` financial-token system is archived)

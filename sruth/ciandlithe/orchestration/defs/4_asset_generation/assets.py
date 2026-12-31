@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import dagster as dg
 
-BAML_LABELS_KEY = dg.AssetKey(["ciandlithe", "materials", "ciandlithe_baml_vault_labels"])
+STRUCTURED_LABELS_KEY = dg.AssetKey(["ciandlithe", "materials", "ciandlithe_structured_vault_labels"])
 VAULT_INDEX_KEY = dg.AssetKey(["ciandlithe", "model_lifecycle", "ciandlithe_cocoindex_vault_exhibits"])
 GRAPHITI_KG_KEY = dg.AssetKey(["ciandlithe", "model_lifecycle", "ciandlithe_graphiti_temporal_kg"])
 
@@ -35,7 +35,7 @@ def ciandlithe_marimo_audit_notebooks() -> dg.MaterializeResult:
     name="ciandlithe_civil_order24_bundle_spec",
     key_prefix=["ciandlithe", "asset_generation"],
     group_name="ciandlithe_asset_generation",
-    deps=[BAML_LABELS_KEY],
+    deps=[STRUCTURED_LABELS_KEY],
     description="NI RCJ (NI) 1980 Order 24 List of Documents (Part I Disclosed / Part II Privileged) bundle specification.",
     metadata={
         "zone": "B_private_vault",
@@ -60,7 +60,7 @@ def ciandlithe_civil_order24_bundle_spec() -> dg.MaterializeResult:
     name="ciandlithe_criminal_sealed_pack_spec",
     key_prefix=["ciandlithe", "asset_generation"],
     group_name="ciandlithe_asset_generation",
-    deps=[BAML_LABELS_KEY],
+    deps=[STRUCTURED_LABELS_KEY],
     description="One-way sealed PSNI/PPS (or Garda) criminal-referral pack specification (CRIMINAL_HOLD only).",
     metadata={
         "zone": "B_private_vault",

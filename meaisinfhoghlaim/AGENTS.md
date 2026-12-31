@@ -8,7 +8,7 @@ Load this AGENTS.md when:
 
 - You need to add / modify an OCR model or VISION_MODEL entry
 - You need to evaluate an OCR backend against the canonical test corpus
-- You need to wire a model into a BAML client or agent
+- You need to wire a model into a Pydantic v2 + HF Transformers client or agent
 - You need to audit the registry for hardcoded model strings
 
 For platform-wide context, load [`../AGENTS.md`](../AGENTS.md).
@@ -18,7 +18,7 @@ For platform-wide context, load [`../AGENTS.md`](../AGENTS.md).
 ```bash
 mise run cic:ocr:test               # Run pytest on the OCR evaluation harness
 mise run cic:ocr:registry-lint      # Verify all 24 VISION_MODELS are live on HF Hub
-mise run lint:registry              # Audit agents/, baml_src/, notebooks/ for hardcoded model strings
+mise run lint:registry              # Audit agents/, schemas_src/, notebooks/ for hardcoded model strings
 mise run cic:meaisin:litellm-regenerate  # Regenerate litellm/config.yaml from the v4 VISION_MODELS
 ```
 

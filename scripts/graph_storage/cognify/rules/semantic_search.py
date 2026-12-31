@@ -101,7 +101,7 @@ class SearchResult:
     """A single search-result row.
 
     Mirrors `class SearchResult` in
-    `baml/education/_shared/semantic_search.baml` so the BAML
+    `structured/education/_shared/semantic_search.py` so the Pydantic v2
     function and the cognify rules produce identical shapes.
     """
 

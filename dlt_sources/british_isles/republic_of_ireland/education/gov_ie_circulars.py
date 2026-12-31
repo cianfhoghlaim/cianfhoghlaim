@@ -4,9 +4,9 @@ Crawls:
 - https://www.gov.ie/en/circulars/  (English)
 - https://www.gov.ie/ga/ciorcláin/  (Irish — Gaeilge)
 
-Routes each circular page through the canonical BAML extractor
+Routes each circular page through the canonical Pydantic v2 extractor
 `b.ExtractCircular` from
-`cianfhoghlaim/baml/education/lc_extraction/circular_extraction.baml`
+`cianfhoghlaim/structured/education/lc_extraction/circular_extraction.py`
 and emits one row per circular to the
 `cianfhoghlaim_government_circulars` DuckLake table.
 
@@ -70,7 +70,7 @@ LC6_CIRCULAR_SUBJECT_AREAS: list[str] = [
     "GENERAL",
 ]
 """The canonical subject-area classification per
-`baml/education/lc_extraction/circular_extraction.baml:CircularSubjectArea`."""
+`structured/education/lc_extraction/circular_extraction.py:CircularSubjectArea`."""
 
 LANGUAGES: list[str] = ["en", "ga"]
 """BIEP v1 language coverage."""
@@ -272,7 +272,7 @@ def _iter_local_circular_snapshots(
             ),
             "url": url,
             "published_at": None,
-            "extraction_confidence": 0.85,  # cached; not BAML-extracted
+            "extraction_confidence": 0.85,  # cached; not Pydantic v2-extracted
             "extracted_at": datetime.now(UTC).isoformat(),
             "source_file": str(json_path),
             "source": "stedding_cache",
@@ -379,7 +379,7 @@ def gov_ie_circulars() -> Iterator[dict]:
     live Firecrawl crawler.
 
     Schema matches the canonical `b.ExtractCircular` output in
-    `baml/education/lc_extraction/circular_extraction.baml`.
+    `structured/education/lc_extraction/circular_extraction.py`.
     """
     if _LOCAL_SCRAPES:
         logger.info(

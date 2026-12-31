@@ -3,9 +3,9 @@
 ## Purpose
 TBD - created by archiving change 2026-08-31-uk-ncce-learning-graph-showcase-v1. Update Purpose after archive.
 ## Requirements
-### Requirement: The `learning-graph` BAML schema SHALL model a row × column grid with prerequisite arrows
+### Requirement: The `learning-graph` Pydantic v2 Structured Output schema SHALL model a row × column grid with prerequisite arrows
 
-The `baml_extracts/learning_graph.baml` module SHALL define 8 classes
+The `structured_extracts/learning_graph.py` module SHALL define 8 classes
 that capture the structured learning-graph shape:
 
 - `LearningGraph` (top-level: id, jurisdiction, subject, year_level, rows[], columns[], cells[], prerequisite_edges[], pedagogy_principle_ids[], skill_ribbons[], source_pdf, source_pages, generated_at)
@@ -17,22 +17,22 @@ that capture the structured learning-graph shape:
 - `CurriculumJourney` (id, jurisdiction, subject, year_levels[], units_per_year[], attainment_targets[])
 - `SkillRibbon` (id, label, applies_to_column_ids[], cross_cutting)
 
-#### Scenario: BAML compile passes
+#### Scenario: Pydantic v2 Structured Output compile passes
 
-- **WHEN** `uv run baml-cli generate` is run on the project
+- **WHEN** `uv run schemas_src.cli generate` is run on the project
 - **THEN** the command SHALL exit 0
 - **AND** the generated Python client SHALL expose all 8 classes
 - **AND** all 9 functions SHALL be registered
 
-#### Scenario: BAML tests pass
+#### Scenario: Pydantic v2 Structured Output tests pass
 
-- **WHEN** `uv run baml-cli test baml_extracts/learning_graph.baml` is run
+- **WHEN** `uv run schemas_src.cli test structured_extracts/learning_graph.py` is run
 - **THEN** every function SHALL have at least 1 test
 - **AND** the command SHALL exit 0
 
-### Requirement: The `learning-graph` BAML module SHALL expose 9 extraction functions
+### Requirement: The `learning-graph` Pydantic v2 Structured Output module SHALL expose 9 extraction functions
 
-The module SHALL expose 9 BAML functions:
+The module SHALL expose 9 Pydantic v2 Structured Output functions:
 
 - 3 generic functions: `ExtractLearningGraph`, `ExtractPedagogyPrinciples`, `ExtractCurriculumJourney`
 - 6 per-subject functions (one per priority subject): `ExtractCSLearningGraph`, `ExtractMathsLearningGraph`, `ExtractEnglishLearningGraph`, `ExtractGaeilgeLearningGraph`, `ExtractChemistryLearningGraph`, `ExtractGeographyLearningGraph`
@@ -43,15 +43,15 @@ metadata.
 
 #### Scenario: All 9 functions are callable
 
-- **WHEN** `baml-cli test baml_extracts/learning_graph.baml` is run
+- **WHEN** `schemas_src.cli test structured_extracts/learning_graph.py` is run
 - **THEN** the test output SHALL show 9 functions tested
 - **AND** each function SHALL return a non-null result on its fixture PDF
 
-### Requirement: The `learning-graph` BAML module SHALL expose 3 strand enums and 3 BloomLevel enums for the new subjects
+### Requirement: The `learning-graph` Pydantic v2 Structured Output module SHALL expose 3 strand enums and 3 BloomLevel enums for the new subjects
 
 The module SHALL add strand enums for English, Gaeilge, Geography (the
 3 subjects without an existing strand enum in
-`baml_extracts_education/subjects/`):
+`structured_extracts_education/subjects/`):
 
 - `EnglishStrand` (READING, WRITING, SPEAKING_LISTENING, GRAMMAR, VOCABULARY, LITERATURE_ANALYSIS, CRITICAL_THINKING)
 - `GaeilgeStrand` (LITRIÚ, ÚRSCÉAL, FILÍOCHT, GEARRSCÉAL, SCRÍBHNEoireacht_CHRUTHAITHEACH, LÉAMH, ÉISTEACT, LABHAIRt, GRAIMÉAR, STÓR_FOCAL, CULTÚR)
@@ -65,7 +65,7 @@ And BloomLevel enums for the same 3 subjects:
 
 #### Scenario: Strand enums validate
 
-- **WHEN** BAML test fixtures are validated
+- **WHEN** Pydantic v2 Structured Output test fixtures are validated
 - **THEN** every strand enum value SHALL appear in at least one test cell
 - **AND** every BloomLevel enum value SHALL appear in at least one test cell
 

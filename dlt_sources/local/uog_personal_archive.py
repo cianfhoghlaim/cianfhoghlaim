@@ -86,8 +86,8 @@ _DEFAULT_PERSONAL_ARCHIVE_PATH = Path(
 
 
 # ---------------------------------------------------------------------------- #
-# Python enums (mirror the BAML enums in
-# baml_src/british_isles/ireland/education/university/personal_archive_extraction.baml)
+# Python enums (mirror the Pydantic v2 enums in
+# schemas_src/british_isles/ireland/education/university/personal_archive_extraction.py)
 # ---------------------------------------------------------------------------- #
 
 
@@ -246,7 +246,7 @@ def _classify_file(
     elif "reading" in name_lower and "list" in name_lower:
         artefact_kind = ArtefactKind.READING_ITEM
 
-    # DOCX → OTHER (let BAML infer kind from the body).
+    # DOCX → OTHER (let Pydantic v2 infer kind from the body).
     elif suffix_lower in {".docx"}:
         artefact_kind = ArtefactKind.OTHER
 
@@ -535,7 +535,7 @@ def uog_personal_archive_source(
         },
     )
     def personal_archive_questions() -> Iterator[dict[str, Any]]:
-        # Empty by default — populated by the BAML extraction step.
+        # Empty by default — populated by the Pydantic v2 extraction step.
         yield _skipped_row("personal_archive_questions")
 
     # ------------------------------------------------------------------------ #

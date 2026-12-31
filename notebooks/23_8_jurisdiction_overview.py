@@ -82,7 +82,7 @@ def _intro(mo):
         `notebooks/_shared/area_shims/biep_v3_dashboard.py:build_biep_v3_dashboard()`
         wrapped in `mo.ui.tabs` (P1).
 
-        **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['baml_class_count']} BAML)
+        **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['structured_class_count']} Pydantic v2)
         **Default LLM**: `{_ctx['default_llm']}` ({_ctx['enabled_models']} enabled)
         """
     )
@@ -109,7 +109,7 @@ def _cli_main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     # The M0 foundation check covers all 8 jurisdictions
-    checks = "lakehouse_smoke_test_check,baml_codegen_check,registry_seed_check,lance_namespace_check"
+    checks = "lakehouse_smoke_test_check,structured_codegen_check,registry_seed_check,lance_namespace_check"
 
     try:
         result = subprocess.run(

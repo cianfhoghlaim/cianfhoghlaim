@@ -4,7 +4,7 @@ description:
   Expert guidance for working with Dagster and the dg CLI. ALWAYS use before doing any task that requires
   knowledge specific to Dagster, or that references assets, materialization, components, data tools or data pipelines.
   Common tasks may include creating a new project, adding new definitions, understanding the current project structure, answering general questions about the codebase (finding asset, schedule, sensor, component or job definitions), debugging issues, or providing deep information about a specific Dagster concept.
-  Drives the British-Isles Education pipeline (42 lc5/lc6 assets = 7 subjects × 6 BAML stages) via `orchestration/defs/2_materials/`.
+  Drives the British-Isles Education pipeline (42 lc5/lc6 assets = 7 subjects × 6 Pydantic v2 + HF Transformers stages) via `orchestration/defs/2_materials/`.
 ---
 
 ## What's new in 2026-08/09
@@ -23,7 +23,7 @@ See the linked spec changes for full details.
 ## Core Dagster Concepts
 # Oideachais Project Specific Rules
 - **Environment**: Start local environment with `uv run dagster dev -m orchestration.definitions` inside the `cianfhoghlaim` directory.
-- **Partitions**: `ireland/curriculum/` assets are MultiPartitioned by `language` and `subject` (e.g., `"en|mathematics"`). The lc5/lc6 BIEP assets are additionally partitioned by `level` (`higher` / `ordinary`) — 42 assets total = 7 subjects × 6 BAML stages.
+- **Partitions**: `ireland/curriculum/` assets are MultiPartitioned by `language` and `subject` (e.g., `"en|mathematics"`). The lc5/lc6 BIEP assets are additionally partitioned by `level` (`higher` / `ordinary`) — 42 assets total = 7 subjects × 6 Pydantic v2 + HF Transformers stages.
 - **Lakehouse**: MotherDuck/DuckLake is the sink. Ensure `USE_DUCKLAKE=true` if using MotherDuck, otherwise it uses a local DuckDB file.
 - **Namespaces**: NEVER use absolute namespaces (e.g. `cianfhoghlaim.orchestration...`) from within the orchestration layer. Always use relative or local package imports.
 
@@ -147,8 +147,8 @@ schedule and ownership.
 └────────────────────────────────────────────────────────┘
                           ↓
 ┌────────────────────────────────────────────────────────┐
-│  Layer 2: Materials (Docling, OCR, BAML extraction)     │
-│  → PDF → markdown → chunks → typed BAML class           │
+│  Layer 2: Materials (Docling, OCR, Pydantic v2 + HF Transformers extraction)     │
+│  → PDF → markdown → chunks → typed Pydantic v2 + HF Transformers class           │
 │  → runtime evals + auto-retry on extraction             │
 │  → writes to DuckLake (typed tables) + LanceDB          │
 └────────────────────────────────────────────────────────┘
@@ -180,7 +180,7 @@ schedule and ownership.
   LanceDB HNSW search)
 - `cianfhoghlaim-marimo-dashboards` — Layer 4 (11 marimo
   notebooks for the 5 educational stages)
-- `cianfhoghlaim-baml-schemas` — Layer 2 (BAML extraction
+- `cianfhoghlaim-structured-schemas` — Layer 2 (Pydantic v2 + HF Transformers extraction
 
   schemas, 23+ files)
 - `docs-skills-consolidation` — Layer 4 (the
@@ -249,7 +249,7 @@ ownership:
 1. **Ingestion** — DLT sources (33+ for Ireland, UK, Celtic,
    geospatial). Writes to DuckLake raw tables. Scheduled
    hourly.
-2. **Materials** — Docling OCR + BAML extraction + runtime
+2. **Materials** — Docling OCR + Pydantic v2 + HF Transformers extraction + runtime
    evals. Writes to DuckLake typed tables + LanceDB. Scheduled
    daily.
 3. **Model Lifecycle** — CocoIndex v1 Apps (embeddings,
@@ -346,7 +346,7 @@ leabharlann stack overview, the Cianfhoghlaim Dagster workspace has
 | `multi_nation_curriculum` | 8 | NCCA, SEC, DES, CCEA, SQA, WJEC, IoM, Jersey, Guernsey |
 | `uk_education` | 3 | DfE, Ofqual, UK Statistics |
 | `leabharlann_books` | 3 | books / zotero / takeout |
-| `author_archive_uog` | 4 | UoG / Gemini / Takeout / BAML |
+| `author_archive_uog` | 4 | UoG / Gemini / Takeout / Pydantic v2 + HF Transformers |
 | `ireland_primary_jc` | 1 | Primary + Junior Cycle factory (33+ asset instances) |
 | `crown_dependencies` | 2 | Isle of Man + Channel Islands |
 | `leabharlann` | 0 (orchestrator) | The cross-stage orchestrator |
@@ -363,7 +363,7 @@ is wired as 7 specific Dagster assets that fire in order:
 1. `leabharlann_books_raw` (Stage 2: DLT filesystem scan)
 2. `leabharlann_zotero_raw` (Stage 2)
 3. `leabharlann_takeout_v1_raw` (Stage 2)
-4. `leabharlann_paper_metadata` (Stage 3: BAML extraction)
+4. `leabharlann_paper_metadata` (Stage 3: Pydantic v2 + HF Transformers extraction)
 5. `leabharlann_cocoindex_zotero_update` (Stage 4:
    CocoIndex v1)
 6. `cognee_cognify_zotero` (Stage 5: Cognee, **queued**)
@@ -491,7 +491,7 @@ subject=StaticPartitionsDefinition(["mathematics", "chemistry", ...]))`.
 **British-Isles Education pipeline use case:**
 
 - **42 lc5/lc6 Dagster assets** — 7 subjects (6 LC subjects +
-  `government_circulars`) × 6 BAML stages (curriculum syllabus /
+  `government_circulars`) × 6 Pydantic v2 + HF Transformers stages (curriculum syllabus /
   exam paper layout / marking scheme / cross-linguistic /
   syllabus diagram / question corpus) in
   `orchestration/defs/2_materials/`.
@@ -512,8 +512,8 @@ subject=StaticPartitionsDefinition(["mathematics", "chemistry", ...]))`.
 Cross-references:
 - [`.agents/skills/dlt/SKILL.md`](../dlt/SKILL.md) — the canonical
   `@dlt.resource` template
-- [`.agents/skills/baml/SKILL.md`](../baml/SKILL.md) — the
-  5 lc6 BAML functions
+- [`.agents/skills/structured-output/SKILL.md`](../structured-output/SKILL.md) — the
+  5 lc6 Pydantic v2 + HF Transformers functions
 - [`.agents/skills/cocoindex/SKILL.md`](../cocoindex/SKILL.md) —
   the 7 v1 Apps that consume the materialised DuckLake tables
 - [`.agents/skills/motherduck/SKILL.md`](../motherduck/SKILL.md) —
@@ -523,7 +523,7 @@ Cross-references:
 
 ## v7 flattening migration notes (added 2026-07-19)
 
-Per openspec/changes/2026-07-14-fix-foundation-v7-flattening-and-baml-drift-v1:
+Per openspec/changes/2026-07-14-fix-foundation-v7-flattening-and-schema-drift-v1:
 
 - The canonical Dagster code-location entry point is:
   `uv run dagster dev -m orchestration.definitions`
@@ -531,7 +531,7 @@ Per openspec/changes/2026-07-14-fix-foundation-v7-flattening-and-baml-drift-v1:
   pre-v7 path that no longer exists)
 - The 5 Cianfhoghlaim Components map to the 5-layer DAG:
   - L1 Ingestion (CelticIngestionComponent) — NCCA / SEC / gov.ie DLT sources
-  - L2 Materials (CelticMaterialsComponent) — BAML extraction with R1-R4 conformance
+  - L2 Materials (CelticMaterialsComponent) — Pydantic v2 + HF Transformers extraction with R1-R4 conformance
   - L3 Model Lifecycle (CelticModelLifecycleComponent) — 17 v1 CocoIndex Apps
   - L4 Asset Generation (CelticAssetGenerationComponent) — marimo notebooks, web routes
   - L5 Agent Ops (CelticAgentOpsComponent) — 12 agents × 5 assets = 60 assets

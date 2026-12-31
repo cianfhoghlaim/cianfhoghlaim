@@ -32,15 +32,15 @@ from __future__ import annotations
 import os
 from collections.abc import Mapping
 
-# NEW 2026-10-30 (per the 2026-10-30-biep-tertiary-baml-repair-v1 umbrella
+# NEW 2026-10-30 (per the 2026-10-30-biep-tertiary-structured-schema-repair-v1 umbrella
 # of openspec/plans/2026-10-30-platform-reset-saga-v1.md): the canonical
-# DuckLake namespace is now sourced from the baml_src._shared.dltq_naming
+# DuckLake namespace is now sourced from the schemas_src._shared.dltq_naming
 # helper. The historical `"ducklake_cianfhoghlaim"` form is preserved as
 # the `_LEGACY_DUCKLAKE_NAMESPACE` alias for the 6-month deprecation
 # grace period.
 try:
-    from baml_src._shared.dltq_naming import DUCKLAKE_NAMESPACE
-except ImportError:  # baml_src not on sys.path in some test contexts
+    from schemas_src._shared.dltq_naming import DUCKLAKE_NAMESPACE
+except ImportError:  # schemas_src not on sys.path in some test contexts
     DUCKLAKE_NAMESPACE = "cianfhoghlaim"  # type: ignore[assignment,misc]
 _LEGACY_DUCKLAKE_NAMESPACE = "ducklake_cianfhoghlaim"
 

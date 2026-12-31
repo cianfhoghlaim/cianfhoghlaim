@@ -576,7 +576,7 @@ The v4 migration contract covers:
 - **GIVEN** the platform is on Langfuse v4
 - **WHEN** an agent in `agents/meaisinfhoghlaim/agents/*.py` calls `langfuse.openai().chat.completions.create(...)` (or any framework wrapper)
 - **THEN** the call MUST land in the Langfuse UI under "Observations" (not "Traces")
-- **AND** the call MUST be visible to `@observe`-decorated BAML functions in the call chain
+- **AND** the call MUST be visible to `@observe`-decorated Pydantic v2 Structured Output functions in the call chain
 
 #### Scenario: A new env var pattern is added to Langfuse
 
@@ -620,7 +620,7 @@ The system SHALL migrate from `langfuse/langfuse:3` + Python SDK v3 to `langfuse
 
 ### Requirement: 47 agent call-sites migrated to v4 method names
 
-The system SHALL audit + replace every v3 SDK call in the 12-agent fleet (`agents/meaisinfhoghlaim/agents/*.py`) + the 5 BIEP notebook helpers (`notebooks/_shared/marimo_patterns.py`) + the 7 BAML-side observability wrappers.
+The system SHALL audit + replace every v3 SDK call in the 12-agent fleet (`agents/meaisinfhoghlaim/agents/*.py`) + the 5 BIEP notebook helpers (`notebooks/_shared/marimo_patterns.py`) + the 7 Pydantic v2 Structured Output-side observability wrappers.
 
 #### Scenario: A call-site uses a deprecated v3 method
 
@@ -646,17 +646,17 @@ The system SHALL pin `mlflow>=3.15.1,<4.0.0` per the 2026-08-21 upstream-version
 - **3.13.0** — RBAC overhaul (per-resource permission APIs removed; unified `mlflow.set_workspace_permission` model); MLServer removed (`mlflow models serve` no longer bundles MLServer); `judge.align()` optimizer default changed from GEPA → MemAlign; **pytest integration** added (`@mlflow.test` decorator).
 - **3.15.1** — Centralized MCP Registry; MLflow Assistant; shareable table views; proxy-less artifact transfers; multimodal LLM judges; `MLFLOW_ALLOW_FILE_STORE=true` env var is **required** for any legacy `mlruns/` SQLite fallback.
 
-#### Scenario: A new BAML function evaluates a model with mlflow
+#### Scenario: A new Pydantic v2 Structured Output function evaluates a model with mlflow
 
 - **GIVEN** the platform is on mlflow 3.15.1 + the operator added `MLFLOW_ALLOW_FILE_STORE=true` to `secrets.env`
-- **WHEN** a BAML function calls `mlflow.log_metric(...)` or `mlflow.evaluate(...)`
+- **WHEN** a Pydantic v2 Structured Output function calls `mlflow.log_metric(...)` or `mlflow.evaluate(...)`
 - **THEN** the call MUST land in the MLflow UI under the experiment `cliste`
 - **AND** the legacy `mlruns/` SQLite fallback MUST still work (since the test-suite jobs use it)
 
 #### Scenario: A legacy judge.align() call uses the new default
 
 - **GIVEN** the platform is on mlflow 3.15.1
-- **WHEN** a BAML function calls `judge.align(...)` without specifying `optimizer=...`
+- **WHEN** a Pydantic v2 Structured Output function calls `judge.align(...)` without specifying `optimizer=...`
 - **THEN** the default `MemAlign` optimizer is used (NOT GEPA)
 - **AND** the bump audits the 5 callsites to either pin `optimizer='gepa'` (legacy compat) or accept the new default
 
@@ -714,7 +714,7 @@ The system SHALL run `langfuse/langfuse:4.x` (any 4.0+ stable patch) in the self
 #### Scenario: A new trace is recorded post-migration
 
 - **GIVEN** the platform is on Langfuse v4
-- **WHEN** any `@observe`-decorated BAML function in `agents/meaisinfhoghlaim/agents/*.py` runs
+- **WHEN** any `@observe`-decorated Pydantic v2 Structured Output function in `agents/meaisinfhoghlaim/agents/*.py` runs
 - **THEN** the trace MUST land in the v4 **Observations** view (NOT v3's Traces view)
 - **AND** the trace MUST be queryable via the v4 `Dataset.run_experiment()` API
 
@@ -743,7 +743,7 @@ The system SHALL run `ghcr.io/berriai/litellm-database:v1.97.0` (or any 1.97.x s
 
 #### Scenario: The 12-agent fleet still connects
 
-- **WHEN** any `@observe`-decorated BAML function in `agents/meaisinfhoghlaim/agents/*.py` calls a model
+- **WHEN** any `@observe`-decorated Pydantic v2 Structured Output function in `agents/meaisinfhoghlaim/agents/*.py` calls a model
 - **THEN** the request goes through the v1.97 gateway successfully
 - **AND** the trace lands in Langfuse v4 (the v3→v4 migration we just shipped)
 

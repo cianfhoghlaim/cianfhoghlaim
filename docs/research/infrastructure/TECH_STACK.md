@@ -45,7 +45,7 @@ langfuse
 
 [ai.agents]
 agno
-baml
+structured-output
 
 
 [ai.models]
@@ -110,7 +110,7 @@ tanstack_start hono convex better-auth
 [data]
 dlt firecrawl repomix dagster ibis duckdb sqlmesh cocoindex cognee
 ducklake lancedb convex memgraph   cloudflare_d1 cloudflare_r2  risingwave
-agno baml laminar
+agno structured-output laminar
 
 
 

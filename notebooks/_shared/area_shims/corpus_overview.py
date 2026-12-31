@@ -51,7 +51,7 @@ def cognee_overview() -> str:
 
     The 11-cluster Cognee knowledge graph spanning:
     - biep_schemas, dagster_assets, notebooks
-    - lakehouse_tables, baml_classes, model_registry
+    - lakehouse_tables, structured_classes, model_registry
     - dlt_sources, cocoindex_apps, stack_manifests
     - skills_inventory, sync_reports
     """

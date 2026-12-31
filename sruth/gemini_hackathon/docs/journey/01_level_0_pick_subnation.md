@@ -18,7 +18,7 @@
 By the end of Level 0:
 - A `journeys/{event_code}/participants/{uid}` Firestore document
 - The matching subnation palette applied to the studio's CSS variables
-- Your `{subnation}` ready for Level 1's `ExtractCurriculumSyllabus` BAML call
+- Your `{subnation}` ready for Level 1's `ExtractCurriculumSyllabus` Pydantic v2 + HF Transformers call
 
 ## The 3 `#REPLACE-*` markers
 
@@ -94,7 +94,7 @@ python -m journey.scripts.progress \\
 | `guernsey` | Guernsey (States of Guernsey) | `guernsey_palette.json` |
 | `isle_of_man` | Isle of Man (DESC) | `isle_of_man_palette.json` |
 
-Each subnation drives which BAML extraction function runs at Level 1
+Each subnation drives which Pydantic v2 + HF Transformers extraction function runs at Level 1
 (e.g. NCCA's `ExtractCurriculumSyllabus` for Ireland, WJEC's
 `ExtractWalesSyllabus` for Wales), which OCR path runs at Level 2
 (CCEA for NI vs SQA for Scotland differ), and which marking scheme runs

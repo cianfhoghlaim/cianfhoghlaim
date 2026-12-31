@@ -34,7 +34,7 @@ spec:
     - agui-bridge
     - ui-kit
 
-  baml_surfaces: []
+  schema_surfaces: []
 
   openspec_changes:
     - 2026-08-08-learn-to-earn-x402-credential-pipeline-v1

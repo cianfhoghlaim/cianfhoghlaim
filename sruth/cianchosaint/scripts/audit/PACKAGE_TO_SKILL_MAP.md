@@ -22,7 +22,7 @@
 | dagster | `.agents/skills/dagster/SKILL.md` + `.agents/skills/dagster-asset-sync/SKILL.md` | The canonical Dagster skill + the asset-sync sub-topic |
 | dagster-dlt + dagster-dbt | `.agents/skills/dlthub/SKILL.md` + `.agents/skills/dlthub-router/SKILL.md` + `.agents/skills/dlt-sync/SKILL.md` | The Dagster-dlt / Dagster-dbt skills (DLT is the data loading tool) |
 | cocoindex | `.agents/skills/cocoindex/SKILL.md` + `.agents/skills/notebooks-sync/SKILL.md` | The canonical CocoIndex skill + the notebooks-sync sub-topic |
-| baml-py | `.agents/skills/baml/SKILL.md` + `.agents/skills/baml-schema-sync/SKILL.md` | The canonical BAML skill + the schema-sync sub-topic |
+| pydantic | `.agents/skills/structured/SKILL.md` + `.agents/skills/structured-schema-sync/SKILL.md` | The canonical Pydantic v2 skill + the schema-sync sub-topic |
 | dlt | `.agents/skills/dlt/SKILL.md` + `.agents/skills/dlt-sync/SKILL.md` + `.agents/skills/dlthub/SKILL.md` | The canonical DLT skill + the sync sub-topic + the dlthub router skill |
 | duckdb | `.agents/skills/duckdb/SKILL.md` + `.agents/skills/ducklake/SKILL.md` + `.agents/skills/iceberg-lakekeeper/SKILL.md` | The canonical DuckDB skill + the lakehouse sub-topic + the Iceberg REST catalog skill |
 | motherduck | `.agents/skills/motherduck/SKILL.md` + `.agents/skills/ducklake/SKILL.md` | The canonical MotherDuck skill + the lakehouse sub-topic |
@@ -64,7 +64,7 @@ These skills are sub-topics or methodology skills that don't directly map to a s
 - `.agents/skills/agent-memory-systems/SKILL.md` (the sub-topic; covered by cognee + graphiti)
 - `.agents/skills/agentic-frontend-frameworks/SKILL.md` (the sub-topic; covered by ag-ui + copilotkit + tanstack-start)
 - `.agents/skills/better-auth/SKILL.md` (the sub-topic; covered by convex + auth0)
-- `.agents/skills/baml-schema-sync/SKILL.md` (the sub-topic; covered by baml)
+- `.agents/skills/structured-schema-sync/SKILL.md` (the sub-topic; covered by structured)
 - `.agents/skills/ccc/SKILL.md` (CocoIndex Code CLI; covered by cocoindex)
 - `.agents/skills/centralized-registry/SKILL.md` (the meta-skill; covered by Stage 1)
 - `.agents/skills/change-detection/SKILL.md` (the sub-topic; covered by browser-tools + crawl4ai)
@@ -102,7 +102,7 @@ These skills are sub-topics or methodology skills that don't directly map to a s
 - `.agents/skills/_template/SKILL.md` (the template — not a skill)
 - `.agents/skills/agents-sync/SKILL.md` (the methodology; covered by Stage 6 itself)
 - `.agents/skills/agents-sync/SKILL.md` (the methodology)
-- `.agents/skills/baml-schema-sync/SKILL.md` (the sub-topic; covered by baml)
+- `.agents/skills/structured-schema-sync/SKILL.md` (the sub-topic; covered by structured)
 - `.agents/skills/better-auth/SKILL.md` (the sub-topic; covered by convex)
 - `.agents/skills/cognee/SKILL.md` (the canonical Cognee skill)
 - `.agents/skills/copilotkit/SKILL.md` (the canonical CopilotKit skill)

@@ -28,7 +28,7 @@ ls -lh .cocoindex_code/target_sqlite.db
 bun run ccc:search "Cognee add cognify search API"
 ```
 
-**Output**: Semantic code index covering all Python, TypeScript, BAML, Rust, and Go files.
+**Output**: Semantic code index covering all Python, TypeScript, Pydantic v2 + HF Transformers, Rust, and Go files.
 
 ## Phase 2: Ingest Documentation (Cognee)
 
@@ -165,7 +165,7 @@ https://beszel.cianfhoghlaim.ie
 ```bash
 # After consolidation, re-index and search
 bun run ccc:index
-bun run ccc:search "comprehensive BAML guide"
+bun run ccc:search "comprehensive Pydantic v2 + HF Transformers guide"
 bun run ccc:search "Pangolin deployment patterns"
 ```
 

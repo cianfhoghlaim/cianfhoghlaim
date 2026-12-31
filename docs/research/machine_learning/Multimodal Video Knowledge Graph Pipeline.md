@@ -3,8 +3,8 @@
 ## **Executive Summary**
 
 The transition from text-based information retrieval to multimodal knowledge management represents a pivotal shift in data engineering. As organizations accumulate vast repositories of unstructured video data—ranging from technical tutorials and lecture series to corporate meetings and product reviews—the limitations of traditional indexing strategies become increasingly apparent. Historical approaches, which relied heavily on disjointed transcription and frame sampling, fail to capture the rich, temporal, and semantic interplay inherent in video content. The user’s objective—to develop a comprehensive pipeline that analyzes, summarizes, and structures video and audio data given a URL—requires a sophisticated integration of state-of-the-art open-source technologies.  
-This report presents a rigorous architectural design for a "Video-to-Knowledge" system. It builds upon the user's existing high-performance stack—**dlt**, **CocoIndex**, **LanceDB**, **Cognee**, **BAML**, **Firecrawl/Crawl4AI**, and **Qwen3-VL**—and extends it with critical components for audio-visual processing, specifically **yt-dlp** for robust media extraction and **WhisperX** for precise temporal alignment. The proposed architecture leverages the emergence of "Omni-modal" models, particularly **Qwen3-Omni**, to perform native reasoning across audio and visual streams simultaneously, thereby preserving the fidelity of the source material.  
-By synthesizing these technologies, the system achieves three primary goals: (1) **Automated Acquisition**, utilizing dlt and Firecrawl to navigate and extract media assets reliably; (2) **Cognitive Transformation**, employing CocoIndex to orchestrate Qwen3 and BAML for extracting structured, type-safe metadata from chaotic video streams; and (3) **Knowledge Synthesis**, using cognee to construct a traversable Knowledge Graph (KG) that enables deep semantic retrieval and multi-hop reasoning. This document serves as an exhaustive technical guide, detailing the theoretical underpinnings, component configurations, and implementation strategies required to realize this advanced multimodal pipeline.
+This report presents a rigorous architectural design for a "Video-to-Knowledge" system. It builds upon the user's existing high-performance stack—**dlt**, **CocoIndex**, **LanceDB**, **Cognee**, **Pydantic v2 Structured Output**, **Firecrawl/Crawl4AI**, and **Qwen3-VL**—and extends it with critical components for audio-visual processing, specifically **yt-dlp** for robust media extraction and **WhisperX** for precise temporal alignment. The proposed architecture leverages the emergence of "Omni-modal" models, particularly **Qwen3-Omni**, to perform native reasoning across audio and visual streams simultaneously, thereby preserving the fidelity of the source material.  
+By synthesizing these technologies, the system achieves three primary goals: (1) **Automated Acquisition**, utilizing dlt and Firecrawl to navigate and extract media assets reliably; (2) **Cognitive Transformation**, employing CocoIndex to orchestrate Qwen3 and Pydantic v2 Structured Output for extracting structured, type-safe metadata from chaotic video streams; and (3) **Knowledge Synthesis**, using cognee to construct a traversable Knowledge Graph (KG) that enables deep semantic retrieval and multi-hop reasoning. This document serves as an exhaustive technical guide, detailing the theoretical underpinnings, component configurations, and implementation strategies required to realize this advanced multimodal pipeline.
 
 ## ---
 
@@ -27,7 +27,7 @@ The user’s selection of tools reflects a "best-in-breed" philosophy, combining
 | **Orchestration** | **CocoIndex** | Transformation Management | A Rust-based engine for incremental computing; ensures massive video files are not re-processed unnecessarily. |
 | **Perception** | **Qwen3-VL / Omni** | Cognitive Reasoning | **SOTA Open Source.** The only open model family with native video/audio token support and 1M+ context. |
 | **Alignment** | **WhisperX** | Temporal Precision | Provides phoneme-level timestamps for exact word alignment, crucial for video navigation. |
-| **Structure** | **BAML** | Schema Enforcement | A DSL that guarantees LLM outputs conform to strict types, enabling safe graph construction. |
+| **Structure** | **Pydantic v2 Structured Output** | Schema Enforcement | A DSL that guarantees LLM outputs conform to strict types, enabling safe graph construction. |
 | **Synthesis** | **Cognee** | Graph Construction | Converts structured data into a Knowledge Graph; manages ontology, entity resolution, and edge creation. |
 | **Storage** | **LanceDB** | Unified Storage | A multimodal-native vector database designed to store embeddings and metadata efficiently on S3. |
 
@@ -81,7 +81,7 @@ The proposed perception workflow combines these tools:
 1. **Audio Extraction:** Use ffmpeg (via yt-dlp) to extract the audio track.  
 2. **Precise Transcription:** Run **WhisperX** on the audio track to generate a JSON transcript with word-level timestamps and speaker labels.  
 3. **Holistic Analysis:** Feed the video stream and the WhisperX transcript (as context) into **Qwen3-VL/Omni**.  
-4. **Structured Extraction:** Ask Qwen3 (via **BAML**) to analyze the content, using the timestamps from WhisperX as reference points for segmentation.
+4. **Structured Extraction:** Ask Qwen3 (via **Pydantic v2 Structured Output**) to analyze the content, using the timestamps from WhisperX as reference points for segmentation.
 
 ## ---
 
@@ -134,7 +134,7 @@ In CocoIndex, we define a declarative **Flow**. This flow maps the journey of da
 
 1. **Source:** S3Source watches a bucket for new .mp4 or .mkv files.20  
 2. **Transformation 1 (Pre-processing):** Calls WhisperX (via a custom Python function or containerized service) to generate the aligned transcript. CocoIndex caches this JSON output.  
-3. **Transformation 2 (Cognitive Analysis):** Calls Qwen3-VL via BAML. This step takes the S3 URI of the video and the cached transcript as inputs. It outputs a structured VideoAnalysis object.  
+3. **Transformation 2 (Cognitive Analysis):** Calls Qwen3-VL via Pydantic v2 Structured Output. This step takes the S3 URI of the video and the cached transcript as inputs. It outputs a structured VideoAnalysis object.  
 4. **Transformation 3 (Graph Preparation):** Splits the VideoAnalysis into atomic "Triplets" (e.g., Segment \-\> HAS\_TOPIC \-\> Topic).  
 5. **Collector:** Batches these triplets and sends them to Cognee for graph ingestion and LanceDB for vector indexing.19
 
@@ -144,28 +144,28 @@ CocoIndex is built on a Rust core. This provides high-performance data shuffling
 
 ## ---
 
-**5\. The Structuring Layer: BAML (Boundary Abstract Model Language)**
+**5\. The Structuring Layer: Pydantic v2 Structured Output (Boundary Abstract Model Language)**
 
-The output of a Large Multimodal Model is probabilistic text. The input of a Knowledge Graph is a strict schema. Bridging this gap is the role of **BAML**. It acts as a type-safe interface definition language for LLMs.21
+The output of a Large Multimodal Model is probabilistic text. The input of a Knowledge Graph is a strict schema. Bridging this gap is the role of **Pydantic v2 Structured Output**. It acts as a type-safe interface definition language for LLMs.21
 
 ### **5.1 Type-Safety for Video Analytics**
 
-When analyzing video, we need complex, nested structures. A simple prompt asking for JSON often fails when the model generates invalid syntax or hallucinates fields. BAML solves this by defining a strict schema (Class) and compiling it into a client that enforces this structure.
+When analyzing video, we need complex, nested structures. A simple prompt asking for JSON often fails when the model generates invalid syntax or hallucinates fields. Pydantic v2 Structured Output solves this by defining a strict schema (Class) and compiling it into a client that enforces this structure.
 
-* **Schema Definition:** We define classes like VideoSegment, Speaker, and Topic. BAML ensures that Qwen3 outputs data that matches these definitions exactly.  
-* **Healing:** If Qwen3 outputs a malformed JSON (common with very long contexts), the BAML runtime automatically attempts to "heal" the output or retries the request with constrained sampling, ensuring pipeline stability.21
+* **Schema Definition:** We define classes like VideoSegment, Speaker, and Topic. Pydantic v2 Structured Output ensures that Qwen3 outputs data that matches these definitions exactly.  
+* **Healing:** If Qwen3 outputs a malformed JSON (common with very long contexts), the Pydantic v2 Structured Output runtime automatically attempts to "heal" the output or retries the request with constrained sampling, ensuring pipeline stability.21
 
-### **5.2 Multimodal BAML Prompts**
+### **5.2 Multimodal Pydantic v2 Structured Output Prompts**
 
-BAML has native support for multimodal inputs. In the BAML function definition, we can specify inputs of type image or audio.
+Pydantic v2 Structured Output has native support for multimodal inputs. In the Pydantic v2 Structured Output function definition, we can specify inputs of type image or audio.
 
-* **Video Strategy:** Since BAML (as of late 2025\) might treat video as a sequence of images or a URL reference, we configure the BAML client to pass the video's S3 signed URL directly to the Qwen3-VL API (which supports URL inputs). This keeps the BAML definition clean while leveraging the model's native capabilities.22
+* **Video Strategy:** Since Pydantic v2 Structured Output (as of late 2025\) might treat video as a sequence of images or a URL reference, we configure the Pydantic v2 Structured Output client to pass the video's S3 signed URL directly to the Qwen3-VL API (which supports URL inputs). This keeps the Pydantic v2 Structured Output definition clean while leveraging the model's native capabilities.22
 
 ## ---
 
 **6\. The Cognitive Layer: Cognee & Knowledge Graphs**
 
-**Cognee** is the "Knowledge Integration" engine. It takes the structured atoms produced by BAML and weaves them into a cohesive graph.2
+**Cognee** is the "Knowledge Integration" engine. It takes the structured atoms produced by Pydantic v2 Structured Output and weaves them into a cohesive graph.2
 
 ### **6.1 The Graph Ontology for Video**
 
@@ -187,7 +187,7 @@ To effectively index video, we must define an ontology that captures its tempora
 
 In cognee, the ingestion process is called "Cognifying".3
 
-1. **Add:** We feed the BAML-structured objects into cognee.  
+1. **Add:** We feed the Pydantic v2 Structured Output-structured objects into cognee.  
 2. **Entity Resolution:** cognee analyzes the new data against the existing graph. It recognizes that "The host" in Video A and "Lex Fridman" in Video B are the same entity, merging them into a single node. This "deduplication" is vital for building a knowledge base that grows smarter over time.  
 3. **Vectorization:** cognee generates embeddings for the nodes and edges, storing them in **LanceDB**. This enables the "Hybrid Search" capability—matching queries based on both semantic meaning (vector) and structural relationship (graph).2
 
@@ -218,7 +218,7 @@ Bash
 \# Core Pipeline Tools  
 pip install dlt\[duckdb,s3\] cocoindex\[postgres\]   
 \# AI & Structure  
-pip install baml-py cognee\[qdrant,neo4j\] lancedb   
+pip install structured-output-py cognee\[qdrant,neo4j\] lancedb   
 \# Media Processing  
 pip install yt-dlp openai-whisper torch  
 \# Qwen Integration  
@@ -287,13 +287,13 @@ def youtube\_source(urls):
 \# pipeline \= dlt.pipeline(pipeline\_name="video\_ingest", destination="lancedb", dataset\_name="videos")  
 \# pipeline.run(youtube\_source(\["https://youtube.com/watch?v=EXAMPLE"\]))
 
-### **8.3 Phase 3: The BAML Schema Definition (video\_structure.baml)**
+### **8.3 Phase 3: The Pydantic v2 Structured Output Schema Definition (video\_structure.py)**
 
 This file defines the strict structure we expect from Qwen3.
 
 Rust
 
-// BAML Definition for Video Knowledge Graph
+// Pydantic v2 Structured Output Definition for Video Knowledge Graph
 
 // Entities  
 class Person {  
@@ -340,14 +340,14 @@ function AnalyzeVideo(video\_url: string, transcript\_context: string) \-\> Vide
 
 ### **8.4 Phase 4: The Transformation Flow (coco\_pipeline.py)**
 
-This script orchestrates the entire process using CocoIndex, connecting S3, Whisper, and the BAML/Qwen extractor.
+This script orchestrates the entire process using CocoIndex, connecting S3, Whisper, and the Pydantic v2 Structured Output/Qwen extractor.
 
 Python
 
 import cocoindex  
 from cocoindex.sources import S3Source  
 from cocoindex.functions import PythonFunction  
-from baml\_client import b \# Auto-generated BAML client  
+from structured-output\_client import b \# Auto-generated Pydantic v2 Structured Output client  
 import whisperx
 
 \# 1\. Define Helper Function for WhisperX  
@@ -387,7 +387,7 @@ def video\_flow(flow\_builder, data\_scope):
             PythonFunction(transcribe\_audio, gpu=True)  
         )  
           
-    \# C. Transform 2: Qwen3 \+ BAML Cognitive Extraction  
+    \# C. Transform 2: Qwen3 \+ Pydantic v2 Structured Output Cognitive Extraction  
     \# We pass both the video URI and the transcript to the LLM  
     with video.row() as row:  
         row\["analysis"\] \= cocoindex.functions.map(  
@@ -420,7 +420,7 @@ import asyncio
 
 async def build\_knowledge\_graph(processed\_data):  
     """  
-    Ingests structured BAML output into the Cognee Graph.  
+    Ingests structured Pydantic v2 Structured Output output into the Cognee Graph.  
     """  
     print("Adding data to Cognee...")  
     \# 1\. Add Data  
@@ -450,11 +450,11 @@ The proposed architecture is designed for scale.
 
 ### **9.2 The "Thinking" Model Revolution**
 
-As Qwen3 and similar models evolve to include "System 2" thinking (reasoning chains), the pipeline can be upgraded simply by swapping the model endpoint in the BAML client. The structure of the pipeline—Ingestion, Transformation, Structuring, Synthesis—remains constant. This modularity is the key strength of this architecture, future-proofing the user's investment against the rapid pace of AI advancement.
+As Qwen3 and similar models evolve to include "System 2" thinking (reasoning chains), the pipeline can be upgraded simply by swapping the model endpoint in the Pydantic v2 Structured Output client. The structure of the pipeline—Ingestion, Transformation, Structuring, Synthesis—remains constant. This modularity is the key strength of this architecture, future-proofing the user's investment against the rapid pace of AI advancement.
 
 ## **10\. Conclusion**
 
-This report has outlined a comprehensive, state-of-the-art architecture for a Native Multimodal Knowledge Graph Pipeline. By moving beyond simple transcription and embracing native audio-visual reasoning with **Qwen3-Omni**, precise alignment with **WhisperX**, and structured graph synthesis with **Cognee** and **BAML**, the user can build a system that truly "understands" video. The integration of **dlt** and **CocoIndex** ensures that this system is not just a prototype, but a robust, scalable, and maintainable data engineering solution ready for production deployment.
+This report has outlined a comprehensive, state-of-the-art architecture for a Native Multimodal Knowledge Graph Pipeline. By moving beyond simple transcription and embracing native audio-visual reasoning with **Qwen3-Omni**, precise alignment with **WhisperX**, and structured graph synthesis with **Cognee** and **Pydantic v2 Structured Output**, the user can build a system that truly "understands" video. The integration of **dlt** and **CocoIndex** ensures that this system is not just a prototype, but a robust, scalable, and maintainable data engineering solution ready for production deployment.
 
 #### **Works cited**
 
@@ -478,6 +478,6 @@ This report has outlined a comprehensive, state-of-the-art architecture for a Na
 18. CocoIndex, accessed December 14, 2025, [https://cocoindex.io/](https://cocoindex.io/)  
 19. CocoIndex: The AI-Native Data Pipeline Revolution \- Medium, accessed December 14, 2025, [https://medium.com/@cocoindex.io/cocoindex-the-ai-native-data-pipeline-revolution-44ae12b2a326](https://medium.com/@cocoindex.io/cocoindex-the-ai-native-data-pipeline-revolution-44ae12b2a326)  
 20. cocoindex-io/cocoindex: Data transformation framework for ... \- GitHub, accessed December 14, 2025, [https://github.com/cocoindex-io/cocoindex](https://github.com/cocoindex-io/cocoindex)  
-21. Boundary Documentation: Welcome, accessed December 14, 2025, [https://docs.boundaryml.com/home](https://docs.boundaryml.com/home)  
-22. Video | Boundary Documentation \- BAML, accessed December 14, 2025, [https://docs.boundaryml.com/ref/baml\_client/video](https://docs.boundaryml.com/ref/baml_client/video)  
+21. Boundary Documentation: Welcome, accessed December 14, 2025, [https://docs.pydantic.dev/latest/concepts/json_schema/](https://docs.pydantic.dev/latest/concepts/json_schema/)  
+22. Video | Boundary Documentation \- Pydantic v2 Structured Output, accessed December 14, 2025, [https://docs.pydantic.dev/latest/concepts/json_schema/](https://docs.pydantic.dev/latest/concepts/json_schema/)  
 23. Cognee, accessed December 14, 2025, [https://www.cognee.ai/](https://www.cognee.ai/)

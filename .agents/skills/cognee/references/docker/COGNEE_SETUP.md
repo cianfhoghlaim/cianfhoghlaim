@@ -121,7 +121,7 @@ curl -X POST http://localhost:8100/api/v1/search \
   -H "Content-Type: application/json" \
   -d '{
     "searchType": "GRAPH_COMPLETION",
-    "query": "what are the key patterns for BAML extraction in curriculum documents?",
+    "query": "what are the key patterns for Pydantic v2 + HF Transformers extraction in curriculum documents?",
     "datasets": ["docs-agents"]
   }'
 

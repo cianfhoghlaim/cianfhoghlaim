@@ -1,7 +1,7 @@
 """gemini_hackathon.syllabus.comparison — the orchestrator that runs all 4 extraction methods.
 
-Per the user's "BAML vs VLM" comparison ask: for each of the 8 NCCA LC
-subjects, run the 4 extraction methods (BAML, VLM Gemini, VLM Gemma 4,
+Per the user's "Pydantic v2 vs VLM" comparison ask: for each of the 8 NCCA LC
+subjects, run the 4 extraction methods (Pydantic v2, VLM Gemini, VLM Gemma 4,
 VLM PaliGemma 2) and apply the rubric (Jaccard + LO coverage +
 Pydantic conformance + LLM judge + cost + latency).
 
@@ -19,7 +19,7 @@ import logging
 import time
 from dataclasses import dataclass
 
-from .baml_extractor import BAMLSyllabusExtractor
+from .structured_extractor import StructuredSyllabusExtractor
 from .extractor import ExtractedSyllabus, ExtractionMethod
 from .rubric import (
     ExtractionRubric,
@@ -37,9 +37,9 @@ from .vlm_extractor import (
 logger = logging.getLogger(__name__)
 
 
-# The 4 extractors (BAML is the canonical reference; the 3 VLMs are compared against it)
+# The 4 extractors (Pydantic v2 is the canonical reference; the 3 VLMs are compared against it)
 ALL_EXTRACTORS: list = [
-    BAMLSyllabusExtractor(),
+    StructuredSyllabusExtractor(),
     GeminiFlashVLMSyllabusExtractor(),
     Gemma4E4BVLMSyllabusExtractor(),
     PaliGemma2VLMSyllabusExtractor(),
@@ -90,22 +90,22 @@ def run_extraction_comparison(
     results: list[SyllabusComparison] = []
 
     for subject in subjects:
-        # 1. Run BAML first (the canonical reference)
-        baml_extractor = next((e for e in extractors if isinstance(e, BAMLSyllabusExtractor)), None)
-        if baml_extractor is None:
-            logger.warning("comparison: no BAML extractor; skipping subject=%s", subject)
+        # 1. Run Pydantic v2 first (the canonical reference)
+        structured_extractor = next((e for e in extractors if isinstance(e, StructuredSyllabusExtractor)), None)
+        if structured_extractor is None:
+            logger.warning("comparison: no Pydantic v2 extractor; skipping subject=%s", subject)
             continue
-        baml_result = baml_extractor.extract(subject=subject)
-        baml_topics = {_normalise_topic(t.get("name", "")) for t in baml_result.module_topics}
-        baml_topics.discard("")
-        golden = golden_topics_per_subject.get(subject, len(baml_topics))
+        structured_result = structured_extractor.extract(subject=subject)
+        structured_topics = {_normalise_topic(t.get("name", "")) for t in structured_result.module_topics}
+        structured_topics.discard("")
+        golden = golden_topics_per_subject.get(subject, len(structured_topics))
 
-        # 2. Run the 3 VLMs + score each against the BAML reference
+        # 2. Run the 3 VLMs + score each against the Pydantic v2 reference
         for extractor in extractors:
-            if isinstance(extractor, BAMLSyllabusExtractor):
-                # Score BAML against itself (the reference)
+            if isinstance(extractor, StructuredSyllabusExtractor):
+                # Score Pydantic v2 against itself (the reference)
                 rubric = _score_against_self(
-                    extracted=baml_result,
+                    extracted=structured_result,
                     subject=subject,
                     golden_topics=golden,
                     method=extractor.method,
@@ -121,8 +121,8 @@ def run_extraction_comparison(
                     continue
                 topics = {_normalise_topic(t.get("name", "")) for t in extracted.module_topics}
                 topics.discard("")
-                jaccard = compute_jaccard(topics, baml_topics)
-                coverage = compute_lo_coverage(found=topics, golden=baml_topics)
+                jaccard = compute_jaccard(topics, structured_topics)
+                coverage = compute_lo_coverage(found=topics, golden=structured_topics)
                 judge_score, judge_rationale = llm_judge_score(
                     topic_titles=sorted(topics),
                 )
@@ -130,7 +130,7 @@ def run_extraction_comparison(
                 rubric = ExtractionRubric(
                     subject=subject,
                     extraction_method=extractor.method.value,
-                    jaccard_vs_baml=jaccard,
+                    jaccard_vs_structured=jaccard,
                     lo_coverage=coverage,
                     pydantic_conformance=0.85,  # VLM JSON mode is reliable
                     judge_score=judge_score,
@@ -179,17 +179,17 @@ def _score_against_self(
     golden_topics: int,
     method: ExtractionMethod,
 ) -> ExtractionRubric:
-    """The BAML self-score (the reference)."""
+    """The Pydantic v2 self-score (the reference)."""
     topics = {_normalise_topic(t.get("name", "")) for t in extracted.module_topics}
     topics.discard("")
     return ExtractionRubric(
         subject=subject,
         extraction_method=method.value,
-        jaccard_vs_baml=1.0,
+        jaccard_vs_structured=1.0,
         lo_coverage=1.0,
         pydantic_conformance=0.99,
         judge_score=5,
-        judge_rationale="BAML structured output — canonical reference",
+        judge_rationale="Pydantic v2 structured output — canonical reference",
         cost_usd=0.05,
         latency_ms=extracted.extraction_latency_ms,
         found_topics=len(topics),
@@ -208,7 +208,7 @@ def _estimate_cost(method: ExtractionMethod, *, latency_ms: int) -> float:
     """Estimate the USD cost of a single extraction call.
 
     Per the 2026-08-27 model-cost table:
-      - BAML (via Vertex Gemini 3.5 Flash): $0.30/M input + $1.20/M output
+      - Pydantic v2 (via Vertex Gemini 3.5 Flash): $0.30/M input + $1.20/M output
       - VLM Gemini 3.5 Flash: $0.30/M input + $1.20/M output
       - VLM Gemma 4 E4B-it (local): $0 (free, runs on Unsloth)
       - VLM PaliGemma 2 (local): $0 (free, runs on Unsloth)

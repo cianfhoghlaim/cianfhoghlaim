@@ -238,7 +238,7 @@ def _stack_category(name: str) -> str:
         return "Orchestration & GitOps"
     if any(k in lower for k in ("langfuse", "mlflow", "grafana", "prometheus", "loki", "tempo", "otel", "beszel", "uptime", "sentry", "glitchtip", "dozzle", "netdata", "signoz", "jaeger")):
         return "Observability & Monitoring"
-    if any(k in lower for k in ("litellm", "ollama", "vllm", "unsloth", "adk", "paseo", "cognee", "graphiti", "letta", "crawl4ai", "firecrawl", "docling", "ocr", "whisper", "comfy", "invoke", "baml", "marimo", "jupyter", "browser", "playwright", "skyvern")):
+    if any(k in lower for k in ("litellm", "ollama", "vllm", "unsloth", "adk", "paseo", "cognee", "graphiti", "letta", "crawl4ai", "firecrawl", "docling", "ocr", "whisper", "comfy", "invoke", "structured", "marimo", "jupyter", "browser", "playwright", "skyvern")):
         return "AI, Agents, OCR & Notebooks"
     return "Platform Apps & Utilities"
 
@@ -278,19 +278,19 @@ def build_all_handbooks() -> list[tuple[Path, str, int]]:
     # 2. RESEARCH-AGENTS-AND-EXTRACTION.md
     text, count = _render_handbook(
         title="Research Handbook: Agents, Extraction & Pipelines",
-        subtitle="Consolidated index of BAML, Crawl4AI, CocoIndex, DLT, Dagster, Pydantic AI, Cognee, Graphiti, Memgraph, and agentic workflow research.",
-        related_readmes=["agents/README.md", "baml_src/README.md", "cocoindex_flows/README.md", "orchestration/README.md"],
-        related_skills=["google-adk", "baml", "crawl4ai", "cocoindex", "dlt", "dagster", "cognee", "graphiti", "memgraph", "pydantic"],
+        subtitle="Consolidated index of Pydantic v2, Crawl4AI, CocoIndex, DLT, Dagster, Pydantic AI, Cognee, Graphiti, Memgraph, and agentic workflow research.",
+        related_readmes=["agents/README.md", "schemas_src/README.md", "cocoindex_flows/README.md", "orchestration/README.md"],
+        related_skills=["google-adk", "structured", "crawl4ai", "cocoindex", "dlt", "dagster", "cognee", "graphiti", "memgraph", "pydantic"],
         groups=[
             (
                 "Loose Agent, Graph & Extraction Notes",
                 _loose_research_files(
-                    ("pydantic", "graphiti", "cognee", "memgraph", "crawl4ai", "firecrawl", "agent", "baml", "cocoindex", "dlt", "dagster", "adk", "mcp")
+                    ("pydantic", "graphiti", "cognee", "memgraph", "crawl4ai", "firecrawl", "agent", "structured", "cocoindex", "dlt", "dagster", "adk", "mcp")
                 ),
                 "Top-level Markdown research notes in `docs/research/` covering agent memory, graphs, and extraction.",
             ),
             ("Agents & All-Things-Agentic", _walk_md(RESEARCH_DIR / "agents") + _walk_md(RESEARCH_DIR / "all-things-agentic"), "Agentic architecture guides (kept in place for CI exclusions in `skill-refs-check.yaml`)."),
-            ("BAML (`docs/research/baml/`)", _walk_md(RESEARCH_DIR / "baml"), "Typed LLM extraction schema research."),
+            ("Pydantic v2 (`docs/research/structured/`)", _walk_md(RESEARCH_DIR / "structured"), "Typed LLM extraction schema research."),
             ("Crawl4AI (`docs/research/crawl4ai/`)", _walk_md(RESEARCH_DIR / "crawl4ai"), "Self-hosted crawling and browser extraction notes."),
             ("CocoIndex (`docs/research/cocoindex/`)", _walk_md(RESEARCH_DIR / "cocoindex", max_files=80), "Incremental indexing and embedding flow research (capped to top 80 sorted Markdown files)."),
             ("DLT (`docs/research/dlt/`)", _walk_md(RESEARCH_DIR / "dlt"), "Data load tool ingestion research."),

@@ -6,7 +6,7 @@ IT Tools is a collection of handy online utilities for developers and IT profess
 
 ## Why This Matters for Kings' College Galway
 
-Working across 5 programming languages (Python, TypeScript, BAML, Rust, TOML) and 89 Docker Compose stacks means constant need for quick data transformations: decoding a JWT token from the Pocket ID OIDC flow, formatting a SQL query for DuckDB, generating a UUID for a new Dagster asset, checking a hash for a HuggingFace model download. IT Tools provides all of these in a single private web tool accessible from any browser, with no data leaving the infrastructure — the tools run entirely client-side in the browser.
+Working across 5 programming languages (Python, TypeScript, Pydantic v2 + HF Transformers, Rust, TOML) and 89 Docker Compose stacks means constant need for quick data transformations: decoding a JWT token from the Pocket ID OIDC flow, formatting a SQL query for DuckDB, generating a UUID for a new Dagster asset, checking a hash for a HuggingFace model download. IT Tools provides all of these in a single private web tool accessible from any browser, with no data leaving the infrastructure — the tools run entirely client-side in the browser.
 
 ## Key Features
 

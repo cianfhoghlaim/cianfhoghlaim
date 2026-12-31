@@ -1,7 +1,7 @@
 /**
  * CopilotKit registry endpoint — the agent_registry_runtime wire-up.
  *
- * Per the 2026-12-XX-mega-3d-baml-quality-v1 change (Phase 2: wire
+ * Per the structured-schema quality change (Phase 2: wire
  * production call sites). This module exposes the canonical
  * `agent_registry_runtime` Python output to the front-end via a
  * Hono route.
@@ -27,7 +27,7 @@
  *
  * Reference:
  *   agents/integrations/agent_registry_runtime.py
- *   openspec/changes/2026-12-XX-mega-3d-baml-quality-v1/
+ *   schemas_src/extractors/
  */
 
 import { Hono } from "hono";

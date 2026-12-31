@@ -8,7 +8,7 @@
 > - [SECURITY-SECRETS-AND-EDGE.md](SECURITY-SECRETS-AND-EDGE.md) — Infisical + Locket shim secret contract, Pangolin WireGuard/reverse-proxy edge, Pocket ID OIDC, and TinyAuth
 > - [DATA-LAKEHOUSE-AND-PIPELINES.md](DATA-LAKEHOUSE-AND-PIPELINES.md) — Centralised `lakehouse` data plane (Garage S3, Postgres 16, Lakekeeper Iceberg, DuckLake, MotherDuck, LanceDB, CocoIndex v1, Dagster, and `dlt_sources`)
 > - [CURRICULUM-AND-BIEP.md](CURRICULUM-AND-BIEP.md) — 8-jurisdiction British Isles Education Pipeline (BIEP) and Leaving Certificate subject workflows
-> - [MODELS-BAML-AND-OCR.md](MODELS-BAML-AND-OCR.md) — Centralised `MODEL_REGISTRY`, BAML extraction schemas (`baml_src`), and OCR/VLM ensemble routing
+> - [MODELS-SCHEMAS-AND-OCR.md](MODELS-SCHEMAS-AND-OCR.md) — Centralised `MODEL_REGISTRY`, Pydantic v2 + HF Transformers extraction schemas (`schemas_src`), and OCR/VLM ensemble routing
 > - [ANTIGRAVITY-AND-ECOSYSTEM.md](ANTIGRAVITY-AND-ECOSYSTEM.md) — Google Antigravity 3-tier Carbon/Neon/Hydrogen + local Gemma 4 orchestration, Paseo (`:6767`), ADK Web Studio (`:8020`), and MCP surfaces
 
 ---
@@ -25,7 +25,7 @@
    - [2026-08-23 to 2026-12-08 — BIIEP Hackathon Demo Snapshot & Fold-In to `cianfhoghlaim-nua`](#17-2026-08-23-to-2026-12-08--biiep-hackathon-demo-snapshot--fold-in-to-cianfhoghlaim-nua)
 2. [Completed Architectural Consolidation Plans](#2-completed-architectural-consolidation-plans)
    - [2026-07-06 Post-v4 Monorepo Drift Audit (Skills, OpenSpec, Notebooks & LC Pipelines)](#21-2026-07-06-post-v4-monorepo-drift-audit-skills-openspec-notebooks--lc-pipelines)
-   - [Per-Domain BAML Source Merger (Plan v6 Phase F3)](#22-per-domain-baml-source-merger-plan-v6-phase-f3)
+   - [Per-Domain Pydantic v2 + HF Transformers Source Merger (Plan v6 Phase F3)](#22-per-domain-structured-source-merger-plan-v6-phase-f3)
    - [Per-Domain Dagster `DltLoadCollectionComponent` Migration (Plan v6 Phase F4)](#23-per-domain-dagster-dltloadcollectioncomponent-migration-plan-v6-phase-f4)
    - [OCR & VLM Model Registry Cleanup Audit (Plan v6 Phase F6)](#24-ocr--vlm-model-registry-cleanup-audit-plan-v6-phase-f6)
    - [Web Application Consolidation to `web/apps/cianfhoghlaim-nua` (Plan v6 Phase F8 → v6 Era)](#25-web-application-consolidation-to-webappscianfhoghlaim-nua-plan-v6-phase-f8--v6-era)
@@ -134,7 +134,7 @@ Per `2026-08-21-pangolin-infisical-komodo-core-24-7-redeploy-v1` (archived `2026
 `web/apps/biiep-agent/` was created in August 2026 (`24b116b3b` on `origin/hackathon/biiep-google-cloud-2026-08`, OpenSpec change `2026-08-21-biiep-hackathon-agentic-educational-system-v1`) for the Google All-Things-Agentic Hackathon (Aug 31, 2026 deadline) and was later removed from `main` in commit `b3c3c9d21` (`2026-12-08`) when its capabilities were consolidated into `web/apps/cianfhoghlaim-nua/` (OSS-first monorepo app) and `sruth/gemini_hackathon` (standalone GCP companion).
 
 - **4 Hackathon Capabilities Introduced:**
-  1. **Adaptive Marking Grader (`/marking-grader`):** 4-step ADK `SequentialAgent` (`extract → score → feedback → store`) backed by BAML `ScoreMarkingScheme` + `GenerateFeedback`.
+  1. **Adaptive Marking Grader (`/marking-grader`):** 4-step ADK `SequentialAgent` (`extract → score → feedback → store`) backed by Pydantic v2 + HF Transformers `ScoreMarkingScheme` + `GenerateFeedback`.
   2. **Stateful 6-Jurisdiction Adaptive Tutor (`/tutor`):** Persistent-memory ADK tutor backed by `GenerateQuiz`, `ScoreAnswer`, `AdaptDifficulty`, and `RecallStudentContext`.
   3. **Cross-Jurisdiction Equivalency Generator (`/equivalency`):** ADK `ParallelAgent` fanning out across 6 British Isles jurisdictions via `GenerateEquivalencyTable` (LC ↔ A-Level ↔ GCSE/National 5).
   4. **Curriculum Change Detection Sensor (`/admin/curriculum-change`):** Dagster sensor (`orchestration/sensors/curriculum_change.py`) + ADK `LoopAgent` monitoring NCCA, AQA, SQA, WJEC, CCEA, and Isle of Man portals via ChangeDetection.io and browser/scrape tooling.
@@ -153,22 +153,22 @@ Conducted immediately after the v4 consolidation (`2026-06-28`) and the manual a
 | **`.agents/skills/`** | 58 skills (down from 72 top-level / 235 markdown files) | ~20 skills referenced pre-v4 `sruth` quadrant paths or `infisical://dev-baile/sruth/...` URIs; `dlthub`, `dlthub-router`, `setup-secrets`, and `graphiti-core` needed deprecation/redirect banners; `ccc` retention banner needed updating. | Rewrote skill paths to post-v4/v7 layout, added deprecation banners to redirect stubs, retained `ccc` by operator direction, and aligned examples with the DuckDB + Ibis + DuckLake + LanceDB + CocoIndex v1 stack. |
 | **`openspec/`** | 56 capability specs, 66 pending changes, 100 archived | 2 advertised phantom specs (`celtic-data-engineering-pipeline`, `gradio-ensemble-pattern`), 12 `Purpose: TBD` stubs, 43 pending deltas with stale `sruth` paths, and ~30 completed/superseded changes still unarchived. | Archived ~30 completed/v4-superseded changes and rewrote top stale specs (`cianfhoghlaim-pipeline`, `meaisinfhoghlaim-platform`, `infrastructure-stacks`) in place. |
 | **`notebooks/`** | 91 files (90 marimo `.py` + 1 empty `.ipynb`) | Only 3 notebooks (~3%) followed PEP 723 + clean env conventions; 17 hardcoded dev secrets across 7 files; 13 hardcoded `/Users/...` paths; 6 LC subject dashboards used in-memory sample data. | Standardized PEP 723 headers, removed hardcoded secrets/paths in favor of Infisical + `notebooks/_shared/`, and wired marimo SQL/Ibis cells to DuckLake/MotherDuck. |
-| **6 Priority LC Pipelines** | Maths, Chemistry, Geography, Gaeilge, CS, English | **5 of 6 subjects were already working end-to-end** (`lc5_documents`, BAML, CocoIndex, Dagster); only **English** lacked `LC5_SUBJECTS` flat-dir scanning and 5 `lc5` asset defs. Duplicate BAML/DLT sets, manual-yield CocoIndex flows, and missing `gov.ie` circulars remained. | Wired English into `LC5_SUBJECTS`, merged duplicate `education/pdfs/*` BAML functions into `lc_extraction/*`, migrated CocoIndex subject flows to `lancedb.mount_table_target`, added `gov.ie` circulars ingestion, and built 4 MotherDuck Dives. |
+| **6 Priority LC Pipelines** | Maths, Chemistry, Geography, Gaeilge, CS, English | **5 of 6 subjects were already working end-to-end** (`lc5_documents`, Pydantic v2 + HF Transformers, CocoIndex, Dagster); only **English** lacked `LC5_SUBJECTS` flat-dir scanning and 5 `lc5` asset defs. Duplicate Pydantic v2 + HF Transformers/DLT sets, manual-yield CocoIndex flows, and missing `gov.ie` circulars remained. | Wired English into `LC5_SUBJECTS`, merged duplicate `education/pdfs/*` Pydantic v2 + HF Transformers functions into `lc_extraction/*`, migrated CocoIndex subject flows to `lancedb.mount_table_target`, added `gov.ie` circulars ingestion, and built 4 MotherDuck Dives. |
 
 ---
 
-### 2.2 Per-Domain BAML Source Merger (Plan v6 Phase F3)
+### 2.2 Per-Domain Pydantic v2 + HF Transformers Source Merger (Plan v6 Phase F3)
 
-- **Historical Problem:** Prior to v6/v7 consolidation, BAML schemas were fragmented across 6 redundant source trees under `core/baml/` (`_catalog`, `_croilar_baml`, `_croilar_src`, `_meaisinfhoghlaim_src`, `_cianfhoghlaim_src`, `_tuatha_src`) with 6 duplicated `clients.baml` files and 8 inline `client "anthropic/..."` overrides.
-- **Executed Strategy:** Merged incrementally by domain (`shared/` utilities and catalog first → `cianfhoghlaim`, `meaisinfhoghlaim`, `tuatha`, and unified `croilar` domain trees in parallel → single shared `clients.baml` last, replacing inline provider strings with named registry clients), gating each step on `baml-cli generate`, Python/TypeScript codegen verification, per-domain BAML tests, and static type checks before executing the root `pyproject.toml` consolidation.
-- **Canonical Live State:** All BAML schemas and named clients now live in the unified `baml_src/` tree validated by Layer 7 `sync:baml`; see [MODELS-BAML-AND-OCR.md](MODELS-BAML-AND-OCR.md).
+- **Historical Problem:** Prior to v6/v7 consolidation, Pydantic v2 schemas (`schemas_src/`) were fragmented across 6 redundant source trees under `schemas_src/` (`_catalog`, `_croilar_structured`, `_croilar_src`, `_meaisinfhoghlaim_src`, `_cianfhoghlaim_src`, `_tuatha_src`) with 6 duplicated `clients.py` files and 8 inline `client "anthropic/..."` overrides.
+- **Executed Strategy:** Merged incrementally by domain (`shared/` utilities and catalog first → `cianfhoghlaim`, `meaisinfhoghlaim`, `tuatha`, and unified `croilar` domain trees in parallel → single shared `clients.py` last, replacing inline provider strings with named registry clients), gating each step on `schemas_src.cli generate`, Python/TypeScript codegen verification, per-domain Pydantic v2 + HF Transformers tests, and static type checks before executing the root `pyproject.toml` consolidation.
+- **Canonical Live State:** All Pydantic v2 schemas (`schemas_src/`) and named clients now live in the unified `schemas_src/` tree validated by Layer 7 `sync:structured`; see [MODELS-SCHEMAS-AND-OCR.md](MODELS-SCHEMAS-AND-OCR.md).
 
 ---
 
 ### 2.3 Per-Domain Dagster `DltLoadCollectionComponent` Migration (Plan v6 Phase F4)
 
 - **Historical Problem:** Early Dagster ingestion assets wrapped each `dlt` source in bespoke imperative Python `@asset` decorators and scattered individual `@asset_check` functions across domain directories.
-- **Executed Strategy:** Migrated in 6 domain waves (`celtic-asset-generation` 5-stage PDF/BAML sources → `cianfhoghlaim-pipeline` 28 `dlt` sources → `meaisinfhoghlaim-platform` consolidating 7 Cognee/Graphiti health checks into `@multi_asset_check` → `cognify` 6 cross-stage assets → `tuatha` → `croilar`), running declarative `DltLoadCollectionComponent` definitions in shadow mode alongside legacy decorators before cutover into a single unified Dagster definitions surface.
+- **Executed Strategy:** Migrated in 6 domain waves (`celtic-asset-generation` 5-stage PDF/Pydantic v2 + HF Transformers sources → `cianfhoghlaim-pipeline` 28 `dlt` sources → `meaisinfhoghlaim-platform` consolidating 7 Cognee/Graphiti health checks into `@multi_asset_check` → `cognify` 6 cross-stage assets → `tuatha` → `croilar`), running declarative `DltLoadCollectionComponent` definitions in shadow mode alongside legacy decorators before cutover into a single unified Dagster definitions surface.
 - **Canonical Live State:** Orchestration lives under `orchestration/` (`definitions.py` + 5-layer `orchestration/defs/` tree) validated by Layer 6 `sync:dagster`; see [DATA-LAKEHOUSE-AND-PIPELINES.md](DATA-LAKEHOUSE-AND-PIPELINES.md).
 
 ---
@@ -177,7 +177,7 @@ Conducted immediately after the v4 consolidation (`2026-06-28`) and the manual a
 
 - **Historical Problem (2026-06-29 Audit):** An audit of `model_registry.py` (10 entries) and `vlm_finetune_comparison.py` (6 entries) identified checkpoint/alias drift (`qwen3-vl-7b` and `qwen3-vl-30b` keys pointing to `Qwen/Qwen2.5-VL-7B-Instruct` and `72B-Instruct`; `glm-4.6v-flash` pointing to `THUDM/glm-4v-9b`) plus 8 speculative/non-vision model strings in early docs (`gemma-4-*` pre-release placeholders prior to Gemma 4's actual release, and text-only `qwen-3.6-*` IDs).
 - **Executed Strategy:** Corrected alias-to-HuggingFace-ID mappings, stripped non-existent or text-only IDs from OCR/VLM specs, added AST/registry lint checks, and consolidated scattered OCR dictionaries into the single centralized `MODEL_REGISTRY` (`packages/model-registry/`, later expanded with verified `ocr_vision` entries, 6 `CLASSICAL_OCR` backends, and real Unsloth Gemma 4 GGUF weights once released; enforced via `mise run lint:registry`).
-- **Canonical Live State:** See [MODELS-BAML-AND-OCR.md](MODELS-BAML-AND-OCR.md).
+- **Canonical Live State:** See [MODELS-SCHEMAS-AND-OCR.md](MODELS-SCHEMAS-AND-OCR.md).
 
 ---
 
@@ -212,9 +212,9 @@ All 24 point-in-time historical files previously split across `docs/archive/`, `
 | `docs/archive/biiep-agent-README.md` (`web/apps/biiep-agent`) | 2026-08-23 All-Things-Agentic hackathon app snapshot (removed `2026-12-08`) | `web/apps/cianfhoghlaim-nua/`, `sruth/gemini_hackathon`, & [CURRICULUM-AND-BIEP.md](CURRICULUM-AND-BIEP.md) |
 | `docs/audits/2026-07-06-drift-audit.md` | Post-v4 drift audit across skills, OpenSpec, notebooks, and 6 LC subjects | [CURRICULUM-AND-BIEP.md](CURRICULUM-AND-BIEP.md) & `mise run lint:registry` |
 | `docs/audits/2026-08-21-pangolin-infisical-komodo-redeploy.md` | `arm1-oci` 24/7 redeploy audit & `bons-locket-shim:infisical-0.2.1` rollout | [SECURITY-SECRETS-AND-EDGE.md](SECURITY-SECRETS-AND-EDGE.md) & [INFRASTRUCTURE-AND-DEPLOYMENT.md](INFRASTRUCTURE-AND-DEPLOYMENT.md) |
-| `docs/audits/baml-merger-plan.md` | Plan v6 Phase F3 subplan merging 6 `core/baml/_*` trees into `baml_src/` | [MODELS-BAML-AND-OCR.md](MODELS-BAML-AND-OCR.md) |
+| `docs/audits/structured-output-merger-plan.md` | Plan v6 Phase F3 subplan merging 6 `schemas_src/_*` trees into `schemas_src/` | [MODELS-SCHEMAS-AND-OCR.md](MODELS-SCHEMAS-AND-OCR.md) |
 | `docs/audits/dagster-component-migration-plan.md` | Plan v6 Phase F4 subplan migrating `dlt` assets to `DltLoadCollectionComponent` | [DATA-LAKEHOUSE-AND-PIPELINES.md](DATA-LAKEHOUSE-AND-PIPELINES.md) |
-| `docs/audits/ocr-model-audit.md` | 2026-06-29 OCR/VLM model ID & checkpoint drift inventory (Phase F6) | [MODELS-BAML-AND-OCR.md](MODELS-BAML-AND-OCR.md) |
+| `docs/audits/ocr-model-audit.md` | 2026-06-29 OCR/VLM model ID & checkpoint drift inventory (Phase F6) | [MODELS-SCHEMAS-AND-OCR.md](MODELS-SCHEMAS-AND-OCR.md) |
 | `docs/audits/stacks-deferral-note.md` | Decision keeping Compose stacks modular under Komodo + Infisical | [INFRASTRUCTURE-AND-DEPLOYMENT.md](INFRASTRUCTURE-AND-DEPLOYMENT.md) & [stacks/README.md](stacks/README.md) |
 | `docs/audits/web-app-consolidation-plan.md` | Plan v6 Phase F8 subplan merging 5 web surfaces into a single app | `web/apps/cianfhoghlaim-nua/` & [MONOREPO-AND-SRUTH.md](MONOREPO-AND-SRUTH.md) |
 | `docs/lakehouse/deployment-status-2026-07-19.md` & `followup-2026-07-19-motherduck.md` | BIEP v3 local DuckLake 1,990-cohort activation, `dlt_sources/` rename, & MotherDuck token fix | [DATA-LAKEHOUSE-AND-PIPELINES.md](DATA-LAKEHOUSE-AND-PIPELINES.md) & [CURRICULUM-AND-BIEP.md](CURRICULUM-AND-BIEP.md) |
@@ -227,11 +227,11 @@ All 24 point-in-time historical files previously split across `docs/archive/`, `
 
 ### 3.2 Retired `opencode.json` Subagent Dispatch Map → Antigravity 3-Tier Fleet
 
-Prior to Google Antigravity (`agy`) + Paseo (`:6767`) + ADK Web Studio (`:8020`), tasks were delegated through 9 `opencode.json` `subagent_type` entries (`data-platform`, `infrastructure`, `agent-platform`, `frontend-apps`, `research`, `notebooks`, `baml`, `dagster`, and `mise`).
+Prior to Google Antigravity (`agy`) + Paseo (`:6767`) + ADK Web Studio (`:8020`), tasks were delegated through 9 `opencode.json` `subagent_type` entries (`data-platform`, `infrastructure`, `agent-platform`, `frontend-apps`, `research`, `notebooks`, `structured-output`, `dagster`, and `mise`).
 
 - **What Replaced It:** Repository ownership rules and directory boundaries remain in [../AGENTS.md](../AGENTS.md) and [MONOREPO-AND-SRUTH.md](MONOREPO-AND-SRUTH.md), while execution now routes through the **3-Tier AI Ultra & Local Gemma 4 Orchestration Policy** documented in [../GEMINI.md](../GEMINI.md) and [ANTIGRAVITY-AND-ECOSYSTEM.md](ANTIGRAVITY-AND-ECOSYSTEM.md):
   - **Gemini 4 Carbon (`pro`):** Architecture, OpenSpec design, security/RBAC/legal reasoning, cross-package refactoring, and swarm/workflow coordination.
-  - **Gemini 4 Neon (`flash`):** Default multimodal, Vision/OCR, feature coding, UI, and BAML extraction workhorse.
+  - **Gemini 4 Neon (`flash`):** Default multimodal, Vision/OCR, feature coding, UI, and Pydantic v2 + HF Transformers extraction workhorse.
   - **Gemini 4 Hydrogen (`flash_lite`):** High-fan-out `run_workflow` sweeps, YAML/config migrations, link checks, and fast classification.
   - **Local Gemma 4 (`26B-A4B-it-GGUF` & `E4B` on `:8888`):** Zero-egress air-gapped `stedding/` vault inference and Tier-3 offline fallback.
 
@@ -248,9 +248,9 @@ Before the v4 consolidation (`2026-06-28`), v7 flattening (`2026-07-17`), centra
 | `docs/02-architecture/*` (Education architecture, Oideachais pipeline, `sruth` overview) | [CURRICULUM-AND-BIEP.md](CURRICULUM-AND-BIEP.md), [MONOREPO-AND-SRUTH.md](MONOREPO-AND-SRUTH.md), & `openspec/specs/british-isles-education-pipeline/spec.md` |
 | `docs/02-audit/*` (Early consolidation, CocoIndex/Cognee readiness, skill consumability) | Preserved in Section 2 above; live audits run via `mise run lint:registry` & `.agents/skills/knowledge-sync-loop/SKILL.md` |
 | `docs/02-data-platform/*` (Lakehouse architecture, Dagster orchestration, `dlt` pipelines) | [DATA-LAKEHOUSE-AND-PIPELINES.md](DATA-LAKEHOUSE-AND-PIPELINES.md), `dlt_sources/DATA_PLATFORM_ROUTER.md`, & `.agents/skills/{dlt,dagster,ducklake,motherduck}/SKILL.md` |
-| `docs/03-agents/*` (Agent frameworks, browser automation, MCP servers, BAML extraction) | [ANTIGRAVITY-AND-ECOSYSTEM.md](ANTIGRAVITY-AND-ECOSYSTEM.md), [MODELS-BAML-AND-OCR.md](MODELS-BAML-AND-OCR.md), & `.agents/skills/{agent-fleet-orchestration,browser-tools,ag-ui,baml}/SKILL.md` |
+| `docs/03-agents/*` (Agent frameworks, browser automation, MCP servers, Pydantic v2 + HF Transformers extraction) | [ANTIGRAVITY-AND-ECOSYSTEM.md](ANTIGRAVITY-AND-ECOSYSTEM.md), [MODELS-SCHEMAS-AND-OCR.md](MODELS-SCHEMAS-AND-OCR.md), & `.agents/skills/{agent-fleet-orchestration,browser-tools,ag-ui,structured-output}/SKILL.md` |
 | `docs/03-pipelines/*.py` (Early prototype Python scripts in `docs/`) | Replaced by real executable packages in `orchestration/`, `cocoindex_flows/`, `dlt_sources/`, `agents/`, and `observability/` |
-| `docs/04-ai-ml/*` (Fine-tuning, OCR/HTR, RAGAS, knowledge graphs, embeddings, Celtic AI) | [MODELS-BAML-AND-OCR.md](MODELS-BAML-AND-OCR.md), [OBSERVABILITY.md](OBSERVABILITY.md), & `.agents/skills/{centralized-registry,unsloth,huggingface,ragas,lancedb,graphiti}/SKILL.md` |
+| `docs/04-ai-ml/*` (Fine-tuning, OCR/HTR, RAGAS, knowledge graphs, embeddings, Celtic AI) | [MODELS-SCHEMAS-AND-OCR.md](MODELS-SCHEMAS-AND-OCR.md), [OBSERVABILITY.md](OBSERVABILITY.md), & `.agents/skills/{centralized-registry,unsloth,huggingface,ragas,lancedb,graphiti}/SKILL.md` |
 | `docs/05-celtic-language/*` (Bilingual EdTech, Celtic AI resources, Irish G2P/HuggingFace) | [CURRICULUM-AND-BIEP.md](CURRICULUM-AND-BIEP.md), `meaisinfhoghlaim/alignment/`, & `openspec/specs/celtic-language-pipeline/spec.md` |
 | `docs/05-web/*` (TanStack Start, Convex + Hono + Better Auth, CopilotKit UI) | `web/apps/cianfhoghlaim-nua/` & `.agents/skills/{cianfhoghlaim-nua-v6-era,agentic-frontend-frameworks,tanstack-start,convex,hono,better-auth,copilotkit}/SKILL.md` |
 | `docs/06-product/*` (Educational platform, Tuatha Celtic MMO, game rendering) | [CURRICULUM-AND-BIEP.md](CURRICULUM-AND-BIEP.md), [DESIGN-AND-THESES.md](DESIGN-AND-THESES.md), `sruth/tuatha`, & `.agents/skills/{tuatha,tuatha-asset-generation,media-intel}/SKILL.md` |

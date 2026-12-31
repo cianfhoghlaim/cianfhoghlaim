@@ -14,7 +14,7 @@ const cornishApp = buildVernacularApp({
   vernacular: "cornish",
   display_name: "Cornish (Kernewek)",
   jurisdiction: "KW",
-  baml_function: "ExtractCornishSubjectSpec",
+  extractor_name: "ExtractCornishSubjectSpec",
   language_code: "kw",
 });
 

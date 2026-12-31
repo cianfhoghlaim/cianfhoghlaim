@@ -8,7 +8,7 @@ Operational scripts powering `mise` tasks, Antigravity lifecycle hooks, CI valid
 |:--|:--|:--|
 | [`verify/`](verify/README.md) | Reproducible domain verification & bootstrap runners | `dev_bootstrap.sh`, `index_health.sh`, `run_bombadil.sh`, `infra_local_pangolin.sh` |
 | `hooks/` | Antigravity `PreToolUse` safety guard (`write_file`, `edit_file`, `run_command`) | [`hooks/antigravity_guard.py`](hooks/antigravity_guard.py) |
-| `sync/` | Knowledge-sync-loop layers (paths, CCC, Cognee, skills, MCP, Dagster, BAML, stacks, DLT) | `mise run sync:all` |
+| `sync/` | Knowledge-sync-loop layers (paths, CCC, Cognee, skills, MCP, Dagster, Pydantic v2 + HF Transformers, stacks, DLT) | `mise run sync:all` |
 | `lakehouse/` | Local DuckLake / Garage / Postgres / Iceberg bring-up helpers | `up_lakehouse_bridge.sh`, `init_lakehouse_postgres.sh`, `verify_bridge.py` |
 | `lint/` | Static conformance linters (CocoIndex 1.4 R6 API scan, etc.) | `mise run core:cocoindex:scan` |
 

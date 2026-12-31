@@ -62,7 +62,7 @@ def _header(mo, registry_ctx):
             mo.md(
                 f"# Chemistry (`LC-CHEM-LO`) — Syllabus, Mandatory Experiments & Apparatus Pipeline  \n"
                 f"Default Offline/Tiered LLM: `{registry_ctx['default_llm']}` · "
-                f"Registered BAML Classes: `{registry_ctx['baml_class_count']}` · DLT Sources: `{registry_ctx['dlt_source_count']}`"
+                f"Registered Pydantic v2 Classes: `{registry_ctx['structured_class_count']}` · DLT Sources: `{registry_ctx['dlt_source_count']}`"
             ),
             mo.hstack([jur_select, ga_toggle], gap=2),
         ]

@@ -99,6 +99,29 @@ export function RepoExplorerPage(): React.ReactElement {
           </div>
         </div>
 
+        <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px]">
+          <span className="font-semibold text-[var(--cf-text-muted)]">Quick jump:</span>
+          {[
+            { label: "schemas_src (901 Models)", path: "schemas_src" },
+            { label: "packages/structured-output", path: "packages/structured-output" },
+            { label: "web/packages/structured-output", path: "web/packages/structured-output" },
+            { label: "dlt_sources", path: "dlt_sources" },
+            { label: "orchestration", path: "orchestration" },
+            { label: "bonneagar/stacks", path: "bonneagar/stacks" },
+          ].map((q) => (
+            <Link
+              key={q.path}
+              to={"/repo" as never}
+              search={{ path: q.path } as never}
+              className={`cf-chip font-mono text-[10px] ${
+                activePath === q.path ? "cf-chip-accent font-semibold" : "hover:border-[var(--cf-accent)]"
+              }`}
+            >
+              {q.label}
+            </Link>
+          ))}
+        </div>
+
         <nav aria-label="Directory breadcrumb" className="flex flex-wrap items-center gap-1 text-xs">
           {crumbs.map((c, idx) => (
             <React.Fragment key={c.path || "root"}>

@@ -15,8 +15,8 @@ Usage:
 
 The CLI runs the 3-step chain:
 1. link_briefing_to_cognee() — write the briefing as a LearningEpisode
-2. extract_entities() — call the BAML ExtractEntities function (falls
-   back to stub mode when BAML client isn't generated)
+2. extract_entities() — call the Pydantic v2 ExtractEntities function (falls
+   back to stub mode when Pydantic v2 client isn't generated)
 3. link_entities_to_assets() — create the CITED_IN edges in Cognee
 
 When the Cognee endpoint is unreachable (offline dev mode), every step

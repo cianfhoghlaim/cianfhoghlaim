@@ -3,7 +3,7 @@
 Ingests curated YouTube channels / playlists via yt-dlp + emits one row
 per video into the DuckLake `youtube_videos` table. The CocoIndex
 `YoutubeKgEmbedding` App (see `cianfhoghlaim/cocoindex/youtube_kg_embedding.py`)
-picks up the rows and runs the BAML knowledge-graph extraction.
+picks up the rows and runs the Pydantic v2 knowledge-graph extraction.
 
 Mirrors the `soundcloud_downloader.py` pattern (yt-dlp + json metadata +
 write to local file). Designed to be safe-by-default:
@@ -74,7 +74,7 @@ class YouTubeVideoRow:
     """One row emitted by the DLT source. Persisted in DuckLake.
 
     The CocoIndex App joins on `video_id` to attach audio transcripts +
-    frame captions + BAML triples.
+    frame captions + Pydantic v2 triples.
     """
 
     video_id: str
@@ -318,7 +318,7 @@ def youtube_videos_source(
 
     The downstream CocoIndex `YoutubeKgEmbedding` App joins on
     `video_id` to attach the audio transcripts + frame captions +
-    BAML triples.
+    Pydantic v2 triples.
     """
     # Override the staging dir if provided (useful for testing).
     global DEFAULT_STAGING_DIR

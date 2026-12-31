@@ -361,7 +361,7 @@ if __name__ == "__main__":
     app.run()
 
 # ────────────────────────────────────────────────────────────────────────────
-# P3 — LLM-assisted analysis tab (the "Ask BAML" tab)
+# P3 — LLM-assisted analysis tab (the "Ask Pydantic v2" tab)
 # ────────────────────────────────────────────────────────────────────────────
 
 def _llm_tab():
@@ -375,7 +375,7 @@ def _llm_tab():
     import marimo as mo
 
     return mo.vstack([
-        mo.md("## 🤖 Ask BAML (via litellm → minimax-m3)"),
+        mo.md("## 🤖 Ask Pydantic v2 (via litellm → minimax-m3)"),
         llm_chat_with_prompts(
             system_message=(
                 "You are the BIEP v3 lakehouse explorer assistant. You help "

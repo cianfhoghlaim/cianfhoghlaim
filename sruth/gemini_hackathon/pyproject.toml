@@ -19,7 +19,6 @@ keywords = [
     "theming",
     "education",
     "british-isles-curriculum",
-    "baml",
 ]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -54,8 +53,8 @@ dependencies = [
     "dlt[bigquery]>=1.33.0,<2.0",
     "duckdb>=1.5.5",
     "ibis-framework[duckdb]>=10.0",
-    # LLM routing + extraction (BAML + LiteLLM)
-    "baml-py>=0.226.3",
+    # LLM routing + structured extraction (Pydantic v2 + google-genai + LiteLLM)
+    "google-genai>=1.0.0",
     "litellm>=1.112.0",
     # GCP-first data + AI substrate (Phases 1-6 of the GCP-first refactor).
     # The 3 client libs (`google-cloud-bigquery`, `google-cloud-aiplatform`,
@@ -107,7 +106,7 @@ gemini-hackathon = "gemini_hackathon.cli:main"
 [project.urls]
 Repository = "https://github.com/cianfhoghlaim/gemini-hackathon"
 Documentation = "https://cianfhoghlaim.github.io/gemini-hackathon"
-"BAML reference" = "https://docs.boundaryml.com"
+"Pydantic Docs" = "https://docs.pydantic.dev/latest/"
 
 # ---------------------------------------------------------------------------
 # Dependency groups (PEP 735) — canonical 2026 uv convention
@@ -124,7 +123,6 @@ dev = [
     "types-PyYAML",
     "types-Pillow",
     "types-requests",
-    "baml-py[testing]>=0.226.3",
     # For the W12 Cloud Run deploy + W13 HF Spaces deploy
     "google-cloud-build>=3.24",
     "google-cloud-run>=0.10",
@@ -228,9 +226,6 @@ include = [
     "gemini_hackathon_gradio",
     "gemini_hackathon_assets_fibo",
     "themes",
-    "baml_extracts",
-    "baml_extracts_education",
-    "baml_extracts_university",
     "data/ireland/ncca_policy",
     "data/leabharlann",
     "README.md",
@@ -263,7 +258,6 @@ extend-exclude = [
     "docs/adk-examples",         # vendored reference agents — not our code
     "docs/unsloth_notebooks",     # example notebooks — code in .ipynb cells
     "docs/cocoindex_examples",    # vendored reference pipelines
-    "baml_extracts_education/subjects",  # contains C++-style comment headers
     "notebooks/*.ipynb",          # legacy jupyter JSON; not Python source
     "notebooks/converted/*.ipynb",  # converted jupyter notebooks
 ]
@@ -279,7 +273,7 @@ ignore = [
     "PLR0913", # too-many-arguments — explicit > implicit in agent tool signatures
     # Phase 7 finish-development additions (the pre-existing Phase 5 baseline
     # flagged these en masse; the codebase is intentionally tolerant of them):
-    "PLC0415", # import-outside-top-level — lazy imports for optional deps (GCS, baml_client, etc.)
+    "PLC0415", # import-outside-top-level — lazy imports for optional deps (GCS, schemas_src, etc.)
     "RUF001",  # ambiguous-unicode-character-string — Irish-language strings use non-ASCII
     "RUF002",  # ambiguous-unicode-character-docstring — Irish-language docstrings
     "RUF003",  # ambiguous-unicode-character-comment — Irish-language comments
@@ -322,7 +316,6 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*.py" = ["S101", "PLR2004", "PT004"]
-"baml_extracts/**/*.py" = ["TID252"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["gemini_hackathon"]
@@ -351,7 +344,7 @@ warn_unused_configs = true
 # type stubs in transition. Phase 8 will incrementally tighten this back.
 disallow_untyped_defs = false
 # disallow_incomplete_defs=false — flagged 43 type-arg / attr-defined errors
-# on the BAML + ADK integration code; the type stubs are evolving
+# on the structured-output + ADK integration code; the type stubs are evolving
 disallow_incomplete_defs = false
 no_implicit_optional = true
 warn_redundant_casts = true
@@ -363,15 +356,12 @@ plugins = ["pydantic.mypy"]
 mypy_path = "src"
 # Phase 7 (finish-development) bulk-silenced error codes. Per-category
 # rationale:
-# - attr-defined: BAML-generated stub uses `baml_client.b` as a dynamic
-#   proxy; mypy can't follow the descriptor. 29 errors pre-fix.
-# - misc: BAML + ADK generator code emits intentionally loose types;
-#   26 errors pre-fix.
-# - arg-type: BAML function signatures don't match mypy's strict expectation;
-#   25 errors pre-fix.
-# - no-any-return: dynamic BAML + ADK function returns propagate Any; 18.
+# - attr-defined: dynamic structured extractor registry proxy; 29 errors pre-fix.
+# - misc: structured-output + ADK generator code emits loose types; 26 errors pre-fix.
+# - arg-type: dynamic extractor signatures; 25 errors pre-fix.
+# - no-any-return: dynamic extractor + ADK function returns propagate Any; 18.
 # - call-arg: same as arg-type; 16.
-# - assignment: dynamic BAML row dicts flow through pydantic models; 11.
+# - assignment: dynamic row dicts flow through pydantic models; 11.
 # - union-attr: ADK callback context types are dynamic unions; 6.
 disable_error_code = [
     "attr-defined",
@@ -384,14 +374,10 @@ disable_error_code = [
 ]
 
 [[tool.mypy.overrides]]
-# BAML generated client + third-party agent libs + sibling worktree modules
-# + custom DLT destinations all lack inline type stubs. Phase 7 (finish-
-# development) addition: cianfhoghlaim.* (the wholesale-copy shim from the
-# sibling monorepo), dlm_firestore_dlt_dest (the custom Firestore DLT
-# destination), pypdfium2 (Apache-2.0 pdfium2 binding, no upstream stubs),
-# google.cloud.storage (no upstream py.typed).
+# Structured schema helpers + third-party agent libs + sibling worktree modules
+# + custom DLT destinations all lack inline type stubs.
 module = [
-    "baml_client.*",
+    "schemas_src.*",
     "litellm.*",
     "firecrawl.*",
     "langfuse.*",
@@ -428,12 +414,10 @@ addopts = ["-ra", "-q", "--strict-markers", "--strict-config"]
 asyncio_mode = "auto"
 filterwarnings = [
     "error",
-    "ignore::DeprecationWarning:baml_client.*",
     "ignore::DeprecationWarning:litellm.*",
     "ignore::DeprecationWarning:google.adk.*",
     "ignore::DeprecationWarning:google.adk.agents.base_agent_config.*",
     "ignore::DeprecationWarning:typing_extensions.*",
-    "ignore::DeprecationWarning:baml_client.*",
     # Vertex AI GenerativeModel — deprecated upstream June 2025 (kept here as a
     # soft-deprecation warning). Tests that mock the model surface still
     # trigger the deprecation warning at GenerativeModel instantiation time.

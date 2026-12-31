@@ -78,7 +78,7 @@ class SessionError(BrowserAgentError):
 
 
 class SchemaValidationError(BrowserAgentError):
-    """BAML schema validation failed."""
+    """Pydantic v2 structured schema validation failed."""
 
     def __init__(self, schema_name: str, errors: list[str]):
         super().__init__(f"Schema {schema_name} validation failed: {'; '.join(errors)}")

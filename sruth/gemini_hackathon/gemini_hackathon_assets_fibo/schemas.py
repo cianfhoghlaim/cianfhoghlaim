@@ -71,7 +71,7 @@ class CurriculumConcept:
     Schema for extracted curriculum concepts.
 
     Represents an educational concept that can be visualized,
-    extracted from syllabus pages using BAML + VLM.
+    extracted from syllabus pages using Pydantic v2 + VLM.
     """
 
     id: str  # UUID

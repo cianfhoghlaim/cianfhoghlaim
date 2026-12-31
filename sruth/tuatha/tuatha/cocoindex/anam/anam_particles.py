@@ -2,7 +2,7 @@
 
 Reads rows from the 3 source tables (hades_boons, comic_particles,
 gba_magic) via DuckDB federation (per the lance_scan() pattern in the
-lancedb skill), runs the BAML MapToAnamParticle function on each, and
+lancedb skill), runs the Pydantic v2 MapToAnamParticle function on each, and
 writes the canonical ANAM particle row to cianfhoghlaim.tuatha.anam_particles.
 
 This is the dataset that feeds the 2D TanStack Start client + the Celtic
@@ -62,10 +62,10 @@ class AnamParticleRow:
     embedding: Annotated[NDArray, EMBEDDER]
 
 
-async def _baml_map_to_anam(
+async def _structured_map_to_anam(
     source: str, source_payload: dict[str, Any], bias_mode: str
 ) -> dict[str, Any]:
-    from baml_client.sync_client import b  # type: ignore[import-not-found]
+    from schemas_src import extractors as b  # type: ignore[import-not-found]
 
     result = b.MapToAnamParticle(
         source=source,
@@ -98,7 +98,7 @@ async def _cross_linguistic_anam(
     anam_en: str, target_lang: str
 ) -> str | None:
     """Optional translation pass — currently only Irish is targeted."""
-    from baml_client.sync_client import b  # type: ignore[import-not-found]
+    from schemas_src import extractors as b  # type: ignore[import-not-found]
 
     if target_lang not in {"ga", "irish", "Gaeilge"}:
         return None
@@ -107,7 +107,7 @@ async def _cross_linguistic_anam(
     )
 
 
-async def _baml_translate_ga(anam_en: str) -> str | None:
+async def _structured_translate_ga(anam_en: str) -> str | None:
     return await _cross_linguistic_anam(anam_en, "ga")
 
 
@@ -118,12 +118,12 @@ async def process_source_row(
     bias_mode: str,
     table: lancedb.TableTarget,
 ) -> None:
-    """Per source row: BAML MapToAnamParticle → anam row.
+    """Per source row: Pydantic v2 MapToAnamParticle → anam row.
 
     `source` is one of "hades" | "comic" | "gba" | "manual".
     """
-    anam = await _baml_map_to_anam(source=source, source_payload=row, bias_mode=bias_mode)
-    desc_ga = await _baml_translate_ga(anam["description_en"])
+    anam = await _structured_map_to_anam(source=source, source_payload=row, bias_mode=bias_mode)
+    desc_ga = await _structured_translate_ga(anam["description_en"])
     combined = (
         f"{anam['celtic_deity']}: {anam['anam_motion']} | "
         f"{anam['description_en']}"

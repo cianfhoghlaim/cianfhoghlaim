@@ -7,7 +7,7 @@ independent services and routed through Pangolin + Traefik.
 
 | Service | Port | Subdomain | Stack |
 |:--|:--|:--|:--|
-| `cianfhoghlaim-web` | 3001 | `cianfhoghlaim.cianfhoghlaim.ie` | TanStack Start + Hono + Convex + CopilotKit + BAML |
+| `cianfhoghlaim-web` | 3001 | `cianfhoghlaim.cianfhoghlaim.ie` | TanStack Start + Hono + Convex + CopilotKit + Pydantic v2 + HF Transformers |
 | `cianfhoghlaim-api` | 8787 | `cianfhoghlaim-api.cianfhoghlaim.ie` | Hono + oRPC + Better Auth + LiteLLM |
 | `tuatha-ui` | 3004 | `tuath.cianfhoghlaim.ie` | TanStack Start + Babylon.js + SIWE + x402 + SpacetimeDB |
 | `croilar-web` | 3003 | `croilar.cianfhoghlaim.ie` | Vite SPA + Radix + i18n (en/ga) |
@@ -41,7 +41,7 @@ Browser (https://cianfhoghlaim.cianfhoghlaim.ie)
 
 | Backend | Port | Purpose |
 |:--|:--|:--|
-| `litellm` | 4000 | LLM gateway (BAML extraction, agent chat) |
+| `litellm` | 4000 | LLM gateway (Pydantic v2 + HF Transformers extraction, agent chat) |
 | `convex-backend` | 3210 | Real-time reactive database |
 | `hono-api` (croilar) | 4000 | Better Auth issuer + data API + MCP gateway |
 | `langfuse-web` | 3000 | LLM observability |

@@ -2,7 +2,7 @@
 
 > The canonical home for the TG4.ie player catalog + Foghlaim.tg4.ie lesson
 > corpus as a multimodal Irish-language dataset (subtitles + audio audit +
-> frame captions + BAML triples + worksheet answers). Added by the
+> frame captions + Pydantic v2 + HF Transformers triples + worksheet answers). Added by the
 > `2026-08-25-tg4-foghlaim-corpus-v1` change.
 
 ## Routing
@@ -10,7 +10,7 @@
 Load this AGENTS.md when:
 
 - You need to add / modify a DLT source that scrapes TG4.ie or foghlaim.tg4.ie
-- You need to wire a new BAML fn (ClassifyTg4Episode / ExtractSpeakerLineup /
+- You need to wire a new Pydantic v2 + HF Transformers fn (ClassifyTg4Episode / ExtractSpeakerLineup /
   ExtractWorksheetAnswers / AuditTranscriptQuality) into the TG4 v1 App
 - You need to extend the `biep_subject` taxonomy
 - You need to re-run the daily TG4 player catalog refresh
@@ -38,7 +38,7 @@ openspec validate 2026-08-25-tg4-foghlaim-corpus-v1 --strict
 |:--|:--|
 | `dlt_sources/api_sources/tg4_player_shows.py` | The TG4 player catalog scraper (8 genres + Bailiúcháin) |
 | `dlt_sources/api_sources/foghlaim_lessons.py` | The Foghlaim Nuxt.js lesson scraper |
-| `baml_src/media/tg4_classification.baml` | 4 BAML fns: classify, speakers, worksheets, audit |
+| `schemas_src/media/tg4_classification.py` | 4 Pydantic v2 + HF Transformers fns: classify, speakers, worksheets, audit |
 | `cocoindex_flows/media/tg4_foghlaim_embedding.py` | The R1–R4 v1 App (4 LanceDB tables) |
 | `orchestration/defs/2_materials/tg4_foghlaim/` | The 6 Dagster assets |
 | `notebooks/41_tg4_foghlaim_corpus.py` | The 5-tab marimo notebook |
@@ -68,7 +68,7 @@ openspec validate 2026-08-25-tg4-foghlaim-corpus-v1 --strict
 |:--|:--|
 | [`openspec`](../../../.agents/skills/openspec/SKILL.md) | Spec delta format + validation |
 | [`dlt`](../../../.agents/skills/dlt/SKILL.md) | DLT source canonical pattern |
-| [`baml`](../../../.agents/skills/baml/SKILL.md) | BAML schema authoring |
+| [`structured-output`](../../../.agents/skills/structured-output/SKILL.md) | Pydantic v2 + HF Transformers schema authoring |
 | [`cocoindex`](../../../.agents/skills/cocoindex/SKILL.md) | R1–R4 conformance + LanceDB targets |
 | [`dagster`](../../../.agents/skills/dagster/SKILL.md) | 5-layer KCG component + asset authoring |
 | [`centralized-registry`](../../../.agents/skills/centralized-registry/SKILL.md) | MODEL_REGISTRY + schema introspection |

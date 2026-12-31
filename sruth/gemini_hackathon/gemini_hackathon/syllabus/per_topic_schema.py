@@ -18,7 +18,7 @@ pipeline's AssetControlRecord format) so it can be fed directly to
 the 7-backend image generation comparison (Phase 6).
 
 Lifted + adapted from cianfhoghlaim/gemini_hackathon_assets_fibo/education_prompts.py:42-405
-(the per-subject FIBO prompt bank) + the per-subject BAML extensions from
+(the per-subject FIBO prompt bank) + the per-subject Pydantic v2 extensions from
 Phase 4.
 """
 

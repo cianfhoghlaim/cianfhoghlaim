@@ -29,11 +29,11 @@ mise run lint:license
 
 - `openspec/specs/cianchosaint-reform-uk-pilot-workflow/spec.md` — the canonical spec
 - `agents/cianchosaint/tools/reform_uk_pilot.py` ⭐ — the canonical pilot FunctionTool
-- `baml_src/cianchosaint/politics/reform_uk_pilot_extraction.baml` ⭐ — the BAML extraction function + schema
+- `schemas_src/cianchosaint/politics/reform_uk_pilot_extraction.py` ⭐ — the Pydantic v2 + HF Transformers extraction function + schema
 - `docs/case-study/reform-uk-pilot.md` ⭐ — the canonical case-study narrative
 - `dlt_sources/cianchosaint/political_parties/uk/reform_uk.py` — the upstream Reform UK DLT source (Change 4)
 - `dlt_sources/cianchosaint/uk/intelligence_oversight/investigatory_powers_bill_evidence.py` — the upstream IPB evidence DLT source (Change 3)
-- `baml_src/clients.baml` — the 4-tier provider chain (`Primary` / `Fallback` / `Emergency` / `Gemini`)
+- `packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py` — the 4-tier provider chain (`Primary` / `Fallback` / `Emergency` / `Gemini`)
 
 ## Adjacent specs
 
@@ -54,7 +54,7 @@ mise run lint:license
 - `ccc` — for semantic code search across the 24 party DLT sources + the 5 intelligence agency DLT sources
 - `openspec` — for the spec change workflow
 - `motherduck` — for the storage layer (uses `md:cianchosaint`)
-- `baml` — for the BAML extraction schemas + the 4-tier provider chain
+- `structured-output` — for the Pydantic v2 + HF Transformers extraction schemas + the 4-tier provider chain
 - `secrets-management` — for the Infisical + Locket contract
 
 <!-- generated: 2026-08-23; do not hand-edit -->

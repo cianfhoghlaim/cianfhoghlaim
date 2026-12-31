@@ -14,7 +14,7 @@ The 7-phase plan per the `meaisin-v3-systematic-download.md` doc:
 2. **Phase 2**: 24 OCR/VLM models wired into the BIEP v3 MotherDuck Dive + Dagster asset surface
 3. **Phase 3**: 7 document converters wired into the BIEP v3 MotherDuck Dive + Dagster asset surface
 4. **Phase 4**: 7 canonical newcomer docs (this file + 6 more)
-5. **Phase 5**: BAML Test blocks for the 4-path OCR ensemble + RAGAS BIEP ensemble + 24-model v4 registry
+5. **Phase 5**: Pydantic v2 Structured Output Test blocks for the 4-path OCR ensemble + RAGAS BIEP ensemble + 24-model v4 registry
 6. **Phase 6**: 12 agents wired into the BIEP v3 MotherDuck Dive + Dagster asset surface
 7. **Phase 7**: 2 new openspec specs (this file + `meaisin-24-ocr-models`)
 
@@ -106,13 +106,13 @@ The system SHALL provide 12 MotherDuck Dives:
 
 The system SHALL provide 7 canonical newcomer docs:
 
-- `docs/MODELS-BAML-AND-OCR.md` — the 7-phase plan
-- `docs/MODELS-BAML-AND-OCR.md` — the "first 30 minutes" guide
-- `docs/MODELS-BAML-AND-OCR.md` — the canonical FAQ
-- `docs/MODELS-BAML-AND-OCR.md` — how to invoke the 24 OCR/VLM models
-- `docs/MODELS-BAML-AND-OCR.md` — the canonical meaisinfhoghlaim storage layout
-- `docs/MODELS-BAML-AND-OCR.md` — the 4-cadence meaisinfhoghlaim schedule
-- `docs/MODELS-BAML-AND-OCR.md` — the 11 sub-packages overview
+- `docs/MODELS-Pydantic v2 Structured Output-AND-OCR.md` — the 7-phase plan
+- `docs/MODELS-Pydantic v2 Structured Output-AND-OCR.md` — the "first 30 minutes" guide
+- `docs/MODELS-Pydantic v2 Structured Output-AND-OCR.md` — the canonical FAQ
+- `docs/MODELS-Pydantic v2 Structured Output-AND-OCR.md` — how to invoke the 24 OCR/VLM models
+- `docs/MODELS-Pydantic v2 Structured Output-AND-OCR.md` — the canonical meaisinfhoghlaim storage layout
+- `docs/MODELS-Pydantic v2 Structured Output-AND-OCR.md` — the 4-cadence meaisinfhoghlaim schedule
+- `docs/MODELS-Pydantic v2 Structured Output-AND-OCR.md` — the 11 sub-packages overview
 
 #### Scenario: 7 canonical docs
 
@@ -128,7 +128,7 @@ The system SHALL provide 7 canonical newcomer docs:
 - `multimodal-code-and-media-intel` — the multimodal capability
 - `openspec/changes/2026-07-17-fix-phantom-agents-and-ocr-backend-list-v1/` — the v5 fix
 - `openspec/changes/2026-07-17-restore-ocr-python-package-v1/` — the v5 restore
-- `openspec/changes/2026-07-21-biep-v2-england-aqa-ocr-baml-pipeline-v1/` — the v5 England AQA
+- `openspec/changes/2026-07-21-biep-v2-england-aqa-ocr-structured-pipeline-v1/` — the v5 England AQA
 - `openspec/changes/2026-07-22-biep-v2-ocr-vlm-pipeline-convergence-v1/` — the v5 ensemble
 - `scripts/meaisin_v3_setup.py` — the 7-step setup script
 - `scripts/meaisin_v3_status.py` — the 7-section status script

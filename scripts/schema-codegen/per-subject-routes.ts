@@ -5,14 +5,14 @@
  * 2026-08-13-web-monorepo-consolidation-and-agent-integration-v1
  * change, Phase O).
  *
- * Emits per-subject TanStack Start routes from the BAML/Zod schemas.
+ * Emits per-subject TanStack Start routes from the Pydantic/Zod schemas.
  *
  * For each (stage, subject) pair, this step writes:
- *   - web/apps/oideachais/routes/<stage>/<subject>/index.tsx
+ *   - web/apps/cianfhoghlaim-nua/routes/<stage>/<subject>/index.tsx
  *     — the per-subject landing page (TanStack Start file-based route)
  *   - web/apps/oideachaim/routes/<stage>/<subject>/$topicId.tsx
  *     — the per-subject topic detail page
- *   - web/apps/oideachais/routes/<stage>/<subject>/AGENTS.md
+ *   - web/apps/cianfhoghlaim-nua/routes/<stage>/<subject>/AGENTS.md
  *     — the per-subject routing docs
  *
  * Returns: array of emitted file paths (relative to repo root).
@@ -44,17 +44,17 @@ export async function runPerSubjectRoutes(
     const perStageDir = `${row.stage}/${row.subject}`;
     const indexPath = path.join(
       repoRoot,
-      `web/apps/oideachais/routes/${perStageDir}`,
+      `web/apps/cianfhoghlaim-nua/routes/${perStageDir}`,
       "index.tsx",
     );
     const topicPath = path.join(
       repoRoot,
-      `web/apps/oideachais/routes/${perStageDir}`,
+      `web/apps/cianfhoghlaim-nua/routes/${perStageDir}`,
       "$topicId.tsx",
     );
     const agentsMdPath = path.join(
       repoRoot,
-      `web/apps/oideachais/routes/${perStageDir}`,
+      `web/apps/cianfhoghlaim-nua/routes/${perStageDir}`,
       "AGENTS.md",
     );
 
@@ -66,9 +66,9 @@ export async function runPerSubjectRoutes(
     }
 
     emitted.push(
-      `web/apps/oideachais/routes/${perStageDir}/index.tsx`,
-      `web/apps/oideachais/routes/${perStageDir}/$topicId.tsx`,
-      `web/apps/oideachais/routes/${perStageDir}/AGENTS.md`,
+      `web/apps/cianfhoghlaim-nua/routes/${perStageDir}/index.tsx`,
+      `web/apps/cianfhoghlaim-nua/routes/${perStageDir}/$topicId.tsx`,
+      `web/apps/cianfhoghlaim-nua/routes/${perStageDir}/AGENTS.md`,
     );
   }
 
@@ -82,7 +82,7 @@ export async function runPerSubjectRoutes(
 
 /**
  * Render the per-subject index route (TanStack Start file-based route).
- * The route loads the BAML-extracted syllabus + papers + marking
+ * The route loads the Pydantic-extracted syllabus + papers + marking
  * schemes + topics + renders them in a CopilotKit v2 + AG-UI layout.
  */
 export function renderSubjectIndexRoute(row: SubjectRow): string {
@@ -289,7 +289,7 @@ For platform-wide context, load [\`../../../AGENTS.md\`](../../../AGENTS.md).
 | NCCA code | \`${row.ncca_code}\` |
 | Languages | ${row.languages.join(", ")} |
 | Per-subject agent | \`${row.subject}_${row.stage}_agent\` (60-subject matrix, Phase U) |
-| Per-subject BAML extraction | 8 functions (Phase P) |
+| Per-subject Pydantic v2 + HF extraction | 8 functions (Phase P) |
 | Per-subject CocoIndex flow | 1 (per stage × subject) |
 | Per-subject marimo notebook | 1 |
 | Per-subject CopilotKit actions | 13 (Phase K) |
@@ -312,7 +312,7 @@ For platform-wide context, load [\`../../../AGENTS.md\`](../../../AGENTS.md).
 
 | Skill | When to load |
 |:--|:--|
-| [\`schema-codegen\`](../../../.agents/skills/schema-codegen/SKILL.md) | The BAML → Zod → Convex → CopilotKit codegen pipeline |
+| [\`schema-codegen\`](../../../.agents/skills/schema-codegen/SKILL.md) | The Pydantic → Zod → Convex → CopilotKit codegen pipeline |
 | [\`tanstack-start\`](../../../.agents/skills/tanstack-start/SKILL.md) | TanStack Start file-based routing |
 | [\`centralized-registry\`](../../../.agents/skills/centralized-registry/SKILL.md) | The model + schema registry |
 

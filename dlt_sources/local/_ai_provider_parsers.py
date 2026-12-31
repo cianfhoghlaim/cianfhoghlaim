@@ -71,7 +71,7 @@ _DOMAIN_KEYWORDS: dict[str, tuple[str, ...]] = {
         "curriculum",
         "biep",
         "ducklake",
-        "baml",
+        "structured",
         "dagster",
         "cocoindex",
         "marimo",

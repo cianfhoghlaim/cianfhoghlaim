@@ -21,8 +21,8 @@ Mathematical foundations from:
 - /Users/cliste/dev/mata/ST311 - Applied Statistics 1/ (Regression)
 - /Users/cliste/dev/mata/ST312 - Applied Statistics 2/ (Logistic regression)
 
-BAML schema reference:
-- ExamQuestion, MarkAllocation, LearningOutcome from classes.baml
+Pydantic v2 Structured Output schema reference:
+- ExamQuestion, MarkAllocation, LearningOutcome from classes.py
 """
 
 import marimo
@@ -90,7 +90,7 @@ def _(yaml, Path, np, pd):
 
     print(f"Mathematics strands: {math_strands}")
 
-    # Simulated question bank based on BAML ExamQuestion schema
+    # Simulated question bank based on Pydantic v2 Structured Output ExamQuestion schema
     np.random.seed(42)
 
     topics = {

@@ -3,7 +3,7 @@
  *
  * Returns the BIEP v1 lineage rows for the given subject
  * (mathematics / chemistry / geography / english / gaeilge /
- * computer_science). Each row carries the BAML `LineageTrace` payload
+ * computer_science). Each row carries the Pydantic v2 `LineageTrace` payload
  * (R28) + the marimo cell reference (R29) + the MotherDuck Dive + Flight
  * reference (R29).
  *
@@ -41,7 +41,7 @@ app.get("/api/lineage/:subject", async (c) => {
   // 4 BIEP tables for the subject. The output rows match the `LineageRow`
   // interface consumed by the `<LineageViewer>` component.
   //
-  // Offline stub — returns one row per BAML extraction function so the
+  // Offline stub — returns one row per Pydantic v2 extraction function so the
   // lineage viewer always has at least 5 rows to render.
   const rows = buildStubRows(subject);
 

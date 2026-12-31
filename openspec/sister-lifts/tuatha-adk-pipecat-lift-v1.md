@@ -41,8 +41,8 @@
 
 | Rule | Before | After |
 |---|---|---|
-| **voice_id mapping** | 7 voice_ids mapped to BIEP BAML functions + LC + JC + Lingala + French (CA) | 5 voice_ids mapped to LC + JC BAML functions only |
-| **BAML function refs** | `b.GenerateStudyPlanAssets` + `b.GenerateLingalaStudyPlan` + `b.GenerateFrenchCAStudyPlan` | `b.GenerateLCStudyPlan` + `b.GenerateJCStudyPlan` (the canonical tuatha functions) |
+| **voice_id mapping** | 7 voice_ids mapped to BIEP Pydantic v2 Structured Output functions + LC + JC + Lingala + French (CA) | 5 voice_ids mapped to LC + JC Pydantic v2 Structured Output functions only |
+| **Pydantic v2 Structured Output function refs** | `b.GenerateStudyPlanAssets` + `b.GenerateLingalaStudyPlan` + `b.GenerateFrenchCAStudyPlan` | `b.GenerateLCStudyPlan` + `b.GenerateJCStudyPlan` (the canonical tuatha functions) |
 | **Default voice_id** | `"lc_gaeilge_ga"` | `"lc_english"` (tuatha's default subject) |
 
 ### T.2, T.4, T.5 — No transformation

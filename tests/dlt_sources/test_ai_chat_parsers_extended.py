@@ -343,7 +343,7 @@ def test_dlt_source_loads_all_new_resources_idempotently(tmp_path: Path) -> None
             [
                 {
                     "header": "Gemini Apps",
-                    "title": "Prompted Check BAML schema",
+                    "title": "Prompted Check Pydantic v2 schema",
                     "titleUrl": "https://gemini.google.com/app/c/gem999888",
                     "time": "2026-11-01T09:00:00Z",
                     "safeHtmlItem": [{"html": "<p>Looks good.</p>"}],

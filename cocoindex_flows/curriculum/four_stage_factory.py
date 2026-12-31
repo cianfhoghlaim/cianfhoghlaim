@@ -27,14 +27,14 @@ from .._shared.ducklake_source import read_ducklake_rows
 from . import four_stage_extraction
 
 try:
-    from baml_client import b
+    from schemas_src import extractors as b
 
-    _HAS_BAML = True
+    _HAS_STRUCTURED_SCHEMAS = True
 except ImportError:
-    _HAS_BAML = False
+    _HAS_STRUCTURED_SCHEMAS = False
     b = None  # type: ignore[assignment]
 
-LC_BAML_FUNCTIONS = (
+LC_STRUCTURED_FUNCTIONS = (
     "ExtractCurriculumSyllabus",
     "ExtractExamPaperLayout",
     "ExtractMarkingSchemeGuideline",
@@ -42,14 +42,14 @@ LC_BAML_FUNCTIONS = (
     "ExtractSyllabusDiagram",
 )
 
-JC_BAML_FUNCTIONS = (
+JC_STRUCTURED_FUNCTIONS = (
     "ExtractJuniorCycleCurriculum",
     "ExtractJuniorCycleExamPaper",
     "ExtractJuniorCycleCBADescriptor",
     "ExtractJuniorCycleShortCourse",
 )
 
-A_LEVEL_BAML_FUNCTIONS = (
+A_LEVEL_STRUCTURED_FUNCTIONS = (
     "ExtractALevelCurriculumSyllabus",
     "ExtractALevelExamPaperLayout",
     "ExtractALevelMarkingSchemeGuideline",
@@ -58,7 +58,7 @@ A_LEVEL_BAML_FUNCTIONS = (
     "ExtractALevelPerQuestionScheme",
 )
 
-GCSE_BAML_FUNCTIONS = (
+GCSE_STRUCTURED_FUNCTIONS = (
     "ExtractGCSECurriculumSyllabus",
     "ExtractGCSEExamPaperLayout",
     "ExtractGCSEMarkingSchemeGuideline",
@@ -68,16 +68,16 @@ GCSE_BAML_FUNCTIONS = (
 )
 
 
-def get_baml_function(name: str) -> Callable[..., Any]:
-    """Look up a BAML function by name."""
-    if not _HAS_BAML:
+def get_structured_function(name: str) -> Callable[..., Any]:
+    """Look up a Pydantic v2 function by name."""
+    if not _HAS_STRUCTURED_SCHEMAS:
         raise ImportError(
-            "baml-py is required for the 4-stage CocoIndex factories. "
-            "Install with `uv add baml-py` and run `mise run baml:generate`."
+            "cianfhoghlaim-structured-output is required for the 4-stage CocoIndex factories. "
+            "Install with `uv sync` and run `uv run python -m schemas_src.cli lint`."
         )
     fn = getattr(b, name, None)
     if fn is None:
-        raise ValueError(f"BAML function `{name}` does not exist.")
+        raise ValueError(f"Pydantic v2 function `{name}` does not exist.")
     return fn
 
 
@@ -614,17 +614,17 @@ def get_4_stage_manifest() -> dict[str, Any]:
 
 
 __all__ = [
-    "A_LEVEL_BAML_FUNCTIONS",
+    "A_LEVEL_STRUCTURED_FUNCTIONS",
     "A_LEVEL_SUBJECTS",
     "A_LEVEL_SUBJECT_CONFIG",
     "ENGLAND_BOARDS",
-    "GCSE_BAML_FUNCTIONS",
+    "GCSE_STRUCTURED_FUNCTIONS",
     "GCSE_SUBJECTS",
     "GCSE_SUBJECT_CONFIG",
-    "JC_BAML_FUNCTIONS",
+    "JC_STRUCTURED_FUNCTIONS",
     "JC_SUBJECTS",
     "JC_SUBJECT_CONFIG",
-    "LC_BAML_FUNCTIONS",
+    "LC_STRUCTURED_FUNCTIONS",
     "LC_SUBJECTS",
     "LC_SUBJECT_CONFIG",
     "BIEPALevelPrioritySubjectConfig",
@@ -642,6 +642,6 @@ __all__ = [
     "_build_lc_process_fn",
     "app",
     "get_4_stage_manifest",
-    "get_baml_function",
+    "get_structured_function",
     "shared_lifespan",
 ]

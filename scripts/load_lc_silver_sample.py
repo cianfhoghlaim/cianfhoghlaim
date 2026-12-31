@@ -1,12 +1,10 @@
-"""Land a small, real BAML-extracted sample into the silver layer.
+"""Land a small, real structured-extracted sample into the silver layer.
 
-Per the local-lakehouse plan's Phase 7
-(/Users/cianmacandeisigh/.claude/plans/after-recent-plans-and-enumerated-cosmos.md):
-reuse the proven chemistry-pilot extraction pattern (MiniMax primary via
-BAML, Qwen secondary cross-check) for subjects beyond chemistry, using the
+Per the local-lakehouse plan's Phase 7:
+reuse the proven chemistry-pilot extraction pattern (primary via
+schemas_src.extractors, secondary cross-check) for subjects beyond chemistry, using the
 generic ExtractCurriculumSyllabus(pdf_text, subject, language) ->
-SyllabusDocument BAML function (baml_src/british_isles/ireland/education/
-lc_extraction/curriculum_syllabus.baml) rather than chemistry's dedicated
+SyllabusDocument structured extractor (schemas_src/extractors/) rather than chemistry's dedicated
 ExtractChemSyllabus.
 
 Deliberately scoped to 2 subjects x 1 language (geography EN, mathematics
@@ -19,10 +17,8 @@ of time/cost re-running it for every subject in one session.
 Reuses:
 - dlt_sources.british_isles.republic_of_ireland.education._pdf_text.extract_pdf_text
   (pymupdf-based, already used elsewhere in this repo)
-- dlt_sources.local.lc6_cross_check._load_baml (already handles the
-  known baml_client/baml_client packaging bug via a fallback import)
-- the same ExtractQwenCrossCheck baml_options={"client": ...} pattern the
-  chemistry pilot proved
+- schemas_src.extractors (canonical Pydantic v2 + google-genai / HF Transformers runtime)
+- secondary client override via SECONDARY_CLIENT
 
 Run: mise exec -- .venv/bin/python3 scripts/load_lc_silver_sample.py
 """
@@ -38,7 +34,8 @@ import structlog
 
 from dlt_sources.british_isles.republic_of_ireland.education._pdf_text import extract_pdf_text
 from dlt_sources.common.destinations_cianfhoghlaim import get_dlt_destination
-from dlt_sources.local.lc6_cross_check import SECONDARY_CLIENT, _load_baml
+from dlt_sources.local.lc6_cross_check import SECONDARY_CLIENT
+from schemas_src import extractors as _extractors
 
 logger = structlog.get_logger(__name__)
 
@@ -82,9 +79,9 @@ def _extract_one(subject: str, language: str, pdf_path: Path) -> tuple[dict[str,
     Returns (row, status) — status is "primary_only" or
     "cross_checked" or "primary_failed".
     """
-    b = _load_baml()
+    b = _extractors
     if b is None:
-        return {}, "baml_client_unavailable"
+        return {}, "extractor_unavailable"
 
     text = extract_pdf_text(pdf_path)
     logger.info("silver_extract_start", subject=subject, language=language, chars=len(text))
@@ -103,7 +100,7 @@ def _extract_one(subject: str, language: str, pdf_path: Path) -> tuple[dict[str,
     # fabricated). Never blocks the primary result from landing.
     try:
         secondary = b.ExtractCurriculumSyllabus(
-            text, subject, language, baml_options={"client": SECONDARY_CLIENT}
+            text, subject, language, client_override=SECONDARY_CLIENT
         )
         row["secondary_topic_count"] = len(secondary.module_topics) if secondary.module_topics else 0
         row["secondary_total_learning_outcomes"] = secondary.total_learning_outcomes

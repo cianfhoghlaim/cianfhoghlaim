@@ -57,10 +57,10 @@ from orchestration.verification import (
 )
 
 try:
-    from baml_client import b  # type: ignore[import-not-found]
-    BAML_AVAILABLE = True
+    from schemas_src import extractors as b  # type: ignore[import-not-found]
+    STRUCTURED_EXTRACTORS_AVAILABLE = True
 except ImportError:
-    BAML_AVAILABLE = False
+    STRUCTURED_EXTRACTORS_AVAILABLE = False
     b = None  # type: ignore[assignment]
 
 try:
@@ -155,15 +155,15 @@ def ireland_documents_ingested(context) -> dict[str, Any]:
 
 
 # -----------------------------------------------------------------------------
-# Layer 2: Extraction (BAML — generic, driven by the registry's baml_function)
+# Layer 2: Extraction (Pydantic v2 — generic, driven by the registry's structured_function)
 # -----------------------------------------------------------------------------
 
 @asset(
     group_name=IRELAND_EXTRACTION_GROUP,
     description=(
-        "Generic Ireland BAML extraction (BIEP v3). "
+        "Generic Ireland Pydantic v2 extraction (BIEP v3). "
         "For each cohort in the registry, invokes the registry's "
-        "`baml_function` field (e.g. b.ExtractCurriculumSyllabus for LC, "
+        "`structured_function` field (e.g. b.ExtractCurriculumSyllabus for LC, "
         "b.ExtractJCCurriculum for JC, b.ExtractCBADescriptor for CBAs). "
         "Per the 2026-07-28-biep-v3-ireland-full-coverage-v1 change. "
         "Triggers YEARLY (1st September 00:00 UTC) for the LC subset + JC subset "
@@ -173,15 +173,15 @@ def ireland_documents_ingested(context) -> dict[str, Any]:
     automation_condition=make_ireland_lc_yearly_automation() | make_ireland_jc_yearly_automation(),
 )
 def ireland_extractions(context) -> dict[str, Any]:
-    """Layer 2 — BAML extraction for all Ireland cohorts.
+    """Layer 2 — Pydantic v2 extraction for all Ireland cohorts.
 
-    For each cohort in the registry, invoke the registry's baml_function
+    For each cohort in the registry, invoke the registry's structured_function
     via the 4-path OCR ensemble (ensembled_extractor.py). All 4 paths
     land in per-path DuckLake tables; the RAGAS-voted_canonical row is
     committed to the cohort's primary DuckLake table.
     """
-    if not BAML_AVAILABLE:
-        context.log.warning("BAML not available; returning stub")
+    if not STRUCTURED_EXTRACTORS_AVAILABLE:
+        context.log.warning("Pydantic v2 not available; returning stub")
         return {"rows_extracted": 0, "ragas_scores": {}}
     if not ENSEMBLE_AVAILABLE:
         context.log.warning("EnsembledExtractor not available; returning stub")
@@ -194,13 +194,13 @@ def ireland_extractions(context) -> dict[str, Any]:
     ragas_scores: dict[str, float] = {}
     extractor = EnsembledExtractor()
     for row in subjects:
-        baml_fn_name = row.baml_function
+        structured_fn_name = row.structured_function
         # Strip the "b." prefix to get the function name
-        fn_name = baml_fn_name.removeprefix("b.")
+        fn_name = structured_fn_name.removeprefix("b.")
         fn = getattr(b, fn_name, None)
         if fn is None:
             context.log.warning(
-                "ireland_extractions: BAML function %r not found for subject %r",
+                "ireland_extractions: Pydantic v2 function %r not found for subject %r",
                 fn_name, row.subject_slug,
             )
             continue
@@ -210,7 +210,7 @@ def ireland_extractions(context) -> dict[str, Any]:
         try:
             result = extractor.extract(
                 pdf_path=row.source_url,  # the canonical source URL
-                baml_function=fn_name,
+                structured_function=fn_name,
                 jurisdiction="ireland",
                 scope="education",
                 subject=row.subject_slug,

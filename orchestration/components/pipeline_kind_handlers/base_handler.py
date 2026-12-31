@@ -55,7 +55,7 @@ class BasePipelineHandler(Protocol):
         """Generate the per-kind assets for this pipeline.
 
         Returns a list of Dagster AssetsDefinitions. The factory adds
-        these to the standard 5-stage asset graph (dlt, BAML, cocoindex,
+        these to the standard 5-stage asset graph (dlt, Pydantic v2, cocoindex,
         marimo, asset_checks).
         """
         raise NotImplementedError

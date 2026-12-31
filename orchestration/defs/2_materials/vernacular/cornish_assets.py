@@ -16,10 +16,10 @@ from orchestration.automation.biep_scheduling import (
 )
 
 try:
-    from baml_client import b
-    BAML_AVAILABLE = True
+    from schemas_src import extractors as b
+    STRUCTURED_EXTRACTORS_AVAILABLE = True
 except ImportError:
-    BAML_AVAILABLE = False
+    STRUCTURED_EXTRACTORS_AVAILABLE = False
     b = None  # type: ignore[assignment]
 
 logger = logging.getLogger(__name__)
@@ -56,13 +56,13 @@ def cornish_vernacular_documents_ingested(context) -> dict[str, Any]:
 @asset(
     group_name=CORNISH_EXTRACTION_GROUP,
     description=(
-        "Cornish (Kernewek) BAML extraction (Phase 14). "
+        "Cornish (Kernewek) Pydantic v2 extraction (Phase 14). "
         "Calls ``b.ExtractCornishSubjectSpec``."
     ),
     automation_condition=make_yearly_education_automation(),
 )
 def cornish_vernacular_extractions(context) -> dict[str, Any]:
-    if not BAML_AVAILABLE:
+    if not STRUCTURED_EXTRACTORS_AVAILABLE:
         return {"rows_extracted": 0}
     fn = getattr(b, "ExtractCornishSubjectSpec", None)
     rows_extracted = 0
@@ -77,7 +77,7 @@ def cornish_vernacular_extractions(context) -> dict[str, Any]:
             rows_extracted = 1 if spec is not None else 0
         except Exception as e:
             context.log.warning("ExtractCornishSubjectSpec soft-fail: %s", e)
-    return {"rows_extracted": rows_extracted, "baml_function": "ExtractCornishSubjectSpec"}
+    return {"rows_extracted": rows_extracted, "structured_function": "ExtractCornishSubjectSpec"}
 
 
 @asset(

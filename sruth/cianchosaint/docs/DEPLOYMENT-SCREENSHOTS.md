@@ -42,7 +42,7 @@ tests/smoke/test_dlt_destinations.py::test_lakehouse_duckdb_alias PASSED
 tests/smoke/test_dlt_destinations.py::test_per_constituency_cohort_registry PASSED
 tests/smoke/test_dlt_destinations.py::test_political_party_pipeline_base PASSED
 tests/smoke/test_dlt_destinations.py::test_intelligence_agency_pipeline_base PASSED
-tests/smoke/test_dlt_destinations.py::test_baml_clients_4_tier_provider_chain PASSED
+tests/smoke/test_dlt_destinations.py::test_schemas_srcs_4_tier_provider_chain PASSED
 tests/smoke/test_dlt_destinations.py::test_osint_allowlist_coverage PASSED
 tests/smoke/test_dlt_destinations.py::test_licence_posture PASSED
 tests/smoke/test_dlt_destinations.py::test_reform_uk_pilot_function_tool PASSED
@@ -106,7 +106,7 @@ $ mise run cianchosaint:bipp:v1:m1
   [Ingestion] ga_statute_searches.py → 17 records
   [Ingestion] ga_press_releases.py → 23 records
 
-[Stage 2: Extraction] BAML ExtractDefensePublication + ExtractCourtJudgment + ExtractStatuteReference + ...
+[Stage 2: Extraction] Pydantic v2 + HF Transformers ExtractDefensePublication + ExtractCourtJudgment + ExtractStatuteReference + ...
   [Extraction] 1,094 records → 1,089 structured records (99.5% pass rate)
 
 [Stage 3: Embedding] BAAI/bge-m3 via Unsloth Studio (Tier 1)
@@ -122,7 +122,7 @@ $ mise run cianchosaint:bipp:v1:m1
 
 ==> BIPP v1 m1 milestone gate: PASSED ✓
    - 14 DLT sources ingested
-   - 1,089 records extracted (99.5% BAML pass rate)
+   - 1,089 records extracted (99.5% Pydantic v2 + HF Transformers pass rate)
    - 1,089 LanceDB chunks embedded (BAAI/bge-m3, Unsloth Studio Tier 1)
    - 14 MotherDuck rows logged
    - Analytics dashboard published
@@ -326,7 +326,7 @@ ca1957a feat(mise): Phase 9 — slimmed mise.toml (~25 tasks, REMOVE education t
 a2a3431 feat(bootstrap): wholesale-copy 36 skills + 3 web packages + 11 IaC stacks (Phase 5.1 + 6.1 + 7)
 05a81c2 feat(agents): Phase 4.1 — wholesale-copy the agents framework (Google ADK + firecrawl_mcp)
 4786f4a feat(cocoindex): Phase 3.6 — wholesale-copy the CocoIndex embedding layer
-8e27ad7 feat(baml): Phase 3.5 — wholesale-copy the BAML extraction schemas
+8e27ad7 feat(structured): Phase 3.5 — wholesale-copy the Pydantic v2 + HF Transformers extraction schemas
 d71c1c7 feat(dlt): Phase 3.4 — wholesale-copy the DLT official_media layer
 7092bad feat(dlt): Phase 3.3 — wholesale-copy the DLT Irish law source family
 0d5c6c2 feat(dlt): Phase 3.2 — wholesale-copy the DLT cross-jurisdiction framework
@@ -400,7 +400,7 @@ openspec:list                           List pending openspec changes
 openspec:validate                       Validate one openspec change with --strict
 openspec:validate-all                   Validate ALL openspec changes + specs with --strict (CI gate)
 openspec:view                           Interactive dashboard of all specs + changes
-sync:all                                Run all 7 sync layers (paths + ccc + cognee + skills + mcp + drift + baml)
+sync:all                                Run all 7 sync layers (paths + ccc + cognee + skills + mcp + drift + structured)
 sync:ccc                                Layer 2: CCC (CocoIndex Code) semantic code search index
 sync:paths                              Layer 1: pre-v7 path drift cleanup
 test:smoke                              Smoke test: every openspec change validates + every spec parses

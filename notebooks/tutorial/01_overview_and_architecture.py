@@ -42,7 +42,7 @@ def _header(mo):
         ```mermaid
         flowchart LR
           S1["01 Overview"] --> S2["02 DLT Cache-First"]
-          S2 --> S3["03 LazyPDF + BAML"]
+          S2 --> S3["03 LazyPDF + Pydantic v2"]
           S3 --> S4["04 CocoIndex 1.4"]
           S4 --> S5["05 Hybrid RRF + Leabharlann"]
           S5 --> S6["06 ADK + oRPC Auto-MCP"]
@@ -59,7 +59,7 @@ def _workspace_selector(mo):
     layer_picker = mo.ui.dropdown(
         options={
             "Layer 1: Ingestion (dlt + DuckLake)": "ingestion",
-            "Layer 2: Extraction (LazyPDF + BAML)": "extraction",
+            "Layer 2: Extraction (LazyPDF + Pydantic v2)": "extraction",
             "Layer 3: Indexing (CocoIndex 1.4 + LanceDB)": "indexing",
             "Layer 4: Agents (Google ADK + oRPC MCP)": "agents",
             "Layer 5: Delivery (A2UI + Pangolin + HF Spaces)": "delivery",
@@ -76,7 +76,7 @@ def _layer_details(Path, layer_picker, mo):
     repo_root = Path(__file__).resolve().parents[2]
     layer_map = {
         "ingestion": ("dlt_sources/", "Cache-first DLT pipelines writing into DuckDB/DuckLake."),
-        "extraction": ("baml_src/", "Type-safe BAML schemas + LazyPDF layout chunking."),
+        "extraction": ("schemas_src/", "Type-safe Pydantic v2 schemas + LazyPDF layout chunking."),
         "indexing": ("cocoindex_flows/", "CocoIndex 1.4 incremental live flows + LanceDB FTS/vector."),
         "agents": ("agents/", "Google ADK specialist fleet + oRPC auto-MCP tools."),
         "delivery": (".github/workflows/spaces-sync.yml", "A2UI surfaces, Pangolin zero-trust, and HF Spaces CI/CD."),

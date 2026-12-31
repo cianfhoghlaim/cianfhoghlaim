@@ -7,8 +7,8 @@ cianfhoghlaim Dagster assets. It:
   scraping, Firecrawl only for pre-research and anti-bot pages)
 - guards every paid call with the global :class:`~sruth_browser.CreditBudget`
 - returns plain dataclasses (``ResearchSiteMap``, ``BulkScrapeResult``,
-  ``UiIndicator``) that map 1:1 to the BAML classes in
-  ``baml_src/author_archive.baml``
+  ``UiIndicator``) that map 1:1 to the Pydantic v2 models in
+  ``schemas_src/types.py``
 - never raises :class:`~sruth_browser.BudgetExhaustedError` to the
   caller; instead it falls back to a free backend
 
@@ -57,7 +57,7 @@ logger = structlog.get_logger()
 
 @dataclass
 class ResearchSiteMap:
-    """Structured pre-research record. Mirrors the BAML class.
+    """Structured pre-research record. Mirrors the Pydantic v2 schema class.
 
     This is the type stored in the ``official_media.research_sitemap`` table
     by the Dagster asset.
@@ -88,7 +88,7 @@ class ResearchSiteMap:
     ) -> ResearchSiteMap:
         """Build a ResearchSiteMap from a router-level ResearchResult.
 
-        The BAML ``SummarizeSite`` function is expected to run downstream
+        The structured ``SummarizeSite`` extractor is expected to run downstream
         to fill in ``site_structure_summary``, ``primary_content_types``,
         ``recommended_schema``. This constructor just transcribes what
         the router already knows.
@@ -135,7 +135,7 @@ class BulkScrapeResult:
 
 @dataclass
 class UiIndicator:
-    """Mirrors the BAML ``UiIndicator`` class."""
+    """Mirrors the Pydantic v2 ``UiIndicator`` class."""
 
     has_ui: bool
     ui_type: str | None = None
@@ -152,7 +152,7 @@ class ScrapeStrategist:
 
     Wraps :class:`BackendRouter` and adds:
     - credit-budget-aware routing
-    - typed return values that match the BAML schema
+    - typed return values that match the Pydantic v2 schema
     - a thin convenience API for the Dagster assets
     """
 

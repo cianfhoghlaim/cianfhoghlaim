@@ -58,7 +58,7 @@ python -m dlt_sources.cianchosaint._cross.per_constituency_cohort_registry
 - `ccc` — for semantic code search across the new DLT sources
 - `openspec` — for the spec change workflow
 - `motherduck` — for the storage layer (uses `md:cianchosaint`)
-- `baml` — for the BAML extraction schemas (referenced by the cohort registry's `get_extraction_function()`)
+- `structured-output` — for the Pydantic v2 + HF Transformers extraction schemas (referenced by the cohort registry's `get_extraction_function()`)
 - `cocoindex` — for the CocoIndex v1 App pattern
 
 <!-- generated: 2026-08-23; do not hand-edit -->

@@ -22,12 +22,12 @@ from dagster import (
     asset,
 )
 
-# Lazy imports of the BAML client + CocoIndex v1 App
+# Lazy imports of the Pydantic v2 client + CocoIndex v1 App
 try:
-    from baml_client import b
-    BAML_AVAILABLE = True
+    from schemas_src import extractors as b
+    STRUCTURED_EXTRACTORS_AVAILABLE = True
 except ImportError:
-    BAML_AVAILABLE = False
+    STRUCTURED_EXTRACTORS_AVAILABLE = False
     b = None
 
 try:
@@ -51,15 +51,15 @@ daily_partitions = DailyPartitionsDefinition(start_date="2026-07-02")
 )
 def root_key_competencies_extracted(context) -> dict[str, Any]:
     """Extract the 5 NCCA Key Competencies (Information Processing, Communicating, Working with Others, Personal Effectiveness, Critical & Creative Thinking)."""
-    if not BAML_AVAILABLE:
-        context.log.warning("BAML not available; returning stub")
+    if not STRUCTURED_EXTRACTORS_AVAILABLE:
+        context.log.warning("Pydantic v2 not available; returning stub")
         return {"competencies": [], "language": "en"}
 
     pdf_path = "cianfhoghlaim/leaving_certificate/key-competencies-in-senior-cycle_en.pdf"
     with open(pdf_path, "rb") as f:
         pdf_bytes = f.read()
 
-    # The BAML function operates on text (the Dagster asset feeds the PDF bytes
+    # The Pydantic v2 function operates on text (the Dagster asset feeds the PDF bytes
     # through a PDF text extractor; for now we pass a placeholder)
     pdf_text = pdf_bytes.decode("utf-8", errors="replace")  # placeholder
 
@@ -78,8 +78,8 @@ def root_key_competencies_extracted(context) -> dict[str, Any]:
     description="Extract the online learning pedagogy from the-potential-of-online-learning-environments_en.pdf",
 )
 def root_online_learning_extracted(context) -> dict[str, Any]:
-    if not BAML_AVAILABLE:
-        context.log.warning("BAML not available; returning stub")
+    if not STRUCTURED_EXTRACTORS_AVAILABLE:
+        context.log.warning("Pydantic v2 not available; returning stub")
         return {"pedagogy": None, "language": "en"}
 
     pdf_path = "cianfhoghlaim/leaving_certificate/the-potential-of-online-learning-environments_en.pdf"
@@ -101,7 +101,7 @@ def root_online_learning_extracted(context) -> dict[str, Any]:
     description="Extract the certification + reporting guidance from the-potential-of-technology-to-support-online-certification-and-reporting.pdf",
 )
 def root_certification_extracted(context) -> dict[str, Any]:
-    if not BAML_AVAILABLE:
+    if not STRUCTURED_EXTRACTORS_AVAILABLE:
         return {"guidance": None, "language": "en"}
 
     pdf_path = "cianfhoghlaim/leaving_certificate/the-potential-of-technology-to-support-online-certification-and-reporting.pdf"
@@ -123,7 +123,7 @@ def root_certification_extracted(context) -> dict[str, Any]:
     description="Extract the Chief Examiner commentary from scr-advisory-report_en.pdf",
 )
 def root_scr_advisory_extracted(context) -> dict[str, Any]:
-    if not BAML_AVAILABLE:
+    if not STRUCTURED_EXTRACTORS_AVAILABLE:
         return {"commentary": None, "language": "en"}
 
     pdf_path = "cianfhoghlaim/leaving_certificate/scr-advisory-report_en.pdf"
@@ -145,7 +145,7 @@ def root_scr_advisory_extracted(context) -> dict[str, Any]:
     description="Extract the Senior Cycle L1 + L2 Programme Statement from SC-L1-L2-Programme-Statement.pdf",
 )
 def root_programme_statement_extracted(context) -> dict[str, Any]:
-    if not BAML_AVAILABLE:
+    if not STRUCTURED_EXTRACTORS_AVAILABLE:
         return {"statement": None, "language": "en"}
 
     pdf_path = "cianfhoghlaim/leaving_certificate/SC-L1-L2-Programme-Statement.pdf"

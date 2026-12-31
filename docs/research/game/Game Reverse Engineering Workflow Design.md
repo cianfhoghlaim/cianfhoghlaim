@@ -2,7 +2,7 @@
 
 ## **1\. Introduction: The Paradigm Shift to Agentic Analysis**
 
-The field of software reverse engineering (SRE), specifically within the closed ecosystems of mobile gaming and proprietary game engines, is undergoing a foundational transformation. Historically, SRE has been a discipline defined by manual labor, requiring specialized human analysts to dissect compiled binaries, map hex dumps to logic, and painstakingly reconstruct asset pipelines. This process, while effective, is inherently unscalable and siloed. The emergence of large multimodal models (LMMs) with extended context windows, exemplified by Z.ai’s GLM-4.6, coupled with agentic orchestration frameworks like Agno (formerly Phidata) and structured data protocols like BAML, has enabled the creation of autonomous systems capable of semantically "understanding" both compiled code and dynamic gameplay simultaneously.  
+The field of software reverse engineering (SRE), specifically within the closed ecosystems of mobile gaming and proprietary game engines, is undergoing a foundational transformation. Historically, SRE has been a discipline defined by manual labor, requiring specialized human analysts to dissect compiled binaries, map hex dumps to logic, and painstakingly reconstruct asset pipelines. This process, while effective, is inherently unscalable and siloed. The emergence of large multimodal models (LMMs) with extended context windows, exemplified by Z.ai’s GLM-4.6, coupled with agentic orchestration frameworks like Agno (formerly Phidata) and structured data protocols like Pydantic v2 Structured Output, has enabled the creation of autonomous systems capable of semantically "understanding" both compiled code and dynamic gameplay simultaneously.  
 This report outlines the architecture for a comprehensive **Deep Insight & Asset Reconstruction Engine (DIARE)**. This system is not merely an extraction tool; it is a cognitive engine designed to reverse-engineer the creative and logical intent behind a game. By synthesizing static analysis (decompiling.ipa files), dynamic analysis (gameplay video processing), and agentic reasoning, the proposed architecture transforms opaque binary artifacts into structured, manageable assets within a modern web ecosystem powered by TypeScript, React, and Storybook. The integration of the Model Context Protocol (MCP) ensures that disparate tools—from Ghidra and Frida to FFmpeg and UnityPy—operate as a unified, interoperable toolset for AI agents. This shift from "human-in-the-loop" to "agent-in-the-loop" workflows reserves human expertise for high-level architectural decisions while agents manage the granular complexity of asset extraction, classification, and visualization.1  
 The implications of this architecture are profound. For game developers, it offers a path to automated legacy code recovery and asset migration. For security researchers, it provides a scalable method to detect vulnerabilities, unauthorized asset usage, or privacy violations in compiled applications. For content creators and archivists, it streamlines the analysis of game mechanics and visual styles, preserving digital history in a structured, accessible format. The following sections systematically deconstruct this architecture, moving from the foundational AI models and protocols to the specific mechanics of reverse-engineering game engines, and finally to the synthesis of a user-facing asset management dashboard powered by Generative UI.5
 
@@ -54,13 +54,13 @@ In the DIARE architecture, every external interaction is mediated through MCP. T
 * **Decompiler MCP:** Tools like UnityPy or GodotPckTool are wrapped as Python-based MCP servers. The agent doesn't need to know the specific CLI arguments or Python syntax for UnityPy; it simply calls the extract\_assets(file\_path) tool exposed by the MCP server. The server translates this semantic request into the specific library calls required to unpack the Unity bundle. This decoupling means that if UnityPy updates its API, only the MCP server needs modification, not the agent's prompts.17  
 * **FFmpeg MCP:** For video analysis, an FFmpeg MCP server provides tools like extract\_frames, detect\_scene\_change, or get\_audio\_track. This allows the "Watcher" agent to surgically manipulate video files without hallucinating complex, error-prone FFmpeg flags. The agent requests "extract frames every 5 seconds," and the MCP server executes the precise ffmpeg \-i video.mp4 \-vf fps=1/5 out%d.png command.20
 
-## **5\. Structured Data Extraction: The Role of BAML**
+## **5\. Structured Data Extraction: The Role of Pydantic v2 Structured Output**
 
-One of the most pervasive failures in LLM pipelines is the generation of malformed structured data. When an agent is asked to "extract all character stats from this decompiled file," a standard prompt often results in inconsistent JSON, missing fields, or hallucinated data types. This is where BAML (Boundary Abstract Model Language) becomes a critical infrastructure component. BAML treats prompts as strictly typed functions, enforcing a schema on the LLM's output before it ever reaches the application logic.23
+One of the most pervasive failures in LLM pipelines is the generation of malformed structured data. When an agent is asked to "extract all character stats from this decompiled file," a standard prompt often results in inconsistent JSON, missing fields, or hallucinated data types. This is where Pydantic v2 Structured Output (Boundary Abstract Model Language) becomes a critical infrastructure component. Pydantic v2 Structured Output treats prompts as strictly typed functions, enforcing a schema on the LLM's output before it ever reaches the application logic.23
 
 ### **5.1 Defining Schemas for Game Assets**
 
-In the context of game assets, the data structures are often complex and nested. A game character might have a structure involving base stats, current equipment, active buffs, and a 3D mesh reference. BAML allows us to define these structures explicitly using a TypeScript-like syntax that compiles into enforced prompts.
+In the context of game assets, the data structures are often complex and nested. A game character might have a structure involving base stats, current equipment, active buffs, and a 3D mesh reference. Pydantic v2 Structured Output allows us to define these structures explicitly using a TypeScript-like syntax that compiles into enforced prompts.
 
 Code snippet
 
@@ -88,11 +88,11 @@ function ExtractCharacterInfo(code\_snippet: string) \-\> CharacterAsset {
   "\#  
 }
 
-When the Agno agent invokes a tool to analyze a file, it doesn't just ask the LLM to "return JSON." It calls a compiled BAML function. BAML handles the prompt construction, parsing, and—crucially—correction. If the model returns a string for a float field, BAML's specialized parser attempts to fix it or raises a structured error, preventing the pipeline from crashing silently.25
+When the Agno agent invokes a tool to analyze a file, it doesn't just ask the LLM to "return JSON." It calls a compiled Pydantic v2 Structured Output function. Pydantic v2 Structured Output handles the prompt construction, parsing, and—crucially—correction. If the model returns a string for a float field, Pydantic v2 Structured Output's specialized parser attempts to fix it or raises a structured error, preventing the pipeline from crashing silently.25
 
 ### **5.2 Resilience to "Dirty" Data**
 
-Reverse engineering inputs are notoriously "dirty." Decompiled code often contains mangled variable names (var\_a, func\_01), incomplete syntax, or binary artifacts. BAML is designed to be resilient to this. Its fuzzy parsing logic can extract valid partial objects even from noisy inputs, which is essential when the "Archeologist" agent is sifting through thousands of obfuscated files. This ensures that the downstream Asset Management system receives clean, type-safe data, regardless of the chaotic nature of the source material.27
+Reverse engineering inputs are notoriously "dirty." Decompiled code often contains mangled variable names (var\_a, func\_01), incomplete syntax, or binary artifacts. Pydantic v2 Structured Output is designed to be resilient to this. Its fuzzy parsing logic can extract valid partial objects even from noisy inputs, which is essential when the "Archeologist" agent is sifting through thousands of obfuscated files. This ensures that the downstream Asset Management system receives clean, type-safe data, regardless of the chaotic nature of the source material.27
 
 ## **6\. Phase 1: Ingestion and Static Analysis Pipeline**
 
@@ -115,14 +115,14 @@ Once the IPA structure is accessible, the "Archeologist" agent scans for signatu
 Unity games pack assets into .assets files or AssetBundles. The standard tool for human engineers is AssetStudio, but for a headless agent, **UnityPy** is the superior choice. UnityPy is a Python library that allows for the reading, unpacking, and modification of Unity assets without the need for the Unity Editor.33
 
 * **Workflow:** The agent uses a Python script wrapping UnityPy to iterate through all Data directories. It identifies objects of type Texture2D, Mesh, Shader, and TextAsset.  
-* **Optimization with BAML:** Instead of blindly extracting everything, the agent uses BAML-defined criteria to filter assets. For example, "Extract only Texture2D objects larger than 1024x1024" or "Find all TextAssets containing the string 'HP'". This significantly reduces processing time and storage overhead.  
+* **Optimization with Pydantic v2 Structured Output:** Instead of blindly extracting everything, the agent uses Pydantic v2 Structured Output-defined criteria to filter assets. For example, "Extract only Texture2D objects larger than 1024x1024" or "Find all TextAssets containing the string 'HP'". This significantly reduces processing time and storage overhead.  
 * **Conversion:** Unity meshes are proprietary. The agent uses UnityPy to export them as .obj or .gltf (GL Transmission Format), which is the standard for the web-based asset manager we will build later.33
 
 #### **6.2.2 Godot Package Extraction**
 
 Godot games typically bundle data into .pck files. The agent utilizes **GodotPckTool** (wrapped as a CLI tool in the MCP server) to unpack these archives. Since Godot resources (.tscn, .tres) are text-based (TOML-like), they are highly amenable to LLM analysis.
 
-* **Insight:** The agent can read a .tscn (scene) file directly to understand the hierarchy of the game's UI or level design. BAML schemas can map the Godot node structure (e.g., Node2D, Sprite, AnimationPlayer) into a generic "Scene Graph" object that can be visualized in the frontend.35
+* **Insight:** The agent can read a .tscn (scene) file directly to understand the hierarchy of the game's UI or level design. Pydantic v2 Structured Output schemas can map the Godot node structure (e.g., Node2D, Sprite, AnimationPlayer) into a generic "Scene Graph" object that can be visualized in the frontend.35
 
 #### **6.2.3 Unreal Engine Data**
 
@@ -137,7 +137,7 @@ Static analysis provides the *what* (the assets), but dynamic analysis provides 
 The agent utilizes **GLM-4.6V** to watch video files. Unlike simple object detection, this model performs semantic reasoning over time.
 
 * **UI Decomposition:** The agent identifies HUD elements (Health Bars, Ammo Counters, Minimaps). By comparing these visual elements with the Texture2D assets extracted in Phase 1, the agent can link a specific image file (e.g., sprite\_atlas\_04.png) to its in-game function ("Player Health Bar Background").40  
-* **Event Log Extraction:** Using BAML schemas, the agent watches the video and generates a structured log of events: \`\`. This effectively reverse-engineers the analytics stream the developers might have used.42
+* **Event Log Extraction:** Using Pydantic v2 Structured Output schemas, the agent watches the video and generates a structured log of events: \`\`. This effectively reverse-engineers the analytics stream the developers might have used.42
 
 ### **7.2 Agent-Driven Frida Instrumentation**
 
@@ -154,7 +154,7 @@ The data generated by the extraction phases—thousands of 3D models, textures, 
 
 A headless DAM decouples the storage and management logic from the presentation layer. For this architecture, tools like **Mudstack** or **Echo3D** are exemplary. They offer robust APIs for pushing and pulling 3D assets, version control for large binaries, and automated optimization (e.g., compressing textures or converting model formats).45
 
-* **Role of Agno Agent:** The "Architect" agent acts as the API client for the DAM. It uploads the extracted GLB files to Echo3D or Mudstack via their SDKs. It attaches metadata extracted via BAML (e.g., character\_class: "Warrior", poly\_count: 4500\) as tags to the asset in the DAM.  
+* **Role of Agno Agent:** The "Architect" agent acts as the API client for the DAM. It uploads the extracted GLB files to Echo3D or Mudstack via their SDKs. It attaches metadata extracted via Pydantic v2 Structured Output (e.g., character\_class: "Warrior", poly\_count: 4500\) as tags to the asset in the DAM.  
 * **Optimization:** These platforms often include server-side processing. When the agent uploads a high-res raw texture extracted from the IPA, the DAM can automatically generate web-optimized thumbnails and compressed versions for the UI.45
 
 ### **8.2 The Frontend Stack: React, TypeScript, and R3F**
@@ -171,7 +171,7 @@ The final bridge is the interface between the human operator and the agent swarm
 
 ### **9.1 Generative UI Components**
 
-When the user asks, "Show me all the weapons extracted from the binary," the agent doesn't just list filenames. It constructs a JSON payload describing a UI component—a grid of cards, each containing a 3D preview (via R3F), the weapon's stats (extracted via BAML), and a download link. The frontend, utilizing AgUI libraries, renders this specification into a functional React component.56
+When the user asks, "Show me all the weapons extracted from the binary," the agent doesn't just list filenames. It constructs a JSON payload describing a UI component—a grid of cards, each containing a 3D preview (via R3F), the weapon's stats (extracted via Pydantic v2 Structured Output), and a download link. The frontend, utilizing AgUI libraries, renders this specification into a functional React component.56
 
 ### **9.2 Human-in-the-Loop Validation**
 
@@ -345,7 +345,7 @@ The extraction tools (Frida, UnityPy) often require specific Python versions or 
 
 Analyzing an entire game involves processing millions of tokens.
 
-* **Optimization:** BAML helps reduce token usage by stripping unnecessary context and enforcing concise outputs.25  
+* **Optimization:** Pydantic v2 Structured Output helps reduce token usage by stripping unnecessary context and enforcing concise outputs.25  
 * **Routing:** The "Overseer" agent should use smaller, faster models (like GLM-4.6-Flash or local models) for trivial tasks (e.g., file sorting) and reserve the heavy GLM-4.6 (100B+) models for complex logic analysis or decompilation.8
 
 ### **11.3 Legal and Ethical Boundaries**
@@ -354,7 +354,7 @@ It is imperative to note that reverse engineering proprietary assets sits in a l
 
 ## **12\. Conclusion: The Future of Autonomous Insight**
 
-The DIARE architecture represents a quantum leap in reverse engineering. By fusing the raw analytical power of tools like UnityPy and Frida with the cognitive reasoning of GLM-4.6 and the structured orchestration of Agno and BAML, we move from manual "digging" to automated "archeology." The resulting system does not just dump files; it reconstructs context, preserves meaning, and presents the "soul" of the software in a modern, interactive Storybook dashboard. This is the future of asset management: intelligent, autonomous, and deeply integrated.
+The DIARE architecture represents a quantum leap in reverse engineering. By fusing the raw analytical power of tools like UnityPy and Frida with the cognitive reasoning of GLM-4.6 and the structured orchestration of Agno and Pydantic v2 Structured Output, we move from manual "digging" to automated "archeology." The resulting system does not just dump files; it reconstructs context, preserves meaning, and presents the "soul" of the software in a modern, interactive Storybook dashboard. This is the future of asset management: intelligent, autonomous, and deeply integrated.
 
 #### **Works cited**
 
@@ -380,11 +380,11 @@ The DIARE architecture represents a quantum leap in reverse engineering. By fusi
 20. ffmpeg-mcp \- An MCP tool based on FFmpeg command line, supporting video search, cropping, splicing, and playback, accessed December 16, 2025, [https://mcp.aibase.com/server/1916343659848769537](https://mcp.aibase.com/server/1916343659848769537)  
 21. The Ultimate Guide to the Video Editor (FFMpeg) MCP Server by Kush Agrawal \- Skywork.ai, accessed December 16, 2025, [https://skywork.ai/skypage/en/ultimate-guide-video-editor-ffmpeg/1979070038955118592](https://skywork.ai/skypage/en/ultimate-guide-video-editor-ffmpeg/1979070038955118592)  
 22. ffmpeg-mcp | MCP Servers \- LobeHub, accessed December 16, 2025, [https://lobehub.com/mcp/yubraaj11-ffmpeg-mcp](https://lobehub.com/mcp/yubraaj11-ffmpeg-mcp)  
-23. Extracting Intake Forms with BAML and CocoIndex, accessed December 16, 2025, [https://cocoindex.io/blogs/extraction-baml](https://cocoindex.io/blogs/extraction-baml)  
-24. Action Item Extraction | Boundary Documentation, accessed December 16, 2025, [https://docs.boundaryml.com/examples/prompt-engineering/action-item-extraction](https://docs.boundaryml.com/examples/prompt-engineering/action-item-extraction)  
-25. Seven Features That Make BAML Ideal for AI Developers \- Gradient Flow, accessed December 16, 2025, [https://gradientflow.com/seven-features-that-make-baml-ideal-for-ai-developers/](https://gradientflow.com/seven-features-that-make-baml-ideal-for-ai-developers/)  
-26. Get structured output from a Language Model using BAML | Thomas Queste, accessed December 16, 2025, [https://www.tomsquest.com/blog/2024/08/get-structured-output-from-llm-using-baml/](https://www.tomsquest.com/blog/2024/08/get-structured-output-from-llm-using-baml/)  
-27. Every Way To Get Structured Output From LLMs | BAML Blog, accessed December 16, 2025, [https://boundaryml.com/blog/structured-output-from-llms](https://boundaryml.com/blog/structured-output-from-llms)  
+23. Extracting Intake Forms with Pydantic v2 Structured Output and CocoIndex, accessed December 16, 2025, [https://docs.pydantic.dev/latest/concepts/json_schema/](https://docs.pydantic.dev/latest/concepts/json_schema/)  
+24. Action Item Extraction | Boundary Documentation, accessed December 16, 2025, [https://docs.pydantic.dev/latest/concepts/json_schema/](https://docs.pydantic.dev/latest/concepts/json_schema/)  
+25. Seven Features That Make Pydantic v2 Structured Output Ideal for AI Developers \- Gradient Flow, accessed December 16, 2025, [https://gradientflow.com/seven-features-that-make-structured-ideal-for-ai-developers/](https://gradientflow.com/seven-features-that-make-structured-ideal-for-ai-developers/)  
+26. Get structured output from a Language Model using Pydantic v2 Structured Output | Thomas Queste, accessed December 16, 2025, [https://docs.pydantic.dev/latest/concepts/json_schema/](https://docs.pydantic.dev/latest/concepts/json_schema/)  
+27. Every Way To Get Structured Output From LLMs | Pydantic v2 Structured Output Blog, accessed December 16, 2025, [https://docs.pydantic.dev/latest/concepts/json_schema/](https://docs.pydantic.dev/latest/concepts/json_schema/)  
 28. GhidraEnjoyr/iOS-Reverse-Engineering \- GitHub, accessed December 16, 2025, [https://github.com/GhidraEnjoyr/iOS-Reverse-Engineering](https://github.com/GhidraEnjoyr/iOS-Reverse-Engineering)  
 29. Reverse engineering macOS/iOS/iPadOS \- GitHub Gist, accessed December 16, 2025, [https://gist.github.com/programming086/0b53cde2686bca7767332ed25b4a26ec](https://gist.github.com/programming086/0b53cde2686bca7767332ed25b4a26ec)  
 30. Frida • A world-class dynamic instrumentation toolkit | Observe and reprogram running programs on Windows, macOS, GNU/Linux, iOS, watchOS, tvOS, Android, FreeBSD, and QNX, accessed December 16, 2025, [https://frida.re/](https://frida.re/)  

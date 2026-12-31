@@ -10,7 +10,7 @@ BIEP v2 4-path OCR ensemble on per-module PDF handbooks
 Reference surfaces:
 dlt_sources/.../tertiary/uog/module_handbooks.py + 
 cocoindex_flows/.../module_handbook_flow.py + 
-the 4 BAML functions in module_handbook.baml
+the 4 Pydantic v2 functions in module_handbook.py
 
 Run with:
     uv run marimo edit notebooks/_shared/tertiary/walkthroughs/02_handbooks_ocr.py
@@ -35,14 +35,14 @@ def _intro() -> None:
         This notebook walks through **BIEP v2 4-path OCR ensemble on per-module PDF handbooks** — what it is, how it works, where the docs live, and how to query the live DuckLake data.
 
         ## Reference surfaces
-\n        - dlt_sources/.../tertiary/uog/module_handbooks.py\n        - cocoindex_flows/.../module_handbook_flow.py\n        - the 4 BAML functions in module_handbook.baml
+\n        - dlt_sources/.../tertiary/uog/module_handbooks.py\n        - cocoindex_flows/.../module_handbook_flow.py\n        - the 4 Pydantic v2 functions in module_handbook.py
 
         See:
         - `openspec/changes/2026-09-23-uog-tertiary-real-data-upgrade-v1/specs/`
         - `openspec/changes/2026-09-23-consolidate-uog-tertiary-pipeline-v1/specs/cianfhoghlaim-tertiary-pipeline/spec.md`
         - `notebooks/_shared/tertiary/students_union_adk_case_studies.py`
         - `.agents/skills/uoa-tertiary-pipeline/SKILL.md`
-        - `baml_src/british_isles/ireland/tertiary/university_extraction.baml`
+        - `schemas_src/british_isles/ireland/tertiary/university_extraction.py`
         """
     )
     return

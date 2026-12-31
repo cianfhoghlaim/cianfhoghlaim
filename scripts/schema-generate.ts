@@ -344,7 +344,7 @@ async function main(): Promise<void> {
         "  --root <path>      Path to the leaving_certificate/ directory",
         "                     (default: <repo-root>/leaving_certificate)",
         "  --offline          Skip DuckDB entirely; use the static BIEP v1 schema",
-        "                     (from BAML + lib/bi-ep.ts)",
+        "                     (from Pydantic v2 + lib/bi-ep.ts)",
         "  --local-db <path>  Introspect a local .duckdb file instead of MotherDuck",
         "                     (default: data/oideachais.duckdb if it exists)",
         "  --help, -h         Show this help",

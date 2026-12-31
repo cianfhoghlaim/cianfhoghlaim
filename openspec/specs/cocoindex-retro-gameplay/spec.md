@@ -6,7 +6,7 @@
 patterns** (not the literal assets) of retro educational games so the
 Tuatha British Isles MMO designers can riff on them. The pipeline
 captures a screenshot via libretro, segments it via SAM3, extracts a
-typed design pattern via BAML, and stores it in a CocoIndex-mounted
+typed design pattern via Pydantic v2 Structured Output, and stores it in a CocoIndex-mounted
 LanceDB table for the marimo dashboard to browse.
 
 Per the 2026-10-03-cocoindex-retro-gameplay-v1 saga change (Plan 3 of
@@ -51,10 +51,10 @@ Save states MUST be loaded via `ludusavi`.
 - **THEN** ≥1 row is produced with `scene_type = "title"` and the PNG stored at `stedding/ingest_queue/retro/nes/number_munchers/title.png`
 - **AND** the row's `sha256` matches the PNG file's actual SHA-256
 
-### Requirement: Typed design pattern extraction via BAML
+### Requirement: Typed design pattern extraction via Pydantic v2 Structured Output
 
-The system MUST provide an `ExtractGameplayPattern` BAML function (in
-`baml_src/media/extract_design_pattern.baml`) that takes a single
+The system MUST provide an `ExtractGameplayPattern` Pydantic v2 Structured Output function (in
+`schemas_src/media/extract_design_pattern.py`) that takes a single
 screenshot + the surrounding session log and returns a typed
 `RetroGameplayPattern` record with:
 - `game_id` + `platform` (the source)
@@ -65,7 +65,7 @@ screenshot + the surrounding session log and returns a typed
 - `source` (`RetroPatternSource`: platform + game_id + rom_sha256 + screenshot_sha256 + save_state_path + macro_script)
 - `ingested_at` (ISO 8601 timestamp)
 
-The function MUST be called via the canonical `baml_client.baml_client.sync_client.b.ExtractGameplayPattern(...)` path.
+The function MUST be called via the canonical `schemas_src.schemas_src.sync_client.b.ExtractGameplayPattern(...)` path.
 
 #### Scenario: Hades boon extracted from screenshot
 - **GIVEN** a screenshot of a Hades boon selection screen at `stedding/ingest_queue/retro/switch/hades/boon_zeus_lightning.png`

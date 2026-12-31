@@ -137,10 +137,23 @@ export default {
     const subdomainRoutes: Record<string, string> = {
       "cianchosaint.cianfhoghlaim.ie": "/cianchosaint",
       "ciandlithe.cianfhoghlaim.ie": "/ciandlithe",
-      "ciancheiltis.cianfhoghlaim.ie": "/ciancheiltis",
+      "ciancheiltis.cianfhoghlaim.ie": "/cianfhoghlaim?tab=languages",
+      "bonneagar.cianfhoghlaim.ie": "/bonneagar",
     };
     if (pathname === "/" && host in subdomainRoutes) {
       return Response.redirect(new URL(subdomainRoutes[host] ?? "/", url.origin).toString(), 302);
+    }
+
+    // -0.5. Hard Zone-B block on /policing-pdfs (with or without trailing slash)
+    if (pathname === "/policing-pdfs" || pathname.startsWith("/policing-pdfs/")) {
+      recordTelemetry(env, "/policing-pdfs", 403, "zone_b_blocked");
+      return Response.json(
+        {
+          error: "zone_b_airgapped",
+          message: "Zone-B policing corpus is never deployed to the public Cloudflare edge.",
+        },
+        { status: 403, headers: withEdgeCors({ "Cache-Control": "no-store" }) },
+      );
     }
 
     // 0. CORS preflight for public edge endpoints, Frozen DuckLake Parquet & byte-range PDF streaming
@@ -430,6 +443,143 @@ export default {
         }
       }
 
+      // 2.45. Public Stateless Edge AG-UI 1.0 SSE Demo Runner (Zero-Cost V8 Isolate)
+      if (pathname === "/api/edge/agui/demo-run" && request.method === "POST") {
+        let reqBody: { prompt?: string; threadId?: string; agentId?: string } = {};
+        try {
+          reqBody = (await request.json()) as typeof reqBody;
+        } catch {
+          reqBody = {};
+        }
+        const prompt = (reqBody.prompt ?? "").trim();
+        const threadId = reqBody.threadId ?? `edge-${Date.now()}`;
+        const runId = `run-${Date.now()}`;
+        const lower = prompt.toLowerCase();
+        const events: Array<Record<string, unknown>> = [
+          { type: "RUN_STARTED", threadId, runId, provider: "cloudflare-edge-v8-isolate" },
+          { type: "THINKING_START", threadId, runId },
+          {
+            type: "THINKING_TEXT_MESSAGE_CONTENT",
+            threadId,
+            runId,
+            delta:
+              lower.includes("schema") || lower.includes("pydantic") || lower.includes("extractor")
+                ? "Detected structured-schema query. Resolving schemas_src index (901 Pydantic v2 models, 452 StrEnums, 556 @structured_extractor callables)."
+                : lower.includes("election") || lower.includes("2027")
+                  ? "Detected May 2027 electoral query. Routing to Liverpool 64-ward and NI 18-constituency OGL v3.0 edge snapshots."
+                  : "Routing prompt through stateless Cloudflare Edge V8 isolate (zero vault egress, $0 LLM cost).",
+          },
+          { type: "THINKING_END", threadId, runId },
+          { type: "TEXT_MESSAGE_START", threadId, runId, messageId: `msg-${runId}` },
+          {
+            type: "TEXT_MESSAGE_CONTENT",
+            threadId,
+            runId,
+            messageId: `msg-${runId}`,
+            delta:
+              lower.includes("schema") || lower.includes("pydantic") || lower.includes("extractor")
+                ? "All structured contracts run natively on **Pydantic v2 (`schemas_src/`)**, **`google-genai` `response_schema`**, and **Transformers.js 4.4 (`@cianfhoghlaim/structured-output`)**. Open `/structured-lab` to run thinking-aware JSON Schema extraction in your browser, or browse `/repo?path=schemas_src`."
+                : lower.includes("election") || lower.includes("2027")
+                  ? "Explore the **May 2027 Liverpool & Northern Ireland Electoral Atlas** at `/elections` (or `/cianchosaint?tab=elections`) with live V8 PR-STV and FPTP seat simulation."
+                  : "Connected to **demo.cianfhoghlaim.ie Edge AG-UI 1.0** (`$0/mo` public mode). Ask about **schemas**, **May 2027 elections**, **syllabus provenance**, or switch to **Browser WebGPU (Transformers.js 4.4)** mode inside this dock.",
+          },
+          { type: "TEXT_MESSAGE_END", threadId, runId, messageId: `msg-${runId}` },
+          { type: "RUN_FINISHED", threadId, runId, provider: "cloudflare-edge-v8-isolate" },
+        ];
+        const sse = events.map((ev) => `data: ${JSON.stringify(ev)}\n\n`).join("");
+        recordTelemetry(env, "/api/edge/agui/demo-run", 200, "v8_agui_sse");
+        return new Response(sse, {
+          status: 200,
+          headers: withEdgeCors({
+            "Content-Type": "text/event-stream; charset=utf-8",
+            "Cache-Control": "no-store",
+            "X-Edge-Source": "v8-agui-demo",
+          }),
+        });
+      }
+
+      // 2.46. Public Structured Schemas Registry (`schemas_src/` introspection)
+      if (pathname === "/api/edge/schemas" || pathname.startsWith("/api/edge/schemas/")) {
+        const idxRes = await env.ASSETS.fetch(new Request(new URL("/edge-snapshots/structured-schemas-index.v1.json", url.origin)));
+        if (idxRes.ok) {
+          const payload = (await idxRes.json()) as {
+            counts: Record<string, number>;
+            models: Array<Record<string, unknown>>;
+            enums: Array<Record<string, unknown>>;
+            extractors: Array<Record<string, unknown>>;
+          };
+          if (pathname.startsWith("/api/edge/schemas/")) {
+            const sym = decodeURIComponent(pathname.slice("/api/edge/schemas/".length));
+            const match =
+              payload.models.find((m) => String(m.name) === sym) ??
+              payload.enums.find((e) => String(e.name) === sym) ??
+              payload.extractors.find((x) => String(x.name) === sym);
+            if (!match) {
+              return Response.json({ ok: false, error: "schema_not_found", symbol: sym }, { status: 404, headers: withEdgeCors() });
+            }
+            return Response.json({ ok: true, item: match }, { headers: withEdgeCors(jsonHeaders) });
+          }
+          const q = (url.searchParams.get("q") ?? "").trim().toLowerCase();
+          const kind = (url.searchParams.get("kind") ?? "all").trim().toLowerCase();
+          const filter = (arr: Array<Record<string, unknown>>) =>
+            q ? arr.filter((r) => String(r.name ?? "").toLowerCase().includes(q)) : arr;
+          const models = kind === "all" || kind === "model" ? filter(payload.models).slice(0, 60) : [];
+          const enums = kind === "all" || kind === "enum" ? filter(payload.enums).slice(0, 40) : [];
+          const extractors = kind === "all" || kind === "extractor" ? filter(payload.extractors).slice(0, 60) : [];
+          return Response.json(
+            { ok: true, counts: payload.counts, models, enums, extractors },
+            { headers: withEdgeCors(jsonHeaders) },
+          );
+        }
+      }
+
+      // 2.48. Same-origin zero-PII browser telemetry sink (Logfire proxy pattern — no client tokens!)
+      if (pathname === "/api/edge/telemetry" && request.method === "POST") {
+        let body: Record<string, unknown> = {};
+        try {
+          body = (await request.json()) as Record<string, unknown>;
+        } catch {
+          return Response.json({ ok: false, error: "invalid_json" }, { status: 400, headers: withEdgeCors() });
+        }
+        const event = {
+          ts: new Date().toISOString(),
+          source: "browser-webgpu",
+          schema: String(body.schema ?? "").slice(0, 120),
+          model_id: String(body.model_id ?? "").slice(0, 120),
+          backend: String(body.backend ?? "unknown").slice(0, 24),
+          ttft_ms: Math.max(0, Math.min(Number(body.ttft_ms ?? 0) || 0, 120000)),
+          total_ms: Math.max(0, Math.min(Number(body.total_ms ?? 0) || 0, 300000)),
+          validation_ok: Boolean(body.validation_ok),
+        };
+        console.info(JSON.stringify({ logfire_event: "structured.browser_extract", ...event }));
+        return Response.json({ ok: true, accepted: true }, { status: 202, headers: withEdgeCors() });
+      }
+
+      // 2.47. Public 8-Jurisdiction 5-Tile Syllabus Provenance (/provenance zero-404 fix!)
+      if (pathname === "/api/provenance/catalog" || pathname.startsWith("/api/provenance/syllabus/")) {
+        const provRes = await env.ASSETS.fetch(new Request(new URL("/edge-snapshots/syllabus-provenance.v1.json", url.origin)));
+        if (provRes.ok) {
+          const prov = (await provRes.json()) as {
+            catalog: Record<string, unknown>;
+            bundles: Record<string, unknown>;
+          };
+          if (pathname === "/api/provenance/catalog") {
+            return Response.json(prov.catalog, { headers: withEdgeCors(jsonHeaders) });
+          }
+          const subj = decodeURIComponent(pathname.slice("/api/provenance/syllabus/".length));
+          const sub = (url.searchParams.get("subnation") ?? "ie").toLowerCase();
+          const qual = (url.searchParams.get("qualification") ?? "leaving_certificate").toLowerCase();
+          const exact = prov.bundles[`${sub}:${qual}:${subj}`];
+          const fallback =
+            exact ??
+            Object.entries(prov.bundles).find(([k]) => k.endsWith(`:${subj}`))?.[1] ??
+            Object.values(prov.bundles)[0];
+          if (fallback) {
+            return Response.json(fallback, { headers: withEdgeCors(jsonHeaders) });
+          }
+        }
+      }
+
       // Hard-block Zone-B private vault & mutating endpoints at the edge
       if (
         request.method !== "GET" ||
@@ -437,6 +587,7 @@ export default {
         pathname.includes("/photos") ||
         pathname.includes("/ulster-geospatial") ||
         pathname.includes("/ciandlithe/cases") ||
+        pathname.includes("/policing-pdfs") ||
         pathname.includes("/ciandlithe/case-detail") ||
         pathname.startsWith("/api/hitl/") ||
         pathname.startsWith("/api/ipad-exams/")

@@ -62,7 +62,7 @@ The script:
 1. Installs `uv` if not already installed
 2. Runs `make install` (= `uv sync --all-extras`)
 3. Copies `.env.example` → `.env` if missing
-4. Runs `make baml` (= `baml-cli generate` + `baml-cli test`)
+4. Runs `make structured` (= `python -m schemas_src.cli check` + `schemas_src.cli test`)
 5. Runs `make verify` (the 8-tick verify gate)
 6. Prints the next-steps instructions
 

@@ -10,7 +10,7 @@ Steps:
 1. Check Docker is running
 2. Bring up the lakehouse stack (Garage + Lakekeeper + Lance + Postgres + DuckLake)
 3. Smoke-test the 13 lakehouse services
-4. Run `baml-cli generate` to compile the BAML client
+4. Run `mise run schemas:generate` to generate JSON Schema & Zod v4 contracts
 5. Run `seed_registry()` to populate the 428-cohort British Isles registry
 6. Create the `cianhoghlaim` Lance namespace in Lakekeeper
 7. Validate the 4 openspec changes (`2026-08-13-biep-v3-systematic-download-ireland-england-v1`
@@ -89,21 +89,21 @@ def _step_lakehouse_smoke() -> bool:
         return False
 
 
-def _step_baml_codegen() -> bool:
-    """Run `baml-cli generate` to compile the BAML client."""
-    logger.info("Running BAML codegen (baml-cli generate)...")
+def _step_schema_codegen() -> bool:
+    """Run `mise run schemas:generate` to generate JSON Schema & Zod v4 contracts."""
+    logger.info("Running schema codegen (mise run schemas:generate)...")
     try:
         result = subprocess.run(
-            ["mise", "run", "baml:generate"],
+            ["mise", "run", "schemas:generate"],
             capture_output=True, text=True, timeout=180,
         )
         if result.returncode != 0:
-            logger.error("BAML codegen failed: %s", result.stderr[-1000:])
+            logger.error("Schema codegen failed: %s", result.stderr[-1000:])
             return False
-        logger.info("BAML codegen succeeded.")
+        logger.info("Schema codegen succeeded.")
         return True
     except Exception as exc:
-        logger.error("BAML codegen raised: %s", exc)
+        logger.error("Schema codegen raised: %s", exc)
         return False
 
 
@@ -192,7 +192,7 @@ def main() -> int:
         ("1. Docker check", _step_docker_check),
         ("2. Lakehouse stack up", _step_lakehouse_up),
         ("3. Lakehouse smoke test", _step_lakehouse_smoke),
-        ("4. BAML codegen", _step_baml_codegen),
+        ("4. Schema codegen", _step_schema_codegen),
         ("5. Registry seed (428+ rows)", _step_seed_registry),
         ("6. Create cianfhoghlaim Lance namespace", _step_create_lance_namespace),
         ("7. Validate 4 openspec changes", _step_validate_openspec),

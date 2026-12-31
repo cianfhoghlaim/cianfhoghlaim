@@ -1,7 +1,6 @@
 """Shared domain services for the Cianfhoghlaim agent fleet (`agents.services`)."""
 from __future__ import annotations
 
-from .baml_pipeline import HAS_BAML_CLIENT, EnhancedBAMLExtractionPipeline
 from .gateway import (
     GatewayConfig,
     gateway_config,
@@ -26,6 +25,10 @@ from .image_generation import (
     ImageSize,
     generate_artwork,
 )
+from .structured_extraction_pipeline import (
+    HAS_STRUCTURED_EXTRACTORS,
+    EnhancedStructuredExtractionPipeline,
+)
 from .translation import (
     CelticLanguage,
     CelticTranslator,
@@ -44,7 +47,7 @@ from .vision import (
 )
 
 __all__ = [
-    "HAS_BAML_CLIENT",
+    "HAS_STRUCTURED_EXTRACTORS",
     "ApprovalContext",
     "ArtStyle",
     "ArtworkAnalysis",
@@ -52,7 +55,7 @@ __all__ = [
     "CelticLanguage",
     "CelticTranslator",
     "CurriculumTranslationPipeline",
-    "EnhancedBAMLExtractionPipeline",
+    "EnhancedStructuredExtractionPipeline",
     "ExamAnswer",
     "GatewayConfig",
     "GeneratedImage",

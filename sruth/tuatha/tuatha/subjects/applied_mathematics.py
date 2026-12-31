@@ -1,7 +1,7 @@
 """tuatha.subjects.applied_mathematics — the Applied Mathematics ADK agent.
 
 One of 8 NCCA subject agents. Mirrors the Mathematics agent
-pattern. BAML prefix: AppM.
+pattern. Pydantic v2 prefix: AppM.
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ _wire = build_wire(
     ncca_subject="applied_mathematics",
     module_slug="appm",
     display_name="Applied Mathematics",
-    baml_prefix="AppM",
+    schema_prefix="AppM",
     langfuse_trace_name="agent.applied_mathematics.<verb>",
     cognee_dataset="cianfhoghlaim_lc_applied_mathematics",
     letta_agent_id="cianfhoghlaim-applied-mathematics-agent",
@@ -29,7 +29,7 @@ config = TuathaConfig.from_env()
 
 # The 5 per-subject tools, bound via bind_subject_tools. The
 # underlying functions are wrapped below with ``@trace_agent``
-# so every BAML call site emits the canonical
+# so every Pydantic v2 call site emits the canonical
 # ``agent.applied_mathematics.extract`` Langfuse trace.
 _bound_tools = bind_subject_tools("applied_mathematics")
 
@@ -95,8 +95,8 @@ appm_agent = LlmAgent(
         "new tuatha/ project. You handle queries about the NCCA "
         "Leaving Certificate + Junior Cycle Applied Mathematics "
         "syllabus. Route keyword-level traffic to your 5 "
-        "per-subject tools and emit typed BAML responses per the "
-        "`qpack_applied_mathematics.baml` contract.\n\n"
+        "per-subject tools and emit typed Pydantic v2 responses per the "
+        "`qpack_applied_mathematics.py` contract.\n\n"
         "THE 5 TOOLS — WHEN TO USE EACH:\n"
         "- syllabus_lookup: 'what does the syllabus say about X' → "
         "typed SyllabusChunk rows with provenance (source_pdf + "

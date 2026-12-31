@@ -31,7 +31,7 @@ The 13 Apps are:
 8. `config_indexing` → `config_files` (BGE-m3 + 12 config kinds)
 9. `unified_embedding` → `unified_embeddings` (BGE-m3 + DuckDB source)
 10. `code_embeddings` → `code_embeddings` (BGE-m3 + LocalFile source)
-11. `docs_skills_consolidation` → `docs_skills` (BGE-m3 + BAML extraction)
+11. `docs_skills_consolidation` → `docs_skills` (BGE-m3 + Pydantic v2 Structured Output extraction)
 12. `UniversityCoursesApp` → `university_courses` (BGE-m3, 1024-dim on `course_description + learning_outcomes`) — **NEW**
 13. `UniversityModulesApp` → `university_modules` (BGE-m3, 1024-dim on `module_title + module_description + learning_outcomes`) — **NEW**
 

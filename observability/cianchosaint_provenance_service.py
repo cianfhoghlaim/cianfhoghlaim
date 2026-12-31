@@ -43,8 +43,8 @@ SUBNATION_POLICING_POLITICS: dict[str, dict[str, Any]] = {
         "policing_oversight": "An Garda Síochána · Policing Authority · Fiosrú (GSOC) · Garda Inspectorate",
         "statute_anchor": "Road Traffic Act 1961 s.107 & Non-Fatal Offences Against the Person Act 1997 s.13",
         "source_doc": "oireachtas.ie/api/v1/members & irishstatutebook.ie/eli/1961/act/24/section/107",
-        "baml_file": "baml_src/sruth/cianchosaint/politics/bipp_v2/extract_roi_political_dossier.baml",
-        "baml_function": "ExtractRoiPoliticalDossier + ExtractIrishLegalDocument",
+        "structured_file": "schemas_src/sruth/cianchosaint/politics/bipp_v2/extract_roi_political_dossier.py",
+        "structured_function": "ExtractRoiPoliticalDossier + ExtractIrishLegalDocument",
         "portal_domains": ["api.oireachtas.ie", "irishstatutebook.ie", "gov.ie", "garda.ie"],
     },
     "ni": {
@@ -54,8 +54,8 @@ SUBNATION_POLICING_POLITICS: dict[str, dict[str, Any]] = {
         "policing_oversight": "PSNI · NI Policing Board (NIPB) · DoJ NI · CJINI · PONI",
         "statute_anchor": "Road Traffic (NI) Order 1981 Art. 177 & PSNI–Garda Cross-Border Policing Strategy 2025–2027",
         "source_doc": "data.niassembly.gov.uk & legislation.gov.uk/nisi/1981/154/article/177",
-        "baml_file": "baml_src/sruth/cianchosaint/politics/bipp_v2/extract_ni_political_dossier.baml",
-        "baml_function": "ExtractNiPoliticalDossier + ExtractPsniDocument",
+        "structured_file": "schemas_src/sruth/cianchosaint/politics/bipp_v2/extract_ni_political_dossier.py",
+        "structured_function": "ExtractNiPoliticalDossier + ExtractPsniDocument",
         "portal_domains": ["data.niassembly.gov.uk", "psni.police.uk", "nipolicingboard.org.uk", "justice-ni.gov.uk"],
     },
     "en": {
@@ -65,8 +65,8 @@ SUBNATION_POLICING_POLITICS: dict[str, dict[str, Any]] = {
         "policing_oversight": "43 Home Office Forces (data.police.uk) · Met Police · NPCC · ISC · IPCO · IPT",
         "statute_anchor": "Road Traffic Act 1988 s.172 & Laser Misuse (Vehicles) Act 2018",
         "source_doc": "members-api.parliament.uk & legislation.gov.uk/ukpga/1988/52/section/172",
-        "baml_file": "baml_src/sruth/cianchosaint/politics/reform_uk_dossier_extraction.baml",
-        "baml_function": "ExtractReformUkAccountabilityDossier + ExtractMetPoliceDocument",
+        "structured_file": "schemas_src/sruth/cianchosaint/politics/reform_uk_dossier_extraction.py",
+        "structured_function": "ExtractReformUkAccountabilityDossier + ExtractMetPoliceDocument",
         "portal_domains": ["members-api.parliament.uk", "data.police.uk", "legislation.gov.uk", "isc.independent.gov.uk"],
     },
     "sc": {
@@ -76,8 +76,8 @@ SUBNATION_POLICING_POLITICS: dict[str, dict[str, Any]] = {
         "policing_oversight": "Police Scotland · Scottish Police Authority (SPA) · PIRC · ScotCourts",
         "statute_anchor": "Police and Fire Reform (Scotland) Act 2012",
         "source_doc": "data.parliament.scot & legislation.gov.uk/asp/2012/8",
-        "baml_file": "baml_src/sruth/cianchosaint/politics/bipp_v2/extract_scottish_political_dossier.baml",
-        "baml_function": "ExtractScottishPoliticalDossier",
+        "structured_file": "schemas_src/sruth/cianchosaint/politics/bipp_v2/extract_scottish_political_dossier.py",
+        "structured_function": "ExtractScottishPoliticalDossier",
         "portal_domains": ["data.parliament.scot", "scotland.police.uk", "legislation.gov.uk"],
     },
     "wl": {
@@ -87,8 +87,8 @@ SUBNATION_POLICING_POLITICS: dict[str, dict[str, Any]] = {
         "policing_oversight": "4 Welsh Police Forces (via data.police.uk) · Welsh Government Justice",
         "statute_anchor": "Government of Wales Act 2006 & Policing Protocol Order 2023",
         "source_doc": "business.senedd.wales & legislation.gov.uk/ukpga/2006/32",
-        "baml_file": "baml_src/sruth/cianchosaint/politics/bipp_v2/extract_welsh_london_dossier.baml",
-        "baml_function": "ExtractWelshLondonDossier",
+        "structured_file": "schemas_src/sruth/cianchosaint/politics/bipp_v2/extract_welsh_london_dossier.py",
+        "structured_function": "ExtractWelshLondonDossier",
         "portal_domains": ["business.senedd.wales", "data.police.uk", "legislation.gov.uk"],
     },
 }
@@ -178,7 +178,7 @@ def get_cianchosaint_provenance(subnation: str = "ie") -> dict[str, Any]:
                     "kind": "irrelevant_filtered",
                     "label": "Parliamentary Portal Navigation & Cookie Banner Chrome",
                     "verbatim_text": f"Official Portal Navigation · Cookie Preferences · {spec['parliament']} Footer",
-                    "filter_reason": "Excluded by Crawl4AI/Docling boilerplate filter before BAML extraction.",
+                    "filter_reason": "Excluded by Crawl4AI/Docling boilerplate filter before Pydantic v2 extraction.",
                 },
                 {
                     "region_id": f"{reg_prefix}_statute",
@@ -203,9 +203,9 @@ def get_cianchosaint_provenance(subnation: str = "ie") -> dict[str, Any]:
             "lance_table": "british_isles_politics_chunks + cianchosaint_policing_policies",
             "allowlist_file": "sruth/cianchosaint/dlt_sources/cianchosaint/common/osint_allowlist.yaml",
         },
-        "tile_3_baml_schema": {
-            "baml_file": spec["baml_file"],
-            "function": spec["baml_function"],
+        "tile_3_structured_schema": {
+            "structured_file": spec["structured_file"],
+            "function": spec["structured_function"],
             "validated_json": {
                 "jurisdiction": sub_code_upper,
                 "parliament": spec["parliament"],
@@ -226,7 +226,7 @@ def get_cianchosaint_provenance(subnation: str = "ie") -> dict[str, Any]:
                     "title": f"{spec['name']} Statutory Oversight & Reporting Chain",
                     "detail": f"Maps statutory duty under {spec['statute_anchor']} across {spec['policing_oversight']}.",
                     "citation_region_ids": [f"{reg_prefix}_statute"],
-                    "baml_field_path": "statute_anchor",
+                    "schema_field_path": "statute_anchor",
                     "verification_note": "Allowlist domain verified; analyst_review_required = true.",
                 },
                 {
@@ -235,7 +235,7 @@ def get_cianchosaint_provenance(subnation: str = "ie") -> dict[str, Any]:
                     "title": f"Official {spec['parliament']} Roster ({len(matched_parties)} parties, {len(matched_people)} officials)",
                     "detail": f"Cross-links elected officials, party manifests, and registers of interests from {spec['source_doc']}.",
                     "citation_region_ids": [f"{reg_prefix}_register"],
-                    "baml_field_path": "hydrated_parties + hydrated_officials",
+                    "schema_field_path": "hydrated_parties + hydrated_officials",
                     "verification_note": "Backed by live british_isles_politics.duckdb rows.",
                 },
             ],

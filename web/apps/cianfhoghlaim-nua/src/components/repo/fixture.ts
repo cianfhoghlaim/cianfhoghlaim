@@ -32,7 +32,7 @@ export const FIXTURE_SNAPSHOT: RepoTreeSnapshot = {
     kind: "dir",
     fileCount: 6200,
     sizeKb: 98000,
-    languages: { Python: 3100, TypeScript: 900, Markdown: 1300, YAML: 500, BAML: 240 },
+    languages: { Python: 3100, TypeScript: 900, Markdown: 1300, YAML: 500 },
     readme: "/repo-explorer/readmes/ROOT.md",
     description: "Polyglot monorepo: self-hosted infra, data engineering and British Isles verticals.",
     children: [
@@ -48,8 +48,8 @@ export const FIXTURE_SNAPSHOT: RepoTreeSnapshot = {
           dir("dlt_sources/common", 40, 300, { Python: 40 }),
         ],
       }),
-      dir("baml_src", 240, 900, { BAML: 240 }, {
-        description: "Typed extraction schemas.",
+      dir("schemas_src", 24, 900, { Python: 24 }, {
+        description: "Pydantic v2 extraction models (901 classes, 452 enums) & 556 @structured_extractor specs.",
         feeds: ["pipeline"],
       }),
       dir("orchestration", 300, 2100, { Python: 280, YAML: 20 }, {

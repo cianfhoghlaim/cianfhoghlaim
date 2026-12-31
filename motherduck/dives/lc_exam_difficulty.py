@@ -2,7 +2,7 @@
 Exam Paper Difficulty Dive — BIEP v1 MotherDuck Dive (definition + dashboard).
 
 A live MotherDuck dashboard for per-subject per-year per-paper
-difficulty score (computed from BAML mark weight x part complexity).
+difficulty score (computed from Pydantic v2 mark weight x part complexity).
 
 Drill-down: click a paper → view the questions + the matching
 marking scheme descriptors.
@@ -118,7 +118,7 @@ LC_EXAM_DIFFICULTY_DIVE = DiveSpec(
     name="lc_exam_difficulty",
     description=(
         "BIEP v1 — Per-subject per-year per-paper difficulty score "
-        "(computed from BAML mark weight x part complexity). "
+        "(computed from Pydantic v2 mark weight x part complexity). "
         "Drill-down: click a paper → view the questions + the matching "
         "marking scheme descriptors."
     ),

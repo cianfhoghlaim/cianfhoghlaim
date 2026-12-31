@@ -27,7 +27,9 @@ export interface CodePreviewSymbols {
   dlt_sources?: string[];
   dlt_resources?: string[];
   assets?: string[];
-  baml_defs?: string[];
+  schema_defs?: string[];
+  structured_models?: string[];
+  structured_extractors?: string[];
   coco_flows?: string[];
 }
 

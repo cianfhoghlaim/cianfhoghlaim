@@ -5,7 +5,7 @@ Pulls from the Aistear DLT source at `dlt_sources/british_isles/ireland/aistear/
 
 Reference surfaces:
 - dlt_sources/british_isles/ireland/aistear/
-- baml_src/british_isles/ireland/k12/aistear_framework_extraction.baml
+- schemas_src/british_isles/ireland/k12/aistear_framework_extraction.py
 - agents/meaisinfhoghlaim/educational/students_jc/agents.py (Aistear-aware)
 
 Run with:
@@ -33,7 +33,7 @@ def _intro() -> None:
         ## Reference surfaces
 
         - `dlt_sources/british_isles/ireland/aistear/`
-        - `baml_src/british_isles/ireland/k12/aistear_framework_extraction.baml`
+        - `schemas_src/british_isles/ireland/k12/aistear_framework_extraction.py`
         """
     )
     return

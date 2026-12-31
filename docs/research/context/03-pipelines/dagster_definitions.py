@@ -315,14 +315,14 @@ class UnslothTrainingResource(ConfigurableResource):
 # ============================================================================
 
 
-class BAMLGenerationResource(ConfigurableResource):
-    """BAML type-safe LLM extraction."""
+class structuredGenerationResource(ConfigurableResource):
+    """Pydantic v2 Structured Output type-safe LLM extraction."""
 
-    cache_dir: str = "~/.cache/baml_schemas"
+    cache_dir: str = "~/.cache/structured_schemas"
 
     def get_pipeline(self):
-        from ..agents.baml_integration import EnhancedBAMLExtractionPipeline
-        return EnhancedBAMLExtractionPipeline()
+        from ..agents.structured_integration import EnhancedstructuredExtractionPipeline
+        return EnhancedstructuredExtractionPipeline()
 
 
 class ImageGenerationResource(ConfigurableResource):
@@ -405,7 +405,7 @@ ocr_registry_resource = OCRModelRegistry()
 gaelic_metrics_resource = GaelicMetricsResource()
 unsloth_training_resource = UnslothTrainingResource()
 
-baml_generation_resource = BAMLGenerationResource()
+structured_generation_resource = structuredGenerationResource()
 image_generation_resource = ImageGenerationResource()
 translation_resource = TranslationResource()
 terminology_resource = TerminologyResource()
@@ -441,7 +441,7 @@ all_resources = {
     "gaelic_metrics": gaelic_metrics_resource,
     "unsloth_training": unsloth_training_resource,
     # Generation
-    "baml_gen": baml_generation_resource,
+    "structured_gen": structured_generation_resource,
     "image_gen": image_generation_resource,
     "translation": translation_resource,
     "terminology": terminology_resource,

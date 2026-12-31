@@ -3,12 +3,12 @@
 # 3 cross-board comparator assets that join the 3 awarding bodies for the
 # same (subject, qualification_level) and surface spec differences.
 #
-# Per the 2026-07-21-biep-v2-england-aqa-ocr-baml-pipeline-v1 change.
+# Per the 2026-07-21-biep-v2-england-aqa-ocr-structured-pipeline-v1 change.
 
 type: orchestration.components.EnglandCrossBoardComparatorComponent
 
 attributes:
-  baml_function: ExtractAQAExamPaper
+  structured_function: ExtractAQAExamPaper
   source_assets:
     - 2_materials_curriculum_eng_aqa
     - 2_materials_curriculum_eng_ocr

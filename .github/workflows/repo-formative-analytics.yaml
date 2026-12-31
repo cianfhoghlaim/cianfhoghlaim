@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "baml_src/processing/dev_pedagogy.baml"
+      - "schemas_src/extractors/processing.py"
       - "dlt_sources/local/dev_pedagogy_source.py"
       - "cocoindex_flows/local/dev_formative_indexing.py"
       - "scripts/hooks/antigravity_*"
@@ -13,7 +13,7 @@ on:
       - ".github/workflows/repo-formative-analytics.yaml"
   pull_request:
     paths:
-      - "baml_src/processing/dev_pedagogy.baml"
+      - "schemas_src/extractors/processing.py"
       - "dlt_sources/local/dev_pedagogy_source.py"
       - "cocoindex_flows/local/dev_formative_indexing.py"
       - "scripts/hooks/antigravity_*"

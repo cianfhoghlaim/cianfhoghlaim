@@ -10,8 +10,8 @@ The table of contents:
 - **Step 0**: dev env setup + `nb_utils` tour (this notebook)
 - **Step 0.4**: the centralized registries (NEW 2026-08-15: MODEL_REGISTRY +
   schema introspection + deployment-choice.yaml + 00_control_panel)
-- **Step 0.5**: the BAML+CocoIndex tutorial track (5 notebooks at
-  `notebooks/13_baml_cocoindex_tutorial/`)
+- **Step 0.5**: the Pydantic v2+CocoIndex tutorial track (5 notebooks at
+  `notebooks/03_lazypdf_and_structured_extraction/`)
 - **Step 1**: vision models (notebook `02_vision_models/`)
 - **Step 2**: leaving cert ingestion (notebook `03_leaving_cert/`)
 - **Step 3**: BIEP MotherDuck (notebook `04_biep_motherduck/`)
@@ -22,8 +22,8 @@ Cross-references:
   the parent capability spec
 - `openspec/changes/2026-07-08-five-tangent-modernization/` — the
   5-tangent change record
-- `openspec/changes/2026-07-12-baml-cocoindex-tutorials-v1/` — the
-  5-notebook BAML+CocoIndex follow-up
+- `openspec/changes/2026-07-12-structured-cocoindex-tutorials-v1/` — the
+  5-notebook Pydantic v2+CocoIndex follow-up
 
 Run via the cianfhoghlaim-marimo CLI:
     uv run cianfhoghlaim-marimo edit 01_overview_setup
@@ -66,8 +66,8 @@ def _intro(mo):
             │                          │                          │
             ▼                          ▼                          ▼
     ┌─────────────────┐      ┌─────────────────┐      ┌─────────────────┐
-    │  dlt sources    │      │  baml/          │      │  cocoindex v1   │
-    │  (28 sources)   │      │  (27 .baml +    │      │  (51 flows)     │
+    │  dlt sources    │      │  structured/          │      │  cocoindex v1   │
+    │  (28 sources)   │      │  (27 .py +    │      │  (51 flows)     │
     │                 │      │   3 clients)    │      │                 │
     └─────────────────┘      └─────────────────┘      └─────────────────┘
             │                          │                          │
@@ -123,7 +123,7 @@ def _centralized_registries(mo):
     """Step 0 cell: show the new centralized registries (2026-08-15).
 
     Adds a "centralized registries" pointer between Step 0 (env setup)
-    and Step 0.5 (the BAML+CocoIndex tutorial track). The 4 canonical
+    and Step 0.5 (the Pydantic v2+CocoIndex tutorial track). The 4 canonical
     artifacts are surfaced so a new operator knows where to look.
     """
     mo.md(
@@ -141,7 +141,7 @@ def _centralized_registries(mo):
     2. **`schema` introspection** (`notebooks/_shared/schema.py`)
        — 5 helpers: `schema_introspect`, `schema_introspect_table`,
        `schema_introspect_full`, `list_dlt_sources` (1963),
-       `list_cocoindex_apps` (~53), `list_baml_classes` (838).
+       `list_cocoindex_apps` (~53), `list_structured_classes` (838).
 
     3. **`deployment-choice.yaml`** (repo root)
        — the canonical enablement file. Read/written by the notebook +
@@ -184,30 +184,30 @@ def _centralized_registries(mo):
 def _step_0_5(mo):
     mo.md(
         """
-    ## Step 0.5: the BAML+CocoIndex tutorial track
+    ## Step 0.5: the Pydantic v2+CocoIndex tutorial track
 
     The 5-notebook tutorial at
-    `notebooks/13_baml_cocoindex_tutorial/` covers the full BAML
+    `notebooks/03_lazypdf_and_structured_extraction/` covers the full Pydantic v2
     0.223.0 + CocoIndex v1 + vision-model stack. This is the
     follow-up to the parent mega-change
-    `2026-07-11-baml-cocoindex-modernization-v1/`:
+    `2026-07-11-structured-cocoindex-modernization-v1/`:
 
     | # | Notebook | What it teaches |
     |:--|:--|:--|
-    | 1 | `01_baml_post_v4_syntax.py` | Canonical post-v4 BAML 0.223.0 syntax (`generator` + `field Type` + `@@stream.*`) |
-    | 2 | `02_qpack_8_subject_walkthrough.py` | The 8 `qpack_<subject>.baml` files (40+ BAML calls) |
+    | 1 | `01_overview_and_architecture.py` | Canonical post-v4 Pydantic v2 0.223.0 syntax (`generator` + `field Type` + `@@stream.*`) |
+    | 2 | `02_qpack_8_subject_walkthrough.py` | The 8 `qpack_<subject>.py` files (40+ Pydantic v2 calls) |
     | 3 | `03_education_pdf_vision_pipeline.py` | The vision+PDF pipeline with **side-by-side `gemma-4-26B-A4B` vs `qwen3-vl-8b`** |
-    | 4 | `04_cocoindex_baml_integration.py` | The 3 real CocoIndex+BAML integration patterns |
+    | 4 | `04_cocoindex_1_4_incremental_indexing.py` | The 3 real CocoIndex+Pydantic v2 integration patterns |
     | 5 | `05_post_v4_duplicate_audit_and_migration.py` | The 42-renames commit (`49e0259a0`) audit notebook |
 
     Each tutorial is dual-mode (marimo + `uv run` via PEP 723 inline
-    deps). See `openspec/changes/2026-07-12-baml-cocoindex-tutorials-v1/`
+    deps). See `openspec/changes/2026-07-12-structured-cocoindex-tutorials-v1/`
     for the change record.
 
     Run via:
     ```bash
-    uv run cianfhoghlaim-marimo edit 13_baml_cocoindex_tutorial/01_baml_post_v4_syntax
-    uv run cianfhoghlaim-marimo run  13_baml_cocoindex_tutorial/03_education_pdf_vision_pipeline
+    uv run cianfhoghlaim-marimo edit 03_lazypdf_and_structured_extraction/01_overview_and_architecture
+    uv run cianfhoghlaim-marimo run  03_lazypdf_and_structured_extraction/03_education_pdf_vision_pipeline
     ```
     """
     )
@@ -315,7 +315,7 @@ def _nb_utils_tour(mo):
       Postgres catalog)
     - `connect_motherduck(...)` — MotherDuck connection
       (`md:cianfhoghlaim`)
-    - `connect_baml_client(...)` — BAML client lazy-load + the
+    - `connect_schemas_src(...)` — Pydantic v2 client lazy-load + the
       `try / except ImportError` graceful-degradation pattern
 
     Each is a thin wrapper that handles the canonical auth pattern +
@@ -329,8 +329,8 @@ def _nb_utils_tour(mo):
       marimo dashboards spec (this notebook is part of that surface)
     - `openspec/changes/2026-07-08-five-tangent-modernization/` — the
       5-tangent change record
-    - `openspec/changes/2026-07-12-baml-cocoindex-tutorials-v1/` — the
-      5-notebook BAML+CocoIndex follow-up
+    - `openspec/changes/2026-07-12-structured-cocoindex-tutorials-v1/` — the
+      5-notebook Pydantic v2+CocoIndex follow-up
     """
     )
     return
@@ -358,7 +358,7 @@ def _cli_main(argv=None) -> int:
     print("[01_overview_setup] Welcome + Step 0 + Step 0.4 + Step 0.5 + Steps 1-4")
     print(f"  Section: {args.section} (0 = full)")
     print("  Step 0.4: 4 canonical centralized registries (MODEL_REGISTRY + schema.py + deployment-choice.yaml + 00_control_panel)")
-    print("  Step 0.5: 5-notebook BAML+CocoIndex tutorial track")
+    print("  Step 0.5: 5-notebook Pydantic v2+CocoIndex tutorial track")
     print("  Run: uv run cianfhoghlaim-marimo edit 01_overview_setup")
     return 0
 

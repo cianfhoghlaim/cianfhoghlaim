@@ -19,7 +19,9 @@
 - {id: github.cocoindex-io.cocoindex, kind: github_repo, domain: software_stack, title: CocoIndex, locator: cocoindex-io/cocoindex, clone: true, tags: [indexing]}
 - {id: docs.cocoindex.llms-full, kind: docs_site, domain: software_stack, title: CocoIndex llms-full.txt, locator: "https://cocoindex.io/llms-full.txt", tags: [indexing]}
 - {id: github.lancedb.lancedb, kind: github_repo, domain: software_stack, title: LanceDB, locator: lancedb/lancedb, tags: [vector]}
-- {id: github.boundaryml.baml, kind: github_repo, domain: software_stack, title: BAML, locator: BoundaryML/baml, clone: true, tags: [extraction]}
+- {id: github.huggingface.transformers_js, kind: github_repo, domain: software_stack, title: Transformers.js, locator: huggingface/transformers.js, clone: false, tags: [extraction, webgpu]}
+- {id: github.pydantic.pydantic, kind: github_repo, domain: software_stack, title: Pydantic v2, locator: pydantic/pydantic, clone: false, tags: [extraction, validation]}
+- {id: github.pydantic.logfire, kind: github_repo, domain: software_stack, title: Pydantic Logfire, locator: pydantic/logfire, clone: false, tags: [observability, otel]}
 - {id: github.marimo-team.marimo, kind: github_repo, domain: software_stack, title: marimo, locator: marimo-team/marimo, tags: [notebooks]}
 
 # --- Memory & graphs --------------------------------------------------------

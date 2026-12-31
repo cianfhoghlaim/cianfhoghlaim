@@ -1,7 +1,7 @@
 """Shared async dispatchers for the Cianfhoghlaim agent fleet (`agents.core.dispatchers`).
 
 Wires the 4 fleet dispatchers to live Lakehouse retrieval (LanceDB + DuckLake)
-and BAML/planner execution with hermetic graceful degradation:
+and Pydantic v2/planner execution with hermetic graceful degradation:
   - `dispatch_study_plan` -> `agents.adk.subjects.lc.planner.generate_study_plan` + NCCA subject agent
   - `dispatch_deep_research` -> live LanceDB/DuckLake curriculum & corpus search + citations
   - `dispatch_literature_review` -> live multilingual corpus & curriculum retrieval

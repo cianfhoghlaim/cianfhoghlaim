@@ -27,7 +27,7 @@ REWRITES = [
     ("cianfhoghlaim.core.dlt.", "dlt_sources.common."),
     ("cianfhoghlaim.meaisinfhoghlaim.", "meaisinfhoghlaim."),
     ("cianfhoghlaim.cocoindex.", "cocoindex."),
-    ("cianfhoghlaim.baml_client", "baml_client"),
+    ("cianfhoghlaim.schemas_src", "schemas_src"),
     ("cianfhoghlaim.tuatha.", "tuatha."),
     ("cianfhoghlaim.croilar.", "croilar."),
     ("cianfhoghlaim.agents.", "agents."),

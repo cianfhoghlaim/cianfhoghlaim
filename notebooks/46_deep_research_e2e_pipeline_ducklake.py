@@ -253,7 +253,7 @@ def build_flow_catalog_map() -> dict[str, dict[str, Any]]:
             "role": "Core British Isles Education Pipeline (7 LC subjects + gov.ie circulars, bilingual EN/GA).",
             "paths": [
                 "dlt_sources/local/leaving_cert_source.py",
-                "baml_src/british_isles/_shared/",
+                "schemas_src/british_isles/_shared/",
                 "orchestration/defs/2_materials/biep_e2e_pilot.py",
                 "notebooks/lc_*_dashboard.py",
             ],
@@ -266,7 +266,7 @@ def build_flow_catalog_map() -> dict[str, dict[str, Any]]:
             "paths": [
                 "sruth/tuatha/",
                 "cocoindex_flows/tuatha/",
-                "baml_src/tuatha/",
+                "schemas_src/tuatha/",
                 "orchestration/defs/4_asset_generation/tuatha_realm_asset.py",
             ],
             "lakehouse_target": "stedding/lakehouse/tuatha_workbench.duckdb & tuatha_official_documents.duckdb",
@@ -277,7 +277,7 @@ def build_flow_catalog_map() -> dict[str, dict[str, Any]]:
             "role": "Irish/EU legal research, statutes, DPC/WRC/Ombudsman filings and case chronology.",
             "paths": [
                 "sruth/ciandlithe/",
-                "baml_src/sruth/ciandlithe",
+                "schemas_src/sruth/ciandlithe",
                 "stedding/dlithe_vault (Zone-B air-gapped)",
             ],
             "lakehouse_target": "Local air-gapped DuckDB/DuckLake + local Gemma 4 (:8888)",
@@ -288,7 +288,7 @@ def build_flow_catalog_map() -> dict[str, dict[str, Any]]:
             "role": "Zero-trust infrastructure, Infisical/Pangolin/WireGuard security, road safety & protective OSINT.",
             "paths": [
                 "sruth/cianchosaint/",
-                "baml_src/sruth/cianchosaint",
+                "schemas_src/sruth/cianchosaint",
                 "stedding/chosaint_vault (Zone-B air-gapped)",
             ],
             "lakehouse_target": "Local air-gapped vault tables; zero cloud egress",
@@ -307,11 +307,11 @@ def build_flow_catalog_map() -> dict[str, dict[str, Any]]:
         },
         "tech_ai_platform": {
             "title": "Data, AI & Self-Hosted Platform Engineering",
-            "role": "Deep research covering DuckDB, DuckLake, Iceberg, LanceDB, Dagster, DLT, BAML, CocoIndex, LLMs & IaC.",
+            "role": "Deep research covering DuckDB, DuckLake, Iceberg, LanceDB, Dagster, DLT, Pydantic v2, CocoIndex, LLMs & IaC.",
             "paths": [
                 "dlt_sources/common/destinations/ducklake.py",
                 "cocoindex_flows/_shared/_lifespan.py",
-                "baml_src/clients.baml",
+                "packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py",
                 "notebooks/_shared/duckdb_modern.py",
             ],
             "lakehouse_target": "dr_lake / cianfhoghlaim platform research medallion tables",
@@ -371,7 +371,7 @@ def _(build_info, lake_stats, lh):
 
         Interactive end-to-end walkthrough connecting the read-only
         `leabharlann/gemini_deep_research` corpus and linked Google Drive exports
-        across **every layer** of the monorepo (`dlt_sources` → `baml_src` →
+        across **every layer** of the monorepo (`dlt_sources` → `schemas_src` →
         `orchestration` → `cocoindex_flows` → `graphiti` → **DuckLake 1.0+ / DuckDB 1.5.5**).
 
         > **Two-Zone Fail-Closed Privacy Boundary**:
@@ -574,7 +574,7 @@ def _(build_info, con, gdrive_summary, leab_summary, lh):
                                                 │
                                                 ▼  (bronze.raw_documents)
                                        Two-Zone Classifier (fail-closed)
-                                         ├── Zone A: PUBLIC ──► BAML Tier-1/2 + CocoIndex (768-d) + Safe FTS
+                                         ├── Zone A: PUBLIC ──► Pydantic v2 Tier-1/2 + CocoIndex (768-d) + Safe FTS
                                          └── Zone B: PRIVATE_VAULT ──► Local Unsloth Gemma 4 (:8888) ONLY
                                                 │
                                                 ▼  (silver / graph / gold / audit)
@@ -748,7 +748,7 @@ def _(con, gdrive_summary, leab_summary, overlap_status_filter):
 
 @app.cell
 def _(con, quality_checks):
-    # ── Stage 3: BAML Extraction & Routing  +  Stage 4: Dagster Orchestration & Governance
+    # ── Stage 3: Pydantic v2 Extraction & Routing  +  Stage 4: Dagster Orchestration & Governance
     extraction_df = mo.sql(
         """
         SELECT
@@ -801,19 +801,19 @@ def _(con, quality_checks):
         [
             mo.md(
                 """
-                ### Stage 3 — BAML Structured Extraction & 3-Tier Model Routing
+                ### Stage 3 — Pydantic v2 Structured Extraction & 3-Tier Model Routing
 
-                | Tier | Client Names (`baml_src/clients.baml`) | Policy / Allowed Zones |
+                | Tier | Client Names (`packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py`) | Policy / Allowed Zones |
                 |---|---|---|
                 | **Tier 1 (Primary Cloud)** | `GoogleAIUltraCarbon`, `GoogleAIUltraNeon`, `AIStudioGemini35FlashLite` | **Zone A (`PUBLIC`) ONLY** — retry policy `Tier1` |
                 | **Tier 2 (Vertex Fallback)** | `VertexGemini35Flash` | **Zone A (`PUBLIC`) ONLY** — retry policy `Tier2` |
                 | **Tier 3 (Local Zero-Egress)** | `UnslothGemma4`, `UnslothGemma4Light`, `UnslothGemma4Vision` (`:8888/v1`) | **Zone A + Zone B (`PRIVATE_VAULT`)** — zero network egress |
 
-                **Canonical Research Extractor** (`baml_src/processing/research_corpus/deep_research_intelligence.baml`):
+                **Canonical Research Extractor** (`schemas_src/processing/research_corpus/deep_research_intelligence.py`):
                 - Function: `ExtractDeepResearchIntelligence`
                 - Enums: `DeepResearchIntent`, `DeepResearchComponentLayer`
                 - Structured Classes: `DeepResearchIntelligence`, `TemporalAnchor`, `StaleReferenceMapping`, `ProposedWorkItem`, `KnowledgeGraphTriple`
-                - Companion British Isles Curriculum templates: `baml_src/british_isles/_shared/*.baml` (`lc_extraction_template`, `oral_study_plan`, `stem_practicals_and_infographics`, `study_plan`)
+                - Companion British Isles Curriculum templates: `schemas_src/british_isles/_shared/*.py` (`lc_extraction_template`, `oral_study_plan`, `stem_practicals_and_infographics`, `study_plan`)
                 """
             ),
             render_bar_chart(
@@ -1301,7 +1301,7 @@ def _(
             "Overview": tab_overview,
             "1. Ingestion": tab_stage1,
             "2. Dedup & Zones": tab_stage2,
-            "3. BAML & Routing": tab_stage3,
+            "3. Pydantic v2 & Routing": tab_stage3,
             "4. Dagster & Audit": tab_stage4,
             "5. NLP & Safe Search": tab_stage5,
             "6. Temporal KG": tab_stage6,

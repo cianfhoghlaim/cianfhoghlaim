@@ -1,6 +1,6 @@
 """gemini_hackathon.journey.level_3_marking_scheme — Level 3 body.
 
-Level 3 of the British Isles Journey: per-criterion graders (one BAML
+Level 3 of the British Isles Journey: per-criterion graders (one Pydantic v2
 `ExtractMarkingSchemeGuideline` call per marking criterion) run in
 parallel via `ParallelAgent`; `JoinNode` aggregates into the strategy
 agent's input; the strategy agent writes the final grade.
@@ -65,7 +65,7 @@ async def grade_criterion_node(node_input: Any, criterion: dict[str, Any]) -> di
     """One per-criterion grader (the 3 parallel `grade_criterion_*` nodes).
 
     Per `pillar1_grading.grade_criterion`: returns marks_awarded + feedback
-    + NCCA policy citations. In a real BAML extraction the `feedback`
+    + NCCA policy citations. In a real Pydantic v2 extraction the `feedback`
     would come from `b.ExtractMarkingSchemeGuideline(text, criterion)`;
     the offline stub returns the canonical half-credit shape so the
     downstream JoinNode + strategy agent still have meaningful data.

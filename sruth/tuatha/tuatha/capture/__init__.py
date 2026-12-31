@@ -12,14 +12,14 @@ Avatar elemental bending is:
 
   NCCA source PDF → DLT → DuckDB rung-1
     → CocoIndex v1 embed → Lance rung-4
-      → BAML ExtractXxxSource(image) → typed Source row
-        → BAML MapToAnamParticle(source, source_payload) → Celtic-deity + palette
+      → Pydantic v2 ExtractXxxSource(image) → typed Source row
+        → Pydantic v2 MapToAnamParticle(source, source_payload) → Celtic-deity + palette
           → Lance cianfhoghlaim.tuatha.anam.particles rung-4
             → RAGAS anam_color_anchor ΔE CIE76 ≤ 8
 
 The capture module handles only the frame ingestion step (the
 Swift daemon or Hermes Agent path). The rest is the CocoIndex +
-BAML pipeline in `tuatha/cocoindex/anam/`.
+Pydantic v2 pipeline in `tuatha/cocoindex/anam/`.
 """
 
 from __future__ import annotations

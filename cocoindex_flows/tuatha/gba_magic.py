@@ -57,8 +57,8 @@ async def _downscale(raw: bytes, max_side: int = 480) -> bytes:
     return buf.getvalue()
 
 
-async def _baml_extract_gba_magic(frame: bytes) -> dict[str, Any]:
-    from baml_client.sync_client import b  # type: ignore[import-not-found]
+async def _structured_extract_gba_magic(frame: bytes) -> dict[str, Any]:
+    from schemas_src import extractors as b  # type: ignore[import-not-found]
 
     result = b.ExtractGbaMagic(frame=frame)
     return {
@@ -86,7 +86,7 @@ async def process_gba_frame(
     raw = await file.read()
     thumb = await _downscale(raw)
     with coco.timeout(datetime.timedelta(minutes=5)):
-        magic = await _baml_extract_gba_magic(thumb)
+        magic = await _structured_extract_gba_magic(thumb)
     desc = f"{magic['element']} {magic['psynergy_name']} {magic['sprite_description']}"
     vec = await coco.use_context(EMBEDDER).embed(desc, prompt_name="Document")
     table.declare_row(

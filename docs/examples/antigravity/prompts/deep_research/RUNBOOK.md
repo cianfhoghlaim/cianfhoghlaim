@@ -1,6 +1,6 @@
 # Tier-1 Weekly Batch Runbook — `gemini.google.com` Deep Research (HITL)
 
-Use this runbook to consume **Google AI Ultra** subscription Deep Research quota safely on **public-only IaC prompts** generated from CocoIndex + BAML.
+Use this runbook to consume **Google AI Ultra** subscription Deep Research quota safely on **public-only IaC prompts** generated from CocoIndex + Pydantic v2 + HF Transformers.
 
 > **Hard Safety Rules**
 > - **NO Zone-B / `stedding/` content** — every prompt must pass `scripts/deep_research/prompt_gate.py` (`PUBLIC_REPO_ONLY`).

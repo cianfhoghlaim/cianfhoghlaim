@@ -1,7 +1,7 @@
 # oideachais-pipeline Specification
 
 ## Purpose
-The oideachais pipeline surface covers the Celtic education curriculum pipeline (Dagster + DLT + DuckLake + LanceDB + BAML) across the Cianfhoghlaim monorepo. It defines 16 invariants: the 5-layer KCG component chain (Ingestion → Materials → Model Lifecycle → Asset Generation → Agent Operations), the 6 LC priority subjects, the gov.ie circulars, the 42 Dagster assets, the 6 marimo notebooks, the 4 MotherDuck Dives, and the daily Dagster Flight.
+The oideachais pipeline surface covers the Celtic education curriculum pipeline (Dagster + DLT + DuckLake + LanceDB + Pydantic v2 Structured Output) across the Cianfhoghlaim monorepo. It defines 16 invariants: the 5-layer KCG component chain (Ingestion → Materials → Model Lifecycle → Asset Generation → Agent Operations), the 6 LC priority subjects, the gov.ie circulars, the 42 Dagster assets, the 6 marimo notebooks, the 4 MotherDuck Dives, and the daily Dagster Flight.
 
 ## Requirements
 ### Requirement: No legacy 972-LOC ie-namespace duplicate pairs remain in `dlt/british_isles/ireland/education/`
@@ -198,7 +198,7 @@ EU multilingual pipeline.
 
 ### Requirement: PlanetScale Postgres Centralisation (cianfhoghlaim-pipeline)
 
-The system SHALL migrate the main 50-requirement cianfhoghlaim-pipeline (Dagster + DLT + DuckLake + LanceDB + BAML) such that its DuckLake metadata backend moves from PlanetScale MySQL to PlanetScale PostgreSQL per `openspec/specs/planetscale-postgres-data-strategy/spec.md` R7 (row 4: DuckLake tables).
+The system SHALL migrate the main 50-requirement cianfhoghlaim-pipeline (Dagster + DLT + DuckLake + LanceDB + Pydantic v2 Structured Output) such that its DuckLake metadata backend moves from PlanetScale MySQL to PlanetScale PostgreSQL per `openspec/specs/planetscale-postgres-data-strategy/spec.md` R7 (row 4: DuckLake tables).
 
 #### Scenario: DuckLake metadata backend moves from MySQL → PG
 
@@ -226,10 +226,10 @@ capability in the `## Cross-references` section.
 - **THEN** the `## Cross-references` section MUST list `celtic-language-pipeline`
   alongside `british-isles-education-pipeline`
 
-### Requirement: Marimo `mo.ui.chat` with BAML extraction (Phase 5)
+### Requirement: Marimo `mo.ui.chat` with Pydantic v2 Structured Output extraction (Phase 5)
 
 The system SHALL use `mo.ui.chat(...)` + `mo.ai.llm.openai(...)` +
-the `marimo_baml.py` helper to expose the 5 lc6 BAML extraction
+the `marimo_structured.py` helper to expose the 5 lc6 Pydantic v2 Structured Output extraction
 functions as a chat handler (per the 2026-08-18-mega-3-fast-follow-v1
 change FF.2).
 

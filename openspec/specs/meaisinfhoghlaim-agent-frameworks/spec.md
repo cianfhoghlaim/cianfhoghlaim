@@ -281,13 +281,13 @@ attribute holding a ``WireSubjectAgent`` instance with the
 ``None`` (when the protocol could not be imported).
 
 The wire-up MUST NOT pull in `google.genai`, `litellm`, or
-`baml` at module-import time (the underlying imports are lazy).
+`structured-output` at module-import time (the underlying imports are lazy).
 
 #### Scenario: math_agent_wire is populated at import time
 
 - **GIVEN** `python3 -c "from cianfhoghlaim.agents.tuatha import math_agent"`
 - **WHEN** the import resolves
-- **THEN** `math_agent.math_agent_wire.baml_prefix == "Math"`
+- **THEN** `math_agent.math_agent_wire.structured_prefix == "Math"`
 - **AND** `math_agent.math_agent_wire.subject.cognee_dataset == "cianfhoghlaim_lc_mathematics"`
 - **AND** no `ImportError` is raised during construction
 
@@ -433,7 +433,7 @@ main agents (root_agent + 8 ADK + 3 Agno) at
 
 The `AgentFleetWiring` dataclass SHALL expose the following fields
 per agent: `agent_name`, `module_path`, `framework`,
-`baml_prefix`, `langfuse_trace_name`, `cognee_dataset`,
+`structured_prefix`, `langfuse_trace_name`, `cognee_dataset`,
 `letta_agent_id`, `litellm_routing_key`.
 
 The `AGENT_REGISTRY` dict SHALL contain exactly 12 entries
@@ -470,7 +470,7 @@ surface (back-compat alias via `agents/tuatha/wiring.py`).
   - `agent_name == "curriculum_agent"`
   - `module_path` is a valid Python module path
   - `framework` is one of `{"Custom", "ADK", "Agno", "Pipecat", "CopilotKit"}`
-  - `baml_prefix` is a non-empty string
+  - `structured_prefix` is a non-empty string
   - `langfuse_trace_name` matches `^agent\.[a-z_]+\.[a-z_]+$`
   - `cognee_dataset` matches `^oideachais_lc_[a-z_]+$`
   - `letta_agent_id` is a non-empty string
@@ -566,7 +566,7 @@ The 3 per-subject handlers are:
 
 1. **`make_study_plan_handler(ctx: StudyPlanContext) -> dict`** —
    produces a per-subject lectionary (a per-week list of NCCA LO +
-   per-LO `Generate<Subject>FormativeItem` BAML call) + a
+   per-LO `Generate<Subject>FormativeItem` Pydantic v2 Structured Output call) + a
    per-student progress summary that downstream marimo notebooks +
    RAGAS evaluations can read.
 2. **`discuss_exam_paper_handler(exam_paper_id: str) -> dict`** —
@@ -661,12 +661,12 @@ same `_workflow_handlers` factory.
 - **THEN** the returned dict SHALL contain:
       - `subject == "chemistry"`
       - `exam_paper_id == "chemistry.paper2"`
-      - `items` list (possibly empty if BAML client not
+      - `items` list (possibly empty if Pydantic v2 Structured Output client not
         generated in the dev env)
       - `marking_schemes` list (per matched `lo_code`)
       - `analysis.items_discussed` + `analysis.marking_schemes_crosswalked`
         numeric fields.
-- **AND** the handler SHALL NOT raise when BAML is unavailable —
+- **AND** the handler SHALL NOT raise when Pydantic v2 Structured Output is unavailable —
       it returns the dict with empty `items` + a graceful
       `analysis` summary.
 
@@ -684,22 +684,22 @@ same `_workflow_handlers` factory.
         rationale template)
       - `rationale.explanation_ga` (the secondary Irish-language
         rationale)
-      - `exemplar_formative_item` (the BAML-generated practice
-        item — may have an `error` key if BAML client not
+      - `exemplar_formative_item` (the Pydantic v2 Structured Output-generated practice
+        item — may have an `error` key if Pydantic v2 Structured Output client not
         generated)
       - `related_past_paper_items` (truncated to 5).
 
 #### Scenario: The 18 handlers consume `Generate<Subject>FormativeItem`
 
-- **GIVEN** any of the 6 per-subject BAML files at
-      `baml/education/subjects/qpack_<subject>.baml`
+- **GIVEN** any of the 6 per-subject Pydantic v2 Structured Output files at
+      `schemas_src/british_isles/subjects/qpack_<subject>.py`
 - **WHEN** an agent runs
-      `grep -E "^function" baml/education/subjects/qpack_<subject>.baml`
+      `grep -E "^function" schemas_src/british_isles/subjects/qpack_<subject>.py`
 - **THEN** the output SHALL include the
       `Generate<Subject>FormativeItem` function (used by the
       per-subject `*_formative_item_generate_tool` that each
       handler delegates to).
-- **AND** the BAML file SHALL contain at least 5 `function`
+- **AND** the Pydantic v2 Structured Output file SHALL contain at least 5 `function`
       declarations total (the canonical 6: `QuestPack`,
       `Extract<Subject>LOStatement`, optional `Extract<Subject>GaStatement`,
       `FormativeItem`, `Score<Subject>FormativeResponse`,
@@ -726,7 +726,7 @@ R18.
 - **GIVEN** the user is on `/en/subjects/mathematics/`
 - **WHEN** they ask the CopilotKit sidebar for a study plan
 - **THEN** `math_agent` is dispatched
-- **AND** `make_study_plan_handler` invokes the BAML `WebStudyPlan`
+- **AND** `make_study_plan_handler` invokes the Pydantic v2 Structured Output `WebStudyPlan`
 - **AND** the agent emits an A2UI `createSurface` operation
 - **AND** the client mounts the `<StudyPlanCard>` from the catalog
 

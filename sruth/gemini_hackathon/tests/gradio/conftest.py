@@ -56,5 +56,5 @@ def _suppress_gradio_deprecation() -> None:
 @pytest.fixture(autouse=True)
 def _offline_env(monkeypatch: pytest.MonkeyPatch) -> None:
     """Pin the canonical offline-mode env vars for every test."""
-    monkeypatch.setenv("BAML_TEST_MODE", "true")
+    monkeypatch.setenv("STRUCTURED_TEST_MODE", "true")
     monkeypatch.delenv("GOOGLE_CLOUD_PROJECT", raising=False)

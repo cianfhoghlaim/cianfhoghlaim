@@ -59,7 +59,7 @@ litellm "no valid client key" → use the proxy's own DEEPSEEK_API_KEY env var.
 | Alias | Use case | Cost |
 |:--|:--|:--|
 | `deepseek/deepseek-chat` (default) | Cost-sensitive extraction | $0.14 / $0.28 per 1M tokens |
-| `extract` | General BAML extraction (currently broken by Gemini 403) | Mixed |
+| `extract` | General Pydantic v2 + HF Transformers extraction (currently broken by Gemini 403) | Mixed |
 | `local/irish/uccix` | Irish-language entity names | Free (local GGUF) |
 | `openai/glm-4.6` | Coding-style entity names | $0.50 / $2.00 per 1M tokens |
 

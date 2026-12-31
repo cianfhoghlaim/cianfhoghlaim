@@ -1,7 +1,7 @@
 """CLI runner for the BIEP v2 4-path OCR/VLM ensemble (per the 2026-08-10-ocr-vision-activation-v1 openspec change).
 
 Usage:
-    uv run python scripts/run_biep_ocr_ensemble.py --pdf <path> [--baml-function ExtractAistearFramework]
+    uv run python scripts/run_biep_ocr_ensemble.py --pdf <path> [--extractor-name ExtractAistearFramework]
     uv run python scripts/run_biep_ocr_ensemble.py --batch <dir>
 """
 
@@ -17,7 +17,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="BIEP v2 OCR ensemble CLI runner")
     parser.add_argument("--pdf", type=str)
     parser.add_argument("--batch", type=str)
-    parser.add_argument("--baml-function", type=str, default="ExtractCurriculumSyllabus")
+    parser.add_argument("--extractor-name", type=str, default="ExtractCurriculumSyllabus")
     parser.add_argument("--subject", type=str, default="chemistry")
     parser.add_argument("--jurisdiction", type=str, default="ireland")
     parser.add_argument("--ragas-threshold", type=float, default=0.70)
@@ -57,7 +57,7 @@ def main() -> int:
         try:
             result = extractor.extract(
                 pdf_path=pdf,
-                baml_function=args.baml_function,
+                extractor_name=args.extractor_name,
                 jurisdiction=args.jurisdiction,
                 scope="education",
                 subject=args.subject,

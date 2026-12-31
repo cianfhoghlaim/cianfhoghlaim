@@ -139,7 +139,7 @@ fi
 section "Step 5: lint:skills (54/54 expected)"
 
 if mise run lint:skills 2>&1 | tail -3 | grep -q "61 skills pass"; then
-    pass "lint:skills: 60 skills pass (53 + knowledge-sync-loop + dagster-asset-sync + baml-schema-sync + stacks-sync + dlt-sync + agents-sync)"
+    pass "lint:skills: 60 skills pass (53 + knowledge-sync-loop + dagster-asset-sync + structured-schema-sync + stacks-sync + dlt-sync + agents-sync)"
 else
     fail "lint:skills: did not return '61 skills pass' (got 57 or fewer)"
 fi
@@ -272,32 +272,32 @@ fi
 
 
 # ============================================================================
-# Step 7: sync:baml (Layer 7 — BAML schema surface validation)
+# Step 7: sync:schemas (Layer 7 — Pydantic v2 schema surface validation)
 # ============================================================================
-section "Step 7: sync:baml (Layer 7 — BAML schema surface validation)"
+section "Step 7: sync:schemas (Layer 7 — Pydantic v2 schema surface validation)"
 
-if bash scripts/sync/baml.sh 2>&1 | tail -10 | grep -q "OK:.*.baml files"; then
-    pass "sync:baml runs + reports the .baml files (Layer 7)"
+if bash scripts/sync/schemas.sh 2>&1 | tail -10 | grep -q "OK:.*.py files"; then
+    pass "sync:schemas runs + reports the .py files (Layer 7)"
 else
-    fail "sync:baml output missing 'OK: N .baml files'"
+    fail "sync:schemas output missing 'OK: N .py files'"
 fi
-if [ -d ".agents/skills/baml-schema-sync" ]; then
-    pass "baml-schema-sync skill directory exists"
+if [ -d ".agents/skills/structured-schema-sync" ]; then
+    pass "structured-schema-sync skill directory exists"
 else
-    fail "baml-schema-sync skill directory missing"
+    fail "structured-schema-sync skill directory missing"
 fi
-if [ -f "scripts/cognee_ingest_baml_schemas.py" ]; then
-    pass "scripts/cognee_ingest_baml_schemas.py exists"
+if [ -f "scripts/cognee_ingest_structured_schemas.py" ]; then
+    pass "scripts/cognee_ingest_structured_schemas.py exists"
 else
-    fail "scripts/cognee_ingest_baml_schemas.py missing"
+    fail "scripts/cognee_ingest_structured_schemas.py missing"
 fi
-if [ -f "notebooks/26_baml_sync_dashboard.py" ]; then
-    pass "notebooks/26_baml_sync_dashboard.py (Layer 7 dashboard) exists"
+if [ -f "notebooks/26_schema_sync_dashboard.py" ]; then
+    pass "notebooks/26_schema_sync_dashboard.py (Layer 7 dashboard) exists"
 else
-    fail "notebooks/26_baml_sync_dashboard.py missing"
+    fail "notebooks/26_schema_sync_dashboard.py missing"
 fi
-if grep -q "baml-function-search" ".cocoindex_code/guides.yml" 2>/dev/null; then
-    pass "22nd CCC concept guide (baml-function-search) is in guides.yml"
+if grep -q "structured-extractor-search" ".cocoindex_code/guides.yml" 2>/dev/null; then
+    pass "22nd CCC concept guide (structured-extractor-search) is in guides.yml"
 else
     fail "22nd CCC concept guide missing"
 fi

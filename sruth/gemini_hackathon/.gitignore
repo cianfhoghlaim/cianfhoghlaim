@@ -1,8 +1,8 @@
 # ============================================================================
-# .gitignore — Python + uv + DuckDB + marimo + theming + BAML generated.
+# .gitignore — Python + uv + DuckDB + marimo + theming + Pydantic v2 generated.
 #
-# Edit pyproject.toml or baml_extracts/*.baml, NOT the generated baml_client/
-# folder — that one lives in git but is re-created on every `baml-cli generate`.
+# Edit pyproject.toml or schemas_src/*.py, NOT the generated structured_client/
+# folder — that one lives in git but is re-created on every `python -m schemas_src.cli check`.
 # ============================================================================
 
 # --- Python bytecode + caches -----------------------------------------------
@@ -113,7 +113,7 @@ data/journey_assets/
 data/lancedb/
 !data/lancedb/.gitkeep
 
-# BAML extraction App output (Phase 1 — written by
+# Pydantic v2 extraction App output (Phase 1 — written by
 # `make cocoindex-update` via the LC6 extraction App). Reproducible and can
 # be ≥1 MB; keep local-only.
 data/bi_ep/extracted_syllabi.sqlite
@@ -126,14 +126,14 @@ notebooks/mlflow.db  # MLflow sqlite tracking DB — regenerated on every mlflow
 *.marimo.ipynb
 .marimo/
 
-# --- BAML --------------------------------------------------------------------
-# Generated client lives at baml_client/ — commit it (it's reproducible
-# from baml_extracts/*.baml + baml_config.yaml).
-baml_client/
-web/baml_client/
+# --- Pydantic v2 --------------------------------------------------------------------
+# Generated client lives at structured_client/ — commit it (it's reproducible
+# from schemas_src/*.py + structured_config.yaml).
+structured_client/
+web/structured_client/
 # Cache + local logs:
-.baml/
-*.baml.j2
+.py/
+*.py.j2
 
 # --- web/ (TanStack Start frontend) -----------------------------------------
 web/node_modules/
@@ -210,9 +210,9 @@ __pycache__/
 *.pyc
 *.pyo
 
-# Generated BAML clients
-baml_client/
-web/baml_client/
+# Generated Pydantic v2 clients
+structured_client/
+web/structured_client/
 
 # Convex generated types
 web/convex/_generated/

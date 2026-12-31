@@ -7,7 +7,7 @@ The docs-informed content generation surface covers the docs → content pipelin
 ### Requirement: Canonical extraction-to-generation wiring pattern
 
 The system SHALL document and enforce a canonical pattern for turning
-BAML extraction output into BAML-generated learner-facing content: every
+Pydantic v2 Structured Output extraction output into Pydantic v2 Structured Output-generated learner-facing content: every
 generation function that produces quest/formative content SHALL declare
 its input parameters as the current extraction schema types for its
 jurisdiction (e.g. `SyllabusDocument`, `ExamPaper`, `MarkingScheme`,
@@ -19,7 +19,7 @@ placeholder-prompt pattern this change removes.
 
 #### Scenario: A new subject's generation function is added
 
-- **GIVEN** a developer adds `qpack_biology.baml` for a new subject
+- **GIVEN** a developer adds `qpack_biology.py` for a new subject
 - **WHEN** they write `GenerateBiologyFormativeItem`
 - **THEN** the function's parameters include a real extraction type
   (`SyllabusDocument` or equivalent), not only scalar identifiers like
@@ -33,7 +33,7 @@ placeholder-prompt pattern this change removes.
   generation function
 - **WHEN** `mise run lint:drift-docs` (or an equivalent check introduced
   by this change) runs
-- **THEN** the check fails and names the offending BAML function
+- **THEN** the check fails and names the offending Pydantic v2 Structured Output function
 
 ### Requirement: Generated-content traceability
 

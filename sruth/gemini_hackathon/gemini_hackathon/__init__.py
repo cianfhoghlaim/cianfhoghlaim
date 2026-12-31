@@ -1,7 +1,7 @@
 """gemini_hackathon — the public-demo Python package.
 
 Public API:
-    theming: palette loading + per-source palette extraction (BAML stub)
+    theming: palette loading + per-source palette extraction (Pydantic v2 stub)
     model_registry:  registry of every model the project routes through
     call_llm: dual-profile LiteLLM router with model-exclusion guard
     ocr:     capability-dispatched OCR/VLM pipeline (Phase 2)
@@ -252,7 +252,7 @@ __all__ += [
 # Replaces the legacy Infisical + Locket contract for the gemini_hackathon
 # dev demo. Behaviour is opt-in via ADK_LOAD_SECRETS=1 — the default is to
 # leave the environment untouched so that existing tools (uvicorn, marimo,
-# BAML CLI) continue to work in dev. CI / Cloud Run / GCE should always set
+# Pydantic v2 CLI) continue to work in dev. CI / Cloud Run / GCE should always set
 # ADK_LOAD_SECRETS=1 so that ADC + GSM populate the env at process start.
 # ---------------------------------------------------------------------------
 try:

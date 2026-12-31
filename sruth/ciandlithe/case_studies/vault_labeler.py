@@ -1,4 +1,4 @@
-"""Zero-Egress Tier-3 BAML Litigation Vault Labeler (`sruth/ciandlithe`).
+"""Zero-Egress Tier-3 Pydantic v2 Litigation Vault Labeler (`sruth/ciandlithe`).
 
 Enforces:
   1. `UnslothVaultOnly` / loopback `http://127.0.0.1:8888/v1` via `assert_airgapped_endpoint`
@@ -45,7 +45,7 @@ _NAMED_DESTINATIONS = _load_named_destinations_module()
 assert_airgapped_endpoint: Callable[[str], str] = _NAMED_DESTINATIONS.assert_airgapped_endpoint
 ZeroEgressViolationError: type[RuntimeError] = _NAMED_DESTINATIONS.ZeroEgressViolationError
 
-BAML_VAULT_CLIENT_NAME = "UnslothVaultOnly"
+STRUCTURED_VAULT_CLIENT_NAME = "UnslothVaultOnly"
 DEFAULT_UNSLOTH_VAULT_BASE_URL = os.environ.get("UNSLOTH_VAULT_BASE_URL", "http://127.0.0.1:8888/v1")
 DEFAULT_UNSLOTH_MODEL = os.environ.get("UNSLOTH_VAULT_MODEL", "unsloth/gemma-4-26B-A4B-it-GGUF")
 
@@ -535,7 +535,7 @@ def _persist_analysis_result(
             json.dumps(actors),
             json.dumps(contradictions),
             str(bracket_hint) if bracket_hint else None,
-            BAML_VAULT_CLIENT_NAME,
+            STRUCTURED_VAULT_CLIENT_NAME,
             status,
             json.dumps(guard_flags),
             True,
@@ -715,7 +715,7 @@ def label_vault_exhibits_batch(
     default_jurisdiction: str = "NI_PRIMARY",
     write_to_db: bool = True,
 ) -> dict[str, Any]:
-    """Run zero-egress Tier-3 BAML exhibit labeling batch against local Unsloth (`:8888`).
+    """Run zero-egress Tier-3 Pydantic v2 exhibit labeling batch against local Unsloth (`:8888`).
 
     - Enforces `assert_airgapped_endpoint(endpoint_url)` before any runner call.
     - Supports injectable `llm_runner(exhibit, endpoint_url=..., client_name=...)` for offline tests.
@@ -736,7 +736,7 @@ def label_vault_exhibits_batch(
 
     for exhibit in exhibits:
         artifact_id = str(exhibit["artifact_id"])
-        raw = runner(exhibit, endpoint_url=endpoint_url, client_name=BAML_VAULT_CLIENT_NAME)
+        raw = runner(exhibit, endpoint_url=endpoint_url, client_name=STRUCTURED_VAULT_CLIENT_NAME)
         if raw is None:
             status = "offline_deferred"
             offline_deferred_count += 1
@@ -779,7 +779,7 @@ def label_vault_exhibits_batch(
         if not guard["valid"]:
             statutory_guard_flags_count += 1
 
-        analysis_id = _short_id("anl", artifact_id, status, BAML_VAULT_CLIENT_NAME)
+        analysis_id = _short_id("anl", artifact_id, status, STRUCTURED_VAULT_CLIENT_NAME)
         if write_to_db and con is not None:
             _persist_analysis_result(
                 con,
@@ -803,7 +803,7 @@ def label_vault_exhibits_batch(
 
     return {
         "endpoint_url": endpoint_url,
-        "client_name": BAML_VAULT_CLIENT_NAME,
+        "client_name": STRUCTURED_VAULT_CLIENT_NAME,
         "total": len(exhibits),
         "labeled_count": labeled_count,
         "offline_deferred_count": offline_deferred_count,
@@ -813,7 +813,7 @@ def label_vault_exhibits_batch(
 
 
 __all__ = [
-    "BAML_VAULT_CLIENT_NAME",
+    "STRUCTURED_VAULT_CLIENT_NAME",
     "DEFAULT_UNSLOTH_MODEL",
     "DEFAULT_UNSLOTH_VAULT_BASE_URL",
     "NI_GREEN_BOOK_6TH_ED_BRACKETS",

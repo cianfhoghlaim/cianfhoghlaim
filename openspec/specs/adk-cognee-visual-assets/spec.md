@@ -5,7 +5,7 @@
 `adk-cognee-visual-assets` is the contract that connects the ADK 2
 Pillar 3 deep-research pipelines (aistear + primary + JC + SC + tertiary)
 to the Cognee knowledge graph. Each pipeline writes its briefing as
-a `LearningEpisode` record, extracts NER entities via BAML, and links
+a `LearningEpisode` record, extracts NER entities via Pydantic v2 Structured Output, and links
 those entities to assets via `CITED_IN` edges.
 
 This lets the 8 subject agents answer questions like "show me the
@@ -35,9 +35,9 @@ record. The episode MUST carry:
 - **THEN** a `LearningEpisode` row is created in Cognee with `episode_id="a8b7c6..."` + `subject="aistear"` + `headline="The 4 Aistear themes support wellbeing"`
 - **AND** the call returns `{"episode_id": "a8b7c6...", "created": true, "stub": false}`
 
-### Requirement: NER entity extraction via BAML
+### Requirement: NER entity extraction via Pydantic v2 Structured Output
 
-The system MUST provide an `extract_entities(briefing)` BAML function
+The system MUST provide an `extract_entities(briefing)` Pydantic v2 Structured Output function
 that returns an `EntityKnowledgeGraph` with the entities + relationships
 extracted from the briefing. The entities MUST be classified into one
 of: `PERSON`, `PLACE`, `CONCEPT`, `EVENT`, `WORK`, `ORGANIZATION`.

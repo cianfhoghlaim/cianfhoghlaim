@@ -9,7 +9,7 @@
 Use when scoping a new feature, `sruth/*` capability, or `openspec/changes/` epic:
 
 ```prompt
-/plan /grill-me I want to add a new Leaving Cert formative assessment rubric scorer using the Gemini Decisions API (`gemini-decision-1`) inside `agents/adk/` with a BAML schema in `baml_src/` and a Convex/TanStack Start UI surface in `web/apps/cianfhoghlaim-nua/`. Interview me one question at a time on design trade-offs, fallback behavior to Tier-3 Unsloth Gemma 4, and OpenSpec boundaries before drafting the implementation plan.
+/plan /grill-me I want to add a new Leaving Cert formative assessment rubric scorer using the Gemini Decisions API (`gemini-decision-1`) inside `agents/adk/` with a Pydantic v2 + HF Transformers schema in `schemas_src/` and a Convex/TanStack Start UI surface in `web/apps/cianfhoghlaim-nua/`. Interview me one question at a time on design trade-offs, fallback behavior to Tier-3 Unsloth Gemma 4, and OpenSpec boundaries before drafting the implementation plan.
 ```
 
 ---
@@ -54,7 +54,7 @@ Use for well-defined, high-effort single-agent objectives with a clear verificat
 Run right after correcting the agent or solving a tricky repo setup:
 
 ```prompt
-/learn Capture the exact `mise run baml:generate` + `core:lint:baml` sequence and the three files that break if `baml_client_ts` drifts, updating the existing `baml` or `baml-schema-sync` skill rather than creating a duplicate.
+/learn Capture the exact `mise run schema:generate` + `schemas_src.cli check` sequence and the three files that break if `@cianfhoghlaim/contracts` drifts, updating the existing `structured-output` or `structured-schema-sync` skill rather than creating a duplicate.
 ```
 
 ---

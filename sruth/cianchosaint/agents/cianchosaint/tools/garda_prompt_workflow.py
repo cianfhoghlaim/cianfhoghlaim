@@ -5,7 +5,7 @@ Per the openspec/changes/cianchosaint-garda-prompt-workflow-v1/specs/cianchosain
 The 6-step workflow for An Garda Síochána analysts to develop, test, and
 ship prompts to production:
 
-1. **Draft prompt** in BAML (per cianchosaint-baml-schemas-v1)
+1. **Draft prompt** in Pydantic v2 (per cianchosaint-structured-schemas-v1)
 2. **Sync to Langfuse** via scripts/sync_langfuse_prompts.py --push
 3. **Run RAGAS eval** on the gold-standard dataset (per cianchosaint-ragas-eval-pipeline-v1)
 4. **Compare to baseline** + identify regressions
@@ -69,7 +69,7 @@ class GardaPromptWorkflow:
 
     Args:
         prompt_name: the canonical Langfuse prompt name (e.g. "extract_isc_report")
-        version: the BAML schema version (default: 1)
+        version: the Pydantic v2 schema version (default: 1)
         eval_dataset: the RAGAS eval dataset (default: load_eval_datasets(cohort))
         langfuse_host: the Langfuse host (default: env)
         project_root: the cianchosaint project root (default: cwd)
@@ -93,7 +93,7 @@ class GardaPromptWorkflow:
         """Run the 6-step workflow. Returns a result with step-by-step outcomes."""
         result = GardaPromptWorkflowResult(prompt_name=self.prompt_name)
         steps = [
-            ("Draft prompt in BAML", self._step1_draft_prompt),
+            ("Draft prompt in Pydantic v2", self._step1_draft_prompt),
             ("Sync to Langfuse", self._step2_sync_to_langfuse),
             ("Run RAGAS eval", self._step3_run_ragas_eval),
             ("Compare to baseline", self._step4_compare_to_baseline),
@@ -132,21 +132,21 @@ class GardaPromptWorkflow:
         return result
 
     # -----------------------------------------------------------------------
-    # Step 1: Draft prompt in BAML
+    # Step 1: Draft prompt in Pydantic v2
     # -----------------------------------------------------------------------
     def _step1_draft_prompt(self) -> str:
-        """Step 1: Draft the prompt in the BAML file.
+        """Step 1: Draft the prompt in the Pydantic v2 file.
 
-        Verifies that the BAML file exists + the function is declared.
+        Verifies that the Pydantic v2 file exists + the function is declared.
 
         Returns:
             A summary message.
         """
-        # Real impl: opens the BAML file + checks the function exists.
+        # Real impl: opens the Pydantic v2 file + checks the function exists.
         # Stub: just return a summary message.
         return (
-            f"Drafted prompt in BAML for '{self.prompt_name}' (version {self.version}). "
-            f"Review: open baml_src/cianchosaint/politics/<cohort>.baml + check the inline prompt."
+            f"Drafted prompt in Pydantic v2 for '{self.prompt_name}' (version {self.version}). "
+            f"Review: open schemas_src/cianchosaint/politics/<cohort>.py + check the inline prompt."
         )
 
     # -----------------------------------------------------------------------
@@ -182,7 +182,7 @@ class GardaPromptWorkflow:
             The eval summary.
         """
         try:
-            from baml_src._shared.ragas_evaluator import RAGASEvaluator, load_eval_datasets
+            from schemas_src._shared.ragas_evaluator import RAGASEvaluator, load_eval_datasets
         except ImportError:
             return "SKIPPED: RAGASEvaluator not available"
 

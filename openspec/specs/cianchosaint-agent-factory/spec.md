@@ -79,7 +79,7 @@ The system SHALL wire `BuiltInPlanner(thinking_config=ThinkingConfig(include_tho
 
 ### Requirement: Conservative-posture guard
 
-The system SHALL enforce the conservative-posture contract on every agent (per the existing `cianchosaint-per-constituency-agents` spec + the existing `cianchosaint-baml-schemas` spec): every returned agent SHALL have `osint_ceiling_enforced=True` (the OSINT allowlist is checked via `CianchosaintAgentBase.check_osint_source()`).
+The system SHALL enforce the conservative-posture contract on every agent (per the existing `cianchosaint-per-constituency-agents` spec + the existing `cianchosaint-structured-schemas` spec): every returned agent SHALL have `osint_ceiling_enforced=True` (the OSINT allowlist is checked via `CianchosaintAgentBase.check_osint_source()`).
 
 #### Scenario: OSINT allowlist gate is preserved
 

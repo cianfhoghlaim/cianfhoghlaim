@@ -50,11 +50,11 @@ Every CIANCHOSAINT openspec change SHOULD carry a TRL pair (`current_trl` + `tar
 
 ## §4 — The CIANCHOSAINT TRL assessment tooling
 
-### §4.1 — The BAML ExtractTRLAssessment function
+### §4.1 — The Pydantic v2 + HF Transformers ExtractTRLAssessment function
 
 The canonical TRL extraction lives at
-baml_src/cianchosaint/processing/trl_assessment.baml and exposes the
-`ExtractTRLAssessment` BAML function with the `TRLAssessment` schema
+schemas_src/cianchosaint/processing/trl_assessment.py and exposes the
+`ExtractTRLAssessment` Pydantic v2 + HF Transformers function with the `TRLAssessment` schema
 (`change_id` + `title` + `current_trl` + `target_trl` + `gap_analysis` +
 `evidence` + `recommendation` + `trl_definitions_inline` + the
 conservative-posture fields). Every extraction is forced to respect:
@@ -66,7 +66,7 @@ conservative-posture fields). Every extraction is forced to respect:
 - `target_trl - current_trl >= 2` (conservative gap; not simply 1)
 - `target_trl >= current_trl` (the change must advance the platform)
 
-The BAML function returns the TRL definitions inline so the downstream
+The Pydantic v2 + HF Transformers function returns the TRL definitions inline so the downstream
 analysts never have to track a moving definition.
 
 ### §4.2 — The trl_assess.py script
@@ -109,7 +109,7 @@ The following table shows TRL pairs for representative openspec changes
 | OpenSpec change | current_trl | target_trl | Recommended follow-up |
 |---|--:|--:|---|
 | 2026-08-24-cianchosaint-init-v1 | 5 | 8 | open a follow-up change advancing to TRL 6 (technology model or prototype demonstration in a relevant environment) |
-| cianchosaint-bipp-v2-baml-v1 | 4 | 7 | open a follow-up change advancing to TRL 5 (technology basic validation in a relevant environment) |
+| cianchosaint-bipp-v2-structured-v1 | 4 | 7 | open a follow-up change advancing to TRL 5 (technology basic validation in a relevant environment) |
 | cianchosaint-cognee-graphiti-political-v1 | 5 | 8 | open a follow-up change advancing to TRL 6 |
 | cianchosaint-collaboration-workspace-v1 | 5 | 8 | open a follow-up change advancing to TRL 6 |
 | cianchosaint-garda-prompt-workflow-v1 | 4 | 7 | open a follow-up change advancing to TRL 5 |
@@ -136,7 +136,7 @@ Re-run the TRL assessment:
 
 - hmgcc/Eligibility of technology readiness levels (TRL).md — the
   canonical UKRI / STFC TRL definitions (wholesale-copied verbatim)
-- baml_src/cianchosaint/processing/trl_assessment.baml — the BAML
+- schemas_src/cianchosaint/processing/trl_assessment.py — the Pydantic v2 + HF Transformers
   function
 - scripts/trl_assess.py — the heuristic TRL assessment script
 - openspec/AGENTS.md — the TRL compliance section (added 2026-08-26)
@@ -159,6 +159,6 @@ flags on every TRL assessment reflect this posture.
 | **Licence Posture** | `BUSL-1.1-v2-cianchosaint` preserved in `cianfhoghlaim_subapp_manifest.yaml` & `LICENSE.md`; ADR-004 Option C defines surgical `Apache-2.0` carve-out boundary (no silent relicensing). | `sruth/cianchosaint/cianfhoghlaim_subapp_manifest.yaml` |
 | **OSINT Allowlist Lint** | `scripts/lint_license.py` expanded to scan `dlt_sources/cianchosaint/`, `dlt_sources/road_safety/`, `dlt_sources/hardware_forensics/`, and `agents/cianchosaint/` (255 files). `osint_allowlist.yaml` updated with `gov.wales`, `rsa.ie`, `ico.org.uk`, and `eur-lex.europa.eu` (111 entries). | `1` intentional remaining finding: `road_safety/pipeline.py:361` (Zone A-only `generativelanguage.googleapis.com/v1beta/openai/chat/completions`, blocked in `INTERNAL`/`RESTRICTED`). |
 | **HMGCC Hardware Forensics Provenance** | `dlt_sources/hardware_forensics/hmgcc_counterfeit_phone_ontology.py` links both Dec 17 Drive IDs (`1CxW3pe7...` & `1nKW4PiuK...`), supersedes Dec 13 `1pKB6xtnrl...`, and tracks `gvirtualxray_physics_synthesis` (`deliverable_to_hmgcc=True`) vs `academic_xray_benchmarks_non_deliverable` (`False`). | `test_statutory_and_h3_guardrails.py` |
-| **Zone B Zero-Cloud-Egress & H3-Only Privacy** | `security.py` updated to Gemini 4 env defaults (`gemini-4-carbon-aistudio` / `gemini-4-neon-aistudio`) for Zone A only; `INTERNAL`/`RESTRICTED` strictly local Tier-3 Gemma 4. `risk_scoring.py` enforces `entity_scope="H3_HEXAGON"` and rejects PII/ANPR keys (`PrivacyBoundaryError`). | **4 guardrail pytest suites (`35 passed`)**: `test_geospatial_licence_and_physics.py`, `test_structural_mask_and_risk_scoring.py`, `test_ducklake_schemas_and_baml.py`, `test_statutory_and_h3_guardrails.py`. |
+| **Zone B Zero-Cloud-Egress & H3-Only Privacy** | `security.py` updated to Gemini 4 env defaults (`gemini-4-carbon-aistudio` / `gemini-4-neon-aistudio`) for Zone A only; `INTERNAL`/`RESTRICTED` strictly local Tier-3 Gemma 4. `risk_scoring.py` enforces `entity_scope="H3_HEXAGON"` and rejects PII/ANPR keys (`PrivacyBoundaryError`). | **4 guardrail pytest suites (`35 passed`)**: `test_geospatial_licence_and_physics.py`, `test_structural_mask_and_risk_scoring.py`, `test_ducklake_and_structured_schemas.py`, `test_statutory_and_h3_guardrails.py`. |
 
 End of TRL-COMPLIANCE.md.

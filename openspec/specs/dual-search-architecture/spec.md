@@ -18,7 +18,7 @@ The system SHALL enforce that every agent session runs `bun run ccc:search` befo
 The system SHALL provide `firecrawl_search` as the canonical external search surface.
 
 #### Scenario: agent needs upstream package state
-- **WHEN** `ccc:search` returns <3 hits OR the query references an upstream package (e.g. "Dagster", "BAML", "CocoIndex")
+- **WHEN** `ccc:search` returns <3 hits OR the query references an upstream package (e.g. "Dagster", "Pydantic v2 Structured Output", "CocoIndex")
 - **THEN** the agent SHALL run `firecrawl_search` with `categories: ["developer"]`
 - **AND** log both queries to Langfuse (per the agent-observability skill)
 - **AND** the Langfuse trace MUST include both tool names in the same session

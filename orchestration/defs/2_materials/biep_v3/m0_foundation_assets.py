@@ -6,7 +6,7 @@ The 4 M0 foundation assets + 4 asset checks that gate every BIEP v3
 jurisdiction pipeline run:
 
 1. `lakehouse_smoke_test` — checks 13 lakehouse services respond 200 OK
-2. `baml_codegen_gate` — `mise run baml:generate` exits 0
+2. `structured_codegen_gate` — `uv run python -m schemas_src.cli lint` exits 0
 3. `registry_seed_count` — ≥210 rows in
    `cianfhoghlaim.education._registry.subjects`
 4. `lance_namespace_ready` — the `cianfhoghlaim` Lance namespace exists
@@ -141,26 +141,26 @@ def lakehouse_smoke_test_check(context, lakehouse_smoke_test: dict[str, Any]) ->
 
 
 # -----------------------------------------------------------------------------
-# Asset 2: BAML codegen gate
+# Asset 2: Pydantic v2 codegen gate
 # -----------------------------------------------------------------------------
 
 
 @asset(
     group_name=M0_FOUNDATION_GROUP,
     description=(
-        "Run `mise run baml:generate` and assert exit 0. "
-        "The 3 BIEP v3 BAML functions (ExtractUKQualSpec, ExtractSyllabusDiagram, "
+        "Run `uv run python -m schemas_src.cli lint` and assert exit 0. "
+        "The 3 BIEP v3 Pydantic v2 functions (ExtractUKQualSpec, ExtractSyllabusDiagram, "
         "ExtractCrossLinguisticConcept) MUST compile cleanly. "
-        "Asset check `baml_codegen_check` asserts exit 0. "
+        "Asset check `structured_codegen_check` asserts exit 0. "
         "Triggers weekly (Monday 06:00 UTC) per the BIEP v3 scheduling policy."
     ),
     automation_condition=make_weekly_smoke_test_automation(),
 )
-def baml_codegen_gate(context) -> dict[str, Any]:
-    """Run `mise run baml:generate` and capture the exit code + stdout."""
+def structured_codegen_gate(context) -> dict[str, Any]:
+    """Run `uv run python -m schemas_src.cli lint` and capture the exit code + stdout."""
     try:
         result = subprocess.run(
-            ["mise", "run", "baml:generate"],
+            ["mise", "run", "schemas:lint"],
             capture_output=True,
             text=True,
             timeout=120,
@@ -177,14 +177,14 @@ def baml_codegen_gate(context) -> dict[str, Any]:
         return {"exit_code": -1, "ok": False, "error": str(exc)}
 
 
-@asset_check(asset=baml_codegen_gate)
-def baml_codegen_check(context, baml_codegen_gate: dict[str, Any]) -> AssetCheckResult:
-    """Assert `mise run baml:generate` exits 0."""
+@asset_check(asset=structured_codegen_gate)
+def structured_codegen_check(context, structured_codegen_gate: dict[str, Any]) -> AssetCheckResult:
+    """Assert `uv run python -m schemas_src.cli lint` exits 0."""
     return AssetCheckResult(
-        passed=baml_codegen_gate.get("ok", False),
+        passed=structured_codegen_gate.get("ok", False),
         metadata={
-            "exit_code": baml_codegen_gate.get("exit_code"),
-            "stderr_tail": baml_codegen_gate.get("stderr_tail", "")[:500],
+            "exit_code": structured_codegen_gate.get("exit_code"),
+            "stderr_tail": structured_codegen_gate.get("stderr_tail", "")[:500],
         },
     )
 
@@ -293,8 +293,8 @@ def lance_namespace_check(context, lance_namespace_ready: dict[str, Any]) -> Ass
 
 __all__ = [
     "LAKEHOUSE_SERVICES",
-    "baml_codegen_check",
-    "baml_codegen_gate",
+    "structured_codegen_check",
+    "structured_codegen_gate",
     "lakehouse_smoke_test",
     "lakehouse_smoke_test_check",
     "lance_namespace_check",

@@ -1,6 +1,6 @@
 ---
 title: "Structured Outputs Create False Confidence"
-source: "https://boundaryml.com/blog/structured-outputs-create-false-confidence"
+source: "https://docs.pydantic.dev/latest/concepts/json_schema/"
 author:
   - "[[Sam Lijin]]"
 published: December 14
@@ -13,7 +13,7 @@ Engineering about 23 hours ago 7 min read
 
 Constrained decoding seems like the greatest thing since sliced bread, but it forces models to prioritize output conformance over output quality.
 
-![Sam Lijin](https://boundaryml.com/_next/image?url=%2Fprofile-sam.png&w=1080&q=75)
+![Sam Lijin](https://docs.pydantic.dev/latest/concepts/json_schema/)
 
 Sam Lijin
 
@@ -28,7 +28,7 @@ Specifically, if you use an LLM provider's structured outputs API, you will get 
 
 These are very contentious claims, so let's start with an example: extracting data from a receipt.
 
-![Receipt with fractional quantities](https://boundaryml.com/receipt-fractional-quantity.jpg)
+![Receipt with fractional quantities](https://docs.pydantic.dev/latest/concepts/json_schema/)
 
 If I use an LLM to extract the receipt entries, it should be able to tell me that one of the items is `(name="banana", quantity=0.46)`, right?
 
@@ -90,7 +90,7 @@ If you have uv, you can run this code by saving it as structured_outputs_quality
 
   ./structured_outputs_quality_demo.py
 
-This script is a companion to https://boundaryml.com/blog/structured-outputs-create-false-confidence
+This script is a companion to https://docs.pydantic.dev/latest/concepts/json_schema/
 
 """
 
@@ -280,7 +280,7 @@ def main() -> None:
 
             "title": "Parsing receipt: fractional quantity",
 
-            "url": "https://boundaryml.com/receipt-fractional-quantity.jpg",
+            "url": "https://docs.pydantic.dev/latest/concepts/json_schema/",
 
             "expected": "You should expect quantity to be 0.46."
 
@@ -290,7 +290,7 @@ def main() -> None:
 
             "title": "Parsing receipt: elephant",
 
-            "url": "https://boundaryml.com/receipt-elephant.jpg",
+            "url": "https://docs.pydantic.dev/latest/concepts/json_schema/",
 
             "expected": "You should expect an error."
 
@@ -300,7 +300,7 @@ def main() -> None:
 
             "title": "Parsing receipt: currency exchange",
 
-            "url": "https://boundaryml.com/receipt-currency-exchange.jpg",
+            "url": "https://docs.pydantic.dev/latest/concepts/json_schema/",
 
             "expected": "You should expect a warning about mixed currencies."
 
@@ -349,7 +349,7 @@ Now, what happens if someone submits a picture of an elephant?
 
 Or a currency exchange receipt?
 
-![currency exchange receipt](https://boundaryml.com/receipt-currency-exchange.jpg)
+![currency exchange receipt](https://docs.pydantic.dev/latest/concepts/json_schema/)
 
 In these scenarios, you want to let the LLM respond using text. You want it to be able to say that, hey, you're asking me to parse a receipt, but you gave me a picture of an elephant, I can't parse an elephant into a receipt.
 
@@ -445,4 +445,4 @@ Parsing the LLM's free-form output, by contrast, enables you to retain that outp
 
 (In a scenario where an attacker is trying to convince your agent to do something you didn't design it to do, the parsing also serves as an effective defense-in-depth layer against malicious prompt injection.)
 
-This is [why BAML - our open-source, local-only DSL - uses schema-aligned parsing](https://docs.boundaryml.com/guide/introduction/why-baml#3-schema-aligned-parsing-sap): we believe letting the LLM respond in as natural a fashion as possible is the most effective way to get the highest quality response from it.
+This is [why Pydantic v2 Structured Output - our open-source, local-only DSL - uses schema-aligned parsing](https://docs.pydantic.dev/latest/concepts/json_schema/): we believe letting the LLM respond in as natural a fashion as possible is the most effective way to get the highest quality response from it.

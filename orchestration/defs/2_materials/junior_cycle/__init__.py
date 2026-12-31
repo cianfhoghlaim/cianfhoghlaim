@@ -7,7 +7,7 @@ The 72+ JC Dagster assets live under
 
 - `subjects/` — 18 subjects x 4 layers = 72 assets (per-subject)
   - `jc_<subject>_ingested` (Layer 1 — DLT source)
-  - `jc_<subject>_curriculum_extracted` (Layer 2 — BAML ExtractJCCurriculum)
+  - `jc_<subject>_curriculum_extracted` (Layer 2 — Pydantic v2 ExtractJCCurriculum)
   - `jc_<subject>_embedding_flow` (Layer 3 — CocoIndex v1)
   - `jc_<subject>_cognified` (Layer 4 — Cognee)
 - `short_courses/` — 16 short-course composite assets

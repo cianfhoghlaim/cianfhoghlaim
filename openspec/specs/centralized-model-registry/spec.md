@@ -62,13 +62,13 @@ canonical 2-axis key for `resolve(family, role)`.
 - **AND** `VISION_MODELS == MODEL_REGISTRY.filter(family="ocr_vision")`
   returns `True`
 
-### Requirement: All LiteLLM + BAML + agent + embedder + image-gen + voice + translation sites consume the registry
+### Requirement: All LiteLLM + Pydantic v2 Structured Output + agent + embedder + image-gen + voice + translation sites consume the registry
 
 The system SHALL NOT contain any hardcoded model string (other than in
 the canonical `MODEL_REGISTRY` itself) in any of these directories:
 
 - `agents/` (all sub-packages)
-- `baml_src/` (all `.baml` files)
+- `schemas_src/` (all `schemas_src/*.py` files)
 - `notebooks/` (all `.py` files)
 - `web/` (all `.ts`/`.tsx` files)
 - `orchestration/` (all `.py` files)
@@ -102,15 +102,15 @@ Each consumer SHALL use either:
   `local/vision/<key>` entries derived from `MODEL_REGISTRY.filter(
   family="ocr_vision")`)
 
-#### Scenario: All BAML clients reference MODEL_REGISTRY
+#### Scenario: All Pydantic v2 Structured Output clients reference MODEL_REGISTRY
 
-- **GIVEN** the 27 active BAML clients in `baml_src/clients.baml` (21) +
-  `clients_llama_swap.baml` (4) + `clients_ocr_ensemble.baml` (2)
-- **WHEN** the operator runs `mise run baml:generate`
+- **GIVEN** the 27 active Pydantic v2 Structured Output clients in `schemas_src/clients.py` (21) +
+  `clients_llama_swap.py` (4) + `clients_ocr_ensemble.py` (2)
+- **WHEN** the operator runs `mise run schema:generate`
 - **THEN** every `client<llm>` block references a model key that exists
   in `MODEL_REGISTRY`
 - **AND** the 8 commented-out historical clients in
-  `clients.baml:15-82` are deleted
+  `clients.py:15-82` are deleted
 
 #### Scenario: All 12 agents consume MODEL_REGISTRY
 
@@ -211,7 +211,7 @@ a hardcoded model string outside the `MODEL_REGISTRY` whitelist
 ### Requirement: Audit covers all model-using surfaces
 
 The `mise run lint:registry` task SHALL audit every Python file
-under `agents/`, `baml_src/`, `notebooks/`, `web/`, `orchestration/`,
+under `agents/`, `schemas_src/`, `notebooks/`, `web/`, `orchestration/`,
 `spaces/`, **and** `meaisinfhoghlaim/`. Any hardcoded model string
 in any of these directories (not routed through `MODEL_REGISTRY`)
 SHALL fail the gate.
@@ -279,7 +279,7 @@ The hook MUST:
 2. Invoke `mise run lint:registry` (which calls
    `scripts/registry_audit.py`).
 3. Exit non-zero if any hardcoded model name or model ID is found
-   in `agents/`, `baml_src/`, `notebooks/`, `web/`,
+   in `agents/`, `schemas_src/`, `notebooks/`, `web/`,
    `orchestration/`, `spaces/`, or `meaisinfhoghlaim/` that isn't
    routed through `MODEL_REGISTRY`.
 4. Be installable via `mise run pre-commit-install` (new task) or
@@ -350,7 +350,7 @@ change proposal. Each entry MUST include:
 
 - **WHEN** `model_for("text_llm", "token_plan_coding")` is called
 - **THEN** it returns `"qwen3-coder-next"`
-- **AND** the BAML client can use this string as a model ID
+- **AND** the Pydantic v2 Structured Output client can use this string as a model ID
 
 #### Scenario: Token-plan secrets are hydrated
 
@@ -362,7 +362,7 @@ change proposal. Each entry MUST include:
 ### Requirement: registry_audit covers token-plan hardcoded strings
 
 The `mise run lint:registry` gate SHALL fail if any
-`agents/`, `baml_src/`, `notebooks/`, `web/`, `orchestration/`,
+`agents/`, `schemas_src/`, `notebooks/`, `web/`, `orchestration/`,
 `spaces/`, or `meaisinfhoghlaim/` file contains a hardcoded token-plan
 model string that is not routed through `MODEL_REGISTRY`.
 

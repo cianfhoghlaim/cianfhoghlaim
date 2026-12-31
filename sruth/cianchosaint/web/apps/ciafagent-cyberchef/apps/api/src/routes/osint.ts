@@ -20,7 +20,7 @@ osintRoute.get("/", (c) =>
       "Classified CyberChef operations excluded by the OSINT ceiling",
       "Auto-upstream CyberChef version pinning intentionally lags the upstream release",
     ],
-    baml_function: "ExtractCyberChefRecipe",
+    extractor_function: "ExtractCyberChefRecipe",
     milestone_gate: "cianchosaint:cyberchef:smoke",
   }),
 );

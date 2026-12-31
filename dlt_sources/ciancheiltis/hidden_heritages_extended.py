@@ -184,7 +184,7 @@ def hidden_heritages_extended_source(
             source_sha256=hashlib.sha256(f"cross_gaelic:{emitted}".encode()).hexdigest(),
             jurisdiction="IE_GB_SCT",
             subject_slug="gaeilge_gaidhlig",
-            converter_or_baml_fn="dlt_sources.cultural_heritage.hidden_heritages_extended",
+            converter_or_structured_fn="dlt_sources.cultural_heritage.hidden_heritages_extended",
             duration_ms=(time.monotonic() - t0) * 1000.0,
             output_table="hidden_heritages_extended.cross_gaelic_atu_alignments",
             rows_emitted=emitted,

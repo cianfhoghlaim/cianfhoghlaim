@@ -23,7 +23,7 @@
 CyberChef Execute Tool.
 
 Invokes the CyberChef HTTP API with a recipe (extracted by the
-``ExtractCyberChefRecipe`` BAML function) + an analyst-supplied
+``ExtractCyberChefRecipe`` Pydantic v2 function) + an analyst-supplied
 input string. Returns the transformed result.
 
 Does NOT submit results to operational systems — the analyst

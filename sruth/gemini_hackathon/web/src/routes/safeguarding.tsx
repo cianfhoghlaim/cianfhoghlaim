@@ -63,7 +63,7 @@ function SafeguardingPage() {
           <strong>Source:</strong> <code>{subnation.safeguardingSourceKey}</code>
         </p>
         <p className="text-sm text-[var(--color-text)]/80">
-          {POLICY_SUMMARIES[subnation.code] ?? "(Stub: the canonical safeguarding policy text for this subnation will be loaded from the BAML pipeline in production.)"}
+          {POLICY_SUMMARIES[subnation.code] ?? "(Stub: the canonical safeguarding policy text for this subnation will be loaded from the Pydantic v2 pipeline in production.)"}
         </p>
       </article>
 

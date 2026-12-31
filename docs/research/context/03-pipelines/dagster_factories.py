@@ -330,7 +330,7 @@ def create_tenant_profile_asset(tenant_id: str) -> dg.AssetsDefinition:
     This asset:
     1. Reads YAML profile files
     2. Fetches data from external sources (GitHub, Spotify, etc.)
-    3. Uses BAML to extract structured profile data
+    3. Uses Pydantic v2 Structured Output to extract structured profile data
     4. Stores results in tenant's DuckDB
     """
     @dg.asset(

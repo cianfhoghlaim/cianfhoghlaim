@@ -40,7 +40,7 @@ ensemble_outputs AS (
         board := board,
         qualification_level := qualification_level,
         language := language,
-        baml_function := 'ExtractCurriculumSyllabus'
+        structured_function := 'ExtractCurriculumSyllabus'
     )
     FROM new_pdfs
 ),

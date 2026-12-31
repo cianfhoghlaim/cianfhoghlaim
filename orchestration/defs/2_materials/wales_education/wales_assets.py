@@ -7,10 +7,10 @@ The canonical generic Wales Dagster assets. 160 Wales cohorts
 (80 WJEC subjects x 2 qualification levels x 1 Welsh language).
 
 Phase 11 (the 2026-09-XX-orchestration-integration-v1 change) replaces
-the previous ``getattr(b, baml_fn_name, None)`` fallback with the
+the previous ``getattr(b, structured_fn_name, None)`` fallback with the
 canonical ``b.ExtractWalesSubjectSpec(...)`` invocation defined in
-``baml_src/british_isles/wl/education/wl_extraction.baml``. Each Wales
-cohort has its canonical PDF fed through the BAML extractor and the
+``schemas_src/british_isles/wl/education/wl_extraction.py``. Each Wales
+cohort has its canonical PDF fed through the Pydantic v2 extractor and the
 resulting ``WLSubjectSpec`` is materialised to Convex's
 ``wales_subject_specs`` table.
 
@@ -31,10 +31,10 @@ from orchestration.automation.biep_scheduling import (
 )
 
 try:
-    from baml_client import b
-    BAML_AVAILABLE = True
+    from schemas_src import extractors as b
+    STRUCTURED_EXTRACTORS_AVAILABLE = True
 except ImportError:
-    BAML_AVAILABLE = False
+    STRUCTURED_EXTRACTORS_AVAILABLE = False
     b = None  # type: ignore[assignment]
 
 
@@ -48,7 +48,7 @@ def _get_jurisdiction_extractor():
     """
     import importlib
     return importlib.import_module(
-        "orchestration.defs.2_materials._base.jurisdiction_baml_extractor"
+        "orchestration.defs.2_materials._base.jurisdiction_structured_extractor"
     )
 
 
@@ -120,7 +120,7 @@ def wales_documents_ingested(context) -> dict[str, Any]:
 @asset(
     group_name=WALES_EXTRACTION_GROUP,
     description=(
-        "Generic Wales BAML extraction (BIEP v3). "
+        "Generic Wales Pydantic v2 extraction (BIEP v3). "
         "Phase 11: invokes b.ExtractWalesSubjectSpec for each cohort's "
         "canonical PDF (vs the prior getattr fallback). "
         "Triggers YEARLY (1st September 00:00 UTC)."
@@ -128,19 +128,19 @@ def wales_documents_ingested(context) -> dict[str, Any]:
     automation_condition=make_yearly_education_automation(),
 )
 def wales_extractions(context) -> dict[str, Any]:
-    """Layer 2 — BAML extraction for all Wales cohorts.
+    """Layer 2 — Pydantic v2 extraction for all Wales cohorts.
 
-    Phase 11 replaces the Phase 9 ``getattr(b, baml_fn_name, None)``
+    Phase 11 replaces the Phase 9 ``getattr(b, structured_fn_name, None)``
     fallback with the canonical ``b.ExtractWalesSubjectSpec(...)``
     invocation (defined in
-    ``baml_src/british_isles/wl/education/wl_extraction.baml``). The
-    BAML call is wrapped in ``invoke_jurisdiction_extractor`` which
+    ``schemas_src/british_isles/wl/education/wl_extraction.py``). The
+    Pydantic v2 call is wrapped in ``invoke_jurisdiction_extractor`` which
     (a) reads the canonical PDF via pypdf, (b) invokes the function,
     (c) materialises the result to Convex's ``wales_subject_specs``
     table.
     """
-    if not BAML_AVAILABLE:
-        context.log.warning("BAML not available; returning stub")
+    if not STRUCTURED_EXTRACTORS_AVAILABLE:
+        context.log.warning("Pydantic v2 not available; returning stub")
         return {"rows_extracted": 0, "ragas_scores": {}, "convex_written": 0}
 
     from dlt_sources.british_isles._cross.registry_api import query_by_jurisdiction

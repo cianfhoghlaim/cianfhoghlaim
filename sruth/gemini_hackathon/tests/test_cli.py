@@ -6,7 +6,7 @@
 * The 3-tier model policy banner prints on startup (and is
   suppressible via ``--quiet``).
 * The 5 subcommands are registered (``theme`` / ``extract`` /
-  ``pipeline`` / ``baml`` / ``serve``).
+  ``pipeline`` / ``structured`` / ``serve``).
 * The ``--help`` output documents the 3-tier model policy.
 * The ``--version`` output prints ``gemini-hackathon 0.1.0``.
 * The :func:`main` entry point exits with the canonical exit codes.
@@ -51,7 +51,7 @@ def test_cli_quiet_flag_suppresses_banner() -> None:
 
 
 def test_cli_has_5_subcommands() -> None:
-    """The CLI registers 5 subcommands: ``theme`` / ``extract`` / ``pipeline`` / ``baml`` / ``serve``.
+    """The CLI registers 5 subcommands: ``theme`` / ``extract`` / ``pipeline`` / ``structured`` / ``serve``.
 
     Asserts the subparsers dict contains exactly the 5 expected
     subcommand names (no extras, no missing).
@@ -61,7 +61,7 @@ def test_cli_has_5_subcommands() -> None:
     for action in parser._actions:
         if hasattr(action, "choices") and isinstance(action.choices, dict):
             subcommands = set(action.choices.keys())
-            assert subcommands == {"theme", "extract", "pipeline", "baml", "compare", "serve"}
+            assert subcommands == {"theme", "extract", "pipeline", "structured", "compare", "serve"}
             return
     pytest.fail("No subparsers action found in the CLI parser")
 

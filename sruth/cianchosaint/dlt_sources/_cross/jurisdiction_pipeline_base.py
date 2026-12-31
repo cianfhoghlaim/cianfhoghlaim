@@ -148,7 +148,7 @@ class JurisdictionPipelineBase:
                     row.display_name_en,
                     row.display_name_local,
                     row.concept,
-                    row.baml_function,
+                    row.py_function,
                     row.last_verified,
                 )
             ).encode("utf-8")
@@ -165,7 +165,7 @@ class JurisdictionPipelineBase:
             "subject": row.subject_slug,
             "qualification_level": qual_level,
             "language": row.language,
-            "baml_function": row.baml_function,
+            "extractor_function": row.py_function,
             "concept": row.concept,
             "source_url": row.source_url,
             "display_name_en": row.display_name_en,

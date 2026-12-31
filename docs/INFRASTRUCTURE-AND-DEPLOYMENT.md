@@ -69,7 +69,7 @@ mise run devops:validate-stacks
 - Oracle Cloud account (`arm1-oci` control plane + unified Lakehouse)
 - Cloudflare account (DNS / edge / wildcard TLS)
 - Hugging Face account (optional, for `MODEL_REGISTRY` checks / gated weights)
-- Google AI Ultra / Gemini API key (`GEMINI_API_KEY`) for Tier 1 model routing (optional Vertex AI `GOOGLE_CLOUD_PROJECT` for Tier 2; local Gemma 4 on `:8888` works offline for Tier 3 — see [`MODELS-BAML-AND-OCR.md`](MODELS-BAML-AND-OCR.md))
+- Google AI Ultra / Gemini API key (`GEMINI_API_KEY`) for Tier 1 model routing (optional Vertex AI `GOOGLE_CLOUD_PROJECT` for Tier 2; local Gemma 4 on `:8888` works offline for Tier 3 — see [`MODELS-SCHEMAS-AND-OCR.md`](MODELS-SCHEMAS-AND-OCR.md))
 
 #### Step 2 — Clone & Bootstrap Toolchain
 
@@ -139,7 +139,7 @@ mise run devops:pangolin:verify-upstreams -- --core-only  # Verify live reachabi
 mise run devops:gitops:verify                             # Verify Komodo v2.4.0 GitOps state
 mise run core:index:health                                # CocoIndex 1.4 codebase_indexing + ccc freshness
 mise run core:lint:skills                                 # .agents/skills/*/SKILL.md validation
-mise run core:lint:baml                                   # BAML schemas & 3-tier client routing
+mise run schemas_src.cli check                                   # Pydantic v2 schemas (`schemas_src/`) & 3-tier client routing
 mise run lint:registry                                    # MODEL_REGISTRY audit
 mise run openspec:validate-all                            # OpenSpec specs + active changes
 ```
@@ -685,6 +685,55 @@ done
 
 ---
 
+## §8 — Simultaneous Local (`bunchloch`) + Remote (`arm1-oci`) Multi-Account Workflow & Forgejo-First GitOps
+
+### 8.1 Forgejo Central Hub + GitHub Push-Mirrors
+
+```bash
+# 1. Convert Forgejo cianfhoghlaim/cianfhoghlaim to writable primary, migrate
+#    companion repos, configure GitHub push-mirrors (sync_on_commit=true),
+#    optionally register Pocket ID OIDC, and refresh /srv/git/*.git alternates.
+mise run devops:forgejo:centralize
+
+# 2. Switch local bunchloch remotes to Forgejo-first with GitHub dual-push
+#    (leaves read-only leabharlann/ untouched).
+mise run devops:forgejo:local-remotes
+```
+
+### 8.2 Unattended Encrypted 3-2-1 Backup (Lakehouse + Forgejo → Google Drive)
+
+Both `bonneagar/scripts/oci-unattended-gdrive-backup.sh` and `bonneagar/scripts/backup-oci-to-mac.sh` capture **4 Postgres clusters + Garage S3 + `forgejo-dump.zip` + standalone `git-bundles/*.bundle`**, encrypting `arm1-oci` off-site uploads with `rclone crypt` (`oci-backup-crypt:`) hydrated into ephemeral `/dev/shm` `tmpfs` (zero plaintext tokens on disk).
+
+```bash
+# Install rclone + 03:15 UTC systemd timer on arm1-oci
+ssh arm1-oci 'sudo bash /home/ubuntu/cianfhoghlaim/bonneagar/scripts/oci-unattended-gdrive-backup.sh --install-systemd'
+
+# Restore any repo directly from a standalone git bundle (no Forgejo required)
+git clone /path/to/git-bundles/cianfhoghlaim.bundle cianfhoghlaim-restored
+```
+
+### 8.3 Multi-Account Antigravity Isolation (`Connect over SSH` & `agy --hub`)
+
+Because Antigravity stores OAuth credentials per OS user (`~/.gemini/`), running a dedicated Linux user (default `cian-alt`) on `arm1-oci` lets **Account A** stay active locally on `bunchloch` while **Account B** runs simultaneously on `arm1-oci`:
+
+```bash
+# Provision isolated Linux user `cian-alt`, shared /srv/git alternates, and agy-hub.service (:4401)
+mise run devops:oci:multiaccount-setup -- --user cian-alt --hub-port 4401
+
+# One-time Account B login on arm1-oci
+ssh cian-alt@arm1-oci '~/.gemini/bin/agy login --no-browser'
+ssh cian-alt@arm1-oci 'systemctl --user enable --now agy-hub.service'
+
+# Optional browser Web UI over matching SSH port-forward
+ssh -L 4401:localhost:4401 cian-alt@arm1-oci
+```
+
+- **Local window (`bunchloch`, Account A)**: Run `mise run core:dev:hybrid` to connect to the 24/7 `arm1-oci` Lakehouse over Pangolin while keeping Metal GPU Gemma 4 (`:8888`) and `stedding/` Zone-B vaults strictly local.
+- **Remote window (`SSH: arm1-oci-alt`, Account B)**: Open in Antigravity App via **Connect to SSH Host… → `arm1-oci-alt`**, working on isolated branch/worktree prefixes (`wt/oci-alt/<topic>` vs `wt/mac/<topic>`).
+- **Workspace guardrail**: For Google Workspace, Team, GCP Pay-As-You-Go, or Gemini Enterprise accounts, use the Antigravity App, `agy` CLI / `agy --hub`, or IDE extensions (not the standalone Antigravity IDE).
+
+---
+
 ## §7 — Cross-References
 
 - Master indices: [`docs/README.md`](README.md) · [`Root README`](../README.md) · [`../AGENTS.md`](../AGENTS.md)
@@ -692,6 +741,6 @@ done
 - Edge auth, OIDC, Locket secrets & site-404 triage: [`SECURITY-SECRETS-AND-EDGE.md`](SECURITY-SECRETS-AND-EDGE.md)
 - Observability, OTel fan-out & 62-var contract: [`OBSERVABILITY.md`](OBSERVABILITY.md)
 - Lakehouse, DuckLake, Garage S3 & curriculum pipelines: [`DATA-LAKEHOUSE-AND-PIPELINES.md`](DATA-LAKEHOUSE-AND-PIPELINES.md) · [`CURRICULUM-AND-BIEP.md`](CURRICULUM-AND-BIEP.md)
-- Models, BAML & Antigravity workflows: [`MODELS-BAML-AND-OCR.md`](MODELS-BAML-AND-OCR.md) · [`ANTIGRAVITY-AND-ECOSYSTEM.md`](ANTIGRAVITY-AND-ECOSYSTEM.md)
+- Models, Pydantic v2 + HF Transformers & Antigravity workflows: [`MODELS-SCHEMAS-AND-OCR.md`](MODELS-SCHEMAS-AND-OCR.md) · [`ANTIGRAVITY-AND-ECOSYSTEM.md`](ANTIGRAVITY-AND-ECOSYSTEM.md)
 - Design & platform history: [`DESIGN-AND-THESES.md`](DESIGN-AND-THESES.md) · [`HISTORY-AND-AUDITS.md`](HISTORY-AND-AUDITS.md)
 - Per-stack catalog & Bonneagar IaC: [`stacks/README.md`](stacks/README.md) · [`../bonneagar/README.md`](../bonneagar/README.md) · [`../bonneagar/DEPLOYMENT-STRATEGY.md`](../bonneagar/DEPLOYMENT-STRATEGY.md)

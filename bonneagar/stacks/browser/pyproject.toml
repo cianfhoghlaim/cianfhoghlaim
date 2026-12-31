@@ -36,9 +36,9 @@ agents = [
 mcp = [
     "mcp>=1.0.0",
 ]
-baml = [
-    # BAML for type-safe extraction
-    "baml-py>=0.80.0",
+structured = [
+    # Type-safe Pydantic v2 + google-genai structured extraction
+    "google-genai>=1.0.0",
 ]
 browser = [
     # CDP/Browser control
@@ -57,7 +57,7 @@ dev = [
     "mypy>=1.8.0",
 ]
 all = [
-    "sruth-browser[agents,mcp,baml,browser]",
+    "sruth-browser[agents,mcp,structured,browser]",
 ]
 
 [project.scripts]

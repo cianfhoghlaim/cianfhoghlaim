@@ -18,7 +18,7 @@ spec (`epic-06` & `sruth/tuatha/GEMINI.md`). It combines 2.5D PixiJS
 (`@tuatha/realm-canvas`) + **active Babylon.js 3D rendering (`@tuatha/realm-3d`)**
 and **active SpacetimeDB / `wgpu` Rust crates (`sruth/tuatha/Cargo.toml`)**
 for real-time multiplayer state and 3D experimentation, alongside the
-platform data/agent stack (BAML extraction, DLT ingestion, Dagster asset
+platform data/agent stack (Pydantic v2 + HF Transformers extraction, DLT ingestion, Dagster asset
 graph, CocoIndex embedding, canonical 3-tier Google AI Ultra Gemini →
 Vertex AI Gemini → Unsloth Studio Gemma 4 routing, Cognee + Graphiti +
 LanceDB + Letta memory, and Convex + Hono + TanStack Start + CopilotKit
@@ -33,7 +33,7 @@ artefact carries an unbroken chain back to an official document:
 |:--|:--|:--|
 | **1. Document** | `source_url`, `sha256`, `fetched_at`, `licence`, `rights_holder` | `tuatha/sources/official_doc_fetcher.py` |
 | **2. Location** | `page`, `bbox`, `has_text_layer`, `fonts` | `tuatha/sources/pdf_page_metadata.py` |
-| **3. Extraction** | `baml_function`, `prompt_version`, `confidence`, `evidence_spans` | BAML + Langfuse-resolved prompts |
+| **3. Extraction** | `extractor_function`, `prompt_version`, `confidence`, `evidence_spans` | Pydantic v2 + HF Transformers + Langfuse-resolved prompts |
 | **4. Evaluation** | RAGAS faithfulness / relevancy / recall / precision + `passed_threshold` | `tuatha/eval/ragas_evaluator.py` |
 | **5. Anchor** | Merkle root over rungs 1–4 | `tuatha/contracts/CredAnchor.sol` + `tuatha/badges/anchor.py` |
 
@@ -85,11 +85,11 @@ tuatha/                              # GitHub: github.com/cianfhoghlaim/tuatha
 │   │   ├── adk/                     # un-archived ADK layer (tuatha_root_agent, mythology_narrator_agent, celtic_tutor_agent, curriculum_comparison_agent)
 │   │   │                            # + 2 tools (mythology_query, player_progress) + 2 API routes (game_state, mythology)
 │   │   └── api/routes/              # Hono API surface
-│   ├── baml/                        # the BAML contracts (re-extracted from cianfhoghlaim)
-│   │   ├── celtic_mythology.baml    # the real Gwydion/Mabinogi/LO/Dúchas contract
-│   │   ├── lc_extraction_ie.baml     # the real NCCA LC extraction
-│   │   ├── clients.baml
-│   │   └── .baml_client/             # auto-generated stubs (regen via baml-cli when available)
+│   ├── structured/                        # the Pydantic v2 + HF Transformers contracts (re-extracted from cianfhoghlaim)
+│   │   ├── celtic_mythology.py    # the real Gwydion/Mabinogi/LO/Dúchas contract
+│   │   ├── lc_extraction_ie.py     # the real NCCA LC extraction
+│   │   ├── clients.py
+│   │   └── .schemas_src/             # auto-generated stubs (regen via schemas_src.cli when available)
 │   ├── dlt/                         # 8 sources × 5 categories = 40 DLT sources (Ireland-first depth)
 │   ├── dagster/                     # 3 asset groups (per_subject + educational + hackathon)
 │   ├── cocoindex/                   # 4 BGE-M3 embedder apps
@@ -124,7 +124,7 @@ tuatha/                              # GitHub: github.com/cianfhoghlaim/tuatha
 - 6 asset-generation Python files
 - 9 geospatial-boundary Python files
 - 22 ADK agent Python files
-- 13 BAML contract files + 3 BAML client stubs
+- 13 Pydantic v2 + HF Transformers contract files + 3 Pydantic v2 + HF Transformers client stubs
 - 4 test files + 4 doc files + 2 CI files + 3 dev-container files
 
 ## Where the real code came from (the audit trail)
@@ -140,7 +140,7 @@ This repository was assembled from real (not stub) code:
 - The 148 NCCA / SEC PDFs ← the real corpus at `cianfhoghlaim/leaving_certificate/`
 
 The previous session's "288 file scaffolding" with 40 inert DLT
-sources + stub BAML contracts + 36 stub tools has been **replaced**
+sources + stub Pydantic v2 + HF Transformers contracts + 36 stub tools has been **replaced**
 with this real-code foundation. The DLT sources are being rewritten
 in Phase 1 against the real document spine (rung 1) and the real
 PDF metadata (rung 2).
@@ -175,7 +175,7 @@ PDF metadata (rung 2).
   `MODEL_REGISTRY` routing without cross-`sruth` imports.
 - `sruth/gemini_hackathon/` is an isolated bounded flow under `sruth/`
   (not imported directly by `sruth/tuatha/`); shared contracts and
-  document/theming primitives live in root `packages/*` and `baml_src/`.
+  document/theming primitives live in root `packages/*` and `schemas_src/`.
 - `sruth/cianchosaint/` and `sruth/ciandlithe/` remain separate `sruth/*`
   OSINT/legal flows whose RAGAS evaluation and Langfuse prompt-management
   patterns align with root `packages/observability/` and `packages/fleet/`.

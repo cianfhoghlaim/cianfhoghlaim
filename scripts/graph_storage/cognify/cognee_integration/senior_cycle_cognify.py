@@ -9,7 +9,7 @@ Requirement "5-stage cross-stage knowledge graph").
 The Irish Senior Cycle (NCCA, 2017 + Subject Specifications)
 covers the Leaving Certificate (established) + Leaving Certificate
 Applied (LCA) + Leaving Certificate Vocational Programme (LCVP).
-This adapter cognifies the BAML-extracted ``SCLearningOutcome``
+This adapter cognifies the Pydantic v2-extracted ``SCLearningOutcome``
 rows into the ``oideachais_senior_cycle`` Cognee dataset with
 7 edge types:
 
@@ -69,12 +69,12 @@ async def cognify_senior_cycle_rows(
     *,
     locale: str = "en",
 ) -> dict[str, Any]:
-    """Cognify a batch of BAML-extracted SCLearningOutcome rows.
+    """Cognify a batch of Pydantic v2-extracted SCLearningOutcome rows.
 
     Parameters
     ----------
     rows
-        A list of dicts. Expected shape is the BAML-extracted
+        A list of dicts. Expected shape is the Pydantic v2-extracted
         ``SCLearningOutcome`` row produced by
         ``cianfhoghlaim.dlt.british_isles.ireland.education.stages.senior_cycle``.
     locale

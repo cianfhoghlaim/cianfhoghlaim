@@ -3,7 +3,7 @@
 # Per the openspec/changes/cianchosaint-pdf-reference-integration-v1/
 # specs/cianchosaint-pdf-reference/spec.md, Requirement: The PDF
 # reference search FunctionTool that the AG-UI chat window can
-# invoke to query the BAML-extracted PDF content.
+# invoke to query the Pydantic v2-extracted PDF content.
 #
 # Wholesale file:
 #   hmgcc/a176bba9_de078709_1777299087.pdf
@@ -25,8 +25,8 @@
 
 Cross-references:
 - `hmgcc/a176bba9_de078709_1777299087.pdf` (the wholesale PDF)
-- `baml_client.b.ExtractPDFReference(pdf_text)` (BAML extraction)
-- `baml_client.b.ExtractPDFReference.json` (cached extraction)
+- `schemas_src.extractors.ExtractPDFReference(pdf_text)` (Pydantic v2 extraction)
+- `schemas_src.extractors.ExtractPDFReference.json` (cached extraction)
 - `docs/source-catalogue/17-uk-hmgcc-pdf-reference.md` (the
   canonical doc)
 
@@ -112,7 +112,7 @@ def _pdf_to_text(pdf_path: Path) -> str:
 
 
 def _load_extraction_cache() -> dict[str, Any] | None:
-    """Load the cached BAML-extracted PDFReference record."""
+    """Load the cached Pydantic v2-extracted PDFReference record."""
     path = EXTRACTED_JSON_PATH if EXTRACTED_JSON_PATH.exists() else CACHE_PATH
     if not path.exists():
         return None
@@ -172,15 +172,15 @@ async def pdf_reference_search(
           hmgcc/a176bba9_de078709_1777299087.pdf
         - Canonical doc:
           docs/source-catalogue/17-uk-hmgcc-pdf-reference.md
-        - BAML extraction:
-          baml_src/cianchosaint/processing/pdf_reference_extraction.baml
+        - Pydantic v2 extraction:
+          schemas_src/cianchosaint/processing/pdf_reference_extraction.py
     """
     logger.info(
         "pdf_reference_search",
         extra={"query": query, "max_results": max_results},
     )
 
-    # 1. Load the cached BAML extraction (PDFReference).
+    # 1. Load the cached Pydantic v2 extraction (PDFReference).
     extraction = _load_extraction_cache() or {}
     pdf_title = extraction.get("title", "Unknown")
     pdf_topic = extraction.get("topic", "")

@@ -10,7 +10,7 @@ zotero, takeout, UoG) and `cianfhoghlaim/cocoindex_flows/leabharlann_embedding.p
 and `docs/00-core/CLAUDE.md` for the project identity.
 
 This spec was consolidated from the 110-line `leabharlann-ingestion` spec
-and the 103-line `author-archive-baml-extraction` spec, plus the file-system
+and the 103-line `author-archive-structured-extraction` spec, plus the file-system
 portion of the archived `author-archive-gemini-and-uos-ingestion` change.
 
 ## Background
@@ -59,7 +59,7 @@ arxiv IDs (both modern `2504.02890v2` and pre-DOI `2402`).
   in `leabharlann/zotero/`
 - **WHEN** the `zotero_source()` source runs
 - **THEN** the `arxiv_id` column is NULL (no arxiv ID in the filename)
-- **AND** the BAML `arxiv_papers_baml` resource invokes
+- **AND** the Pydantic v2 Structured Output `arxiv_papers_structured` resource invokes
   `b.ExtractZoteroMetadata` on arxiv-ID-bearing papers only
 
 #### Scenario: Empty Zotero placeholder skipped
@@ -130,7 +130,7 @@ corpora into LanceDB: `LeabharlannBooksEmbedding`,
 
 The system SHALL register 7 Dagster assets in the
 `leabharlann_ingestion` group: 3 raw ingest (books, zotero, takeout) +
-1 BAML metadata extraction + 3 CocoIndex v1 embedding updates.
+1 Pydantic v2 Structured Output metadata extraction + 3 CocoIndex v1 embedding updates.
 
 #### Scenario: 7 assets register
 
@@ -153,7 +153,7 @@ that exercises the entire stack on 2 sample PDFs (1 UoG + 1 Zotero).
   3. Triggers the books + zotero CocoIndex v1 updates
   4. Adds the demo text to Cognee
   5. Writes the metadata to DuckDB
-- **AND** 4 asset checks pass (extraction OK, BAML OK, CocoIndex OK, full pipeline OK)
+- **AND** 4 asset checks pass (extraction OK, Pydantic v2 Structured Output OK, CocoIndex OK, full pipeline OK)
 
 ### Requirement: Directory-watch sensor
 
@@ -368,7 +368,7 @@ The system SHALL expose the leabharlann (personal archive) corpus at `cianfhoghl
 
 ### Requirement: Plan 1 All 6 Leabharlann Subdirs Active (v4)
 
-The system SHALL activate all 6 leabharlann subdirs in Plan 1 — `aigne/`, `gaeilge/`, `gemini_deep_research/`, `mata/`, `ollscoil_na_gaillimhe/`, `zotero/`. Each subdir's dlt source + BAML extraction + CocoIndex flow is wired and runnable.
+The system SHALL activate all 6 leabharlann subdirs in Plan 1 — `aigne/`, `gaeilge/`, `gemini_deep_research/`, `mata/`, `ollscoil_na_gaillimhe/`, `zotero/`. Each subdir's dlt source + Pydantic v2 Structured Output extraction + CocoIndex flow is wired and runnable.
 
 #### Scenario: All 6 sources in Plan 1
 
@@ -434,6 +434,6 @@ the `cianfhoghlaim-university-deep-extraction` pipeline:
 - [`cianfhoghlaim/dagster_defs/assets/leabharlann_assets.py`](../../cianfhoghlaim/dagster_defs/assets/leabharlann_assets.py) (the 7 Dagster assets)
 - [`cianfhoghlaim/dagster_defs/assets/leabharlann_full_stack_demo.py`](../../cianfhoghlaim/dagster_defs/assets/leabharlann_full_stack_demo.py) (the demo asset)
 - [`cianfhoghlaim/dagster_defs/sensors/leabharlann_sensors.py`](../../cianfhoghlaim/dagster_defs/sensors/leabharlann_sensors.py) (the sensor)
-- [`openspec/specs/cianfhoghlaim-baml-schemas/spec.md`](cianfhoghlaim-baml-schemas/spec.md) (the upstream BAML extraction)
+- [`openspec/specs/cianfhoghlaim-structured-schemas/spec.md`](cianfhoghlaim-structured-schemas/spec.md) (the upstream Pydantic v2 Structured Output extraction)
 - [`openspec/specs/cianfhoghlaim-cognify-knowledge-graph/spec.md`](cianfhoghlaim-cognify-knowledge-graph/spec.md) (the downstream cognify + edges)
 - [`openspec/specs/cianfhoghlaim-marimo-dashboards/spec.md`](cianfhoghlaim-marimo-dashboards/spec.md) (the full-stack demo dashboard)

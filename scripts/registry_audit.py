@@ -2,7 +2,7 @@
 Registry audit script for the `centralized-model-registry` capability.
 
 Detects hardcoded **model names / model IDs** (not generic identifiers)
-in Python files under `agents/`, `baml_src/`, `notebooks/`, `web/`,
+in Python files under `agents/`, `schemas_src/`, `notebooks/`, `web/`,
 `orchestration/`, `spaces/`, and `meaisinfhoghlaim/` that are NOT routed through
 `MODEL_REGISTRY`. Exits non-zero if any hardcoded string is found
 (with --strict).
@@ -17,7 +17,7 @@ Part of: openspec/changes/2026-08-15-centralized-model-schema-registry-and-deplo
 
 The audit uses a tight whitelist of "model-family prefixes" + the
 canonical MODEL_REGISTRY key set to detect real model string drift.
-Generic identifiers like "baml-cli", "end-to-end", "5-layer" are
+Generic identifiers like "schema-cli", "end-to-end", "5-layer" are
 NOT matched because they don't start with a known family prefix.
 """
 
@@ -165,7 +165,7 @@ _MODEL_LIKE_PATTERN = re.compile(
 
 _AUDIT_DIRS = [
     "agents",
-    "baml_src",
+    "schemas_src",
     "notebooks",
     "web",
     "orchestration",
@@ -192,7 +192,6 @@ _SKIP_PATTERNS = [
     "*/.next/*",
     "*/dist/*",
     "*/build/*",
-    "*/baml_client/*",
     "*/_generated/*",
 ]
 

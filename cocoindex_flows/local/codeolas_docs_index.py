@@ -91,7 +91,7 @@ _UPSTREAM_CODE_INCLUDES = [
     "*.go",
     "*.md",
     "*.mdx",
-    "*.baml",
+    "*.py",
     "*.toml",
 ]
 _UPSTREAM_CODE_EXCLUDES = [

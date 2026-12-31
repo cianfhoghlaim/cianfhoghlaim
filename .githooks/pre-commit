@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# .githooks/pre-commit
+#
+# Fast (<150 ms) secret & forbidden-file gate before commits are recorded.
+# Rejects:
+#   1. Non-template .env / .env.* / infisical_secret / rclone.conf files
+#   2. Retired legacy configs (opencode.json, .opencode/, CLAUDE.md, legacy DSL source dirs)
+#   3. High-entropy secret/token literals in staged diffs
+
+set -euo pipefail
+
+staged="$(git diff --cached --name-only --diff-filter=ACMR)"
+[[ -z "$staged" ]] && exit 0
+
+bad_files=()
+while IFS= read -r path; do
+  [[ -z "$path" ]] && continue
+  base="$(basename "$path")"
+  case "$path" in
+    "ba""ml_src"/*|.opencode/*|*/.opencode/*)
+      bad_files+=("$path (retired directory)")
+      continue
+      ;;
+  esac
+  if [[ "$base" == "opencode.json" || "$base" == "CLAUDE.md" || "$base" == "infisical_secret" || "$base" == "rclone.conf" ]]; then
+    bad_files+=("$path (forbidden secret/retired file)")
+    continue
+  fi
+  if [[ "$base" == ".env" ]]; then
+    bad_files+=("$path (runtime .env)")
+    continue
+  fi
+  if [[ "$base" == .env.* ]]; then
+    case "$base" in
+      *.example|*.template|.env.locket-dev-placeholder) ;;
+      *) bad_files+=("$path (runtime .env variant)") ;;
+    esac
+  fi
+done <<< "$staged"
+
+if (( ${#bad_files[@]} > 0 )); then
+  echo "❌ pre-commit: refusing to commit forbidden secret/retired files:" >&2
+  for f in "${bad_files[@]}"; do
+    echo "   - $f" >&2
+  done
+  echo "   Use .infisical.env / secrets.env + Infisical (`mise run secrets:mint`) instead." >&2
+  exit 1
+fi
+
+# Scan staged added lines (excluding test fixtures & docs prose examples) for obvious raw tokens/keys
+added_diff="$(git diff --cached -U0 -- . ':!tests/*' ':!*/tests/*' ':!docs/*')"
+if printf '%s\n' "$added_diff" | grep -E '^\+[^+]' | grep -qE '(-----BEGIN (RSA |EC |OPENSSH |PRIVATE )?KEY-----|gh[pousr]_[A-Za-z0-9_]{30,}|ya29\.[A-Za-z0-9._-]{30,}|AIza[0-9A-Za-z_-]{35})'; then
+  echo "❌ pre-commit: detected raw private key or cloud/GitHub token in staged diff." >&2
+  echo "   Store credentials in Infisical (`dev-baile`) instead of source files." >&2
+  exit 1
+fi
+
+exit 0

@@ -455,7 +455,7 @@ def stage_sec_booklets_for_ipad(
             status="completed",
             jurisdiction="IE",
             subject_slug="mathematics,computer_science",
-            converter_or_baml_fn="stage_sec_booklets_for_ipad",
+            converter_or_structured_fn="stage_sec_booklets_for_ipad",
             duration_ms=round((time.monotonic() - t0) * 1000.0, 2),
             output_table="education_blank_exam_catalog",
             rows_emitted=len(staged),

@@ -6,7 +6,7 @@ Unified British Isles & Celtic Formative Assessment MMO (`sruth/tuatha/`), conso
 ## Requirements
 
 ### Requirement: Unified `sruth/tuatha` Architecture & Multi-Modal Engine Support
-The system SHALL house all Túatha MMO agents, quest packs, FIBO asset pipelines, media-intel capture workflows, 2D Convex/TanStack apps, and 3D Babylon.js + SpacetimeDB/wgpu crates under `sruth/tuatha/`, consuming shared BAML contracts from `baml_src/` and `MODEL_REGISTRY` (Gemini -> Vertex -> Unsloth Gemma 4).
+The system SHALL house all Túatha MMO agents, quest packs, FIBO asset pipelines, media-intel capture workflows, 2D Convex/TanStack apps, and 3D Babylon.js + SpacetimeDB/wgpu crates under `sruth/tuatha/`, consuming shared Pydantic v2 Structured Output contracts from `schemas_src/` and `MODEL_REGISTRY` (Gemini -> Vertex -> Unsloth Gemma 4).
 
 #### Scenario: Dual 2D and 3D/Multiplayer Execution
 - **WHEN** a learner or developer runs either the 2D TanStack Start/Convex quest client or the 3D Babylon.js + SpacetimeDB/wgpu experimental surfaces

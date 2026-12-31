@@ -73,7 +73,7 @@ class EducationStage(StrEnum):
 
 
 class EducationRole(StrEnum):
-    """Per-agent role tags (parallel to the teacher_roles_baml)."""
+    """Per-agent role tags (parallel to the teacher_roles_structured)."""
 
     TEACHER_LESSON_PLANNER = "teacher_lesson_planner"
     TEACHER_ASSESSMENT_SCORER = "teacher_assessment_scorer"

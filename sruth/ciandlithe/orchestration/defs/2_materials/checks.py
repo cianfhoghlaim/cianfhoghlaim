@@ -24,7 +24,7 @@ EMAIL_ISO_COVERAGE_THRESHOLD: float = 0.95
 
 _VAULT_INTAKE_KEY = dg.AssetKey(["ciandlithe", "ingestion", "vault", "ciandlithe_vault_intake_inventory"])
 _EMAIL_BACKFILL_KEY = dg.AssetKey(["ciandlithe", "ingestion", "vault", "ciandlithe_email_chronology_backfill"])
-_BAML_LABELS_KEY = dg.AssetKey(["ciandlithe", "materials", "ciandlithe_baml_vault_labels"])
+_STRUCTURED_LABELS_KEY = dg.AssetKey(["ciandlithe", "materials", "ciandlithe_structured_vault_labels"])
 
 
 def _table_exists(con: Any, schema: str, table: str) -> bool:
@@ -253,7 +253,7 @@ def evaluate_email_iso_timestamp_coverage(
 
 
 @dg.asset_check(
-    asset=_BAML_LABELS_KEY,
+    asset=_STRUCTURED_LABELS_KEY,
     name="check_zero_cloud_egress_env",
     description="Blocks cloud-destination tokens (MotherDuck, PlanetScale, Cloudflare) and OCR webhooks in PRIVATE_VAULT mode.",
     blocking=True,
@@ -283,7 +283,7 @@ def check_custody_hash_chain_continuity(con: Optional[Any] = None) -> dg.AssetCh
 
 
 @dg.asset_check(
-    asset=_BAML_LABELS_KEY,
+    asset=_STRUCTURED_LABELS_KEY,
     name="check_criminal_hold_civil_bundle_isolation",
     description="Hard-blocks CRIMINAL_HOLD exhibits from entering any civil Order 24 bundle part.",
     blocking=True,

@@ -14,7 +14,7 @@ Load this AGENTS.md when:
 1. **No emojis** in any document (per the user preference).
 2. **1-page README convention** — each top-level doc (architecture.md, deployment.md, etc.) MUST be ≤1 page (≈ 200 lines or ≈ 600 words). Anything longer goes in a sub-directory (e.g. `case-study/`, `personas/`, `governance/`).
 3. **Cross-references** — every doc MUST reference its parent spec via `[../openspec/specs/<spec-name>/spec.md](../openspec/specs/<spec-name>/spec.md)` + the canonical AGENTS.md via `[../AGENTS.md](../AGENTS.md)`.
-4. **Number claims** — every number claim in `docs/` MUST be validated by `mise run lint:drift-docs` against the ground truth in `dlt_sources/`, `baml_src/`, `orchestration/`, etc.
+4. **Number claims** — every number claim in `docs/` MUST be validated by `mise run lint:drift-docs` against the ground truth in `dlt_sources/`, `schemas_src/`, `orchestration/`, etc.
 5. **No code samples that don't run** — every code block in `docs/` MUST be a verified, working example. Use `mise run sync:dlt` + `mise run test:smoke` to validate.
 
 ## Sub-directories

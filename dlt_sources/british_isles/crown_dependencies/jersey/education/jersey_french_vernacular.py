@@ -140,7 +140,7 @@ def jersey_french_vernacular_source(
                     "subject_slug": row.subject_slug,
                     "stage": row.stage,
                     "display_name_en": row.display_name_en,
-                    "baml_function": "b.ExtractJerseyFrenchSubjectSpec",
+                    "structured_function": "b.ExtractJerseyFrenchSubjectSpec",
                     "language": "fr-je",
                     "jurisdiction": "jersey",
                     "subnation_slug": "jey",

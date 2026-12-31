@@ -102,13 +102,13 @@ def find_files_with_pattern(pattern: str, exclude_self_refs: bool = True) -> lis
         "--include=*.ts",
         "--include=*.toml",
         "--include=*.yaml",
-        "--include=*.baml",
+        "--include=*.py",
         "--include=*.tsx",
         "--include=*.json",
         "bonneagar/",
         "dlt_sources/",
         "orchestration/",
-        "baml_src/",
+        "schemas_src/",
         "cocoindex/",
         "motherduck/",
         "meaisinfhoghlaim/",
@@ -164,7 +164,7 @@ def is_safe_to_rename(path: Path, old: str, new: str) -> tuple[bool, str]:
             return False, f"ast.parse would fail after rename: {e}"
         return True, "ast.parse OK after simulated rename"
 
-    if path.suffix in (".yaml", ".yml", ".toml", ".json", ".ts", ".tsx", ".baml"):
+    if path.suffix in (".yaml", ".yml", ".toml", ".json", ".ts", ".tsx", ".py"):
         # Just check the file is parseable as text (no structural validation)
         return True, "text file (no structural validation)"
 

@@ -26,7 +26,7 @@ the political-accountability extensions. Uses both:
 - Graphiti — the bi-temporal knowledge graph (per the existing graphiti_store.py)
 
 The political-accountability graph stores entities + relationships extracted
-from the 7 BIPP v2 BAML extraction schemas (per cianchosaint-bipp-v2-baml-v1).
+from the 7 BIPP v2 Pydantic v2 extraction schemas (per cianchosaint-bipp-v2-structured-v1).
 
 Usage:
     from agents.cianchosaint.tools.political_graph_store import PoliticalGraphStore

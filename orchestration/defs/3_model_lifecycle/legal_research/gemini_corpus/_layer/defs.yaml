@@ -14,5 +14,5 @@ attributes:
   cognify_datasets: 6
   graphiti_streams: 6
   falkordb_label: gemini_6_corpus_kg
-  source_asset: 2_materials/gemini_baml/gemini_all
+  source_asset: 2_materials/gemini_structured/gemini_all
   automation_cron: "0 8 * * 0"   # Weekly on Sunday at 08:00 UTC

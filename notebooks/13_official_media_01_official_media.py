@@ -40,7 +40,7 @@ def _():
         Backed by:
           - **Phase 1**: DLT Instagram export parser
           - **Phase 2**: 4 curated allowlists (intelligence / universities / parties / jurisdictions)
-          - **Phase 3**: BAML `ClassifyOfficialMedia` (Stage-2 fallback)
+          - **Phase 3**: Pydantic v2 `ClassifyOfficialMedia` (Stage-2 fallback)
           - **Phase 4**: 4-lookup parallel resolver (Wikipedia + Companies House + CRO + Mastodon + Bluesky)
           - **Phase 5**: 5 Dagster assets under group `official_media`
           - **Phase 6**: This dashboard + the `/api/official-media/*` endpoints
@@ -80,7 +80,7 @@ def _():
         "resolved": resolved_count,
         "categories": len(categories),
         "stage1_hits": total_candidates,  # the allowlist IS stage 1
-        "stage2_hits": 0,  # the BAML fallback is opt-in via the heuristic
+        "stage2_hits": 0,  # the Pydantic v2 fallback is opt-in via the heuristic
     }
     return categories, metrics
 
@@ -95,7 +95,7 @@ def _(categories, mo, metrics):
             {"metric": "Resolved (overrides)", "value": metrics["resolved"]},
             {"metric": "Categories", "value": metrics["categories"]},
             {"metric": "Stage-1 allowlist hits", "value": metrics["stage1_hits"]},
-            {"metric": "Stage-2 BAML fallback hits", "value": metrics["stage2_hits"]},
+            {"metric": "Stage-2 Pydantic v2 fallback hits", "value": metrics["stage2_hits"]},
         ],
         label="Top-line metrics",
     )

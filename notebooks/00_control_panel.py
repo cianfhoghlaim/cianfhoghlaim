@@ -44,7 +44,7 @@ def imports():
     )
     from schema import (
         deployment_choice_path,
-        list_baml_classes,
+        list_structured_classes,
         list_cocoindex_apps,
         list_dlt_sources,
         read_deployment_choice,
@@ -60,7 +60,7 @@ def imports():
         get_architecture_topology_and_explanations,
         get_bonneagar_and_lakehouse_status,
         get_lakehouse_and_observability_snapshot,
-        list_baml_classes,
+        list_structured_classes,
         list_cocoindex_apps,
         list_dlt_sources,
         mo,
@@ -82,7 +82,7 @@ def load_state(MODEL_REGISTRY, read_deployment_choice):
             "enabled_pipelines": {},
             "enabled_datasets": {},
             "enabled_stacks": {},
-            "monitoring": {"registry_audit": True, "baml_ts_codegen": True},
+            "monitoring": {"registry_audit": True, "structured_ts_codegen": True},
         }
     return all_model_entries, state
 
@@ -218,7 +218,7 @@ def tab_datasets_cell(connect_md, mo, pd, schema_introspect_full):
                 f"## 3. Datasets (Read-Only)\n"
                 f"- **DuckDB**: {by_source.get('duckdb', 0)} cols | "
                 f"**LanceDB**: {by_source.get('lance', 0)} mounts | "
-                f"**BAML**: {by_source.get('baml', 0)} classes"
+                f"**Pydantic v2**: {by_source.get('structured', 0)} classes"
             ),
             mo.ui.table(df, selection=None),
         ]
@@ -279,7 +279,7 @@ def tab_stacks_cell(get_bonneagar_and_lakehouse_status, mo, pd, state, write_dep
 
 
 @app.cell
-def tab_registry_cell(all_model_entries, filter_models, list_baml_classes, mo, pd):
+def tab_registry_cell(all_model_entries, filter_models, list_structured_classes, mo, pd):
     fam_rows = []
     for _fam in ("ocr_vision", "text_llm", "embedder", "rerank", "image_gen", "voice", "translation"):
         entries = filter_models(_fam)
@@ -288,9 +288,9 @@ def tab_registry_cell(all_model_entries, filter_models, list_baml_classes, mo, p
     tab_registry_view = mo.vstack(
         [
             mo.md(
-                f"## 5. Centralized Registry & BAML\n"
+                f"## 5. Centralized Registry & Pydantic v2\n"
                 f"- **MODEL_REGISTRY**: {len(all_model_entries)} entries\n"
-                f"- **BAML classes**: {len(list_baml_classes())}\n"
+                f"- **Pydantic v2 classes**: {len(list_structured_classes())}\n"
                 f"- Run `mise run lint:registry --strict` for drift checks."
             ),
             mo.ui.table(pd.DataFrame(fam_rows), selection=None),

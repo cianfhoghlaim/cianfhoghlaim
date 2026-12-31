@@ -1,6 +1,6 @@
 # `cianchosaint-pipeline-graph` — Agent Routing
 
-> `cianchosaint-pipeline-graph` is the capability that visualises the 5-stage Cianchosaint pipeline (DLT source → BAML extraction → CocoIndex v1 embedding → LanceDB / DuckLake target → AG-UI consumer) as an interactive per-persona graph for analysts, lawyers, judges, and oversight officers.
+> `cianchosaint-pipeline-graph` is the capability that visualises the 5-stage Cianchosaint pipeline (DLT source → Pydantic v2 + HF Transformers extraction → CocoIndex v1 embedding → LanceDB / DuckLake target → AG-UI consumer) as an interactive per-persona graph for analysts, lawyers, judges, and oversight officers.
 
 ## Routing
 

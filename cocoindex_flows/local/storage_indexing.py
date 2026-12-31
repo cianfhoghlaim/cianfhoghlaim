@@ -418,7 +418,7 @@ def _walk_repo_for_storage(repo_root: pathlib.Path) -> list[StorageBackend]:
     """Walk all source files + wrangler manifests for storage backends."""
     backends: list[StorageBackend] = []
     # Source files
-    for ext in ("*.py", "*.ts", "*.tsx", "*.js", "*.jsx", "*.baml", "*.toml"):
+    for ext in ("*.py", "*.ts", "*.tsx", "*.js", "*.jsx", "*.py", "*.toml"):
         for p in repo_root.rglob(ext):
             sp = str(p)
             if any(ex in sp for ex in EXCLUDE_PATH_SUBSTRINGS):

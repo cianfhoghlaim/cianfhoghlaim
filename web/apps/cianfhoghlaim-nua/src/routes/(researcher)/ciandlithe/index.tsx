@@ -1,413 +1,646 @@
-// routes/(researcher)/ciandlithe/index.tsx — Two-Zone BLIG v1 Legal & Deep Research Hub.
-// Zone A (PUBLIC): Unified Public Gemini Deep Research Context Shelf + British Isles Statutory Matrix.
-// Zone B (PRIVATE_VAULT): Local Air-Gapped Legal, Email-Chronology & Disability Case-Study Workbench.
-
-import { DataTable, StatusCard } from "@cianfhoghlaim/a2ui";
+/**
+ * `/ciandlithe` — Separated Pillar 3: Public Law, Statutory Rights & 7 Citizen Pathways.
+ *
+ * Hydrates 100% from `/edge-snapshots/ciandlithe-blig-statutes.v1.json` and
+ * `showcase.v1.json` (`0` dead `:4010` calls on `demo.cianfhoghlaim.ie`),
+ * enabling citizens, researchers, and self-represented litigants to switch
+ * across all 7 statutory pathways and 5 British Isles jurisdictions in-place.
+ */
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouterState } from "@tanstack/react-router";
 import * as React from "react";
 
-import { getApiBaseUrl } from "../../../copilot/agui-bridge";
+import { FrozenDuckLakeWasmExplorer } from "../../../components/lakehouse/FrozenDuckLakeWasmExplorer";
+import {
+  type PillarTabDescriptor,
+  PillarWorkspaceShell,
+} from "../../../components/stitch/PillarWorkspaceShell";
+import { ciandlitheBligOptions } from "../../../lib/edge-data/snapshot-client";
 
 export const Route = createFileRoute("/ciandlithe/" as never)({
   component: CiandlitheHubPage,
 });
 
-const IS_PUBLIC_DEMO =
-  (import.meta as unknown as { env?: Record<string, string | undefined> }).env
-    ?.VITE_PUBLIC_DEMO_MODE === "true";
+type CiandlitheTab = "pathways" | "matrix" | "cta-welfare" | "sql" | "privacy";
+const VALID_TABS: readonly CiandlitheTab[] = ["pathways", "matrix", "cta-welfare", "sql", "privacy"];
 
-interface PublicDeepResearchItem {
-  document_id: string;
-  title: string;
-  file_name: string;
-  source_origin: string;
-  folder_topic: string;
-  primary_domain: string;
-  domains: string[];
-  page_count: number;
-  public_excerpt: string;
+interface CtaArchetypeCard {
+  readonly id: string;
+  readonly label: string;
+  readonly icd: string;
+  readonly aigneAnchor: string;
+  readonly roiDaS210: string;
+  readonly niPipParallel: string;
 }
 
-interface PublicDeepResearchResponse {
-  ok: boolean;
-  public_count: number;
-  total_public_count?: number;
-  public_by_domain?: Record<string, number>;
-  items: PublicDeepResearchItem[];
-}
-
-interface PrivateCaseSummary {
-  case_id: string;
-  title: string;
-  jurisdiction: string;
-  institution: string;
-  artifact_count: number;
-  email_turn_count: number;
-  deep_research_link_count: number;
-}
-
-const BLIG_PRACTICE_DOMAINS: Array<Record<string, unknown>> = [
+const CTA_ARCHETYPES: readonly [CtaArchetypeCard, ...CtaArchetypeCard[]] = [
   {
-    domain: "Higher Education, Procedural Fairness & Disability Rights",
-    jurisdictions: "IE (Universities Act 1997 · Equal Status Acts · QA611 · Ombudsman), NI (DDA 1995 · NIPSO), EN (Equality Act 2010)",
-    corpus_source: "Public statutory codes + leabharlann/ read-only research",
-    baml_contract: "baml_src/sruth/ciandlithe/private_case_and_email_chronology.baml",
-    clearance: "Zone A (Statutes) + Zone B (Private Vault)",
+    id: "cptsd_tbi",
+    label: "Complex PTSD + TBI",
+    icd: "ICD-10 F43.12 · S06.9 / ICD-11 6B41",
+    aigneAnchor:
+      "Pete Walker (2013) 4F Freeze/Fawn & emotional flashbacks · James Chu (2011) phased SAFER stabilisation · John Read Models of Madness trauma/poverty causation.",
+    roiDaS210:
+      "SWCA 2005 s. 210: >=12-month substantial restriction in suitable work due to DSO affect dysregulation, autonomic shutdowns under workplace hierarchy, and neurocognitive fatigue (€175/wk rehabilitative disregard preserved).",
+    niPipParallel:
+      "S.R. 2016 No. 217 Parallel: Daily Living Activities 1, 3, 7 & 9 + Mobility Activity 11 evaluated on Reg. 4(2A) (safely, acceptably, repeatedly, reasonable time) & Reg. 7 (>50% days); governed strictly by DDA 1995 (NI).",
   },
   {
-    domain: "Medical Malpractice, Neurological Injury & Disability Welfare",
-    jurisdictions: "IE (HSE · DSP Disability Allowance · UNCRPD), UK/NI (NHS · HSC · PIP · NICE)",
-    corpus_source: "Statutory inquiry reports (Sodium Valproate / Ava Barry) & clinical guidance",
-    baml_contract: "ExtractMedicalCaseProfile / AssessDisabilityAndProceduralFairness",
-    clearance: "Zone A (Policy) + Zone B (Personal Dossier)",
+    id: "endometriosis",
+    label: "Endometriosis & Visceral Pain",
+    icd: "ICD-10 N80.9 / ICD-11 GA10",
+    aigneAnchor:
+      "Aigne Iatrogenic Harm & Chronic Pain Corpus — countering clinical minimisation of multi-day incapacitating pelvic/neuropathic pain crises.",
+    roiDaS210:
+      "SWCA 2005 s. 210: Unpredictable incapacitating inflammatory flares, syncope/emesis, and severe fatigue preventing reliable attendance in suitable employment >=12 months.",
+    niPipParallel:
+      "S.R. 2016 No. 217 Parallel: Activities 1, 2, 4, 5, 6 & Mobility Activity 12 scored on repeatability and severe-pain unreliability (>50% days).",
   },
   {
-    domain: "Civil Litigation, Constitutional & Dual-Citizenship Law",
-    jurisdictions: "IE (High/Circuit Court), EN/WLS, NI, SCT",
-    corpus_source: "BAILII, Courts Service IE, Judiciary NI, Common Travel Area jurisprudence",
-    baml_contract: "ExtractTransnationalJurisprudence / BLIG v1",
-    clearance: "Zone A (Public OSINT)",
-  },
-  {
-    domain: "Housing, Tenancy & Public Body Accountability",
-    jurisdictions: "IE (RTB · Ombudsman), EN (Housing Ombudsman), NI (NIPSO), SCT",
-    corpus_source: "RTB determination orders & tribunal rulings",
-    baml_contract: "ExtractHousingDetermination / BLIG v1",
-    clearance: "Zone A (Public OSINT)",
+    id: "gad_mdd",
+    label: "Severe Anxiety & Depression",
+    icd: "ICD-10 F41.1 · F33.2 / ICD-11 6B00 · 6A71",
+    aigneAnchor:
+      "Read et al. socioeconomic & developmental adversity model + Walker sympathetic panic & dorsal-vagal initiation collapse.",
+    roiDaS210:
+      "SWCA 2005 s. 210: Persistent autonomic panic blocking, psychomotor initiation collapse, and sleep disruption substantially restricting competitive employment.",
+    niPipParallel:
+      "S.R. 2016 No. 217 Parallel: Prompting/specialist support across Activities 1, 2, 4, 6, 9 & Mobility Activity 11.",
   },
 ];
 
-const DOMAIN_FILTERS = [
-  { id: "all", label: "All Domains" },
-  { id: "tuatha_culture", label: "Túatha Culture & Language" },
-  { id: "politics_governance", label: "Politics & Governance" },
-  { id: "legal_statutory", label: "Legal & Statutory" },
-  { id: "medicine_disability", label: "Medicine & Disability Policy" },
-  { id: "education_pedagogy", label: "Education & EdTech" },
-];
-
-const PERSONA_LINKS = [
-  { to: "/ciandlithe/self-rep", label: "Self-Represented" },
-  { to: "/ciandlithe/wrc", label: "WRC / OITFET" },
-  { to: "/ciandlithe/health-complain", label: "Health Complaints" },
-  { to: "/ciandlithe/piab", label: "PIAB / IRB" },
-  { to: "/ciandlithe/coroner", label: "Coroner" },
-  { to: "/ciandlithe/inquest", label: "Inquest" },
-  { to: "/ciandlithe/legal-aid", label: "Legal Aid" },
-];
+const CTA_FIVE_NATION_WELFARE_STATS = [
+  {
+    nation: "Republic of Ireland",
+    body: "DSP → SWAO",
+    scheme: "Disability Allowance (SWCA 2005 s. 210)",
+    initialRefusal: "51.2%–54.0%",
+    preHearingClimbdown: "21.8%–23.1% (s. 301)",
+    oralWin: "61.9%–64.2%",
+    representedWin: "67.5%–68.4%",
+    mitigation: "€175/wk rehab disregard (no statutory cliff buffer)",
+  },
+  {
+    nation: "Northern Ireland",
+    body: "DfC Jobs & Benefits → TAS NI",
+    scheme: "PIP NI (S.R. 2016 No. 217)",
+    initialRefusal: "38.4%–41.5%",
+    preHearingClimbdown: "24.0%–26.8%",
+    oralWin: "65.2%–66.0%",
+    representedWin: "71.0%–72.0% (Advice NI / Law Centre NI)",
+    mitigation: "Statutory Welfare Supplementary Payments + NIPSO s.15/16",
+  },
+  {
+    nation: "England",
+    body: "DWP → HMCTS SSCS",
+    scheme: "PIP (England)",
+    initialRefusal: "47.2%–48.8%",
+    preHearingClimbdown: "16.5%–24.5% (MR)",
+    oralWin: "68.5%–71.0%",
+    representedWin: "72.5%–74.0%",
+    mitigation: "None (high MR attrition funnel)",
+  },
+  {
+    nation: "Scotland",
+    body: "Social Security Scotland → FtT",
+    scheme: "Adult Disability Payment (S.S.I. 2022/54)",
+    initialRefusal: "33.2%–35.0%",
+    preHearingClimbdown: "49.0%–51.4% (Redetermination)",
+    oralWin: "60.8%–61.5%",
+    representedWin: "69.0%–69.5%",
+    mitigation: "2018 Act s. 1 Dignity Charter + agency NHS evidence duty",
+  },
+  {
+    nation: "Wales",
+    body: "DWP → HMCTS Wales",
+    scheme: "PIP + Welsh Single Advice Fund",
+    initialRefusal: "46.5%–47.1%",
+    preHearingClimbdown: "22.8%–24.9% (MR)",
+    oralWin: "68.4%–69.0%",
+    representedWin: "73.2%–73.5% (Single Advice Fund)",
+    mitigation: "Devolved Single Advice Fund & bilingual duties",
+  },
+] as const;
 
 export function CiandlitheHubPage(): React.ReactElement {
-  const [domainFilter, setDomainFilter] = React.useState<string>("all");
-  const [selectedStatuteIdx, setSelectedStatuteIdx] = React.useState<number>(0);
+  const searchStr = useRouterState({ select: (s) => s.location.searchStr });
+  const initialTab = React.useMemo<CiandlitheTab>(() => {
+    const t = new URLSearchParams(searchStr).get("tab") as CiandlitheTab | null;
+    return t && VALID_TABS.includes(t) ? t : "pathways";
+  }, [searchStr]);
 
-  const statutesQ = useQuery<{
-    ok: boolean;
-    research_graph_counts: { documents: number; sections: number; citations: number; graph_edges: number; two_zone_catalog: number };
-    domains: Array<{
-      id: string;
-      name: string;
-      roi: string;
-      ni: string;
-      eng: string;
-      escalation: string[];
-      docuseal_template: string;
-    }>;
-  }>({
-    queryKey: ["ciandlithe-public-statutes"],
-    queryFn: async () => {
-      const res = await fetch(`${getApiBaseUrl()}/api/sruth/ciandlithe/public-statutes`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    },
-  });
+  const [activeTab, setActiveTab] = React.useState<CiandlitheTab>(initialTab);
+  const [selectedCohortId, setSelectedCohortId] = React.useState<string>("");
+  const [selectedDomainIdx, setSelectedDomainIdx] = React.useState<number>(0);
+  const [selectedArchetypeIdx, setSelectedArchetypeIdx] = React.useState<number>(0);
 
-  const publicDrQ = useQuery<PublicDeepResearchResponse>({
-    queryKey: ["deep-research-public", domainFilter],
-    queryFn: async () => {
-      const res = await fetch(
-        `${getApiBaseUrl()}/api/sruth/deep-research/public?domain=${encodeURIComponent(domainFilter)}`,
-      );
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return (await res.json()) as PublicDeepResearchResponse;
-    },
-  });
+  React.useEffect(() => {
+    setActiveTab(initialTab);
+  }, [initialTab]);
 
-  const privateCasesQ = useQuery<{ ok: boolean; cases: PrivateCaseSummary[] }>({
-    queryKey: ["ciandlithe-private-cases-preview"],
-    enabled: !IS_PUBLIC_DEMO,
-    retry: false,
-    queryFn: async () => {
-      const res = await fetch(`${getApiBaseUrl()}/api/sruth/ciandlithe/cases`, {
-        credentials: "include",
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return (await res.json()) as { ok: boolean; cases: PrivateCaseSummary[] };
-    },
-  });
+  const handleSelectTab = (id: string) => {
+    const next = (VALID_TABS.includes(id as CiandlitheTab) ? id : "pathways") as CiandlitheTab;
+    setActiveTab(next);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("tab", next);
+      window.history.replaceState(null, "", url.pathname + url.search);
+    }
+  };
 
-  return (
-    <section className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <div className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
-            sruth/ciandlithe · Two-Zone Legal Intelligence &amp; Unified Deep Research Hub
-          </div>
-          <h2 className="mt-1 text-2xl font-bold text-slate-900">
-            British Isles Law Intelligence Graph (BLIG v1)
-          </h2>
-          <p className="mt-2 max-w-3xl text-sm text-slate-600">
-            Unified modality-first ingestion across <strong>Zone A (Public)</strong> thematic
-            Gemini Deep Research &amp; British Isles statutory frameworks, and{" "}
-            <strong>Zone B (Air-Gapped Private Vault)</strong> email-chronology, University of
-            Galway, and personal disability case studies routed exclusively to local Gemma 4 (:8888).
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2 text-xs">
-          <Link
-            to="/researcher"
-            className="rounded-md border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50"
-          >
-            ← Researcher Lakehouse
-          </Link>
-          <Link
-            to={"/tuatha-atlas" as never}
-            className="rounded-md border border-teal-200 bg-teal-50 px-3 py-1.5 font-medium text-teal-800 hover:bg-teal-100"
-          >
-            Túatha Atlas ↗
-          </Link>
-          <Link
-            to={"/cianchosaint-elections" as never}
-            className="rounded-md border border-amber-200 bg-amber-50 px-3 py-1.5 font-medium text-amber-800 hover:bg-amber-100"
-          >
-            2027 Elections ↗
-          </Link>
-        </div>
-      </header>
+  const bligQ = useQuery(ciandlitheBligOptions());
+  const cohorts = bligQ.data?.cohorts ?? [];
+  const activeCohort =
+    cohorts.find((c) => c.cohort_id === selectedCohortId) ?? cohorts[0] ?? null;
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatusCard
-          componentId="blig-zone-a-research"
-          title={`Zone A · Public Deep Research (${publicDrQ.data?.total_public_count ?? publicDrQ.data?.public_count ?? 0})`}
-          message="Explicitly allowlisted thematic research (Celtic culture, STV governance, statutory & clinical policy) with zero PII — safe for OCI + Cloudflare."
-          status="success"
-        />
-        <StatusCard
-          componentId="blig-zone-b-vault"
-          title="Zone B · Air-Gapped Private Case Vault"
-          message="University of Galway Dean of Students email chronology, personal disability dossier, and sibling cases isolated in stedding/dlithe_vault/ (403 on OCI)."
-          status="info"
-        />
-        <StatusCard
-          componentId="blig-zero-egress"
-          title="Zero-Egress Local Inference (:8888)"
-          message="All private vault PDFs, printed email threads, and medical records run strictly on local deterministic parsers + Tier-3 Unsloth Gemma 4."
-          status="success"
-        />
-      </div>
+  const domains = bligQ.data?.domains ?? [];
+  const activeDomain = domains[selectedDomainIdx] ?? domains[0] ?? null;
 
-      {/* Persona Workspaces Navigation */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="text-xs font-bold uppercase tracking-wider text-slate-600">
-            Guided Statutory Persona Routes (analyst_review_required · Zero Automated Submission)
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {PERSONA_LINKS.map((p) => (
-              <Link
-                key={p.to}
-                to={p.to as never}
-                className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-800"
-              >
-                {p.label}
-              </Link>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* ZONE A: Public Gemini Deep Research Explorer */}
-      <div className="rounded-xl border border-emerald-200 bg-white p-5 shadow-2xs space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <span className="rounded bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
-              ZONE A · ClearanceScope.PUBLIC
-            </span>
-            <h3 className="mt-1 text-lg font-bold text-slate-900">
-              Unified Public Gemini Deep Research Context Shelf
-            </h3>
-            <p className="text-xs text-slate-600">
-              Cross-vertical public research informing Túatha, Cianchosaint, Ciandlithe, and Cianfhoghlaim.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {DOMAIN_FILTERS.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setDomainFilter(f.id)}
-                className={
-                  "rounded-md border px-2.5 py-1 text-xs font-medium transition " +
-                  (domainFilter === f.id
-                    ? "border-emerald-600 bg-emerald-600 text-white"
-                    : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100")
-                }
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-          {(publicDrQ.data?.items ?? []).slice(0, 12).map((doc) => (
-            <div
-              key={doc.document_id}
-              className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 space-y-1.5"
-            >
-              <div className="flex items-center justify-between gap-2 text-[11px]">
-                <span className="rounded bg-indigo-100 px-1.5 py-0.5 font-semibold text-indigo-800">
-                  {doc.primary_domain.replace(/_/g, " ")}
-                </span>
-                <span className="text-slate-500">{doc.page_count}p · {doc.folder_topic}</span>
+  const tabs: PillarTabDescriptor[] = [
+    {
+      id: "pathways",
+      label: "7 Citizen Pathways",
+      badge: "7 × 5",
+      summary:
+        "Select any citizen or litigant pathway to compare primary legislation and responsible tribunals/bodies across ROI, Northern Ireland, England, Scotland, and Wales.",
+      render: () => (
+        <div className="space-y-5">
+          {/* In-Place 7-Cohort Selector (zero separate page loads required!) */}
+          <div className="rounded-2xl border border-[var(--cf-border)] bg-[var(--cf-surface)] p-4 sm:p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span className="cf-eyebrow">Select a Citizen or Litigant Pathway</span>
+                <h2 className="cf-display text-xl font-bold text-[var(--cf-text)]">
+                  {activeCohort?.cohort_name ?? "British Isles Statutory Pathway Comparator"}
+                </h2>
               </div>
-              <div className="text-sm font-semibold text-slate-900 line-clamp-2">
-                {doc.title}
-              </div>
-              {doc.public_excerpt ? (
-                <p className="text-xs text-slate-600 line-clamp-3">{doc.public_excerpt}</p>
+              {activeCohort ? (
+                <Link to={activeCohort.persona_route as never} className="cf-btn cf-btn-quiet text-xs">
+                  Dedicated Guide URL ↗
+                </Link>
               ) : null}
             </div>
-          ))}
-        </div>
-      </div>
 
-      {/* ZONE B: Private Legal & Disability Case-Study Workbench Launcher */}
-      <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <span className="rounded bg-indigo-900 px-2 py-0.5 text-[11px] font-semibold text-indigo-100">
-              ZONE B · PRIVATE_VAULT (LOCALHOST AIR-GAPPED ONLY)
-            </span>
-            <h3 className="mt-1 text-lg font-bold text-slate-900">
-              Private Legal, Email-Chronology &amp; Disability Case-Study Workbench
-            </h3>
-            <p className="text-xs text-slate-700">
-              University of Galway Dean of Students email chronology (44 PDFs + 1 DOCX), MGO &amp;
-              Ombudsman records, Personal Disability &amp; DA/PIP Dossier, DkIT, QUB, and UCL cases.
-            </p>
-          </div>
-          {IS_PUBLIC_DEMO ? (
-            <span className="rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-600">
-              Local Workstation Only (Blocked on Public OCI Demo)
-            </span>
-          ) : (
-            <Link
-              to={"/ciandlithe/workbench" as never}
-              className="rounded-md bg-indigo-700 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-indigo-800"
-            >
-              Open 5-Workspace /ciandlithe/workbench →
-            </Link>
-          )}
-        </div>
+            <div className="flex flex-wrap gap-1.5">
+              {cohorts.map((c) => {
+                const sel = activeCohort?.cohort_id === c.cohort_id;
+                return (
+                  <button
+                    key={c.cohort_id}
+                    type="button"
+                    onClick={() => setSelectedCohortId(c.cohort_id)}
+                    style={
+                      sel
+                        ? { background: "var(--cf-accent)", color: "var(--cf-surface)" }
+                        : undefined
+                    }
+                    className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                      sel
+                        ? ""
+                        : "border border-[var(--cf-border)] bg-[var(--cf-surface-2)] text-[var(--cf-text-muted)] hover:text-[var(--cf-text)]"
+                    }`}
+                  >
+                    {c.cohort_name}
+                  </button>
+                );
+              })}
+            </div>
 
-        {!IS_PUBLIC_DEMO && privateCasesQ.data?.cases ? (
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-            {privateCasesQ.data.cases.slice(0, 6).map((c) => (
-              <div
-                key={c.case_id}
-                className="rounded-lg border border-indigo-200 bg-white p-3.5 shadow-2xs"
+            {/* Visual 4-Step Non-Auto-Submitting Procedural Escalation SVG */}
+            <div className="overflow-x-auto pt-1">
+              <svg
+                viewBox="0 0 820 82"
+                className="h-auto w-full min-w-[620px]"
+                role="img"
+                aria-label="4-stage non-auto-submitting citizen legal escalation pathway"
               >
-                <div className="text-[11px] font-semibold text-indigo-700">{c.jurisdiction}</div>
-                <div className="mt-0.5 text-sm font-bold text-slate-900 line-clamp-2">
-                  {c.title}
-                </div>
-                <div className="mt-2 flex flex-wrap gap-2 text-[11px] text-slate-600">
-                  <span>{c.artifact_count} exhibits</span>
-                  <span>·</span>
-                  <span>{c.email_turn_count} email turns</span>
-                  <span>·</span>
-                  <span>{c.deep_research_link_count} DR links</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : null}
-      </div>
-
-      {/* Tri-Jurisdiction (ROI <-> NI <-> England) 6-Domain Statutory Cross-Walk & DocuSeal Stepper */}
-      {statutesQ.data?.domains?.length ? (() => {
-        const activeDom = statutesQ.data.domains[selectedStatuteIdx] ?? statutesQ.data.domains[0];
-        if (!activeDom) return null;
-        return (
-          <div className="rounded-xl border border-indigo-200 bg-white p-5 shadow-2xs space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-700">
-                  ROI · NI · England Comparative Law Cross-Walk ({statutesQ.data.research_graph_counts.citations} Citations · {statutesQ.data.research_graph_counts.graph_edges} Graph Edges)
-                </div>
-                <h3 className="text-lg font-bold text-slate-900">
-                  Tri-Jurisdiction Statutory Diff, Procedural Escalation &amp; DocuSeal Templates
-                </h3>
-              </div>
-              <select
-                aria-label="Select statutory domain"
-                value={selectedStatuteIdx}
-                onChange={(e) => setSelectedStatuteIdx(Number(e.target.value))}
-                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800"
-              >
-                {statutesQ.data.domains.map((d, idx) => (
-                  <option key={d.id} value={idx}>
-                    {d.name}
-                  </option>
+                <defs>
+                  <marker id="law-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                    <path d="M0,0 L6,3 L0,6 Z" fill="var(--cf-accent)" />
+                  </marker>
+                </defs>
+                {[
+                  { x: 4, s: "Stage 1 · Record & FOI/SAR", d: "Gather records & timeline" },
+                  { x: 212, s: "Stage 2 · Internal Review", d: "Statutory complaint window" },
+                  { x: 420, s: "Stage 3 · Ombudsman / Forum", d: "Human-only filing (no bot)" },
+                  { x: 628, s: "Stage 4 · Court / Appeal", d: "Appeal or Judicial Review" },
+                ].map((box, i) => (
+                  <g key={box.s}>
+                    <rect
+                      x={box.x}
+                      y="8"
+                      width="188"
+                      height="64"
+                      rx="9"
+                      fill="var(--cf-surface-2)"
+                      stroke={i === 2 ? "var(--cf-accent)" : "var(--cf-border)"}
+                      strokeWidth={i === 2 ? "1.6" : "1"}
+                    />
+                    <text x={box.x + 10} y="32" fontSize="10.5" fontWeight="700" fill="var(--cf-accent)">
+                      {box.s}
+                    </text>
+                    <text x={box.x + 10} y="52" fontSize="9.8" fill="var(--cf-text-muted)">
+                      {box.d}
+                    </text>
+                    {i < 3 ? (
+                      <line
+                        x1={box.x + 188}
+                        y1="40"
+                        x2={box.x + 210}
+                        y2="40"
+                        stroke="var(--cf-accent)"
+                        strokeWidth="1.8"
+                        markerEnd="url(#law-arrow)"
+                      />
+                    ) : null}
+                  </g>
                 ))}
-              </select>
+              </svg>
             </div>
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-3 text-xs">
-              <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-3.5 space-y-1">
-                <div className="font-bold text-emerald-900">Republic of Ireland (ROI)</div>
-                <p className="text-slate-700">{activeDom.roi}</p>
+
+            {/* 5-Jurisdiction Side-by-Side Statutory Comparison Table */}
+            {activeCohort ? (
+              <div className="overflow-x-auto rounded-xl border border-[var(--cf-border)]">
+                <table className="w-full min-w-[640px] text-left text-xs">
+                  <thead className="border-b border-[var(--cf-border)] bg-[var(--cf-surface-2)] text-[var(--cf-text)]">
+                    <tr>
+                      <th className="px-3.5 py-2.5 font-semibold w-40">Jurisdiction</th>
+                      <th className="px-3.5 py-2.5 font-semibold">Statutory Forum / Public Body</th>
+                      <th className="px-3.5 py-2.5 font-semibold">Primary Legislation &amp; Rules</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--cf-border)]/70">
+                    {[
+                      { j: "Republic of Ireland", body: activeCohort.roi_body, act: activeCohort.roi_statute },
+                      { j: "Northern Ireland", body: activeCohort.ni_body, act: activeCohort.ni_statute },
+                      { j: "England", body: activeCohort.eng_body, act: activeCohort.eng_statute },
+                      { j: "Scotland", body: activeCohort.scot_body, act: activeCohort.scot_statute },
+                      { j: "Wales", body: activeCohort.wales_body, act: activeCohort.wales_statute },
+                    ].map((row) => (
+                      <tr key={row.j} className="hover:bg-[var(--cf-surface-2)]/40">
+                        <td className="px-3.5 py-2.5 font-bold text-[var(--cf-text)]">{row.j}</td>
+                        <td className="px-3.5 py-2.5 font-semibold text-[var(--cf-accent)]">
+                          {row.body}
+                        </td>
+                        <td className="px-3.5 py-2.5 text-[var(--cf-text-muted)]">{row.act}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-              <div className="rounded-lg border border-indigo-200 bg-indigo-50/40 p-3.5 space-y-1">
-                <div className="font-bold text-indigo-900">Northern Ireland (NI Dual-Regime)</div>
-                <p className="text-slate-700">{activeDom.ni}</p>
+            ) : (
+              <p className="text-xs text-[var(--cf-text-muted)]">Loading statutory cohorts…</p>
+            )}
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: "matrix",
+      label: "6-Domain Law Crosswalk",
+      badge: "6",
+      summary:
+        "Cross-border statutory diffs across AI/Copyright TDM, Higher Education Governance, Windsor Framework/GFA, Disability Rights, FOI/GDPR, and Housing.",
+      render: () => (
+        <div className="rounded-2xl border border-[var(--cf-border)] bg-[var(--cf-surface)] p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span className="cf-eyebrow">ROI · Northern Ireland · England &amp; Wales</span>
+              <h2 className="cf-display text-xl font-bold text-[var(--cf-text)]">
+                Comparative Statutory &amp; Regulatory Crosswalk
+              </h2>
+            </div>
+            <span className="cf-chip font-mono text-[10px]">
+              {bligQ.data?.graphCounts.citations ?? 634} statutory citations
+            </span>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {domains.map((d, idx) => {
+              const sel = idx === selectedDomainIdx;
+              return (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => setSelectedDomainIdx(idx)}
+                  style={
+                    sel
+                      ? { background: "var(--cf-accent)", color: "var(--cf-surface)" }
+                      : undefined
+                  }
+                  className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition ${
+                    sel
+                      ? ""
+                      : "border border-[var(--cf-border)] bg-[var(--cf-surface-2)] text-[var(--cf-text-muted)] hover:text-[var(--cf-text)]"
+                  }`}
+                >
+                  {d.name}
+                </button>
+              );
+            })}
+          </div>
+
+          {activeDomain ? (
+            <div className="space-y-4 border-t border-[var(--cf-border)] pt-4 text-xs">
+              <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
+                <div className="border-l-2 pl-3" style={{ borderColor: "var(--cf-accent)" }}>
+                  <div className="font-bold text-[var(--cf-text)]">Republic of Ireland (ROI)</div>
+                  <p className="mt-1 leading-relaxed text-[var(--cf-text-muted)]">{activeDomain.roi}</p>
+                </div>
+                <div className="border-l-2 pl-3" style={{ borderColor: "var(--cf-gold)" }}>
+                  <div className="font-bold text-[var(--cf-text)]">Northern Ireland (NI Dual-Regime)</div>
+                  <p className="mt-1 leading-relaxed text-[var(--cf-text-muted)]">{activeDomain.ni}</p>
+                </div>
+                <div className="border-l-2 pl-3" style={{ borderColor: "var(--cf-text-muted)" }}>
+                  <div className="font-bold text-[var(--cf-text)]">England &amp; Wales</div>
+                  <p className="mt-1 leading-relaxed text-[var(--cf-text-muted)]">{activeDomain.eng}</p>
+                </div>
               </div>
-              <div className="rounded-lg border border-amber-200 bg-amber-50/40 p-3.5 space-y-1">
-                <div className="font-bold text-amber-900">England &amp; Wales (ENG)</div>
-                <p className="text-slate-700">{activeDom.eng}</p>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[var(--cf-surface-2)]/70 px-3.5 py-2.5">
+                <span className="text-[var(--cf-text-muted)]">
+                  <strong className="text-[var(--cf-text)]">Escalation sequence:</strong>{" "}
+                  {activeDomain.escalation.join(" → ")}
+                </span>
+                <span className="cf-chip font-mono text-[10px]">
+                  Template: {activeDomain.docuseal_template}
+                </span>
               </div>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs">
-              <div className="space-y-1">
-                <div className="font-semibold text-slate-900">Statutory Escalation Ladder (Non-Auto-Submitting):</div>
-                <div className="font-mono text-[11px] text-indigo-900">{activeDom.escalation.join(" → ")}</div>
+          ) : null}
+        </div>
+      ),
+    },
+    {
+      id: "cta-welfare",
+      label: "CTA Disability, Vaporiser & Welfare Audit",
+      badge: "5 Nations",
+      summary:
+        "Anonymised Common Travel Area blueprint covering intergenerational trauma (ICD-10 F43.12 / ICD-11 6B41) for ROI Disability Allowance & NI PIP, certified vaporiser (VENTY / Medic + CBD hemp) & HMR 2012 (Cerebrolysin) cross-border rules, and 5-nation appeal-overturn statistics.",
+      render: () => {
+        const arch = CTA_ARCHETYPES[selectedArchetypeIdx] ?? CTA_ARCHETYPES[0];
+        return (
+          <div className="space-y-4 text-xs">
+            <div className="rounded-2xl border border-[var(--cf-border)] bg-[var(--cf-surface)] p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="cf-eyebrow">Zero-PII Anonymised Open-Source Archetypes</span>
+                  <h2 className="cf-display text-xl font-bold text-[var(--cf-text)]">
+                    Intergenerational Trauma &amp; Chronic Disability → Statutory Descriptors
+                  </h2>
+                </div>
+                <span className="cf-chip font-mono text-[10px]">
+                  PoiAnonymisationGuard · No Auto-Submit
+                </span>
               </div>
-              <a
-                href="https://forms.cianfhoghlaim.ie"
-                target="_blank"
-                rel="noreferrer"
-                className="rounded-md bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
-              >
-                DocuSeal: {activeDom.docuseal_template} ↗
-              </a>
+
+              <div className="flex flex-wrap gap-1.5">
+                {CTA_ARCHETYPES.map((item, idx) => {
+                  const sel = idx === selectedArchetypeIdx;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setSelectedArchetypeIdx(idx)}
+                      style={
+                        sel
+                          ? { background: "var(--cf-accent)", color: "var(--cf-surface)" }
+                          : undefined
+                      }
+                      className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition ${
+                        sel
+                          ? ""
+                          : "border border-[var(--cf-border)] bg-[var(--cf-surface-2)] text-[var(--cf-text-muted)] hover:text-[var(--cf-text)]"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3 border-t border-[var(--cf-border)] pt-4">
+                <div className="border-l-2 pl-3" style={{ borderColor: "var(--cf-accent)" }}>
+                  <div className="font-bold text-[var(--cf-text)]">
+                    Clinical &amp; Aigne Literature ({arch.icd})
+                  </div>
+                  <p className="mt-1 leading-relaxed text-[var(--cf-text-muted)]">
+                    {arch.aigneAnchor}
+                  </p>
+                </div>
+                <div className="border-l-2 pl-3" style={{ borderColor: "var(--cf-gold)" }}>
+                  <div className="font-bold text-[var(--cf-text)]">
+                    ROI Disability Allowance (SWCA 2005 s. 210)
+                  </div>
+                  <p className="mt-1 leading-relaxed text-[var(--cf-text-muted)]">
+                    {arch.roiDaS210}
+                  </p>
+                </div>
+                <div className="border-l-2 pl-3" style={{ borderColor: "var(--cf-text-muted)" }}>
+                  <div className="font-bold text-[var(--cf-text)]">
+                    Northern Ireland PIP Parallel (S.R. 2016 No. 217)
+                  </div>
+                  <p className="mt-1 leading-relaxed text-[var(--cf-text-muted)]">
+                    {arch.niPipParallel}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="rounded-2xl border border-[var(--cf-border)] bg-[var(--cf-surface)] p-5 space-y-2">
+                <span className="cf-eyebrow">Case Study A · Device + Non-Controlled CBD vs CBPMs</span>
+                <h3 className="font-bold text-sm text-[var(--cf-text)]">
+                  Certified Dry-Herb Vaporiser (VENTY / Medic) &amp; Ava&apos;s Protocol
+                </h3>
+                <p className="leading-relaxed text-[var(--cf-text-muted)]">
+                  UK clinics regulated by <strong>CQC / RQIA</strong> prescribe Schedule 2 CBPMs (
+                  <code className="font-mono">S.I. 2018/1055</code> GB;{" "}
+                  <code className="font-mono">S.R. 2018 No. 183</code> NI), whereas ROI&apos;s{" "}
+                  <code className="font-mono">S.I. No. 262/2019</code> MCAP excludes c-PTSD, TBI,
+                  and Endometriosis (following the 2017 Ava Barry{" "}
+                  <code className="font-mono">s. 14</code> licence and 2023 Cork Coroner{" "}
+                  <strong>&quot;Ava&apos;s Protocol&quot;</strong> inquest). Documenting a certified
+                  vaporiser in a disability medical report&apos;s prescription box paired strictly
+                  with CoA-verified non-controlled EU/UK CBD hemp establishes disability provenance
+                  for <strong>PSNI (DDA 1995 NI)</strong> and{" "}
+                  <strong>Garda (IHREC Act 2014 s. 42)</strong> verification — never carry
+                  controlled Schedule 2 THC across ROI borders without an Irish{" "}
+                  <code className="font-mono">s. 14</code> licence.
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-[var(--cf-border)] bg-[var(--cf-surface)] p-5 space-y-2">
+                <span className="cf-eyebrow">Case Study B · HMR 2012 vs HPRA Postal Ban</span>
+                <h3 className="font-bold text-sm text-[var(--cf-text)]">
+                  Non-Controlled Neurotrophic POMs (Cerebrolysin) Across the CTA
+                </h3>
+                <p className="leading-relaxed text-[var(--cf-text-muted)]">
+                  ROI <code className="font-mono">S.I. No. 540/2003</code> (HPRA &amp; Revenue)
+                  strictly <strong>prohibits postal/courier imports</strong> of prescription
+                  medicines by private citizens. Under the UK{" "}
+                  <strong>Human Medicines Regulations 2012</strong> (unified UK-wide under MHRA
+                  from 1 Jan 2025 via Windsor Framework), a UK resident may import up to a{" "}
+                  <strong>3-month personal supply</strong> of a non-controlled POM with clinical
+                  documentation, and a traveller <strong>physically crossing into ROI in person</strong>{" "}
+                  may carry up to 3 months&apos; personal non-controlled medication in accompanied
+                  baggage in original packaging with their medical report copy.
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-[var(--cf-border)] bg-[var(--cf-surface)] p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="cf-eyebrow">2018–2026 Official Appeal-Overturn Panel</span>
+                  <h3 className="font-bold text-sm text-[var(--cf-text)]">
+                    5-Nation Disability Welfare Maladministration &amp; Deciding-Officer Benchmark
+                  </h3>
+                </div>
+                <span className="cf-chip font-mono text-[10px]">
+                  Remedial Construction: in dubio pro claimant
+                </span>
+              </div>
+              <div className="overflow-x-auto rounded-xl border border-[var(--cf-border)]">
+                <table className="w-full min-w-[680px] text-left text-xs">
+                  <thead className="border-b border-[var(--cf-border)] bg-[var(--cf-surface-2)] text-[var(--cf-text)]">
+                    <tr>
+                      <th className="px-3 py-2 font-semibold">Jurisdiction</th>
+                      <th className="px-3 py-2 font-semibold">Department / Tribunal</th>
+                      <th className="px-3 py-2 font-semibold">Initial Refusal</th>
+                      <th className="px-3 py-2 font-semibold">Internal Revision</th>
+                      <th className="px-3 py-2 font-semibold">Oral Win Rate</th>
+                      <th className="px-3 py-2 font-semibold">Represented Win</th>
+                      <th className="px-3 py-2 font-semibold">Statutory Mitigation Buffer</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--cf-border)]/70">
+                    {CTA_FIVE_NATION_WELFARE_STATS.map((r) => (
+                      <tr key={r.nation} className="hover:bg-[var(--cf-surface-2)]/40">
+                        <td className="px-3 py-2 font-bold text-[var(--cf-text)]">{r.nation}</td>
+                        <td className="px-3 py-2 text-[var(--cf-text-muted)]">{r.body}</td>
+                        <td className="px-3 py-2 font-mono text-[var(--cf-text)]">{r.initialRefusal}</td>
+                        <td className="px-3 py-2 font-mono text-[var(--cf-text-muted)]">{r.preHearingClimbdown}</td>
+                        <td className="px-3 py-2 font-mono font-bold text-[var(--cf-accent)]">{r.oralWin}</td>
+                        <td className="px-3 py-2 font-mono font-semibold text-[var(--cf-text)]">{r.representedWin}</td>
+                        <td className="px-3 py-2 text-[var(--cf-text-muted)]">{r.mitigation}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         );
-      })() : null}
+      },
+    },
+    {
+      id: "sql",
+      label: "DuckLake Legal SQL",
+      badge: "Parquet",
+      summary:
+        "Query the promoted ciandlithe_blig_statutory_matrix.parquet Frozen DuckLake table directly from Cloudflare edge assets.",
+      render: () => <FrozenDuckLakeWasmExplorer vertical="ciandlithe" />,
+    },
+    {
+      id: "privacy",
+      label: "Ethics & Air-Gapped Vault",
+      badge: ":8888",
+      summary:
+        "Why Ciandlithe enforces no_auto_submit = true on public pathways and keeps private case files physically isolated on local Apple Silicon inference.",
+      render: () => (
+        <div className="rounded-2xl border border-[var(--cf-border)] bg-[var(--cf-surface)] p-5 space-y-4 text-xs">
+          <span className="cf-eyebrow">Two-Zone Legal Safeguards</span>
+          <h2 className="cf-display text-xl font-bold text-[var(--cf-text)]">
+            Public Statutory Guidance vs. Zero-Egress Personal Case Vault
+          </h2>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="rounded-xl border border-[var(--cf-border)] bg-[var(--cf-surface-2)]/60 p-4 space-y-1.5">
+              <div className="font-bold text-sm text-[var(--cf-accent)]">
+                1. Zero Automated Filing
+              </div>
+              <p className="leading-relaxed text-[var(--cf-text-muted)]">
+                Every cohort enforces <code className="font-mono">no_auto_submit = true</code> and{" "}
+                <code className="font-mono">analyst_review_required</code>. Templates structure
+                chronologies for human review; agents never submit forms to courts or ombudsmen.
+              </p>
+            </div>
+            <div className="rounded-xl border border-[var(--cf-border)] bg-[var(--cf-surface-2)]/60 p-4 space-y-1.5">
+              <div className="font-bold text-sm text-[var(--cf-text)]">
+                2. Public Legislation Only on Edge
+              </div>
+              <p className="leading-relaxed text-[var(--cf-text-muted)]">
+                Only primary Acts, tribunal rules, and allowlisted thematic research appear on{" "}
+                <code className="font-mono">demo.cianfhoghlaim.ie</code>, verified on every build by
+                our Stitch &amp; Bombadil zero-vault scanners.
+              </p>
+            </div>
+            <div className="rounded-xl border border-[var(--cf-border)] bg-[var(--cf-surface-2)]/60 p-4 space-y-1.5">
+              <div className="font-bold text-sm text-[var(--cf-warn-text)]">
+                3. Local Gemma 4 (:8888) Case Vault
+              </div>
+              <p className="leading-relaxed text-[var(--cf-text-muted)]">
+                Personal correspondence, medical records, and university/ombudsman dossiers live
+                exclusively in gitignored <code className="font-mono">stedding/dlithe_vault/</code>{" "}
+                and route strictly to local Unsloth Gemma 4.
+              </p>
+            </div>
+          </div>
+        </div>
+      ),
+    },
+  ];
 
-      <DataTable
-        componentId="blig-practice-domains-table"
-        title="BLIG v1 Legal & Statutory Accountability Surfaces"
-        columns={[
-          { key: "domain", label: "Legal Domain" },
-          { key: "jurisdictions", label: "British Isles Jurisdictions" },
-          { key: "corpus_source", label: "Corpus & Source" },
-          { key: "baml_contract", label: "BAML Contract" },
-          { key: "clearance", label: "Two-Zone Clearance" },
-        ]}
-        rows={BLIG_PRACTICE_DOMAINS}
-      />
-    </section>
+  return (
+    <PillarWorkspaceShell
+      pillar="ciandlithe"
+      pillarTagline="BLIG v1 · 5 Jurisdictions · Non-Auto-Submitting Public Legal Information"
+      title="British Isles Public Law, Statutory Rights & Citizen Pathways"
+      audience="Citizens & Litigants · Legal Researchers · Ombuds & Advocacy"
+      lead={
+        <>
+          Compare statutory rights, public bodies, and procedural escalation stages side-by-side
+          across the <strong>Republic of Ireland, Northern Ireland, England, Scotland, and
+          Wales</strong> across 7 real-world citizen pathways.
+        </>
+      }
+      metrics={[
+        { label: "Citizen Pathways", value: cohorts.length || 7, sub: "human-reviewed guides" },
+        { label: "Legal Systems", value: 5, sub: "ROI · NI · ENG · SCT · WLS" },
+        {
+          label: "Citations",
+          value: bligQ.data?.graphCounts.citations ?? 634,
+          sub: `${bligQ.data?.graphCounts.graph_edges ?? 525} graph edges`,
+        },
+        { label: "Law Domains", value: domains.length || 6, sub: "TDM · GFA · Equality · FOI" },
+        { label: "Auto-Submit", value: "Disabled", sub: "100% human-in-the-loop" },
+      ]}
+      tabs={tabs}
+      activeTabId={activeTab}
+      onSelectTab={handleSelectTab}
+      architectureSteps={[
+        {
+          stage: "BLIG v1 Statutory Matrix",
+          detail: "7-cohort × 5-jurisdiction statutory convergence table in dlt-common.",
+          repoPath: "packages/dlt-common/src/cianfhoghlaim/dlt_common/vertical_convergence.py",
+        },
+        {
+          stage: "Ciandlithe Vertical",
+          detail: "Bounded sruth/ciandlithe DLT pipelines, statute parsers & chronology tools.",
+          repoPath: "sruth/ciandlithe",
+        },
+        {
+          stage: "Typed Legal Schemas",
+          detail: "Strict provenance-anchored statutory & procedural Pydantic v2 contracts.",
+          repoPath: "schemas_src/extractors",
+        },
+        {
+          stage: "Frozen DuckLake Parquet",
+          detail: "Promoted ciandlithe_blig_statutory_matrix.parquet served at the edge.",
+          repoPath: "web/apps/cianfhoghlaim-nua/public/edge-parquet",
+        },
+      ]}
+    />
   );
 }
 

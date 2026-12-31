@@ -38,7 +38,7 @@ quadrants).
 #### Scenario: Every cianfhoghlaim subpackage is routable
 
 - **GIVEN** the consolidated `cianfhoghlaim/` package at the repo
-  root with subpackages `dlt_sources/`, `baml_src/`, `dagster_defs/`,
+  root with subpackages `dlt_sources/`, `schemas_src/`, `dagster_defs/`,
   `notebooks/`, `agents/meaisinfhoghlaim/`, `web/`, `stacks/`,
   `libraries/`, `cognify/`
 - **WHEN** a build agent reads `opencode.json` and dispatches a
@@ -52,13 +52,13 @@ quadrants).
 
 - **GIVEN** the `data-platform` subagent is defined in
   `opencode.json`
-- **WHEN** a task targets the data plane (DLT sources, BAML
+- **WHEN** a task targets the data plane (DLT sources, Pydantic v2 Structured Output
   schemas, Dagster assets, Marimo notebooks, DuckLake / DuckDB /
   MotherDuck storage)
 - **THEN** the subagent prompt references the `cianfhoghlaim/`
   paths for those targets
 - **AND** the `skill_filter` includes the 6 data-layer skills
-  (`dlt`, `dagster`, `baml`, `motherduck`, `duckdb`, `ducklake`)
+  (`dlt`, `dagster`, `structured-output`, `motherduck`, `duckdb`, `ducklake`)
 
 #### Scenario: infrastructure covers the stacks layer
 
@@ -78,13 +78,13 @@ quadrants).
 - **GIVEN** the `agent-platform` subagent is defined in
   `opencode.json`
 - **WHEN** a task targets the agent layer
-  (`cianfhoghlaim/agents/meaisinfhoghlaim/`), BAML extraction,
+  (`cianfhoghlaim/agents/meaisinfhoghlaim/`), Pydantic v2 Structured Output extraction,
   OCR / HTR, LLM routing, Langfuse / MLflow / RAGAS observability,
   or Graphiti / Cognee memory
 - **THEN** the subagent prompt references the
   `cianfhoghlaim/agents/meaisinfhoghlaim/` path
 - **AND** the `skill_filter` includes the 6 core agent skills
-  (`baml`, `litellm`, `langfuse`, `mlflow`, `ragas`, `cognee`,
+  (`structured-output`, `litellm`, `langfuse`, `mlflow`, `ragas`, `cognee`,
   `graphiti-core`)
 
 #### Scenario: frontend-apps covers the web layer
@@ -111,7 +111,7 @@ the top-level `.agents/skills/` directories that specialise in
 browser automation, scraping, observability, and change detection
 — e.g. `browserbase`, `firecrawl`, `ccc`, `cognee`,
 `change-detection`, `agent-observability`, `crawl4ai`, `langfuse`,
-`mlflow`, `baml`, `cocoindex` (the exact set is recorded in
+`mlflow`, `structured-output`, `cocoindex` (the exact set is recorded in
 `opencode.json` and may evolve as new top-level skills land;
 sub-skills nested under `browserbase/` such as `agent-experience`,
 `company-research`, `event-prospecting`, `search`, and `fetch` are
@@ -252,7 +252,7 @@ total skill count across all 5 functional + research subagents.
 - **WHEN** a reader consults the prompt for code-search and
   package references
 - **THEN** path references resolve under `cianfhoghlaim/` (or its
-  subpackages `dlt_sources/`, `baml_src/`, `dagster_defs/`,
+  subpackages `dlt_sources/`, `schemas_src/`, `dagster_defs/`,
   `notebooks/`, `agents/meaisinfhoghlaim/`, `web/`, `stacks/`,
   `libraries/`, `cognify/`)
 - **AND** no path reference points at `sruth/<quadrant>/`

@@ -21,7 +21,7 @@ Phase 2 of the GCP-first refactor. Three shapes:
     a UUID4 per invocation (matches the DLT pipeline_state convention).
 
 The shape carries every flag the downstream journey levels flip
-(`baml_extracted` / `ocr_consensus_done` / `mastery_done` / `asset_done`)
+(`structured_extracted` / `ocr_consensus_done` / `mastery_done` / `asset_done`)
 so progress is visible at the per-document level — not just at the
 corpus level — and the copilot can show "27 documents ready, 5
 excluded, 2 failed" without any cross-table aggregation.
@@ -117,7 +117,7 @@ class ContentArtefactDoc(BaseModel):
 
     fetched_at: str = Field(default_factory=_now_iso)
     normalised_at: str | None = None  # ISO timestamp or None (not normalised yet)
-    baml_extracted: bool = False
+    structured_extracted: bool = False
     ocr_consensus_done: bool = False
     mastery_done: bool = False
     asset_done: bool = False
@@ -139,7 +139,7 @@ class SourcingRunDoc(BaseModel):
     """
 
     run_id: str  # UUID4
-    step: str  # "sourced" | "normalised" | "filtered" | "extract-baml"
+    step: str  # "sourced" | "normalised" | "filtered" | "extract-structured"
     started_at: str
     finished_at: str | None = None
     status: Literal["running", "succeeded", "failed", "partial"] = "running"
@@ -151,7 +151,7 @@ class SourcingRunDoc(BaseModel):
     excluded_marked: int | None = None
     excluded_unmarked: int | None = None
     normalised: int | None = None
-    baml_extracted: int | None = None
+    structured_extracted: int | None = None
     fetch_errors: list[dict[str, Any]] = Field(default_factory=list)
 
     notes: str | None = None

@@ -114,7 +114,7 @@ The web surface has **5 inconsistent naming conventions** co-existing:
 
 1. **`cianfhoghlaim-web`** vs **`oideachais-dashboard`**: both are large TanStack Start apps with their own `app.config.ts`, both reference `oideachais` in route paths, both have their own Convex schemas. The first is the "old" web app, the second is the "new" operator dashboard. **Same problem domain, two competing implementations.**
 
-2. **`cianfhoghlaim-leaving-cert`** vs **`oideachais`**: both are Leaving-Cert content apps. The first has the full TanStack Start stack + BAML + ADK agents + CopilotKit. The second is a routes-only stub. **They appear to be 90% overlapping in scope.** Per the audit at `docs/HISTORY-AND-AUDITS.md`, the consolidation plan was to merge all web apps into a single `cio-web/`. That hasn't happened.
+2. **`cianfhoghlaim-leaving-cert`** vs **`oideachais`**: both are Leaving-Cert content apps. The first has the full TanStack Start stack + Pydantic v2 Structured Output + ADK agents + CopilotKit. The second is a routes-only stub. **They appear to be 90% overlapping in scope.** Per the audit at `docs/HISTORY-AND-AUDITS.md`, the consolidation plan was to merge all web apps into a single `cio-web/`. That hasn't happened.
 
 3. **`cianfhoghlaim`** (homepage) vs **`cianfhoghlaim-web`**: the first is a thin homepage (15 tsx, 4 ts). The second is the full web app (56 tsx, 39 ts). Confusingly, **`cianfhoghlaim-web`** is **not** the implementation of the **cianfhoghlaim** homepage — it's a separate app.
 
@@ -125,7 +125,7 @@ The web surface has **5 inconsistent naming conventions** co-existing:
 | File | Size | Status |
 |:--|--:|:--|
 | `AGENTS.md` | 12 KB | Pre-v4 (sruth/) routing reference. Has explicit "v4 consolidation note (2026-06-28)" — points readers to `cianfhoghlaim/` as canonical. |
-| `STATUS.md` | 28 KB | Pre-v4 BAML × DLT × Dagster matrix. Has explicit note about `sruth/oideachais/` paths — pre-v4. |
+| `STATUS.md` | 28 KB | Pre-v4 Pydantic v2 Structured Output × DLT × Dagster matrix. Has explicit note about `sruth/oideachais/` paths — pre-v4. |
 | `CHANGELOG.md` | 11 KB | Pre-v4 cumulative change log. |
 | `README.md` / `README_eile.md` | 34 KB / 17 KB | Pre-v4 user-facing docs (one Irish, one English). |
 | `REFACTORING.md` | 49 KB | Pre-v4 refactor backlog. |
@@ -181,7 +181,7 @@ Neither of these is a web app:
 | MotherDuck (DuckLake) | `md:cianfhoghlaim` (Dagster → BIEP v3) | `oideachais-dashboard/` (via DLT/MotherDuck Dives), `oideachais/` (per-subject queries), `notebooks/` (BIEP v3 marimo) |
 | Convex (real-time) | per-app deployments | `cianfhoghlaim`, `cianfhoghlaim-leaving-cert`, `cianfhoghlaim-mmo`, `cianfhoghlaim-web`, `croilar-portal`, `oideachais-dashboard` (umbrella) |
 | Hono (Bun + oRPC) | `web/hono-api/` | all apps should route through this |
-| BAML (typed LLM extraction) | `baml_src/british_isles/ireland/education/` | `cianfhoghlaim-leaving-cert/` (the only one wired) — should be wired to `oideachais/` too |
+| Pydantic v2 Structured Output (typed LLM extraction) | `schemas_src/british_isles/ireland/education/` | `cianfhoghlaim-leaving-cert/` (the only one wired) — should be wired to `oideachais/` too |
 | Dagster (orchestration) | `orchestration/defs/{1..5}_*/` | `web/hono-api/` proxies Dagster health endpoints to `oideachais-dashboard/` |
 | LanceDB / Convex agents | per-deployment | `cianfhoghlaim-leaving-cert/packages/convex/` |
 
@@ -190,7 +190,7 @@ The **handoff from data platform to web** is:
 
 For **67% of the apps**, this hand-off is **broken or duplicated**. Specifically:
 - `cianfhoghlaim-web/` re-implements the Convex schema for the leaving-cert (instead of consuming the umbrella schema in `oideachais-dashboard/convex/`).
-- `cianfhoghlaim-leaving-cert/` re-implements the entire BAML surface (it has its own `apps/api/` + `packages/convex/` + `baml_src/` inside its `apps/`).
+- `cianfhoghlaim-leaving-cert/` re-implements the entire Pydantic v2 Structured Output surface (it has its own `apps/api/` + `packages/convex/` + `schemas_src/` inside its `apps/`).
 - `croilar-portal/` uses Postgres + Drizzle instead of Convex.
 
 ---
@@ -296,7 +296,7 @@ oideachais_dashboard.convex schema:
 ├── models/          # the 76-entry MODEL_REGISTRY mirror
 ├── agents/          # per-subject agent chat history
 ├── comparison/      # cross-jurisdiction comparisons (BIEP v3)
-└── tasks/           # async task queue for BAML extractions
+└── tasks/           # async task queue for Pydantic v2 Structured Output extractions
 ```
 
 This already exists in `oideachais-dashboard/convex/` — but `cianfhoghlaim-web/convex/` and `croilar-portal/convex/` re-implement subsets.
@@ -440,7 +440,7 @@ non-web artefacts.
 |:--|:--|:--|:--|
 | 5 | **Merge `croilar-portal/` → `croilar-web/`** as `/admin` routes. | S (1 week) | Easiest merge; portal is small |
 | 6 | **Merge `cianfhoghlaim-web/` → `cianfhoghlaim/`**. The new homepage absorbs the leaving-cert TanStack Start app; routes become `/<stage>/<subject>/` per the BIEP v3 model. | L (3-4 weeks) | High-impact consolidation |
-| 7 | **Merge `cianfhoghlaim-leaving-cert/` → `oideachais/`**. The leaving-cert sub-monorepo becomes per-subject routes in the canonical oideachais app. The BAML + ADK agents stay at `agents/`. The data engineering pipeline stays at `baml_src/`. The UI moves. | XL (4-6 weeks) | The final big move |
+| 7 | **Merge `cianfhoghlaim-leaving-cert/` → `oideachais/`**. The leaving-cert sub-monorepo becomes per-subject routes in the canonical oideachais app. The Pydantic v2 Structured Output + ADK agents stay at `agents/`. The data engineering pipeline stays at `schemas_src/`. The UI moves. | XL (4-6 weeks) | The final big move |
 
 ### G.6 — Total refactor timeline
 
@@ -524,7 +524,7 @@ quick-routing table and the cross-references. **Update to `web/apps/croilar-web/
 | [`per-subject-coverage`](../openspec/specs/per-subject-coverage/spec.md) | The 60-subject matrix (the destination for cianfhoghlaim-leaving-cert) |
 | [`per-subject-agents`](../openspec/specs/per-subject-agents/spec.md) | The 60 per-subject agents (already wired in cianfhoghlaim-leaving-cert) |
 | [`tanstack-ai-agui-integration`](../openspec/specs/tanstack-ai-agui-integration/spec.md) | The TanStack AI + AG-UI compliance |
-| [`schema-driven-codegen`](../openspec/specs/schema-driven-codegen/spec.md) | The BAML → Zod → Convex → CopilotKit pipeline |
+| [`schema-driven-codegen`](../openspec/specs/schema-driven-codegen/spec.md) | The Pydantic v2 Structured Output → Zod → Convex → CopilotKit pipeline |
 | [`deployment-control-panel`](../openspec/specs/deployment-control-panel/spec.md) | The deployment-choice.yaml web UI (consumer of this dashboard's data) |
 | [`british-isles-education-pipeline-v3`](../openspec/specs/british-isles-education-pipeline-v3/spec.md) | The BIEP v3 web UI consumer |
 
@@ -538,7 +538,7 @@ quick-routing table and the cross-references. **Update to `web/apps/croilar-web/
 | [`.agents/skills/better-auth/SKILL.md`](../.agents/skills/better-auth/SKILL.md) | BetterAuth OIDC + SIWE + 2FA |
 | [`.agents/skills/cloudflare/SKILL.md`](../.agents/skills/cloudflare/SKILL.md) | Cloudflare Workers + Pages + R2 + D1 + Vectorize |
 | [`.agents/skills/centralized-registry/SKILL.md`](../.agents/skills/centralized-registry/SKILL.md) | The model + schema registry |
-| [`.agents/skills/schema-codegen/SKILL.md`](../.agents/skills/schema-codegen/SKILL.md) | The BAML → Zod → Convex → CopilotKit pipeline |
+| [`.agents/skills/schema-codegen/SKILL.md`](../.agents/skills/schema-codegen/SKILL.md) | The Pydantic v2 Structured Output → Zod → Convex → CopilotKit pipeline |
 | [`.agents/skills/agent-fleet-orchestration/SKILL.md`](../.agents/skills/agent-fleet-orchestration/SKILL.md) | The 12-agent fleet wiring |
 
 ---

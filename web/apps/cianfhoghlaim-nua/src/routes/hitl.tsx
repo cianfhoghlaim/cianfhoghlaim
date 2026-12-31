@@ -549,7 +549,7 @@ export function HitlStudioPage(): React.ReactElement {
                     value={syllabusNote}
                     onChange={(e) => setSyllabusNote(e.target.value)}
                     className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
-                    placeholder="Confirm diagram/text relevance for BAML schema…"
+                    placeholder="Confirm diagram/text relevance for Pydantic schema…"
                   />
                 </label>
               </div>

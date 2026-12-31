@@ -210,7 +210,7 @@ ml:agents:audit, ml:agents:reproduce, and 3 task templates
 The data plane MUST receive a dedicated data namespace in mise.toml
 covering the 5 KCG Component layers with at least 12 tasks.
 
-The data plane spans: dlt_sources + orchestration + baml_src +
+The data plane spans: dlt_sources + orchestration + schemas_src +
 cocoindex_flows + motherduck + notebooks + observability.
 
 The data namespace MUST contain: data omnibus, data:up, data:down,

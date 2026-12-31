@@ -58,7 +58,7 @@ The system SHALL refactor `source_policy_aggregator.py` + `vlm_pipeline_aggregat
 
 ### Requirement: The politician dossier aggregator (new)
 
-The system SHALL provide a new `politician_dossier_aggregator.py` that uses the shared lifespan + the new BAML politician extraction (per `cianchosaint-politician-schema-v1`).
+The system SHALL provide a new `politician_dossier_aggregator.py` that uses the shared lifespan + the new Pydantic v2 Structured Output politician extraction (per `cianchosaint-politician-schema-v1`).
 
 #### Scenario: The new flow mounts a LanceDB table
 

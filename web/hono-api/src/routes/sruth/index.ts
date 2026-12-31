@@ -929,10 +929,10 @@ export const sruthRouter = new Hono()
       ok: true,
       clearance_scope: "PUBLIC",
       title: "HMGCC Co-Creation Challenge — Counterfeit Phone Hardware Anomaly Detection",
-      source_pipeline: "Google Docs Deep Research (Infisical OAuth) → BAML Typed Extraction → DLT → arm1-oci DuckLake + LanceDB → Google ADK Specialist",
+      source_pipeline: "Google Docs Deep Research (Infisical OAuth) → Pydantic v2 Typed Extraction → DLT → arm1-oci DuckLake + LanceDB → Google ADK Specialist",
       jurisdiction_focus: "England / UK (HMGCC) with ROI & NI cross-border supply-chain applicability",
       modalities: [
-        { id: "usb-pd", name: "USB-PD & Current-Draw Fingerprinting", signal: "Boot-sequence transient current profile, PMIC negotiation timing & charge-IC ripple signatures", model: "1D-CNN / Time-Series Anomaly + BAML Report" },
+        { id: "usb-pd", name: "USB-PD & Current-Draw Fingerprinting", signal: "Boot-sequence transient current profile, PMIC negotiation timing & charge-IC ripple signatures", model: "1D-CNN / Time-Series Anomaly + Pydantic v2 Report" },
         { id: "rf-baseband", name: "RF Baseband, IMEI & Cellular Telemetry", signal: "PA harmonic spurs, oscillator drift, TAC/IMEI mismatch vs certified RF envelope", model: "Gemini 4 Neon + RF Feature Classifier" },
         { id: "vision-bom", name: "Optical, Thermal & X-Ray BOM Diffing", signal: "Die-package geometry, solder-mask micro-texture, thermal hotspot delta vs golden reference PCB", model: "Gemini 4 Vision / Local Gemma 4 E4B (:8888)" },
         { id: "graph-provenance", name: "Supply-Chain & Component Provenance Graph", signal: "Distributor lot lineage, grey-market batch correlation & counterfeit cluster detection in FalkorDB/Memgraph", model: "Cognee 1.2.2 + Graphiti Bi-Temporal Graph" },
@@ -961,7 +961,7 @@ export const sruthRouter = new Hono()
           roi: "CRRA 2000 & S.I. No. 567/2021 (EU DSM Directive Art. 3 & 4 lawful-access TDM; opt-out compliance).",
           ni: "UK CDPA 1988 s.29A (Non-commercial computational analysis) + Windsor Framework dual-market IP interface.",
           eng: "UK Copyright, Designs and Patents Act 1988 s.29A (Non-commercial research TDM; enforces shippable=false zero-pixel media rule).",
-          escalation: ["1. Automated Licence & Opt-Out Check", "2. Description-Only BAML Schema Gate (shippable=false)", "3. DuckLake Provenance & Audit Ledger"],
+          escalation: ["1. Automated Licence & Opt-Out Check", "2. Description-Only Pydantic v2 Schema Gate (shippable=false)", "3. DuckLake Provenance & Audit Ledger"],
           docuseal_template: "TDM Lawful-Access & Research Compliance Record",
         },
         {

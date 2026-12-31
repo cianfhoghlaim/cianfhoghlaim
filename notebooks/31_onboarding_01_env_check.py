@@ -1,7 +1,7 @@
 """31_onboarding_01_env_check.py — 3 min dev environment validation.
 
 Per the 2026-08-21-meaisinfhoghlaim-unsloth-agents-integration-v1 change.
-Tutorial 1 of 5. Validates Docker, mise, uv, bun, openspec, marimo, dlt, BAML,
+Tutorial 1 of 5. Validates Docker, mise, uv, bun, openspec, marimo, dlt, Pydantic v2,
 and that the 4-stack (Unsloth Studio + Hermes + OpenClaw + OpenChamber) is healthy.
 
 Run: mise run tutorial:01-env
@@ -22,7 +22,7 @@ def _intro(mo):
         Per the 2026-08-21-meaisinfhoghlaim-unsloth-agents-integration-v1 change.
 
         This notebook validates:
-        1. Required CLI tools (docker, mise, uv, bun, openspec, marimo, dlt, baml)
+        1. Required CLI tools (docker, mise, uv, bun, openspec, marimo, dlt, structured)
         2. The 4-stack health (Unsloth Studio + Hermes + OpenClaw + OpenChamber)
         3. The litellm unsloth routes (18+)
         4. The marimo multi-notebook server (57 notebooks)
@@ -36,7 +36,7 @@ def _check_cli_tools(mo):
     import shutil
     import subprocess
 
-    tools = ["docker", "mise", "uv", "bun", "openspec", "marimo", "dlt", "baml"]
+    tools = ["docker", "mise", "uv", "bun", "openspec", "marimo", "dlt", "structured"]
     results = []
     for tool in tools:
         path = shutil.which(tool)

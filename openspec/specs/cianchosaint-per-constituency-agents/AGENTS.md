@@ -31,7 +31,7 @@ mise run cianchosaint:cross-jurisdiction:smoke
 - `openspec/specs/cianchosaint-per-constituency-agents/spec.md` — the canonical spec
 - `agents/cianchosaint/` — the per-constituency Google ADK agents
 - `agents/cianchosaint/tools/` — the cross-constituency FunctionTool agents
-- `baml_src/cianchosaint/processing/` — the per-constituency BAML schemas
+- `schemas_src/cianchosaint/processing/` — the per-constituency Pydantic v2 + HF Transformers schemas
 - `LICENSE.md` (repo root) — the load-bearing legal document
 
 ## Adjacent specs
@@ -53,7 +53,7 @@ mise run cianchosaint:cross-jurisdiction:smoke
 - `ccc` — for semantic code search across the spec's implementation
 - `openspec` — for the spec change workflow
 - `google-adk` — for the Google ADK agent pattern
-- `baml` — for the BAML extraction schemas
+- `structured-output` — for the Pydantic v2 + HF Transformers extraction schemas
 - `browser-tools` — for the BrowserToolRouter (Crawl4AI / Stagehand / Firecrawl)
 
 <!-- generated: 2026-08-23; do not hand-edit -->

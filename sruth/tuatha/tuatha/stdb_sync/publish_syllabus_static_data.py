@@ -2,7 +2,7 @@
 
 Mirrors Clockwork Labs' BitCraftPublic static-data pipeline:
 - Replaces Unity ScriptableObjects with Cianfhoghlaim's official government
-  syllabus corpus (DuckDB/DuckLake + BAML + parametric glTF / FIBO PBR manifests).
+  syllabus corpus (DuckDB/DuckLake + Pydantic v2 + parametric glTF / FIBO PBR manifests).
 - Uploads rows to `staged_*_desc` tables via `stage_*` reducers.
 - Calls `commit_staged_static_data` so SpacetimeDB atomically validates Evidence
   Ladder Gate G7 (`provenance_sha256`) and cross-table foreign keys before

@@ -19,7 +19,7 @@ bun install
 cd ..
 firebase emulators:start --only auth,firestore,functions,storage,hosting
 
-# 4. Start the Python backend (the BAML/Gemini proxy)
+# 4. Start the Python backend (the Pydantic v2 + HF Transformers/Gemini proxy)
 mise run backend
 
 # 5. In a separate terminal, start the web dev server
@@ -129,7 +129,7 @@ Per the All Things Agentic Hackathon **Fortified Enterprise Fleet** track sub-cr
 | **FleetModelArmor** | Firebase App Check (`web/src/lib/firebase.ts`) + input sanitisation in `functions/src/chat.ts` |
 | **FleetMemory** | Firestore `users/{uid}` + `assessmentEvents` + `outcomeMastery` (cross-session persistent context) |
 | **FleetObservability** | Cloud Logging + Cloud Trace + Firebase Performance + Cloud Monitoring (auto-wired in `functions/src/observability.ts`) |
-| **FleetMcpCurriculum** | The 8 NCCA LC subject BAML contracts (`baml_extracts_education/subjects/*.baml`) exposed as ADK tools + Firestore docs |
+| **FleetMcpCurriculum** | The 8 NCCA LC subject Pydantic v2 + HF Transformers contracts (`schemas_src/extractors/subjects/*.py`) exposed as ADK tools + Firestore docs |
 | **FleetAguiBridge** | The AGUI 13-event protocol streamed via SSE from `functions/src/chat.ts` |
 
 ## Observability (the FEF Agent Observability sub-criterion)

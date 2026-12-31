@@ -15,7 +15,7 @@ The cianchosaint platform serves **3 distinct user personas** with **3 different
 | Persona | Deployment footprint | Demo duration | Primary value |
 |---|---|---|---|
 | **Citizen** | Self-hosted Docker Compose bundle on the citizen's own machine (no SaaS dependency) | 5 minutes | Conversational agent for non-emergency form filling (e.g. "report a traffic violation" / "look up a court judgment") |
-| **Public-sector analyst** | Cloud deployment at `*.cianchosaint.ie` (Cloudflare Workers + 13 compose stacks) | 30 minutes | OSINT pipeline execution + per-source policy inspection + BAML extraction + Convex schemas |
+| **Public-sector analyst** | Cloud deployment at `*.cianchosaint.ie` (Cloudflare Workers + 13 compose stacks) | 30 minutes | OSINT pipeline execution + per-source policy inspection + Pydantic v2 + HF Transformers extraction + Convex schemas |
 | **Developer / contributor** | Local dev environment (`mise run core` + CCC + opencode + openspec) | 2 hours | Codebase understanding + new spec authoring + self-improvement agent |
 
 Each demo path is **staged** (5-min / 30-min / 2-hour) so a fresh user can progress through them at their own pace.
@@ -130,14 +130,14 @@ Click on any of the suggested prompts (e.g. "Find every 2024 Act related to PULS
 - The jurisdiction badge ("ireland")
 - The OSINT ceiling banner ("Public-facing content only" + "BUSL-1.1 v2")
 - The "What's NOT covered" section (from the source catalogue's Gaps)
-- The recommended BAML function ("ExtractCourtJudgment")
+- The recommended Pydantic v2 + HF Transformers function ("ExtractCourtJudgment")
 - The milestone gate ("cianchosaint:bipp:v1:m1")
 - 3 action buttons: "Run milestone" / "Fill non-emergency form" / "Search statute"
 
 #### 4:00–4:30 — Run the per-source pipeline graph visualisation
 Click "Run milestone". The `PipelineGraph` component (CocoInsight research outcome + hand-rolled React + d3.js alternative) renders the 5-stage pipeline:
 1. Ingestion (from `dlt_sources/cianchosaint/uk/policing/data_police_uk.py`)
-2. Extraction (via BAML `ExtractReformUkDossier` from `baml_src/cianchosaint/politics/reform_uk_pilot_extraction.baml`)
+2. Extraction (via Pydantic v2 + HF Transformers `ExtractReformUkDossier` from `schemas_src/cianchosaint/politics/reform_uk_pilot_extraction.py`)
 3. Embedding (via BAAI/bge-m3 from `cocoindex_flows/cianchosaint/uk/intelligence_oversight/investigatory_powers_bill_evidence.py`)
 4. ibis logging (to MotherDuck `md:cianchosaint`)
 5. Analytics (via MotherDuck Dive)
@@ -186,7 +186,7 @@ Expected output (the 5-stage pipeline execution trace):
   [Ingestion] courts_ie.py → 412 records
   ...
 
-[Stage 2: Extraction] BAML ExtractCourtJudgment + ExtractStatuteReference
+[Stage 2: Extraction] Pydantic v2 + HF Transformers ExtractCourtJudgment + ExtractStatuteReference
   [Extraction] 1,094 records → 1,089 structured records (99.5% pass rate)
 
 [Stage 3: Embedding] BAAI/bge-m3 via Unsloth Studio (Tier 1)
@@ -253,7 +253,7 @@ mise run core
 ```
 
 The `mise run core` task runs:
-- `sync:all` (the 7-layer knowledge sync: paths + CCC + openspec + skills + mcp + drift-docs + baml)
+- `sync:all` (the 7-layer knowledge sync: paths + CCC + openspec + skills + mcp + drift-docs + structured)
 - `lint:openspec` (openspec validate --all --strict)
 - `test:smoke` (the 12-test smoke test suite)
 
@@ -311,12 +311,12 @@ cat dlt_sources/cianchosaint/political_parties/uk/reform_uk.py
 cat dlt_sources/cianchosaint/_cross/per_constituency_cohort_registry.py
 ```
 
-#### 60:00–80:00 — Read the BAML extraction files
+#### 60:00–80:00 — Read the Pydantic v2 + HF Transformers extraction files
 ```bash
-ls baml_src/cianchosaint/processing/
-cat baml_src/cianchosaint/processing/party.baml
-cat baml_src/cianchosaint/politics/reform_uk_pilot_extraction.baml
-cat baml_src/cianchosaint/processing/source_policy_extraction.baml
+ls schemas_src/cianchosaint/processing/
+cat schemas_src/cianchosaint/processing/party.py
+cat schemas_src/cianchosaint/politics/reform_uk_pilot_extraction.py
+cat schemas_src/cianchosaint/processing/source_policy_extraction.py
 ```
 
 #### 80:00–100:00 — Read the per-persona web apps
@@ -391,7 +391,7 @@ After the 3 demo paths are validated, the natural next steps are:
 
 Per the system reminder, I'm in build mode but READ-ONLY on certain things. If you want me to:
 - Open a live demo server → I'd need credentials for `*.cianchosaint.ie`
-- Generate fake seed data for a demo run → I can do that (a single BAML call)
+- Generate fake seed data for a demo run → I can do that (a single Pydantic v2 + HF Transformers call)
 - Author new openspec changes per your feedback → I can do that (atomic changes)
 - Push more code → I can do that (commits + pushes)
 

@@ -51,8 +51,8 @@ async def statute_lookup(
         "status": "lookup_initiated",
         "note": (
             "The actual lookup is performed by the calling agent "
-            "via the cianchosaint BAML function "
-            "`baml_src.cianchosaint.common.statute_lookup`. This "
+            "via the cianchosaint Pydantic v2 function "
+            "`schemas_src.cianchosaint.common.statute_lookup`. This "
             "tool returns the routing metadata."
         ),
     }

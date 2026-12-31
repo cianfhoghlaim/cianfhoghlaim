@@ -6,7 +6,7 @@ CocoIndex v1 Apps that embed the new `leabharlann/` archives into LanceDB.
 Four Apps:
 1. `leabharlann_books_embedding` — books source (PDF + DOCX + EPUB + MD) from
    `leabharlann/{gaeilge,aigne}/`.
-2. `leabharlann_zotero_embedding` — Zotero PDFs with BAML metadata extraction
+2. `leabharlann_zotero_embedding` — Zotero PDFs with Pydantic v2 metadata extraction
    from `leabharlann/zotero/`.
 3. `leabharlann_takeout_embedding` — Takeout filesystem (Phase 1) from
    `stedding/Takeout/` (auto-discovered).
@@ -231,8 +231,8 @@ class LeabharlannInboxMessage:
 
     One row per message in the MBOX. The `body_excerpt` is the first
     2000 chars of the plaintext body (computed by the DLT source).
-    The `baml_class` and `baml_urgency` are filled in by the
-    `leabharlann_inbox_baml_classify` Dagster asset and read by the
+    The `structured_class` and `structured_urgency` are filled in by the
+    `leabharlann_inbox_structured_classify` Dagster asset and read by the
     App at materialisation time.
     """
 
@@ -245,8 +245,8 @@ class LeabharlannInboxMessage:
     recipients: str
     body_excerpt: str
     embedding: Annotated[Any, EMBEDDER] if COCOINDEX_AVAILABLE else Any  # type: ignore[index]
-    baml_class: str
-    baml_urgency: float
+    structured_class: str
+    structured_urgency: float
     thread_id: str
 
 
@@ -564,11 +564,11 @@ if COCOINDEX_AVAILABLE:
                 arxiv_id,
                 arxiv_version,
                 title,
-                [],  # authors: empty until BAML extractor fills
+                [],  # authors: empty until Pydantic v2 extractor fills
                 None,
                 None,
-                False,  # irish_relevant: until BAML
-                False,  # htr_relevant: until BAML
+                False,  # irish_relevant: until Pydantic v2
+                False,  # htr_relevant: until Pydantic v2
                 target_table,
             )
 
@@ -689,8 +689,8 @@ if COCOINDEX_AVAILABLE:
 # Embeds with shared `EMBEDDER` (`google/embeddinggemma-2`, 768-d default) via the shared
 # `EMBEDDER` ContextKey. Mounts the `cianfhoghlaim_inbox_messages`
 # LanceDB table with columns `(id, account, year, date_iso, subject,
-# sender, recipients, body_excerpt, embedding, baml_class,
-# baml_urgency, thread_id)`. Declares a cosine vector index on
+# sender, recipients, body_excerpt, embedding, structured_class,
+# structured_urgency, thread_id)`. Declares a cosine vector index on
 # `embedding` AND an FTS index on `subject + body_excerpt` for the
 # `@query_handler search_inbox` RRF-fused hybrid search.
 # =============================================================================
@@ -708,8 +708,8 @@ if COCOINDEX_AVAILABLE:
         sender: str,
         recipients: str,
         thread_id: str,
-        baml_class: str,
-        baml_urgency: float,
+        structured_class: str,
+        structured_urgency: float,
         id_gen: Any,
         table: Any,
     ) -> None:
@@ -728,8 +728,8 @@ if COCOINDEX_AVAILABLE:
                 recipients=recipients,
                 body_excerpt=text,
                 embedding=embedding,
-                baml_class=baml_class,
-                baml_urgency=baml_urgency,
+                structured_class=structured_class,
+                structured_urgency=structured_urgency,
                 thread_id=thread_id,
             ),
         )
@@ -823,10 +823,10 @@ if COCOINDEX_AVAILABLE:
                 m["from"],
                 m["recipients"],
                 thread_id,
-                # baml_class + baml_urgency are filled by the
-                # `leabharlann_inbox_baml_classify` Dagster asset at
+                # structured_class + structured_urgency are filled by the
+                # `leabharlann_inbox_structured_classify` Dagster asset at
                 # materialisation time; the App runs in 2 stages
-                # (raw embed first, then a follow-up embed after BAML).
+                # (raw embed first, then a follow-up embed after Pydantic v2).
                 "",
                 0.0,
                 id_gen,
@@ -1063,7 +1063,7 @@ async def search_inbox(
     query: str,
     account: str | None = None,
     year: int | None = None,
-    baml_class: str | None = None,
+    structured_class: str | None = None,
     urgency_min: float | None = None,
     limit: int = 20,
 ) -> list[dict[str, Any]]:
@@ -1078,10 +1078,10 @@ async def search_inbox(
         conditions.append(f"account = '{account}'")
     if year is not None:
         conditions.append(f"year = {int(year)}")
-    if baml_class:
-        conditions.append(f"baml_class = '{baml_class}'")
+    if structured_class:
+        conditions.append(f"structured_class = '{structured_class}'")
     if urgency_min is not None:
-        conditions.append(f"baml_urgency >= {float(urgency_min)}")
+        conditions.append(f"structured_urgency >= {float(urgency_min)}")
     where = " AND ".join(conditions) if conditions else None
     rows = await _query_table(
         "cianfhoghlaim_inbox_messages", query, limit=limit, where=where

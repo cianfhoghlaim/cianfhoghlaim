@@ -10,7 +10,7 @@ This directory consolidates approximately 40 research documents into a structure
 |---|----------|-------|-----------|
 | 01 | [Irish EdTech Platform](./01-irish-edtech-platform/) | Leaving Certificate tutoring system | 4 |
 | 02 | [Multimodal Document Intelligence](./02-multimodal-document-intelligence/) | OCR, VLM, document processing | 4 |
-| 03 | [AI-Native Data Pipelines](./03-ai-native-data-pipelines/) | Dagster, dlt, BAML, lakehouse | 5 |
+| 03 | [AI-Native Data Pipelines](./03-ai-native-data-pipelines/) | Dagster, dlt, Pydantic v2 + HF Transformers, lakehouse | 5 |
 | 04 | [Web Automation & Archival](./04-web-automation-archival/) | Scraping, anti-bot, Irish archives | 4 |
 | 05 | [Knowledge Graph Infrastructure](./05-knowledge-graph-infrastructure/) | Graphiti, Cognee, visualization | 4 |
 | 06 | [Platform Engineering](./06-platform-engineering/) | Docker, Komodo, deployment | 4 |
@@ -55,12 +55,12 @@ Data engineering patterns for AI workloads including schema-first extraction, or
 | Document | Description |
 |----------|-------------|
 | `README.md` | Category overview and pipeline patterns |
-| `baml-dlt-integration.md` | Schema-Aligned Parsing, Pydantic inference |
+| `structured-output-dlt-integration.md` | Schema-Aligned Parsing, Pydantic inference |
 | `dagster-orchestration.md` | Asset-based workflows, CocoIndex integration |
 | `metadata-control-plane.md` | DuckDB-backed dynamic source management |
 | `lakehouse-architecture.md` | OLake, Lakekeeper, RisingWave stack |
 
-**Key Technologies:** BAML, dlt, Dagster, DuckDB, OLake, Lakekeeper, RisingWave
+**Key Technologies:** Pydantic v2 + HF Transformers, dlt, Dagster, DuckDB, OLake, Lakekeeper, RisingWave
 
 ---
 
@@ -156,12 +156,12 @@ Deployment infrastructure patterns including containerization, orchestration, an
 
 | Technology | Primary Category | Documents |
 |------------|-----------------|-----------|
-| BAML | 03 | `baml-dlt-integration.md` |
+| Pydantic v2 + HF Transformers | 03 | `structured-output-dlt-integration.md` |
 | Cognee | 05 | `cognee-entity-resolution.md` |
 | CocoIndex | 03 | `dagster-orchestration.md` |
 | Crawl4AI | 04 | `agentic-scraping-architecture.md` |
 | Dagster | 03 | `dagster-orchestration.md` |
-| dlt | 03 | `baml-dlt-integration.md` |
+| dlt | 03 | `structured-output-dlt-integration.md` |
 | Docker Compose | 06 | `docker-compose-patterns.md` |
 | DuckDB | 03 | `metadata-control-plane.md` |
 | FalkorDB | 05 | `graphiti-temporal-graphs.md` |
@@ -190,7 +190,7 @@ The following original research files were consolidated:
 - `Building Bilingual EdTech Platform.md`
 - `Leaving Certificate Material App.md`
 - `Leaving Certificate Subject Analysis Plan.md`
-- `BAML Schemas for Irish Education.md`
+- `Pydantic v2 Schemas for Irish Education.md`
 - `Backend Strategy For Educational Tutoring System.md`
 
 ### Category 02
@@ -200,11 +200,11 @@ The following original research files were consolidated:
 - `Setting Up Local LLM Services on Mac.md`
 
 ### Category 03
-- `BAML, DLT, and AI Workflow Integration.md`
+- `Pydantic v2 + HF Transformers, DLT, and AI Workflow Integration.md`
 - `Dagster Orchestration for Cocoindex, Graphiti.md`
 - `Managing Diverse Data Sources for Pipelines.md`
 - `Integrating Olake, Lakekeeper, RisingWave.md`
-- `BAML, Graphiti, Tanstack AI Pipeline.md`
+- `Pydantic v2 + HF Transformers, Graphiti, Tanstack AI Pipeline.md`
 
 ### Category 04
 - `Open-Source Crawl4ai Anti-Bot Stack.md`

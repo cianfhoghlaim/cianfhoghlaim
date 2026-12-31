@@ -60,7 +60,7 @@ uv run python -c "from dlt_sources.british_isles.republic_of_ireland.education.i
 ## Cross-References
 
 - [`AGENTS.md`](AGENTS.md) — Agent-facing architecture, consolidated sub-trees, and shim map
-- [`DATA_PLATFORM_ROUTER.md`](DATA_PLATFORM_ROUTER.md) — Cross-package conventions router (`dlt_sources`, `baml_src`, `cocoindex_flows`, `orchestration`, `meaisinfhoghlaim`)
+- [`DATA_PLATFORM_ROUTER.md`](DATA_PLATFORM_ROUTER.md) — Cross-package conventions router (`dlt_sources`, `schemas_src`, `cocoindex_flows`, `orchestration`, `meaisinfhoghlaim`)
 - [`LEGACY_ALIASES.md`](LEGACY_ALIASES.md) — Historical path & namespace migration map
 - [`../docs/DATA-LAKEHOUSE-AND-PIPELINES.md`](../docs/DATA-LAKEHOUSE-AND-PIPELINES.md) — Consolidated lakehouse handbook (`CIANFHOGHLAIM_LAKEHOUSE_MODE`)
 - [`../packages/dlt-common/`](../packages/dlt-common/) — Shared `cianfhoghlaim.dlt_common` workspace package

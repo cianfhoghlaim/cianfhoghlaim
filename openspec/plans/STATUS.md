@@ -44,12 +44,13 @@ archive.
 
 | Saga plan | Stage | Umbrella change | Change status |
 |:--|:--|:--|:--|
-| `2026-10-10-tuatha-curriculum-media-saga-v1.md` | Plans 1–2.5 done; Plan 3.5 partial; Plan 5 (skills + docs tie-off) in progress | [`2026-10-10-media-intel-and-curriculum-hydration-v1`](../changes/2026-10-10-media-intel-and-curriculum-hydration-v1/) | 22/33 tasks checked. 7 unchecked: `A5` (BAML test cases), `E1`–`E4` (skills + docs tie-off — this round), `F4` (`mypy` clean on the new Python), `F5` (operator-gated commit) |
+| `2026-12-28-duck-triad-and-cian-verticals-convergence-saga-v1.md` | **ACTIVE** — Unifies `cianfhoghlaim`, `cianchosaint` & `ciandlithe` on DuckDB 2.0 + DuckLake 1.0 + MotherDuck + Frozen WASM + self-healing checks | [`2026-12-28-duck-triad-self-healing-cian-convergence-v1`](../changes/2026-12-28-duck-triad-self-healing-cian-convergence-v1/) | Executing (anchors `epic-02`, `epic-03`, `epic-04`) |
+| `2026-10-10-tuatha-curriculum-media-saga-v1.md` | Plans 1–2.5 done; Plan 3.5 partial; Plan 5 (skills + docs tie-off) in progress | [`2026-10-10-media-intel-and-curriculum-hydration-v1`](../changes/2026-10-10-media-intel-and-curriculum-hydration-v1/) | 22/33 tasks checked. 7 unchecked: `A5` (Pydantic v2 Structured Output test cases), `E1`–`E4` (skills + docs tie-off — this round), `F4` (`mypy` clean on the new Python), `F5` (operator-gated commit) |
 | `2026-10-30-platform-reset-saga-v1.md` | ✓ **CLOSED (4 PRs merged: #209, #210, #211, #212 + this saga-closure change)** — Umbrella 0 (meta-plan) done; Umbrellas 1–4 shipped | [`2026-10-30-housekeeping-sprawl-cleanup-v1`](../changes/2026-10-30-housekeeping-sprawl-cleanup-v1/) | ✓ **MERGED (#209)** — Umbrella 1 of 4 |
-| | | [`2026-10-30-biep-tertiary-baml-repair-v1`](../changes/2026-10-30-biep-tertiary-baml-repair-v1/) | ✓ **MERGED (#210)** — Umbrella 2 of 4 |
+| | | [`2026-10-30-biep-tertiary-structured-repair-v1`](../changes/2026-10-30-biep-tertiary-structured-repair-v1/) | ✓ **MERGED (#210)** — Umbrella 2 of 4 |
 | | | [`2026-10-30-lakehouse-bridge-bring-up-v1`](../changes/2026-10-30-lakehouse-bridge-bring-up-v1/) | ✓ **MERGED (#212)** — Umbrella 3 of 4 (artifacts shipped; runtime bridge-verify deferred to operator) |
 | | | [`2026-10-30-openspec-backlog-triage-v1`](../changes/2026-10-30-openspec-backlog-triage-v1/) | ✓ **MERGED (#211)** — Umbrella 4 of 4 |
-| | | [`2026-10-30-saga-closure-and-baml-repair-v1`](../changes/2026-10-30-saga-closure-and-baml-repair-v1/) | **(this change)** — closes the saga: fixes the 4 follow-on issues (duplicate `core:lint:skills` in `mise.toml`, bash syntax error in `scripts/lint_skills.sh`, lakehouse Umbrella 3 task reconciliation, saga-deferred STATUS.md + AGENTS.md + CHEATSHEET.md updates) |
+| | | [`2026-10-30-saga-closure-and-structured-repair-v1`](../changes/2026-10-30-saga-closure-and-structured-repair-v1/) | **(this change)** — closes the saga: fixes the 4 follow-on issues (duplicate `core:lint:skills` in `mise.toml`, bash syntax error in `scripts/lint_skills.sh`, lakehouse Umbrella 3 task reconciliation, saga-deferred STATUS.md + AGENTS.md + CHEATSHEET.md updates) |
 
 ## Status: completed sagas
 
@@ -59,7 +60,7 @@ but no new umbrella changes are expected.
 
 | Saga plan | Closed | Umbrella changes | Follow-on issues fixed |
 |:--|:--|:--|:--|
-| `2026-10-30-platform-reset-saga-v1.md` | 2026-10-30 (this change) | #209 housekeeping + #210 baml-repair + #211 openspec-triage + #212 lakehouse-bridge | 4 issues addressed in PR for `2026-10-30-saga-closure-and-baml-repair-v1`: (1) duplicate `core:lint:skills` in `mise.toml`; (2) bash syntax error in `scripts/lint_skills.sh`; (3) lakehouse Umbrella 3 task reconciliation (7 done / 14 deferred / 21 total); (4) saga-deferred STATUS.md + AGENTS.md + CHEATSHEET.md updates |
+| `2026-10-30-platform-reset-saga-v1.md` | 2026-10-30 (this change) | #209 housekeeping + #210 structured-output-repair + #211 openspec-triage + #212 lakehouse-bridge | 4 issues addressed in PR for `2026-10-30-saga-closure-and-structured-repair-v1`: (1) duplicate `core:lint:skills` in `mise.toml`; (2) bash syntax error in `scripts/lint_skills.sh`; (3) lakehouse Umbrella 3 task reconciliation (7 done / 14 deferred / 21 total); (4) saga-deferred STATUS.md + AGENTS.md + CHEATSHEET.md updates |
 
 ## Status: archived (fully absorbed; moved 2026-07-06)
 

@@ -20,7 +20,7 @@ legal_notes: |
   the Digital Single Market) Regulations 2021 (S.I. No. 567/2021, Regulation 4),
   this source extracts strictly non-expressive functional design descriptions
   (particle_form, companion formation_state, qualitative motion kinematics, and
-  pedagogical progression beats) via BAML. Zero comic page pixels or thumbnails
+  pedagogical progression beats) via Pydantic v2. Zero comic page pixels or thumbnails
   are ever stored or shipped (`shippable: false`, `shippable_art_path: null`).
 
 ingest:
@@ -31,7 +31,7 @@ ingest:
 
 extraction:
   flow: tuatha_comic_particles
-  baml_function: ExtractComicParticle
+  structured_function: ExtractComicParticle
   vision_model: ${VISION_MODEL_COMIC}
   bias_mode: description_heavy
   fts_columns: [motion_description]

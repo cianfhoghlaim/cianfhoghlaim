@@ -75,7 +75,7 @@ _DIR_COMPETENCIES: tuple[tuple[str, list[str]], ...] = (
     ("packages/codeolas/", ["MANAGING_LEARNING_AND_SELF", "THINKING_AND_SOLVING_PROBLEMS"]),
     ("cocoindex_flows/", ["THINKING_AND_SOLVING_PROBLEMS", "MANAGING_LEARNING_AND_SELF"]),
     ("dlt_sources/", ["THINKING_AND_SOLVING_PROBLEMS", "WORKING_WITH_OTHERS"]),
-    ("baml_src/", ["COMMUNICATING", "THINKING_AND_SOLVING_PROBLEMS"]),
+    ("schemas_src/", ["COMMUNICATING", "THINKING_AND_SOLVING_PROBLEMS"]),
     ("bonneagar/", ["PARTICIPATING_IN_SOCIETY", "WORKING_WITH_OTHERS"]),
     (".agents/", ["MANAGING_LEARNING_AND_SELF", "WORKING_WITH_OTHERS"]),
     (".github/", ["WORKING_WITH_OTHERS", "THINKING_AND_SOLVING_PROBLEMS"]),
@@ -105,7 +105,7 @@ def normalize_directory_scope(raw_path: str) -> str:
     parts = [p for p in rel.split("/") if p]
     if len(parts) <= 1:
         return parts[0] if parts else ""
-    if parts[0] in {"web", "sruth", "packages", "cocoindex_flows", "dlt_sources", "orchestration", "baml_src", "bonneagar"}:
+    if parts[0] in {"web", "sruth", "packages", "cocoindex_flows", "dlt_sources", "orchestration", "schemas_src", "bonneagar"}:
         return "/".join(parts[: min(3, len(parts) - 1)])
     return "/".join(parts[: min(2, len(parts) - 1)])
 
@@ -318,7 +318,7 @@ def _baseline_seed_outcomes() -> list[dict[str, Any]]:
             "RUNG_4_PROPERTY_AND_CONFORMANCE_VERIFIED",
             ["PARTICIPATING_IN_SOCIETY", "MANAGING_LEARNING_AND_SELF"],
             "Running LLMs or embeddings synchronously inside Antigravity hooks stalls tool loops and risks egressing stedding/ context.",
-            "Keep hooks O(1) (<150 ms), fail-open, raw telemetry air-gapped in stedding/dev_telemetry/, and BAML synthesis pinned to Tier-3 local Gemma 4 (:8888).",
+            "Keep hooks O(1) (<150 ms), fail-open, raw telemetry air-gapped in stedding/dev_telemetry/, and Pydantic structured synthesis pinned to Tier-3 local Gemma 4 (:8888).",
         ),
         (
             "seed-pangolin-4gate",

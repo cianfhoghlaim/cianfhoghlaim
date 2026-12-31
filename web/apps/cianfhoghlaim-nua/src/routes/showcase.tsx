@@ -24,7 +24,7 @@ const GITHUB_REPO = "https://github.com/cianfhoghlaim/cianfhoghlaim";
 
 const MONOREPO_METRICS = [
   { value: "115", label: "Bonneagar Stacks", sub: "112 with compose.yaml" },
-  { value: "240", label: "BAML Schemas", sub: "Python + TS codegen" },
+  { value: "901", label: "Pydantic Schemas", sub: "Python + Zod v4 codegen" },
   { value: "1,159", label: "Dagster Assets", sub: "145 defs.yaml components" },
   { value: "110", label: "Agent Skills", sub: "SKILL.md playbooks" },
   { value: "8", label: "Subnations", sub: "British Isles coverage" },
@@ -50,13 +50,13 @@ const SPECIALTY_ENTRYPOINTS = [
       "ClickHouse-free ARM64 Lakehouse (DuckLake, Garage S3, Lakekeeper Iceberg, LanceDB EmbeddingGemma-2, FalkorDB/Memgraph), CocoIndex 1.4 & Códeolas.",
   },
   {
-    specialty: "Multimodal PDF/OCR & BAML",
-    demoTo: "/author",
-    demoLabel: "Author Studio",
-    githubHref: `${GITHUB_REPO}/tree/main/baml_src`,
-    githubLabel: "baml_src/",
+    specialty: "Multimodal PDF/OCR & Pydantic v2",
+    demoTo: "/structured-lab",
+    demoLabel: "Structured Lab",
+    githubHref: `${GITHUB_REPO}/tree/main/schemas_src`,
+    githubLabel: "schemas_src/",
     borrow:
-      "LazyPDFFactory (Docling + VLM ensemble), 240 typed .baml schemas generating Python Pydantic + TypeScript Zod clients, and RAGAS @asset_check gates.",
+      "LazyPDFFactory (Docling + VLM ensemble), 901 typed Pydantic v2 models + 556 @structured_extractor callables emitting Zod v4 + JSON Schema 2020-12, and RAGAS @asset_check gates.",
   },
   {
     specialty: "Agentic UI & Bombadil Fuzzing",
@@ -160,7 +160,7 @@ const PLATFORM_TOOLS = [
 
 const PIPELINE_STAGES = [
   { stage: "1. Ingest", pkg: "dlt 1.33+", path: "dlt_sources/", detail: "Cache-first portals, APIs & filesystem" },
-  { stage: "2. Extract", pkg: "BAML 0.226", path: "baml_src/", detail: "LazyPDFFactory + 240 typed schemas" },
+  { stage: "2. Extract", pkg: "Pydantic v2 + HF", path: "schemas_src/", detail: "LazyPDFFactory + 901 typed schemas" },
   { stage: "3. Index", pkg: "CocoIndex 1.4", path: "cocoindex_flows/", detail: "embeddinggemma-2 (768-d) incremental" },
   { stage: "4. Store", pkg: "DuckLake 1.0+", path: "bonneagar/stacks/lakehouse/", detail: "DuckDB + Garage S3 + LanceDB + Graph" },
   { stage: "5. Serve", pkg: "Dagster 1.13+", path: "orchestration/", detail: "Marimo, ADK 2.16+ & TanStack Start" },
@@ -216,7 +216,7 @@ const DEFAULT_INSTAGRAM_CASE_STUDY: InstagramCaseStudySnapshot = {
 
 const MODEL_TIERS = [
   { tier: "Tier 1A", name: "Gemini 4 Carbon", role: "Architecture, OpenSpec v2.3, legal/security reasoning" },
-  { tier: "Tier 1B", name: "Gemini 4 Neon", role: "Default multimodal, Vision/OCR & BAML extraction" },
+  { tier: "Tier 1B", name: "Gemini 4 Neon", role: "Default multimodal, Vision/OCR & structured extraction" },
   { tier: "Tier 1C", name: "Gemini 4 Hydrogen", role: "High-fan-out sweeps, YAML migrations & link checks" },
   { tier: "Tier 2", name: "Vertex AI Gemini", role: "Enterprise cloud fallback via ADC" },
   { tier: "Tier 3", name: "Local Gemma 4 (:8888)", role: "Zero-egress private stedding/ vaults & offline OCR" },
@@ -264,10 +264,10 @@ const RECURSIVE_TOUR: ReadonlyArray<{
   {
     layer: "data",
     title: "2 · Pipelines turn documents into typed data",
-    what: "dlt ingests, BAML extracts typed records, CocoIndex embeds, DuckLake + LanceDB store, Dagster schedules. The results are what the education and research pages read.",
+    what: "dlt ingests, Pydantic v2 + HF Transformers extract typed records, CocoIndex embeds, DuckLake + LanceDB store, Dagster schedules. The results are what the education and research pages read.",
     paths: [
       { label: "dlt_sources/", path: "dlt_sources" },
-      { label: "baml_src/", path: "baml_src" },
+      { label: "schemas_src/", path: "schemas_src" },
       { label: "cocoindex_flows/", path: "cocoindex_flows" },
       { label: "orchestration/", path: "orchestration" },
     ],

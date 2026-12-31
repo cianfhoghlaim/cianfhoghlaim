@@ -1,7 +1,7 @@
 """
 Smoke-test the 7-row CIANFHOGHLAIM_* env-var matrix.
 
-Validates that every code-side caller (Dagster resources, BAML
+Validates that every code-side caller (Dagster resources, Pydantic v2
 clients, DLT destinations, CocoIndex flows, Langfuse / Logfire /
 MLflow clients, Cognee memory) reads from the canonical env-var
 matrix in observability/env_config.py.

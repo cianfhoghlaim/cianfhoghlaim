@@ -241,7 +241,7 @@ result = deep_research_workflow("Celtic language preservation")
 | Connects To | Purpose |
 |-------------|---------|
 | **CocoIndex** | Agents query vector stores for RAG |
-| **BAML** | Type-safe extraction schemas for agent outputs |
+| **Pydantic v2 + HF Transformers** | Type-safe extraction schemas for agent outputs |
 | **Dagster** | Schedule agent tasks as Dagster assets |
 | **FastAPI** | Expose agents via REST/WebSocket endpoints |
 | **AG-UI Protocol** | Stream agent state to frontend |
@@ -270,7 +270,7 @@ result = deep_research_workflow("Celtic language preservation")
 | **Google ADK** | Production deployments | Gemini, LiteLLM | Vertex AI integration, A2A protocol |
 | **Agno** | Team-based research | OpenAI, Anthropic | Multi-agent teams, session memory |
 | **Stagehand** | Browser automation | Claude, Gemini CUA | Vision-driven, no selectors |
-| **Pydantic AI** | Type-safe agents | Any | Strong typing, validation |
+| **Google ADK + google-genai** | Type-safe agents | Any | Strong typing, validation |
 | **Smolagents** | Deep research | HuggingFace | Multi-hop reasoning |
 
 ---

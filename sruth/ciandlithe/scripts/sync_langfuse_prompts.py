@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """CIANDLITHE — Langfuse v4 prompt mirror & offline JSON snapshot sync.
 
-Mirrors BLIG v1 BAML prompt templates (across ``baml_src/sruth/ciandlithe/``,
-``baml_src/british_isles/**/law*.baml``, and linked BIPP v2 legal/political
-extractors) to Langfuse v4 when ``LANGFUSE_PUBLIC_KEY`` / ``LANGFUSE_SECRET_KEY``
-are active, or writes a deterministic local JSON snapshot when offline.
+Mirrors BLIG v1 structured-output prompt templates (from `schemas_src.extractors`)
+to Langfuse v4 when `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` are active,
+or writes a deterministic local JSON snapshot when offline.
 
 Usage:
     python scripts/sync_langfuse_prompts.py --dry-run
@@ -20,7 +19,6 @@ import hashlib
 import json
 import logging
 import os
-import re
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -48,164 +46,163 @@ logger = logging.getLogger(__name__)
 
 CANONICAL_PROMPTS: dict[str, dict[str, str]] = {
     "ciandlithe_litigation_domain_extractor": {
-        "file": "baml_src/sruth/ciandlithe/_shared/templates/ciandlithe_litigation_content.baml",
-        "baml_function": "LitigationDomainExtractor",
+        "module": "schemas_src/extractors/sruth.py",
+        "extractor_function": "LitigationDomainExtractor",
         "cohort": "civil_litigation_forms",
         "description": "BLIG v1 web content litigation extractor across British Isles OSINT sources",
     },
     "ciandlithe_litigation_stage_extractor": {
-        "file": "baml_src/sruth/ciandlithe/_shared/templates/ciandlithe_litigation_stage.baml",
-        "baml_function": "LitigationStageExtractor",
+        "module": "schemas_src/extractors/sruth.py",
+        "extractor_function": "LitigationStageExtractor",
         "cohort": "court_judgments_tribunal_decisions",
         "description": "BLIG v1 cohort-keyed stage extractor across BI courts and tribunals",
     },
     "extract_court_judgment": {
-        "file": "baml_src/sruth/cianchosaint/processing/irish_legal_extraction.baml",
-        "baml_function": "ExtractCourtJudgment",
+        "module": "schemas_src/extractors/sruth.py",
+        "extractor_function": "ExtractCourtJudgment",
         "cohort": "court_judgments_tribunal_decisions",
         "description": "Irish & British Isles court judgment metadata extractor",
     },
     "extract_statute_reference": {
-        "file": "baml_src/sruth/cianchosaint/processing/irish_legal_extraction.baml",
-        "baml_function": "ExtractStatuteReference",
+        "module": "schemas_src/extractors/sruth.py",
+        "extractor_function": "ExtractStatuteReference",
         "cohort": "statutes_si_court_rules",
         "description": "Irish Statute Book & legislation.gov.uk statute citation extractor",
     },
     "extract_foia_request": {
-        "file": "baml_src/sruth/cianchosaint/processing/irish_legal_extraction.baml",
-        "baml_function": "ExtractFOIARequest",
+        "module": "schemas_src/extractors/sruth.py",
+        "extractor_function": "ExtractFOIARequest",
         "cohort": "civil_litigation_forms",
         "description": "FOI / SAR / data-access request template extractor",
     },
     "extract_court_form": {
-        "file": "baml_src/british_isles/republic_of_ireland/law/courts.baml",
-        "baml_function": "ExtractCourtForm",
+        "module": "schemas_src/extractors/british_isles.py",
+        "extractor_function": "ExtractCourtForm",
         "cohort": "civil_litigation_forms",
         "description": "Courts.ie court form catalogue extractor",
     },
     "extract_court_fee": {
-        "file": "baml_src/british_isles/republic_of_ireland/law/courts.baml",
-        "baml_function": "ExtractCourtFee",
+        "module": "schemas_src/extractors/british_isles.py",
+        "extractor_function": "ExtractCourtFee",
         "cohort": "civil_litigation_forms",
         "description": "Courts.ie court fee schedule extractor",
     },
     "extract_judgement": {
-        "file": "baml_src/british_isles/republic_of_ireland/law/judgements.baml",
-        "baml_function": "ExtractJudgement",
+        "module": "schemas_src/extractors/british_isles.py",
+        "extractor_function": "ExtractJudgement",
         "cohort": "court_judgments_tribunal_decisions",
         "description": "Judgements.ie published decision extractor",
     },
     "extract_court_rule": {
-        "file": "baml_src/british_isles/republic_of_ireland/law/court_rules.baml",
-        "baml_function": "ExtractCourtRule",
+        "module": "schemas_src/extractors/british_isles.py",
+        "extractor_function": "ExtractCourtRule",
         "cohort": "statutes_si_court_rules",
         "description": "Rules of the Superior / Circuit / District Courts extractor",
     },
     "extract_piab_page": {
-        "file": "baml_src/british_isles/republic_of_ireland/law/piab.baml",
-        "baml_function": "ExtractPIABPage",
+        "module": "schemas_src/extractors/british_isles.py",
+        "extractor_function": "ExtractPIABPage",
         "cohort": "personal_injury_piab_nhs",
         "description": "PIAB personal injury assessment process extractor",
     },
     "extract_legal_aid_page": {
-        "file": "baml_src/british_isles/republic_of_ireland/law/legal_aid.baml",
-        "baml_function": "ExtractLegalAidPage",
+        "module": "schemas_src/extractors/british_isles.py",
+        "extractor_function": "ExtractLegalAidPage",
         "cohort": "civil_litigation_forms",
         "description": "Legal Aid Board guidance extractor",
     },
     "extract_legal_aid_form": {
-        "file": "baml_src/british_isles/republic_of_ireland/law/legal_aid.baml",
-        "baml_function": "ExtractLegalAidForm",
+        "module": "schemas_src/extractors/british_isles.py",
+        "extractor_function": "ExtractLegalAidForm",
         "cohort": "civil_litigation_forms",
         "description": "Legal Aid Board application form extractor",
     },
     "extract_england_law_document": {
-        "file": "baml_src/british_isles/england/law.baml",
-        "baml_function": "ExtractEnglandLawDocument",
+        "module": "schemas_src/extractors/british_isles.py",
+        "extractor_function": "ExtractEnglandLawDocument",
         "cohort": "statutes_si_court_rules",
         "description": "England & Wales statutory & judicial law document extractor",
     },
     "extract_scotland_law_document": {
-        "file": "baml_src/british_isles/scotland/law.baml",
-        "baml_function": "ExtractScotlandLawDocument",
+        "module": "schemas_src/extractors/british_isles.py",
+        "extractor_function": "ExtractScotlandLawDocument",
         "cohort": "statutes_si_court_rules",
         "description": "Scotland statutory & court document extractor",
     },
     "extract_wales_law_document": {
-        "file": "baml_src/british_isles/wales/law.baml",
-        "baml_function": "ExtractWalesLawDocument",
+        "module": "schemas_src/extractors/british_isles.py",
+        "extractor_function": "ExtractWalesLawDocument",
         "cohort": "statutes_si_court_rules",
         "description": "Wales bilingual statutory & tribunal document extractor",
     },
     "extract_northern_ireland_law_document": {
-        "file": "baml_src/british_isles/northern_ireland/law.baml",
-        "baml_function": "ExtractNorthernIrelandLawDocument",
+        "module": "schemas_src/extractors/british_isles.py",
+        "extractor_function": "ExtractNorthernIrelandLawDocument",
         "cohort": "statutes_si_court_rules",
         "description": "Northern Ireland legislation & NICTS document extractor",
     },
     "extract_jersey_law_document": {
-        "file": "baml_src/british_isles/jersey/law.baml",
-        "baml_function": "ExtractJerseyLawDocument",
+        "module": "schemas_src/extractors/british_isles.py",
+        "extractor_function": "ExtractJerseyLawDocument",
         "cohort": "statutes_si_court_rules",
         "description": "Jersey legal document extractor",
     },
     "extract_guernsey_law_document": {
-        "file": "baml_src/british_isles/guernsey/law.baml",
-        "baml_function": "ExtractGuernseyLawDocument",
+        "module": "schemas_src/extractors/british_isles.py",
+        "extractor_function": "ExtractGuernseyLawDocument",
         "cohort": "statutes_si_court_rules",
         "description": "Guernsey legal document extractor",
     },
     "extract_isle_of_man_law_document": {
-        "file": "baml_src/british_isles/isle_of_man/law.baml",
-        "baml_function": "ExtractIsleOfManLawDocument",
+        "module": "schemas_src/extractors/british_isles.py",
+        "extractor_function": "ExtractIsleOfManLawDocument",
         "cohort": "statutes_si_court_rules",
         "description": "Isle of Man Tynwald/legislation document extractor",
     },
     "blig_roi_political_accountability_dossier": {
-        "file": "baml_src/sruth/cianchosaint/politics/bipp_v2/extract_roi_political_dossier.baml",
-        "baml_function": "ExtractRoiPoliticalAccountabilityDossier",
+        "module": "schemas_src/extractors/sruth.py",
+        "extractor_function": "ExtractRoiPoliticalAccountabilityDossier",
         "cohort": "medical_malpractice",
         "description": "BLIG v1 <-> BIPP v2 ROI political accountability cross-reference extractor",
     },
     "blig_ni_political_accountability_dossier": {
-        "file": "baml_src/sruth/cianchosaint/politics/bipp_v2/extract_ni_political_dossier.baml",
-        "baml_function": "ExtractNiPoliticalAccountabilityDossier",
+        "module": "schemas_src/extractors/sruth.py",
+        "extractor_function": "ExtractNiPoliticalAccountabilityDossier",
         "cohort": "garda_discrimination",
         "description": "BLIG v1 <-> BIPP v2 NI political accountability cross-reference extractor",
     },
 }
 
 
-def extract_baml_prompt_text(file_path: Path, baml_function: str) -> str | None:
-    """Extract the inline ``prompt #"..."#`` text from a BAML function definition."""
-    if not file_path.is_file():
-        return None
-    content = file_path.read_text(encoding="utf-8")
-    pattern = re.compile(
-        rf"function\s+{re.escape(baml_function)}\s*\([^)]*\)\s*->\s*[^{{]*\{{.*?prompt\s+#\"(.*?)\"#",
-        re.DOTALL,
-    )
-    match = pattern.search(content)
-    if match:
-        return match.group(1).strip()
+def extract_structured_prompt_text(extractor_function: str) -> str | None:
+    """Resolve `prompt_template` from a registered `@structured_extractor`."""
+    try:
+        import schemas_src.extractors  # noqa: F401
+        from cianfhoghlaim.structured_output import EXTRACTORS
+
+        ext = EXTRACTORS.get(extractor_function)
+        if ext is not None and ext.prompt_template:
+            return ext.prompt_template.strip()
+    except Exception:  # noqa: BLE001
+        pass
     return None
 
 
 def build_prompt_records(project_root: Path = MONOREPO_ROOT) -> list[dict[str, Any]]:
-    """Build normalized prompt records from all registered BLIG v1 BAML templates."""
+    """Build normalized prompt records from all registered BLIG v1 structured extractors."""
+    _ = project_root
     records: list[dict[str, Any]] = []
     for prompt_name, meta in CANONICAL_PROMPTS.items():
-        baml_path = project_root / meta["file"]
-        prompt_text = extract_baml_prompt_text(baml_path, meta["baml_function"])
+        prompt_text = extract_structured_prompt_text(meta["extractor_function"])
         if prompt_text is None:
-            logger.warning("baml_prompt_missing: %s (%s)", prompt_name, baml_path)
+            logger.warning("structured_prompt_missing: %s (%s)", prompt_name, meta["extractor_function"])
             continue
         sha256 = hashlib.sha256(prompt_text.encode("utf-8")).hexdigest()
         records.append(
             {
                 "prompt_name": prompt_name,
-                "baml_function": meta["baml_function"],
-                "baml_file": meta["file"],
+                "extractor_function": meta["extractor_function"],
+                "schema_module": meta["module"],
                 "cohort": meta["cohort"],
                 "description": meta["description"],
                 "sha256": sha256,
@@ -221,7 +218,7 @@ def write_local_snapshot(
     records: list[dict[str, Any]],
     snapshot_path: Path = DEFAULT_SNAPSHOT_PATH,
 ) -> Path:
-    """Persist BLIG v1 BAML prompt templates as an offline versioned JSON snapshot."""
+    """Persist BLIG v1 structured-output prompt templates as an offline versioned JSON snapshot."""
     snapshot_path.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "schema_version": 1,
@@ -281,11 +278,11 @@ def push_prompt(
             name=record["prompt_name"],
             prompt=record["prompt_text"],
             labels=[label],
-            tags=["ciandlithe", "blig-v1", "baml"],
+            tags=["ciandlithe", "blig-v1", "structured-output"],
             type="text",
             config={
-                "baml_function": record["baml_function"],
-                "baml_file": record["baml_file"],
+                "extractor_function": record["extractor_function"],
+                "schema_module": record["schema_module"],
                 "cohort": record["cohort"],
                 "sha256": record["sha256"],
                 "osint_ceiling_enforced": True,
@@ -335,13 +332,13 @@ def promote_prompt(client: Any, prompt_name: str, version: int) -> bool:
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Ciandlithe BLIG v1 Langfuse v4 prompt mirror")
-    parser.add_argument("--dry-run", action="store_true", help="Discover and validate BAML prompts without pushing")
-    parser.add_argument("--snapshot", action="store_true", help="Write local JSON snapshot of BLIG v1 BAML prompts")
+    parser.add_argument("--dry-run", action="store_true", help="Discover and validate structured prompts without pushing")
+    parser.add_argument("--snapshot", action="store_true", help="Write local JSON snapshot of BLIG v1 structured prompts")
     parser.add_argument("--push", action="store_true", help="Push BLIG v1 prompts to Langfuse v4 (falls back to snapshot when offline)")
     parser.add_argument("--list", action="store_true", help="List prompts in Langfuse")
     parser.add_argument("--promote", nargs=2, metavar=("PROMPT_NAME", "VERSION"), help="Promote prompt version to production")
     parser.add_argument("--snapshot-path", type=Path, default=DEFAULT_SNAPSHOT_PATH, help="Output path for offline JSON snapshot")
-    parser.add_argument("--project-root", type=Path, default=MONOREPO_ROOT, help="Monorepo root containing baml_src/")
+    parser.add_argument("--project-root", type=Path, default=MONOREPO_ROOT, help="Monorepo root containing schemas_src/")
     return parser.parse_args(argv)
 
 
@@ -367,7 +364,7 @@ def main(argv: list[str] | None = None) -> int:
         if client is None:
             logger.info("langfuse_offline_listing_canonical_registry")
             for r in records:
-                print(f"  {r['prompt_name']} ({r['baml_function']})")
+                print(f"  {r['prompt_name']} ({r['extractor_function']})")
             return 0
         list_prompts(client)
         return 0
@@ -416,7 +413,6 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 0 if pushed == len(records) else 1
 
-    # Default / --snapshot
     snapshot_out = write_local_snapshot(records, args.snapshot_path)
     print(
         json.dumps(

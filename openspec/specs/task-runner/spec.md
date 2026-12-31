@@ -39,7 +39,7 @@ help target SHALL be the default target.
 The system SHALL meet the requirement: `Makefile` SHALL expose 25 phony targets covering every local workflow.
 The `Makefile` SHALL expose at minimum these 25 phony targets:
 
-- **Setup**: `install`, `baml`, `setup` (alias for `scripts/dev.sh`)
+- **Setup**: `install`, `structured-output`, `setup` (alias for `scripts/dev.sh`)
 - **Quality**: `lint`, `format`, `typecheck`, `test`, `verify` (alias for `scripts/verify.sh`)
 - **App runners**: `run`, `backend`, `web`, `notebook`, `docs`, `shell`
 - **Data plane**: `dlt:smoke-all`, `cocoindex:update`, `ncce:extract`, `ncce:visualise`, `compare:demo`
@@ -56,7 +56,7 @@ Each target SHALL be a `.PHONY` target with a `## description` comment.
 
 ### Requirement: `scripts/dev.sh` SHALL be the one-shot local dev bootstrap
 The system SHALL meet the requirement: `scripts/dev.sh` SHALL be the one-shot local dev bootstrap.
-The `scripts/dev.sh` script SHALL wrap the canonical Google 5-step local dev recipe: (1) `uv sync --all-extras`, (2) `cp .env.example .env`, (3) `make baml`, (4) `make dev`, (5) verify with `make verify`.
+The `scripts/dev.sh` script SHALL wrap the canonical Google 5-step local dev recipe: (1) `uv sync --all-extras`, (2) `cp .env.example .env`, (3) `make structured-output`, (4) `make dev`, (5) verify with `make verify`.
 
 #### Scenario: `scripts/dev.sh` is runnable
 
@@ -69,7 +69,7 @@ The system SHALL meet the requirement: `scripts/verify.sh` SHALL be the 8-tick v
 The `scripts/verify.sh` script SHALL run 8 verify ticks and print `[OK]` / `[FAIL]` for each:
 
 1. Python imports (every `gemini_hackathon.*` module imports cleanly)
-2. BAML client generated + tests pass
+2. Pydantic v2 Structured Output client generated + tests pass
 3. Lint (ruff check + ruff format --check)
 4. Typecheck (mypy gemini_hackathon/)
 5. DLT smoke (run `dlt_pipelines.uk_ncce_learning_graphs` + verify 11 rows emitted)
@@ -81,7 +81,7 @@ The script SHALL exit 0 only when all 8 ticks pass.
 
 #### Scenario: All 8 ticks pass on a clean checkout
 
-- **WHEN** `./scripts/verify.sh` is run after `make install && make baml`
+- **WHEN** `./scripts/verify.sh` is run after `make install && make structured-output`
 - **THEN** the script SHALL print 8 `[OK]` lines
 - **AND** SHALL exit 0
 
@@ -94,7 +94,7 @@ The script SHALL exit 0 only when all 8 ticks pass.
 
 ### Requirement: `docs/LOCAL_DEV.md` SHALL be the step-by-step local dev guide
 The system SHALL meet the requirement: `docs/LOCAL_DEV.md` SHALL be the step-by-step local dev guide.
-The `docs/LOCAL_DEV.md` SHALL be a ~250-LOC step-by-step guide covering: (1) Install + configure, (2) Bring up the lakehouse + observability stack, (3) Run the data plane (DLT → CocoIndex → BAML), (4) Run the Dagster assets, (5) Launch the Gradio studio + HF Space. It SHALL also include a "Where to find key data + schemas" cheat-sheet and a "What to do when something breaks" section.
+The `docs/LOCAL_DEV.md` SHALL be a ~250-LOC step-by-step guide covering: (1) Install + configure, (2) Bring up the lakehouse + observability stack, (3) Run the data plane (DLT → CocoIndex → Pydantic v2 Structured Output), (4) Run the Dagster assets, (5) Launch the Gradio studio + HF Space. It SHALL also include a "Where to find key data + schemas" cheat-sheet and a "What to do when something breaks" section.
 
 #### Scenario: `docs/LOCAL_DEV.md` is the canonical reference
 

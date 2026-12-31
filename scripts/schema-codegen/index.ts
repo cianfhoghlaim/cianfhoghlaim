@@ -7,7 +7,7 @@
  *
  * Calls the 5 sub-generators in dependency order:
  *
- *   1. baml-to-ts.ts            — wraps `baml-cli generate`
+ *   1. pydantic-to-zod.ts       — exports Pydantic v2 JSON Schemas -> Zod v4
  *   2. convex-from-zod.ts      — Zod → Convex validator generator
  *   3. copilotkit-actions.ts   — Zod → CopilotKit action registry generator
  *   4. ag-ui-types.ts          — Zod → AG-UI event type generator
@@ -20,7 +20,7 @@
  *   bun run scripts/schema-codegen/index.ts               # default: all 5 steps
  *   bun run scripts/schema-codegen/index.ts --step <1-5>  # run a single step
  *   bun run scripts/schema-codegen/index.ts --subject mathematics  # limit to one subject
- *   bun run scripts/schema-codegen/index.ts --domain ciandlithe    # emit Zod + AG-UI types for ni_roi_civil_litigation_vault.baml
+ *   bun run scripts/schema-codegen/index.ts --domain ciandlithe    # emit Zod + AG-UI types for ciandlithe vault schemas
  *   bun run scripts/schema-codegen/index.ts --dry-run     # preview only
  *   bun run scripts/schema-codegen/index.ts --help
  *
@@ -32,7 +32,7 @@
 import * as path from "node:path";
 import * as fs from "node:fs/promises";
 
-import { runBamlToTs } from "./baml-to-ts";
+import { runPydanticToZod } from "./pydantic-to-zod";
 import { runConvexFromZod } from "./convex-from-zod";
 import { runCopilotKitActions } from "./copilotkit-actions";
 import { runAgUiTypes } from "./ag-ui-types";
@@ -106,7 +106,7 @@ function parseArgs(argv: readonly string[]): CliArgs {
 }
 
 function printHelp(): void {
-  console.log("schema-codegen — the BAML → Zod → Convex → CopilotKit → AG-UI pipeline");
+  console.log("schema-codegen — the Pydantic v2 -> JSON Schema -> Zod v4 -> Convex -> CopilotKit -> AG-UI pipeline");
 
   console.log("");
 
@@ -115,14 +115,14 @@ function printHelp(): void {
   console.log("  bun run scripts/schema-codegen/index.ts --step <1-5>          # run a single step");
   console.log("  bun run scripts/schema-codegen/index.ts --subject mathematics  # limit to one subject");
   console.log("  bun run scripts/schema-codegen/index.ts --stage lc             # limit to one stage");
-  console.log("  bun run scripts/schema-codegen/index.ts --domain ciandlithe    # emit Zod + AG-UI types for ciandlithe vault BAML");
+  console.log("  bun run scripts/schema-codegen/index.ts --domain ciandlithe    # emit Zod + AG-UI types for ciandlithe vault schemas");
   console.log("  bun run scripts/schema-codegen/index.ts --dry-run             # preview only");
   console.log("  bun run scripts/schema-codegen/index.ts --help");
 
   console.log("");
 
   console.log("Steps (run in dependency order):");
-  console.log("  1. baml-to-ts            — wraps baml-cli generate (TypeScript target)");
+  console.log("  1. pydantic-to-zod       — exports Pydantic v2 JSON Schemas -> Zod v4");
   console.log("  2. convex-from-zod      — Zod → Convex table validator generator");
   console.log("  3. copilotkit-actions   — Zod → CopilotKit useCopilotAction registry generator");
   console.log("  4. ag-ui-types          — Zod → AG-UI 17-event-type generator");
@@ -223,6 +223,7 @@ export async function runAll(
   subjectFilter: string | null,
   stageFilter: string | null,
   dryRun: boolean,
+  stepFilter: number | "all" = "all",
 ): Promise<StepResult[]> {
   const subjects = SUBJECT_MATRIX.filter(
     (row) =>
@@ -239,13 +240,13 @@ export async function runAll(
 
   const results: StepResult[] = [];
 
-  // Step 1: BAML → TypeScript (always first — feeds step 2-5)
-  {
+  // Step 1: Pydantic v2 -> JSON Schema -> Zod v4 (always first — feeds steps 2-5)
+  if (stepFilter === "all" || stepFilter === 1) {
     const start = Date.now();
-    const out = await runBamlToTs(repoRoot, subjects, dryRun);
+    const out = await runPydanticToZod(repoRoot, subjects, dryRun);
     results.push({
       step: 1,
-      name: "baml-to-ts",
+      name: "pydantic-to-zod",
       duration_ms: Date.now() - start,
       files_emitted: out.length,
       subjects_emitted: subjects.length,
@@ -253,7 +254,7 @@ export async function runAll(
   }
 
   // Step 2: Zod → Convex (depends on step 1's types)
-  {
+  if (stepFilter === "all" || stepFilter === 2) {
     const start = Date.now();
     const out = await runConvexFromZod(repoRoot, subjects, dryRun);
     results.push({
@@ -266,7 +267,7 @@ export async function runAll(
   }
 
   // Step 3: Zod → CopilotKit actions
-  {
+  if (stepFilter === "all" || stepFilter === 3) {
     const start = Date.now();
     const out = await runCopilotKitActions(repoRoot, subjects, dryRun);
     results.push({
@@ -279,7 +280,7 @@ export async function runAll(
   }
 
   // Step 4: Zod → AG-UI types
-  {
+  if (stepFilter === "all" || stepFilter === 4) {
     const start = Date.now();
     const out = await runAgUiTypes(repoRoot, subjects, dryRun);
     results.push({
@@ -292,7 +293,7 @@ export async function runAll(
   }
 
   // Step 5: Per-subject routes
-  {
+  if (stepFilter === "all" || stepFilter === 5) {
     const start = Date.now();
     const out = await runPerSubjectRoutes(repoRoot, subjects, dryRun);
     results.push({
@@ -324,12 +325,12 @@ export function printResults(results: StepResult[]): void {
 // Optional `--domain ciandlithe` codegen (strictly additive; never alters default)
 // =============================================================================
 
-export const CIANDLITHE_BAML_SOURCE =
-  "baml_src/sruth/ciandlithe/ni_roi_civil_litigation_vault.baml";
+export const CIANDLITHE_SCHEMA_SOURCE =
+  "schemas_src/extractors/sruth_ciandlithe_ni_roi_civil_litigation_vault.py";
 
 function renderCiandlitheZodTypes(): string {
   return `/**
- * Zod schemas & TypeScript types for ${CIANDLITHE_BAML_SOURCE}.
+ * Zod schemas & TypeScript types for ${CIANDLITHE_SCHEMA_SOURCE}.
  *
  * AUTO-GENERATED by scripts/schema-codegen/index.ts --domain ciandlithe.
  * DO NOT EDIT — re-run \`bun run scripts/schema-codegen/index.ts --domain ciandlithe\`.
@@ -466,7 +467,7 @@ function renderCiandlitheAgUiTypes(): string {
  * AUTO-GENERATED by scripts/schema-codegen/index.ts --domain ciandlithe.
  * DO NOT EDIT — re-run \`bun run scripts/schema-codegen/index.ts --domain ciandlithe\`.
  *
- * Source: ${CIANDLITHE_BAML_SOURCE}
+ * Source: ${CIANDLITHE_SCHEMA_SOURCE}
  */
 
 import type { BaseEvent, RunAgentInput } from "@ag-ui/core";
@@ -564,13 +565,13 @@ export async function runCiandlitheCodegen(
   dryRun: boolean,
 ): Promise<StepResult[]> {
   console.log(
-    `schema-codegen [domain=ciandlithe]: ${CIANDLITHE_BAML_SOURCE}` +
+    `schema-codegen [domain=ciandlithe]: ${CIANDLITHE_SCHEMA_SOURCE}` +
       (dryRun ? " [dry-run]" : ""),
   );
 
   const results: StepResult[] = [];
 
-  // Step 1: BAML → Zod/TypeScript types
+  // Step 1: Pydantic v2 → Zod/TypeScript types
   {
     const start = Date.now();
     const relPath = "web/apps/cianfhoghlaim-nua/src/lib/zod/ciandlithe.ts";
@@ -639,6 +640,7 @@ export async function main(argv: readonly string[] = process.argv): Promise<void
           args.subject,
           args.stage,
           args.dryRun,
+          args.step,
         );
   printResults(results);
   console.log(`\nelapsed: ${Date.now() - start}ms`);

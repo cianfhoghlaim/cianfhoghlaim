@@ -163,7 +163,7 @@ def asset_check_formative_item_uniqueness(context) -> dict[str, Any]:
     """Asset check for the FormativeItemUniquenessTrajectoryEvaluator.
 
     The full eval set for formative items is generated dynamically
-    from the per-subject `qpack_<subject>.baml` contract — see
+    from the per-subject `qpack_<subject>.py` contract — see
     `tuatha/dagster/per_subject.py::per_subject_l1` for the
     generation. Here we just emit the asset_check wrapper that
     runs the TrajectoryEvaluator over the most recent batch.
@@ -229,7 +229,7 @@ def asset_check_equivalency_consistency(context) -> dict[str, Any]:
     from .otel_langfuse_bridge import bridge_adk_span_to_langfuse
 
     # The full equivalency eval set is generated dynamically
-    # from the equivalency_generator.baml::Equivgen trajectories.
+    # from the equivalency_generator.py::Equivgen trajectories.
     # For the offline dev path, return a no-op.
     evaluator = EquivalencyConsistencyTrajectoryEvaluator()
     score = TrajectoryScore(

@@ -2,7 +2,7 @@
 Upstream API Surface Monitor v1 CocoIndex App.
 
 The 14th CocoIndex v1 App. Watches the canonical CocoIndex v1 docs
-URLs + `llms-full.txt`, runs BAML `ExtractCocoIndexApiChange`,
+URLs + `llms-full.txt`, runs Pydantic v2 `ExtractCocoIndexApiChange`,
 declares LanceDB rows in `upstream_api_chunks` (HNSW on
 `embedding`), and declares FalkorDB nodes + edges in the
 `upstream_packages_graph` graph. The
@@ -14,7 +14,7 @@ Canonical v1 patterns enforced (same as `upstream_blog_monitor.py`):
 - imports `shared_lifespan` (R1)
 - declares no new ContextKey without an exemption (R2);
   `KG_DB_UPSTREAM` (re-declared with `# R2-exempt: ...`) +
-  `BAML_CLIENT_UPSTREAM` are the only additional keys
+  `STRUCTURED_CLIENT_UPSTREAM` are the only additional keys
 - declares `app = coco.App(...)` at module level (R3)
 - has at least one `@coco.fn(memo=True)` decorator (R4)
 
@@ -95,7 +95,7 @@ HNSW_DROP_THRESHOLD = 50
 
 @dataclass
 class ApiChangeChunk:
-    """One embedded chunk of a BAML-extracted CocoIndex API change."""
+    """One embedded chunk of a Pydantic v2-extracted CocoIndex API change."""
 
     __coco_memo_type_id__ = "cianfhoghlaim.upstream.ApiChangeChunk/v1"
 
@@ -125,9 +125,9 @@ if COCOINDEX_AVAILABLE:
     KG_DB_UPSTREAM = coco.ContextKey[Any](  # type: ignore[index]
         "cianfhoghlaim_upstream_api_kg_db"
     )
-    # R2-exempt: App-scoped BAML client ContextKey for ExtractCocoIndexApiChange
-    BAML_CLIENT_UPSTREAM = coco.ContextKey[Any](  # type: ignore[index]
-        "cianfhoghlaim_upstream_api_baml_client"
+    # R2-exempt: App-scoped Pydantic v2 client ContextKey for ExtractCocoIndexApiChange
+    STRUCTURED_CLIENT_UPSTREAM = coco.ContextKey[Any](  # type: ignore[index]
+        "cianfhoghlaim_upstream_api_structured_client"
     )
 
     def _validate_doc_file(key: str, prev: tuple[int, bytes]) -> Any:
@@ -145,7 +145,7 @@ if COCOINDEX_AVAILABLE:
     _splitter = RecursiveSplitter()
 
     def _provide_upstream_api_context(builder: Any) -> None:
-        """Register App-scoped FalkorDB + BAML ContextKeys into `shared_lifespan`."""
+        """Register App-scoped FalkorDB + Pydantic v2 ContextKeys into `shared_lifespan`."""
         try:
             from falkordb import FalkorDB  # type: ignore[import-not-found]
 
@@ -158,11 +158,11 @@ if COCOINDEX_AVAILABLE:
             logger.warning("falkordb_not_available_skipping_kg_db")
 
         try:
-            from baml_client.sync_client import b as baml_sync  # type: ignore[import-not-found]
+            from schemas_src import extractors as structured_sync  # type: ignore[import-not-found]
 
-            builder.provide(BAML_CLIENT_UPSTREAM, baml_sync)
+            builder.provide(STRUCTURED_CLIENT_UPSTREAM, structured_sync)
         except ImportError:
-            logger.warning("baml_client_not_available_skipping_extraction")
+            logger.warning("structured_client_not_available_skipping_extraction")
 
     register_lifespan_provider("upstream_api_surface", _provide_upstream_api_context)
 
@@ -222,19 +222,19 @@ if COCOINDEX_AVAILABLE:
         table: Any,
         kg_db: Any,
     ) -> None:
-        """Run BAML extraction on one chunk + declare graph + row."""
-        baml_sync = coco.use_context(BAML_CLIENT_UPSTREAM)  # type: ignore[arg-type]
-        if baml_sync is None:
+        """Run Pydantic v2 extraction on one chunk + declare graph + row."""
+        structured_sync = coco.use_context(STRUCTURED_CLIENT_UPSTREAM)  # type: ignore[arg-type]
+        if structured_sync is None:
             return
 
         try:
-            change = baml_sync.ExtractCocoIndexApiChange(
+            change = structured_sync.ExtractCocoIndexApiChange(
                 content=chunk_text,
                 url=url,
             )
         except Exception as e:  # pragma: no cover
             logger.warning(
-                "baml_extract_failed",
+                "structured_extract_failed",
                 url=url,
                 error=str(e),
             )

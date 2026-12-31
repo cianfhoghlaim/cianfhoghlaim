@@ -2,7 +2,7 @@
 
 Verifies the full cascading platform contract offline (`USE_LOCAL_SCRAPES=true`):
 1. `packages/*` substrate (`model_registry`, `dlt_common`, `agui_bridge`, `observability`, `fleet`, `theming`)
-2. BAML schema & 3-tier Google AI Ultra -> Vertex -> Unsloth Gemma 4 client routing + air-gapped vault registry
+2. Pydantic v2 schema & 3-tier Google AI Ultra -> Vertex -> Unsloth Gemma 4 client routing + air-gapped vault registry
 3. DLT sources (`USE_LOCAL_SCRAPES=true`, zero retired `dlt_sources.language` dependency) -> DuckLake `lake` catalog
 4. CocoIndex 1.4 R1-R4 App conformance, `google/embeddinggemma-2` 768-d Matryoshka contract, & LanceDB hybrid search
 5. Dagster 1.13+ 5-layer `Definitions` graph & L2 Gaelic fada / fidelity `@asset_check`
@@ -46,7 +46,7 @@ def test_packages_substrate_and_agui_bridge_end_to_end() -> None:
         EMBEDDING_GEMMA_2_SPEC,
         GOOGLE_AI_ULTRA_MODELS,
         MODEL_REGISTRY,
-        build_baml_client_registry,
+        build_structured_client_registry,
     )
     from cianfhoghlaim.observability import env_config
     from cianfhoghlaim.theming import CANONICAL_SUBNATION_SLUGS, list_theme_names
@@ -54,7 +54,7 @@ def test_packages_substrate_and_agui_bridge_end_to_end() -> None:
     assert len(GOOGLE_AI_ULTRA_MODELS) >= 3
     assert MODEL_REGISTRY.resolve("text_llm", "default") == "gemini-4-neon-aistudio"
     assert EMBEDDING_GEMMA_2_SPEC["dims"] == 768
-    assert build_baml_client_registry(source_path="stedding/dlithe_vault/doc.pdf") is not None
+    assert build_structured_client_registry(source_path="stedding/dlithe_vault/doc.pdf") is not None
 
     assert len(BRITISH_ISLES_SUBNATIONS) == 8
     assert STANDARD_BI_SCHEMA_CONTRACT["data_type"] == "freeze"
@@ -112,16 +112,17 @@ def test_packages_substrate_and_agui_bridge_end_to_end() -> None:
     assert open_lance_store is not None
 
 
-def test_baml_dlt_ducklake_cocoindex_dagster_chain(monkeypatch) -> None:
-    """Verify BAML -> DLT (`USE_LOCAL_SCRAPES=true`) -> DuckLake -> CocoIndex 1.4 -> LanceDB -> Dagster."""
+def test_structured_dlt_ducklake_cocoindex_dagster_chain(monkeypatch) -> None:
+    """Verify Pydantic v2 -> DLT (`USE_LOCAL_SCRAPES=true`) -> DuckLake -> CocoIndex 1.4 -> LanceDB -> Dagster."""
     monkeypatch.setenv("USE_LOCAL_SCRAPES", "true")
     assert os.environ["USE_LOCAL_SCRAPES"] == "true"
 
-    # 1. BAML compiled extractors & 3-tier clients
-    from baml_client import b
-    from baml_client import types as baml_types
+    # 1. Structured extractors & 3-tier clients
+    from cianfhoghlaim.structured_output import StructuredClientRegistry
+    from schemas_src import extractors as b
+    from schemas_src import types as schema_types
 
-    assert hasattr(baml_types, "BritishIslesSubnation")
+    assert hasattr(schema_types, "BritishIslesSubnation")
     for fn_name in (
         "ExtractCurriculumSyllabus",
         "ExtractExamPaperLayout",
@@ -139,15 +140,12 @@ def test_baml_dlt_ducklake_cocoindex_dagster_chain(monkeypatch) -> None:
         "ExtractGuernseySubjectSpec",
         "GenerateOralStudyPlan",
     ):
-        assert hasattr(b, fn_name), f"Missing BAML extractor b.{fn_name}"
+        assert hasattr(b, fn_name), f"Missing structured extractor b.{fn_name}"
 
-    for client_path in (
-        REPO_ROOT / "baml_src" / "clients.baml",
-        *(REPO_ROOT / "baml_src" / "clients").glob("*.baml"),
-    ):
-        client_src = client_path.read_text(encoding="utf-8")
+    reg = StructuredClientRegistry()
+    for ep in reg.resolve_chain("Primary"):
         for banned in ("minimax", "deepseek", "dashscope", "opencode", "openclaw"):
-            assert banned not in client_src.lower(), f"Banned provider {banned} found in {client_path.name}"
+            assert banned not in ep.model.lower(), f"Banned provider {banned} found in {ep.model}"
 
     # 2. DLT 8-subnation pipelines, refactored domains, destinations, & DuckLake attachment
     from cianfhoghlaim.dlt_common import lakehouse_connection, open_lance_store

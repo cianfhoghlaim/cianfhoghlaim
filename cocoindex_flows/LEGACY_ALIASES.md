@@ -52,7 +52,7 @@ All historical 18-subtree module paths remain 100% importable via thin re-export
 |:--|:--|
 | `cocoindex_flows.biep_parity.{4_stage_extraction,four_stage_extraction}` | [`cocoindex_flows/curriculum/four_stage_extraction.py`](curriculum/four_stage_extraction.py) |
 | `cocoindex_flows.biep_parity.4_stage_factory` | [`cocoindex_flows/curriculum/four_stage_factory.py`](curriculum/four_stage_factory.py) |
-| `cocoindex_flows.biep_parity.{baml_cocoindex_integration,baml_runtime_integration}` | [`cocoindex_flows/curriculum/baml_integration.py`](curriculum/baml_integration.py) |
+| `cocoindex_flows.biep_parity.{structured_cocoindex_integration,structured_runtime_integration}` | [`cocoindex_flows/curriculum/structured_extraction_bridge.py`](curriculum/structured_extraction_bridge.py) |
 | `cocoindex_flows.biep_parity.bi_factory` / `cocoindex_flows.british_isles._education_factory` | [`cocoindex_flows/curriculum/_factory.py`](curriculum/_factory.py) |
 | `cocoindex_flows.biep_parity.{ireland_lc_factory,lc_subject_embedding}` / `cocoindex_flows.subjects.lc_subject_embedding` | [`cocoindex_flows/curriculum/ireland/lc_subjects.py`](curriculum/ireland/lc_subjects.py) |
 | `cocoindex_flows.british_isles.republic_of_ireland.education.{aistear,primary,junior_cycle,leaving_certificate}_embedding` | [`cocoindex_flows/curriculum/ireland/`](curriculum/ireland/__init__.py) |

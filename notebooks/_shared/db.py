@@ -419,7 +419,7 @@ def compute_ragas_distribution(cohort_kind: str) -> dict[str, Any]:
     Per the 2026-08-13-biep-v3-systematic-download-ireland-england-v1 change,
     the BIEP v3 4-path OCR ensemble (Docling/Unstract/qwen3-vl-8b/gemma-4-26B-A4B)
     writes per-path rows to:
-    - ``cianfhoghlaim.education.<jurisdiction>.<stage>.<subject>.<path>.baml_canonical``
+    - ``cianfhoghlaim.education.<jurisdiction>.<stage>.<subject>.<path>.structured_canonical``
     - ``cianfhoghlaim.education.<jurisdiction>.<stage>.<subject>.<path>.unstract_json``
     - ``cianfhoghlaim.education.<jurisdiction>.<stage>.<subject>.<path>.qwen3_vl``
     - ``cianfhoghlaim.education.<jurisdiction>.<stage>.<subject>.<path>.gemma4``

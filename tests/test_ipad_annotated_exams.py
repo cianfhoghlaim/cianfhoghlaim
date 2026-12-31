@@ -7,7 +7,6 @@ import json
 from pathlib import Path
 from typing import Any
 
-import baml_py
 import duckdb
 import httpx
 import pymupdf as fitz
@@ -178,28 +177,19 @@ def test_flattened_vector_strokes_and_raster_overlay_detection(tmp_path: Path) -
     assert has_handwritten_or_markup_annotations(out_r) is True
 
 
-def test_completed_exam_script_baml_schema_compiles_in_memory() -> None:
-    repo_root = Path(__file__).resolve().parents[1]
-    baml_file = (
-        repo_root
-        / "baml_src/british_isles/republic_of_ireland/education/marking/completed_exam_script.baml"
-    )
-    assert baml_file.is_file()
-    content = baml_file.read_text(encoding="utf-8")
-    for token in (
-        "class CompletedLCQuestionResponse",
-        "class CompletedLCExamScript",
-        "function ExtractCompletedLCExamScript",
-        "latex_steps string[]",
-        "chemical_equations string[]",
-        "code_blocks string[]",
-        "feedback_ga string",
-    ):
-        assert token in content
+def test_completed_exam_script_structured_schema_validates_in_memory() -> None:
+    from schemas_src import extractors, types
 
-    # Verify full BAML project AST compiles cleanly without touching generated files
-    rt = baml_py.BamlRuntime.from_directory(str(repo_root / "baml_src"), {})
-    assert rt is not None
+    resp_cls = getattr(types, "CompletedLCQuestionResponse")
+    script_cls = getattr(types, "CompletedLCExamScript")
+    assert "latex_steps" in resp_cls.model_fields
+    assert "chemical_equations" in resp_cls.model_fields
+    assert "code_blocks" in resp_cls.model_fields
+    assert "feedback_ga" in resp_cls.model_fields
+    assert isinstance(script_cls.model_json_schema().get("properties"), dict)
+
+    ext = extractors.EXTRACTORS.get("ExtractCompletedLCExamScript")
+    assert ext is not None and callable(ext)
 
 
 def test_ipad_exam_bridge_parses_real_metadata_parent_id_and_images(tmp_path: Path) -> None:
@@ -376,7 +366,7 @@ def test_ipad_exam_processor_enforces_airgap_and_persists_duckdb_and_lineage(
         assert json.loads(responses[0][4])["all_valid"] is True
 
         lineage = con.execute(
-            "SELECT pipeline_stage, subject_slug, converter_or_baml_fn, status, rows_emitted FROM observability.file_processing_runs"
+            "SELECT pipeline_stage, subject_slug, converter_or_structured_fn, status, rows_emitted FROM observability.file_processing_runs"
         ).fetchall()
         assert len(lineage) == 1
         assert lineage[0] == (

@@ -28,7 +28,7 @@ PDFs for the 8 JC + 9 GCSE × 3 boards + 15 A-Level × 3 boards) and
 produces the canonical BIEP DuckLake output.
 
 The 4 paths:
-  Path 1: Docling-serve → text → BAML function (typed Pydantic row)
+  Path 1: Docling-serve → text → Pydantic v2 function (typed Pydantic row)
   Path 2: Docling-serve → Unstract workflow → JSON
   Path 3: qwen3-vl-8b page-level image → JSON
   Path 4: gemma-4-26B-A4B page-level image → JSON
@@ -37,7 +37,7 @@ The 4 paths:
 The output is a per-stage BIEP manifest with:
   - per-subject extraction results
   - per-subject RAGAS consensus scores
-  - per-subject canonical row (the typed BAML output)
+  - per-subject canonical row (the typed Pydantic v2 output)
   - per-stage aggregate stats
 
 Usage:
@@ -63,27 +63,27 @@ logger = logging.getLogger(__name__)
 ENSEMBLE_PATHS = [
     {
         "path": "Path 1",
-        "backend": "Docling-serve → BAML",
+        "backend": "Docling-serve → Pydantic v2",
         "model_registry_key": "minimax-m3",
-        "baml_function": "ExtractCurriculumSyllabus",
+        "extractor_function": "ExtractCurriculumSyllabus",
     },
     {
         "path": "Path 2",
         "backend": "Docling-serve → Unstract",
         "model_registry_key": "minimax-m3",
-        "baml_function": "ExtractMarkingScheme",
+        "extractor_function": "ExtractMarkingScheme",
     },
     {
         "path": "Path 3",
         "backend": "qwen3-vl-8b",
         "model_registry_key": "local/vision/qwen3-vl-8b",
-        "baml_function": "ExtractSyllabusDiagram",
+        "extractor_function": "ExtractSyllabusDiagram",
     },
     {
         "path": "Path 4",
         "backend": "gemma-4-26B-A4B",
         "model_registry_key": "local/vision/gemma-4-26B-A4B",
-        "baml_function": "ExtractExamPaperLayout",
+        "extractor_function": "ExtractExamPaperLayout",
     },
 ]
 
@@ -98,7 +98,7 @@ def run_4_path_ensemble(
 
     In production, this:
       - Reads the PDF bytes
-      - Calls Path 1 (Docling → BAML) → typed Pydantic row
+      - Calls Path 1 (Docling → Pydantic v2) → typed Pydantic row
       - Calls Path 2 (Unstract workflow) → JSON
       - Calls Path 3 (qwen3-vl-8b) → JSON
       - Calls Path 4 (gemma-4-26B-A4B) → JSON
@@ -122,7 +122,7 @@ def run_4_path_ensemble(
         "stage": stage,
         "subject": subject,
         "language": language,
-        "path_1_baml": _stub_path_1(pdf_path, stage, subject),
+        "path_1_structured": _stub_path_1(pdf_path, stage, subject),
         "path_2_unstract": _stub_path_2(pdf_path),
         "path_3_qwen3_vl": _stub_path_3(pdf_path),
         "path_4_gemma4": _stub_path_4(pdf_path),
@@ -132,16 +132,16 @@ def run_4_path_ensemble(
 
 
 def _stub_path_1(pdf_path: Path, stage: str, subject: str) -> dict[str, Any]:
-    """Path 1: Docling-serve → text → BAML function. In production, calls
-    the canonical BAML extraction function per the 4-stage BAML files."""
+    """Path 1: Docling-serve → text → Pydantic v2 function. In production, calls
+    the canonical Pydantic v2 extraction function per the 4-stage Pydantic v2 files."""
     return {
         "stub": True,
-        "backend": "Docling-serve → BAML",
+        "backend": "Docling-serve → Pydantic v2",
         "output_type": "Pydantic row",
         "source_pdf": str(pdf_path),
         "stage": stage,
         "subject": subject,
-        "baml_function": "ExtractCurriculumSyllabus",
+        "extractor_function": "ExtractCurriculumSyllabus",
     }
 
 

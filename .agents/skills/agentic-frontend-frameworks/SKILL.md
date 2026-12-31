@@ -1,6 +1,6 @@
 ---
 name: agentic-frontend-frameworks
-description: "The umbrella skill for building **agentic web frontends** in the Cianfhoghlaim stack — stitches TanStack Start + CopilotKit + AG-UI + Convex + Hono + oRPC + Cloudflare + BAML / Pydantic AI / Agno / Google ADK into a coherent agent-driven web app. Use when designing a new agentic web surface (a tutor, a research UI, a knowledge-graph explorer, a portfolio analyser), wiring the AG-UI protocol between an agent runtime and a CopilotKit React UI, picking the right backend (BAML for typed structured outputs, Pydantic AI for Pydantic-native agent graphs, Agno for multi-agent orchestration, Google ADK for Google-AI-native workflows), or asking \"how do I add an agent to a cianfhoghlaim/ app?\", \"which CopilotKit component streams AG-UI events?\", \"what is the canonical surface layout?\". Consolidated into `web/apps/cianfhoghlaim-nua/` alongside two cross-cutting developer agent surfaces: **Paseo** (`bonneagar/stacks/paseo/`, `https://paseo.cianfhoghlaim.ie` on `:6767`, driving Google Antigravity `agy acp`) and **ADK Web Studio** (`bonneagar/stacks/adk-web/`, `https://adk.cianfhoghlaim.ie` on `:8020`)."
+description: "The umbrella skill for building **agentic web frontends** in the Cianfhoghlaim stack — stitches TanStack Start + CopilotKit + AG-UI + Convex + Hono + oRPC + Cloudflare + Pydantic v2 + HF Transformers / Google ADK + google-genai / Agno / Google ADK into a coherent agent-driven web app. Use when designing a new agentic web surface (a tutor, a research UI, a knowledge-graph explorer, a portfolio analyser), wiring the AG-UI protocol between an agent runtime and a CopilotKit React UI, picking the right backend (Pydantic v2 + HF Transformers for typed structured outputs, Google ADK + google-genai for Pydantic-native agent graphs, Agno for multi-agent orchestration, Google ADK for Google-AI-native workflows), or asking \"how do I add an agent to a cianfhoghlaim/ app?\", \"which CopilotKit component streams AG-UI events?\", \"what is the canonical surface layout?\". Consolidated into `web/apps/cianfhoghlaim-nua/` alongside two cross-cutting developer agent surfaces: **Paseo** (`bonneagar/stacks/paseo/`, `https://paseo.cianfhoghlaim.ie` on `:6767`, driving Google Antigravity `agy acp`) and **ADK Web Studio** (`bonneagar/stacks/adk-web/`, `https://adk.cianfhoghlaim.ie` on `:8020`)."
 ---
 
 # Agentic Frontend Frameworks (umbrella skill)
@@ -13,7 +13,7 @@ Use when you need to:
   knowledge graph explorer, portfolio analyser)"
 - "Wire AG-UI between an agent runtime and a CopilotKit
   React UI"
-- "Pick the right backend (BAML / Pydantic AI / Agno /
+- "Pick the right backend (Pydantic v2 + HF Transformers / Google ADK + google-genai / Agno /
   Google ADK) for a new agent"
 - "Map a cianfhoghlaim/ app onto the canonical 4-surface layout"
 - "Add a CopilotKit component (chat panel, generative UI,
@@ -37,7 +37,7 @@ The canonical pattern is: **TanStack Start** (isomorphic
 React 19 + server functions) hosts a **CopilotKit** React
 app (the agentic UI primitives) that consumes the **AG-UI**
 protocol (CopilotKit's open agent↔UI streaming protocol)
-served by an **agent runtime** (BAML / Pydantic AI / Agno /
+served by an **agent runtime** (Pydantic v2 + HF Transformers / Google ADK + google-genai / Agno /
 Google ADK) that calls **Convex** (the real-time backend)
 and **Hono + oRPC + Cloudflare** (the edge gateway). The
 same diagram is reused across 4 canonical surfaces in the
@@ -45,8 +45,8 @@ monorepo:
 
 | # | Surface | Path | Quadrant | Primary agent |
 |:--|:--|:--|:--|:--|
-| 1 | **Oideachais Web** | `web/apps/cianfhoghlaim-web/` | `oideachais` | Celtic Tutor (BAML) |
-| 2 | **Croílár Web** | `web/apps/croilar-web/` | `croilar` | Portfolio Research Assistant (Pydantic AI) |
+| 1 | **Oideachais Web** | `web/apps/cianfhoghlaim-web/` | `oideachais` | Celtic Tutor (Pydantic v2 + HF Transformers) |
+| 2 | **Croílár Web** | `web/apps/croilar-web/` | `croilar` | Portfolio Research Assistant (Google ADK + google-genai) |
 | 3 | **Croílár Portal** | `web/apps/croilar-portal/` | `croilar` | Admin / Curatorial Agent (Agno) |
 | 4 | **Tuatha UI** | `web/apps/tuatha-ui/` | `tuatha` | Quest Guide / Mythology Narrator (Google ADK) |
 
@@ -71,13 +71,13 @@ TanStack Start (TS) ─── Cloudflare Workers
    │                ─── TanStack AI (chat() / tool() / embed())
    │
    ▼
-AG-UI Server (CopilotKit runtime / Pydantic AI AGUIAdapter / Agno A2UI)
+AG-UI Server (CopilotKit runtime / Google ADK + google-genai AGUIAdapter / Agno A2UI)
    │                ─── Hono RPC handlers
    │                ─── oRPC contract (typed RPC, OpenAPI)
    │
    ▼
-Agent Runtime ─── BAML (typed structured outputs)
-   │          ─── Pydantic AI (typed agent graphs)
+Agent Runtime ─── Pydantic v2 + HF Transformers (typed structured outputs)
+   │          ─── Google ADK + google-genai (typed agent graphs)
    │          ─── Agno (multi-agent orchestration + AgentOS)
    │          ─── Google ADK (NodeRunner, native inter-agent routing)
    │
@@ -109,7 +109,7 @@ all 4 canonical surfaces.
 | **4. Edge gateway** | Hono | Lightweight, runs on Cloudflare Workers, Bun, Node, Deno; the Cianfhoghlaim OIDC bridge and DuckDB API wrapper |
 | **5. Type-safe RPC** | oRPC | Contract-first RPC; auto-OpenAPI generation; TanStack Query client on the web side; Python `httpx` on the backend side |
 | **6. Real-time backend** | Convex | Reactive queries, durable mutations, scheduled functions, vector search, the Convex Agent component for RAG |
-| **7. Agent runtime** | BAML / Pydantic AI / Agno / Google ADK | One of 4 (see **"Picking the agent runtime"** below) |
+| **7. Agent runtime** | Pydantic v2 + HF Transformers / Google ADK + google-genai / Agno / Google ADK | One of 4 (see **"Picking the agent runtime"** below) |
 
 ## Picking the agent runtime
 
@@ -119,14 +119,14 @@ the agent's shape:
 
 | Runtime | When to use it | Cianfhoghlaim exemplar |
 |:--|:--|:--|
-| **BAML** | Typed structured outputs (the agent emits strongly-typed objects: a `TutorStep`, a `CelticConcept`, a `RAGResponse`). Use when the LLM call is "extract → type" shaped. | Oideachais Celtic Tutor (BAML generates the typed response from a Celtic-language model) |
-| **Pydantic AI** | Pydantic-native agent graphs. Use when the agent is a stateful Pydantic graph (typed inputs, typed outputs, tool-calling, structured streaming). | Croílár Portfolio Research Assistant (Pydantic AI + Pydantic models + FastAPI) |
+| **Pydantic v2 + HF Transformers** | Typed structured outputs (the agent emits strongly-typed objects: a `TutorStep`, a `CelticConcept`, a `RAGResponse`). Use when the LLM call is "extract → type" shaped. | Oideachais Celtic Tutor (Pydantic v2 + HF Transformers generates the typed response from a Celtic-language model) |
+| **Google ADK + google-genai** | Pydantic-native agent graphs. Use when the agent is a stateful Pydantic graph (typed inputs, typed outputs, tool-calling, structured streaming). | Croílár Portfolio Research Assistant (Google ADK + google-genai + Pydantic models + FastAPI) |
 | **Agno** | Multi-agent orchestration with AgentOS. Use when the agent is one of many specialised agents (Root, Curriculum, Translation, Corpus) that need a shared knowledge base and stateless execution. | Oideachais 12 specialised agents (Root / Curriculum / Translation / Corpus / …) |
 | **Google ADK** | Google-AI-native workflows. Use when the agent uses Gemini / Vertex AI and you want Google's native inter-agent routing, NodeRunner, and the multi-agent workflow engine. | Tuatha Quest Guide (Google ADK + Gemini 2.5 + AG-UI) |
 
 The choice is **not exclusive** — a single surface can mix
 runtimes (e.g. Tuatha uses Google ADK for the Quest Guide
-and BAML for the Celtic Tutor). The AG-UI protocol is the
+and Pydantic v2 + HF Transformers for the Celtic Tutor). The AG-UI protocol is the
 common denominator.
 
 ## The AG-UI protocol (event-stream)
@@ -158,7 +158,7 @@ re-renders the right component.
 
 - **Stack:** TanStack Start + CopilotKit + AG-UI +
   Cloudflare Workers
-- **Agent runtime:** BAML (the Celtic Tutor uses BAML
+- **Agent runtime:** Pydantic v2 + HF Transformers (the Celtic Tutor uses Pydantic v2 + HF Transformers
   for typed `TutorStep` outputs)
 - **Backend:** Convex (the Convex Agent component holds
   the RAG index of the NCCA / SEC / pan-Celtic curriculum)
@@ -169,7 +169,7 @@ re-renders the right component.
 
 - **Stack:** TanStack Start + CopilotKit + AG-UI +
   Cloudflare Workers
-- **Agent runtime:** Pydantic AI (the Portfolio Research
+- **Agent runtime:** Google ADK + google-genai (the Portfolio Research
   Assistant is a Pydantic graph with typed state)
 - **Backend:** Convex (the portfolio dataset) + BetterAuth
   (OIDC)
@@ -197,7 +197,7 @@ re-renders the right component.
   agent state) + x402 (paywalls)
 - **Agent runtime:** Google ADK (the Quest Guide +
   Mythology Narrator use Google's native inter-agent
-  routing) + BAML (the Celtic Tutor)
+  routing) + Pydantic v2 + HF Transformers (the Celtic Tutor)
 - **Backend:** SpacetimeDB (the MMO state) + Convex (the
   agent state) + BetterAuth (SIWE)
 - **Primary agents:** Quest Guide, Mythology Narrator,
@@ -215,8 +215,8 @@ Paseo (`https://paseo.sh/`) and Google DeepMind ADK Web Studio provide the cross
 
 | Backend | When to use it | Cianfhoghlaim exemplar |
 |:--|:--|:--|
-| **BAML** | Typed structured outputs (the LLM emits a typed object) | Oideachais Celtic Tutor (BAML `TutorStep` / `CelticConcept` / `RAGResponse`) |
-| **Pydantic AI** | Stateful Pydantic agent graphs | Croílár Portfolio Research Assistant |
+| **Pydantic v2 + HF Transformers** | Typed structured outputs (the LLM emits a typed object) | Oideachais Celtic Tutor (Pydantic v2 + HF Transformers `TutorStep` / `CelticConcept` / `RAGResponse`) |
+| **Google ADK + google-genai** | Stateful Pydantic agent graphs | Croílár Portfolio Research Assistant |
 | **Agno / Google ADK** | Multi-agent orchestration, knowledge base, AgentOS | Oideachais 12 specialised agents (Agno); Tuatha Quest Guide (Google ADK) |
 
 ## Cross-cutting concerns
@@ -230,8 +230,8 @@ Paseo (`https://paseo.sh/`) and Google DeepMind ADK Web Studio provide the cross
 | Hono edge gateway (OIDC bridge, DuckDB API) | `.agents/skills/hono/SKILL.md` |
 | oRPC type-safe RPC (contract, OpenAPI) | `.agents/skills/orpc/SKILL.md` |
 | Cloudflare Workers + D1 + R2 + KV + Hyperdrive | `.agents/skills/cloudflare/SKILL.md` |
-| BAML typed structured outputs | `.agents/skills/baml/SKILL.md` |
-| Pydantic AI agent graphs | `.agents/skills/pydantic-ai/SKILL.md` |
+| Pydantic v2 + HF Transformers typed structured outputs | `.agents/skills/structured-output/SKILL.md` |
+| Google ADK + google-genai agent graphs | `.agents/skills/google-adk/SKILL.md` |
 | Agno multi-agent orchestration | `.agents/skills/agno/SKILL.md` |
 | Google ADK multi-agent workflow engine | `.agents/skills/google-adk/SKILL.md` |
 | BetterAuth (the OIDC / SIWE auth layer) | `.agents/skills/better-auth/SKILL.md` |
@@ -273,8 +273,8 @@ Paseo (`https://paseo.sh/`) and Google DeepMind ADK Web Studio provide the cross
 - `.agents/skills/orpc/SKILL.md` — the type-safe RPC.
 - `.agents/skills/cloudflare/SKILL.md` — the deploy
   target.
-- `.agents/skills/baml/SKILL.md`,
-  `.agents/skills/pydantic-ai/SKILL.md`,
+- `.agents/skills/structured-output/SKILL.md`,
+  `.agents/skills/google-adk/SKILL.md`,
   `.agents/skills/agno/SKILL.md`,
   `.agents/skills/google-adk/SKILL.md` — the 4 agent
   runtime options.
@@ -418,9 +418,9 @@ rounds 1-9 consolidated 36 source files from the legacy
 
 | Canonical file | Covers |
 |:--|:--|
-| `agent-frameworks.md` | Agno (AgentOS, A2A, Teams), Google ADK (Sequential, Loop, Parallel, Coordinator), CopilotKit (useCopilotAction, useCoAgent, AG-UI), Convex (Agent component, MCP server), Pydantic AI (AG-UI, Gateway, Logfire), durable execution (Restate/DBOS), A2UI, Irish Education Platform blueprint |
+| `agent-frameworks.md` | Agno (AgentOS, A2A, Teams), Google ADK (Sequential, Loop, Parallel, Coordinator), CopilotKit (useCopilotAction, useCoAgent, AG-UI), Convex (Agent component, MCP server), Google ADK + google-genai (AG-UI, Gateway, Logfire), durable execution (Restate/DBOS), A2UI, Irish Education Platform blueprint |
 | `browser-automation.md` | Crawl4AI `0.9.6` (`oss-browser`, CDP, MCP), Stagehand V3 (opt-in), Playwright/Patchright, optional/legacy Firecrawl fallback, CDP screenshot capture, multi-agent scraping pipelines |
-| `baml-extraction.md` | BAML fundamentals, Irish education schemas (Primary/Junior/Senior Cycle), DuckDB/Dragonfly integration, dynamic TypeBuilder, self-healing pipelines (Cognee → BAML generation) |
+| `pydantic-structured-extraction.md` | Pydantic v2 + HF Transformers fundamentals, Irish education schemas (Primary/Junior/Senior Cycle), DuckDB/Dragonfly integration, dynamic TypeBuilder, self-healing pipelines (Cognee → Pydantic v2 + HF Transformers generation) |
 | `mcp-servers.md` | MCP protocol specification, Python/TypeScript SDKs, Claude Code integration, x402 payments, Better Auth, MCP-UI/Gradio/Evidence, security best practices |
 
 **Entity map** (4 top-level entities, 17 children):
@@ -430,16 +430,16 @@ AgentFramework ──┬── Agno (AgentOS, A2A, Teams)
                  ├── Google ADK (Sequential, Loop, Parallel, Coordinator)
                  ├── CopilotKit (useCopilotAction, useCoAgent, AG-UI)
                  ├── Convex (Agent component, MCP server)
-                 ├── Pydantic AI (AG-UI, Gateway, Logfire)
+                 ├── Google ADK + google-genai (AG-UI, Gateway, Logfire)
                  └── DurableExecution (Restate, DBOS)
 
 BrowserAutomation ──┬── Crawl4AI 0.9.6 (oss-browser, MCP, CDP)
                     ├── Stagehand V3 (opt-in)
                     └── Playwright / Patchright (local CDP)
 
-BAMLSchema ──┬── IrishEducation (Primary, Junior Cycle, Senior Cycle)
+StructuredSchema ──┬── IrishEducation (Primary, Junior Cycle, Senior Cycle)
              ├── DynamicTypeBuilder (runtime schema generation)
-             └── SelfHealingPipeline (Cognee → BAML generation)
+             └── SelfHealingPipeline (Cognee → Pydantic v2 + HF Transformers generation)
 
 MCPServer ──┬── Protocol (JSON-RPC 2.0, transports, auth)
             ├── Integrations (Claude, Agno, Dagger, x402)
@@ -457,7 +457,7 @@ server creation), `dagster` (orchestration),
 The frontmatter declares `truth: partial` — this is the
 **consolidated canonical** but the per-tool deep dives
 still live in the skill bodies (this skill, mcp-builder,
-baml, etc.).
+structured-output, etc.).
 
 See `references/agent-frameworks/README.md` for the full
 84-line canonical index: the 4-file table, the entity map
@@ -465,7 +465,7 @@ See `references/agent-frameworks/README.md` for the full
 table, and the migration note that all 36 original files
 were archived to `docs/HISTORY-AND-AUDITS.md`.
 
-## 2026-06 update: AG-UI + Pydantic AI + DBOS
+## 2026-06 update: AG-UI + Google ADK + google-genai + DBOS
 
 The 4 agentic-frontend frameworks Cianfhoghlaim uses (TanStack Start, CopilotKit, AG-UI, Hono, oRPC) are joined by 3 new ones in 2026.
 
@@ -474,26 +474,26 @@ The 4 agentic-frontend frameworks Cianfhoghlaim uses (TanStack Start, CopilotKit
 The AG-UI protocol is the open SSE-based standard for agent↔UI streaming. The Cianfhoghlaim surface uses it for the oideachais API (port 8000) and the croilar portal (port 3001). The protocol handles:
 
 - Streamed text tokens (the agent's response as it's generated)
-- Streamed tool calls (the agent's BAML extraction in flight)
+- Streamed tool calls (the agent's Pydantic v2 + HF Transformers extraction in flight)
 - Streamed state updates (the agent's working memory mid-conversation)
-- Custom events (per-framework: BAML validation errors, RAGAS scores, etc.)
+- Custom events (per-framework: Pydantic v2 + HF Transformers validation errors, RAGAS scores, etc.)
 
-The `ag-ui` skill (in `.agents/skills/ag-ui/SKILL.md`) documents the full protocol. The oideachais API uses `ag-ui` events for the BAML extraction flow; the copilotkit React components consume them.
+The `ag-ui` skill (in `.agents/skills/ag-ui/SKILL.md`) documents the full protocol. The oideachais API uses `ag-ui` events for the Pydantic v2 + HF Transformers extraction flow; the copilotkit React components consume them.
 
-### Pydantic AI + the Pydantic AI Gateway
+### Google ADK + google-genai + the Google ADK + google-genai Gateway
 
-Pydantic AI is a Pydantic-native agent framework that pairs naturally with the AG-UI protocol. The Pydantic AI Gateway (BYOK/managed/cost-limits) routes the agent's LLM calls through a central gateway, with cost limits per agent per model.
+Google ADK + google-genai is a Pydantic-native agent framework that pairs naturally with the AG-UI protocol. The Google ADK + google-genai Gateway (BYOK/managed/cost-limits) routes the agent's LLM calls through a central gateway, with cost limits per agent per model.
 
-The Cianfhoghlaim pattern: any new agent (e.g. the 12 in `agents/`) should use Pydantic AI for typed I/O. The `pydantic-ai` skill documents the framework.
+The Cianfhoghlaim pattern: any new agent (e.g. the 12 in `agents/`) should use Google ADK + google-genai for typed I/O. The `google-adk` skill documents the framework.
 
 ### DBOS durable execution
 
-DBOS is a durable execution layer for Python — the agent's state survives crashes and restarts. The Cianfhoghlaim pattern is documented in the `pydantic-ai` skill, with a reference implementation in `agents/dbos_demo.py`.
+DBOS is a durable execution layer for Python — the agent's state survives crashes and restarts. The Cianfhoghlaim pattern is documented in the `google-adk` skill, with a reference implementation in `agents/dbos_demo.py`.
 
 ### Pair this skill with
 
 - `ag-ui/SKILL.md` — the AG-UI protocol detail
-- `pydantic-ai/SKILL.md` — the Pydantic AI + Gateway + DBOS detail
+- `google-adk/SKILL.md` — the Google ADK + google-genai + Gateway + DBOS detail
 - `tanstack-start/SKILL.md` — the TanStack Start front-end detail
 - `copilotkit/SKILL.md` — the CopilotKit React components
 - `hono/SKILL.md` — the Hono API

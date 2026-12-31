@@ -4,7 +4,7 @@ Per the 2026-08-13-web-monorepo-consolidation-and-agent-integration-v1 change
 (Phase 7 - run the codegen pipeline for all 60 subjects).
 
 This manifest tracks the per-subject generated artifacts emitted by
-the 5-step codegen pipeline (baml-to-ts → convex-from-zod → copilotkit-actions →
+the 5-step codegen pipeline (pydantic-to-zod → convex-from-zod → copilotkit-actions →
 ag-ui-types → per-subject-routes).
 
 Total: 46 subjects x 4 stages (LC + JC + GCSE + A-Level) = 235+ generated files.
@@ -38,7 +38,7 @@ def main() -> None:
             "a_level": 15,
         },
         "generated_artifacts": {
-            "baml_client_manifest": 1,
+            "pydantic_schema_manifest": 1,
             "convex_schemas": {
                 "lc": len(list(Path("web/apps/oideachais-dashboard/convex/lc").glob("*.ts"))),
                 "jc": len(list(Path("web/apps/oideachais-dashboard/convex/jc").glob("*.ts"))),

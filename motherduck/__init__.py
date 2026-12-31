@@ -7,7 +7,7 @@ secrets.env) lives in the bonneagar worktree at
 `bonneagar/stacks/motherduck/`. The Python side — Dives that
 materialise BIEP dashboards and Flights that schedule the daily
 `lc_pdf_sync_flight` — lives here in `cianfhoghlaim.motherduck.{dives,
-flights}`, alongside the rest of the BIEP capability (BAML extraction,
+flights}`, alongside the rest of the BIEP capability (Pydantic v2 + HF Transformers extraction,
 CocoIndex apps, Dagster assets, DLT sources).
 
 Lifecycle:

@@ -7,11 +7,11 @@ official syllabus PDFs (new syllabus, updated syllabus, removed
 syllabus) and re-runs the theming extraction on the affected
 sources.
 
-The agent is the canonical Python wrapper around the BAML
+The agent is the canonical Python wrapper around the Pydantic v2
 ``DetectCurriculumChanges`` function (see
-``baml_extracts/curriculum_change.baml``). When a live BAML
+``schemas_src/curriculum_change.py``). When a live Pydantic v2
 client is available, the wrapper delegates the heavy lifting to
-the BAML function; otherwise it returns a deterministic stub so
+the Pydantic v2 function; otherwise it returns a deterministic stub so
 the rest of the fleet can be exercised in tests + CI.
 
 The agent always uses the canonical :func:`gemini_hackathon.call_llm`
@@ -151,21 +151,21 @@ class CurriculumChangeSensor:
         self,
         *,
         observability: Observability | None = None,
-        baml_client: Any | None = None,
+        structured_client: Any | None = None,
     ) -> None:
         """Initialise the sensor.
 
         Args:
             observability: The :class:`Observability` (default: a
                 fresh instance).
-            baml_client: Optional BAML client. When supplied, the
+            structured_client: Optional Pydantic v2 client. When supplied, the
                 agent delegates to
-                ``baml_client.DetectCurriculumChanges(...)``;
+                ``structured_client.DetectCurriculumChanges(...)``;
                 otherwise it falls back to calling :func:`call_llm`
                 with the canonical prompt + JSON parsing.
         """
         self.observability = observability or Observability()
-        self.baml_client = baml_client
+        self.py_client = structured_client
 
     # ------------------------------------------------------------------
     # Public API
@@ -206,8 +206,8 @@ class CurriculumChangeSensor:
 
         try:
             raw_events: list[dict[str, Any]]
-            if self.baml_client is not None:
-                raw_events = self._call_baml(request)
+            if self.py_client is not None:
+                raw_events = self._call_structured(request)
                 llm_response = _make_fake_response(trace.trace_id)
             else:
                 messages = self._build_messages(request)
@@ -301,10 +301,10 @@ class CurriculumChangeSensor:
     # Internals
     # ------------------------------------------------------------------
 
-    def _call_baml(self, request: CurriculumChangeRequest) -> list[dict[str, Any]]:
-        """Delegate to the BAML client (when available)."""
+    def _call_structured(self, request: CurriculumChangeRequest) -> list[dict[str, Any]]:
+        """Delegate to the Pydantic v2 client (when available)."""
         try:
-            result = self.baml_client.DetectCurriculumChanges(  # type: ignore[attr-defined]
+            result = self.py_client.DetectCurriculumChanges(  # type: ignore[attr-defined]
                 before_text=request.before_text,
                 after_text=request.after_text,
                 source_url=request.source_url,
@@ -312,7 +312,7 @@ class CurriculumChangeSensor:
             return [dict(e) for e in (result or [])]
         except Exception as e:
             logger.warning(
-                "curriculum_change.baml_call_failed",
+                "curriculum_change.py_call_failed",
                 error=f"{type(e).__name__}: {e}",
             )
             return []
@@ -381,10 +381,10 @@ def _palette_key_for_url(source_url: str) -> str:
 def _parse_llm_response(content: str) -> list[dict[str, Any]]:
     """Best-effort parse of the LLM JSON response.
 
-    The BAML function ``DetectCurriculumChanges`` returns the events
+    The Pydantic v2 function ``DetectCurriculumChanges`` returns the events
     directly as a list (``ChangeEvent[]``). When the agent falls back
     to ``call_llm`` it accepts both shapes — the raw list (the
-    canonical BAML output) and a ``{"events": [...]}`` wrapper (used
+    canonical Pydantic v2 output) and a ``{"events": [...]}`` wrapper (used
     by older callers).
     """
     import json as _json
@@ -402,7 +402,7 @@ def _parse_llm_response(content: str) -> list[dict[str, Any]]:
         )
         return []
 
-    # Accept both the raw list (BAML canonical) and the
+    # Accept both the raw list (Pydantic v2 canonical) and the
     # {"events": [...]} wrapper (legacy callers).
     if isinstance(payload, list):
         events = payload
@@ -437,12 +437,12 @@ def _request_from_metadata(
 
 
 def _make_fake_response(trace_id: str) -> LLMResponse:
-    """Construct a stub :class:`LLMResponse` for the BAML path."""
+    """Construct a stub :class:`LLMResponse` for the Pydantic v2 path."""
     from gemini_hackathon.call_llm import LLMResponse
 
     return LLMResponse(
         content="",
-        model="baml-detect-curriculum-changes",
+        model="structured-detect-curriculum-changes",
         tier=1,
         latency_ms=0,
         tokens_in=0,

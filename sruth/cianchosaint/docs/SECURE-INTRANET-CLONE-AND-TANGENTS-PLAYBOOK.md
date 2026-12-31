@@ -76,7 +76,7 @@ python3 sruth/cianchosaint/scripts/intranet_airgap_bootstrap.py scaffold-tangent
 
 This emits:
 1. `openspec/changes/<date>-<agency>-<tangent>-v1/` (`proposal.md`, `tasks.md`, `specs/<tangent>/spec.md`)
-2. `schemas_src/<tangent>_extraction.baml` (pinned exclusively to local `UnslothGemma4`)
+2. `schemas_src/<tangent>_extraction.py` (pinned exclusively to local `UnslothGemma4`)
 3. `dlt_sources/<agency>_<tangent>.py` (reads `intranet_sources_overlay.yaml`, never public allowlist)
 4. `tools/<agency>_<tangent>_tool.py` (`auto_submitted: False`, `human_review_required: True`, `allow_cloud_egress: False`)
 5. `tests/test_<agency>_<tangent>.py` + `intranet_sources_overlay.example.yaml`

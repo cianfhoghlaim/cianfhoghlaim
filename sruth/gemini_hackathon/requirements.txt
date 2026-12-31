@@ -28,8 +28,8 @@ dlt[bigquery]>=1.0,<2.0
 duckdb>=1.0
 ibis-framework[duckdb]>=9.0
 
-# LLM routing + extraction (BAML + LiteLLM)
-baml-py>=0.223.0
+# LLM routing + structured extraction (Pydantic v2 + google-genai + LiteLLM)
+google-genai>=1.0.0
 litellm>=1.50
 
 # GCP-first data + AI substrate (Phases 1-6 of the GCP-first refactor)

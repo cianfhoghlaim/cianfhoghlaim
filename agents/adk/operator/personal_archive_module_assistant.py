@@ -1,6 +1,6 @@
 """UoG Personal Archive Module Assistant ADK Agent (`agents.adk.operator.personal_archive_module_assistant`).
 
-Covers the 10 user-facing BAML extraction + LanceDB 768-d semantic-search tools for
+Covers the 10 user-facing Pydantic v2 extraction + LanceDB 768-d semantic-search tools for
 `leabharlann/ollscoil_na_gaillimhe/` (BA Maths & Education, HDip Software Design, Diploma in Irish C1).
 """
 from __future__ import annotations
@@ -73,13 +73,13 @@ def _search_lance_table(table_candidates: tuple[str, ...], query: str, limit: in
 
 
 async def extract_personal_archive_artefact(file_path: str, embedded_text: str) -> dict[str, str]:
-    """Extract a typed `UoGPersonalArchiveArtefact` from a PDF via BAML."""
+    """Extract a typed `UoGPersonalArchiveArtefact` from a PDF via Pydantic v2."""
     try:
-        from baml_client import b as _baml_b
+        from schemas_src import extractors as _structured_b
     except ImportError:
-        return {"status": "skipped_no_baml_client", "file_path": file_path}
+        return {"status": "skipped_no_structured_client", "file_path": file_path}
     try:
-        result = await _baml_b.ExtractUoGPersonalArchiveArtefact(
+        result = await _structured_b.ExtractUoGPersonalArchiveArtefact(
             file_path=file_path,
             embedded_text=embedded_text,
         )
@@ -89,13 +89,13 @@ async def extract_personal_archive_artefact(file_path: str, embedded_text: str) 
 
 
 async def extract_assignment_questions(artefact_id: str, assignment_text: str) -> dict[str, str | int]:
-    """Extract typed `UoGQuestion[]` from an assignment via BAML."""
+    """Extract typed `UoGQuestion[]` from an assignment via Pydantic v2."""
     try:
-        from baml_client import b as _baml_b
+        from schemas_src import extractors as _structured_b
     except ImportError:
-        return {"status": "skipped_no_baml_client", "artefact_id": artefact_id}
+        return {"status": "skipped_no_structured_client", "artefact_id": artefact_id}
     try:
-        result = await _baml_b.ExtractUoGAssignmentQuestions(
+        result = await _structured_b.ExtractUoGAssignmentQuestions(
             artefact_id=artefact_id,
             assignment_text=assignment_text,
         )
@@ -109,13 +109,13 @@ async def extract_assignment_questions(artefact_id: str, assignment_text: str) -
 
 
 async def extract_topic_list(artefact_id: str, lecture_text: str) -> dict[str, str | int]:
-    """Extract typed `UoGTopic[]` from lecture notes via BAML."""
+    """Extract typed `UoGTopic[]` from lecture notes via Pydantic v2."""
     try:
-        from baml_client import b as _baml_b
+        from schemas_src import extractors as _structured_b
     except ImportError:
-        return {"status": "skipped_no_baml_client", "artefact_id": artefact_id}
+        return {"status": "skipped_no_structured_client", "artefact_id": artefact_id}
     try:
-        result = await _baml_b.ExtractUoGTopicList(
+        result = await _structured_b.ExtractUoGTopicList(
             artefact_id=artefact_id,
             lecture_text=lecture_text,
         )
@@ -129,13 +129,13 @@ async def extract_topic_list(artefact_id: str, lecture_text: str) -> dict[str, s
 
 
 async def extract_lecture_reading_list(artefact_id: str, lecture_text: str) -> dict[str, str | int]:
-    """Extract typed `UoGReadingItem[]` reading list via BAML."""
+    """Extract typed `UoGReadingItem[]` reading list via Pydantic v2."""
     try:
-        from baml_client import b as _baml_b
+        from schemas_src import extractors as _structured_b
     except ImportError:
-        return {"status": "skipped_no_baml_client", "artefact_id": artefact_id}
+        return {"status": "skipped_no_structured_client", "artefact_id": artefact_id}
     try:
-        result = await _baml_b.ExtractUoGReadingItem(
+        result = await _structured_b.ExtractUoGReadingItem(
             artefact_id=artefact_id,
             lecture_text=lecture_text,
         )
@@ -149,13 +149,13 @@ async def extract_lecture_reading_list(artefact_id: str, lecture_text: str) -> d
 
 
 async def extract_code_cell(artefact_id: str, cell_text: str) -> dict[str, str]:
-    """Extract a typed `UoGCodeCell` from a code snippet via BAML."""
+    """Extract a typed `UoGCodeCell` from a code snippet via Pydantic v2."""
     try:
-        from baml_client import b as _baml_b
+        from schemas_src import extractors as _structured_b
     except ImportError:
-        return {"status": "skipped_no_baml_client", "artefact_id": artefact_id}
+        return {"status": "skipped_no_structured_client", "artefact_id": artefact_id}
     try:
-        result = await _baml_b.ExtractUoGCodeCell(
+        result = await _structured_b.ExtractUoGCodeCell(
             artefact_id=artefact_id,
             cell_text=cell_text,
         )
@@ -165,13 +165,13 @@ async def extract_code_cell(artefact_id: str, cell_text: str) -> dict[str, str]:
 
 
 async def extract_student_transcript(transcript_pdf_text: str) -> dict[str, str | int]:
-    """Extract typed `StudentTranscriptRow[]` from a transcript PDF via BAML."""
+    """Extract typed `StudentTranscriptRow[]` from a transcript PDF via Pydantic v2."""
     try:
-        from baml_client import b as _baml_b
+        from schemas_src import extractors as _structured_b
     except ImportError:
-        return {"status": "skipped_no_baml_client"}
+        return {"status": "skipped_no_structured_client"}
     try:
-        result = await _baml_b.ExtractStudentTranscriptRow(
+        result = await _structured_b.ExtractStudentTranscriptRow(
             transcript_pdf_text=transcript_pdf_text,
         )
         return {"status": "ok", "transcript_row_count": len(getattr(result, "rows", []))}
@@ -180,13 +180,13 @@ async def extract_student_transcript(transcript_pdf_text: str) -> dict[str, str 
 
 
 async def build_module_summary(module_code: str) -> dict[str, str]:
-    """Build typed `UoGModuleSummary` for `module_code` via BAML."""
+    """Build typed `UoGModuleSummary` for `module_code` via Pydantic v2."""
     try:
-        from baml_client import b as _baml_b
+        from schemas_src import extractors as _structured_b
     except ImportError:
-        return {"status": "skipped_no_baml_client", "module_code": module_code}
+        return {"status": "skipped_no_structured_client", "module_code": module_code}
     try:
-        result = await _baml_b.BuildUoGModuleSummary(module_code=module_code)
+        result = await _structured_b.BuildUoGModuleSummary(module_code=module_code)
         return {
             "status": "ok",
             "module_code": module_code,
@@ -248,13 +248,13 @@ personal_archive_module_assistant = LlmAgent(
     description=(
         "Per-subject assistant for the UoG personal-archive pipeline. "
         "Talks over the 3 UoG courses' artefacts + transcript using "
-        "BAML extraction + CocoIndex 768-d EmbeddingGemma2 semantic search."
+        "Pydantic v2 extraction + CocoIndex 768-d EmbeddingGemma2 semantic search."
     ),
     planner=BuiltInPlanner(thinking_config=genai_types.ThinkingConfig(include_thoughts=True)),
     instruction=(
         "You are the personal-archive assistant for the user's three UoG programmes "
         "(BA Maths & Education MA4xx, HDip Software Design CS4xx incl. CS4423, Diploma in Irish C1 GA2xx). "
-        "Use the 10 BAML extraction + 768-d LanceDB semantic search tools to answer module, "
+        "Use the 10 Pydantic v2 extraction + 768-d LanceDB semantic search tools to answer module, "
         f"question, topic, and transcript queries. Current date: {datetime.datetime.now(tz=datetime.UTC).strftime('%Y-%m-%d')}. "
         "CRITICAL ZONE-B PRIVACY RULE: Student transcripts and personal archive files under "
         "`stedding/` are zero-egress vault content — NEVER send them to external cloud LLMs; "
@@ -278,8 +278,8 @@ personal_archive_module_assistant = LlmAgent(
 personal_archive_extraction_specialist = LlmAgent(
     name="personal_archive_extraction_specialist",
     model=litellm_model(),
-    description="Specialised in the 6 BAML extractions for the personal archive.",
-    instruction="Specialise in the 6 BAML personal-archive extractors and return typed counts + IDs.",
+    description="Specialised in the 6 Pydantic v2 extractions for the personal archive.",
+    instruction="Specialise in the 6 Pydantic v2 personal-archive extractors and return typed counts + IDs.",
     tools=[
         TOOL_EXTRACT_ARTEFACT,
         TOOL_EXTRACT_QUESTIONS,

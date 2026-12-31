@@ -1,11 +1,11 @@
-"""gemini_hackathon_gradio.an_learning_graph.generate_tab — upload PDF → BAML extract.
+"""gemini_hackathon_gradio.an_learning_graph.generate_tab — upload PDF → Pydantic v2 extract.
 
 The Show Your Work surface — upload a syllabus PDF, run the per-subject
-BAML extractor, and preview the generated row × column grid. The
-extraction delegates to ``baml_extracts.learning_graph`` (the 6
-per-subject functions in the canonical BAML contract).
+Pydantic v2 extractor, and preview the generated row × column grid. The
+extraction delegates to ``schemas_src.learning_graph`` (the 6
+per-subject functions in the canonical Pydantic v2 contract).
 
-When BAML isn't installed (offline dev / CI), the tab degrades to a
+When Pydantic v2 isn't installed (offline dev / CI), the tab degrades to a
 "structure preview" placeholder — the PDF is still parsed via
 ``cocoindex_flows.pdf._shared.extract_markdown`` so users can see the
 text that would be sent to the LLM.
@@ -39,9 +39,9 @@ EXTRACTOR_CHOICES: tuple[str, ...] = (
 )
 
 
-def _baml_available() -> bool:
+def _structured_available() -> bool:
     try:
-        from baml_client import b as _b  # type: ignore[import-not-found]
+        from schemas_src import extractors as _b  # type: ignore[import-not-found]
 
         return True
     except ImportError:
@@ -101,7 +101,7 @@ def _on_generate(
 
     slug = f"upload_{extractor.lower()}_y{year_level}"
 
-    if not _baml_available():
+    if not _structured_available():
         # Offline / CI path — write a preview payload showing what would be sent.
         payload = {
             "id": slug,
@@ -109,20 +109,20 @@ def _on_generate(
             "year_level": year_level,
             "source_pdf": file_path,
             "pdf_text_preview": pdf_text[:2000],
-            "extracted_via": "stub_baml_unavailable",
+            "extracted_via": "stub_structured_unavailable",
             "generated_at": pathlib.Path(file_path).stat().st_mtime,
         }
         out = _persist_extracted_graph(slug=slug, extractor=extractor, payload=payload)
         return (
             f"### PDF text preview (first 2000 chars)\n\n```\n{pdf_text[:2000]}\n```",
-            "_BAML client not available — falling back to text preview._\n\n"
-            "Run `make baml` and re-upload to trigger a real extraction.",
-            f"**Saved stub to** `{out}` (BAML client unavailable).",
+            "_STRUCTURED client not available — falling back to text preview._\n\n"
+            "Run `make structured` and re-upload to trigger a real extraction.",
+            f"**Saved stub to** `{out}` (Pydantic v2 client unavailable).",
         )
 
-    # Real BAML path
+    # Real Pydantic v2 path
     try:
-        from baml_client import b as _b
+        from schemas_src import extractors as _b
 
         if extractor == "ExtractCSLearningGraph":
             result = _b.ExtractCSLearningGraph(pdf_text=pdf_text, year_level=year_level)
@@ -162,9 +162,9 @@ def _on_generate(
             f"**Saved to** `{out}`.",
         )
     except Exception as exc:
-        logger.warning("generate_tab: BAML extract failed: %s", exc)
+        logger.warning("generate_tab: Pydantic v2 extract failed: %s", exc)
         return (
-            f"**BAML extraction failed:** `{exc}`\n\n"
+            f"**Pydantic v2 extraction failed:** `{exc}`\n\n"
             "The PDF text is shown below for manual inspection.",
             f"```\n{pdf_text[:2000]}\n```",
             "",
@@ -177,10 +177,10 @@ def build_generate_tab() -> None:
         return
 
     gr.Markdown(
-        "### Upload a syllabus PDF → run the per-subject BAML extractor\n\n"
+        "### Upload a syllabus PDF → run the per-subject Pydantic v2 extractor\n\n"
         "Pick an extractor + a year level, upload a syllabus PDF, and the "
         "canonical `ExtractXLearningGraph` function will produce a structured "
-        "row × column grid. When the BAML client isn't installed, the tab "
+        "row × column grid. When the Pydantic v2 client isn't installed, the tab "
         "falls back to a text preview of the PDF."
     )
     with gr.Row():
@@ -190,7 +190,7 @@ def build_generate_tab() -> None:
             type="filepath",
         )
         extractor_dd = gr.Dropdown(
-            label="Extractor (per-subject BAML function)",
+            label="Extractor (per-subject Pydantic v2 function)",
             choices=list(EXTRACTOR_CHOICES),
             value="ExtractCSLearningGraph",
         )
@@ -200,7 +200,7 @@ def build_generate_tab() -> None:
             value=8,
         )
     generate_btn = gr.Button("Run extractor", variant="primary")
-    raw_out = gr.Markdown(label="Raw BAML output (JSON)")
+    raw_out = gr.Markdown(label="Raw Pydantic v2 output (JSON)")
     preview_out = gr.Markdown(label="Preview")
     meta_out = gr.Markdown(label="Status")
     generate_btn.click(

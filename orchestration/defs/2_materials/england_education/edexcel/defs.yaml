@@ -1,12 +1,12 @@
 # defs.yaml — Per-subject England Edexcel Dagster assets (BIEP v2)
 #
-# Per the 2026-07-21-biep-v2-england-aqa-ocr-baml-pipeline-v1 change.
+# Per the 2026-07-21-biep-v2-england-aqa-ocr-structured-pipeline-v1 change.
 
 type: orchestration.components.EnglandBoardSubjectComponent
 
 attributes:
   exam_board: edexcel
-  baml_function: ExtractEdexcelQualSpec
+  structured_function: ExtractEdexcelQualSpec
   source_asset: 1_ingestion_curriculum_eng/edexcel/subjects
   partition_strategy: by_board_subject
   asset_check_kind: row_count

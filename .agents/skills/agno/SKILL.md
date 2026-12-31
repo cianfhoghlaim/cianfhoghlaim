@@ -60,11 +60,11 @@ Activate when users need:
   **PgVector** for Postgres-native
 - Knowledge graph: **FalkorDB** (the Cianfhoghlaim primary) or
   **Memgraph** for Cypher
-- The Cianfhoghlaim agent chain: **OCR → BAML → embedding → Graphiti
+- The Cianfhoghlaim agent chain: **OCR → Pydantic v2 + HF Transformers → embedding → Graphiti
   → RAGAS** (5 SequentialAgents in a Dagster asset)
 - Dagster wiring: `cianfhoghlaim-curriculum-extraction` runs the
   agent chain against NCCA PDFs
-- DLT wiring: `@dlt.destination` writes the BAML output to
+- DLT wiring: `@dlt.destination` writes the Pydantic v2 + HF Transformers output to
   DuckLake
 
 ## Domain-specific agent teams (Cianfhoghlaim)
@@ -387,14 +387,14 @@ The Cianfhoghlaim 5-stage pipeline is a Dagster asset that orchestrates
 from dagster import asset, AssetExecutionContext
 from agno.os import AgentOS
 from cianfhoghlaim.agents.agno import (
-    ocr_agent, baml_extractor, embedder, graphiti_agent, ragas_evaluator
+    ocr_agent, structured_extractor, embedder, graphiti_agent, ragas_evaluator
 )
 
 @asset(group_name="curriculum")
 def ireland_curriculum_extraction(context: AssetExecutionContext):
     """Run the 5-stage Cianfhoghlaim agent chain against an NCCA PDF."""
     pipeline = AgentOS(agents=[
-        ocr_agent, baml_extractor, embedder, graphiti_agent, ragas_evaluator,
+        ocr_agent, structured_extractor, embedder, graphiti_agent, ragas_evaluator,
     ])
     result = pipeline.run_agent("ocr_to_kg_pipeline", {
         "pdf_path": "stedding/ingest_queue/ncca/primary_math_2024.pdf",
@@ -470,13 +470,13 @@ result = agent.run("https://github.com/agno-agi/agno")
 - **AG-UI Protocol:** <https://ag-ui.com/>
 - **Cianfhoghlaim Dagster asset:** `orchestration/defs/curriculum_assets.py`
 - **Related skills:** `.agents/skills/google-adk/`,
-  `.agents/skills/pydantic-ai/`, `.agents/skills/litellm/`,
+  `.agents/skills/google-adk/`, `.agents/skills/litellm/`,
   `.agents/skills/langfuse/`, `.agents/skills/cognee/`,
   `.agents/skills/falkordb/`
 
-## Framework comparison (when to use Agno vs Google ADK / Pydantic AI)
+## Framework comparison (when to use Agno vs Google ADK / Google ADK + google-genai)
 
-| Use case | Agno | Google ADK | Pydantic AI |
+| Use case | Agno | Google ADK | Google ADK + google-genai |
 |:--|:--|:--|:--|
 | Multi-agent teams (route / coordinate / collaborate) | ✅ first-class | ✅ | ⚠️ via DBOS |
 | AgentOS production hosting | ✅ | ✅ Agent Engine | ⚠️ self-host |
@@ -484,7 +484,7 @@ result = agent.run("https://github.com/agno-agi/agno")
 | A2A Protocol | ✅ built-in | ✅ built-in | ⚠️ via adapter |
 | AG-UI SSE | ✅ `AGUIInterface` | ⚠️ via adapter | ✅ first-class |
 | Tools (any Python function) | ✅ | ✅ | ✅ |
-| Knowledge bases (RAG) | ✅ | ⚠️ via Vertex AI | ✅ via `pydantic_ai_agents` |
+| Knowledge bases (RAG) | ✅ | ⚠️ via Vertex AI | ✅ via `google_adk_agents` |
 | Memory (Postgres) | ✅ | ✅ via Memory Bank | ✅ |
 | Knowledge graphs (FalkorDB) | ✅ | ⚠️ | ⚠️ |
 | Type-safe I/O (Pydantic) | ✅ | ✅ | ✅ first-class |
@@ -494,7 +494,7 @@ result = agent.run("https://github.com/agno-agi/agno")
 **Rule of thumb**: use **Agno** for multi-agent teams via
 LiteLLM (Gemini 4 → Vertex AI → local Gemma 4 `:8888`); use
 **Google ADK** for Gemini-heavy workflows (Live API, A2A,
-Agent Engine); use **Pydantic AI** for type-safe I/O with
+Agent Engine); use **Google ADK + google-genai** for type-safe I/O with
 Pydantic models (the Cianfhoghlaim standard).
 
 

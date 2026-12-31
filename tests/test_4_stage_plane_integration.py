@@ -1,23 +1,19 @@
-"""Integration tests for the 4-stage plane (BAML → CocoIndex → ADK → Marimo).
+"""Integration tests for the 4-stage plane (Pydantic v2 → CocoIndex → ADK → Marimo).
 
-Per the 2026-11-25-mega-3c-marimo-and-integration-v1 change
-(Phase 5 verification): these tests verify the cross-package
-integration surface.
-
-Tests:
-- test_baml_cocoindex_integration_decorator: the
-  @baml_extraction_flow decorator works
-- test_4_stage_extractors: the 4 stage extractors are callable
-- test_agent_registry: the AGENT_REGISTRY exposes 15 agents
-- test_marimo_baml_helper: the marimo_baml helper works
-- test_cocoindex_query_api: the cocoindex_query_api returns closures
-- test_agent_ui_bridge: the agent_ui_bridge helper works
-- test_a2ui_surface_generator: the A2UI surface generator works
-- test_lint_gates_pass: the 7 lint gates pass
+Verifies the cross-package integration surface across:
+- `cocoindex_flows/curriculum/structured_extraction_bridge.py` (`@structured_extraction_flow`, `discover_structured_flows`, runtime metrics)
+- `cocoindex_flows/curriculum/four_stage_extraction.py` & `four_stage_factory.py`
+- `agents/adk/agent_registry.py` & `agents/integrations/agent_ui_bridge.py`
+- `notebooks/_shared/marimo_structured.py` & `marimo_integration_runtime.py`
+- `web/packages/a2ui` surfaces & schema/ADK/CopilotKit/Marimo lint gates
 """
 from __future__ import annotations
 
+import importlib
 import importlib.util
+import inspect
+import stat
+import subprocess
 import sys
 from pathlib import Path
 
@@ -29,89 +25,83 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 def _load_module(name: str, path: str) -> object:
     """Load a module from a file path."""
     spec = importlib.util.spec_from_file_location(name, path)
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
     spec.loader.exec_module(module)
     return module
 
 
-def test_baml_cocoindex_integration_decorator() -> None:
-    """Verify the @baml_extraction_flow decorator works."""
-    baml_cocoindex = _load_module(
-        "baml_cocoindex_integration",
-        str(REPO_ROOT / "cocoindex_flows" / "biep_parity" / "baml_cocoindex_integration.py"),
-    )
+def test_structured_cocoindex_integration_decorator() -> None:
+    """Verify the `@structured_extraction_flow` decorator works."""
+    sys.path.insert(0, str(REPO_ROOT))
+    bridge = importlib.import_module("cocoindex_flows.curriculum.structured_extraction_bridge")
 
-    @baml_cocoindex.baml_extraction_flow("ExtractCurriculumSyllabus", stage="lc")
+    @bridge.structured_extraction_flow("ExtractCurriculumSyllabus", stage="lc")
     def my_flow(chunk_text: str, subject: str) -> str:
         return f"flow({chunk_text}, {subject})"
 
-    # The decorated function should have the BAML metadata
-    assert hasattr(my_flow, "_baml_function_name")
-    assert my_flow._baml_function_name == "ExtractCurriculumSyllabus"
-    assert my_flow._baml_stage == "lc"
+    assert hasattr(my_flow, "_structured_function_name")
+    assert my_flow._structured_function_name == "ExtractCurriculumSyllabus"
+    assert my_flow._structured_stage == "lc"
 
-    # discover_baml_flows should find our flow
-    flows = baml_cocoindex.discover_baml_flows(my_flow.__module__)
-    # If the module isn't found, just verify the decorator works
+    flows = bridge.discover_structured_flows(sys.modules[my_flow.__module__])
     if flows:
         assert any(f["function_name"] == "ExtractCurriculumSyllabus" for f in flows)
 
 
 def test_4_stage_extractors() -> None:
     """Verify the 4 stage extractors are callable."""
-    extraction = _load_module(
-        "extraction",
-        str(REPO_ROOT / "cocoindex_flows" / "biep_parity" / "4_stage_extraction.py"),
-    )
+    sys.path.insert(0, str(REPO_ROOT))
+    extraction = importlib.import_module("cocoindex_flows.curriculum.four_stage_extraction")
     assert "lc" in extraction.STAGE_EXTRACTORS
     assert "jc" in extraction.STAGE_EXTRACTORS
     assert "alevel" in extraction.STAGE_EXTRACTORS
     assert "gcse" in extraction.STAGE_EXTRACTORS
     assert len(extraction.STAGE_EXTRACTORS) == 4
-    # All extractors should be callable coroutines
     for _stage, fn in extraction.STAGE_EXTRACTORS.items():
         assert callable(fn)
-    # extract_chunk is the dispatch function
     assert callable(extraction.extract_chunk)
 
 
 def test_agent_registry() -> None:
-    """Verify the AGENT_REGISTRY exposes the 4 stage agents."""
-    # Use _load_module directly to avoid the agents.adk.__init__ import errors
-    # (the package's __init__.py has various pre-existing issues)
+    """Verify the AGENT_REGISTRY exposes the 4 stage agents + 11 baseline agents."""
     agent_registry_src = (REPO_ROOT / "agents" / "adk" / "agent_registry.py").read_text()
-    # The registry exposes 15 agents in production (4 stage + 11 baseline)
-    # The _build_registry() function uses try/except so partial imports work
-    # We just verify the file exists + the AgentWiring class is defined
     assert "class AgentWiring(NamedTuple)" in agent_registry_src
     assert "lc_subject_agent" in agent_registry_src
     assert "jc_subject_agent" in agent_registry_src
     assert "alevel_subject_agent" in agent_registry_src
     assert "gcse_subject_agent" in agent_registry_src
-    # 11 baseline agents
     for baseline in [
-        "agui_curriculum_agent", "celtic_tutor_agent", "curriculum_comparison_agent",
-        "education_research_agent", "email_triage_agent", "geospatial_agent",
-        "mythology_narrator_agent", "quest_guide_agent", "research_agent",
-        "research_assistant_agent", "statistics_agent",
+        "agui_curriculum_agent",
+        "celtic_tutor_agent",
+        "curriculum_comparison_agent",
+        "education_research_agent",
+        "email_triage_agent",
+        "geospatial_agent",
+        "mythology_narrator_agent",
+        "quest_guide_agent",
+        "research_agent",
+        "research_assistant_agent",
+        "statistics_agent",
     ]:
         assert baseline in agent_registry_src, f"Missing {baseline}"
 
 
-def test_marimo_baml_helper() -> None:
-    """Verify the marimo_baml helper works."""
+def test_marimo_structured_helper() -> None:
+    """Verify the `marimo_structured` helper works."""
     sys.path.insert(0, str(REPO_ROOT))
-    marimo_baml = _load_module(
-        "marimo_baml",
-        str(REPO_ROOT / "notebooks" / "_shared" / "marimo_baml.py"),
+    marimo_structured = _load_module(
+        "marimo_structured",
+        str(REPO_ROOT / "notebooks" / "_shared" / "marimo_structured.py"),
     )
-    assert "ExtractCurriculumSyllabus" in marimo_baml.LC6_FUNCTIONS
-    assert "ExtractJuniorCycleCurriculum" in marimo_baml.JC_FUNCTIONS
-    assert "GenerateSubjectQuestPack" in marimo_baml.QPACK_FUNCTIONS
+    assert "ExtractCurriculumSyllabus" in marimo_structured.LC6_FUNCTIONS
+    assert "ExtractJuniorCycleCurriculum" in marimo_structured.JC_FUNCTIONS
+    assert "GenerateSubjectQuestPack" in marimo_structured.QPACK_FUNCTIONS
 
 
 def test_cocoindex_query_api() -> None:
-    """Verify the cocoindex_query_api returns closures."""
+    """Verify the `cocoindex_query_api` returns closures."""
     sys.path.insert(0, str(REPO_ROOT))
     cocoindex_query_api = _load_module(
         "cocoindex_query_api",
@@ -122,7 +112,7 @@ def test_cocoindex_query_api() -> None:
 
 
 def test_agent_ui_bridge() -> None:
-    """Verify the agent_ui_bridge helper works."""
+    """Verify the `agent_ui_bridge` helper works."""
     sys.path.insert(0, str(REPO_ROOT / "agents" / "integrations"))
     agent_ui_bridge = _load_module(
         "agent_ui_bridge",
@@ -140,9 +130,15 @@ def test_a2ui_surface_generator() -> None:
     assert (a2ui_pkg / "src" / "components" / "OralStudyPlayer.tsx").is_file()
     assert (a2ui_pkg / "src" / "rescued" / "src" / "ComponentRegistry.tsx").is_file()
     for name in [
-        "Chart", "CurriculumCard", "CurriculumCompare",
-        "DataTable", "LearningOutcome", "ProgressIndicator",
-        "SearchResults", "StatusCard", "TranslationResult",
+        "Chart",
+        "CurriculumCard",
+        "CurriculumCompare",
+        "DataTable",
+        "LearningOutcome",
+        "ProgressIndicator",
+        "SearchResults",
+        "StatusCard",
+        "TranslationResult",
     ]:
         surface_path = a2ui_pkg / "src" / "rescued" / "src" / "components" / f"{name}.tsx"
         assert surface_path.is_file(), f"{surface_path} does not exist"
@@ -152,13 +148,16 @@ def test_a2ui_surface_generator() -> None:
 
 
 def test_lint_gates_pass() -> None:
-    """Verify the 7 lint gates exist and are executable."""
-    import stat
+    """Verify `schemas_src.cli lint` + active ADK/CopilotKit/A2UI/Marimo lint gates exist."""
+    proc = subprocess.run(
+        ["uv", "run", "--no-sync", "python", "-m", "schemas_src.cli", "lint"],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 0, f"schemas_src.cli lint failed: {proc.stdout} {proc.stderr}"
 
     lint_gates = [
-        "scripts/lint_baml_stub_prompts.py",
-        "scripts/lint_baml_catch_coverage.py",
-        "scripts/lint_cocoindex_baml_coverage.py",
         "scripts/lint_adk_builtin_planner_coverage.py",
         "scripts/lint_copilotkit_pin_version.py",
         "scripts/lint_a2ui_surface_coverage.py",
@@ -172,48 +171,44 @@ def test_lint_gates_pass() -> None:
 
 
 def test_4_stage_plane_consistency() -> None:
-    """Verify the 4-stage plane is consistent across BAML + CocoIndex + ADK + Marimo."""
-    # BAML: 5 stage templates
-    baml_templates = list((REPO_ROOT / "baml_src" / "british_isles" / "_shared").glob("*_template.baml"))
-    assert len(baml_templates) == 5, f"Expected 5 BAML templates, found {len(baml_templates)}"
+    """Verify the 4-stage plane is consistent across schemas_src + CocoIndex + ADK + Marimo."""
+    from schemas_src import extractors
 
-    # CocoIndex: 4 stage factories
-    factories = [
-        "4_stage_factory.py",
-        "ireland_lc_factory.py",
-        "bi_factory.py",
-    ]
-    for factory in factories:
-        path = REPO_ROOT / "cocoindex_flows" / "biep_parity" / factory
+    for fn_name in (
+        "ExtractCurriculumSyllabus",
+        "ExtractJuniorCycleCurriculum",
+        "ExtractGCSECurriculumSyllabus",
+        "ExtractALevelCurriculumSyllabus",
+        "GenerateSubjectQuestPack",
+    ):
+        assert fn_name in extractors.EXTRACTORS, f"Missing stage extractor: {fn_name}"
+
+    for factory in ("four_stage_factory.py", "_factory.py"):
+        path = REPO_ROOT / "cocoindex_flows" / "curriculum" / factory
         assert path.exists(), f"Missing CocoIndex factory: {factory}"
 
-    # ADK: 4 stage agents
-    stage_agents = ["lc_subject_agent", "jc_subject_agent", "alevel_subject_agent", "gcse_subject_agent"]
-    for agent_file in stage_agents:
+    for agent_file in ("lc_subject_agent", "jc_subject_agent", "alevel_subject_agent", "gcse_subject_agent"):
         path = REPO_ROOT / "agents" / "adk" / f"{agent_file}.py"
         assert path.exists(), f"Missing ADK stage agent: {agent_file}"
 
-    # Marimo: 4 stage dashboards
-    dashboards = [
+    for dashboard in (
         "19_ireland_pipeline_dashboard.py",
         "19_junior_cycle_pipeline_dashboard.py",
         "20_england_alevel_pipeline_dashboard.py",
         "20_england_gcse_pipeline_dashboard.py",
-    ]
-    for dashboard in dashboards:
+    ):
         path = REPO_ROOT / "notebooks" / dashboard
         assert path.exists(), f"Missing Marimo dashboard: {dashboard}"
 
 
 def test_pep723_template_canonical() -> None:
-    """Verify the _pep723_template.py is canonical."""
+    """Verify the `_pep723_template.py` is canonical."""
     sys.path.insert(0, str(REPO_ROOT))
     template = _load_module(
         "_pep723_template",
         str(REPO_ROOT / "notebooks" / "_shared" / "_pep723_template.py"),
     )
     deps = template.CANONICAL_DEPENDENCIES
-    # 9 canonical deps
     assert len(deps) == 9
     assert "marimo>=0.14.10" in deps
     assert "ibis-framework[duckdb]>=9.0" in deps
@@ -227,194 +222,130 @@ def test_pep723_template_canonical() -> None:
 
 
 def test_lc_process_fn_delegates() -> None:
-    """Verify _build_lc_process_fn delegates to lc_extract_chunk via @baml_extraction_flow."""
-    import sys
+    """Verify `_build_lc_process_fn` delegates to `lc_extract_chunk` via `@structured_extraction_flow`."""
     sys.path.insert(0, str(REPO_ROOT))
-    baml_cocoindex = _load_module(
-        "baml_cocoindex_integration",
-        str(REPO_ROOT / "cocoindex_flows" / "biep_parity" / "baml_cocoindex_integration.py"),
-    )
-    factory_src = (REPO_ROOT / "cocoindex_flows" / "biep_parity" / "4_stage_factory.py").read_text()
-    # The factory must expose _build_lc_process_fn
+    bridge = importlib.import_module("cocoindex_flows.curriculum.structured_extraction_bridge")
+    factory_src = (REPO_ROOT / "cocoindex_flows" / "curriculum" / "four_stage_factory.py").read_text()
     assert "_build_lc_process_fn" in factory_src
     assert "from . import four_stage_extraction" in factory_src
-    # The factory must declare the LC subject config
     assert "BIEPLeavingCycleSubjectConfig" in factory_src
     assert "LC_SUBJECT_CONFIG" in factory_src
-    # The factory must reference the lc_extract_chunk delegate
     assert "lc_extract_chunk" in factory_src
-    # The BAML helper decorator supports the LC stage
-    @baml_cocoindex.baml_extraction_flow("ExtractCurriculumSyllabus", stage="lc")
+
+    @bridge.structured_extraction_flow("ExtractCurriculumSyllabus", stage="lc")
     def lc_flow(chunk_text: str, subject: str) -> str:
         return f"lc({chunk_text}, {subject})"
-    assert hasattr(lc_flow, "_baml_function_name")
-    assert lc_flow._baml_function_name == "ExtractCurriculumSyllabus"
+
+    assert hasattr(lc_flow, "_structured_function_name")
+    assert lc_flow._structured_function_name == "ExtractCurriculumSyllabus"
 
 
 def test_gcse_process_fn_delegates() -> None:
-    """Verify _build_gcse_process_fn delegates to gcse_extract_chunk via @baml_extraction_flow."""
-    import sys
+    """Verify `_build_gcse_process_fn` delegates to `gcse_extract_chunk` via `@structured_extraction_flow`."""
     sys.path.insert(0, str(REPO_ROOT))
-    baml_cocoindex = _load_module(
-        "baml_cocoindex_integration",
-        str(REPO_ROOT / "cocoindex_flows" / "biep_parity" / "baml_cocoindex_integration.py"),
-    )
-    factory_src = (REPO_ROOT / "cocoindex_flows" / "biep_parity" / "4_stage_factory.py").read_text()
-    # The factory must expose _build_gcse_process_fn
+    bridge = importlib.import_module("cocoindex_flows.curriculum.structured_extraction_bridge")
+    factory_src = (REPO_ROOT / "cocoindex_flows" / "curriculum" / "four_stage_factory.py").read_text()
     assert "_build_gcse_process_fn" in factory_src
-    # The factory must reference the gcse_extract_chunk delegate
     assert "gcse_extract_chunk" in factory_src
-    # The BAML helper decorator supports the GCSE stage
-    @baml_cocoindex.baml_extraction_flow("ExtractGCSECurriculumSyllabus", stage="gcse")
+
+    @bridge.structured_extraction_flow("ExtractGCSECurriculumSyllabus", stage="gcse")
     def gcse_flow(chunk_text: str, subject: str, board: str) -> str:
         return f"gcse({chunk_text}, {subject}, {board})"
-    assert hasattr(gcse_flow, "_baml_function_name")
-    assert gcse_flow._baml_function_name == "ExtractGCSECurriculumSyllabus"
-    assert gcse_flow._baml_stage == "gcse"
+
+    assert hasattr(gcse_flow, "_structured_function_name")
+    assert gcse_flow._structured_function_name == "ExtractGCSECurriculumSyllabus"
+    assert gcse_flow._structured_stage == "gcse"
 
 
 def test_alevel_process_fn_delegates() -> None:
-    """Verify _build_a_level_process_fn delegates to alevel_extract_chunk via @baml_extraction_flow."""
-    import sys
+    """Verify `_build_a_level_process_fn` delegates to `alevel_extract_chunk` via `@structured_extraction_flow`."""
     sys.path.insert(0, str(REPO_ROOT))
-    baml_cocoindex = _load_module(
-        "baml_cocoindex_integration",
-        str(REPO_ROOT / "cocoindex_flows" / "biep_parity" / "baml_cocoindex_integration.py"),
-    )
-    factory_src = (REPO_ROOT / "cocoindex_flows" / "biep_parity" / "4_stage_factory.py").read_text()
-    # The factory must expose _build_a_level_process_fn
+    bridge = importlib.import_module("cocoindex_flows.curriculum.structured_extraction_bridge")
+    factory_src = (REPO_ROOT / "cocoindex_flows" / "curriculum" / "four_stage_factory.py").read_text()
     assert "_build_a_level_process_fn" in factory_src
-    # The factory must reference the alevel_extract_chunk delegate
     assert "alevel_extract_chunk" in factory_src
-    # The BAML helper decorator supports the A-Level stage
-    @baml_cocoindex.baml_extraction_flow("ExtractALevelCurriculumSyllabus", stage="alevel")
+
+    @bridge.structured_extraction_flow("ExtractALevelCurriculumSyllabus", stage="alevel")
     def alevel_flow(chunk_text: str, subject: str, exam_board: str) -> str:
         return f"alevel({chunk_text}, {subject}, {exam_board})"
-    assert hasattr(alevel_flow, "_baml_function_name")
-    assert alevel_flow._baml_function_name == "ExtractALevelCurriculumSyllabus"
-    assert alevel_flow._baml_stage == "alevel"
 
-
-# ============================================================================
-# The 5 Mega-3c end-to-end tests (added by the 2026-11-25 change,
-# Phase 5 verification):
-# - test_4_stage_extraction_metrics: verify the 4_stage_extraction exposes
-#   metrics via the baml_runtime_integration module
-# - test_baml_cocoindex_runtime_integration: verify the runtime
-#   integration module
-# - test_marimo_integration_runtime: verify the marimo integration
-#   runtime module
-# - test_agent_registry_runtime: verify the agent registry runtime
-#   module
-# - test_4_stage_plane_end_to_end: an end-to-end test that exercises the
-#   entire 4-stage plane (BAML → CocoIndex → ADK → CopilotKit → Marimo)
-# ============================================================================
+    assert hasattr(alevel_flow, "_structured_function_name")
+    assert alevel_flow._structured_function_name == "ExtractALevelCurriculumSyllabus"
+    assert alevel_flow._structured_stage == "alevel"
 
 
 def test_4_stage_extraction_metrics() -> None:
-    """Verify the 4_stage_extraction module exposes metrics via baml_runtime_integration."""
+    """Verify `structured_extraction_bridge` exposes 4-stage runtime metrics."""
     sys.path.insert(0, str(REPO_ROOT))
-    baml_runtime = _load_module(
-        "baml_runtime_integration",
-        str(REPO_ROOT / "cocoindex_flows" / "biep_parity" / "baml_runtime_integration.py"),
-    )
+    bridge = importlib.import_module("cocoindex_flows.curriculum.structured_extraction_bridge")
+    bridge.reset_extraction_metrics()
 
-    # Reset metrics for a clean state
-    baml_runtime.reset_extraction_metrics()
-
-    # The 4 stage metrics must exist (lc, jc, alevel, gcse)
-    metrics = baml_runtime.get_extraction_metrics()
+    metrics = bridge.get_extraction_metrics()
     for stage in ("lc", "jc", "alevel", "gcse"):
         assert stage in metrics
         assert "call_count" in metrics[stage]
         assert "total_latency_ms" in metrics[stage]
         assert "avg_latency_ms" in metrics[stage]
 
-    # The 3 stage-specific helpers
-    assert callable(baml_runtime.get_search_closure_for_stage)
-    assert callable(baml_runtime.run_stage_extraction)
-    assert callable(baml_runtime.get_extraction_metrics)
-    assert callable(baml_runtime.reset_extraction_metrics)
-
-    # run_stage_extraction is async (coroutine function)
-    import inspect
-    assert inspect.iscoroutinefunction(baml_runtime.run_stage_extraction)
+    assert callable(bridge.get_search_closure_for_stage)
+    assert callable(bridge.run_stage_extraction)
+    assert callable(bridge.get_extraction_metrics)
+    assert callable(bridge.reset_extraction_metrics)
+    assert inspect.iscoroutinefunction(bridge.run_stage_extraction)
 
 
-def test_baml_cocoindex_runtime_integration() -> None:
-    """Verify the baml_runtime_integration module is importable + the 3 helpers work."""
+def test_structured_cocoindex_runtime_integration() -> None:
+    """Verify `structured_extraction_bridge` helpers return search closures and metrics."""
     sys.path.insert(0, str(REPO_ROOT))
-    baml_runtime = _load_module(
-        "baml_runtime_integration",
-        str(REPO_ROOT / "cocoindex_flows" / "biep_parity" / "baml_runtime_integration.py"),
-    )
+    bridge = importlib.import_module("cocoindex_flows.curriculum.structured_extraction_bridge")
 
-    # The 3 canonical helpers must exist
-    assert hasattr(baml_runtime, "get_search_closure_for_stage")
-    assert hasattr(baml_runtime, "run_stage_extraction")
-    assert hasattr(baml_runtime, "get_extraction_metrics")
-
-    # get_search_closure_for_stage must return a callable (or None)
-    search_lc_math = baml_runtime.get_search_closure_for_stage("lc", "mathematics")
-    search_jc_eng = baml_runtime.get_search_closure_for_stage("jc", "english")
-    # Either returns a callable (lancedb present) or None (lancedb absent)
+    search_lc_math = bridge.get_search_closure_for_stage("lc", "mathematics")
+    search_jc_eng = bridge.get_search_closure_for_stage("jc", "english")
     if search_lc_math is not None:
         assert callable(search_lc_math)
     if search_jc_eng is not None:
         assert callable(search_jc_eng)
 
-    # get_extraction_metrics must return a dict
-    metrics = baml_runtime.get_extraction_metrics()
+    metrics = bridge.get_extraction_metrics()
     assert isinstance(metrics, dict)
 
 
 def test_marimo_integration_runtime() -> None:
-    """Verify the marimo_integration_runtime module is importable + the 3 helpers work."""
+    """Verify the `marimo_integration_runtime` module is importable + the 3 helpers work."""
     sys.path.insert(0, str(REPO_ROOT))
     marimo_runtime = _load_module(
         "marimo_integration_runtime",
         str(REPO_ROOT / "notebooks" / "_shared" / "marimo_integration_runtime.py"),
     )
 
-    # The 3 canonical helpers must exist
     assert hasattr(marimo_runtime, "register_marimo_with_all_runtimes")
     assert hasattr(marimo_runtime, "make_biep_dashboard")
-    assert hasattr(marimo_runtime, "make_baml_chat_for_stage")
+    assert hasattr(marimo_runtime, "make_structured_chat_for_stage")
 
-    # register_marimo_with_all_runtimes must return a list
     tools = marimo_runtime.register_marimo_with_all_runtimes()
     assert isinstance(tools, list)
 
-    # make_biep_dashboard must be callable (returns a function/string fallback)
     dashboard = marimo_runtime.make_biep_dashboard(jurisdiction="ireland_lc", milestone="M1")
-    # The dashboard might be a mo.ui.tabs widget, a deferred function,
-    # or an error string — all are valid fallbacks.
     assert dashboard is not None
 
-    # make_baml_chat_for_stage must be callable
-    # It may return None when BAML is not available
-    chat = marimo_runtime.make_baml_chat_for_stage(stage="lc", subject="chemistry")
-    # chat can be a mo.ui.chat widget or None (BAML not available)
+    chat = marimo_runtime.make_structured_chat_for_stage(stage="lc", subject="chemistry")
     assert chat is None or hasattr(chat, "__class__")
 
 
 def test_agent_registry_runtime() -> None:
-    """Verify the agent_registry_runtime module is importable + the 3 helpers work."""
+    """Verify the `agent_registry_runtime` module is importable + the 3 helpers work."""
     sys.path.insert(0, str(REPO_ROOT / "agents" / "integrations"))
     agent_runtime = _load_module(
         "agent_registry_runtime",
         str(REPO_ROOT / "agents" / "integrations" / "agent_registry_runtime.py"),
     )
 
-    # The 3 canonical helpers must exist
     assert hasattr(agent_runtime, "register_all_agents_with_copilotkit")
     assert hasattr(agent_runtime, "collect_all_agui_events")
     assert hasattr(agent_runtime, "build_copilotkit_runtime_config")
 
-    # collect_all_agui_events must return a list of event dicts
     events = agent_runtime.collect_all_agui_events()
     assert isinstance(events, list)
-    # Each event must have the canonical keys
     for event in events:
         assert "type" in event
         assert "name" in event
@@ -422,8 +353,6 @@ def test_agent_registry_runtime() -> None:
         assert "model" in event
         assert "tools" in event
 
-    # build_copilotkit_runtime_config must return a dict with agents,
-    # tools, metadata
     config = agent_runtime.build_copilotkit_runtime_config()
     assert isinstance(config, dict)
     assert "agents" in config
@@ -434,23 +363,15 @@ def test_agent_registry_runtime() -> None:
 
 @pytest.mark.asyncio
 async def test_4_stage_plane_end_to_end() -> None:
-    """End-to-end test that exercises the entire 4-stage plane.
-
-    Verifies: BAML → CocoIndex → ADK → CopilotKit → Marimo.
-    """
+    """End-to-end test that exercises Pydantic v2 → CocoIndex → ADK → CopilotKit → Marimo."""
     sys.path.insert(0, str(REPO_ROOT))
     sys.path.insert(0, str(REPO_ROOT / "agents" / "integrations"))
 
-    # 1. BAML: load 4_stage_extraction
-    extraction = _load_module(
-        "4_stage_extraction",
-        str(REPO_ROOT / "cocoindex_flows" / "biep_parity" / "4_stage_extraction.py"),
-    )
+    extraction = importlib.import_module("cocoindex_flows.curriculum.four_stage_extraction")
     assert len(extraction.STAGE_EXTRACTORS) == 4
     for stage in ("lc", "jc", "alevel", "gcse"):
         assert stage in extraction.STAGE_EXTRACTORS
 
-    # 2. CocoIndex: load cocoindex_query_api
     query_api = _load_module(
         "cocoindex_query_api",
         str(REPO_ROOT / "cocoindex_flows" / "_shared" / "cocoindex_query_api.py"),
@@ -458,20 +379,16 @@ async def test_4_stage_plane_end_to_end() -> None:
     search = query_api.get_search("ireland_lc_mathematics_embedding")
     assert callable(search)
 
-    # 3. ADK: load agent_registry (via package context)
-    # Use direct import via the package — avoid the spec loader
     try:
         from agents.adk.agent_registry import AGENT_REGISTRY
-        # The 4 stage agents must be in the registry
+
         for stage_name in ("lc_subject_agent", "jc_subject_agent", "alevel_subject_agent", "gcse_subject_agent"):
             assert stage_name in AGENT_REGISTRY
     except ImportError:
-        # If ADK import fails, just verify the file source has the 4 stages
         registry_src = (REPO_ROOT / "agents" / "adk" / "agent_registry.py").read_text()
         for stage_name in ("lc_subject_agent", "jc_subject_agent", "alevel_subject_agent", "gcse_subject_agent"):
             assert stage_name in registry_src
 
-    # 4. CopilotKit: load agent_ui_bridge
     bridge = _load_module(
         "agent_ui_bridge",
         str(REPO_ROOT / "agents" / "integrations" / "agent_ui_bridge.py"),
@@ -480,17 +397,14 @@ async def test_4_stage_plane_end_to_end() -> None:
     assert callable(bridge.register_adk_agent)
     assert callable(bridge.emit_agui_registration_event)
 
-    # 5. Marimo: load marimo_baml + marimo_to_copilotkit
-    marimo_baml = _load_module(
-        "marimo_baml",
-        str(REPO_ROOT / "notebooks" / "_shared" / "marimo_baml.py"),
+    marimo_structured = _load_module(
+        "marimo_structured",
+        str(REPO_ROOT / "notebooks" / "_shared" / "marimo_structured.py"),
     )
-    assert len(marimo_baml.LC6_FUNCTIONS) == 5
+    assert len(marimo_structured.LC6_FUNCTIONS) == 5
 
     m2c = _load_module(
         "marimo_to_copilotkit",
         str(REPO_ROOT / "notebooks" / "_shared" / "marimo_to_copilotkit.py"),
     )
     assert len(m2c.CANONICAL_NOTEBOOKS) == 10
-
-    # The 5-plane integration is verified ✓

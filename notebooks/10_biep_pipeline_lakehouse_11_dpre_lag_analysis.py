@@ -7,7 +7,7 @@ extended. Reads from the dbt `ocr_confidence_by_model` model in
 deterministic synthetic dataset when the model is not available.
 
 Computes: per-OCR-model materialization lag (seconds) over a rolling
-window, plus a correlation heatmap of BAML extraction confidence
+window, plus a correlation heatmap of Pydantic v2 + HF Transformers extraction confidence
 vs OCR word error rate (WER).
 
 See also:
@@ -53,7 +53,7 @@ def _intro(mo):
 
         Time-series of `DynamicPartitionsDefinition` materialization lags
         across the 10 OCR models registered in `meaisinfhoghlaim/ocr/`.
-        Plus a correlation heatmap of BAML extraction confidence vs
+        Plus a correlation heatmap of Pydantic v2 + HF Transformers extraction confidence vs
         OCR word error rate (WER). Data source: the dbt
         `ocr_confidence_by_model` model in `cianfhoghlaim/dbt_project/`.
         """
@@ -143,7 +143,7 @@ def _lag_chart(alt, df, window_days):
 
 @app.cell
 def _corr_query(con, pd):
-    """BAML confidence vs OCR WER per (model, document).
+    """Pydantic v2 confidence vs OCR WER per (model, document).
 
     Real query: reads from the dbt `ocr_confidence_by_model` model
     (one row per (model, document)). Falls back to synthetic
@@ -156,7 +156,7 @@ def _corr_query(con, pd):
             SELECT
                 ocr_model,
                 document_id,
-                baml_confidence,
+                structured_confidence,
                 ocr_wer
             FROM cianfhoghlaim_dbt.ocr_confidence_by_model
             """
@@ -178,7 +178,7 @@ def _corr_query(con, pd):
                     {
                         "ocr_model": _cm,
                         "document_id": f"doc-{_corr_rng.randint(0, 9999)}",
-                        "baml_confidence": _confidence,
+                        "structured_confidence": _confidence,
                         "ocr_wer": _wer,
                     }
                 )
@@ -193,10 +193,10 @@ def _corr_chart(alt, df_corr):
         .mark_point(opacity=0.5)
         .encode(
             x=alt.X("ocr_wer:Q", title="OCR WER"),
-            y=alt.Y("baml_confidence:Q", title="BAML extraction confidence"),
+            y=alt.Y("structured_confidence:Q", title="Pydantic v2 + HF Transformers extraction confidence"),
             color=alt.Color("ocr_model:N"),
         )
-        .properties(title="BAML confidence vs OCR WER", height=300)
+        .properties(title="Pydantic v2 confidence vs OCR WER", height=300)
     )
     chart_corr
     return (chart_corr,)
@@ -212,7 +212,7 @@ def _synthetic_warning(mo, lag_is_synthetic, corr_is_synthetic):
         if lag_is_synthetic:
             _which.append("materialization-lag")
         if corr_is_synthetic:
-            _which.append("BAML-confidence-vs-WER")
+            _which.append("Pydantic v2-confidence-vs-WER")
         mo.md(
             f"> ⚠️ **Synthetic data**: the real `cianfhoghlaim."
             f"ocr_materialization_lags` / `cianfhoghlaim_dbt."
@@ -227,7 +227,7 @@ if __name__ == "__main__":
     app.run()
 
 # ────────────────────────────────────────────────────────────────────────────
-# P3 — LLM-assisted analysis tab (the "Ask BAML" tab)
+# P3 — LLM-assisted analysis tab (the "Ask Pydantic v2" tab)
 # ────────────────────────────────────────────────────────────────────────────
 
 def _llm_tab():
@@ -241,7 +241,7 @@ def _llm_tab():
     import marimo as mo
 
     return mo.vstack([
-        mo.md("## 🤖 Ask BAML (via litellm → minimax-m3)"),
+        mo.md("## 🤖 Ask Pydantic v2 (via litellm → minimax-m3)"),
         llm_chat_with_prompts(
             system_message=(
                 "You are the BIEP v3 lakehouse explorer assistant. You help "

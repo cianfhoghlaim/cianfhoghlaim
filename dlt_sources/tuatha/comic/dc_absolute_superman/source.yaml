@@ -6,7 +6,7 @@ source:
   firecrawl_plan: n/a
   vlm_primary: gemma-4-26B-A4B
   vlm_secondary: gemma-4-12B
-  baml_functions:
+  structured_functions:
     - ExtractComicParticle
     - MapToAnamParticle
   lance_table: cianfhoghlaim.tuatha.comic.particles

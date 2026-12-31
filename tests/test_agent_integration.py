@@ -1,26 +1,26 @@
 """Comprehensive agent integration tests for the 12 + 4-stage agent fleet.
 
 Per the 2026-11-25-mega-3c-marimo-and-integration-v1 change (Phase 5):
-the cross-package integration surface (BAML ↔ CocoIndex ↔ Marimo ↔
+the cross-package integration surface (Pydantic v2 ↔ CocoIndex ↔ Marimo ↔
 ADK ↔ CopilotKit) is verified by 14 comprehensive tests:
 
  1.  test_agent_registry_has_4_stage_agents
  2.  test_agent_registry_has_11_baseline_agents
  3.  test_agent_wiring_namedtuple_fields
- 4.  test_stage_agents_have_baml_tools
+ 4.  test_stage_agents_have_structured_tools
  5.  test_agent_ui_bridge_make_planner_agent
  6.  test_agent_ui_bridge_register_adk_agent
  7.  test_agent_ui_bridge_emit_agui_registration_event
  8.  test_cocoindex_query_api_biep_apps
  9.  test_cocoindex_query_api_get_search
-10.  test_marimo_baml_lc6_functions
-11.  test_marimo_baml_jc_functions
-12.  test_marimo_baml_qpack_functions
+10.  test_marimo_structured_lc6_functions
+11.  test_marimo_structured_jc_functions
+12.  test_marimo_structured_qpack_functions
 13.  test_marimo_to_copilotkit_canonical_notebooks
 14.  test_marimo_to_copilotkit_discover_public_functions
 
 Each test uses `importlib.util.spec_from_file_location` + `try/except`
-to be resilient to missing optional dependencies (BAML, adk, ag-ui-adk,
+to be resilient to missing optional dependencies (schemas_src, adk, ag-ui-adk,
 lancedb, marimo).
 """
 from __future__ import annotations
@@ -86,11 +86,11 @@ def _load_cocoindex_query_api() -> Any:
     return _load_module("cocoindex_query_api", path)
 
 
-def _load_marimo_baml() -> Any:
-    """Load notebooks/_shared/marimo_baml.py."""
+def _load_marimo_structured() -> Any:
+    """Load notebooks/_shared/marimo_structured.py."""
     sys.path.insert(0, str(REPO_ROOT))
-    path = REPO_ROOT / "notebooks" / "_shared" / "marimo_baml.py"
-    return _load_module("marimo_baml", path)
+    path = REPO_ROOT / "notebooks" / "_shared" / "marimo_structured.py"
+    return _load_module("marimo_structured", path)
 
 
 def _load_marimo_to_copilotkit() -> Any:
@@ -109,7 +109,7 @@ def test_agent_registry_has_4_stage_agents() -> None:
     """Verify the 4 stage agents (lc, jc, alevel, gcse) are in AGENT_REGISTRY.
 
     The 4-stage plane architecture (per the 2026-08-18-mega-3-roadmap-v1
-    + 2026-08-26-mega-3a-baml-and-adk-v1 changes) requires that the
+    + structured-output and ADK changes) requires that the
     AGENT_REGISTRY exposes 4 canonical stage agents with the correct
     stage metadata.
     """
@@ -190,16 +190,16 @@ def test_agent_wiring_namedtuple_fields() -> None:
 
 
 # ============================================================================
-# Test 4: 4 stage agents have BAML tools
+# Test 4: 4 stage agents have structured tools
 # ============================================================================
 
 
-def test_stage_agents_have_baml_tools() -> None:
-    """Verify the 4 stage agents each have ≥ 1 BAMLFunctionTool-wrapped tool.
+def test_stage_agents_have_structured_tools() -> None:
+    """Verify the 4 stage agents each have ≥ 1 StructuredFunctionTool-wrapped tool.
 
     Each stage agent is built via `make_litellm_agent(tools=...)` where
-    the tools are wrapped via `BAMLFunctionTool(fn)` for each canonical
-    BAML function in the stage's template.
+    the tools are wrapped via `StructuredFunctionTool(fn)` for each canonical
+    structured extractor in the stage.
     """
     try:
         registry_module = _load_agent_registry()
@@ -379,18 +379,18 @@ def test_cocoindex_query_api_get_search() -> None:
 
 
 # ============================================================================
-# Test 10: marimo_baml.LC6_FUNCTIONS
+# Test 10: marimo_structured.LC6_FUNCTIONS
 # ============================================================================
 
 
-def test_marimo_baml_lc6_functions() -> None:
+def test_marimo_structured_lc6_functions() -> None:
     """Verify LC6_FUNCTIONS has 5 functions (the canonical lc6 extraction set)."""
     try:
-        marimo_baml = _load_marimo_baml()
+        marimo_structured = _load_marimo_structured()
     except Exception as e:
-        pytest.skip(f"marimo_baml could not be loaded: {e}")
+        pytest.skip(f"marimo_structured could not be loaded: {e}")
 
-    LC6_FUNCTIONS = marimo_baml.LC6_FUNCTIONS
+    LC6_FUNCTIONS = marimo_structured.LC6_FUNCTIONS
     assert len(LC6_FUNCTIONS) == 5, f"Expected 5 LC6 functions, got {len(LC6_FUNCTIONS)}"
 
     # The 5 canonical LC6 extraction functions
@@ -404,18 +404,18 @@ def test_marimo_baml_lc6_functions() -> None:
 
 
 # ============================================================================
-# Test 11: marimo_baml.JC_FUNCTIONS
+# Test 11: marimo_structured.JC_FUNCTIONS
 # ============================================================================
 
 
-def test_marimo_baml_jc_functions() -> None:
+def test_marimo_structured_jc_functions() -> None:
     """Verify JC_FUNCTIONS has 4 functions (the canonical JC extraction set)."""
     try:
-        marimo_baml = _load_marimo_baml()
+        marimo_structured = _load_marimo_structured()
     except Exception as e:
-        pytest.skip(f"marimo_baml could not be loaded: {e}")
+        pytest.skip(f"marimo_structured could not be loaded: {e}")
 
-    JC_FUNCTIONS = marimo_baml.JC_FUNCTIONS
+    JC_FUNCTIONS = marimo_structured.JC_FUNCTIONS
     assert len(JC_FUNCTIONS) == 4, f"Expected 4 JC functions, got {len(JC_FUNCTIONS)}"
 
     # The 4 canonical JC extraction functions
@@ -428,18 +428,18 @@ def test_marimo_baml_jc_functions() -> None:
 
 
 # ============================================================================
-# Test 12: marimo_baml.QPACK_FUNCTIONS
+# Test 12: marimo_structured.QPACK_FUNCTIONS
 # ============================================================================
 
 
-def test_marimo_baml_qpack_functions() -> None:
+def test_marimo_structured_qpack_functions() -> None:
     """Verify QPACK_FUNCTIONS has 3 functions (the cross-stage qpack set)."""
     try:
-        marimo_baml = _load_marimo_baml()
+        marimo_structured = _load_marimo_structured()
     except Exception as e:
-        pytest.skip(f"marimo_baml could not be loaded: {e}")
+        pytest.skip(f"marimo_structured could not be loaded: {e}")
 
-    QPACK_FUNCTIONS = marimo_baml.QPACK_FUNCTIONS
+    QPACK_FUNCTIONS = marimo_structured.QPACK_FUNCTIONS
     assert len(QPACK_FUNCTIONS) == 3, f"Expected 3 qpack functions, got {len(QPACK_FUNCTIONS)}"
 
     # The 3 canonical qpack functions

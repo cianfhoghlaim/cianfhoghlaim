@@ -16,8 +16,6 @@
       "!**/build",
       "!**/.output",
       "!**/.vinxi",
-      "!**/baml_client",
-      "!**/baml_client_ts",
       "!**/stedding",
       "!**/_dormant_international",
       "!**/downloads",

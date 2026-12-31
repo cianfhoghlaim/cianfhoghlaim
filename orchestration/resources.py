@@ -161,7 +161,7 @@ class IcebergCatalogResource(ConfigurableResource):
     Use `get_catalog()` to load the catalog and `get_table(namespace, table)`
     to load a specific Iceberg table.
 
-    Re-gen: cd cianfhoghlaim && uv run baml-cli generate
+    Re-gen: cd cianfhoghlaim && uv run python -m schemas_src.cli lint
     Per the 2026-08-13-biep-v3-systematic-download-ireland-england-v1 change.
     """
 
@@ -799,19 +799,19 @@ class UnslothTrainingResource(ConfigurableResource):
 # ============================================================================
 
 
-class BAMLGenerationResource(ConfigurableResource):
-    """BAML type-safe LLM extraction."""
+class StructuredGenerationResource(ConfigurableResource):
+    """Pydantic v2 type-safe LLM extraction."""
 
-    cache_dir: str = "~/.cache/baml_schemas"
+    cache_dir: str = "~/.cache/structured_schemas"
 
     def get_pipeline(self):
         try:
-            from agents.services.baml_pipeline import EnhancedBAMLExtractionPipeline
+            from agents.services.structured_extraction_pipeline import EnhancedStructuredExtractionPipeline
 
-            return EnhancedBAMLExtractionPipeline()
+            return EnhancedStructuredExtractionPipeline()
         except ImportError:
             return _LazyServiceConfig(
-                kind="baml_generation",
+                kind="structured_generation",
                 params={"cache_dir": self.cache_dir},
             )
 
@@ -919,7 +919,7 @@ class LiteLLMResource(ConfigurableResource):
     Google AI Ultra Gemini 4 (Carbon / Neon / Hydrogen) -> Vertex AI Gemini ->
     local Unsloth Studio Gemma 4 (26B-A4B MoE & E4B Vision on :8888), plus local image gen (InvokeAI).
 
-    All Dagster assets and BAML extractions should call through this
+    All Dagster assets and Pydantic v2 extractions should call through this
     resource rather than hitting any provider directly. That way:
       - Failover chains are honoured automatically.
       - Langfuse traces the full lineage per request.
@@ -1020,7 +1020,7 @@ ocr_registry_resource = OCRModelRegistry()
 gaelic_metrics_resource = GaelicMetricsResource()
 unsloth_training_resource = UnslothTrainingResource()
 
-baml_generation_resource = BAMLGenerationResource()
+structured_generation_resource = StructuredGenerationResource()
 image_generation_resource = ImageGenerationResource()
 translation_resource = TranslationResource()
 terminology_resource = TerminologyResource()
@@ -1131,7 +1131,7 @@ all_resources = {
     "gaelic_metrics": gaelic_metrics_resource,
     "unsloth_training": unsloth_training_resource,
     # Generation
-    "baml_gen": baml_generation_resource,
+    "structured_gen": structured_generation_resource,
     "image_gen": image_generation_resource,
     "translation": translation_resource,
     "terminology": terminology_resource,

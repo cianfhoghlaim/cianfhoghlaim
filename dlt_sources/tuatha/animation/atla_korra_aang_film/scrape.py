@@ -142,7 +142,7 @@ def _live_llm_enabled() -> bool:
 def avatar_frame_descriptors(
     frames: list[dict[str, Any]] | None = None,
 ) -> Iterator[dict[str, Any]]:
-    """Yield longitudinal ATLA + Korra progression descriptors via `from baml_client import b`."""
+    """Yield longitudinal ATLA + Korra progression descriptors via `from schemas_src import extractors as b`."""
     resolved_frames = _V1_FRAMES if frames is None else frames
     firecrawl_key_present = bool(os.environ.get("FIRECRAWL_API_KEY"))
     work_title = "Avatar: The Last Airbender + The Legend of Korra continuity"
@@ -154,7 +154,7 @@ def avatar_frame_descriptors(
         record: dict[str, Any] | None = None
         if _live_llm_enabled() and frame.get("local_image") is not None:
             try:
-                from baml_client import b
+                from schemas_src import extractors as b
 
                 descriptor = b.ExtractAnimationDescriptor(
                     image=frame["local_image"],

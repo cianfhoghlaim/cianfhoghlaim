@@ -22,7 +22,7 @@ which reads from the `oideachais.senior_cycle` Cognee dataset and the
    German, Spanish), how does the aural/oral weighting break down?
 7. **CAO points table**: The full H1-H8 / O1-O8 + H6+25 bonus table as a
    reference panel.
-8. **Bilingual extraction coverage**: What percentage of BAML extractions
+8. **Bilingual extraction coverage**: What percentage of Pydantic v2 + HF Transformers extractions
    have both `*_en` and `*_ga` fields populated?
 
 ## Data Sources
@@ -30,7 +30,7 @@ which reads from the `oideachais.senior_cycle` Cognee dataset and the
 - **LanceDB**: `senior_cycle_knowledge_graph` table (BAAI/bge-m3 embeddings)
 - **Cognee**: `oideachais.senior_cycle` dataset
 - **DLT**: `senior_cycle_with_lazy_extract` source
-- **BAML**: `baml_src/curriculum_extraction.baml` (extended with
+- **Pydantic v2**: `schemas_src/curriculum_extraction.py` (extended with
   `LeavingCertSubject`, `RubricStyle`, `SubjectRubric`, `LazyExtractExamPaper`)
 - **JSON manifest**: `sruth/oideachais/data_platform/subjects/lc_subjects.json`
 

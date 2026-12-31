@@ -12,7 +12,7 @@
  *
  * Each row renders `(sourceCell, targetCell, targetJurisdiction,
  * confidence)` — the canonical schema from the Change B
- * `ExtractCellEquivalencies` BAML function. When Firestore is
+ * `ExtractCellEquivalencies` Pydantic v2 function. When Firestore is
  * unreachable (offline dev), the panel renders an empty-state hint
  * instead of crashing.
  */

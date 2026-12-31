@@ -8,7 +8,7 @@ from `cianfhoghlaim/leaving_certificate/gaeilge/`. Gaeilge has both EN
 
 See:
     openspec/changes/cianfhoghlaim-educational-mmo-v1/proposal.md (D3)
-    cianfhoghlaim/baml/qpack_gaeilge.baml (the BAML contract)
+    cianfhoghlaim/structured/qpack_gaeilge.py (the Pydantic v2 contract)
 """
 from __future__ import annotations
 
@@ -42,17 +42,17 @@ def _pdf_metadata(path: Path) -> dict[str, Any]:
 @dlt.source(name="gaeilge_lc")
 def gael_source(
     language: str | None = None,
-    use_baml: bool = True,
+    use_structured: bool = True,
 ) -> list[Any]:
     if language and language not in {"en", "ga"}:
         raise ValueError(f"language must be 'en' or 'ga', got {language!r}")
 
     return [
-        _gael_syllabus_resource(language, use_baml),
-        _gael_syllabus_structure_resource(language, use_baml),
-        _gael_past_papers_resource(language, use_baml),
-        _gael_marking_schemes_resource(language, use_baml),
-        _gael_quest_items_resource(use_baml),
+        _gael_syllabus_resource(language, use_structured),
+        _gael_syllabus_structure_resource(language, use_structured),
+        _gael_past_papers_resource(language, use_structured),
+        _gael_marking_schemes_resource(language, use_structured),
+        _gael_quest_items_resource(use_structured),
     ]
 
 
@@ -66,8 +66,8 @@ def _list_pdfs(language: str | None) -> list[Path]:
 
 
 @dlt.resource(name="gael_syllabus", write_disposition="merge", primary_key=["sha256"])
-def _gael_syllabus_resource(language: str | None, use_baml: bool) -> Iterator[dict[str, Any]]:
-    from baml_client import b
+def _gael_syllabus_resource(language: str | None, use_structured: bool) -> Iterator[dict[str, Any]]:
+    from schemas_src import extractors as b
 
     syllabus_pdfs = [
         p for p in _list_pdfs(language)
@@ -75,7 +75,7 @@ def _gael_syllabus_resource(language: str | None, use_baml: bool) -> Iterator[di
     ]
     for pdf in syllabus_pdfs:
         meta = _pdf_metadata(pdf)
-        if not use_baml:
+        if not use_structured:
             yield {**meta, "syllabus": None, "topics_count": 0, "los_count": 0}
             continue
         text = _pdf_to_text(pdf)
@@ -91,8 +91,8 @@ def _gael_syllabus_resource(language: str | None, use_baml: bool) -> Iterator[di
 
 
 @dlt.resource(name="gael_syllabus_structure", write_disposition="merge", primary_key=["sha256"])
-def _gael_syllabus_structure_resource(language: str | None, use_baml: bool) -> Iterator[dict[str, Any]]:
-    from baml_client import b
+def _gael_syllabus_structure_resource(language: str | None, use_structured: bool) -> Iterator[dict[str, Any]]:
+    from schemas_src import extractors as b
 
     syllabus_pdfs = [
         p for p in _list_pdfs(language)
@@ -100,7 +100,7 @@ def _gael_syllabus_structure_resource(language: str | None, use_baml: bool) -> I
     ]
     for pdf in syllabus_pdfs:
         meta = _pdf_metadata(pdf)
-        if not use_baml:
+        if not use_structured:
             yield {**meta, "structure": None, "level_count": 0}
             continue
         text = _pdf_to_text(pdf)
@@ -113,8 +113,8 @@ def _gael_syllabus_structure_resource(language: str | None, use_baml: bool) -> I
 
 
 @dlt.resource(name="gael_past_papers", write_disposition="merge", primary_key=["sha256"])
-def _gael_past_papers_resource(language: str | None, use_baml: bool) -> Iterator[dict[str, Any]]:
-    from baml_client import b
+def _gael_past_papers_resource(language: str | None, use_structured: bool) -> Iterator[dict[str, Any]]:
+    from schemas_src import extractors as b
 
     paper_pdfs = [
         p for p in _list_pdfs(language)
@@ -122,7 +122,7 @@ def _gael_past_papers_resource(language: str | None, use_baml: bool) -> Iterator
     ]
     for pdf in paper_pdfs:
         meta = _pdf_metadata(pdf)
-        if not use_baml:
+        if not use_structured:
             yield {**meta, "paper": None, "items_count": 0}
             continue
         text = _pdf_to_text(pdf)
@@ -131,12 +131,12 @@ def _gael_past_papers_resource(language: str | None, use_baml: bool) -> Iterator
 
 
 @dlt.resource(name="gael_marking_schemes", write_disposition="merge", primary_key=["sha256"])
-def _gael_marking_schemes_resource(language: str | None, use_baml: bool) -> Iterator[dict[str, Any]]:
-    from baml_client import b
+def _gael_marking_schemes_resource(language: str | None, use_structured: bool) -> Iterator[dict[str, Any]]:
+    from schemas_src import extractors as b
 
     for pdf in _list_pdfs(language):
         meta = _pdf_metadata(pdf)
-        if not use_baml:
+        if not use_structured:
             yield {**meta, "marking_scheme": None, "items_count": 0}
             continue
         text = _pdf_to_text(pdf)
@@ -145,8 +145,8 @@ def _gael_marking_schemes_resource(language: str | None, use_baml: bool) -> Iter
 
 
 @dlt.resource(name="gael_quest_items", write_disposition="merge", primary_key=["item_id"])
-def _gael_quest_items_resource(use_baml: bool) -> Iterator[dict[str, Any]]:
-    for row in _gael_past_papers_resource(language=None, use_baml=use_baml):
+def _gael_quest_items_resource(use_structured: bool) -> Iterator[dict[str, Any]]:
+    for row in _gael_past_papers_resource(language=None, use_structured=use_structured):
         paper = row.get("paper")
         if not paper:
             continue

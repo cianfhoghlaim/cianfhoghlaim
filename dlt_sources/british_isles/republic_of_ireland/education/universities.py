@@ -42,7 +42,7 @@ Datasets produced (2 resources):
   tertiary_universities         — one row per (institution_id, language)
   tertiary_university_faculties — one row per (institution_id, faculty_slug)
 
-BAML extraction (per `baml/education/university/university_extraction.baml`):
+Pydantic v2 extraction (per `structured/education/university/university_extraction.py`):
   b.ExtractUniversityInfo(text, institution_id) -> University
 """
 
@@ -234,7 +234,7 @@ def tertiary_universities() -> Iterator[dict[str, Any]]:
     Honors `USE_LOCAL_SCRAPES=true` (default). When the cache is empty
     (Phase 1), the registry is materialized from the canonical
     `UNIVERSITY_INSTITUTIONS` table above so downstream analytics can
-    join immediately. Phase 2 will overwrite / enrich with BAML-extracted
+    join immediately. Phase 2 will overwrite / enrich with Pydantic v2-extracted
     rows from `/stedding/ingest_queue/university/universities/`.
     """
     for inst in UNIVERSITY_INSTITUTIONS:
@@ -254,10 +254,10 @@ def tertiary_universities() -> Iterator[dict[str, Any]]:
             "sector": "ie_university",
             "source_url": inst["home_url"],
             "extracted_at": datetime.now(UTC).isoformat(),
-            "baml_extraction_status": "registry",
+            "structured_extraction_status": "registry",
         }
 
-    # If the cache has richer (BAML-extracted) rows, layer them on top.
+    # If the cache has richer (Pydantic v2-extracted) rows, layer them on top.
     if UNIVERSITY_CACHE_DIR.exists():
         for json_file in sorted(UNIVERSITY_CACHE_DIR.glob("**/*.json")):
             try:
@@ -272,7 +272,7 @@ def tertiary_universities() -> Iterator[dict[str, Any]]:
                     row.setdefault("kind", "university")
                     row.setdefault("stage", "tertiary")
                     row.setdefault("sector", "ie_university")
-                    row.setdefault("baml_extraction_status", "baml")
+                    row.setdefault("structured_extraction_status", "structured")
                     row.setdefault("extracted_at", datetime.now(UTC).isoformat())
                     yield row
             except (OSError, ValueError) as e:

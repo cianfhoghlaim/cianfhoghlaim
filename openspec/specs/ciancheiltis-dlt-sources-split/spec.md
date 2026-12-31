@@ -75,7 +75,7 @@ The CIANCHEILTIS sister repo SHALL be wired into the same 6 cascade contracts as
 
 1. **openspec cascade** — the openspec change `2026-09-25-ciancheiltis-init-v1` is the entry point
 2. **dlt-source cascade** — `pyproject.toml` pins `cianfhoghlaim >=1.0,<2.0`
-3. **schema cascade** — `baml_src/` placeholders for `ExtractTermFrequency` + `ExtractWordAlignment` + `ExtractDialectSummary` + `ExtractPlacenameOrigin`
+3. **schema cascade** — `schemas_src/` placeholders for `ExtractTermFrequency` + `ExtractWordAlignment` + `ExtractDialectSummary` + `ExtractPlacenameOrigin`
 4. **destination cascade** — per-sister `dlt:destination-validate` CI gate
 5. **observability cascade** — `ciancheiltis/observability.py` for Langfuse + MLflow
 6. **knowledge-graph cascade** — 6 per-cluster Cognee twins (`ciancheiltis_dlt_sources` + 5 others)

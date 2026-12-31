@@ -14,7 +14,7 @@ Builds live incremental CocoIndex 1.4 Apps across all 10 Celtic and insular vern
 
 Reads from DuckLake (`clarin_uk.clarin_uk_corpus_metadata`, `cianfhoghlaim.<subnation>_documents`,
 `cianfhoghlaim.vernacular.<slug>`) and `live_walk` local corpus directories, optionally invokes
-the configured BAML `Extract*` function when live LLM extraction is enabled, embeds via
+the configured Pydantic v2 `Extract*` function when live LLM extraction is enabled, embeds via
 `EMBEDDER` (`google/embeddinggemma-2`, 768-d default), and mounts
 `cianfhoghlaim.british_isles.<jurisdiction>.<slug>.chunks` with vector + BM25 FTS indices.
 """
@@ -40,7 +40,7 @@ from .._shared.ducklake_source import read_ducklake_rows, resolve_stedding_dir
 from .._shared.live import COMMON_EXCLUDES, live_walk
 
 try:
-    from baml_client import b  # type: ignore[import-not-found]
+    from schemas_src import extractors as b  # type: ignore[import-not-found]
 except ImportError:  # pragma: no cover
     b = None  # type: ignore[assignment]
 
@@ -52,7 +52,7 @@ class VernacularConfig:
     slug: str
     display_name: str
     language_code: str
-    baml_function: str
+    structured_function: str
     jurisdiction: str
     nation_dir: str
 
@@ -63,7 +63,7 @@ VERNACULAR_CONFIG: list[VernacularConfig] = [
         slug="ni_irish",
         display_name="Northern Ireland Irish-Medium (Gaeloideachas)",
         language_code="ga",
-        baml_function="ExtractNIGaeloideachasCurriculum",
+        structured_function="ExtractNIGaeloideachasCurriculum",
         jurisdiction="NI",
         nation_dir="northern_ireland",
     ),
@@ -71,7 +71,7 @@ VERNACULAR_CONFIG: list[VernacularConfig] = [
         slug="scottish_gaelic",
         display_name="Scottish Gaelic (Gàidhlig)",
         language_code="gd",
-        baml_function="ExtractScotlandGMECurriculum",
+        structured_function="ExtractScotlandGMECurriculum",
         jurisdiction="SCT",
         nation_dir="scotland",
     ),
@@ -79,7 +79,7 @@ VERNACULAR_CONFIG: list[VernacularConfig] = [
         slug="scots",
         display_name="Scots Language (Lallans / Doric)",
         language_code="sco",
-        baml_function="ExtractScotlandScotsLanguageSpec",
+        structured_function="ExtractScotlandScotsLanguageSpec",
         jurisdiction="SCT",
         nation_dir="scotland",
     ),
@@ -87,7 +87,7 @@ VERNACULAR_CONFIG: list[VernacularConfig] = [
         slug="ulster_scots",
         display_name="Ulster-Scots (Ullans)",
         language_code="uls",
-        baml_function="ExtractNIUlsterScotsResource",
+        structured_function="ExtractNIUlsterScotsResource",
         jurisdiction="NI",
         nation_dir="northern_ireland",
     ),
@@ -95,7 +95,7 @@ VERNACULAR_CONFIG: list[VernacularConfig] = [
         slug="welsh",
         display_name="Welsh (Cymraeg)",
         language_code="cy",
-        baml_function="ExtractWalesCfWSpec",
+        structured_function="ExtractWalesCfWSpec",
         jurisdiction="WLS",
         nation_dir="wales",
     ),
@@ -103,7 +103,7 @@ VERNACULAR_CONFIG: list[VernacularConfig] = [
         slug="manx",
         display_name="Manx (Gaelg)",
         language_code="gv",
-        baml_function="ExtractManxSubjectSpec",
+        structured_function="ExtractManxSubjectSpec",
         jurisdiction="IM",
         nation_dir="isle_of_man",
     ),
@@ -111,7 +111,7 @@ VERNACULAR_CONFIG: list[VernacularConfig] = [
         slug="cornish",
         display_name="Cornish (Kernewek)",
         language_code="kw",
-        baml_function="ExtractCornishSubjectSpec",
+        structured_function="ExtractCornishSubjectSpec",
         jurisdiction="ENG",
         nation_dir="england",
     ),
@@ -119,7 +119,7 @@ VERNACULAR_CONFIG: list[VernacularConfig] = [
         slug="jersey_french",
         display_name="Jèrriais",
         language_code="nrf",
-        baml_function="ExtractJerseyFrenchSubjectSpec",
+        structured_function="ExtractJerseyFrenchSubjectSpec",
         jurisdiction="JE",
         nation_dir="jersey",
     ),
@@ -127,7 +127,7 @@ VERNACULAR_CONFIG: list[VernacularConfig] = [
         slug="guernsey_french",
         display_name="Guernésiais",
         language_code="nrf",
-        baml_function="ExtractGuernseyFrenchSubjectSpec",
+        structured_function="ExtractGuernseyFrenchSubjectSpec",
         jurisdiction="GG",
         nation_dir="guernsey",
     ),
@@ -137,7 +137,7 @@ BRETON_CONFIG = VernacularConfig(
     slug="breton",
     display_name="Breton (Brezhoneg)",
     language_code="br",
-    baml_function="ExtractBretonSubjectSpec",
+    structured_function="ExtractBretonSubjectSpec",
     jurisdiction="BR",
     nation_dir="breton",
 )
@@ -170,14 +170,14 @@ def _resolve_vernacular_source_dir(vernacular: VernacularConfig) -> pathlib.Path
     return repo_root / "downloads" / "british_isles" / vernacular.nation_dir
 
 
-def _infer_metadata_from_baml_or_path(
+def _infer_metadata_from_structured_or_path(
     vernacular: VernacularConfig,
     chunk_text: str,
     source_url: str,
 ) -> tuple[str, str]:
-    """Infer `(subject_slug, stage)` from optional live BAML call or deterministic path cues."""
-    if os.getenv("CIANFHOGHLAIM_ENABLE_LIVE_BAML_IN_COCOINDEX") == "1" and b is not None:
-        fn = getattr(b, vernacular.baml_function, None)
+    """Infer `(subject_slug, stage)` from optional live Pydantic v2 call or deterministic path cues."""
+    if os.getenv("CIANFHOGHLAIM_ENABLE_LIVE_EXTRACTION_IN_COCOINDEX") == "1" and b is not None:
+        fn = getattr(b, vernacular.structured_function, None)
         if callable(fn):
             try:
                 extracted = fn(chunk_text)
@@ -246,7 +246,7 @@ def build_vernacular_app(vernacular: VernacularConfig) -> tuple[coco.App, type[A
         id_gen = IdGenerator()
         embedder = coco.use_context(EMBEDDER)
         now_iso = datetime.now(UTC).isoformat()
-        subj, stg = _infer_metadata_from_baml_or_path(vernacular, chunks[0].text, source_url)
+        subj, stg = _infer_metadata_from_structured_or_path(vernacular, chunks[0].text, source_url)
         for chunk in chunks:
             if not chunk.text.strip():
                 continue

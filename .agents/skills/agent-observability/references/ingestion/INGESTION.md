@@ -113,7 +113,7 @@ The workflow uploads a `cognee-ingest-log` artifact on every run
 |:--|:--|--:|--:|
 | `docs-architecture` | Platform & infrastructure | 8 | 78.9 KB |
 | `docs-data-platform` | Lakehouse, Dagster, DLT | 4 | 57.9 KB |
-| `docs-agents` | Agno, ADK, BAML, browser, MCP | 5 | 66.0 KB |
+| `docs-agents` | Agno, ADK, Pydantic v2 + HF Transformers, browser, MCP | 5 | 66.0 KB |
 | `docs-ai-ml` | Fine-tuning, OCR, RAG, KG, vectors, Celtic | 8 | 6,059.1 KB |
 | `docs-web` | TanStack, Convex+Hono, UI | 4 | 41.1 KB |
 | `docs-product` | Celtic MMO, Crypteolas, game dev, ed platform | 5 | 52.0 KB |

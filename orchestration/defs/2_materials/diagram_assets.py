@@ -17,10 +17,10 @@ from dagster import (
 )
 
 try:
-    from baml_client import b
-    BAML_AVAILABLE = True
+    from schemas_src import extractors as b
+    STRUCTURED_EXTRACTORS_AVAILABLE = True
 except ImportError:
-    BAML_AVAILABLE = False
+    STRUCTURED_EXTRACTORS_AVAILABLE = False
     b = None
 
 
@@ -43,8 +43,8 @@ def daily_diagram_pre_render(context) -> dict[str, int]:
 
     Returns the count of rendered SVGs (64 on success).
     """
-    if not BAML_AVAILABLE:
-        context.log.warning("BAML not available; skipping pre-render")
+    if not STRUCTURED_EXTRACTORS_AVAILABLE:
+        context.log.warning("Pydantic v2 not available; skipping pre-render")
         return {"rendered": 0, "skipped": 64}
 
     rendered = 0
@@ -52,7 +52,7 @@ def daily_diagram_pre_render(context) -> dict[str, int]:
         for subject in SUBJECTS:
             for language in LANGUAGES:
                 try:
-                    # Call the appropriate BAML function
+                    # Call the appropriate Pydantic v2 function
                     if mode == "concept-map":
                         _payload = b.RenderConceptMap(
                             subject=subject,

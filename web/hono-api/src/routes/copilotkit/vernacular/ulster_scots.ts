@@ -6,8 +6,8 @@
  *
  * Mounted at /api/copilotkit/vernacular/ulster_scots/* in
  * web/hono-api/src/index.ts. Ulster Scots uses the
- * ExtractUlsterScotsSubjectSpec BAML function and is the 8th
- * vernacular in the BAML enum (jurisdiction NI — Northern Ireland).
+ * ExtractUlsterScotsSubjectSpec Pydantic v2 function and is the 8th
+ * vernacular in the Pydantic v2 enum (jurisdiction NI — Northern Ireland).
  */
 
 import { buildVernacularApp } from "./_vernacular_factory";
@@ -16,7 +16,7 @@ const ulsterScotsApp = buildVernacularApp({
   vernacular: "ulster_scots",
   display_name: "Ulster Scots",
   jurisdiction: "NI",
-  baml_function: "ExtractUlsterScotsSubjectSpec",
+  extractor_name: "ExtractUlsterScotsSubjectSpec",
   language_code: "sco",
 });
 

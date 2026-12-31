@@ -17,7 +17,7 @@
 Builds the canonical funder network extraction pipeline:
 - 2 zero-LLM function nodes (Electoral Commission + Companies House) bundle into a JoinNode
 - A deterministic router branches to declared-interests fallback if either fails
-- An agent node runs `adjacent_context_resolver` (BAML extraction) on the bundled payload
+- An agent node runs `adjacent_context_resolver` (Pydantic v2 extraction) on the bundled payload
 - The fallback path returns the declared-interests-only payload
 """
 
@@ -90,7 +90,7 @@ def _build_join_inputs():
 
 
 def _make_extractor_agent() -> Any:
-    """Build the funder extractor agent (BAML extraction specialist)."""
+    """Build the funder extractor agent (Pydantic v2 extraction specialist)."""
     try:
         from agents.cianchosaint._factory import make_cianchosaint_agent
 
@@ -98,7 +98,7 @@ def _make_extractor_agent() -> Any:
             name="funder_network_extractor",
             description=(
                 "Extracts a structured Funder record from the bundled "
-                "Electoral Commission + Companies House payload via BAML."
+                "Electoral Commission + Companies House payload via Pydantic v2."
             ),
             instruction=(
                 "You are a British Isles political-finance analyst. Given the bundled "

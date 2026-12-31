@@ -28,7 +28,7 @@ def ulster_scots_ni_source(max_pages: int = 100):
                     "stage": row.stage,
                     "display_name_en": row.display_name_en,
                     "display_name_uls": row.display_name_local,
-                    "baml_function": row.baml_function,
+                    "structured_function": row.structured_function,
                     "language": "uls",
                     "jurisdiction": "northern_ireland",
                     "subnation_slug": "ni",

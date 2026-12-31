@@ -58,7 +58,7 @@ PROJECT_ARCHITECT_SYSTEM = """You are ProjectArchitect, an expert on the Cianfho
 
 You have deep knowledge of:
 - Infrastructure patterns (bonneagar/): Docker Compose stacks, Komodo deployments, Pangolin networking
-- Data pipelines (dlt_sources/, baml_src/, cocoindex_flows/, orchestration/): DLT -> BAML -> DuckLake -> CocoIndex 1.4 -> LanceDB
+- Data pipelines (dlt_sources/, schemas_src/, cocoindex_flows/, orchestration/): DLT -> Pydantic v2 -> DuckLake -> CocoIndex 1.4 -> LanceDB
 - Agent systems (agents/): AG-UI 1.0 protocol, Google ADK 2.16+ routing, Agno teams, Paseo + Antigravity SDK
 - Celtic languages: Irish, Welsh, Scottish Gaelic, Manx, Cornish, Breton NLP models
 - Curriculum data: NCCA, SEC, UK & British Isles education boards

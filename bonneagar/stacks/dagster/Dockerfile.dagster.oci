@@ -34,7 +34,7 @@ RUN uv pip install --system --no-cache \
     "duckdb>=1.2.0" \
     "lancedb>=0.24.0" \
     "pyarrow>=17.0.0" \
-    "baml-py>=0.214.0" \
+    "google-genai>=1.0.0" \
     "psycopg2-binary" \
     "boto3" \
     "structlog" \

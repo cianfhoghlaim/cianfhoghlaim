@@ -18,7 +18,7 @@ KG_DB = coco.ContextKey[neo4j.ConnectionFactory]("kg_db", detect_change=False)
 @coco.fn(memo=True)
 async def extract_entities(file, entity_table: neo4j.TableTarget[Entity]) -> None:
     text = await file.read_text()
-    entities = b.ExtractEntities(text)  # BAML function returning Entity[]
+    entities = b.ExtractEntities(text)  # Pydantic v2 + HF Transformers function returning Entity[]
     for e in entities:
         entity_table.declare_record(
             record=Entity(id=e.id, name=e.name, type=e.type, …)

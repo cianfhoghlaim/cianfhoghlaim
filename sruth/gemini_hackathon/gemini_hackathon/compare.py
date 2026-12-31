@@ -1,13 +1,13 @@
 """Gemini-vs-Gemma4 comparison harness.
 
-Runs the same BAML extraction under the active profile's text models,
+Runs the same Pydantic v2 extraction under the active profile's text models,
 scores each output with RAGAS, and writes the verdicts to a DuckDB
 ``model_comparisons`` table. In the hackathon profile this is Gemini 3.5
 vs Gemma 4 26B-A4B; in dev profile the wider Unsloth text set joins.
 
 This is the load-bearing artefact for "compare gemini vs different types
-of gemma models" — the same BAML function is invoked under each entry,
-the output is scored on the rubric in ``baml_extracts/extract_palette.baml``,
+of gemma models" — the same Pydantic v2 function is invoked under each entry,
+the output is scored on the rubric in ``schemas_src/extract_palette.py``,
 and the table is rendered both server-side (DuckDB) and client-side
 (DuckDB-WASM via HTTP range requests) in the web UI.
 
@@ -60,7 +60,7 @@ class ComparisonRow:
 
 
 # The canonical prompt that drives every comparison. Sourced from the
-# BAML extract_palette schema so both models are graded against the
+# Pydantic v2 extract_palette schema so both models are graded against the
 # same rubric.
 COMPARISON_PROMPT_TEMPLATE: str = (
     "You are an expert brand analyst. Given the following official document "

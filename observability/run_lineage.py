@@ -1,6 +1,6 @@
 """Unified DuckLake + Langfuse v4 + MLflow File-Processing & Evaluation Lineage Recorder.
 
-Every future PDF extraction, screenshot/media capture, VLM description, BAML
+Every future PDF extraction, screenshot/media capture, VLM description, Pydantic v2
 extraction, 2.5D/3D asset generation, or RAGAS/Delta-E evaluation run records a
 structured lineage row into the `observability` schema in DuckLake (falling back
 to local DuckDB when Postgres `:5433` is offline) while correlating `trace_id`
@@ -53,7 +53,7 @@ _DDL_STATEMENTS: tuple[str, ...] = (
         jurisdiction VARCHAR,
         subject_slug VARCHAR,
         model_key VARCHAR,
-        converter_or_baml_fn VARCHAR,
+        converter_or_structured_fn VARCHAR,
         status VARCHAR NOT NULL,
         duration_ms DOUBLE,
         input_tokens BIGINT,
@@ -77,7 +77,7 @@ _DDL_STATEMENTS: tuple[str, ...] = (
         frames_captured INTEGER NOT NULL,
         keyframes_kept INTEGER NOT NULL,
         vlm_model_key VARCHAR,
-        baml_function VARCHAR,
+        structured_function VARCHAR,
         descriptors_emitted INTEGER NOT NULL,
         shippable_enforced BOOLEAN NOT NULL,
         mean_delta_e DOUBLE,
@@ -207,7 +207,7 @@ class RunLineageRecorder:
         jurisdiction: str | None = None,
         subject_slug: str | None = None,
         model_key: str | None = None,
-        converter_or_baml_fn: str | None = None,
+        converter_or_structured_fn: str | None = None,
         duration_ms: float = 0.0,
         input_tokens: int = 0,
         output_tokens: int = 0,
@@ -225,7 +225,7 @@ class RunLineageRecorder:
                 "pipeline_stage": pipeline_stage,
                 "source_sha256": source_sha256,
                 "model_key": model_key,
-                "converter_or_baml_fn": converter_or_baml_fn,
+                "converter_or_structured_fn": converter_or_structured_fn,
             },
             metrics={
                 "duration_ms": duration_ms,
@@ -254,7 +254,7 @@ class RunLineageRecorder:
                     jurisdiction,
                     subject_slug,
                     model_key,
-                    converter_or_baml_fn,
+                    converter_or_structured_fn,
                     status,
                     duration_ms,
                     input_tokens,
@@ -282,7 +282,7 @@ class RunLineageRecorder:
         descriptors_emitted: int,
         shippable_enforced: bool = True,
         vlm_model_key: str | None = None,
-        baml_function: str | None = None,
+        structured_function: str | None = None,
         mean_delta_e: float | None = None,
         run_id: str | None = None,
         trace_id: str | None = None,
@@ -328,7 +328,7 @@ class RunLineageRecorder:
                     frames_captured,
                     keyframes_kept,
                     vlm_model_key,
-                    baml_function,
+                    structured_function,
                     descriptors_emitted,
                     True,
                     mean_delta_e,

@@ -8,7 +8,7 @@ Requirement "5-stage cross-stage knowledge graph").
 
 The Aistear framework has 4 themes (Well-being, Identity &
 Belonging, Communicating, Exploring & Thinking) and 12 guiding
-principles. This adapter cognifies the BAML-extracted
+principles. This adapter cognifies the Pydantic v2-extracted
 AistearPrinciple rows into the ``oideachais_aistear`` Cognee
 dataset with 4 edge types:
 
@@ -60,12 +60,12 @@ async def cognify_aistear_rows(
     *,
     locale: str = "en",
 ) -> dict[str, Any]:
-    """Cognify a batch of BAML-extracted AistearPrinciple rows.
+    """Cognify a batch of Pydantic v2-extracted AistearPrinciple rows.
 
     Parameters
     ----------
     rows
-        A list of dicts. Expected shape is the BAML-extracted
+        A list of dicts. Expected shape is the Pydantic v2-extracted
         ``AistearPrinciple`` row produced by
         ``cianfhoghlaim.dlt.british_isles.ireland.education.stages.aistear``.
     locale

@@ -1,9 +1,9 @@
 """gemini_hackathon.assets — the generative asset pipeline.
 
 Sits downstream of the OCR pipeline (Phase 2). Inputs:
-    - a BAML ``SourcePalette`` (from extract_palette.baml)
-    - a BAML ``SyllabusDocument`` (from extract_curriculum.baml, per jurisdiction)
-    - a per-source BAML ``AssetPrompt`` (from extract_assets.baml, Phase 8 stub)
+    - a Pydantic v2 ``SourcePalette`` (from extract_palette.py)
+    - a Pydantic v2 ``SyllabusDocument`` (from extract_curriculum.py, per jurisdiction)
+    - a per-source Pydantic v2 ``AssetPrompt`` (from extract_assets.py, Phase 8 stub)
 
 Outputs:
     - an ``AssetControlRecord`` — JSON-native control (FIBO-compatible)

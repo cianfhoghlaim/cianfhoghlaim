@@ -80,8 +80,8 @@ jobs:
       - name: Sync dependencies
         run: uv sync --all-groups --python ${{ matrix.python-version }}
 
-      - name: Generate BAML client
-        run: uv run baml-cli generate
+      - name: Generate Pydantic v2 client
+        run: uv run python -m schemas_src.cli check
 
       - name: mypy gemini_hackathon/
         run: uv run mypy gemini_hackathon/
@@ -112,8 +112,8 @@ jobs:
       - name: Sync dependencies
         run: uv sync --all-groups --python ${{ matrix.python-version }}
 
-      - name: Generate BAML client
-        run: uv run baml-cli generate
+      - name: Generate Pydantic v2 client
+        run: uv run python -m schemas_src.cli check
 
       - name: pytest (with coverage)
         run: uv run pytest tests/ -v --cov=gemini_hackathon --cov-report=xml --cov-report=term
@@ -127,12 +127,12 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
 
   # ---------------------------------------------------------------------------
-  # baml-test — BAML extraction function smoke tests
+  # structured-test — Pydantic v2 extraction function smoke tests
   # Runs after the typecheck + test jobs in the same matrix, but uses a
-  # separate runner because baml-cli test spins up its own LLM fixtures.
+  # separate runner because schemas_src.cli test spins up its own LLM fixtures.
   # ---------------------------------------------------------------------------
-  baml-test:
-    name: baml-cli test (py3.12)
+  structured-test:
+    name: schemas_src.cli test (py3.12)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -147,11 +147,11 @@ jobs:
       - name: Set up Python 3.12
         run: uv python install 3.12
 
-      - name: Sync dependencies (with baml[testing])
+      - name: Sync dependencies (with structured[testing])
         run: uv sync --all-groups --python 3.12
 
-      - name: baml-cli test
+      - name: schemas_src.cli test
         env:
-          BAML_TEST_MODE: "true"
-          OPENAI_API_KEY: "sk-fake-test-key-for-baml-cli"
-        run: uv run baml-cli test
+          STRUCTURED_TEST_MODE: "true"
+          OPENAI_API_KEY: "sk-fake-test-key-for-schemas_src.cli"
+        run: uv run schemas_src.cli test

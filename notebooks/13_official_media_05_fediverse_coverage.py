@@ -304,23 +304,23 @@ def _viz_edge_direction(alt, edges_df, mo):
 
 
 @app.cell
-def _baml_extractor(mo):
-    """BAML extractors for the cognify dataset. The R3 requirement
-    doesn't directly invoke BAML, but the BAML `ClassifyOfficialMedia`
+def _structured_extractor(mo):
+    """Pydantic v2 extractors for the cognify dataset. The R3 requirement
+    doesn't directly invoke Pydantic v2, but the Pydantic v2 `ClassifyOfficialMedia`
     is the upstream classifier that decides which Instagram profiles
     become Cognee nodes."""
-    baml_result: dict = {"status": "skipped", "reason": "no candidate available"}
+    structured_result: dict = {"status": "skipped", "reason": "no candidate available"}
     b = None
     decision_obj = None
     try:
-        from baml_client import b
+        from schemas_src import extractors as b
 
         decision_obj = b.ClassifyOfficialMedia(
             ig_username="mi5official",
             ig_bio="The Security Service (MI5) — official UK domestic counter-intelligence and security agency.",
             ig_external_url="https://www.mi5.gov.uk",
         )
-        baml_result = {
+        structured_result = {
             "status": "ok",
             "ig_username": "mi5official",
             "is_official_media": decision_obj.is_official_media,
@@ -328,22 +328,22 @@ def _baml_extractor(mo):
             "category": decision_obj.category,
         }
     except Exception as exc:  # noqa: BLE001
-        baml_result = {"status": "failed", "error": str(exc)[:200]}
+        structured_result = {"status": "failed", "error": str(exc)[:200]}
 
     mo.md(
         f"""
-        ## 🔬 BAML extractor sample
+        ## 🔬 Pydantic v2 extractor sample
 
         ```json
-        {baml_result!s}
+        {structured_result!s}
         ```
 
         Each Cognee node ``ig_profile:*`` was originally classified by
-        the BAML `ClassifyOfficialMedia` Stage-2 fallback — the
-        cognify step (R3) only sees profiles that passed BAML.
+        the Pydantic v2 `ClassifyOfficialMedia` Stage-2 fallback — the
+        cognify step (R3) only sees profiles that passed Pydantic v2.
         """
     )
-    return baml_result, b, decision_obj
+    return structured_result, b, decision_obj
 
 
 @app.cell

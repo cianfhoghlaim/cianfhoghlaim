@@ -17,7 +17,7 @@ The canonical BIEP v1 pattern (per `9e97ca0ca`):
   destination)
 - Honours `USE_LOCAL_SCRAPES=true` to read from
   `stedding/ingest_queue/ncca/computer_science/`
-- Uses the `default` BAML client (minimax-m3 per `667635dfd`)
+- Uses the `default` Pydantic v2 client (minimax-m3 per `667635dfd`)
 
 Usage:
 

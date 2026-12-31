@@ -60,7 +60,7 @@ BIEP_V3_MILESTONES = (
         "cohorts": 0,
         "cron": "weekly (Mon 06:00 UTC)",
         "open_spec_change": "2026-08-13-biep-v3-systematic-download-ireland-england-v1",
-        "primary_test": "lakehouse_smoke_test + baml_codegen_gate + registry_seed_count >= 210 + lance_namespace_ready",
+        "primary_test": "lakehouse_smoke_test + structured_codegen_gate + registry_seed_count >= 210 + lance_namespace_ready",
     },
     {
         "id": "M1",
@@ -115,10 +115,10 @@ BIEP_V3_CRON_SCHEDULE = (
         "rationale": "Circulars are published irregularly but at high frequency; a monthly poll covers the typical cadence",
     },
     {
-        "document_class": "M0 foundation assets (smoke test, BAML codegen, registry seed, lance namespace)",
+        "document_class": "M0 foundation assets (smoke test, Pydantic v2 codegen, registry seed, lance namespace)",
         "cadence": "Weekly",
         "cron": "0 6 * * 1",
-        "rationale": "Smoke tests weekly on Monday 06:00 UTC; BAML codegen runs on BAML file change",
+        "rationale": "Smoke tests weekly on Monday 06:00 UTC; Pydantic v2 codegen runs on Pydantic v2 file change",
     },
     {
         "document_class": "BIEP v3 RAGAS + audit + asset checks",
@@ -140,7 +140,7 @@ BIEP_V3_CRON_SCHEDULE = (
 # -----------------------------------------------------------------------------
 
 BIEP_V3_OPERATOR_COMMANDS = (
-    "# Foundation entrypoint (Docker + lakehouse stack + BAML codegen + registry seed + lance namespace)",
+    "# Foundation entrypoint (Docker + lakehouse stack + Pydantic v2 codegen + registry seed + lance namespace)",
     "mise run biep:v3:m0",
     "",
     "# Per-milestone entrypoints (one at a time, in order)",

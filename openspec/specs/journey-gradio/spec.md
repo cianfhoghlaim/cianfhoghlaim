@@ -10,11 +10,11 @@ to a real operator that calls into the canonical platform pipelines:
 
 - `editorial_studio` — `CertificatePipeline.run()` from
   `gemini_hackathon/certificate/pipeline.py:87` (the 7-stage pipeline)
-- `anam_education` — `BAMLSyllabusExtractor.extract()` from
-  `gemini_hackathon/syllabus/baml_extractor.py:30`
+- `anam_education` — `structuredSyllabusExtractor.extract()` from
+  `gemini_hackathon/syllabus/structured_extractor.py:30`
 - `oideachais_mission_control` — `MODEL_REGISTRY._entries` +
   `raw.official_documents` from DuckDB
-- `oideachais_pdf_review` — `BAMLSyllabusExtractor.extract()` + the
+- `oideachais_pdf_review` — `structuredSyllabusExtractor.extract()` + the
   `@spaces.GPU`-decorated handler pattern
 
 #### Scenario: each studio's `build_app()` returns a non-None `gr.Blocks`
@@ -25,19 +25,19 @@ to a real operator that calls into the canonical platform pipelines:
 - **AND** every tab SHALL contain at least one operator component (not
   only `gr.Markdown`)
 
-### Requirement: Each polished studio SHALL honour `BAML_TEST_MODE=true`
+### Requirement: Each polished studio SHALL honour `structured_TEST_MODE=true`
 
-The system SHALL honour the `BAML_TEST_MODE=true` env var in the
-BAML-calling tabs of `editorial_studio` + `anam_education` +
-`oideachais_pdf_review`. When set, the tabs SHALL use the BAML
-`TestMock` client (already wired in `baml_extracts/clients.baml`) so the
+The system SHALL honour the `structured_TEST_MODE=true` env var in the
+Pydantic v2 Structured Output-calling tabs of `editorial_studio` + `anam_education` +
+`oideachais_pdf_review`. When set, the tabs SHALL use the Pydantic v2 Structured Output
+`TestMock` client (already wired in `structured_extracts/clients.py`) so the
 workshop demo runs offline.
 
-#### Scenario: `BAML_TEST_MODE=true uv run python -c "from gemini_hackathon_gradio import editorial_studio; editorial_studio.build_app()"`
+#### Scenario: `structured_TEST_MODE=true uv run python -c "from gemini_hackathon_gradio import editorial_studio; editorial_studio.build_app()"`
 
-- **WHEN** the env var `BAML_TEST_MODE=true` is set
+- **WHEN** the env var `structured_TEST_MODE=true` is set
 - **THEN** the studio's `build_app()` SHALL succeed without a network call
-- **AND** the BAML-calling tab operators SHALL use the test-mock client
+- **AND** the Pydantic v2 Structured Output-calling tab operators SHALL use the test-mock client
 
 ### Requirement: Journey sourcing duplication SHALL be eliminated
 
@@ -57,12 +57,12 @@ pattern) SHALL remain as the single source of truth.
 A `journey/sourcing_copilot_tests/` package SHALL exist with at least
 two test files (`test_tools.py` + `test_agent.py`). The tests SHALL
 exercise the 7 canonical tools + the agent's tool-binding loop, using
-`BAML_TEST_MODE=true` + the in-memory Firestore fallback so no GCP
+`structured_TEST_MODE=true` + the in-memory Firestore fallback so no GCP
 creds are required.
 
 #### Scenario: `uv run pytest journey/sourcing_copilot_tests/`
 
-- **WHEN** the test suite is run with `BAML_TEST_MODE=true`
+- **WHEN** the test suite is run with `structured_TEST_MODE=true`
 - **THEN** all tests SHALL pass (zero failures)
 - **AND** no GCP / network access SHALL be required
 

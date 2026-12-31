@@ -51,8 +51,8 @@ Key boundary issues that Deep Research must address:
 
 ### Shared Monorepo Substrate (Tier 1)
 `sruth/ciandlithe` reuses shared root infrastructure rather than duplicating platform plumbing:
-- Shared packages: `model-registry`, `fleet`, `theming`, `agui-bridge`, `observability`, `dlt-common`, `auth`, `baml-helpers`, `ui-kit`, `db`.
-- Shared BAML root: `baml_src/sruth/ciandlithe/` and `_shared_sruth_types.baml` (symlinked from `sruth/ciandlithe/baml_src`).
+- Shared packages: `model-registry`, `fleet`, `theming`, `agui-bridge`, `observability`, `dlt-common`, `auth`, `structured-output`, `ui-kit`, `db`.
+- Shared Pydantic v2 + HF Transformers root: `schemas_src/sruth/ciandlithe/` and `_shared_sruth_types.py` (symlinked from `sruth/ciandlithe/schemas_src`).
 - Unified web frontend: `web/apps/cianfhoghlaim-nua` with routes under `/ciandlithe/{self-rep,wrc,health-complain,piab,coroner,inquest,legal-aid}`.
 - Secrets management: Infisical (`dev-baile` vault).
 
@@ -61,16 +61,16 @@ Key boundary issues that Deep Research must address:
 ### Intended Legal/Litigation Scope & Bounded Separation
 - **BLIG v1 / BLIP v1**: Defensive OSINT civil, administrative, and appellate litigation preparation across the Republic of Ireland (ROI), the UK (England, Wales, Scotland, Northern Ireland), and Crown Dependencies (Jersey, Guernsey, Isle of Man).
 - **7 Public-Law Cohorts**: (1) civil-litigation forms, (2) medical malpractice/clinical negligence, (3) personal injury/PIAB/NHS-litigation, (4) WRC/Employment Tribunal, (5) HSE/NHS complaints, (6) statutes/SIs/court rules, and (7) court judgments/tribunal decisions.
-- **Public-source pipeline**: DLT ingestion → BAML typed extraction → CocoIndex v1 embeddings → LanceDB + DuckLake + MotherDuck (`md:ciandlithe`) → RAGAS (`ragas>=0.3.0`) + MLflow 3 evaluation → downloadable PDF/JSON dossiers for manual review.
+- **Public-source pipeline**: DLT ingestion → Pydantic v2 + HF Transformers typed extraction → CocoIndex v1 embeddings → LanceDB + DuckLake + MotherDuck (`md:ciandlithe`) → RAGAS (`ragas>=0.3.0`) + MLflow 3 evaluation → downloadable PDF/JSON dossiers for manual review.
 - **Civil vs. criminal separation across verticals**: CIANDLITHE itself does **not** define an internal criminal-evidence pipeline. Architectural separation is enforced at the bounded-vertical level:
   - **`sruth/ciandlithe`**: Civil, administrative, and appellate litigation preparation for claimants and registered clinics.
   - **`sruth/cianchosaint`**: Law-enforcement evidence collection, defence, policing, and intelligence oversight for public-sector analysts (e.g., Garda, PSNI, MoD, MET).
 
 ### Security, Privacy & Governance Rules
 - **Air-gapped vault / zero-egress Tier-3 inference**: Private vault corpora in `stedding/{identity,dlithe_vault,chosaint_vault}/` are gitignored, never committed, and never sent to external cloud APIs. They route exclusively to **Tier-3 Local Unsloth Studio Gemma 4** (`gemma-4-26b-a4b` / `gemma-4-e4b` at `http://localhost:8888/v1`), designated for *"Local-first extraction, private vault processing, zero egress."*
-- **OSINT ceiling** (`LICENSE.md §3.8, §5.1`): External ingestion is restricted to URLs listed in `dlt_sources/ciandlithe/common/osint_allowlist.yaml` and validated by `mise run lint:license`. Every BAML schema and FunctionTool enforces `osint_ceiling_enforced: true`.
+- **OSINT ceiling** (`LICENSE.md §3.8, §5.1`): External ingestion is restricted to URLs listed in `dlt_sources/ciandlithe/common/osint_allowlist.yaml` and validated by `mise run lint:license`. Every Pydantic v2 + HF Transformers schema and FunctionTool enforces `osint_ceiling_enforced: true`.
 - **No automated court submission** (`LICENSE.md §3.8`): Read-only and manual-review-only. Every FunctionTool sets `analyst_review_required: true`. The UI outputs dossiers for human review and provides no automated court filing or submission affordance.
-- **Person-of-Interest (PoI) clause** (`LICENSE.md §5.2`): Stricter than `cianchosaint`. Prohibits ingesting or surfacing identifiable non-public individuals without three lawful-basis conditions; BAML checks `is_public_official`, mandates analyst review, and uses `[redacted per PoI clause]` placeholders in shared views.
+- **Person-of-Interest (PoI) clause** (`LICENSE.md §5.2`): Stricter than `cianchosaint`. Prohibits ingesting or surfacing identifiable non-public individuals without three lawful-basis conditions; Pydantic v2 + HF Transformers checks `is_public_official`, mandates analyst review, and uses `[redacted per PoI clause]` placeholders in shared views.
 - **Licence & scope** (`BUSL-1.1 v2 CIANDLITHE edition`): Restricted to British Isles public-sector litigation bodies and registered claimant clinics; prohibits commercial, academic, or journalistic use; includes a 3-step foreign-use gate and warrant-to-enforce terms. Not a substitute for qualified legal advice.
 
 ---
@@ -123,14 +123,14 @@ flowchart TB
   - `classify_complaint` (`dlt_sources/ciandlithe/cross/complaint_classifier.py`): keyword scorer covering `MedicalMalpractice`, `EmployerBreach`, `GardaDiscrimination`, `EducationDiscrimination`, `AdmissionBreach`, `CivilActionOutline`, and `TenancyHarassment`.
 - **Zone-B Court Form Pre-Router**: `pre_route_court_form_zone_b()` calls loopback-only System-1 (`http://127.0.0.1:8892/v1/systemone`, `httpx.Client(trust_env=False)`) to score urgency, filled-PII presence, form type, and evidentiary completeness before escalating to local Gemma 4 on `:8888`.
 
-### BAML Structured Schemas (`baml_src` → `../../baml_src/sruth/ciandlithe`)
-- **`private_case_and_email_chronology.baml`** (zero-egress, local Tier-3 `:8888`):
+### Pydantic v2 + HF Transformers Structured Schemas (`schemas_src` → `../../schemas_src/sruth/ciandlithe`)
+- **`private_case_and_email_chronology.py`** (zero-egress, local Tier-3 `:8888`):
   - Classes: `PrintedEmailTurnExtraction`, `ReconstructedCaseEmailThread` (`actors_involved`, `third_party_misinformation_indicators`, `procedural_fairness_issues`, `confidence`), `DisabilityAccommodationAssessment` (`statutes_engaged`, `medical_or_disability_context_summary`, `accommodation_gaps_identified`, `recommended_evidentiary_exhibits`, `analyst_review_required`).
   - Functions: `ExtractCaseEmailChronology`, `AssessDisabilityAndProceduralFairness`.
-- **`_shared/templates/ciandlithe_litigation_content.baml`**: `LitigationDomainExtractor` (client `ExtractEn`; OSINT-allowlisted web content; PoI clause zeroes confidence on non-public individuals).
-- **`_shared/templates/ciandlithe_litigation_stage.baml`**: `LitigationStageExtractor` (client `ExtractEn`; extracts `cohort`, `jurisdiction`, `court_level`, `cited_statutes`, `cited_precedents`, `filing_requirements`, `damages_headings`, `extraction_confidence`).
-- **`transnational_jurisprudence.baml`**: `TransnationalJurisprudenceDossier` and `ExtractTransnationalJurisprudence`.
-- *(Note: `docs/configuration-surface.md` documents the 4-tier `baml_src/clients.baml` chain, whereas `private_case_engine.py` explicitly enforces loopback-only Tier-3 `127.0.0.1:8888/v1/chat/completions` with a deterministic local fallback.)*
+- **`_shared/templates/ciandlithe_litigation_content.py`**: `LitigationDomainExtractor` (client `ExtractEn`; OSINT-allowlisted web content; PoI clause zeroes confidence on non-public individuals).
+- **`_shared/templates/ciandlithe_litigation_stage.py`**: `LitigationStageExtractor` (client `ExtractEn`; extracts `cohort`, `jurisdiction`, `court_level`, `cited_statutes`, `cited_precedents`, `filing_requirements`, `damages_headings`, `extraction_confidence`).
+- **`transnational_jurisprudence.py`**: `TransnationalJurisprudenceDossier` and `ExtractTransnationalJurisprudence`.
+- *(Note: `docs/configuration-surface.md` documents the 4-tier `packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py` chain, whereas `private_case_engine.py` explicitly enforces loopback-only Tier-3 `127.0.0.1:8888/v1/chat/completions` with a deterministic local fallback.)*
 
 ### DuckDB Private Case Storage (`ciandlithe_private_cases.duckdb`, schema `ciandlithe_private`)
 | Table | Primary Key | Key Columns |
@@ -149,7 +149,7 @@ flowchart TB
 
 ### Key `mise` Tasks (`sruth/ciandlithe/mise.toml`)
 - Core & validation: `core`, `lint` (`lint:license`, `lint:drift-docs`, `lint:skills`, `lint:openspec`), `test:smoke`.
-- Sync & spec management: `sync:all` (14 layers including `sync:paths`, `sync:ccc`, `sync:cognee`, `sync:skills`, `sync:mcp`, `sync:drift-docs`, `sync:baml`, `sync:dlt`, `sync:cocoindex-flows`, `sync:agents`, `sync:deploy`), `openspec:{validate-all,validate,archive,list,view}`.
+- Sync & spec management: `sync:all` (14 layers including `sync:paths`, `sync:ccc`, `sync:cognee`, `sync:skills`, `sync:mcp`, `sync:drift-docs`, `sync:schemas`, `sync:dlt`, `sync:cocoindex-flows`, `sync:agents`, `sync:deploy`), `openspec:{validate-all,validate,archive,list,view}`.
 - CIANDLITHE domain tasks: `ciandlithe:provider:{health-check,osint-audit}`, `ciandlithe:browser-tool:health-check`, `ciandlithe:osint:{audit,case-study-load}`, `ciandlithe:blip:v1:{m1,m2,m3,ga}`, `ciandlithe:composite-pilot:v1`, `ciandlithe:ccc:{init,index,search}`, `ciandlithe:web:list`, `ciandlithe:dlt:destination-validate`, `ciandlithe:adk:su-smoke-test`.
 
 ### Current Capabilities vs. Key Litigation Gaps in `private_case_engine.py`
@@ -182,9 +182,9 @@ Below is the practical 8-stage blueprint mapping real litigation-preparation tas
 |---|---|---|---|
 | **1. Preservation & Provenance** | Freeze originals read-only; hash every artifact for authenticity and tampering detection. | `private_case_engine.py` computes `sha256`, `artifact_id` (`case_id::sha256`), `file_size_bytes`, `page_count`, `indexed_at_utc`. | Add immutable `raw_originals/` write-once policy, append-only `custody_events` ledger, periodic hash re-verification, and BagIt/RFC-3161/GPG seal manifests. |
 | **2. Ingestion, OCR & Transcription** | Extract searchable text from PDFs, emails, scans, screenshots, audio, and video without cloud egress. | `parse_eml_file`, `parse_mbox_file`, `parse_printed_email_pdf`, `PdfTextExtractor` (`LazyPDFFactory` / PyMuPDF fallback). | Wire local offline OCR (images/`.heic`/scanned PDFs) and local Whisper/audio transcription (`.mov`/`.opus`), remove `body_excerpt` truncation, and store full text locally with page/timestamp anchors. |
-| **3. BAML Legal Entity & Event Typing** | Turn unstructured artifacts into typed records under zero-egress local inference. | `private_case_and_email_chronology.baml` (`ExtractCaseEmailChronology`, `AssessDisabilityAndProceduralFairness`) via `127.0.0.1:8888`. | Add typed BAML schemas for `CivilCauseOfActionElement`, `DisabilityHarmDelta`, `DamagesLineItem`, and `PrivilegeAndSafetyClassification` (strictly keeping `analyst_review_required = true`). |
+| **3. Pydantic v2 + HF Transformers Legal Entity & Event Typing** | Turn unstructured artifacts into typed records under zero-egress local inference. | `private_case_and_email_chronology.py` (`ExtractCaseEmailChronology`, `AssessDisabilityAndProceduralFairness`) via `127.0.0.1:8888`. | Add typed Pydantic v2 schemas (`schemas_src/`) for `CivilCauseOfActionElement`, `DisabilityHarmDelta`, `DamagesLineItem`, and `PrivilegeAndSafetyClassification` (strictly keeping `analyst_review_required = true`). |
 | **4. Chronological Timeline Construction** | Build a unified, verifiable event sequence across emails, letters, medical notes, and filings. | `ciandlithe_private.case_email_chronology` sorted by `sent_at_iso` + `case_hitl_annotations.verified_event_date`. | Unify non-email events (incidents, medical visits, notices, complaints) into a single `master_event_timeline` view distinguishing *asserted date* vs. *verified date* vs. *metadata date*. |
-| **5. Disability-Harm & Causation Mapping** | Document pre-event baseline, conduct/omission, foreseeability/eggshell-skull principles, and worsening of disability. | `DisabilityAccommodationAssessment` BAML class + `disability_context_linked` HITL flag + `case_deep_research_links`. | Add normalized `claim_elements` and `causation_links` tables mapping each cause of action element (`duty`, `breach`, `causation`, `remoteness`, `loss`) to specific `artifact_id`s and page/timestamp spans. |
+| **5. Disability-Harm & Causation Mapping** | Document pre-event baseline, conduct/omission, foreseeability/eggshell-skull principles, and worsening of disability. | `DisabilityAccommodationAssessment` Pydantic v2 + HF Transformers class + `disability_context_linked` HITL flag + `case_deep_research_links`. | Add normalized `claim_elements` and `causation_links` tables mapping each cause of action element (`duty`, `breach`, `causation`, `remoteness`, `loss`) to specific `artifact_id`s and page/timestamp spans. |
 | **6. Damages Quantification Ledger** | Build an auditable, receipt-backed claim for compensation. | `LitigationStageExtractor.damages_headings` (OSINT) and placeholder `damages_estimate` field in `CompositePilotDossier`. | Add `damages_ledger` table separating special damages (receipts/invoices, medical/therapy, assistive tech, travel), future care/earnings loss, general damages indicators, aggravated/exemplary heads, and interest accrual. |
 | **7. Civil Discovery & Disclosure Bundle Readiness** | Prepare a clean, Bates-numbered civil exhibit schedule while withholding privileged/safety-sensitive items. | `export_case_evidence_schedule` outputs local Markdown + JSON schedules inside vault `schedules/`. | Add `proceeding_track` (`civil` \| `criminal_referral` \| `shared_source`), `privilege_status`, and `disclosure_risk` columns; remove the 150-turn Markdown cap and emit paginated, Bates-indexed disclosure bundles + privilege logs. |
 | **8. Separate Criminal-Referral Export Pack** | Preserve a forensically sound, uncontaminated referral package for solicitor-reviewed handover to law enforcement. | `sha256` integrity metadata and local-only `stedding/dlithe_vault/` isolation (plus conceptual boundary separating `ciandlithe` from `cianchosaint`). | Build a **one-way, read-only export** producing: (a) sealed forensic master pack (originals + hashes + custody log + source metadata), and (b) redacted working summary omitting civil strategy, privileged advice, and unnecessary claimant safety data. |
@@ -222,7 +222,7 @@ Please produce a structured, deeply sourced research report covering all 6 areas
    - Outline what documentary proof strengthens each damages head and what baseline-vs-post-event medical evidence is typically expected.
 
 5. Litigation-Ready Data-Engineering Best Practices
-   - Evaluate best practices for structuring an air-gapped, solo-claimant evidence warehouse (DuckDB + local LLM + BAML + LanceDB): immutable raw-source layer vs. derived-analytics layer, normalized chronology/event schema, claim-element-to-exhibit matrix, automated PII redaction workflows, deterministic vs. LLM-assisted extraction auditing (hallucination control & HITL verification), and export formats expected by solicitors/counsel (Bates-numbered schedules, hyperlinked indices, privilege logs).
+   - Evaluate best practices for structuring an air-gapped, solo-claimant evidence warehouse (DuckDB + local LLM + Pydantic v2 + HF Transformers + LanceDB): immutable raw-source layer vs. derived-analytics layer, normalized chronology/event schema, claim-element-to-exhibit matrix, automated PII redaction workflows, deterministic vs. LLM-assisted extraction auditing (hallucination control & HITL verification), and export formats expected by solicitors/counsel (Bates-numbered schedules, hyperlinked indices, privilege logs).
 
 6. Prioritized Enhancement Roadmap for CIANDLITHE (`private_case_engine.py`)
    - Directly map your findings onto the gaps listed in Section 4 of the attached brief (custody log, `proceeding_track`/privilege/safety flags, claim-element & causation tables, damages ledger, deterministic redaction & dual-export builder, full-text/media OCR, Dagster orchestration, limitation-period register).

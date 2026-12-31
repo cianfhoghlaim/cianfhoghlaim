@@ -83,7 +83,7 @@ def test_workflow_graphs_in_wf_dict() -> None:
             assert result is None or callable(result) or hasattr(result, "name")
         except Exception as exc:
             # Some workflow graphs may not be importable in the test env
-            # (e.g., politician_resolver_graph requires the BAML client)
+            # (e.g., politician_resolver_graph requires the Pydantic v2 client)
             # Skip with a note rather than fail
             print(f"  ⊘ {name} graph unavailable in test env ({type(exc).__name__})")
             continue

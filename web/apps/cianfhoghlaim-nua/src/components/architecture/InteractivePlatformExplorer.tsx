@@ -185,11 +185,11 @@ const INTERACTIVE_TRACES = [
         surface: "cianfhoghlaim_research.duckdb (13 docs · 112 sections · 634 citations)",
       },
       {
-        title: "BAML v0.226 Typed Contracts",
+        title: "Pydantic v2 + HF Transformers 4.4 Contracts",
         node: "Schema Source of Truth",
         summary:
-          "Validates LLM extraction against strict .baml contracts generating Pydantic models, Zod schemas, Convex tables & CopilotKit actions.",
-        surface: "baml_src/ · uv run baml-cli generate",
+          "Validates LLM extraction against 901 native Pydantic v2 models & 556 @structured_extractor specs, emitting Zod v4 schemas, Convex contracts & Transformers.js 4.4 JSON Schemas.",
+        surface: "schemas_src/ · packages/structured-output/ · web/packages/structured-output/",
       },
       {
         title: "DLT + CocoIndex 1.4 Incremental Hydrate",
@@ -216,7 +216,7 @@ const INTERACTIVE_TRACES = [
         title: "GitHub Actions (8/8 Green)",
         node: "CI / Dagger / Stack Doctor",
         summary:
-          "Validates Dagger CI, BAML schemas, Croílár secret scan, GOLD_STANDARD stack doctor (0 CRITICALs) & nudges Komodo ResourceSync.",
+          "Validates Dagger CI, Pydantic v2 schemas (schemas_src), Croílár secret scan, GOLD_STANDARD stack doctor (0 CRITICALs) & nudges Komodo ResourceSync.",
         surface: ".github/workflows/",
       },
       {

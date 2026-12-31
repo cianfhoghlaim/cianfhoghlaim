@@ -8,10 +8,10 @@
 | # | Layer | Type | Purpose | Scope |
 |--:|:--|:--|:--|:--|
 | 1 | **Per-source policy aggregator** (PRIMARY) | Runtime config (Python) | Per-DLT-source policy: VLM model, OCR confidence floor, extraction pass-rate floor, cost ceiling, retry budget | Per DLT source URL |
-| 2 | `baml_src/clients.baml` 4-tier provider chain | Source of truth | The fallback chain (Unsloth Studio primary → local MiniMax-M3 → DeepSeek V4 Pro → Gemini 2.5 Pro) | Global |
-| 3 | `BAML` extraction function defaults | Source of truth | Per-vertical conservative posture + per-jurisdiction enum + per-vertical BranchType | Per BAML file |
+| 2 | `packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py` 4-tier provider chain | Source of truth | The fallback chain (Unsloth Studio primary → local MiniMax-M3 → DeepSeek V4 Pro → Gemini 2.5 Pro) | Global |
+| 3 | `Pydantic v2 + HF Transformers` extraction function defaults | Source of truth | Per-vertical conservative posture + per-jurisdiction enum + per-vertical BranchType | Per Pydantic v2 + HF Transformers file |
 | 4 | Convex schema (per-persona apps) | Source of truth | Per-app table definitions + per-table validator API + per-table indexes | Per persona app |
-| 5 | `mise.toml` task namespace | Source of truth | The 9-namespace task catalogue (`core`, `ts`, `schema`, `py`, `lint`, `opencode`, `baml`, `openspec`, `cic`) | Global |
+| 5 | `mise.toml` task namespace | Source of truth | The 9-namespace task catalogue (`core`, `ts`, `schema`, `py`, `lint`, `opencode`, `structured`, `openspec`, `cic`) | Global |
 | 6 | `.infisical.env` template | Source of truth | The canonical env-var URI references (e.g. `infisical://dev-baile/cianchosaint/...`) | Global |
 | 7 | `OSINT allowlist` (`dlt_sources/cianchosaint/source_allowlist.py`) | Source of truth (legally binding per `LICENSE.md`) | The list of approved British-Isles official-source URLs | Global |
 | 8 | `COCOINSIGHT_ENABLED` env var (future) | Runtime toggle | If CocoIndex V1 ever ships a stable CocoInsight-compatible HTTP server API, this env var enables the swap-in (per `openspec/specs/cianchosaint-pipeline-graph/spec.md` Background) | Global |
@@ -41,7 +41,7 @@ class SourcePolicy(BaseModel):
     extraction_pass_rate_floor: float           # e.g. 0.90 (re-extract below)
     cost_ceiling_credits: float                 # e.g. 2.00 (alert above)
     retry_budget: int                           # e.g. 3 (max retries)
-    baml_client: Literal["Primary", "Fallback", "Emergency", "Gemini"]
+    schemas_src: Literal["Primary", "Fallback", "Emergency", "Gemini"]
     conservative_posture: bool                  # MUST be True (per LICENCE)
 ```
 
@@ -49,7 +49,7 @@ class SourcePolicy(BaseModel):
 officer asks "why did this source fail extraction?" or "why did
 this source cost more than expected?" The answer lives in this
 Pydantic model. It's the single place that captures per-source
-operational policy without re-reading the BAML schemas, the
+operational policy without re-reading the Pydantic v2 schemas (`schemas_src/`), the
 provider chain config, the Convex schemas, or the OSINT allowlist.
 
 **Day-to-day use**:
@@ -65,36 +65,36 @@ uv run python -c "from dlt_sources.cianchosaint.source_policy import set_policy;
 mise run cianchosaint:policy:audit
 ```
 
-## Layer 2: `baml_src/clients.baml` 4-tier provider chain
+## Layer 2: `packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py` 4-tier provider chain
 
 **Status**: Shipped by
-`openspec/changes/2026-08-23-cianchosaint-baml-schemas-v1/`.
+`openspec/changes/2026-08-23-cianchosaint-structured-schemas-v1/`.
 
 The wholesale-copied Cianfhoghlaim 4-tier provider chain:
 
 1. **Primary** — Unsloth Studio local API at `unsloth-serve:8889`
    (per `openspec/changes/unsloth-studio-pangolin-ingress-v1/`)
 2. **Fallback** — local MiniMax-M3 (per
-   `baml_src/clients_biep_v3.py` wholesale-copy)
+   `schemas_src/clients_biep_v3.py` wholesale-copy)
 3. **Emergency** — DeepSeek V4 Pro via `https://api.deepseek.com/v1`
 4. **Gemini** — Google Gemini 2.5 Pro (final fallback)
 
-Every BAML extraction function declares `client Primary` (or a named
-variant of the chain). Operators tune the chain at the BAML layer,
+Every Pydantic v2 + HF Transformers extraction function declares `client Primary` (or a named
+variant of the chain). Operators tune the chain at the Pydantic v2 + HF Transformers layer,
 not the per-source policy layer.
 
-## Layer 3: BAML extraction function defaults
+## Layer 3: Pydantic v2 + HF Transformers extraction function defaults
 
 **Status**: Shipped by
-`openspec/changes/2026-08-23-cianchosaint-baml-schemas-v1/`.
+`openspec/changes/2026-08-23-cianchosaint-structured-schemas-v1/`.
 
 Per-vertical conservative posture + per-jurisdiction enum +
-per-vertical `BranchType`. The 8 BAML files at
-`baml_src/cianchosaint/processing/` (the 7 existing
-+ `political_party.baml` per the wholesale-copy) capture the
+per-vertical `BranchType`. The 8 Pydantic v2 + HF Transformers files at
+`schemas_src/cianchosaint/processing/` (the 7 existing
++ `political_party.py` per the wholesale-copy) capture the
 vertical-specific extraction contract.
 
-Operators tune the vertical at the BAML layer, not the per-source
+Operators tune the vertical at the Pydantic v2 + HF Transformers layer, not the per-source
 policy layer.
 
 ## Layer 4: Convex schema (per-persona apps)
@@ -129,11 +129,11 @@ The 9-namespace task catalogue:
 |:--|:--|:--|
 | `core` | `mise run core:ci` | dev env + lint + test + openspec:validate-all |
 | `ts` | `mise run ts:typecheck` | TypeScript type-check across `web/packages/` |
-| `schema` | `mise run schema:generate` | BAML → Convex schema codegen |
-| `py` | `mise run py:lint` | Python linting across `baml_src/`, `dlt_sources/`, `cocoindex_flows/` |
+| `schema` | `mise run schema:generate` | Pydantic v2 + HF Transformers → Convex schema codegen |
+| `py` | `mise run py:lint` | Python linting across `schemas_src/`, `dlt_sources/`, `cocoindex_flows/` |
 | `lint` | `mise run lint:license` | OSINT allowlist + British Isles body check |
 | `opencode` | `mise run opencode:agents:smoke` | 15-agent smoke test |
-| `baml` | `mise run baml:test` | BAML extraction function tests |
+| `structured` | `mise run schema:test` | Pydantic v2 + HF Transformers extraction function tests |
 | `openspec` | `mise run openspec:validate-all` | CI gate for all openspec changes + specs |
 | `cic` | `mise run cic:stack-doctor` | 94-stack IaC validation |
 
@@ -193,8 +193,8 @@ layer.
 | Question | Layer | File |
 |:--|:--|:--|
 | "Why did extraction fail for `met_police`?" | 1 (PRIMARY) | `dlt_sources/cianchosaint/source_policy.py` |
-| "Which provider handled this request?" | 2 | `baml_src/clients.baml` |
-| "What does `ExtractCourtJudgment` return?" | 3 | `baml_src/cianchosaint/processing/irish_legal_extraction.baml` |
+| "Which provider handled this request?" | 2 | `packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py` |
+| "What does `ExtractCourtJudgment` return?" | 3 | `schemas_src/cianchosaint/processing/irish_legal_extraction.py` |
 | "Where is the per-persona chat session stored?" | 4 | `web/apps/ciafagent-ga-public/packages/convex/src/schema.ts` |
 | "What's the CI gate?" | 5 | `mise.toml` (`[tasks.core]` block) |
 | "Where does `UNSLOTH_API_KEY` come from?" | 6 | `.infisical.env` |

@@ -12,7 +12,7 @@ web/consolidated/
 │   └── INDEX.md
 ├── 01-frameworks/                     # Framework-specific patterns
 └── 02-integrations/
-    ├── dlt-baml-orpc-mcp-typesafe-pipeline-analysis.md
+    ├── dlt-structured-orpc-mcp-typesafe-pipeline-analysis.md
     ├── effect-convex-integration-research.md
     ├── effect-ts-tanstack-start-integration.md
     └── mcp-ui-gradio-evidence-integration-analysis.md

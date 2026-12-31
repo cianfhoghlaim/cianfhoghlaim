@@ -32,7 +32,7 @@ class CyberChefRecipePipeline:
     companion container) that accepts a recipe + an input + returns
     the transformed output. This DLT source indexes the recipes
     analysts have authored + the recent server-side executions so
-    the platform can route them through the BAML extractor + the
+    the platform can route them through the Pydantic v2 extractor + the
     ``cyberchef_execute`` FunctionTool.
     """
 
@@ -76,7 +76,7 @@ class CyberChefRecipePipeline:
         The CyberChef server persists authored recipes keyed by
         ``recipe_id`` (``UUIDv4``). The cianchosaint DLT source
         ingests the full set + yields the metadata needed by the
-        ``ExtractCyberChefRecipe`` BAML function (recipe_name,
+        ``ExtractCyberChefRecipe`` Pydantic v2 function (recipe_name,
         operation list, input_format, output_format).
         """
         logger.info(

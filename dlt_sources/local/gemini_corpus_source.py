@@ -48,12 +48,12 @@ GEMINI_CORPORA: tuple[str, ...] = (
     "other",
 )
 
-# Per-corpus case category hints (for BAML routing). The 6 BAML classes
+# Per-corpus case category hints (for Pydantic v2 routing). The 6 Pydantic v2 classes
 # used: LegalCaseProfile (law+medical), MedicalCaseProfile (medical),
 # PoliticalTopicProfile (politics), CultureTopicProfile (culture),
 # TechTopicProfile (technology), TimelineEvent (PDF content only;
 # per the user decision "PDF content only" no bi-temporal).
-CORPUS_BAML_FUNCTIONS: dict[str, str] = {
+CORPUS_EXTRACTOR_FUNCTIONS: dict[str, str] = {
     "law": "ExtractLegalCaseProfile",
     "medical": "ExtractMedicalCaseProfile",
     "politics": "ExtractPoliticalTopicProfile",
@@ -149,8 +149,8 @@ def _row(pdf_path: Path, corpus: str) -> dict[str, Any]:
         "corpus": corpus,
         "category": category,
         "jurisdiction": jurisdiction,
-        # The BAML function that will be called downstream
-        "baml_function": CORPUS_BAML_FUNCTIONS.get(corpus, "ExtractGenericTopicProfile"),
+        # The Pydantic v2 function that will be called downstream
+        "structured_function": CORPUS_EXTRACTOR_FUNCTIONS.get(corpus, "ExtractGenericTopicProfile"),
         # Resolve OCR/VLM model via canonical MODEL_REGISTRY
         "model_key": _default_model_key(),
         # Slug from filename for cross-corpus queries
@@ -171,7 +171,7 @@ def _row(pdf_path: Path, corpus: str) -> dict[str, Any]:
         "corpus": {"data_type": "text"},
         "category": {"data_type": "text"},
         "jurisdiction": {"data_type": "text"},
-        "baml_function": {"data_type": "text"},
+        "structured_function": {"data_type": "text"},
         "model_key": {"data_type": "text"},
         "slug": {"data_type": "text"},
     },

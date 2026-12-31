@@ -267,7 +267,7 @@ class AdaptiveTutor:
     def _classify_topic(self, question: str, identity: IdentityContext) -> str:
         """Cheap topic classifier (keyword + jurisdiction-aware).
 
-        In production this would delegate to the BAML
+        In production this would delegate to the Pydantic v2
         ``ExtractTopic`` function. For the demo / test path, we
         pick the longest question word as the topic stand-in.
 

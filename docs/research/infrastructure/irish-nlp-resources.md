@@ -247,20 +247,23 @@ def translate_irish_documents(docs: list[str]):
         }
 ```
 
-### 8.2 With BAML Schema
+### 8.2 With Pydantic v2 Structured Output Schema
 
-```baml
-function TranslateToIrish(text: string) -> string {
-  client OpenAI
-  prompt #"
-    Translate the following English text to Irish (Gaeilge).
-    Use modern standard Irish (An Caighdeán Oifigiúil).
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-    Text: {{ text }}
-
-    Irish translation:
-  "#
-}
+# function TranslateToIrish(text: string) -> string {
+#   client OpenAI
+#   prompt #"
+#     Translate the following English text to Irish (Gaeilge).
+#     Use modern standard Irish (An Caighdeán Oifigiúil).
+# 
+#     Text: {{ text }}
+# 
+#     Irish translation:
+#   "#
+# }
 ```
 
 ---

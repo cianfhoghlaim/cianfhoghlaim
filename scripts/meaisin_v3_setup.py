@@ -136,7 +136,7 @@ def _step_validate_openspec() -> bool:
     changes = [
         "2026-07-17-fix-phantom-agents-and-ocr-backend-list-v1",
         "2026-07-17-restore-ocr-python-package-v1",
-        "2026-07-21-biep-v2-england-aqa-ocr-baml-pipeline-v1",
+        "2026-07-21-biep-v2-england-aqa-ocr-structured-pipeline-v1",
         "2026-07-22-biep-v2-ocr-vlm-pipeline-convergence-v1",
     ]
     for change in changes:

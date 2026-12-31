@@ -1,14 +1,14 @@
-"""test_lc6_extraction_app.py — Phase 3a verification of the LC6 BAML extraction App.
+"""test_lc6_extraction_app.py — Phase 3a verification of the LC6 Pydantic v2 extraction App.
 
 Tests:
   1. ``_extract_subnation_stage_subject_language`` derives the 4 fields correctly.
-  2. ``_baml_extract_stub`` returns 5 stub JSON strings.
+  2. ``_structured_extract_stub`` returns 5 stub JSON strings.
   3. ``_ensure_sqlite_table`` creates the table.
   4. ``_upsert_sqlite_row`` inserts + updates (idempotent).
-  5. ``_process_one`` reads a .md, calls _baml_extract_all (stub), upserts.
+  5. ``_process_one`` reads a .md, calls _structured_extract_all (stub), upserts.
   6. ``run`` returns stats + writes to SQLite when given a real .md.
   7. ``run`` returns the no-md stats when md_root is missing.
-  8. ``_baml_extract_all`` gracefully falls back to stub when baml_client missing.
+  8. ``_structured_extract_all`` gracefully falls back to stub when structured_client missing.
 """
 
 from __future__ import annotations
@@ -74,8 +74,8 @@ def test_extract_subnation_stage_subject_language_derives_correctly(tmp_path: pa
     assert stage == "leaving_cycle"
 
 
-def test_baml_extract_stub_returns_5_json_strings() -> None:
-    results = mod._baml_extract_stub(
+def test_structured_extract_stub_returns_5_json_strings() -> None:
+    results = mod._structured_extract_stub(
         "## Page 1\n\nstub content",
         subject_slug="mathematics",
         language="en",
@@ -89,9 +89,9 @@ def test_baml_extract_stub_returns_5_json_strings() -> None:
         assert parsed["stub"] is True
 
 
-def test_baml_extract_all_falls_back_to_stub() -> None:
-    """When baml_client is missing, returns the stub shape."""
-    results = mod._baml_extract_all(
+def test_structured_extract_all_falls_back_to_stub() -> None:
+    """When structured_client is missing, returns the stub shape."""
+    results = mod._structured_extract_all(
         "## Page 1\n\nstub content",
         subject_slug="chemistry",
         language="ga",

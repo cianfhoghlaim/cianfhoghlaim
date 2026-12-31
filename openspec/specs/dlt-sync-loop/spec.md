@@ -1,7 +1,7 @@
 # dlt-sync-loop Specification
 
 ## Purpose
-The DLT sync loop surface orchestrates the 5-layer sync contract across the Cianfhoghlaim monorepo. It defines 8 invariants: Layer 1 (sync:dlt-drift) detects drift between pinned DLT sources and the registered DLT registry, Layer 2 (sync:dlt-ccc) indexes DLT source metadata into the CCC semantic index, Layer 3 (sync:dlt-cognee) ingests DLT metadata into the Cognee cluster, Layer 4 (sync:dlt-test) runs the DLT contract tests, Layer 5 (sync:dlt-lint) validates DTL files against ruff + the BAML registry, the orchestrator (sync:dlt) runs all 5 layers in topological order, the staleness detection on the CCC index, and the per-jurisdiction drift report.
+The DLT sync loop surface orchestrates the 5-layer sync contract across the Cianfhoghlaim monorepo. It defines 8 invariants: Layer 1 (sync:dlt-drift) detects drift between pinned DLT sources and the registered DLT registry, Layer 2 (sync:dlt-ccc) indexes DLT source metadata into the CCC semantic index, Layer 3 (sync:dlt-cognee) ingests DLT metadata into the Cognee cluster, Layer 4 (sync:dlt-test) runs the DLT contract tests, Layer 5 (sync:dlt-lint) validates DTL files against ruff + the Pydantic v2 Structured Output registry, the orchestrator (sync:dlt) runs all 5 layers in topological order, the staleness detection on the CCC index, and the per-jurisdiction drift report.
 
 ## Requirements
 

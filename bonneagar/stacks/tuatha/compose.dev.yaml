@@ -28,7 +28,7 @@ services:
       # Mount source code for hot-reload
       - ./api:/app/api:ro
       - ./storage:/app/storage
-      - ./baml_src:/app/baml_src:ro
+      - ./schemas_src:/app/schemas_src:ro
       - ./tests:/app/tests:ro
       # Persist data locally
       - ./storage/duckdb:/data/duckdb

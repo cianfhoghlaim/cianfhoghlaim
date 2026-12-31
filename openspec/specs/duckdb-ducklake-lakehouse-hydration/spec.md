@@ -34,7 +34,7 @@ stack without a `ModuleNotFoundError`.
 - **AND** without `--skip-extraction`,
   `cianfhoghlaim.leaving_cert.syllabus_cross_check` contains one row per
   subject with a real, extractable-text-layer syllabus PDF, sourced from
-  a real MiniMax-primary/Qwen-secondary BAML extraction call — never
+  a real MiniMax-primary/Qwen-secondary Pydantic v2 Structured Output extraction call — never
   fabricated data
 
 #### Scenario: A Dagster asset writes through DuckLakeResource
@@ -50,8 +50,8 @@ stack without a `ModuleNotFoundError`.
 ### Requirement: Real image-based OCR/VLM diagram extraction
 
 The system SHALL support real page-image input to diagram extraction:
-`ExtractSyllabusDiagram` (`baml_src/british_isles/ireland/education/
-lc_extraction/syllabus_diagram.baml`) accepts an optional
+`ExtractSyllabusDiagram` (`schemas_src/british_isles/ireland/education/
+lc_extraction/syllabus_diagram.py`) accepts an optional
 `image: image[]?` parameter, and any caller that renders real page
 images (via `meaisinfhoghlaim.document_factory.pdf_to_image_bridge`)
 SHALL pass them through so the already-vision-configured `BIEPV3Vision`
@@ -65,7 +65,7 @@ rendered images SHALL still work (backwards-compatible, `image=None`).
   `lc5_chemistry_diagrams_extracted` runs
 - **THEN** up to 8 real page images are rendered via `pdf_to_image_bridge`
   and passed as `image=[...]` to `ExtractSyllabusDiagram`
-- **AND** the resulting BAML request body contains real base64 image
+- **AND** the resulting Pydantic v2 Structured Output request body contains real base64 image
   content, not only extracted text
 
 #### Scenario: No image renderer available

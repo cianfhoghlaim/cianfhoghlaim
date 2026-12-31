@@ -11,7 +11,7 @@ The MCP server registers 3 tools:
   return the canonical learning outcomes + the source palette key.
 * :func:`find_equivalent_topics` — given a topic + the source
   jurisdiction, return the equivalent topic names in each target
-  jurisdiction (short-circuits the BAML ``ExtractEquivalencies``
+  jurisdiction (short-circuits the Pydantic v2 ``ExtractEquivalencies``
   call for the common case).
 * :func:`list_active_sources` — return the list of active source
   palettes + their jurisdictions + the active curriculum levels.
@@ -25,8 +25,8 @@ This module is a wholesale port of the Cianfhoghlaim
 ``wholesale-copy-convention``) with two adaptations:
 
 1. The tool implementations are simplified to read from the
-   ``themes/`` + ``baml_extracts/`` assets that ship with this
-   project (no live BAML client required at import time).
+   ``themes/`` + ``schemas_src/`` assets that ship with this
+   project (no live Pydantic v2 client required at import time).
 2. The MCP server can be started in two modes:
    ``mcp.run_stdio()`` (default) or ``mcp.run_http(port=...)``.
 
@@ -96,7 +96,7 @@ class TopicLookup:
         jurisdiction: The source jurisdiction.
         level: The curriculum level.
         learning_outcomes: The list of learning outcomes
-            (stubbed when BAML extraction is unavailable).
+            (stubbed when Pydantic v2 extraction is unavailable).
         source_palette_key: The active source palette key.
         palette: The :class:`Palette` (or ``None`` if missing).
     """
@@ -148,7 +148,7 @@ class MCPCurriculumServer:
       the same methods as MCP tools.
 
     All tool implementations are read-only — no LLM call is made.
-    The BAML ``ExtractEquivalencies`` function (when available)
+    The Pydantic v2 ``ExtractEquivalencies`` function (when available)
     is invoked by the :meth:`equivalency_generator` idea agent,
     NOT by this MCP server (this server only exposes the lookup
     primitives).
@@ -228,10 +228,10 @@ class MCPCurriculumServer:
     ) -> list[EquivalentTopicHit]:
         """Return equivalent topic names in each target jurisdiction.
 
-        In the production path this delegates to the BAML
+        In the production path this delegates to the Pydantic v2
         ``ExtractEquivalencies`` function. In the test + dev path
         (and in this MCP server), it returns a deterministic stub
-        so the tool is callable without a live BAML client.
+        so the tool is callable without a live Pydantic v2 client.
 
         Args:
             topic: The source topic name.
@@ -459,7 +459,7 @@ class MCPCurriculumServer:
 
 
 # ---------------------------------------------------------------------------
-# Stubs (deterministic placeholders for the live BAML functions)
+# Stubs (deterministic placeholders for the live Pydantic v2 functions)
 # ---------------------------------------------------------------------------
 
 

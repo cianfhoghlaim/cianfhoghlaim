@@ -17,11 +17,11 @@
 #     → stroom XSL transform
 #       → structured "page change" event
 #         → changedetection DLT source
-#           → ExtractPageChange BAML function
+#           → ExtractPageChange Pydantic v2 function
 #
 # The cianchosaint DLT source pulls the structured events out of
 # stroom (after stroom's XSL transforms have run) so that downstream
-# BAML extracts can structure them further.
+# Pydantic v2 extracts can structure them further.
 #
 # Wholesale source: hmgcc/stroom/ (Apache 2.0).
 #

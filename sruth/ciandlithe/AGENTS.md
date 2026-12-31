@@ -9,7 +9,7 @@
 ### What ciandlithe IS
 
 - A sibling repo to `cianfhoghlaim/cianfhoghlaim` (the education / long-distance learning platform) and `cianfhoghlaim/cianchosaint` (the defence / policing / intelligence-oversight platform).
-- A defensive OSINT pipeline: ingest public official-government sources (Irish Statute Book, Courts.ie, NICTS, scotcourts.gov.uk, judiciary.uk, Crown Dependencies courts, HSE, NHS, GMC, WRC, PIAB, NHS Resolution, courtserve.net, BAILII, ICLR CaseMine) → BAML extraction → CocoIndex v1 embeddings → LanceDB + DuckLake + MotherDuck → TanStack Start + Convex + AG-UI + CopilotKit per-persona dashboards for self-representing claimants, WRC claimants, HSE/NHS complainants, PIAB applicants, inquest parties, coroner's-court applicants, and legal-aid applicants.
+- A defensive OSINT pipeline: ingest public official-government sources (Irish Statute Book, Courts.ie, NICTS, scotcourts.gov.uk, judiciary.uk, Crown Dependencies courts, HSE, NHS, GMC, WRC, PIAB, NHS Resolution, courtserve.net, BAILII, ICLR CaseMine) → Pydantic v2 + HF Transformers extraction → CocoIndex v1 embeddings → LanceDB + DuckLake + MotherDuck → TanStack Start + Convex + AG-UI + CopilotKit per-persona dashboards for self-representing claimants, WRC claimants, HSE/NHS complainants, PIAB applicants, inquest parties, coroner's-court applicants, and legal-aid applicants.
 - A case study that proves open-source SOTA (Unsloth Studio Gemma 4 + LiteLLM + Google AI Ultra Gemini 4 + Vertex AI + HuggingFace) is sufficient for British-Isles litigation preparation by self-represented and legally-aided claimants.
 - A defensible answer to the question: *"why do self-rep claimants and small legal-aid clinics have to pay LexisNexis / Westlaw when the official sources are public?"*
 
@@ -26,8 +26,8 @@
 | I want to... | Look at... |
 |:--|:--|
 | Add a new DLT source for a British-Isles official source | `dlt_sources/ciandlithe/<cohort>/<sub-nation>/<source>.py` — mirror the existing `dlt_sources/cianchosaint/<vertical>/<jurisdiction>/<source>.py` pattern |
-| Add a new BAML extraction function | `baml_src/ciandlithe/<cohort>/<file>.baml` (extend) or `baml_src/ciandlithe/<cohort>/<new>.baml` (new file) — every function MUST set `osint_ceiling_enforced: bool = True` in its return schema |
-| Configure the 4-tier provider chain | `baml_src/clients.baml` + `baml_src/_shared/provider_router.py` |
+| Add a new Pydantic v2 + HF Transformers extraction function | `schemas_src/ciandlithe/<cohort>/<file>.py` (extend) or `schemas_src/ciandlithe/<cohort>/<new>.py` (new file) — every function MUST set `osint_ceiling_enforced: bool = True` in its return schema |
+| Configure the 4-tier provider chain | `packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py` + `schemas_src/types.pyprovider_router.py` |
 | Add a new per-persona web surface | `web/apps/ciandlithe-<persona>/` — TanStack Start + Convex + AG-UI + CopilotKit |
 | Add a new openspec change | `openspec/changes/<change-id>/{proposal.md, tasks.md, cross-repo-sync.md}` + `openspec/changes/<change-id>/specs/<spec-name>/spec.md` |
 | Add a new capability spec | `openspec/specs/<spec-name>/spec.md` + sibling `AGENTS.md` (≤30 lines) |
@@ -35,7 +35,7 @@
 | Run the licence audit | `mise run lint:license` — verifies every DLT source URL is in the OSINT allowlist AND every allowlist entry points at a British-Isles public-sector body |
 | Run the provider health check | `mise run ciandlithe:provider:health-check` — pings each of the 4 providers, returns health table |
 | Add a new FunctionTool | `agents/ciandlithe/tools/<cohort>_tool.py` — every FunctionTool MUST include `osint_ceiling_enforced: True` + `analyst_review_required: True` flags |
-| Reference the composite pilot case study | `docs/case-study/composite-pilot.md` + `agents/ciandlithe/tools/composite_pilot.py` + `baml_src/ciandlithe/case_studies/reform_civil_suit_dossier.baml` |
+| Reference the composite pilot case study | `docs/case-study/composite-pilot.md` + `agents/ciandlithe/tools/composite_pilot.py` + `schemas_src/ciandlithe/case_studies/reform_civil_suit_dossier.py` |
 | Look up the source PDF for a case study | `leabharlann/gemini_deep_research/{law,medical}/<file>.pdf` (read-only context; NOT in this repo) |
 
 ## Cross-repo convention

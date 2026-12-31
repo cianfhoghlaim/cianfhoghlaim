@@ -14,7 +14,7 @@ const bretonApp = buildVernacularApp({
   vernacular: "breton",
   display_name: "Breton (Brezhoneg)",
   jurisdiction: "BR",
-  baml_function: "ExtractBretonSubjectSpec",
+  extractor_name: "ExtractBretonSubjectSpec",
   language_code: "br",
 });
 

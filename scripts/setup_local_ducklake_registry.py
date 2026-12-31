@@ -140,7 +140,7 @@ def main() -> int:
             concept VARCHAR,
             source_url VARCHAR,
             ncca_spec_code VARCHAR,
-            baml_function VARCHAR,
+            structured_extractor VARCHAR,
             source VARCHAR,
             status VARCHAR,
             first_introduced VARCHAR,

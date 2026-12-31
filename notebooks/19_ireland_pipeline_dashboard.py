@@ -97,7 +97,7 @@ def _intro(mo):
         **100 cohorts** across 12 Leaving Cycle (LC) + 88 Junior Cycle
         (JC) = 36 specs + 16 short courses + 36 CBAs.
 
-        **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['baml_class_count']} BAML)
+        **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['structured_class_count']} Pydantic v2)
         **Default LLM**: `{_ctx['default_llm']}` ({_ctx['enabled_models']} enabled in `deployment-choice.yaml`)
 
         ## Run modes
@@ -146,27 +146,27 @@ def _dashboard(mo):
 
 
 # ────────────────────────────────────────────────────────────────────────────
-# Cell 3: The BAML chat for the LC stage (Phase 2 wire-up, Mega-3d)
+# Cell 3: The Pydantic v2 chat for the LC stage (Phase 2 wire-up, Mega-3d)
 # ────────────────────────────────────────────────────────────────────────────
 
 @app.cell(column=2, hide_code=True)
-def _baml_chat_lc(mo):
-    """The BAML chat for the LC stage (per Mega-3d Phase 2 wire-up).
+def _structured_chat_lc(mo):
+    """The Pydantic v2 chat for the LC stage (per Mega-3d Phase 2 wire-up).
 
-    Routes through the canonical `make_baml_chat_for_stage` runtime
+    Routes through the canonical `make_structured_chat_for_stage` runtime
     helper from `notebooks/_shared/marimo_integration_runtime.py`.
     The stage = "lc" selects the LC6_FUNCTIONS list from
-    `notebooks/_shared/marimo_baml.py` (the 5 canonical lc6
+    `notebooks/_shared/marimo_structured.py` (the 5 canonical lc6
     extraction functions: ExtractCurriculumSyllabus,
     ExtractExamPaperLayout, ExtractMarkingSchemeGuideline,
     ExtractCrossLinguisticConcept, ExtractSyllabusDiagram).
     """
     from notebooks._shared.marimo_integration_runtime import (
-        make_baml_chat_for_stage,
+        make_structured_chat_for_stage,
     )
-    chat = make_baml_chat_for_stage(stage="lc", subject=None)
+    chat = make_structured_chat_for_stage(stage="lc", subject=None)
     if chat is None:
-        return mo.md("BAML chat unavailable (baml-py not installed).")
+        return mo.md("Pydantic v2 chat unavailable (cianfhoghlaim-structured-output not installed).")
     return chat
 
 
@@ -192,7 +192,7 @@ def _cli_main(argv: list[str] | None = None) -> int:
 
     # The canonical asset check map (per the BIEP v3 spec)
     asset_check_map = {
-        ("m0", "documents_ingested"): "lakehouse_smoke_test_check,baml_codegen_check,registry_seed_check,lance_namespace_check",
+        ("m0", "documents_ingested"): "lakehouse_smoke_test_check,structured_codegen_check,registry_seed_check,lance_namespace_check",
         ("m1", "documents_ingested"): "ireland_lc_documents_ingested_check",
         ("m1", "extractions_ragas"): "ireland_lc_extractions_ragas_check",
         ("m1", "lance_chunks"): "ireland_lc_lance_chunks_check",

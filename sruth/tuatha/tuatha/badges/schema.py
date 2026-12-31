@@ -1,13 +1,13 @@
 """badges.schema — Pydantic models for the hybrid x402 educational credential.
 
-Mirrors the BAML types in `qpack_mathematics.baml` for the parts that
+Mirrors the Pydantic v2 types in `qpack_mathematics.py` for the parts that
 overlap (BilingualText, EvidenceLink) and adds the credential-specific
 types (SkillTreeBadge, CredentialAnchor, MerkleBatch).
 
-The 13 éraic (Lugh's compensation) treasure definitions mirror the BAML
-types in `baml/education/_shared/eiraic_treasures.baml` and are wired
+The 13 éraic (Lugh's compensation) treasure definitions mirror the Pydantic v2
+types in `structured/education/_shared/eiraic_treasures.py` and are wired
 into SkillTreeBadge via the `eiraic_treasures_unlocked` field. The
-BAML file is the regenerated types for use inside LLM extraction
+Pydantic v2 file is the regenerated types for use inside LLM extraction
 prompts; this module is the Python-side canonical authority.
 """
 from __future__ import annotations
@@ -151,8 +151,8 @@ class CredentialAnchor(BaseModel):
 # Each treasure is also a pedagogical *competency signal* — a teaching
 # superpower that maps to a single NCCA subject area (or a cross-subject
 # mastery signal). The Python definitions below are the single source of
-# truth for the Cianfhoghlaim Educational MMO; the BAML types in
-# `baml/education/_shared/eiraic_treasures.baml` mirror them so the
+# truth for the Cianfhoghlaim Educational MMO; the Pydantic v2 types in
+# `structured/education/_shared/eiraic_treasures.py` mirror them so the
 # `GetEiraicTreasures` LLM extraction can populate them for any subject.
 #
 # The 13 treasures + their primary subject mapping:
@@ -236,7 +236,7 @@ class EiraicTitle:
 class EiraicTreasure:
     """One of the 13 canonical éraic treasures paid at Mag Tuired.
 
-    Mirrors the BAML class shape from `eiraic_treasures.baml`. Frozen so
+    Mirrors the Pydantic v2 class shape from `eiraic_treasures.py`. Frozen so
     the list-of-13 can be shared as the single source of truth across
     the Cianfhoghlaim Educational MMO's 8-subject agent roster.
 

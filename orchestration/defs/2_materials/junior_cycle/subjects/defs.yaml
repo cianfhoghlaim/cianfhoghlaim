@@ -10,15 +10,15 @@ type: orchestration.components.JuniorCycleSubjectComponent
 
 # The 4 layers per subject:
 #   Layer 1 (Ingestion):  jc_<subject>_ingested
-#   Layer 2 (Materials):  jc_<subject>_curriculum_extracted (BAML ExtractJCCurriculum)
+#   Layer 2 (Materials):  jc_<subject>_curriculum_extracted (Pydantic v2 ExtractJCCurriculum)
 #   Layer 3 (Embedding):  jc_<subject>_embedding_flow (CocoIndex v1)
 #   Layer 4 (Cognify):    jc_<subject>_cognified (Cognee)
 #
-# BAML function is the canonical BIEP v2 extractor:
+# Pydantic v2 function is the canonical BIEP v2 extractor:
 #   b.ExtractJCCurriculum(subject, language, year, text) -> JCCurriculumSpec
 
 attributes:
-  baml_function: ExtractJCCurriculum
+  structured_function: ExtractJCCurriculum
   source_asset: 1_ingestion_curriculum_jc/ireland/education/junior_cycle_subjects
   partition_strategy: by_subject
   asset_check_kind: row_count

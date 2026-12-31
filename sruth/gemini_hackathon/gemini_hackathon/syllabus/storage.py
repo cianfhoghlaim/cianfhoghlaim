@@ -47,7 +47,7 @@ def write_extraction_to_duckdb(results: list[dict], database_path: str | None = 
         CREATE TABLE IF NOT EXISTS gemini_hackathon.syllabus_comparisons (
             subject              VARCHAR,
             extraction_method    VARCHAR,
-            jaccard_vs_baml      DOUBLE,
+            jaccard_vs_structured      DOUBLE,
             lo_coverage          DOUBLE,
             pydantic_conformance DOUBLE,
             judge_score          INTEGER,
@@ -63,11 +63,11 @@ def write_extraction_to_duckdb(results: list[dict], database_path: str | None = 
     rows_written = 0
     for r in results:
         conn.execute(
-            "INSERT INTO gemini_hackathon.syllabus_comparisons (subject, extraction_method, jaccard_vs_baml, lo_coverage, pydantic_conformance, judge_score, judge_rationale, cost_usd, latency_ms, found_topics, golden_topics) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO gemini_hackathon.syllabus_comparisons (subject, extraction_method, jaccard_vs_structured, lo_coverage, pydantic_conformance, judge_score, judge_rationale, cost_usd, latency_ms, found_topics, golden_topics) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             [
                 r.get("subject"),
                 r.get("extraction_method"),
-                r.get("jaccard_vs_baml"),
+                r.get("jaccard_vs_structured"),
                 r.get("lo_coverage"),
                 r.get("pydantic_conformance"),
                 r.get("judge_score"),

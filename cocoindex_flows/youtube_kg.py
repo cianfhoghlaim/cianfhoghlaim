@@ -3,7 +3,7 @@
 Reads curated video metadata from DuckLake (`cianfhoghlaim.youtube.youtube_videos`),
 aligns audio transcripts via WhisperX, samples frames via ffmpeg and captions them
 through the 3-tier vision model registry (`cianfhoghlaim.model_registry.model_for("vision")`
--> `gemini-4-neon-aistudio`), extracts typed triples via BAML (`ExtractVideoKnowledgeTriple`,
+-> `gemini-4-neon-aistudio`), extracts typed triples via Pydantic v2 (`ExtractVideoKnowledgeTriple`,
 `ExtractConceptChain`), embeds via shared `EMBEDDER` (`google/embeddinggemma-2`, 768-d),
 and mounts 3 LanceDB tables with vector + BM25 FTS indices:
   - `video_segments`
@@ -97,7 +97,7 @@ class VideoFrameCaptionRecord:
 
 @dataclass
 class VideoTripleRecord:
-    """One typed knowledge triple extracted by BAML."""
+    """One typed knowledge triple extracted by Pydantic v2."""
 
     __coco_memo_type_id__ = "cianfhoghlaim.knowledge_graph.VideoTripleRecord/v1"
 
@@ -151,7 +151,7 @@ if COCOINDEX_AVAILABLE_LOCAL and coco is not None:
         frames_table: lancedb.TableTarget[VideoFrameCaptionRecord],
         triples_table: lancedb.TableTarget[VideoTripleRecord],
     ) -> None:
-        """Per-video pipeline: WhisperX + ffmpeg + Vision captioning + BAML -> LanceDB."""
+        """Per-video pipeline: WhisperX + ffmpeg + Vision captioning + Pydantic v2 -> LanceDB."""
         video_id = str(row.get("video_id", ""))
         mp4_path = Path(os.getenv("YOUTUBE_STAGING_DIR", "/tmp")) / str(
             row.get("file_path", f"{video_id}.mp4")
@@ -179,7 +179,7 @@ if COCOINDEX_AVAILABLE_LOCAL and coco is not None:
                 f"[{s['t_start_s']:.1f}-{s['t_end_s']:.1f}] {s['transcript']}"
                 for s in transcript_segments
             )
-            triples_records, chain = await _extract_via_baml(
+            triples_records, chain = await _extract_via_structured(
                 video_id=video_id,
                 transcript=transcript_text,
                 frame_caption_strings=[f.caption for f in frame_caption_records],
@@ -430,15 +430,15 @@ async def _caption_frames(
     return out
 
 
-async def _extract_via_baml(
+async def _extract_via_structured(
     video_id: str,
     transcript: str,
     frame_caption_strings: list[str],
 ) -> tuple[list[Any], Any]:
     try:
-        from baml_client import b  # type: ignore[import-not-found]
+        from schemas_src import extractors as b  # type: ignore[import-not-found]
     except ImportError as exc:
-        logger.warning("youtube_kg.baml_client_missing", video_id=video_id, error=str(exc))
+        logger.warning("youtube_kg.structured_client_missing", video_id=video_id, error=str(exc))
         return [], None
 
     triples = await b.ExtractVideoKnowledgeTriple(

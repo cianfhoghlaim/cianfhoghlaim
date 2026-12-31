@@ -5,7 +5,7 @@
 
 ## 200-word writeup
 
-The gemini-hackathon submission is a British Isles education platform covering 5 stages (Aistear → Bunscoil → MeanScoil → Scoil Sinsearach → Ollscoil) across all 8 British Isles subnations (Ireland + England fully populated; NI / Scotland / Wales / Isle of Man / Jersey / Guernsey wired end-to-end with schema-complete pipelines, corpus coverage growing as each jurisdiction's official sources are ingested). The **showcase** is the **LC/JC certificate pipeline**: 7 stages that take a learner_id + subject + stage, extract the NCCA learning outcomes from the 5 NCCA policy PDFs via BAML, RAG-search the policy corpus via a Firestore/Vertex AI Vector Search hybrid, generate the certificate background via FIBO + the 14-subject × 5-stage prompt bank, and compose the certificate via PIL (1200×850) with the official NCCA palette + the UNOFFICIAL banner + a 5-PDF provenance footer. Every claim cites a page. The **bonus** is the **280-cell asset-comparison leaderboard**: 8 NCCA LC subjects × 5 topics × 7 backends (FIBO + DiffusionGemma + FLUX.1-schnell + FLUX.2-dev + Gemini 2.5 Flash Image + Imagen 3 + Imagen 4) compared on SSIM, palette fidelity, cost, latency, and an LLM-judge subjective score. The **17 Jupyter notebooks** in `notebooks/converted/` (13 marimo conversions + 4 ADK-focused originals) walk through every pipeline + the Google ADK agent tree + the AGUI 13-event protocol + the CopilotKit runtime + the 7 Fleet primitives.
+The gemini-hackathon submission is a British Isles education platform covering 5 stages (Aistear → Bunscoil → MeanScoil → Scoil Sinsearach → Ollscoil) across all 8 British Isles subnations (Ireland + England fully populated; NI / Scotland / Wales / Isle of Man / Jersey / Guernsey wired end-to-end with schema-complete pipelines, corpus coverage growing as each jurisdiction's official sources are ingested). The **showcase** is the **LC/JC certificate pipeline**: 7 stages that take a learner_id + subject + stage, extract the NCCA learning outcomes from the 5 NCCA policy PDFs via Pydantic v2 + HF Transformers, RAG-search the policy corpus via a Firestore/Vertex AI Vector Search hybrid, generate the certificate background via FIBO + the 14-subject × 5-stage prompt bank, and compose the certificate via PIL (1200×850) with the official NCCA palette + the UNOFFICIAL banner + a 5-PDF provenance footer. Every claim cites a page. The **bonus** is the **280-cell asset-comparison leaderboard**: 8 NCCA LC subjects × 5 topics × 7 backends (FIBO + DiffusionGemma + FLUX.1-schnell + FLUX.2-dev + Gemini 2.5 Flash Image + Imagen 3 + Imagen 4) compared on SSIM, palette fidelity, cost, latency, and an LLM-judge subjective score. The **17 Jupyter notebooks** in `notebooks/converted/` (13 marimo conversions + 4 ADK-focused originals) walk through every pipeline + the Google ADK agent tree + the AGUI 13-event protocol + the CopilotKit runtime + the 7 Fleet primitives.
 
 *Submitted for the purposes of entering this hackathon.*
 
@@ -18,7 +18,7 @@ The gemini-hackathon submission is a British Isles education platform covering 5
 - **DiffusionGemma 26B-A4B-it** via Unsloth Studio (image gen)
 - **FLUX.1-schnell** + **FLUX.2-dev** via InvokeAI (image gen)
 - **FIBO** via ComfyUI (JSON-native image gen)
-- **BAML** (`baml-py >= 0.223`) — structured extraction
+- **Pydantic v2 + HF Transformers** (`pydantic >= 0.223`) — structured extraction
 - **CocoIndex** + **Vertex AI `gemini-embedding-001`** — the embedding layer
   (BGE-M3/sentence-transformers is the offline dev fallback only)
 - **Firestore `FindNearest`** + **Vertex AI Vector Search** (dual-backed
@@ -45,7 +45,7 @@ The gemini-hackathon submission is a British Isles education platform covering 5
 - **Architecture**: [`docs/ARCHITECTURE.md`](ARCHITECTURE.md)
 - **17-notebook collection**: [`notebooks/converted/`](notebooks/converted/)
 - **Cloud Run deploy**: [`cloud/scripts/deploy-cloud-run.sh`](cloud/scripts/deploy-cloud-run.sh)
-- **Per-subject BAML contracts**: [`baml_extracts_education/subjects/`](baml_extracts_education/subjects/)
+- **Per-subject Pydantic v2 + HF Transformers contracts**: [`schemas_src/extractors/subjects/`](schemas_src/extractors/subjects/)
 - **8 NCCA LC subjects + per-subject asset specialities**: [`gemini_hackathon/syllabus/per_topic_schema.py`](gemini_hackathon/syllabus/per_topic_schema.py)
 - **7 compositor backends**: [`gemini_hackathon/certificate/backends/`](gemini_hackathon/certificate/backends/)
 - **13 official-guidelines palette JSONs**: [`themes/_official_guidelines/`](themes/_official_guidelines/)

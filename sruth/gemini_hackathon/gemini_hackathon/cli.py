@@ -12,14 +12,14 @@ Subcommands
 ===========
 
 * ``theme``     — list / show / validate the 13 theming palettes.
-* ``extract``   — run the BAML :func:`ExtractSourcePalette` extraction
+* ``extract``   — run the Pydantic v2 :func:`ExtractSourcePalette` extraction
                   on a PDF (in production; stub in tests + dev).
 * ``pipeline``  — run the DLT pipelines
                   (``official_doc_fetcher`` /
                    ``safeguarding_fetcher`` /
                    ``pdf_page_metadata``).
-* ``baml``      — run ``baml-cli generate`` / ``test`` / ``check``
-                  against the ``baml_extracts/`` package.
+* ``structured``      — run ``python -m schemas_src.cli check`` / ``test`` / ``check``
+                  against the ``schemas_src/`` package.
 * ``compare``   — run the Gemini-vs-Gemma4 extraction comparison
                   harness (writes to DuckDB ``model_comparisons``).
 * ``serve``     — start the Hono + oRPC backend on port 8000 (the
@@ -144,7 +144,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="gemini-hackathon",
         description=(
-            "The gemini_hackathon CLI — theming + extraction + DLT + BAML + Hono backend "
+            "The gemini_hackathon CLI — theming + extraction + DLT + Pydantic v2 + Hono backend "
             "surface for the BIEP Hackathon v3 public demo. See ARCHITECTURE.md.\n\n"
             "Model policy (every LLM call flows through gemini_hackathon.call_llm):\n"
             "  MODEL_PROFILE=hackathon (default): Tier 1 Gemini 3.5, Tier 2 Gemma 4.\n"
@@ -160,7 +160,7 @@ def _build_parser() -> argparse.ArgumentParser:
             "  gemini-hackathon theme show ncca.ie\n"
             "  gemini-hackathon extract --pdf-path /tmp/foo.pdf\n"
             "  gemini-hackathon pipeline run official_doc_fetcher\n"
-            "  gemini-hackathon baml test\n"
+            "  gemini-hackathon structured test\n"
             "  gemini-hackathon compare --pdf /tmp/lc_maths.pdf\n"
             "  gemini-hackathon serve --port 8000\n"
         ),
@@ -189,8 +189,8 @@ def _build_parser() -> argparse.ArgumentParser:
     # ---- extract ---------------------------------------------------------
     extract_parser = subparsers.add_parser(
         "extract",
-        help="Run the BAML ExtractSourcePalette extraction on a PDF.",
-        description="Calls the BAML ExtractSourcePalette function (stub in dev).",
+        help="Run the Pydantic v2 ExtractSourcePalette extraction on a PDF.",
+        description="Calls the Pydantic v2 ExtractSourcePalette function (stub in dev).",
     )
     extract_parser.add_argument("--pdf-path", required=True, help="Path to the PDF.")
     extract_parser.add_argument("--source-name", default="", help="Optional display name.")
@@ -207,22 +207,22 @@ def _build_parser() -> argparse.ArgumentParser:
         "name", choices=["official_doc_fetcher", "safeguarding_fetcher", "pdf_page_metadata", "all"]
     )
 
-    # ---- baml ------------------------------------------------------------
-    baml_parser = subparsers.add_parser(
-        "baml",
-        help="Run baml-cli generate/test/check.",
-        description="Subcommands for baml-cli.",
+    # ---- structured ------------------------------------------------------------
+    structured_parser = subparsers.add_parser(
+        "structured",
+        help="Run python -m schemas_src.cli check/test/check.",
+        description="Subcommands for schemas_src.cli.",
     )
-    baml_sub = baml_parser.add_subparsers(dest="baml_action", metavar="ACTION")
-    baml_sub.add_parser("generate", help="Run baml-cli generate.")
-    baml_sub.add_parser("test", help="Run baml-cli test.")
-    baml_sub.add_parser("check", help="Run baml-cli check.")
+    structured_sub = structured_parser.add_subparsers(dest="structured_action", metavar="ACTION")
+    structured_sub.add_parser("generate", help="Run python -m schemas_src.cli check.")
+    structured_sub.add_parser("test", help="Run schemas_src.cli test.")
+    structured_sub.add_parser("check", help="Run schemas_src.cli check.")
 
     # ---- compare ---------------------------------------------------------
     compare_parser = subparsers.add_parser(
         "compare",
         help="Run the Gemini-vs-Gemma4 extraction comparison harness.",
-        description="Runs the same BAML extraction under Gemini 3.5 and Gemma 4, scores with RAGAS, writes to DuckDB.",
+        description="Runs the same Pydantic v2 extraction under Gemini 3.5 and Gemma 4, scores with RAGAS, writes to DuckDB.",
     )
     compare_parser.add_argument("--pdf", required=True, help="Path to the PDF to compare on.")
     compare_parser.add_argument(
@@ -308,10 +308,10 @@ def _cmd_pipeline(args: argparse.Namespace) -> int:
     return 1
 
 
-def _cmd_baml(args: argparse.Namespace) -> int:
-    if args.baml_action is None:
+def _cmd_structured(args: argparse.Namespace) -> int:
+    if args.py_action is None:
         return 1
-    cmd = ["baml-cli", args.baml_action]
+    cmd = ["schemas_src.cli", args.py_action]
     print(f"Running: {' '.join(cmd)}")
     return subprocess.call(cmd)
 
@@ -389,8 +389,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _cmd_extract(args)
     if command == "pipeline":
         return _cmd_pipeline(args)
-    if command == "baml":
-        return _cmd_baml(args)
+    if command == "structured":
+        return _cmd_structured(args)
     if command == "compare":
         return _cmd_compare(args)
     if command == "serve":

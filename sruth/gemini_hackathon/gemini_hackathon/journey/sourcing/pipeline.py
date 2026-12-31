@@ -9,7 +9,7 @@ Phase 2 of the GCP-first refactor. Combines two layers:
     pipeline_state convention).
 
   - Six pipeline steps the CLI exposes (`sourced` / `normalised` /
-    `filtered` / `extract-baml` / `ready` / `status`). Each step is a
+    `filtered` / `extract-structured` / `ready` / `status`). Each step is a
     DLT `pipeline.run(...)` invocation OR a Firestore aggregation
     (depending on what the step does). The CLI is the workshop host's
     one command — the copilot (Stream S.5) reads the same progress
@@ -25,7 +25,7 @@ Honest about what each step does in offline mode (and where it can't):
   - `sourced` — works offline (uses the in-memory cache + the live URLs)
   - `normalised` — works offline (pypdfium2 text-layer fallback)
   - `filtered` — works offline (Firestore-only)
-  - `extract-baml` — works offline if `baml_client` is built;
+  - `extract-structured` — works offline if `structured_client` is built;
     otherwise the existing `gemini_hackathon/journey/level_1_syllabus_extraction`
     fallback stubs (Phase 4) take over.
   - `ready` / `status` — read-only, always work.
@@ -434,7 +434,7 @@ def _jurisdiction_from_source_key(source_key: str) -> str:
         "page_count": {"data_type": "bigint"},
         "fetched_at": {"data_type": "timestamp"},
         "normalised_at": {"data_type": "timestamp"},
-        "baml_extracted": {"data_type": "boolean"},
+        "structured_extracted": {"data_type": "boolean"},
         "ocr_consensus_done": {"data_type": "boolean"},
         "mastery_done": {"data_type": "boolean"},
         "asset_done": {"data_type": "boolean"},
@@ -503,7 +503,7 @@ def artifact_upserts(
             "page_count": None,  # populated by the `normalised` step
             "fetched_at": _now_iso(),
             "normalised_at": None,
-            "baml_extracted": False,
+            "structured_extracted": False,
             "ocr_consensus_done": False,
             "mastery_done": False,
             "asset_done": False,
@@ -958,42 +958,42 @@ def _shared_fs():
     return _SHARED_FS
 
 
-def step_extract_baml(*, project_id: str | None, run_id: str | None = None) -> dict[str, int]:
-    """Step 4 — BAML extraction for every ready content_artefact.
+def step_extract_structured(*, project_id: str | None, run_id: str | None = None) -> dict[str, int]:
+    """Step 4 — Pydantic v2 extraction for every ready content_artefact.
 
     Per-document: `b.ExtractCurriculumSyllabus(pdf_text, subject, language)`
     on the artefact's normalised text (the text we already wrote in the
     `normalised` step). The extracted `LCSyllabusDocument` lands in a
     per-(subject, language) GCS bucket alongside the artefact's
-    derived JSON. Then flips `baml_extracted=True` on the artefact.
+    derived JSON. Then flips `structured_extracted=True` on the artefact.
 
-    Offline fallback (when BAML client isn't built): skip the BAML call
+    Offline fallback (when Pydantic v2 client isn't built): skip the Pydantic v2 call
     but still flip the flag after a 0-second wait — so the rest of the
-    pipeline can keep moving. The copilot surfaces "BAML not wired"
+    pipeline can keep moving. The copilot surfaces "Pydantic v2 not wired"
     rather than failing silently.
     """
     run_id = run_id or _new_run_id()
     started_at = _now_iso()
-    counts = {"baml_extracted": 0}
+    counts = {"structured_extracted": 0}
     fs = _shared_fs()
     ready = [
         a
         for a in _iter_artefacts(fs, include_excluded=False, only_normalised=True)
-        if not a.get("baml_extracted")
+        if not a.get("structured_extracted")
     ]
 
     if not ready:
-        _emit_sourcing_run(run_id, "extract-baml", started_at, counts, "nothing to extract")
+        _emit_sourcing_run(run_id, "extract-structured", started_at, counts, "nothing to extract")
         return counts
 
     try:
-        from baml_client import b
+        from schemas_src import extractors as b
 
-        _baml_available = True
+        _structured_available = True
     except ImportError:
-        _baml_available = False
+        _structured_available = False
         logger.warning(
-            "step_extract_baml: baml_client not built; flipping baml_extracted=False → baml_extracted=True is a no-op (offline mode)"
+            "step_extract_structured: structured_client not built; flipping structured_extracted=False → structured_extracted=True is a no-op (offline mode)"
         )
 
     for artefact in ready:
@@ -1003,26 +1003,26 @@ def step_extract_baml(*, project_id: str | None, run_id: str | None = None) -> d
         artefact.get("gcs_uri", "")  # best proxy we have
         normalised_text = _read_normalised_text(artefact)
 
-        if _baml_available and normalised_text:
+        if _structured_available and normalised_text:
             try:
                 b.ExtractCurriculumSyllabus(
                     pdf_text=normalised_text,
                     subject=subject,
                     language=language,
                 )
-                counts["baml_extracted"] += 1
+                counts["structured_extracted"] += 1
             except Exception as exc:
-                logger.warning("step_extract_baml: BAML call failed for %s (%s)", sha256, exc)
+                logger.warning("step_extract_structured: Pydantic v2 call failed for %s (%s)", sha256, exc)
                 continue
         else:
             # Offline stub — mark as extracted so the pipeline keeps moving.
-            counts["baml_extracted"] += 1
+            counts["structured_extracted"] += 1
 
-        artefact["baml_extracted"] = True
+        artefact["structured_extracted"] = True
         artefact["last_run_id"] = run_id
         fs.collection(content_artefact_path()).document(sha256).set(artefact)
 
-    _emit_sourcing_run(run_id, "extract-baml", started_at, counts)
+    _emit_sourcing_run(run_id, "extract-structured", started_at, counts)
     return counts
 
 
@@ -1030,7 +1030,7 @@ def _read_normalised_text(artefact: dict[str, Any]) -> str | None:
     """Read the derived JSON's extracted_text for one artefact.
 
     Falls back to None in offline mode when the derived JSON doesn't exist
-    (the BAML caller then gets an empty string — degraded but doesn't crash).
+    (the Pydantic v2 caller then gets an empty string — degraded but doesn't crash).
     """
     import json as _json
 
@@ -1065,7 +1065,7 @@ def step_ready(*, project_id: str | None) -> dict[str, int]:
         "sourced_fail": 0,
         "excluded": 0,
         "normalised": 0,
-        "baml_extracted": 0,
+        "structured_extracted": 0,
         "ocr_consensus_done": 0,
         "mastery_done": 0,
         "asset_done": 0,
@@ -1077,8 +1077,8 @@ def step_ready(*, project_id: str | None) -> dict[str, int]:
             continue
         if artefact.get("normalised_at"):
             counts["normalised"] += 1
-        if artefact.get("baml_extracted"):
-            counts["baml_extracted"] += 1
+        if artefact.get("structured_extracted"):
+            counts["structured_extracted"] += 1
         if artefact.get("ocr_consensus_done"):
             counts["ocr_consensus_done"] += 1
         if artefact.get("mastery_done"):
@@ -1086,7 +1086,7 @@ def step_ready(*, project_id: str | None) -> dict[str, int]:
         if artefact.get("asset_done"):
             counts["asset_done"] += 1
         if (
-            artefact.get("baml_extracted")
+            artefact.get("structured_extracted")
             and artefact.get("normalised_at")
             and not artefact.get("excluded")
         ):
@@ -1180,7 +1180,7 @@ def _emit_sourcing_run(
     counts.setdefault("excluded_marked", None)
     counts.setdefault("excluded_unmarked", None)
     counts.setdefault("normalised", None)
-    counts.setdefault("baml_extracted", None)
+    counts.setdefault("structured_extracted", None)
     status = "succeeded"
     if fetch_errors:
         status = "partial" if counts.get("sourced_ok") else "failed"
@@ -1197,7 +1197,7 @@ def _emit_sourcing_run(
         excluded_marked=counts.get("excluded_marked"),
         excluded_unmarked=counts.get("excluded_unmarked"),
         normalised=counts.get("normalised"),
-        baml_extracted=counts.get("baml_extracted"),
+        structured_extracted=counts.get("structured_extracted"),
         fetch_errors=fetch_errors,
         notes=notes,
     )
@@ -1217,7 +1217,7 @@ def _print_status_table(counts: dict[str, Any]) -> None:
     print(f"  {'sourced_fail':<24}  {counts.get('sourced_fail', '-')}")
     print(f"  {'excluded':<24}  {counts.get('excluded', '-')}")
     print(f"  {'normalised':<24}  {counts.get('normalised', '-')}")
-    print(f"  {'baml_extracted':<24}  {counts.get('baml_extracted', '-')}")
+    print(f"  {'structured_extracted':<24}  {counts.get('structured_extracted', '-')}")
     print(f"  {'ocr_consensus_done':<24}  {counts.get('ocr_consensus_done', '-')}")
     print(f"  {'mastery_done':<24}  {counts.get('mastery_done', '-')}")
     print(f"  {'asset_done':<24}  {counts.get('asset_done', '-')}")
@@ -1236,7 +1236,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--step",
         required=True,
-        choices=["sourced", "normalised", "filtered", "extract-baml", "ready", "status"],
+        choices=["sourced", "normalised", "filtered", "extract-structured", "ready", "status"],
         help="Which pipeline step to run (or 'status' for the read-only summary)",
     )
     parser.add_argument(
@@ -1328,11 +1328,11 @@ def main(argv: list[str] | None = None) -> int:
         _print_status_table(counts)
         return 0
 
-    if args.step == "extract-baml":
+    if args.step == "extract-structured":
         if args.dry_run:
-            print("DRY RUN: would BAML-extract every ready artefact")
+            print("DRY RUN: would Pydantic v2-extract every ready artefact")
             return 0
-        counts = step_extract_baml(project_id=args.project_id or None, run_id=args.run_id)
+        counts = step_extract_structured(project_id=args.project_id or None, run_id=args.run_id)
         _print_status_table(counts)
         return 0
 

@@ -17,8 +17,8 @@ gemini-hackathon — make targets
 
   help              show this help message (the default target)
   install           uv sync --all-groups (deps + every dependency group)
-  baml              regenerate the BAML client + run BAML tests
-  setup             full bootstrap — uv install + sync + .env + baml + verify
+  structured              regenerate the Pydantic v2 + HF Transformers client + run Pydantic v2 + HF Transformers tests
+  setup             full bootstrap — uv install + sync + .env + structured + verify
   lint              ruff check + ruff format --check
   format            ruff format (in-place)
   typecheck         mypy gemini_hackathon/ (strict, dignified-python-312)
@@ -79,7 +79,7 @@ The canonical env vars (see `.env.example` for the full list):
 | `UNSLOTH_BASE_URL` | (empty) | Tier 2 endpoint |
 
 For local-only dev (no GCP creds): every key has a sensible default.
-The 3 PDF→Markdown + BAML extraction tasks use `localfs` +
+The 3 PDF→Markdown + Pydantic v2 + HF Transformers extraction tasks use `localfs` +
 sentence-transformers + SQLite by default — no network egress required.
 
 ### Verify the install
@@ -90,8 +90,8 @@ make verify             # the 8-tick verify gate (see scripts/verify.sh)
 Expected output:
 ```
   1. Imports           ✓ 16 modules imported OK
-  2. BAML              ✓ baml-cli generate
-                       ⊘ baml-cli test (skipped — requires network)
+  2. Pydantic v2 + HF Transformers              ✓ python -m schemas_src.cli check
+                       ⊘ schemas_src.cli test (skipped — requires network)
   3. Lint              ✓ ruff check .
                        ✓ ruff format --check .
   4. Typecheck         ✓ mypy gemini_hackathon/
@@ -151,7 +151,7 @@ docker compose up -d    # or just `make dev`
 
 ## Step 3 — Run the data plane (3 min)
 
-The data plane is **5 DLT pipelines → 8 CocoIndex Apps → 6 BAML extractions**, in this order:
+The data plane is **5 DLT pipelines → 8 CocoIndex Apps → 6 Pydantic v2 + HF Transformers extractions**, in this order:
 
 ### 3.1 — DLT pipelines (fetch raw PDFs into DuckDB)
 
@@ -192,7 +192,7 @@ uv run python -m cocoindex_flows.pdf.pdf_to_markdown_app               # → 13 
 uv run python -m cocoindex_flows.uk_ncce.learning_graphs_app          # → 5 .md files (NCCE learning graphs)
 uv run python -m cocoindex_flows.ireland.lc_subject_embedding         # → Ireland LC subjects
 uv run python -m cocoindex_flows.ireland.junior_cycle_embedding       # → Ireland JC subjects
-uv run python -m cocoindex_flows.education.lc6_extraction_app         # → W14 BAML extraction target
+uv run python -m cocoindex_flows.education.lc6_extraction_app         # → W14 Pydantic v2 + HF Transformers extraction target
 uv run python -m cocoindex_flows.equivalency.equivalency_graph_app     # → Phase 4a cross-jurisdiction graph
 ```
 
@@ -205,31 +205,31 @@ ls data/bi_ep/syllabi_md/ireland/           # .md files for Ireland LC subjects
 duckdb gemini_hackathon.duckdb -c "SELECT count(*) FROM learning_graphs;"   # the 11 NCCE structured learning graphs
 ```
 
-### 3.3 — BAML extractions (structured output)
+### 3.3 — Pydantic v2 + HF Transformers extractions (structured output)
 
 ```bash
-# Generate the BAML client (always first)
-make baml                                    # = baml-cli generate + baml-cli test
+# Generate the Pydantic v2 + HF Transformers client (always first)
+make structured                                    # = python -m schemas_src.cli check + schemas_src.cli test
 
-# Test the 9 NCCE BAML functions (the 2026-08-31 batch)
-uv run baml-cli test baml_extracts/learning_graph.baml        # 10 tests, 1 per function
+# Test the 9 NCCE Pydantic v2 + HF Transformers functions (the 2026-08-31 batch)
+uv run schemas_src.cli test schemas_src/learning_graph.py        # 10 tests, 1 per function
 
-# Test the existing BAML functions
-uv run baml-cli test baml_extracts/extract_equivalency.baml
-uv run baml-cli test baml_extracts_education/celtic_curriculum.baml
+# Test the existing Pydantic v2 + HF Transformers functions
+uv run schemas_src.cli test schemas_src/extract_equivalency.py
+uv run schemas_src.cli test schemas_src/extractors/celtic_curriculum.py
 ```
 
-**Where to find the BAML schemas**:
+**Where to find the Pydantic v2 schemas (`schemas_src/`)**:
 
 | What | Where |
 |---|---|
-| **Learning graph** (NCCE) | `baml_extracts/learning_graph.baml` — 9 classes (`LearningGraph`, `LearningGraphRow`, `LearningGraphColumn`, `LearningGraphCell`, `PrerequisiteEdge`, `PedagogyPrinciple`, `CurriculumJourney`, `SkillRibbon`, `AnnotatedLearningGraph`) + 10 functions |
-| **Learning graph crossref** | `baml_extracts/learning_graph_crossref.baml` — `LearningGraphCrossReference` class |
-| **Equivalencies** | `baml_extracts/extract_equivalency.baml` — `ExtractEquivalencies` (linear topics) + `ExtractCellEquivalencies` (cell-level) + `TopicMapping` + `CellEquivalent` |
-| **Celtic curriculum** (legacy 5-stage palette) | `baml_extracts_education/celtic_curriculum.baml` — `LearningOutcome`, `CurriculumSpec`, `GrammarTopic`, `VocabularySet`, etc. |
-| **Per-subject strands + Bloom** | `baml_extracts_education/subjects/{mathematics,chemistry,computer_science,biology,physics,english,gaeilge,geography}.baml` |
-| **England qualifications** (AQA / OCR / Edexcel) | `baml_extracts_education/england/curriculum_syllabus.baml` + `subject_taxonomy.baml` |
-| **British Isles subject registry** | `baml_extracts_education/_cross/biep_subject.baml` — 6 canonical enums (`Jurisdiction`, `EducationalStage`, `AwardingBody`, `Language`, `LCSubjectSlug`, `BIEPSubject`) |
+| **Learning graph** (NCCE) | `schemas_src/learning_graph.py` — 9 classes (`LearningGraph`, `LearningGraphRow`, `LearningGraphColumn`, `LearningGraphCell`, `PrerequisiteEdge`, `PedagogyPrinciple`, `CurriculumJourney`, `SkillRibbon`, `AnnotatedLearningGraph`) + 10 functions |
+| **Learning graph crossref** | `schemas_src/learning_graph_crossref.py` — `LearningGraphCrossReference` class |
+| **Equivalencies** | `schemas_src/extract_equivalency.py` — `ExtractEquivalencies` (linear topics) + `ExtractCellEquivalencies` (cell-level) + `TopicMapping` + `CellEquivalent` |
+| **Celtic curriculum** (legacy 5-stage palette) | `schemas_src/extractors/celtic_curriculum.py` — `LearningOutcome`, `CurriculumSpec`, `GrammarTopic`, `VocabularySet`, etc. |
+| **Per-subject strands + Bloom** | `schemas_src/extractors/subjects/{mathematics,chemistry,computer_science,biology,physics,english,gaeilge,geography}.py` |
+| **England qualifications** (AQA / OCR / Edexcel) | `schemas_src/extractors/england/curriculum_syllabus.py` + `subject_taxonomy.py` |
+| **British Isles subject registry** | `schemas_src/extractors/_cross/biep_subject.py` — 6 canonical enums (`Jurisdiction`, `EducationalStage`, `AwardingBody`, `Language`, `LCSubjectSlug`, `BIEPSubject`) |
 
 ---
 
@@ -273,11 +273,11 @@ and write to Firestore / Vertex AI Vector Search in the deployed
 path (no LanceDB). Local LanceDB mode is the offline fallback
 for the development machine + CI.
 
-### Local BAML offline mode (`BAML_TEST_MODE=true`)
+### Local Pydantic v2 + HF Transformers offline mode (`Pydantic v2 + HF Transformers_TEST_MODE=true`)
 
 When no Ollama / OpenAI / Vertex credentials are available, the
-BAML client honours `BAML_TEST_MODE=true` (the canonical `TestMock`
-client wired in `baml_extracts/clients.baml`) and returns
+Pydantic v2 + HF Transformers client honours `Pydantic v2 + HF Transformers_TEST_MODE=true` (the canonical `TestMock`
+client wired in `schemas_src/clients.py`) and returns
 deterministic stub-shaped output for all 5 LC6 extraction
 functions. The downstream App
 (`cocoindex_flows.education.lc6_extraction_app`) writes the
@@ -294,7 +294,7 @@ make compare-demo         # writes a comparison run to a tmp DuckDB
 
 All 4 targets exit 0 on a fresh clone (after `uv sync --all-groups
 --group cianfhoghlaim-parity`). The 3 integration tests under
-`tests/{dlt,cocoindex,baml}/` exercise the full data plane end-to-end.
+`tests/{dlt,cocoindex,structured}/` exercise the full data plane end-to-end.
 
 ---
 
@@ -362,7 +362,7 @@ The 4 tabs:
 
 - **Render** — pick `(jurisdiction, subject, year_level)` → render the SVG (Plotly)
 - **Equivalencies** — pick a cell → show the 7 equivalent cells in other jurisdictions (Plotly Sankey)
-- **Generate from PDF** — upload a syllabus PDF → run the BAML extractor → preview the grid
+- **Generate from PDF** — upload a syllabus PDF → run the Pydantic v2 + HF Transformers extractor → preview the grid
 - **Pedagogy overlay** — pick a learning graph → cells coloured by which pedagogy principle they use (Plotly heatmap)
 
 ### For the HF Space (production mirror)
@@ -391,7 +391,7 @@ hf upload cianfhoghlaim/gemini_hackathon_learning_graphs . --repo-type space
 | What | Where |
 |---|---|
 | **Markdown output** (CocoIndex-converted PDFs) | `data/bi_ep/syllabi_md/{jurisdiction}/...md` |
-| **BAML extraction results** (per-jurisdiction, per-subject) | `data/bi_ep/extracted_syllabi.sqlite` (the `uk_ncce_learning_graphs`, `learning_graph_crossrefs`, `annotated_learning_graphs` tables) |
+| **Pydantic v2 + HF Transformers extraction results** (per-jurisdiction, per-subject) | `data/bi_ep/extracted_syllabi.sqlite` (the `uk_ncce_learning_graphs`, `learning_graph_crossrefs`, `annotated_learning_graphs` tables) |
 | **Learning graph JSON** (structured NCCE artefacts) | `data/bi_ep/learning_graphs/{slug}.json` |
 | **Pedagogy principles cache** | `data/bi_ep/syllabi_md/uk_ncce/pedagogy_principles.json` (sha256-keyed) |
 | **DuckDB destination file** | `gemini_hackathon.duckdb` (the canonical DLT destination) |
@@ -422,8 +422,8 @@ hf upload cianfhoghlaim/gemini_hackathon_learning_graphs . --repo-type space
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `make baml` fails: `from datetime import UTC` is a Python 3.11+ feature | System Python is 3.9/3.10 | `uv python install 3.12 && uv sync --all-groups --python 3.12` |
-| `make baml` fails: `pydantic` version conflict between `google-adk` and `gradio` | Pre-existing dep conflict (visible across the whole BIEP) | Pin via `uv add 'pydantic>=2.12,<2.13'` (resolves the `google-adk` requirement without breaking `gradio`) |
+| `make structured` fails: `from datetime import UTC` is a Python 3.11+ feature | System Python is 3.9/3.10 | `uv python install 3.12 && uv sync --all-groups --python 3.12` |
+| `make structured` fails: `pydantic` version conflict between `google-adk` and `gradio` | Pre-existing dep conflict (visible across the whole BIEP) | Pin via `uv add 'pydantic>=2.12,<2.13'` (resolves the `google-adk` requirement without breaking `gradio`) |
 | `make dlt-smoke-all` errors: `ModuleNotFoundError: dlt` | `uv sync --all-groups` didn't run | `make install` |
 | `make cocoindex-update` does nothing | `cocoindex` not installed | `uv add 'cocoindex[docling,sentence_transformers]'` |
 | `make ncce-visualise` opens blank tabs | `data/bi_ep/extracted_syllabi.sqlite` is empty | `make ncce-extract` |
@@ -431,7 +431,7 @@ hf upload cianfhoghlaim/gemini_hackathon_learning_graphs . --repo-type space
 | Firestore collections empty | GCP creds not set | `gcloud auth application-default login && export GCP_PROJECT=<your-project>` |
 | Pedagogy overlay empty | The cache file is empty | `uv run python -m cocoindex_flows.uk_ncce.pedagogy_cache` (re-extracts from the PDF) |
 | `make typecheck` fails: `gradio` import cycle | The `gemini_hackathon_gradio/*` modules import gradio at module load | Skip gradio modules from mypy (use `[tool.mypy.overrides]` in `pyproject.toml`) |
-| `make test` fails: `ModuleNotFoundError: baml_client` | `make baml` didn't run | `make baml` |
+| `make test` fails: `ModuleNotFoundError: schemas_src` | `make structured` didn't run | `make structured` |
 | `make cloudbuild` errors: `gcloud: command not found` | `gcloud` CLI not installed | `brew install --cask google-cloud-sdk` (macOS) or `apt-get install google-cloud-cli` (Linux) |
 
 ### Reset to a clean state
@@ -440,7 +440,7 @@ hf upload cianfhoghlaim/gemini_hackathon_learning_graphs . --repo-type space
 make clean                # nuke .venv + caches + build artefacts
 make clean-data           # nuke the DuckDB file (DESTRUCTIVE — wipes extracted data)
 make down                 # docker compose down -v (wipes the postgres volume)
-make install && make baml # fresh install
+make install && make structured # fresh install
 ```
 
 ### Get help

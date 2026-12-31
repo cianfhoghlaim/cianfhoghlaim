@@ -47,7 +47,7 @@ queries Gaffer for the "Related sources" field via
 
 ## The 5 canonical cross-source relationship types
 
-Per `baml_src/cianchosaint/processing/gaffer_relationship_extraction.baml`,
+Per `schemas_src/cianchosaint/processing/gaffer_relationship_extraction.py`,
 every edge in the Gaffer graph has exactly one of these 5
 relationship types:
 
@@ -87,7 +87,7 @@ Per Q32 source_policy_aggregator, every per-constituency DLT source +
 political party + UK intel agency has a per-source policy context.
 The `SourcePolicyCard` React component renders this context at the
 top of the AG-UI chat window. The `GafferClient.get_related_sources()`
-function (in `baml_src/_shared/gaffer_integration.py`) is called by
+function (in `schemas_src/_shared/gaffer_integration.py`) is called by
 the Hono API gateway for the ciafagent-* web apps; the returned edges
 are rendered as a new "Related sources" field in the card:
 
@@ -103,8 +103,8 @@ Related sources:
 | File | Purpose |
 |---|---|
 | `dlt_sources/cianchosaint/uk/gaffer/cross_source_relationships.py` | The DLT source that pulls the cross-source relationships from Gaffer |
-| `baml_src/cianchosaint/processing/gaffer_relationship_extraction.baml` | The `ExtractGafferRelationship` BAML function + `GafferRelationship` schema |
-| `baml_src/_shared/gaffer_integration.py` | The `GafferClient` Python module called by the Hono API gateway for the ciafagent-* web apps |
+| `schemas_src/cianchosaint/processing/gaffer_relationship_extraction.py` | The `ExtractGafferRelationship` Pydantic v2 + HF Transformers function + `GafferRelationship` schema |
+| `schemas_src/_shared/gaffer_integration.py` | The `GafferClient` Python module called by the Hono API gateway for the ciafagent-* web apps |
 | `scripts/build_gaffer_graph.py` | The script that builds the Gaffer graph from the per-source policy aggregator output |
 | `bonneagar/stacks/gaffer/15/` | The 15th compose stack (Gaffer REST API + in-memory Map Store) |
 
@@ -139,7 +139,7 @@ Related sources:
 - The Gaffer wholesale source:
   [`hmgcc/Gaffer/`](../../hmgcc/Gaffer/)
 - The GafferClient module:
-  [`baml_src/_shared/gaffer_integration.py`](../../baml_src/_shared/gaffer_integration.py)
+  [`schemas_src/_shared/gaffer_integration.py`](../../schemas_src/_shared/gaffer_integration.py)
 - The 15th compose stack:
   [`bonneagar/stacks/gaffer/15/`](../../bonneagar/stacks/gaffer/15/)
 - The build script:

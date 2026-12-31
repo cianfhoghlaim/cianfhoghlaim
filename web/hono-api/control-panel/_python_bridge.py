@@ -10,7 +10,7 @@ The bridge exposes 5 subcommands (one per tab):
   - models set      → toggle a model on/off in deployment-choice.yaml
   - pipelines       → list every DLT source + CocoIndex App
   - pipelines set   → toggle a pipeline on/off
-  - datasets        → list every BIEP DuckDB table + LanceDB mount + BAML class
+  - datasets        → list every BIEP DuckDB table + LanceDB mount + StructuredModel class
   - stacks          → list every Docker Compose stack
   - stacks set      → toggle a stack on/off
   - registry        → full MODEL_REGISTRY summary + drift count
@@ -116,12 +116,12 @@ def cmd_pipelines_set(args: argparse.Namespace) -> int:
 
 
 def cmd_datasets(args: argparse.Namespace) -> int:
-    """Tab 3: every BIEP DuckDB table + LanceDB mount + BAML class."""
+    """Tab 3: every BIEP DuckDB table + LanceDB mount + StructuredModel class."""
     from collections import defaultdict
     from notebooks._shared.db import connect_local_lakehouse
     from notebooks._shared.schema import (
         _lance_introspect,
-        list_baml_classes,
+        list_structured_classes,
         schema_introspect,
     )
 
@@ -151,13 +151,13 @@ def cmd_datasets(args: argparse.Namespace) -> int:
             "column_count": 1,
             "source": "lance",
         })
-    # BAML classes
-    for cls in list_baml_classes():
+    # Pydantic v2 StructuredModel classes
+    for cls in list_structured_classes():
         datasets.append({
-            "table_name": f"{cls['class_name']} (BAML)",
-            "schema_name": cls["parent_baml"],
+            "table_name": f"{cls['class_name']} (Pydantic)",
+            "schema_name": cls.get("file_path") or cls.get("source_module", "schemas_src/types.py"),
             "column_count": 1,
-            "source": "baml",
+            "source": "schemas_src",
         })
     print(json.dumps({"datasets": datasets}))
     return 0
@@ -250,7 +250,7 @@ def main() -> int:
     p_pipelines.add_argument("--enabled", required=False, help="Set enabled to true/false")
     p_pipelines.set_defaults(func=cmd_pipelines_dispatch)
 
-    subparsers.add_parser("datasets", help="List every BIEP DuckDB table + LanceDB mount + BAML class").set_defaults(func=cmd_datasets)
+    subparsers.add_parser("datasets", help="List every BIEP DuckDB table + LanceDB mount + StructuredModel class").set_defaults(func=cmd_datasets)
 
     p_stacks = subparsers.add_parser("stacks", help="List every Docker Compose stack (or toggle one with --name/--enabled)")
     p_stacks.add_argument("--name", required=False, help="Toggle this stack")

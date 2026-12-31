@@ -68,7 +68,7 @@ Interactive, strictly non-partisan electoral cartography and multi-source politi
 | :--- | :--- | :--- |
 | **Self-Hosted Zero-Trust DevOps & GitOps** | [`bonneagar/`](bonneagar/README.md) · [`GOLD_STANDARD.md`](bonneagar/stacks/GOLD_STANDARD.md) | **116** active stack directories following the 6-file contract, Pangolin EE `1.28.3`, Komodo Core `v2.4.0` Ed25519 PKI GitOps, Infisical Universal Auth + RAM-only `Locket` `tmpfs` sidecars, self-hosted 4-tier Pulumi, and headless Forgejo pull-mirror |
 | **Local-First / ARM64 Data Engineering & Lakehouse** | [`bonneagar/stacks/lakehouse/`](bonneagar/stacks/lakehouse/README.md) · [`dlt_sources/`](dlt_sources/README.md) · [`cocoindex_flows/`](cocoindex_flows/README.md) · [`packages/codeolas/`](packages/codeolas/README.md) | ClickHouse-free 24/7 Lakehouse (DuckLake + DuckDB `1.5.5` + Garage S3 + Lakekeeper Iceberg + LanceDB `EmbeddingGemma-2` + FalkorDB/Memgraph + Cognee/Graphiti), cache-first `@dlt.source` pipelines, CocoIndex `1.4` incremental flows, and Códeolas upstream change tracker |
-| **Typed Multimodal PDF/OCR & LLM Extraction** | [`schemas_src/`](schemas_src/README.md) · [`meaisinfhoghlaim/`](meaisinfhoghlaim/README.md) | `LazyPDFFactory` (Docling + VLM ensemble), **240** `.baml` schemas generating Python Pydantic + TypeScript Zod/Convex types, and RAGAS faithfulness `@asset_check` gates |
+| **Typed Multimodal PDF/OCR & LLM Extraction** | [`schemas_src/`](schemas_src/README.md) · [`meaisinfhoghlaim/`](meaisinfhoghlaim/README.md) | `LazyPDFFactory` (Docling + VLM ensemble), **899+** Pydantic v2 `StructuredModel` schemas & **556+** `@structured_extractor` callables generating TypeScript Zod v4/Convex types, and RAGAS faithfulness `@asset_check` gates |
 | **Agentic Web Frontends & Property-Based UI Testing** | [`web/apps/cianfhoghlaim-nua/`](web/apps/cianfhoghlaim-nua/README.md) · `web/packages/a2ui/` · `tests/bombadil/` | React 19 + TanStack Start `1.0` + Hono/oRPC + CopilotKit + AG-UI `1.0` + A2UI bounded catalogs, zero-fallthrough Cloudflare Edge Workers, and **Antithesis Bombadil** LTL headless Chromium fuzzing |
 | **Google Antigravity, Gemini 4 & Local Gemma 4** | [`docs/ANTIGRAVITY-AND-ECOSYSTEM.md`](docs/ANTIGRAVITY-AND-ECOSYSTEM.md) · [`docs/EXAMPLES-AND-WORKFLOWS.md`](docs/EXAMPLES-AND-WORKFLOWS.md) · [`.agents/skills/mcp-stack/SKILL.md`](.agents/skills/mcp-stack/SKILL.md) | **111** progressive-disclosure agent skills (`SKILL.md`), `/run-workflow` parallel Python scripts, Deep Research IaC, Paseo (`agy acp`), and strict 3-tier routing (Gemini 4 → Vertex → local Gemma 4 `:8888`) |
 | **Celtic / Low-Resource NLP, Palaeography & Speech** | [`sruth/ciancheiltis/`](sruth/ciancheiltis/README.md) | British Isles & Celtic vernaculars (`ga`, `gd`, `cy`, `gv`, `kw`, `sco`, `nrf`, `br`), Gaois/Dúchas Seanchló HTR → Caighdeán alignment, CLARIN-UK UD pipelines, and Pipecat/MMS-TTS/Chatterbox dialect routing |
@@ -132,7 +132,7 @@ flowchart TD
 
     subgraph P2["Pillar 2: 5-Stage Data, Extraction & ML Core"]
         DLT["dlt 1.33+ (cache-first ingest & read-only mirrors)"]
-        EXT["meaisinfhoghlaim LazyPDFFactory + Pydantic v2 + HF Transformers 0.226.3 (240 .baml)"]
+        EXT["meaisinfhoghlaim LazyPDFFactory + Pydantic v2 + google-genai + HF Transformers (schemas_src/)"]
         COCO["CocoIndex 1.4 (embeddinggemma-2 768-d)"]
         DAG["Dagster dg 1.13+ (1,159 asset specs, 145 defs.yaml)"]
         SURF["Marimo 0.26+ / Google ADK 2.16+ / TanStack Start 1.0 + Hono API"]
@@ -178,7 +178,7 @@ flowchart TD
 | Stage | Subsystem | Responsibility |
 |:--|:--|:--|
 | **1. Ingestion** | [`dlt_sources/`](dlt_sources/README.md) (`dlt 1.33+`) | Cache-first portal, API, official-media & read-only mirror pipelines (`USE_LOCAL_SCRAPES=true`) |
-| **2. Parse & Extract** | [`meaisinfhoghlaim/`](meaisinfhoghlaim/README.md) + [`schemas_src/`](schemas_src/README.md) | [`LazyPDFFactory`](meaisinfhoghlaim/document_factory/pdf_factory.py) (Docling, Marker, PyMuPDF4LLM, Gemma 4 Vision) + **240** `.baml` schemas generating `schemas_src/` & `@cianfhoghlaim/contracts/` |
+| **2. Parse & Extract** | [`meaisinfhoghlaim/`](meaisinfhoghlaim/README.md) + [`schemas_src/`](schemas_src/README.md) | [`LazyPDFFactory`](meaisinfhoghlaim/document_factory/pdf_factory.py) (Docling, Marker, PyMuPDF4LLM, Gemma 4 Vision) + **899+** Pydantic v2 `StructuredModel` schemas & **556+** `@structured_extractor` callables generating `@cianfhoghlaim/contracts/` |
 | **3. Embed & Index** | [`cocoindex_flows/`](cocoindex_flows/README.md) (`CocoIndex 1.4`) | Incremental flows using **`google/embeddinggemma-2`** (`768-d` Matryoshka) |
 | **4. Lakehouse & Memory** | [`motherduck/`](motherduck/README.md) + `lakehouse` | DuckLake / DuckDB `1.5.5`, Garage S3, Lakekeeper Iceberg, **LanceDB** hybrid BM25 + dense RRF, **Cognee** + **Graphiti** + **FalkorDB** + **Memgraph** |
 | **5. Surfaces & Agents** | [`notebooks/`](notebooks/README.md) + [`agents/`](agents/README.md) + [`web/`](web/README.md) | Dual-mode **Marimo `0.26+`**, **Google ADK `2.16+`**, TanStack Start `1.0` (`:3087`) + CopilotKit + AG-UI `1.0` + Hono/oRPC API (`:4010`) |
@@ -216,7 +216,7 @@ git clone https://github.com/cianfhoghlaim/cianfhoghlaim.git && cd cianfhoghlaim
 mise install && mise run core:dev:bootstrap
 cp .env.example .env                     # Set GEMINI_API_KEY, MODEL_PROFILE=ultra, USE_LOCAL_SCRAPES=true
 python3 scripts/_antigravity_validate.py # Validate GEMINI.md / AGENTS.md (<24 KB)
-mise run core:lint:baml                  # Validate Pydantic v2 schemas (`schemas_src/`) & 3-tier clients
+uv run python -m schemas_src.cli check   # Validate Pydantic v2 schemas (`schemas_src/`) & 3-tier clients
 mise run data:dagster:up                 # Launch Dagster UI (orchestration.definitions)
 bun run dev:web                          # Start TanStack Start UI (:3087) + bun run dev:api (:4010)
 ```
@@ -257,7 +257,7 @@ mise run core:ci                         # Full canonical CI gate
 |:--|:--|
 | [`_dormant_international/`](_dormant_international/README.md) | Quarantined non-British-Isles DLT/Pydantic v2 + HF Transformers/CocoIndex/Orchestration trees |
 | [`agents/`](agents/README.md) | Google ADK `2.16+`, Antigravity SDK & Paseo client (`agents/antigravity_sdk/`), neutral party analytics tools |
-| [`schemas_src/`](schemas_src/README.md) | **240** `.baml` schemas & 3-tier clients (generates `schemas_src/` & `@cianfhoghlaim/contracts/`) |
+| [`schemas_src/`](schemas_src/README.md) | **899+** Pydantic v2 `StructuredModel` schemas, **556+** `@structured_extractor` callables & 3-tier clients (generates `@cianfhoghlaim/contracts/`) |
 | [`bonneagar/`](bonneagar/README.md) | TypeScript IaC (`iac/`), **116** active stacks (`stacks/`), Komodo Core `v2.4.0` (`komodo/`), Pangolin EE `1.28.3` (`pangolin/`), `locket-shim/` |
 | [`cocoindex_flows/`](cocoindex_flows/README.md) | CocoIndex `1.4` indexing flows (`google/embeddinggemma-2` 768-d + LanceDB/FalkorDB) |
 | [`dlt_sources/`](dlt_sources/README.md) | `dlt` `1.33+` ingestion sources, British Isles party evidence, official-media case study & read-only mirrors |

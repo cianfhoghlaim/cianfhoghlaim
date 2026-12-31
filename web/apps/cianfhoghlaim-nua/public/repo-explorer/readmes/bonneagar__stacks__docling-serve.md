@@ -6,7 +6,7 @@ Docling Serve is an HTTP API server wrapping IBM's Docling library, which conver
 
 ## Why This Matters for Kings' College Galway
 
-Leaving Cert exam papers are heavily structured documents with complex layouts: multi-column question formats, embedded diagrams and graphs, mathematical equations, and bilingual Irish/English sections. Docling processes these papers into structured DocTags XML that preserves the semantic hierarchy — "this is Question 2, part (a), containing a trigonometric equation and a diagram." The structured output feeds into BAML extraction where individual questions and marking scheme components are isolated for the RAGAS evaluation pipeline. Docling's layout understanding is what makes it possible to correctly associate a diagram with its surrounding question text.
+Leaving Cert exam papers are heavily structured documents with complex layouts: multi-column question formats, embedded diagrams and graphs, mathematical equations, and bilingual Irish/English sections. Docling processes these papers into structured DocTags XML that preserves the semantic hierarchy — "this is Question 2, part (a), containing a trigonometric equation and a diagram." The structured output feeds into Pydantic v2 + HF Transformers extraction where individual questions and marking scheme components are isolated for the RAGAS evaluation pipeline. Docling's layout understanding is what makes it possible to correctly associate a diagram with its surrounding question text.
 
 ## Key Features
 

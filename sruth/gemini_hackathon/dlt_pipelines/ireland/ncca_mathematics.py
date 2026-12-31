@@ -15,7 +15,7 @@ The canonical BIEP v1 pattern (per `9e97ca0ca`):
 - Uses the `named_destinations` factory (the `ducklake_cianfhoghlaim`
   named destination)
 - Honours `USE_LOCAL_SCRAPES=true` to read from the local cache
-- Uses the `default` BAML client (minimax-m3 per `667635dfd`)
+- Uses the `default` Pydantic v2 client (minimax-m3 per `667635dfd`)
 
 Usage:
 

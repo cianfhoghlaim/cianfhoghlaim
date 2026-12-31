@@ -7,7 +7,7 @@
  * Re-exports the canonical ``vernacular_documents`` table from
  * ``../schema`` for Manx (gv).
  *
- * Manx uses the ExtractManxSubjectSpec BAML function.
+ * Manx uses the ExtractManxSubjectSpec Pydantic v2 function.
  * Jurisdiction: IM (Isle of Man). One of 3 vernaculars with
  * actual PDF corpora (per the Phase 14 spec).
  */

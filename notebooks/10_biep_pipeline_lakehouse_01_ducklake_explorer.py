@@ -17,7 +17,7 @@ Features:
     - Dataset browser with SQL queries
     - Table previews and row counts
     - Pipeline health checks
-    - 🤖 Ask BAML LLM tab (P3)
+    - 🤖 Ask Pydantic v2 LLM tab (P3)
 """
 
 import marimo
@@ -47,7 +47,7 @@ def _intro(mo):
         Interactive validation for **oideachais** curriculum pipelines.
         Validate data locally before deploying to production.
 
-        **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['baml_class_count']} BAML)
+        **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['structured_class_count']} Pydantic v2)
         **Default LLM**: `{_ctx['default_llm']}` ({_ctx['enabled_models']} enabled)
 
         ## Run modes
@@ -214,7 +214,7 @@ def _operator_console(mo):
         "Environment": _update_env_dropdown_area(mo),
         "Status": _pipeline_status_area(mo),
         "SQL Console": _sql_console_area(mo),
-        "🤖 Ask BAML": _llm_tab(mo),
+        "🤖 Ask Pydantic v2": _llm_tab(mo),
     })
     tabs
 

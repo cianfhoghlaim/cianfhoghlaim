@@ -18,7 +18,7 @@ The system SHALL provide `agents/cianchosaint/workflows/politician_resolver_grap
 START → fetch_party_profile (function, 0 LLM) → JoinNode
       → fetch_wikipedia (function, 0 LLM)      ↗
       → router (if scrape fails → fallback regex)
-      → agent(BAML ExtractPoliticianFromWebPage) → done
+      → agent(Pydantic v2 Structured Output ExtractPoliticianFromWebPage) → done
 ```
 
 #### Scenario: The graph builds + bundles correctly
@@ -78,7 +78,7 @@ The system SHALL ensure all 3 workflow graphs can be invoked from the cianchosai
 
 ### Requirement: Conservative-posture guard
 
-The system SHALL preserve the OSINT allowlist gate on every workflow graph (per `cianchosaint-per-constituency-agents` spec + `cianchosaint-baml-schemas` spec).
+The system SHALL preserve the OSINT allowlist gate on every workflow graph (per `cianchosaint-per-constituency-agents` spec + `cianchosaint-structured-schemas` spec).
 
 #### Scenario: OSINT allowlist is checked in the graph
 

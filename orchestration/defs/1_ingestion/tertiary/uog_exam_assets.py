@@ -24,7 +24,7 @@ _uog_exam_papers_job = define_asset_job(
     selection=uog_exam_assets,
     description=(
         "Materialise every UoG exam-papers asset in order: login health -> "
-        "module discovery -> paper download -> BAML extract -> LO map."
+        "module discovery -> paper download -> Pydantic v2 extract -> LO map."
     ),
 )
 

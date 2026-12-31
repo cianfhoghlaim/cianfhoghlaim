@@ -15,18 +15,18 @@
  *   languages: en, ga
  */
 
-import { defineTable } from "convex/server";
-import { v } from "convex/values";
+import { defineTable, v, defineSchema } from "convex/schema";
+import { artType } from "./art.types";
 
 export const art = defineTable({
-  app: v.literal("cianfhoghlaim"),
+  app: v.literal("oideachais"),
   stage: v.literal("lc"),
   subject: v.literal("art"),
   language: v.union(
     v.literal("en"),
     v.literal("ga"),
   ),
-  // Per-subject BAML-extracted fields:
+  // Per-subject Pydantic v2-extracted fields:
   syllabus_topic_code: v.string(),
   syllabus_topic_title: v.string(),
   learning_outcome_code: v.string(),
@@ -39,11 +39,8 @@ export const art = defineTable({
     v.literal("evaluate"),
     v.literal("create"),
   ),
-  // BAML artPayload fields (the structured extraction output).
-  // The BAML payload shape is a discriminated union of 4 extraction outputs
-  // and has no generated Convex validator record, so it is stored opaquely.
-  // The compile-time shape is `artType` in ./art.types.
-  payload: v.any(),
+  // Pydantic v2 artPayload fields (the structured extraction output):
+  payload: v.object(artType),
   // Metadata:
   ncca_code: v.string(),
   created_at: v.number(),  // epoch ms

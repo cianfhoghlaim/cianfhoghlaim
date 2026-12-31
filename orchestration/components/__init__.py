@@ -4,7 +4,7 @@ cianfhoghlaim.orchestration.components — the 5 Cianfhoghlaim-specific Dagster 
 
 The 5 Components, one per layer:
 - `CelticIngestionComponent` (L1 Ingestion, replaces `CelticDltSourceComponent`)
-- `CelticMaterialsComponent` (L2 Materials, BAML extraction)
+- `CelticMaterialsComponent` (L2 Materials, Pydantic v2 extraction)
 - `CelticModelLifecycleComponent` (L3 Model Lifecycle, CocoIndex v1 + R1-R4 lint,
   replaces `CelticCocoindexV1Component` + absorbs `CelticLancedbHnswComponent`)
 - `CelticAssetGenerationComponent` (L4 Asset Generation, marimo + TanStack + oRPC)

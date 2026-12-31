@@ -368,24 +368,24 @@ def document_embedding_flow(flow_builder, data_scope):
     )
 ```
 
-### Pattern 10: LLM Extraction with BAML
+### Pattern 10: LLM Extraction with Pydantic v2 Structured Output
 
 **When to use**: Structured data extraction from unstructured content.
 
 **Implementation**:
 ```python
 import cocoindex
-from cocoindex.functions import BAMLExtract
+from cocoindex.functions import structuredExtract
 
 @cocoindex.flow_def(name="CurriculumExtraction")
 def curriculum_extraction_flow(flow_builder, data_scope):
     data_scope["documents"] = flow_builder.add_source(LocalFile(path="./curriculum"))
 
     with data_scope["documents"].row() as doc:
-        # Extract structured data using BAML schema
+        # Extract structured data using Pydantic v2 Structured Output schema
         doc["extracted"] = doc["content"].transform(
-            BAMLExtract(
-                schema="CurriculumDocument",  # Defined in baml_src/
+            structuredExtract(
+                schema="CurriculumDocument",  # Defined in schemas_src/
                 model="gemini-2.0-flash",
             )
         )
@@ -450,7 +450,7 @@ def knowledge_graph_flow(flow_builder, data_scope):
 | **DLT** | Dagster | `DagsterDltResource` wraps sources as assets |
 | **Dagster** | CocoIndex | Assets trigger CocoIndex flows |
 | **CocoIndex** | LanceDB | Vector export with indexes |
-| **CocoIndex** | BAML | Type-safe extraction |
+| **CocoIndex** | Pydantic v2 Structured Output | Type-safe extraction |
 | **CocoIndex** | Graph DBs | Entity-relationship export |
 
 ---

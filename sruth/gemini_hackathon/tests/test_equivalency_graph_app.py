@@ -3,7 +3,7 @@
 Tests:
   1. ``_topic_key`` is stable across calls.
   2. ``_subnation_to_jurisdiction`` maps canonical slugs correctly.
-  3. ``_call_baml_extract_equivalencies`` falls back to stub when baml_client missing.
+  3. ``_call_structured_extract_equivalencies`` falls back to stub when structured_client missing.
   4. ``_ensure_graph_tables`` creates both tables.
   5. ``_upsert_topic_node`` inserts + updates (idempotent).
   6. ``_upsert_edge`` inserts + updates (idempotent).
@@ -92,9 +92,9 @@ def test_subnation_to_jurisdiction() -> None:
     assert mod._subnation_to_jurisdiction("unknown") == "unknown"
 
 
-def test_call_baml_extract_equivalencies_stub() -> None:
-    """When baml_client is missing, returns a stub dict."""
-    mapping = mod._call_baml_extract_equivalencies(
+def test_call_structured_extract_equivalencies_stub() -> None:
+    """When structured_client is missing, returns a stub dict."""
+    mapping = mod._call_structured_extract_equivalencies(
         topic="Algebra",
         source_jurisdiction="Ireland",
         target_jurisdictions=["England", "Scotland"],
@@ -231,7 +231,7 @@ def test_iter_source_topics_skips_invalid_json(tmp_path: pathlib.Path) -> None:
 def test_build_equivalency_graph_emits_nodes(tmp_path: pathlib.Path) -> None:
     db = _setup_source_db(tmp_path)
     stats = mod.build_equivalency_graph(sqlite_path=db)
-    # 2 topics in the source syllabus; the stub BAML call returns 0.7
+    # 2 topics in the source syllabus; the stub Pydantic v2 call returns 0.7
     # confidence which is >= 0.50 -> edges emitted for both topics across
     # the 6 canonical jurisdictions.
     assert stats["nodes_created"] == 2

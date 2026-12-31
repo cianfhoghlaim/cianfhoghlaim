@@ -15,7 +15,7 @@ wrapper around this factory.
   4. `handbook_pdfs` — academic-year-specific handbook PDFs (`/handbooks/2025-26/`)
   5. `lecturer_pages` — per-school lecturer directory pages
 
-The factory does NOT call the BAML extraction itself; that's the
+The factory does NOT call the Pydantic v2 extraction itself; that's the
 `uog_extract_courses` / `uog_extract_modules` / `uog_extract_programmes`
 Dagster assets' job (per the `cianfhoghlaim-university-deep-extraction`
 spec). The DLT source just yields `(url, markdown, content_hash)` rows
@@ -387,7 +387,7 @@ def _make_resources(
     def programme_pages() -> Iterator[dict[str, Any]]:
         # Programme pages are usually under the same catalogue path but
         # with a different page_kind. We yield the same URLs as
-        # course_pages but tagged 'programme' so the BAML extraction
+        # course_pages but tagged 'programme' so the Pydantic v2 extraction
         # routes them to `ExtractProgrammeDescriptor`.
         urls = _expand_globs_to_urls(base_url, config.catalogue_paths)
         for url in urls:

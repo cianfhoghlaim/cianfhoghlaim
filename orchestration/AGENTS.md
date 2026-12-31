@@ -41,7 +41,7 @@ The `orchestration/` package houses **two parallel tree shapes**:
 orchestration/defs/
 ├── 0_foundation/                               ─── partitions (`partitions.py`) + 18 registry/change-feed sensors (`sensors/`)
 ├── 1_ingestion/                                ─── the per-pipeline Component + tertiary/media_intel L1 layer
-├── 2_materials/                                ─── the Docling/BAML extraction + tertiary/media_intel L2 layer
+├── 2_materials/                                ─── the Docling/Pydantic v2 + HF Transformers extraction + tertiary/media_intel L2 layer
 ├── 3_model_lifecycle/                          ─── the CocoIndex 1.4 flow + `sync_health` + tertiary/media_intel L3 layer
 ├── 4_asset_generation/                         ─── the marimo + thesis figures + TanStack L4 layer
 ├── 4_budget/ & 4_memory/                       ─── nightly budget & polyglot memory sync

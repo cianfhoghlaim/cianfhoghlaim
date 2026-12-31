@@ -6,7 +6,7 @@ OLMOCR (Open Language Model OCR) is a server that exposes MLX-format OCR models 
 
 ## Why This Matters for Kings' College Galway
 
-State Examination Commission (SEC) exam papers from older years (pre-2010) are scanned images, not born-digital PDFs. Traditional OCR engines (Tesseract) struggle with the mathematical notation, Irish language diacritics, and mixed-language content in these scans. OLMOCR's MLX models are specifically trained on document OCR and handle mathematical equations, Irish fada characters, and English/Irish mixed text far more accurately. This is the first step in the exam paper pipeline — if the OCR is wrong, every downstream extraction (BAML, embeddings, RAGAS) inherits the error.
+State Examination Commission (SEC) exam papers from older years (pre-2010) are scanned images, not born-digital PDFs. Traditional OCR engines (Tesseract) struggle with the mathematical notation, Irish language diacritics, and mixed-language content in these scans. OLMOCR's MLX models are specifically trained on document OCR and handle mathematical equations, Irish fada characters, and English/Irish mixed text far more accurately. This is the first step in the exam paper pipeline — if the OCR is wrong, every downstream extraction (Pydantic v2 + HF Transformers, embeddings, RAGAS) inherits the error.
 
 ## Key Features
 

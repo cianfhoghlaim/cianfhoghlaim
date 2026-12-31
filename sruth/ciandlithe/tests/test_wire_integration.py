@@ -165,9 +165,9 @@ def test_garage_init_uses_v2_admin_api_only() -> None:
 # ── Hygiene & root mise.toml ─────────────────────────────────────────────────
 
 
-def test_baml_ds_store_files_absent_and_root_mise_defines_lint_license() -> None:
-    assert not (REPO_ROOT / "baml_src/.DS_Store").exists()
-    assert not (REPO_ROOT / "baml_src/sruth/.DS_Store").exists()
+def test_structured_ds_store_files_absent_and_root_mise_defines_lint_license() -> None:
+    assert not (REPO_ROOT / "schemas_src/.DS_Store").exists()
+    assert not (REPO_ROOT / "schemas_src/sruth/.DS_Store").exists()
 
     mise_data = tomllib.loads((REPO_ROOT / "mise.toml").read_text(encoding="utf-8"))
     tasks = mise_data.get("tasks", {})

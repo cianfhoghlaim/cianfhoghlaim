@@ -27,7 +27,7 @@ dlt_sources/official_media_cianchosaint/fixtures/allowlist_*.yaml +
 every docs/source-catalogue/0X-*.md file + every entry in the
 dlt_sources/cianchosaint/_cross/per_constituency_cohort_registry.py,
 builds the per-source policy index keyed by (jurisdiction, source_id)
-→ {category, body, jurisdiction, OSINT_ceiling, gaps, BAML_function,
+→ {category, body, jurisdiction, OSINT_ceiling, gaps, extractor_function,
 milestone_gate, last_updated}.
 
 Embeds via the canonical BAAI/bge-m3 (Tier 1) embedder from
@@ -132,7 +132,7 @@ class SourcePolicy:
 
     Unifies every per-source policy surface (DLT source file +
     OSINT allowlist entry + source-catalogue doc + cohort registry +
-    BAML extraction function) into one table; per-source discrimination
+    Pydantic v2 extraction function) into one table; per-source discrimination
     is via the `(jurisdiction, source_id)` composite key.
     """
 
@@ -143,7 +143,7 @@ class SourcePolicy:
     body: str                 # the publishing authority (e.g. "UK Home Office")
     osint_ceiling: str        # what is in-scope vs out-of-scope
     gaps: str                 # pipe-separated list of what's NOT covered
-    baml_function: str        # the BAML extraction function (or "" if N/A)
+    extractor_function: str        # the Pydantic v2 extraction function (or "" if N/A)
     milestone_gate: str       # the milestone gate that depends on this source
     last_updated: str         # ISO 8601 timestamp
     source_url: str           # the canonical source URL (in the OSINT allowlist)
@@ -337,7 +337,7 @@ def _extract_gaps_from_source_catalogue() -> dict[str, list[str]]:
 
 
 def _extract_cohort_registry() -> dict[str, dict[str, Any]]:
-    """Parse the per-constituency cohort registry for (milestone_gate, baml_function) per source.
+    """Parse the per-constituency cohort registry for (milestone_gate, extractor_function) per source.
 
     Avoids the runtime import (which would load the full dlt_sources
     module graph) by parsing the AST directly.
@@ -375,7 +375,7 @@ def _extract_cohort_registry() -> dict[str, dict[str, Any]]:
                     key = f"{jurisdiction}:{source_id}"
                     by_source[key] = {
                         "milestone_gate": kwargs.get("milestone_gate", ""),
-                        "baml_function": kwargs.get("extraction_function", ""),
+                        "extractor_function": kwargs.get("extraction_function", ""),
                         "vertical": kwargs.get("vertical", ""),
                         "target_resource": kwargs.get("target_resource", ""),
                     }
@@ -449,7 +449,7 @@ def _build_chunk_text(source_policy: dict[str, Any]) -> str:
         f"body={source_policy['body']}",
         f"osint_ceiling={source_policy['osint_ceiling']}",
         f"gaps={' | '.join(source_policy.get('gaps_list') or [])}",
-        f"baml_function={source_policy['baml_function']}",
+        f"extractor_function={source_policy['extractor_function']}",
         f"milestone_gate={source_policy['milestone_gate']}",
         f"dlt_source_file={source_policy['dlt_source_file']}",
         f"source_url={source_policy['source_url']}",
@@ -491,7 +491,7 @@ def _yield_all_source_policies() -> Iterator[dict[str, Any]]:
         jurisdiction = ""
         if allowlist_entry:
             jurisdiction = str(allowlist_entry.get("jurisdiction", "") or "")
-        # Cohort registry match → take the milestone_gate + baml_function.
+        # Cohort registry match → take the milestone_gate + extractor_function.
         if jurisdiction:
             cohort_key = f"{jurisdiction}:{source_id}"
         else:
@@ -540,7 +540,7 @@ def _yield_all_source_policies() -> Iterator[dict[str, Any]]:
         elif dlt_policy.get("source_bases"):
             source_url = dlt_policy["source_bases"][0]
 
-        baml_function = cohort.get("baml_function", "") if cohort else ""
+        extractor_function = cohort.get("extractor_function", "") if cohort else ""
         milestone_gate = cohort.get("milestone_gate", "") if cohort else ""
 
         row: dict[str, Any] = {
@@ -552,7 +552,7 @@ def _yield_all_source_policies() -> Iterator[dict[str, Any]]:
             "osint_ceiling": osint_ceiling,
             "gaps": "|".join(gaps),
             "gaps_list": gaps,
-            "baml_function": baml_function,
+            "extractor_function": extractor_function,
             "milestone_gate": milestone_gate,
             "last_updated": last_updated,
             "source_url": source_url,
@@ -592,7 +592,7 @@ if COCOINDEX_AVAILABLE:
                 body=item["body"],
                 osint_ceiling=item["osint_ceiling"],
                 gaps=item["gaps"],
-                baml_function=item["baml_function"],
+                extractor_function=item["extractor_function"],
                 milestone_gate=item["milestone_gate"],
                 last_updated=item["last_updated"],
                 source_url=item["source_url"],

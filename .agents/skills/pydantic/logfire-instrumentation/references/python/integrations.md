@@ -34,7 +34,7 @@
 
 | Framework | Instrumentor | Extra |
 |-----------|-------------|-------|
-| PydanticAI | `logfire.instrument_pydantic_ai()` | `pydantic-ai` |
+| PydanticAI | `logfire.instrument_google_adk()` | `google-adk` |
 | OpenAI | `logfire.instrument_openai()` | `openai` |
 | Anthropic | `logfire.instrument_anthropic()` | `anthropic` |
 | LiteLLM | `logfire.instrument_litellm()` | `litellm` |

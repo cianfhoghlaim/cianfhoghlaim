@@ -4,7 +4,7 @@
 
 `meaisin-24-ocr-models` is the per-OCR/VLM model contract for the
 meaisinfhoghlaim v5 umbrella. It documents the canonical 24-model
-registry structure, the per-model BAML Extract function contract, the
+registry structure, the per-model Pydantic v2 Structured Output Extract function contract, the
 per-model 2-axis partition, the per-model asset check, the per-model
 MotherDuck Dive + Flight, and the per-model ChangeDetection.io monitor
 for the 24 OCR/VLM models in the v4 registry.
@@ -52,15 +52,15 @@ The 24 keys are: `deepseek-ocr-2`, `docling-serve`, `dots-ocr`,
 - **WHEN** the operator runs `python3 -c "from meaisinfhoghlaim.models.registry import VISION_MODELS; print(len(VISION_MODELS))"`
 - **THEN** the output is `>= 24`
 
-### Requirement: Per-model BAML Extract function contract
+### Requirement: Per-model Pydantic v2 Structured Output Extract function contract
 
-The system SHALL provide a canonical BAML `Extract*` function per
+The system SHALL provide a canonical Pydantic v2 Structured Output `Extract*` function per
 model. The function takes `(pdf_text, model_key)` and returns a
 canonical model extraction Pydantic type.
 
-#### Scenario: Per-model BAML Extract function callable
+#### Scenario: Per-model Pydantic v2 Structured Output Extract function callable
 
-- **WHEN** the operator runs `python3 -c "from baml_client import b; print(b.Extract<Model>(pdf_text='test', model_key='<model>'))"`
+- **WHEN** the operator runs `python3 -c "from schemas_src import b; print(b.Extract<Model>(pdf_text='test', model_key='<model>'))"`
 - **THEN** the function returns a valid Pydantic type
 
 ### Requirement: Per-model 2-axis scope × model partition
@@ -189,9 +189,9 @@ contract (LITELLM / MLX / TRANSFORMERS / LLAMASWAP) MUST be preserved.
 - `multimodal-code-and-media-intel` — the multimodal capability
 - `openspec/changes/2026-07-17-fix-phantom-agents-and-ocr-backend-list-v1/` — the v5 fix
 - `openspec/changes/2026-07-17-restore-ocr-python-package-v1/` — the v5 restore
-- `openspec/changes/2026-07-21-biep-v2-england-aqa-ocr-baml-pipeline-v1/` — the v5 England AQA
+- `openspec/changes/2026-07-21-biep-v2-england-aqa-ocr-structured-pipeline-v1/` — the v5 England AQA
 - `openspec/changes/2026-07-22-biep-v2-ocr-vlm-pipeline-convergence-v1/` — the v5 ensemble
 - `meaisinfhoghlaim/models/registry.py` — the 24-model v4 registry (canonical home)
 - `scripts/meaisin_ocr_htr_tests/ocr_model_<key>_extract.py` — the 24 per-model entrypoint scripts
 - `motherduck/dives/meaisin_ocr_registry_dive.py` — the canonical registry Dive
-- `docs/MODELS-BAML-AND-OCR.md` — the canonical newcomer guide
+- `docs/MODELS-Pydantic v2 Structured Output-AND-OCR.md` — the canonical newcomer guide

@@ -30,7 +30,7 @@ uv run codeolas diff wikipedia.en.ui-liathain
 
 | File | Domain | Contents |
 |:--|:--|:--|
-| `software_stack.yaml` | `software_stack` | 28 GitHub repos + 4 docs sites (dagster, dlt, duckdb, cocoindex, baml, lancedb, adk, copilotkit, hono, pangolin…) |
+| `software_stack.yaml` | `software_stack` | 28 GitHub repos + 4 docs sites (dagster, dlt, duckdb, cocoindex, pydantic, transformers, lancedb, adk, copilotkit, hono, pangolin…) |
 | `tuatha_history.yaml` | `tuatha_history` | Celtic-history Wikipedia pages (Dyfed, Brehon law, Mabinogion, Ogham…), mirrored by `codeolas_ref:` in `dlt_sources/media_text/celtic_history_research/*/source.yaml` |
 | `lineage.yaml` | `lineage` | Déisi, Uí Liatháin, Kingdom of Dyfed / Teyrnas Dyfed and the rest, linked to clippings in `cian_mac_an_déisigh_uí_liatháin/`, plus the credential corpus itself |
 | `tuatha_media.yaml` | `tuatha_media` | `stedding/` screenshots, comic captures and comics (**private**, local-only) |

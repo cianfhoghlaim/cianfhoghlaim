@@ -10,7 +10,7 @@ Output schema aligns with Canuint word-level alignments for unified training.
 
 PDF parsing uses:
 - PyMuPDF4LLM for simple text extraction
-- BAML for structured entity extraction
+- Pydantic v2 for structured entity extraction
 """
 from __future__ import annotations
 

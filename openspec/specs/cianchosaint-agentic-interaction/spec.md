@@ -65,7 +65,7 @@ official OSINT sources via an AG-UI + CopilotKit web surface.
   `http://unsloth-serve:8889/api/v1`
 - **AND** the response SHALL be logged in Langfuse with the
   `provider_used` span attribute set to `"unsloth_studio"`
-- **AND** the response SHALL cite the source URL for every BAML
+- **AND** the response SHALL cite the source URL for every Pydantic v2 Structured Output
   extraction result (e.g. `https://www.irishstatutebook.ie/eli/2024/act/12/enacted/en/xml`)
 
 #### Scenario: ADK agent falls back to LiteLLM after Unsloth timeout
@@ -131,7 +131,7 @@ contents for the user to copy / paste into the official website.
 ### Requirement: Lateralised GA + irishstatutebook.ie + courts.ie pipelines
 
 The system SHALL lateralise the existing Cianfhoghlaim legal data
-pipelines (DLT sources + BAML schemas + CocoIndex flows) to power
+pipelines (DLT sources + Pydantic v2 Structured Output schemas + CocoIndex flows) to power
 the GA agentic interaction layer. Specifically:
 
 - **Irish Statute Book DLT source**
@@ -139,9 +139,9 @@ the GA agentic interaction layer. Specifically:
   → re-used as the canonical source for irishstatutebook.ie
 - **Courts.ie DLT source** (`dlt_sources/british_isles/ireland/law/courts_ie.py`)
   → re-used for courts.ie forms + judgements + fees + rules
-- **5 Ireland-law BAML files**
-  (`baml_src/british_isles/ireland/education/law/`) → re-used as the
-  BAML extraction schemas for the GA agent
+- **5 Ireland-law Pydantic v2 Structured Output files**
+  (`schemas_src/british_isles/ireland/education/law/`) → re-used as the
+  Pydantic v2 Structured Output extraction schemas for the GA agent
 - **Ireland legal CocoIndex embedding**
   (`cocoindex_flows/british_isles/ireland/ireland_legal_embedding.py`)
   → re-used for the LanceDB namespace
@@ -158,8 +158,8 @@ The cross-repo mirror (not migration) is documented in
   `BrowserToolRouter` to fetch the canonical statute page from
   `irishstatutebook.ie`
 - **AND** the agent SHALL extract the structured statute reference
-  using the BAML `ExtractStatuteReference` schema from
-  `baml_src/british_isles/ireland/education/law/shared_legal_enums.baml`
+  using the Pydantic v2 Structured Output `ExtractStatuteReference` schema from
+  `schemas_src/british_isles/ireland/education/law/shared_legal_enums.py`
 - **AND** the response SHALL include the canonical citation (e.g.
   "[2001] Act No. 50/2001, Section 15") and the source URL
 
@@ -170,13 +170,13 @@ The cross-repo mirror (not migration) is documented in
   [2025] IESC 12?")
 - **THEN** the agent SHALL query the lateralised courts.ie DLT
   source via `md:cianchosaint.courts_ie.judgements`
-- **AND** SHALL extract the judgment text using the BAML
+- **AND** SHALL extract the judgment text using the Pydantic v2 Structured Output
   `ExtractJudgement` schema from
-  `baml_src/british_isles/ireland/education/law/judgements.baml`
+  `schemas_src/british_isles/ireland/education/law/judgements.py`
 
 ### Requirement: MET + PSNI new pipelines
 
-The system SHALL provide new DLT sources + BAML schemas for MET
+The system SHALL provide new DLT sources + Pydantic v2 Structured Output schemas for MET
 (London) + PSNI (Northern Ireland) police force OSINT. These are
 NEW builds (not lateralised from Cianfhoghlaim — Cianfhoghlaim does
 not have these pipelines).
@@ -185,8 +185,8 @@ not have these pipelines).
   (43 UK forces via `data.police.uk` API)
 - **PSNI DLT source**: `dlt_sources/cianchosaint/ni/psni/press_releases.py`
   + `justice_ni.py`
-- **MET BAML schema**: `baml_src/cianchosaint/processing/met_police.baml`
-- **PSNI BAML schema**: `baml_src/cianchosaint/processing/psni.baml`
+- **MET Pydantic v2 Structured Output schema**: `schemas_src/cianchosaint/processing/met_police.py`
+- **PSNI Pydantic v2 Structured Output schema**: `schemas_src/cianchosaint/processing/psni.py`
 
 #### Scenario: MET agent queries data.police.uk
 
@@ -196,7 +196,7 @@ not have these pipelines).
 - **THEN** the agent SHALL query the lateralised MET DLT source via
   `md:cianchosaint.met_police.crime_statistics`
 - **AND** SHALL extract the structured crime statistics using the
-  BAML `ExtractCrimeStatistics` schema
+  Pydantic v2 Structured Output `ExtractCrimeStatistics` schema
 
 #### Scenario: PSNI agent queries psni.police.uk press releases
 
@@ -206,7 +206,7 @@ not have these pipelines).
 - **THEN** the agent SHALL query the PSNI DLT source via
   `md:cianchosaint.psni.press_releases`
 - **AND** SHALL extract the structured press releases using the
-  BAML `ExtractPSNIPressRelease` schema
+  Pydantic v2 Structured Output `ExtractPSNIPressRelease` schema
 
 ### Requirement: Lateralised AG-UI + CopilotKit web surface
 
@@ -309,7 +309,7 @@ AG-UI + CopilotKit app.
 - **THEN** the app SHALL adopt the per-app `packages/` structure
   (`auth`, `db`, `i18n`, `ui`, `convex`, `config`) from
   Cianfhoghlaim-leaving-cert
-- **AND** SHALL adopt the per-app `baml_src/` for the BAML client
+- **AND** SHALL adopt the per-app `schemas_src/` for the Pydantic v2 Structured Output client
 - **AND** SHALL adopt the AG-UI + CopilotKit integration pattern
 - **AND** SHALL adopt the simple `apps/web` + `apps/api` + `convex`
   + `packages` layout from cianfhoghlaim-web
@@ -317,7 +317,7 @@ AG-UI + CopilotKit app.
 - **AND** SHALL use Convex v1.40+ + Zod v4 dependency pins
 - **AND** SHALL NOT include the LC subject catalog (education-specific)
 - **AND** SHALL NOT include the education i18n translations
-- **AND** SHALL NOT include the LC subject BAML client
+- **AND** SHALL NOT include the LC subject Pydantic v2 Structured Output client
 
 #### Scenario: Public vs internal surface separation
 

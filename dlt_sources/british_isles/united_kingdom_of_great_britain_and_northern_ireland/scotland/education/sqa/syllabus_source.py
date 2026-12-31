@@ -14,7 +14,7 @@ ADDED Requirements in
 
 Production v2 wiring will replace the cache-only read path with a
 Firecrawl-crawl of the SQA National Qualifications finder
-(``https://www.sqa.org.uk/sqa/56983.html``), the BAML
+(``https://www.sqa.org.uk/sqa/56983.html``), the Pydantic v2
 ``ExtractCurriculumSpec`` function, and the partition pattern
 ``MultiPartitionsDefinition(cycle=["national_5", "higher", "advanced_higher"], subject, language)``.
 

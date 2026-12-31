@@ -4,7 +4,7 @@ Per the 2026-10-05-lakehouse-ml-assetgen-wiring-v1 saga change (Plan 5 of
 openspec/plans/2026-10-01-convergence-saga-v1.md).
 
 Emits OTel spans for the full chain:
-  DLT load → BAML extract → CocoIndex embed → image-gen litellm → LanceDB upsert
+  DLT load → Pydantic v2 extract → CocoIndex embed → image-gen litellm → LanceDB upsert
 
 The chain is traced via the opentelemetry-instrumentation decorators + a
 manual span manager. Falls back to a no-op when the OTel SDK isn't
@@ -53,12 +53,12 @@ def trace_image_gen_chain(
     lancedb_table: str,
     operation: str = "image_gen_chain",
 ):
-    """Decorator + context manager for the full DLT → BAML → image-gen → LanceDB chain.
+    """Decorator + context manager for the full DLT → Pydantic v2 → image-gen → LanceDB chain.
 
     Usage:
         with trace_image_gen_chain(asset_id=..., subject=..., ...) as span:
             dlt.load(...)
-            baml.extract(...)
+            structured.extract(...)
             cocoindex.embed(...)
             litellm.image_gen(...)
             lancedb.upsert(...)
@@ -109,14 +109,14 @@ def trace_dlt_load(**attrs):
     return _get_tracer().start_as_current_span("dlt.load", attributes=attrs)
 
 
-def trace_baml_extract(**attrs):
-    """Span for the BAML extract step."""
+def trace_structured_extract(**attrs):
+    """Span for the Pydantic v2 extract step."""
     if not _HAS_OTEL:
         class _NoOp:
             def __enter__(self): return None
             def __exit__(self, *a): return False
         return _NoOp()
-    return _get_tracer().start_as_current_span("baml.extract", attributes=attrs)
+    return _get_tracer().start_as_current_span("structured.extract", attributes=attrs)
 
 
 def trace_cocoindex_embed(**attrs):
@@ -186,7 +186,7 @@ __all__ = [
     "OTEL_COLLECTOR_ENDPOINT",
     "TRACER_NAME",
     "configure_otel_sdk",
-    "trace_baml_extract",
+    "trace_structured_extract",
     "trace_cocoindex_embed",
     "trace_dlt_load",
     "trace_image_gen_chain",

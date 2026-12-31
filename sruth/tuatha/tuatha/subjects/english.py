@@ -1,6 +1,6 @@
 """tuatha.subjects.english — the English ADK agent.
 
-One of 8 NCCA subject agents. BAML prefix: Engl.
+One of 8 NCCA subject agents. Pydantic v2 prefix: Engl.
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ _wire = build_wire(
     ncca_subject="english",
     module_slug="engl",
     display_name="English",
-    baml_prefix="Engl",
+    schema_prefix="Engl",
     langfuse_trace_name="agent.english.<verb>",
     cognee_dataset="cianfhoghlaim_lc_english",
     letta_agent_id="cianfhoghlaim-english-agent",
@@ -28,7 +28,7 @@ config = TuathaConfig.from_env()
 
 # The 5 per-subject tools, bound via bind_subject_tools. The
 # underlying functions are wrapped below with ``@trace_agent``
-# so every BAML call site emits the canonical
+# so every Pydantic v2 call site emits the canonical
 # ``agent.english.extract`` Langfuse trace.
 _bound_tools = bind_subject_tools("english")
 
@@ -91,8 +91,8 @@ engl_agent = LlmAgent(
     instruction=(
         "You are the English specialist agent for the new "
         "tuatha/ project. Route keyword-level traffic to your 5 "
-        "per-subject tools and emit typed BAML responses per the "
-        "`qpack_english.baml` contract.\n\n"
+        "per-subject tools and emit typed Pydantic v2 responses per the "
+        "`qpack_english.py` contract.\n\n"
         "THE 5 TOOLS — WHEN TO USE EACH:\n"
         "- syllabus_lookup: typed SyllabusChunk rows with provenance\n"
         "- past_paper_lookup: typed ExamPaperChunk rows\n"

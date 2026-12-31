@@ -161,5 +161,5 @@ def resolve(role: str) -> str:
 
 
 def vision_env() -> dict[str, str]:
-    """Return the env mapping the BAML clients read."""
+    """Return the env mapping the Pydantic v2 clients read."""
     return {spec.env_var: resolve(name) for name, spec in ROLES.items()}

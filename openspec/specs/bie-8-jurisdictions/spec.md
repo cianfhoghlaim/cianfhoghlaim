@@ -3,7 +3,7 @@
 ## Purpose
 
 `bie-8-jurisdictions` is the canonical per-jurisdiction British Isles
-Education (BIE) capability that documents the per-jurisdiction BAML
+Education (BIE) capability that documents the per-jurisdiction Pydantic v2 Structured Output
 Extract* function contract, the per-jurisdiction 2-axis partition, the
 per-jurisdiction asset check, the per-jurisdiction MotherDuck Dive +
 Flight, and the per-jurisdiction ChangeDetection.io monitor for all 8
@@ -24,15 +24,15 @@ The 8 jurisdictions:
 - 🇬🇬 Guernsey (English GCSE + A-Level + Local qualifications; 4 levels)
 - 🇮🇲 Isle of Man (English GCSE + A-Level + Local qualifications; 4 levels; includes Manx Gaelic GCSE)
 ## Requirements
-### Requirement: Per-jurisdiction BAML Extract* function contract
+### Requirement: Per-jurisdiction Pydantic v2 Structured Output Extract* function contract
 
-The system SHALL provide a per-jurisdiction BAML `Extract*` function
+The system SHALL provide a per-jurisdiction Pydantic v2 Structured Output `Extract*` function
 that extracts the structured syllabus / exam-paper data from a
 per-jurisdiction PDF.
 
-The 8 BAML functions are:
+The 8 Pydantic v2 Structured Output functions are:
 
-| Jurisdiction | BAML function | Return type | Per-jurisdiction flag |
+| Jurisdiction | Pydantic v2 Structured Output function | Return type | Per-jurisdiction flag |
 |:--|:--|:--|:--|
 | Ireland (LC) | `b.ExtractCurriculumSyllabus` | `SyllabusDocument` | n/a |
 | Ireland (JC) | `b.ExtractJCCurriculum` | `JCCurriculumSpec` | n/a |
@@ -47,13 +47,13 @@ The 8 BAML functions are:
 | Guernsey | `b.ExtractGuernseySyllabus` | `GuernseySyllabusSpec` | `is_local_qualification` |
 | Isle of Man | `b.ExtractIsleOfManSyllabus` | `IsleOfManSyllabusSpec` | `has_manx_language` |
 
-All 12 functions route via the canonical `BIEPV3Extract` BAML client
+All 12 functions route via the canonical `BIEPV3Extract` Pydantic v2 Structured Output client
 (post-v3 hardening per the 2026-08-07 change).
 
 #### Scenario: Per-jurisdiction Extract* function availability
 
-- **WHEN** the operator runs `cd baml_src && uv run baml-cli generate`
-- **THEN** all 12 Extract* functions are compiled into the BAML client
+- **WHEN** the operator runs `cd schemas_src && uv run schemas_src.cli generate`
+- **THEN** all 12 Extract* functions are compiled into the Pydantic v2 Structured Output client
 - **AND** each function takes `(pdf_text, subject, level)` and returns the per-jurisdiction Spec type
 
 ### Requirement: Per-jurisdiction 2-axis scope × year partition
@@ -182,7 +182,7 @@ Per the `2026-08-10-england-biep-pipeline-v1` change proposal.
 ### Requirement: England Dagster asset groups (6)
 
 The system SHALL host 6 Dagster asset groups wrapping the 6 England
-DLT sources + BAML extraction + CocoIndex embedding + MotherDuck load:
+DLT sources + Pydantic v2 Structured Output extraction + CocoIndex embedding + MotherDuck load:
 
 1. `orchestration/defs/2_materials/england_education/gcse/aqa_assets.py`
 2. `orchestration/defs/2_materials/england_education/gcse/ocr_assets.py`
@@ -193,7 +193,7 @@ DLT sources + BAML extraction + CocoIndex embedding + MotherDuck load:
 
 Each asset group SHALL wire:
 - The DLT source (per Requirement 1 above)
-- The BAML extraction function (`Extract<Board>QualSpec`)
+- The Pydantic v2 Structured Output extraction function (`Extract<Board>QualSpec`)
 - The CocoIndex v1 App (`england_<board>_<stage>_embedding`)
 - The MotherDuck landing (per Requirement 1 above namespace)
 
@@ -201,7 +201,7 @@ Each asset group SHALL wire:
 
 - **WHEN** `dg list defs --location england_education` runs
 - **THEN** all 6 asset groups are registered
-- **AND** each group has 4 assets (source + BAML + CocoIndex + MotherDuck load)
+- **AND** each group has 4 assets (source + Pydantic v2 Structured Output + CocoIndex + MotherDuck load)
 
 ### Requirement: England cross-board coverage check
 
@@ -234,7 +234,7 @@ subject.
 - `openspec/changes/2026-07-30-biep-v3-sct-wls-ni-v1/` — Scotland + Wales + NI
 - `openspec/changes/2026-07-31-biep-v3-crown-dependencies-v1/` — Jersey + Guernsey + IoM
 - `openspec/changes/2026-08-13-biep-v3-filesystem-and-language-pipelines-v1/` — filesystem + language
-- `baml_src/british_isles/<jurisdiction>/education/subject_taxonomy.baml` — the per-jurisdiction BAML files
+- `schemas_src/british_isles/<jurisdiction>/education/subject_taxonomy.py` — the per-jurisdiction Pydantic v2 Structured Output files
 - `dlt_sources/british_isles/<jurisdiction>/education/<jurisdiction>_jurisdiction_pipeline.py` — the per-jurisdiction DLT pipelines
 - `orchestration/defs/2_materials/<jurisdiction>_education/<jurisdiction>_assets.py` — the per-jurisdiction Dagster assets
 - `motherduck/dives/<jurisdiction>_curriculum_dive.py` — the per-jurisdiction MotherDuck Dives
@@ -244,7 +244,7 @@ subject.
 - `docs/CURRICULUM-AND-BIEP.md` — the canonical newcomer guide
 - `docs/CURRICULUM-AND-BIEP.md` — the "first 30 minutes" guide
 - `docs/CURRICULUM-AND-BIEP.md` — the canonical FAQ
-- `docs/MODELS-BAML-AND-OCR.md` — how to invoke the 6 new Extract* functions from Python
+- `docs/MODELS-Pydantic v2 Structured Output-AND-OCR.md` — how to invoke the 6 new Extract* functions from Python
 - `docs/CURRICULUM-AND-BIEP.md` — the DuckLake + Lance + MotherDuck layout
 - `docs/CURRICULUM-AND-BIEP.md` — the 4-cadence scheduling policy in detail
 - `docs/CURRICULUM-AND-BIEP.md` — the 8-jurisdiction rollout + the 2 scanner domains

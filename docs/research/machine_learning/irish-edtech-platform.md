@@ -1,6 +1,6 @@
 # Irish EdTech Platform: Consolidated Architecture Document
 
-> **Consolidated from**: Celtic Education Policy Data, Platform Architecture, Data Architecture, Frontend Stack, AI/ML Pipeline, Subject Implementations, and BAML Schema specifications.
+> **Consolidated from**: Celtic Education Policy Data, Platform Architecture, Data Architecture, Frontend Stack, AI/ML Pipeline, Subject Implementations, and Pydantic v2 Structured Output Schema specifications.
 
 ---
 
@@ -142,7 +142,7 @@ The Irish education system presents a **tripartite data landscape**:
 | Knowledge Base | FalkorDB + Qdrant | Hybrid vector/graph storage |
 | Temporal Reasoning | Graphiti | Bi-temporal data model |
 | ETL Orchestration | CocoIndex | High-velocity pipelines |
-| Structured Extraction | BAML | Type-safe LLM outputs |
+| Structured Extraction | Pydantic v2 Structured Output | Type-safe LLM outputs |
 | RAG Retrieval | BGE-M3 + ColPali | Dense + sparse + visual |
 | Generation | Qwen2.5-Math-7B (fine-tuned) | Bilingual math reasoning |
 | Frontend | TanStack Start + Cloudflare | Edge-native rendering |
@@ -347,7 +347,7 @@ Full interactivity available
 │  ├── Diagrams -> ColPali -> Visual embeddings                  │
 │  └── Tables -> Granite-Docling -> Structured extraction        │
 │  ↓                                                              │
-│  BAML Structured Extraction -> Metadata + JSON                  │
+│  Pydantic v2 Structured Output Structured Extraction -> Metadata + JSON                  │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
@@ -510,7 +510,7 @@ Timestamped Error Feedback
 
 ### 6.6 Subject-Specific Tech Stack
 
-| Subject | BAML Focus | Visualization | Special Requirements |
+| Subject | Pydantic v2 Structured Output Focus | Visualization | Special Requirements |
 |---------|-----------|---------------|---------------------|
 | Mathematics | LaTeX, Formulas | MathBox.js, Mafs | Step-based grading |
 | Physics | Units, Dimensions | R3F simulations | Math cross-references |
@@ -524,234 +524,255 @@ Timestamped Error Feedback
 
 ---
 
-## Part 7: BAML Schema Specifications
+## Part 7: Pydantic v2 Structured Output Schema Specifications
 
 ### 7.1 Primary Curriculum
 
-```baml
-enum PrimaryStage {
-  Stage1_JuniorSeniorInfants
-  Stage2_FirstSecondClass
-  Stage3_ThirdFourthClass
-  Stage4_FifthSixthClass
-}
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-class CompetencyLink {
-  competency_name: string @description("e.g., 'Being a Digital Learner'")
-  context: string @description("How this outcome supports the competency")
-}
-
-class PrimaryLearningOutcome {
-  id: string?
-  text: string
-  element: string @description("e.g., 'Communicating', 'Understanding'")
-  progression_continuum: string?
-  key_competencies: CompetencyLink[]
-}
-
-class PrimaryStrand {
-  name: string @description("e.g., 'Number', 'Data and Chance'")
-  description: string
-  outcomes: PrimaryLearningOutcome[]
-}
-
-class PrimaryCurriculumArea {
-  name: string @description("e.g., 'Mathematics', 'Language'")
-  rationale: string
-  strands: PrimaryStrand[]
-  integration_links: string[] @description("Links to other areas")
-}
+# enum PrimaryStage {
+#   Stage1_JuniorSeniorInfants
+#   Stage2_FirstSecondClass
+#   Stage3_ThirdFourthClass
+#   Stage4_FifthSixthClass
+# }
+# 
+# class CompetencyLink {
+#   competency_name: string @description("e.g., 'Being a Digital Learner'")
+#   context: string @description("How this outcome supports the competency")
+# }
+# 
+# class PrimaryLearningOutcome {
+#   id: string?
+#   text: string
+#   element: string @description("e.g., 'Communicating', 'Understanding'")
+#   progression_continuum: string?
+#   key_competencies: CompetencyLink[]
+# }
+# 
+# class PrimaryStrand {
+#   name: string @description("e.g., 'Number', 'Data and Chance'")
+#   description: string
+#   outcomes: PrimaryLearningOutcome[]
+# }
+# 
+# class PrimaryCurriculumArea {
+#   name: string @description("e.g., 'Mathematics', 'Language'")
+#   rationale: string
+#   strands: PrimaryStrand[]
+#   integration_links: string[] @description("Links to other areas")
+# }
 ```
 
 ### 7.2 Junior Cycle Science (Transverse Links)
 
-```baml
-class ScienceOutcome {
-  id: string @description("e.g., 'CW4', 'NoS1'")
-  strand_type: "Contextual" | "Unifying"
-  strand_name: string
-  text: string
-  action_verb: string @description("Bloom's taxonomy verb")
-  keywords: string[]
-}
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-class TransverseLink {
-  source_outcome_id: string
-  target_nos_id: string @description("Nature of Science outcome ID")
-  strength: "High" | "Medium" | "Low"
-}
-
-class JuniorCycleScienceSpec {
-  unifying_strand: ScienceOutcome[]
-  contextual_strands: ScienceOutcome[]
-  inferred_links: TransverseLink[]
-}
+# class ScienceOutcome {
+#   id: string @description("e.g., 'CW4', 'NoS1'")
+#   strand_type: "Contextual" | "Unifying"
+#   strand_name: string
+#   text: string
+#   action_verb: string @description("Bloom's taxonomy verb")
+#   keywords: string[]
+# }
+# 
+# class TransverseLink {
+#   source_outcome_id: string
+#   target_nos_id: string @description("Nature of Science outcome ID")
+#   strength: "High" | "Medium" | "Low"
+# }
+# 
+# class JuniorCycleScienceSpec {
+#   unifying_strand: ScienceOutcome[]
+#   contextual_strands: ScienceOutcome[]
+#   inferred_links: TransverseLink[]
+# }
 ```
 
 ### 7.3 Senior Cycle Marking Schemes
 
-```baml
-class PenaltyRule {
-  type: string @description("'Arithmetic Slip', 'Chemical Error'")
-  deduction: float
-  scope: string @description("'per occurrence', 'max -3'")
-}
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-class MarkingPoint {
-  correct_answer: string
-  marks_awarded: int
-  valid_alternatives: string[]
-  mandatory_keywords: string[]
-  examiner_notes: string?
-}
-
-class QuestionPartSchema {
-  part_id: string @description("e.g., '(b)(ii)'")
-  total_marks: int
-  marking_points: MarkingPoint[]
-  penalties: PenaltyRule[]
-}
-
-function ExtractMarkingScheme(text: string) -> QuestionPartSchema[] {
-  client "anthropic/claude-sonnet-4-20250514"
-  prompt #"
-    Analyze the Marking Scheme segment.
-    Extract the logic for awarding marks.
-
-    CRITICAL: Identify 'Penalties' and 'Deductions'.
-    Distinguish between a 'Slip' (minor error) and fundamental error.
-    Look for lists of values separated by '/' which indicate alternatives.
-
-    Text:
-    {{ text }}
-    {{ ctx.output_format }}
-  "#
-}
+# class PenaltyRule {
+#   type: string @description("'Arithmetic Slip', 'Chemical Error'")
+#   deduction: float
+#   scope: string @description("'per occurrence', 'max -3'")
+# }
+# 
+# class MarkingPoint {
+#   correct_answer: string
+#   marks_awarded: int
+#   valid_alternatives: string[]
+#   mandatory_keywords: string[]
+#   examiner_notes: string?
+# }
+# 
+# class QuestionPartSchema {
+#   part_id: string @description("e.g., '(b)(ii)'")
+#   total_marks: int
+#   marking_points: MarkingPoint[]
+#   penalties: PenaltyRule[]
+# }
+# 
+# function ExtractMarkingScheme(text: string) -> QuestionPartSchema[] {
+#   client "anthropic/claude-sonnet-4-20250514"
+#   prompt #"
+#     Analyze the Marking Scheme segment.
+#     Extract the logic for awarding marks.
+# 
+#     CRITICAL: Identify 'Penalties' and 'Deductions'.
+#     Distinguish between a 'Slip' (minor error) and fundamental error.
+#     Look for lists of values separated by '/' which indicate alternatives.
+# 
+#     Text:
+#     {{ text }}
+#     {{ ctx.output_format }}
+#   "#
+# }
 ```
 
 ### 7.4 Qualitative Rubrics (Arts & Humanities)
 
-```baml
-enum AchievementLevel {
-  Exceptional
-  AboveExpectations
-  InLineWithExpectations
-  YetToMeetExpectations
-}
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-class RubricDescriptor {
-  level: AchievementLevel
-  text: string @description("Full descriptive paragraph")
-  key_qualities: string[] @description("'comprehensive analysis'")
-  negative_indicators: string[] @description("'limited understanding'")
-}
-
-class AssessmentTask {
-  name: string @description("e.g., 'CBA 1: The Past in My Place'")
-  timing: string
-  rubrics: RubricDescriptor[]
-}
+# enum AchievementLevel {
+#   Exceptional
+#   AboveExpectations
+#   InLineWithExpectations
+#   YetToMeetExpectations
+# }
+# 
+# class RubricDescriptor {
+#   level: AchievementLevel
+#   text: string @description("Full descriptive paragraph")
+#   key_qualities: string[] @description("'comprehensive analysis'")
+#   negative_indicators: string[] @description("'limited understanding'")
+# }
+# 
+# class AssessmentTask {
+#   name: string @description("e.g., 'CBA 1: The Past in My Place'")
+#   timing: string
+#   rubrics: RubricDescriptor[]
+# }
 ```
 
 ### 7.5 LCA/LCVP Vocational Pathways
 
-```baml
-class PortfolioItem {
-  title: string @description("e.g., 'Curriculum Vitae', 'Career Investigation'")
-  core_items: boolean @description("True if mandatory")
-  optional_items: boolean @description("True if chosen from list")
-  assessment_criteria: string[]
-}
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-class LCVPModule {
-  name: string
-  learning_outcomes: LearningOutcome[]
-  portfolio_requirements: PortfolioItem[]
-}
-
-class KeyAssignment {
-  module: string @description("e.g., 'Social Education'")
-  task_description: string
-  evidence_required: string @description("'Logbook', 'Interview', 'Artifact'")
-  credits_value: int
-}
+# class PortfolioItem {
+#   title: string @description("e.g., 'Curriculum Vitae', 'Career Investigation'")
+#   core_items: boolean @description("True if mandatory")
+#   optional_items: boolean @description("True if chosen from list")
+#   assessment_criteria: string[]
+# }
+# 
+# class LCVPModule {
+#   name: string
+#   learning_outcomes: LearningOutcome[]
+#   portfolio_requirements: PortfolioItem[]
+# }
+# 
+# class KeyAssignment {
+#   module: string @description("e.g., 'Social Education'")
+#   task_description: string
+#   evidence_required: string @description("'Logbook', 'Interview', 'Artifact'")
+#   credits_value: int
+# }
 ```
 
 ### 7.6 Policy Circulars
 
-```baml
-enum CircularStatus {
-  NewPolicy
-  Amendment
-  Repeal
-  Clarification
-}
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-class LinkedCircular {
-  id: string
-  relationship: "Supersedes" | "Refers to" | "Amends"
-}
-
-class CircularMetadata {
-  circular_id: string @description("e.g., '0003/2018'")
-  title: string
-  issue_date: string
-  effective_date: string
-  status: CircularStatus
-  linked_circulars: LinkedCircular[]
-  domains_affected: string[] @description("'Leadership', 'Special Needs', 'Curriculum'")
-}
-
-function ExtractCircularMeta(text: string) -> CircularMetadata {
-  client "anthropic/claude-sonnet-4-20250514"
-  prompt #"
-    Analyze the Circular Letter.
-
-    1. Extract the ID and Dates.
-    2. CRITICAL: Find the 'Supersedes' or 'Rescinds' text.
-       Extract the ID of the *old* circular being replaced.
-    3. Identify the Domain. Is this about Staffing? Assessment?
-
-    Text:
-    {{ text }}
-    {{ ctx.output_format }}
-  "#
-}
+# enum CircularStatus {
+#   NewPolicy
+#   Amendment
+#   Repeal
+#   Clarification
+# }
+# 
+# class LinkedCircular {
+#   id: string
+#   relationship: "Supersedes" | "Refers to" | "Amends"
+# }
+# 
+# class CircularMetadata {
+#   circular_id: string @description("e.g., '0003/2018'")
+#   title: string
+#   issue_date: string
+#   effective_date: string
+#   status: CircularStatus
+#   linked_circulars: LinkedCircular[]
+#   domains_affected: string[] @description("'Leadership', 'Special Needs', 'Curriculum'")
+# }
+# 
+# function ExtractCircularMeta(text: string) -> CircularMetadata {
+#   client "anthropic/claude-sonnet-4-20250514"
+#   prompt #"
+#     Analyze the Circular Letter.
+# 
+#     1. Extract the ID and Dates.
+#     2. CRITICAL: Find the 'Supersedes' or 'Rescinds' text.
+#        Extract the ID of the *old* circular being replaced.
+#     3. Identify the Domain. Is this about Staffing? Assessment?
+# 
+#     Text:
+#     {{ text }}
+#     {{ ctx.output_format }}
+#   "#
+# }
 ```
 
 ### 7.7 Universal Polymorphic Schema
 
-```baml
-enum SubjectType {
-  Math
-  Science
-  Language
-  Humanities
-  Business
-}
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-class ImageAsset {
-  url: string
-  description: string @description("Alt-text from Vision Model")
-  type: "Map" | "Diagram" | "Photo" | "Chart"
-}
-
-class AssessmentItem {
-  id: string
-  year: int
-  level: "Higher" | "Ordinary"
-  subject: SubjectType
-  strand_ref: string
-  topic_tags: string[]
-
-  // Polymorphic Content
-  text_content: string?
-  image_assets: ImageAsset[]?
-  audio_assets: AudioAsset[]?
-  table_data: TableData?
-
-  marking_scheme_ref: string
-}
+# enum SubjectType {
+#   Math
+#   Science
+#   Language
+#   Humanities
+#   Business
+# }
+# 
+# class ImageAsset {
+#   url: string
+#   description: string @description("Alt-text from Vision Model")
+#   type: "Map" | "Diagram" | "Photo" | "Chart"
+# }
+# 
+# class AssessmentItem {
+#   id: string
+#   year: int
+#   level: "Higher" | "Ordinary"
+#   subject: SubjectType
+#   strand_ref: string
+#   topic_tags: string[]
+# 
+#   // Polymorphic Content
+#   text_content: string?
+#   image_assets: ImageAsset[]?
+#   audio_assets: AudioAsset[]?
+#   table_data: TableData?
+# 
+#   marking_scheme_ref: string
+# }
 ```
 
 ---
@@ -760,7 +781,7 @@ class AssessmentItem {
 
 ### 8.1 CocoIndex Flow Strategy
 
-| Flow | Source | Frequency | BAML Strategy | Graphiti Action |
+| Flow | Source | Frequency | Pydantic v2 Structured Output Strategy | Graphiti Action |
 |------|--------|-----------|---------------|-----------------|
 | CurriculumFlow | curriculumonline.ie | Annual | ExtractPrimaryFramework | Upsert (Stable) |
 | EvidenceFlow | examinations.ie | Annual bursts | ExtractMarkingScheme | Append Episodes |
@@ -840,7 +861,7 @@ class AssessmentItem {
 | Modal compute | $100-200 | $500-1000 |
 | Qdrant Cloud | $25 | $100 |
 | Storage (R2/S3) | $10-20 | $50 |
-| API calls (BAML) | $50-100 | $200-500 |
+| API calls (Pydantic v2 Structured Output) | $50-100 | $200-500 |
 | **Total** | ~$200-350 | ~$900-1750 |
 
 ---

@@ -46,7 +46,7 @@ def biep_pilot_l1_ie_ni_ingest(context: dg.AssetExecutionContext) -> dg.Material
 @dg.asset(
     name="biep_pilot_l2_extract_pdfs",
     group_name="2_materials_biep_pilot",
-    compute_kind="docling_baml",
+    compute_kind="docling_structured",
     deps=[biep_pilot_l1_ie_ni_ingest],
     description="L2 Pilot: Extract staged IE + NI PDFs into lake.cianfhoghlaim.extracted_documents.",
 )

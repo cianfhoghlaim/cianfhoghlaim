@@ -3,7 +3,7 @@
 Per the meaisinfhoghlaim v5 umbrella spec.
 
 The BIEP v3 Ensemble Audit Dive. Reads the 4-path OCR ensemble output
-(BAML + Unstract + qwen3-vl + gemma-4-26B-A4B) and surfaces RAGAS
+(Pydantic v2 + Unstract + qwen3-vl + gemma-4-26B-A4B) and surfaces RAGAS
 scores per path.
 
 Dive name: ``meaisin_ensemble_audit_dive``
@@ -36,8 +36,8 @@ class DiveSpec:
 
 DIVE_SQL = """
 WITH ensemble_runs AS (
-    SELECT 'baml' AS path, AVG(ragas_score) AS avg_ragas, COUNT(*) AS run_count
-    FROM cianfhoghlaim.education.meaisin.ensemble.baml.rows
+    SELECT 'structured' AS path, AVG(ragas_score) AS avg_ragas, COUNT(*) AS run_count
+    FROM cianfhoghlaim.education.meaisin.ensemble.py.rows
     UNION ALL BY NAME
     SELECT 'unstract', AVG(ragas_score), COUNT(*)
     FROM cianfhoghlaim.education.meaisin.ensemble.unstract.rows
@@ -57,7 +57,7 @@ MEASIN_ENSEMBLE_AUDIT_DIVE = DiveSpec(
     name="meaisin_ensemble_audit_dive",
     description=(
         "BIEP v3 — meaisinfhoghlaim 4-path OCR ensemble audit. "
-        "Surfaces the RAGAS scores per path (BAML + Unstract + qwen3-vl + gemma-4-26B-A4B)."
+        "Surfaces the RAGAS scores per path (Pydantic v2 + Unstract + qwen3-vl + gemma-4-26B-A4B)."
     ),
     sql=DIVE_SQL,
     charts=[

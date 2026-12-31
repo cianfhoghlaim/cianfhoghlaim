@@ -12,7 +12,7 @@ diffusiongemma + flux_schnell or fibo).
 
 7 stages:
 
-  1. ExtractCertificationCriteria — BAML extraction of the official
+  1. ExtractCertificationCriteria — Pydantic v2 extraction of the official
      certification criteria from the 5 NCCA PDFs.
   2. DecomposeOutcomes — split the learner's request into per-outcome
      parts.

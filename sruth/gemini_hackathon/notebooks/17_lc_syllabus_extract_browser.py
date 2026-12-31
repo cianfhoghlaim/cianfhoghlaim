@@ -12,9 +12,9 @@
 
 Read-only marimo notebook that connects to the canonical
 ``data/bi_ep/extracted_syllabi.sqlite`` SQLite mirror and lets the
-operator pick a subject, browse its BAML extraction rows, and inspect
+operator pick a subject, browse its Pydantic v2 extraction rows, and inspect
 the module_topics tree. The Plotly treemap is a placeholder — the
-real layout lives in notebooks 10/11/12 once the BAML client is
+real layout lives in notebooks 10/11/12 once the Pydantic v2 client is
 fully wired (the 10 rows currently in the DB are all stubs).
 """
 
@@ -32,15 +32,15 @@ def _intro() -> None:
         """
         # Notebook 17 — LC Syllabus Extract Browser
 
-        Browse the BAML-extracted LC/JC syllabi stored in
+        Browse the Pydantic v2-extracted LC/JC syllabi stored in
         `data/bi_ep/extracted_syllabi.sqlite`. Pick a subject below to
         filter the rows; the table on the right shows the canonical
-        `id · pdf_path · baml_function · extracted_at · confidence_avg`
+        `id · pdf_path · extractor_function · extracted_at · confidence_avg`
         tuple for each row.
 
         The treemap below is a placeholder — Lane A's
-        `baml_extracts/education/ExtractCurriculumSyllabus.baml` will
-        populate the real `module_topics` once the BAML client is
+        `schemas_src/education/ExtractCurriculumSyllabus.py` will
+        populate the real `module_topics` once the Pydantic v2 client is
         wired.
         """
     )
@@ -58,7 +58,7 @@ def _connect(mo) -> None:
         return None, None, db_path
     con = sqlite3.connect(str(db_path))
     rows = con.execute(
-        "SELECT id, pdf_path, baml_function, extracted_at, confidence_avg, output_json "
+        "SELECT id, pdf_path, extractor_function, extracted_at, confidence_avg, output_json "
         "FROM extracted_syllabi ORDER BY id"
     ).fetchall()
     con.close()
@@ -69,37 +69,37 @@ def _connect(mo) -> None:
 def _subjects(mo, rows) -> None:
     if not rows:
         return mo, [], []
-    # Derive a subject label from the baml_function (Extract{CS,Maths,…}LearningGraph) or
+    # Derive a subject label from the extractor_function (Extract{CS,Maths,…}LearningGraph) or
     # from the pdf_path. The 10 current rows split into:
     #   - ExtractCSLearningGraph          → CS / computing
     #   - ExtractPedagogyPrinciples       → pedagogy (cross-subject)
     #   - ExtractSourcePalette            → NCCA policy (no subject)
     #   - ExtractMathsLearningGraph       → mathematics
-    baml_to_subject = {
+    structured_to_subject = {
         "ExtractCSLearningGraph": "Computer Science",
         "ExtractPedagogyPrinciples": "Pedagogy",
         "ExtractSourcePalette": "NCCA Policy",
         "ExtractMathsLearningGraph": "Mathematics",
     }
-    subjects = sorted({baml_to_subject.get(r[2], r[2]) for r in rows})
+    subjects = sorted({structured_to_subject.get(r[2], r[2]) for r in rows})
     default_subjects = ["(all)", *subjects]
     dropdown = mo.ui.dropdown(
         options=default_subjects,
         value="(all)",
-        label="Subject (derived from baml_function)",
+        label="Subject (derived from extractor_function)",
     )
     dropdown
-    return baml_to_subject, default_subjects, dropdown, subjects
+    return structured_to_subject, default_subjects, dropdown, subjects
 
 
 @app.cell
-def _filtered(mo, rows, baml_to_subject, dropdown) -> None:
+def _filtered(mo, rows, structured_to_subject, dropdown) -> None:
     chosen = dropdown.value if dropdown else "(all)"
     if chosen == "(all)":
         filt = rows
     else:
-        # Reverse-lookup: which baml_function maps to the chosen subject?
-        target_funcs = [k for k, v in baml_to_subject.items() if v == chosen]
+        # Reverse-lookup: which extractor_function maps to the chosen subject?
+        target_funcs = [k for k, v in structured_to_subject.items() if v == chosen]
         filt = [r for r in rows if r[2] in target_funcs] if target_funcs else rows
     if not filt:
         mo.md(f"**No rows for subject `{chosen}`.**")
@@ -109,7 +109,7 @@ def _filtered(mo, rows, baml_to_subject, dropdown) -> None:
             {
                 "id": r[0],
                 "pdf_path": r[1].split("/")[-1] if r[1] else "",
-                "baml_function": r[2],
+                "extractor_function": r[2],
                 "extracted_at": r[3],
                 "confidence_avg": round(r[4], 4) if r[4] else 0.0,
             }
@@ -135,7 +135,7 @@ def _treemap(mo, rows) -> None:
 
     # Build the treemap from each row's output_json. Stub rows have no
     # module_topics so we synthesise a placeholder label keyed by
-    # baml_function so the viz is still informative.
+    # extractor_function so the viz is still informative.
     labels: list[str] = []
     parents: list[str] = []
     values: list[int] = []

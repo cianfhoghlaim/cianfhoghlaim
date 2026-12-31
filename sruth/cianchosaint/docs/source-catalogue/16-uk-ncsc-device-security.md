@@ -25,12 +25,12 @@ The integration has 3 layers:
 
 1. **Pre-flight script** (`web/apps/ciafagent-self-host/scripts/setup_ncsc_device_security.sh`)
    — runs the platform-specific battery of checks + emits a
-   `NCSCConfigStatus` BAML record + issues a signed certificate
+   `NCSCConfigStatus` Pydantic v2 + HF Transformers record + issues a signed certificate
    (per the BUSL-1.1 v2 licence posture).
 2. **FunctionTool** (`agents/cianchosaint/tools/ncsc_device_security_status.py`)
    — the AG-UI chat window can re-verify the device's posture at any
    time.
-3. **BAML extraction** (`baml_src/cianchosaint/processing/ncsc_device_security_extraction.baml`)
+3. **Pydantic v2 + HF Transformers extraction** (`schemas_src/cianchosaint/processing/ncsc_device_security_extraction.py`)
    — the typed `NCSCConfigStatus` schema (`ExtractNCSCConfigStatus`).
 
 ## Sources
@@ -86,12 +86,12 @@ The integration has 3 layers:
   PowerShell check harness — the inline harness covers the same
   ground).
 
-## BAML extraction function
+## Pydantic v2 + HF Transformers extraction function
 
-The canonical BAML extraction function is
+The canonical Pydantic v2 + HF Transformers extraction function is
 `ExtractNCSCConfigStatus(raw_json)` → typed `NCSCConfigStatus` record
 (see
-`baml_src/cianchosaint/processing/ncsc_device_security_extraction.baml`).
+`schemas_src/cianchosaint/processing/ncsc_device_security_extraction.py`).
 The 9-field record:
 
 | Field | Description |

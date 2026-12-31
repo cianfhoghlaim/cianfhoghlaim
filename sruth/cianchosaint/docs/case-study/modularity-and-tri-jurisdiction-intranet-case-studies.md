@@ -263,7 +263,7 @@ INTRANET_AIRGAP_MODE=1 python3 sruth/cianchosaint/scripts/intranet_airgap_bootst
 python3 sruth/cianchosaint/scripts/intranet_airgap_bootstrap.py \
   validate-overlay --overlay ./intranet_sources_overlay.yaml
 
-# 3. Scaffold a self-directed agency tangent kit (OpenSpec + BAML + DLT + Tool + Test)
+# 3. Scaffold a self-directed agency tangent kit (OpenSpec + Pydantic v2 + HF Transformers + DLT + Tool + Test)
 python3 sruth/cianchosaint/scripts/intranet_airgap_bootstrap.py \
   scaffold-tangent \
   --agency mdp \

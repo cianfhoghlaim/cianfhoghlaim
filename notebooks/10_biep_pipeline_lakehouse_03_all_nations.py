@@ -113,7 +113,7 @@ if __name__ == "__main__":
     app.run()
 
 # ────────────────────────────────────────────────────────────────────────────
-# P3 — LLM-assisted analysis tab (the "Ask BAML" tab)
+# P3 — LLM-assisted analysis tab (the "Ask Pydantic v2" tab)
 # ────────────────────────────────────────────────────────────────────────────
 
 @app.cell
@@ -133,7 +133,7 @@ def _llm_tab(mo):
             "🎯 How do I query for a specific subject's curriculum_pages?",
         ],
     )
-    mo.vstack([mo.md("## 🤖 Ask BAML (via litellm → minimax-m3)"), _chat])
+    mo.vstack([mo.md("## 🤖 Ask Pydantic v2 (via litellm → minimax-m3)"), _chat])
     return (_chat,)
 
 

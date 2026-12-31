@@ -7,7 +7,7 @@
  * Re-exports the canonical ``vernacular_documents`` table from
  * ``../schema`` for Scottish Gaelic (gd).
  *
- * Scottish Gaelic uses the ExtractScottishGaelicSubjectSpec BAML function.
+ * Scottish Gaelic uses the ExtractScottishGaelicSubjectSpec Pydantic v2 function.
  * Jurisdiction: SC (Scotland).
  */
 

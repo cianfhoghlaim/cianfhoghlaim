@@ -1,6 +1,6 @@
 """
 Senior Cycle DLT source — extends the existing ireland/senior_cycle.py with
-the lazy_extract_exam_paper resource that fires baml.LazyExtractExamPaper
+the lazy_extract_exam_paper resource that fires structured.LazyExtractExamPaper
 on-demand from the SPA.
 """
 from __future__ import annotations
@@ -13,7 +13,7 @@ import dlt
 
 @dlt.resource(name="senior_cycle_subjects", write_disposition="merge", primary_key=["slug", "year"])
 def senior_cycle_subjects():
-    """Core Senior Cycle subjects from subjects/lc_subjects.json + baml.ExtractSubjectRubric."""
+    """Core Senior Cycle subjects from subjects/lc_subjects.json + structured.ExtractSubjectRubric."""
     for slug in [
         "mathematics",
         "irish",
@@ -46,14 +46,14 @@ def lazy_extract_exam_paper(
     pdf_path: str,
     extraction_budget_remaining: int,
 ):
-    """Lazy on-demand BAML extraction of a single Senior Cycle exam paper.
+    """Lazy on-demand Pydantic v2 extraction of a single Senior Cycle exam paper.
 
     Called by the SPA via oRPC when a user opens a past paper. Respects the
     per-session ExtractionBudget (5 papers/day/session by default).
 
     The real implementation invokes:
         b.LazyExtractExamPaper(text, subject, year, level, paper_number)
-    via the baml_client.sync_client. The BAML output is upserted into
+    via the structured_client.sync_client. The Pydantic v2 output is upserted into
     LanceDB exam_paper_extractions for memoisation.
     """
     if extraction_budget_remaining <= 0:
@@ -78,10 +78,10 @@ def lazy_extract_exam_paper(
         "session_id": session_id,
         "status": "queued",
         "fingerprint": fingerprint,
-        "baml_function": "LazyExtractExamPaper",
+        "structured_function": "LazyExtractExamPaper",
     }
-    # The baml.LazyExtractExamPaper call + LanceDB write happens in
-    # apps/api/src/routers/baml.ts (the oRPC procedure called by the SPA).
+    # The structured.LazyExtractExamPaper call + LanceDB write happens in
+    # apps/api/src/routers/structured.ts (the oRPC procedure called by the SPA).
 
 
 @dlt.source(name="senior_cycle_with_lazy_extract")

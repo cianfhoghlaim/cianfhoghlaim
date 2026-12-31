@@ -2,7 +2,7 @@
 """Ingest the 87 Docker Compose stacks at `bonneagar/stacks/` into Cognee cluster `stacks_catalog`.
 
 Per the 2026-08-15-stacks-sync-loop-v1 change (Layer 8, Day 2).
-Creates the 12th Cognee cluster (the 11 existing docs/openspec/skills/baml
+Creates the 12th Cognee cluster (the 11 existing docs/openspec/skills/structured
 clusters + the new stacks_catalog cluster).
 
 For each stack at `bonneagar/stacks/<name>/`, the ingestor reads the 6

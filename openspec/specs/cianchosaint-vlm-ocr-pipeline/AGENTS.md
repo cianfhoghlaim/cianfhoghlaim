@@ -1,6 +1,6 @@
 # `cianchosaint-vlm-ocr-pipeline` — Agent Routing
 
-> `cianchosaint-vlm-ocr-pipeline` is the capability that aggregates the per-source VLM/OCR extraction results across all 8 per-vertical BAML extraction functions into a single queryable surface (LanceDB table `cianchosaint.vlm_pipeline_dashboard` + Convex table `vlmPipelineDashboard`) the UI can read.
+> `cianchosaint-vlm-ocr-pipeline` is the capability that aggregates the per-source VLM/OCR extraction results across all 8 per-vertical Pydantic v2 + HF Transformers extraction functions into a single queryable surface (LanceDB table `cianchosaint.vlm_pipeline_dashboard` + Convex table `vlmPipelineDashboard`) the UI can read.
 
 ## Routing
 
@@ -39,7 +39,7 @@ curl -X POST https://<convex-deployment>.convex.site/api/query \
 ## Adjacent specs
 
 - [`cianchosaint-pipeline-graph`](../cianchosaint-pipeline-graph/spec.md) — sibling spec consuming `vlmPipelineDashboard`
-- [`cianchosaint-baml-schemas`](../cianchosaint-baml-schemas/spec.md) — the 8 BAML files whose per-flow LMDB state this App aggregates
+- [`cianchosaint-structured-schemas`](../cianchosaint-structured-schemas/spec.md) — the 8 Pydantic v2 + HF Transformers files whose per-flow LMDB state this App aggregates
 - [`cianchosaint-pipeline`](../cianchosaint-pipeline/spec.md) — the parent pipeline spec
 - [`cianchosaint-convex-schemas`](../cianchosaint-convex-schemas/spec.md) — the Convex schema conventions
 
@@ -50,7 +50,7 @@ curl -X POST https://<convex-deployment>.convex.site/api/query \
   of the per-flow LMDB state. Modifying the flows from this code
   path breaks the per-vertical extraction contracts.
 - DO NOT add new VLM models or OCR backends from this aggregator.
-  The VLM/OCR backend selection is owned by the per-vertical BAML
+  The VLM/OCR backend selection is owned by the per-vertical Pydantic v2 + HF Transformers
   files, not by this aggregator.
 - DO NOT bypass the `SourcePolicy` join. Every per-source row MUST
   carry a `status` badge computed from the policy floors.

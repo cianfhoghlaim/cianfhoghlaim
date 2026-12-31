@@ -131,17 +131,17 @@ Logfire auto-instruments AI libraries to capture LLM calls, token usage, tool in
 These spans can include prompts, model outputs, tool arguments, tool results, and user-controlled content.
 
 ```bash
-uv add 'logfire[pydantic-ai]'
+uv add 'logfire[google-adk]'
 # or: uv add 'logfire[openai]' / uv add 'logfire[anthropic]'
 ```
 
-Available AI extras: `pydantic-ai`, `openai`, `anthropic`, `litellm`, `dspy`, `google-genai`.
+Available AI extras: `google-adk`, `openai`, `anthropic`, `litellm`, `dspy`, `google-genai`.
 
 ```python
 import logfire
 
 logfire.configure()
-logfire.instrument_pydantic_ai()  # captures agent runs, tool calls, LLM request/response
+logfire.instrument_google_adk()  # captures agent runs, tool calls, LLM request/response
 # or:
 logfire.instrument_openai()       # captures chat completions, embeddings, token counts
 logfire.instrument_anthropic()    # captures messages, token usage

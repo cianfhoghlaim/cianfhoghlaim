@@ -54,7 +54,7 @@ def test_deterministic_extraction_and_duckdb_persistence(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(extractor, "_detect_live_baml_backend", lambda prefer_local=True: (False, None))
+    monkeypatch.setattr(extractor, "_detect_live_structured_backend", lambda prefer_local=True: (False, None))
 
     pdf_path = _make_sample_pdf(
         tmp_path / "law" / "high_court_claim.pdf",
@@ -72,7 +72,7 @@ def test_deterministic_extraction_and_duckdb_persistence(
     )
 
     docs = extractor.discover_documents(tmp_path, ["law", "medical"])
-    records = [extractor.run_baml_extraction(d, "gemma-4-26b-a4b", dry_run=False) for d in docs]
+    records = [extractor.run_structured_extraction(d, "gemma-4-26b-a4b", dry_run=False) for d in docs]
     assert len(records) == 2
 
     for rec in records:
@@ -112,7 +112,7 @@ def test_deterministic_extraction_and_duckdb_persistence(
     assert eval_count == 1
 
 
-def test_live_baml_extraction_hook_merges_when_reachable(
+def test_live_structured_extraction_hook_merges_when_reachable(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -122,12 +122,12 @@ def test_live_baml_extraction_hook_merges_when_reachable(
     )
     monkeypatch.setattr(
         extractor,
-        "_detect_live_baml_backend",
+        "_detect_live_structured_backend",
         lambda prefer_local=True: (True, "GoogleAIUltraNeon"),
     )
     monkeypatch.setattr(
         extractor,
-        "_invoke_live_baml",
+        "_invoke_live_structured",
         lambda text, doc_source, client_name: {
             "neutral_citation": "[2025] IEHC 42",
             "legislation_referenced": ["Civil Liability Act 1961"],
@@ -135,9 +135,9 @@ def test_live_baml_extraction_hook_merges_when_reachable(
     )
 
     docs = extractor.discover_documents(tmp_path, ["law"])
-    rec = extractor.run_baml_extraction(docs[0], "gemini-3.5-flash-aistudio", dry_run=False)
-    assert rec["extraction_status"] == "baml_live_extracted"
-    assert rec["baml_client_used"] == "GoogleAIUltraNeon"
+    rec = extractor.run_structured_extraction(docs[0], "gemini-3.5-flash-aistudio", dry_run=False)
+    assert rec["extraction_status"] == "structured_live_extracted"
+    assert rec["structured_client_used"] == "GoogleAIUltraNeon"
     assert "[2025] IEHC 42" in rec["case_citations"]
     assert "Civil Liability Act 1961" in rec["statutes_referenced"]
     assert rec["osint_ceiling_enforced"] is True
@@ -149,7 +149,7 @@ def test_cli_main_emits_pure_json_stdout(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(extractor, "_detect_live_baml_backend", lambda prefer_local=True: (False, None))
+    monkeypatch.setattr(extractor, "_detect_live_structured_backend", lambda prefer_local=True: (False, None))
     _make_sample_pdf(tmp_path / "law" / "statute_sample.pdf", "Data Protection Act 2018 overview.")
     db_path = tmp_path / "cli.duckdb"
     jsonl_path = tmp_path / "cli.jsonl"

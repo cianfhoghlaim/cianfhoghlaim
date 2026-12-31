@@ -6,7 +6,7 @@ Unstract is an open-source platform for building document processing pipelines p
 
 ## Why This Matters for Kings' College Galway
 
-The curriculum extraction pipeline processes a wide variety of documents: syllabus PDFs (from NCCA), exam papers (from SEC), marking schemes, chief examiner reports, and curriculum frameworks (from multiple jurisdictions — Ireland, UK, Wales, Scotland). Each document type has different extraction requirements. Unstract provides a visual workflow builder where non-engineer curriculum researchers can design extraction templates — "for this type of document, extract these fields using this LLM prompt" — without writing Dagster assets or BAML schemas. This bridges the gap between the engineering team (who build the core pipeline) and the education team (who define what to extract).
+The curriculum extraction pipeline processes a wide variety of documents: syllabus PDFs (from NCCA), exam papers (from SEC), marking schemes, chief examiner reports, and curriculum frameworks (from multiple jurisdictions — Ireland, UK, Wales, Scotland). Each document type has different extraction requirements. Unstract provides a visual workflow builder where non-engineer curriculum researchers can design extraction templates — "for this type of document, extract these fields using this LLM prompt" — without writing Dagster assets or Pydantic v2 schemas (`schemas_src/`). This bridges the gap between the engineering team (who build the core pipeline) and the education team (who define what to extract).
 
 ## Key Features
 

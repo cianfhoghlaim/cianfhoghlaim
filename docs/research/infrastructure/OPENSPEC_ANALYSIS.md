@@ -40,8 +40,8 @@ Modern, AI-native data platform and SaaS application unifying:
 - Vector Database: LanceDB
 - Knowledge Graph: Memgraph, Cognee
 - LLM Gateway: LiteLLM (Gemini 2.5 Pro, OpenAI, Claude)
-- Agent Framework: Agno AgentOS with BAML
-- Schema Modeling: BAML → Pydantic (Python) + Zod (TypeScript)
+- Agent Framework: Agno AgentOS with Pydantic v2 Structured Output
+- Schema Modeling: Pydantic v2 Structured Output → Pydantic (Python) + Zod (TypeScript)
 
 **Web Application Layer:**
 - Frontend: TanStack Start (React SSR + file-based routing)
@@ -74,8 +74,8 @@ Modern, AI-native data platform and SaaS application unifying:
 Data Ingestion → Storage → Transformation → Query Layer → Application
 
 #### 2. Type Safety End-to-End
-- BAML as single source of truth for schemas
-- Code generation: BAML → Pydantic (Python) + Zod (TypeScript)
+- Pydantic v2 Structured Output as single source of truth for schemas
+- Code generation: Pydantic v2 Structured Output → Pydantic (Python) + Zod (TypeScript)
 - OpenAPI spec → TypeScript client generation
 - Compile-time validation + runtime validation (Zod middleware)
 
@@ -135,12 +135,12 @@ Data Ingestion → Storage → Transformation → Query Layer → Application
 - Incremental AI Indexing (CocoIndex with Postgres LISTEN/NOTIFY)
 - Database Change Data Capture (OLake with low-latency CDC)
 - Pipeline State Management (resumable, idempotent workflows)
-- Data Quality Validation (Pydantic models from BAML)
+- Data Quality Validation (Pydantic models from Pydantic v2 Structured Output)
 
 **Integration Points:**
 - Dagster Orchestration
 - Storage Sinks (PostgreSQL, Iceberg, LanceDB, Memgraph)
-- Schema Registry (BAML, Pydantic)
+- Schema Registry (Pydantic v2 Structured Output, Pydantic)
 
 ---
 
@@ -204,7 +204,7 @@ Data Ingestion → Storage → Transformation → Query Layer → Application
 - Issue and Pull Request Tracking (with comments, reviews)
 - GitHub Rate Limit Management (exponential backoff)
 - GitHub Webhook Integration (real-time event ingestion)
-- Type-Safe GitHub Schemas (BAML-generated Pydantic)
+- Type-Safe GitHub Schemas (Pydantic v2 Structured Output-generated Pydantic)
 
 **Affected Specs**: `data-ingestion`
 
@@ -229,13 +229,13 @@ changes/enhance-github-pipeline-ingestion/
 - Automatic OpenAPI spec generation
 - Middleware system (auth, validation, logging, rate limiting)
 - Streaming API support for long-running operations
-- BAML → Zod schema synchronization
+- Pydantic v2 Structured Output → Zod schema synchronization
 
 **Affected Specs**: New capability `web-api`
 
 **Key Dependencies:**
 - Integrates with `user-auth` (BetterAuth JWT validation)
-- Uses BAML schemas from `ai-knowledge` and `data-ingestion`
+- Uses Pydantic v2 Structured Output schemas from `ai-knowledge` and `data-ingestion`
 - Connects to `realtime-data` (Convex)
 
 ---
@@ -693,7 +693,7 @@ Example from data-ingestion spec:
 ## Type Safety is Architectural Priority
 
 The project uses:
-- BAML as source of truth for schemas
+- Pydantic v2 Structured Output as source of truth for schemas
 - Automatic code generation (Pydantic + Zod)
 - Zod runtime validation on API boundaries
 - No `any` types in TypeScript
@@ -725,7 +725,7 @@ openspec/changes/enhance-github-pipeline-ingestion/
 - Additive only (no breaking changes)
 - Affects single capability (data-ingestion)
 - References implementation paths (examples/, pipelines/)
-- Clear dependencies (DLT, Dagster, BAML)
+- Clear dependencies (DLT, Dagster, Pydantic v2 Structured Output)
 
 ---
 

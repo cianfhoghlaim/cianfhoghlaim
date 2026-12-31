@@ -3,7 +3,7 @@
 The 5 agents form the canonical educational agent surface:
 - OCR-Router — picks the best OCR backend per PDF
 - HTR-FineTuner — fine-tunes Gemma 4 (26B-A4B / E4B) on Dúchas transcriptions
-- Schema-Extractor — BAML structured field extraction from OCR text
+- Schema-Extractor — Pydantic v2 structured field extraction from OCR text
 - Eval-Orchestrator — RAGAS eval across the OCR/VLM models
 - Alignment-Worker — bilingual EU IR-EN + NCCA alignment pipeline
 

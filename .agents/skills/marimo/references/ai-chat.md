@@ -2,7 +2,7 @@
 
 The canonical "AI chat inside a marimo notebook" pattern.
 Works with any OpenAI-compatible API (OpenAI, Z.ai, vLLM,
-llama.cpp, Ollama) plus Pydantic AI / Agno / Google ADK.
+llama.cpp, Ollama) plus Google ADK + google-genai / Agno / Google ADK.
 
 ## Pattern 1: Simple OpenAI chat
 
@@ -70,11 +70,11 @@ def _():
     return
 ```
 
-## Pattern 3: Pydantic AI chat
+## Pattern 3: Google ADK + google-genai chat
 
 ```python
-from pydantic_ai import Agent
-from pydantic_ai.ui.ag_ui import AGUIAdapter
+from google_adk import Agent
+from google_adk.ui.ag_ui import AGUIAdapter
 
 
 @app.cell
@@ -179,5 +179,5 @@ def _():
 - Marimo AI: <https://docs.marimo.io/ai/>
 - OpenAI: <https://platform.openai.com/docs>
 - Z.ai: <https://docs.z.ai/>
-- Pydantic AI: <https://ai.pydantic.dev/>
+- Google ADK + google-genai: <https://ai.pydantic.dev/>
 - Agno: <https://docs.agno.com/>

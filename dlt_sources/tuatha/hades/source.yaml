@@ -17,7 +17,7 @@ shippable: false
 legal_notes: |
   Hades is a copyrighted work owned by Supergiant Games. Under Republic of
   Ireland CRRA 2000 & S.I. No. 567/2021 Regulation 4 (Text and Data Mining
-  non-expressive functional extraction), this source extracts typed BAML
+  non-expressive functional extraction), this source extracts typed Pydantic v2
   descriptions (deity archetype, tier, slot, mechanical effect grammar,
   palette token, particle motion); zero game pixels or thumbnails are stored
   or committed (`shippable: false`).
@@ -30,7 +30,7 @@ ingest:
 
 extraction:
   flow: tuatha_hades_boons
-  baml_function: ExtractHadesBoon
+  structured_function: ExtractHadesBoon
   vision_model: ${VISION_MODEL_HADES}
   fts_columns: [effect_text]
   vector_columns: [embedding]

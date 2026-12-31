@@ -69,5 +69,5 @@ branch = "main"
 # Resource limits (MacBook M4 Max — share with other stacks)
 # -----------------------------------------------------------------------------
 # Dagster: 4 CPUs, 8 GB (pipeline orchestration + DuckLake + LanceDB)
-# API:     2 CPUs, 4 GB (FastAPI + BAML extraction + AG-UI streaming)
+# API:     2 CPUs, 4 GB (FastAPI + Pydantic v2 structured extraction + AG-UI streaming)
 # Frontend: 2 CPUs, 1 GB (TanStack Start SPA dev server)

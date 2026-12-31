@@ -127,7 +127,7 @@ def _registry_header(mo):
         | Registry summary | `{_ctx['registry_summary']}` |
         | DLT source count | `{_ctx['dlt_source_count']}` |
         | CocoIndex App count | `{_ctx['coco_app_count']}` |
-        | BAML class count | `{_ctx['baml_class_count']}` |
+        | Pydantic v2 class count | `{_ctx['structured_class_count']}` |
         | Enabled models (deployment-choice.yaml) | `{_ctx['enabled_models']}` |
         """
     )

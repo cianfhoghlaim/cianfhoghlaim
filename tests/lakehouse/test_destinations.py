@@ -117,7 +117,7 @@ def test_local_destination_dlt_target_returns_duckdb(monkeypatch, tmp_path):
 
 
 def test_canonical_namespace_and_dltq_naming():
-    from baml_src._shared.dltq_naming import (
+    from schemas_src._shared.dltq_naming import (
         DUCKLAKE_NAMESPACE,
         to_dlq_cognee_dataset,
         to_dlq_lance_table,

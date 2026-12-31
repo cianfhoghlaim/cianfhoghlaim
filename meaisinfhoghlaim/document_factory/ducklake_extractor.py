@@ -1,16 +1,16 @@
-"""Canonical Domain 2 -> Domain 3 DuckLake PDF & BAML Extraction Bridge.
+"""Canonical Domain 2 -> Domain 3 DuckLake PDF & Pydantic v2 Extraction Bridge.
 
 Reads staged document rows from `lake.<domain_schema>.<iso>_documents` (or any
 explicit PDF paths), converts PDFs to structured Markdown via `LazyPDFFactory`
 (with automatic converter fallback across `docling`, `marker`, `pymupdf4llm`),
-optionally executes a typed `baml_client` extraction function with `baml_py.Collector`
-telemetry + host-aware `build_baml_client_registry()`, computes Gaelic síneadh fada
+optionally executes a typed `structured_client` extraction function with `ExtractionCollector`
+telemetry + host-aware `build_structured_client_registry()`, computes Gaelic síneadh fada
 preservation counts, and persists results into `lake.<domain_schema>.extracted_documents`.
 
 Consumed directly by:
 - **Domain 4 (`cocoindex_flows`)**: embeds `extracted_documents.markdown_text` into LanceDB
 - **Domain 5 (`orchestration/components/layer2_materials.py`)**: powers real Dagster L2
-  materializations and `@asset_check` quality gates (`row_count`, `irish_fada`, `baml_fidelity`)
+  materializations and `@asset_check` quality gates (`row_count`, `irish_fada`, `structured_fidelity`)
 """
 from __future__ import annotations
 
@@ -25,7 +25,11 @@ from pathlib import Path
 from typing import Any
 
 from cianfhoghlaim.dlt_common import lakehouse_connection
-from cianfhoghlaim.model_registry import build_baml_client_registry
+from cianfhoghlaim.structured_output import (
+    EXTRACTORS,
+    ExtractionCollector,
+    StructuredClientRegistry,
+)
 from observability.run_lineage import RunLineageRecorder
 
 from .base import DocumentSource
@@ -41,29 +45,27 @@ def count_gaelic_fadas(text: str) -> int:
     return sum(1 for ch in text if ch in _GAELIC_FADA_CHARS)
 
 
-def _invoke_baml_function(
-    baml_function: str | None,
+def _invoke_structured_function(
+    structured_function: str | None,
     markdown_text: str,
     *,
     source_path: str | Path | None = None,
     subject: str | None = None,
 ) -> tuple[str, str, dict[str, Any]]:
-    """Invoke a named BAML function with `Collector` + `ClientRegistry`, degrading cleanly if keys are offline."""
-    if not baml_function:
+    """Invoke a named Pydantic v2 function with `Collector` + `ClientRegistry`, degrading cleanly if keys are offline."""
+    if not structured_function:
         return ("skipped", "{}", {})
-    fn_name = baml_function.removeprefix("b.").strip()
+    fn_name = structured_function.removeprefix("b.").strip()
     try:
-        import baml_py
+        from schemas_src import extractors as _  # noqa: F401 — ensure registration
 
-        from baml_client.sync_client import b as b_sync
-
-        fn = getattr(b_sync, fn_name, None)
+        fn = EXTRACTORS.get(fn_name)
         if fn is None:
             return (f"missing_fn:{fn_name}", "{}", {})
 
-        collector = baml_py.Collector(name=f"ducklake_{fn_name}")
-        client_registry = build_baml_client_registry(source_path=source_path)
-        baml_opts: dict[str, Any] = {
+        collector = ExtractionCollector(name=f"ducklake_{fn_name}")
+        client_registry = StructuredClientRegistry(source_path=str(source_path) if source_path else None)
+        structured_opts: dict[str, Any] = {
             "collector": collector,
             "client_registry": client_registry,
         }
@@ -71,9 +73,7 @@ def _invoke_baml_function(
         sig = inspect.signature(fn)
         kwargs: dict[str, Any] = {}
         for idx, (param_name, param) in enumerate(sig.parameters.items()):
-            if param_name == "baml_options":
-                kwargs["baml_options"] = baml_opts
-            elif idx == 0 or any(
+            if idx == 0 or any(
                 tok in param_name.lower()
                 for tok in ("text", "content", "markdown", "input", "doc", "raw")
             ):
@@ -81,7 +81,7 @@ def _invoke_baml_function(
             elif "subject" in param_name.lower() and subject and param.default is inspect.Parameter.empty:
                 kwargs[param_name] = subject
 
-        result = fn(**kwargs)
+        result = fn(structured_options=structured_opts, **kwargs)
         payload = (
             result.model_dump_json()
             if hasattr(result, "model_dump_json")
@@ -96,7 +96,7 @@ def _invoke_baml_function(
             }
         return ("ok", payload, usage_meta)
     except Exception as exc:
-        logger.info("BAML call %s degraded to markdown-only (%s)", fn_name, str(exc)[:140])
+        logger.info("Pydantic v2 call %s degraded to markdown-only (%s)", fn_name, str(exc)[:140])
         return (f"degraded:{type(exc).__name__}", "{}", {})
 
 
@@ -107,12 +107,12 @@ async def extract_documents_to_ducklake_async(
     output_table: str = "extracted_documents",
     document_source: DocumentSource = DocumentSource.NCCA,
     converter_name: str | None = "pymupdf4llm",
-    baml_function: str | None = None,
+    structured_function: str | None = None,
     subject: str | None = None,
     limit: int = 5,
     lineage_db_path: Path | str | None = None,
 ) -> dict[str, Any]:
-    """Read staged `<iso_slug>_documents` from DuckLake, extract Markdown (+ optional BAML), and upsert into DuckLake."""
+    """Read staged `<iso_slug>_documents` from DuckLake, extract Markdown (+ optional Pydantic v2), and upsert into DuckLake."""
     source_table = f"{iso_slug}_documents"
     with lakehouse_connection(attach_lance=False, attach_lake=True, read_only=True) as con:
         staged_rows = con.execute(
@@ -156,8 +156,8 @@ async def extract_documents_to_ducklake_async(
         if not md_text.strip():
             continue
 
-        baml_status, baml_json, usage_meta = _invoke_baml_function(
-            baml_function,
+        structured_status, structured_json, usage_meta = _invoke_structured_function(
+            structured_function,
             md_text,
             source_path=path,
             subject=subject,
@@ -176,9 +176,9 @@ async def extract_documents_to_ducklake_async(
                 "char_count": len(md_text),
                 "fada_count": count_gaelic_fadas(md_text),
                 "markdown_text": md_text,
-                "baml_function": baml_function or "",
-                "baml_status": baml_status,
-                "baml_json": baml_json,
+                "structured_function": structured_function or "",
+                "structured_status": structured_status,
+                "structured_json": structured_json,
                 "token_usage_json": json.dumps(usage_meta),
                 "extracted_at": datetime.now(UTC).isoformat(),
             }
@@ -188,10 +188,10 @@ async def extract_documents_to_ducklake_async(
                 pipeline_stage="ducklake_extractor",
                 source_path=str(path),
                 source_sha256=source_sha256,
-                status="degraded" if baml_status.startswith("degraded:") else "completed",
+                status="degraded" if structured_status.startswith("degraded:") else "completed",
                 jurisdiction=str(jurisdiction),
                 subject_slug=subject or None,
-                converter_or_baml_fn=baml_function or used_conv,
+                converter_or_structured_fn=structured_function or used_conv,
                 duration_ms=round(duration_ms, 2),
                 input_tokens=int(usage_meta.get("input_tokens") or 0),
                 output_tokens=int(usage_meta.get("output_tokens") or 0),
@@ -219,9 +219,9 @@ async def extract_documents_to_ducklake_async(
                     char_count BIGINT,
                     fada_count BIGINT,
                     markdown_text VARCHAR,
-                    baml_function VARCHAR,
-                    baml_status VARCHAR,
-                    baml_json VARCHAR,
+                    structured_function VARCHAR,
+                    structured_status VARCHAR,
+                    structured_json VARCHAR,
                     token_usage_json VARCHAR,
                     extracted_at VARCHAR
                 );
@@ -243,7 +243,7 @@ async def extract_documents_to_ducklake_async(
         "total_chars": sum(r["char_count"] for r in extracted_rows),
         "total_fadas": sum(r["fada_count"] for r in extracted_rows),
         "output_table": f"lake.{domain_schema}.{output_table}",
-        "baml_statuses": [r["baml_status"] for r in extracted_rows],
+        "structured_statuses": [r["structured_status"] for r in extracted_rows],
     }
 
 

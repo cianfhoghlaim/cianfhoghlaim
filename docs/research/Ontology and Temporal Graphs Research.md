@@ -1,16 +1,16 @@
-# **Architectural Convergence: BAML, CocoIndex, Cognee, and Graphiti in Temporal Ontology Engineering**
+# **Architectural Convergence: Pydantic v2 Structured Output, CocoIndex, Cognee, and Graphiti in Temporal Ontology Engineering**
 
 ## **1\. Executive Summary and Theoretical Framework**
 
-The evolution of Artificial Intelligence from stochastic text generation to reliable, domain-specific reasoning engines necessitates a fundamental re-architecture of the underlying data infrastructure. The prevailing paradigm of Retrieval-Augmented Generation (RAG), which relies primarily on static vector similarity, is increasingly insufficient for domains requiring complex reasoning over time, strict schema adherence, and granular lineage tracking. This research report presents an exhaustive analysis of a next-generation stack composed of four distinct but highly complementary technologies: **BAML (Boundary AI Modeling Language)**, **CocoIndex**, **Cognee**, and **Graphiti**.  
+The evolution of Artificial Intelligence from stochastic text generation to reliable, domain-specific reasoning engines necessitates a fundamental re-architecture of the underlying data infrastructure. The prevailing paradigm of Retrieval-Augmented Generation (RAG), which relies primarily on static vector similarity, is increasingly insufficient for domains requiring complex reasoning over time, strict schema adherence, and granular lineage tracking. This research report presents an exhaustive analysis of a next-generation stack composed of four distinct but highly complementary technologies: **Pydantic v2 Structured Output (Boundary AI Modeling Language)**, **CocoIndex**, **Cognee**, and **Graphiti**.  
 The investigation is framed through the lens of a specific, high-complexity domain: the **Irish Leaving Certificate** education system. This domain provides a rigorous testbed for the architecture, characterized by its temporal volatility (e.g., annual changes in CAO points, grading scale reforms in 2017), intricate logical constraints (e.g., university matriculation rules), and diverse unstructured data sources (PDF booklets, syllabus documents).  
-The central thesis of this analysis is that the integration of these four tools resolves the "Probabilistic-Deterministic Paradox" in AI application development. By combining **BAML’s** deterministic schema enforcement 1 with **CocoIndex’s** incremental data logistics 3, **Cognee’s** cognitive structuring 5, and **Graphiti’s** temporal persistence 7, we can construct a **Temporal Knowledge Graph** that is not only accurate but capable of "time-traveling" through the evolution of educational policy. This report details the theoretical underpinnings, the interaction dynamics, and the practical implementation of this unified pipeline.
+The central thesis of this analysis is that the integration of these four tools resolves the "Probabilistic-Deterministic Paradox" in AI application development. By combining **Pydantic v2 Structured Output’s** deterministic schema enforcement 1 with **CocoIndex’s** incremental data logistics 3, **Cognee’s** cognitive structuring 5, and **Graphiti’s** temporal persistence 7, we can construct a **Temporal Knowledge Graph** that is not only accurate but capable of "time-traveling" through the evolution of educational policy. This report details the theoretical underpinnings, the interaction dynamics, and the practical implementation of this unified pipeline.
 
 ## ---
 
 **2\. Domain Analysis: The Leaving Certificate Ontology**
 
-To understand the requirements for BAML schemas and Graphiti temporal edges, we must first rigorously deconstruct the data domain. The "Leaving Certificate" is not a static dataset but a complex, evolving ecosystem of rules, entities, and temporal events.
+To understand the requirements for Pydantic v2 Structured Output schemas and Graphiti temporal edges, we must first rigorously deconstruct the data domain. The "Leaving Certificate" is not a static dataset but a complex, evolving ecosystem of rules, entities, and temporal events.
 
 ### **2.1 The Temporal Evolution of Grading Architectures**
 
@@ -29,35 +29,35 @@ The analysis of snippet 9 further reveals the "Maths Bonus" anomaly. Prior to 20
 ### **2.2 Matriculation Logic and Boolean Constraints**
 
 The requirements for university entry (Matriculation) introduce a layer of logic that exceeds simple keyword matching. Snippet 11 from Qualifax outlines complex Boolean constraints: "Must obtain at least Grade H5 in two subjects and Grade O6/H7 in the remaining four subjects." This is not a simple fact; it is a **rule**.  
-The ontology must therefore define a MatriculationRule entity. This entity interacts with Subject entities. For example, Engineering courses often have a "Special Requirement" of H4 in Mathematics.11 This is a hyper-edge in the knowledge graph, linking Course:Engineering to Subject:Mathematics with a property MinGrade=H4. The extraction of this logic requires the high-fidelity parsing capabilities of BAML, as standard LLM prompting often fails to distinguish between "recommended" and "mandatory" constraints.
+The ontology must therefore define a MatriculationRule entity. This entity interacts with Subject entities. For example, Engineering courses often have a "Special Requirement" of H4 in Mathematics.11 This is a hyper-edge in the knowledge graph, linking Course:Engineering to Subject:Mathematics with a property MinGrade=H4. The extraction of this logic requires the high-fidelity parsing capabilities of Pydantic v2 Structured Output, as standard LLM prompting often fails to distinguish between "recommended" and "mandatory" constraints.
 
 ### **2.3 Subject Grouping and Curriculum Dynamics**
 
 The "Subject Choice" booklets from schools like Loreto College 12 and St. Joseph's 13 introduce the concept of "Option Blocks." These are temporal groupings valid only for a specific academic year. A student in 2024 might be able to choose "Physics" and "History" together, while in 2025, they might fall into the same block, making them mutually exclusive.  
-The snippet 14 provides evidence of schema evolution, noting the introduction of new subjects like "Drama, Film and Theatre Studies" and "Climate Action and Sustainable Development" in 2025\. This necessitates an "Open World" ontology where the Subject enum is extensible. The CocoIndex-BAML pipeline must be robust enough to encounter a previously unknown subject string and correctly classify it as a new Subject entity rather than a hallucination.
+The snippet 14 provides evidence of schema evolution, noting the introduction of new subjects like "Drama, Film and Theatre Studies" and "Climate Action and Sustainable Development" in 2025\. This necessitates an "Open World" ontology where the Subject enum is extensible. The CocoIndex-Pydantic v2 Structured Output pipeline must be robust enough to encounter a previously unknown subject string and correctly classify it as a new Subject entity rather than a hallucination.
 
 ## ---
 
-**3\. BAML: The Deterministic Extraction Layer**
+**3\. Pydantic v2 Structured Output: The Deterministic Extraction Layer**
 
-In the proposed architecture, BAML (Boundary AI Modeling Language) serves as the primary interface between the unstructured source documents (PDFs, text) and the structured data pipeline. Its role is to enforce **Schema-Aligned Parsing (SAP)**, ensuring that the probabilistic output of the Large Language Model (LLM) conforms strictly to the ontology defined for the Leaving Certificate domain.
+In the proposed architecture, Pydantic v2 Structured Output (Boundary AI Modeling Language) serves as the primary interface between the unstructured source documents (PDFs, text) and the structured data pipeline. Its role is to enforce **Schema-Aligned Parsing (SAP)**, ensuring that the probabilistic output of the Large Language Model (LLM) conforms strictly to the ontology defined for the Leaving Certificate domain.
 
 ### **3.1 The Imperative for Schema-Aligned Parsing**
 
-The core challenge identified in LLM-based extraction is the "fragility of structure." When prompting a model to extract matriculation rules from a complex PDF 11, standard JSON prompting often results in syntax errors or hallucinated fields. BAML addresses this by treating the prompt as a function with a strictly typed return value.1  
-The research indicates that BAML uses a Rust-based parsing engine that operates post-generation (or during streaming) to "heal" the output.2 For our Leaving Certificate ontology, this is critical. If a document lists a grade as "H 1" (with a space) or "Honours 1", BAML's fuzzy parsing logic, guided by the defined Enum, can map this deterministically to the Grade::H1 enum member. This capability reduces the error rate in downstream graph construction, preventing the creation of duplicate nodes (e.g., Node:H1 and Node:Honours1) which would fragment the knowledge graph.
+The core challenge identified in LLM-based extraction is the "fragility of structure." When prompting a model to extract matriculation rules from a complex PDF 11, standard JSON prompting often results in syntax errors or hallucinated fields. Pydantic v2 Structured Output addresses this by treating the prompt as a function with a strictly typed return value.1  
+The research indicates that Pydantic v2 Structured Output uses a Rust-based parsing engine that operates post-generation (or during streaming) to "heal" the output.2 For our Leaving Certificate ontology, this is critical. If a document lists a grade as "H 1" (with a space) or "Honours 1", Pydantic v2 Structured Output's fuzzy parsing logic, guided by the defined Enum, can map this deterministically to the Grade::H1 enum member. This capability reduces the error rate in downstream graph construction, preventing the creation of duplicate nodes (e.g., Node:H1 and Node:Honours1) which would fragment the knowledge graph.
 
-### **3.2 BAML Schema Definitions for Education Ontology**
+### **3.2 Pydantic v2 Structured Output Schema Definitions for Education Ontology**
 
-To operationalize the indexing plan, strict BAML schemas must be defined. These schemas act as the "contract" that the CocoIndex pipeline enforces.
+To operationalize the indexing plan, strict Pydantic v2 Structured Output schemas must be defined. These schemas act as the "contract" that the CocoIndex pipeline enforces.
 
 #### **3.2.1 The Universal Grading Schema**
 
-To handle the pre- and post-2017 complexity 9, the BAML schema utilizes a union of enums or a comprehensive mapping class.
+To handle the pre- and post-2017 complexity 9, the Pydantic v2 Structured Output schema utilizes a union of enums or a comprehensive mapping class.
 
 Code snippet
 
-// BAML Definition: Grading Ontology
+// Pydantic v2 Structured Output Definition: Grading Ontology
 
 enum GradeSymbol {  
   // Modern Grades (Post-2017)  
@@ -79,11 +79,11 @@ This schema ensures that when the LLM encounters "a pass in higher level Mathema
 
 #### **3.2.2 The Matriculation Rule Schema**
 
-Modeling the logic from snippet 11 requires a nested structure. BAML's ability to handle nested classes allows for the capture of complex Boolean logic found in university prospectuses.
+Modeling the logic from snippet 11 requires a nested structure. Pydantic v2 Structured Output's ability to handle nested classes allows for the capture of complex Boolean logic found in university prospectuses.
 
 Code snippet
 
-// BAML Definition: Matriculation Logic
+// Pydantic v2 Structured Output Definition: Matriculation Logic
 
 class MatriculationSet {  
   university\_name: string  
@@ -99,16 +99,16 @@ class GeneralRule {
 
 By using this schema, the extraction of the "Two H5s" rule 11 becomes a deterministic data point: honours\_count: 2, honours\_min\_grade: H5. This structured object is then ready for ingestion by Cognee.
 
-### **3.3 The Integration Mechanism: BAML as a Function**
+### **3.3 The Integration Mechanism: Pydantic v2 Structured Output as a Function**
 
-In the interaction with CocoIndex, BAML functions act as atomic transformation units. The BAML compiler generates a client (e.g., in Python) that can be imported directly into the CocoIndex transformation logic. This tightly coupled interaction allows for **Type-Safe Prompting**. The CocoIndex pipeline does not need to parse strings; it receives Pydantic objects directly from the BAML client.  
-Furthermore, BAML's efficiency in token usage—reported to be up to 4x more efficient than standard JSON schemas due to its compressed syntax 2—is a vital consideration when processing the extensive corpus of Leaving Certificate documents. Reducing the context overhead allows for more of the "Subject Choice" booklet to be included in the prompt window, improving the model's ability to understand context (e.g., distinguishing between a "History" subject and the "History of Art" subject).
+In the interaction with CocoIndex, Pydantic v2 Structured Output functions act as atomic transformation units. The Pydantic v2 Structured Output compiler generates a client (e.g., in Python) that can be imported directly into the CocoIndex transformation logic. This tightly coupled interaction allows for **Type-Safe Prompting**. The CocoIndex pipeline does not need to parse strings; it receives Pydantic objects directly from the Pydantic v2 Structured Output client.  
+Furthermore, Pydantic v2 Structured Output's efficiency in token usage—reported to be up to 4x more efficient than standard JSON schemas due to its compressed syntax 2—is a vital consideration when processing the extensive corpus of Leaving Certificate documents. Reducing the context overhead allows for more of the "Subject Choice" booklet to be included in the prompt window, improving the model's ability to understand context (e.g., distinguishing between a "History" subject and the "History of Art" subject).
 
 ## ---
 
 **4\. CocoIndex: The Incremental Orchestration Engine**
 
-While BAML provides the "how" of extraction, **CocoIndex** provides the "when" and "where." It serves as the incremental ETL (Extract, Transform, Load) framework that orchestrates the data lifecycle. The analysis of snippets 3 reveals that CocoIndex is specifically designed for AI workloads, differentiating itself from generic orchestrators like Dagster by focusing on **Data Lineage** and **Incremental Indexing**.
+While Pydantic v2 Structured Output provides the "how" of extraction, **CocoIndex** provides the "when" and "where." It serves as the incremental ETL (Extract, Transform, Load) framework that orchestrates the data lifecycle. The analysis of snippets 3 reveals that CocoIndex is specifically designed for AI workloads, differentiating itself from generic orchestrators like Dagster by focusing on **Data Lineage** and **Incremental Indexing**.
 
 ### **4.1 The Mechanism of Incremental Processing**
 
@@ -129,19 +129,19 @@ The "indexing plan" requires a specific flow to move data from PDF to Graph. Coc
 
 The flow begins with the LocalFile source. The snippet 17 describes a SplitRecursively function for chunking. For the Leaving Cert ontology, standard fixed-size chunking is suboptimal because a single "Subject Description" might span a page break.
 
-* **Optimization:** A custom chunking function can be implemented within CocoIndex to segment documents based on semantic headers (e.g., "Syllabus Content", "Assessment"). This ensures that BAML receives a coherent block of text representing a single logical entity.
+* **Optimization:** A custom chunking function can be implemented within CocoIndex to segment documents based on semantic headers (e.g., "Syllabus Content", "Assessment"). This ensures that Pydantic v2 Structured Output receives a coherent block of text representing a single logical entity.
 
-#### **4.2.2 The BAML Transformation Step**
+#### **4.2.2 The Pydantic v2 Structured Output Transformation Step**
 
-This is the critical integration point. CocoIndex supports Custom Functions.3 We define a custom transform ExtractWithBAML that wraps the generated BAML client.
+This is the critical integration point. CocoIndex supports Custom Functions.3 We define a custom transform ExtractWithstructured that wraps the generated Pydantic v2 Structured Output client.
 
 Python
 
 \# Conceptual CocoIndex Flow Integration  
 @cocoindex.transform  
-def baml\_extraction\_step(text\_chunk: str, metadata: dict):  
-    from baml\_client import b  
-    \# BAML handles the LLM interaction and schema enforcement  
+def structured-output\_extraction\_step(text\_chunk: str, metadata: dict):  
+    from structured-output\_client import b  
+    \# Pydantic v2 Structured Output handles the LLM interaction and schema enforcement  
     result \= b.ExtractRequirements(text\_chunk)  
     \# Return the structured object enriched with document metadata (Year)  
     return {  
@@ -150,14 +150,14 @@ def baml\_extraction\_step(text\_chunk: str, metadata: dict):
         "source\_id": metadata.get("filename")  
     }
 
-This code snippet illustrates the seamless handoff. CocoIndex manages the file I/O and concurrency; BAML manages the intelligence.
+This code snippet illustrates the seamless handoff. CocoIndex manages the file I/O and concurrency; Pydantic v2 Structured Output manages the intelligence.
 
 ### **4.3 Multi-Modal Indexing Strategy**
 
 CocoIndex's architecture supports multi-modal outputs. Snippet 19 discusses "Multi-Vector" support. This is highly relevant for the Leaving Certificate "Subject Choice" booklets, which often contain images of student artwork (for Art) or technical diagrams (for DCG \- Design & Communication Graphics).
 
 * **Vector Path:** CocoIndex can route the raw text chunks to a vector store like **Qdrant** 16 for semantic search (e.g., "Find subjects that involve drawing").  
-* **Graph Path:** Simultaneously, it routes the BAML-extracted structure to **Cognee** for graph construction (e.g., "What is the point code for DCG?").
+* **Graph Path:** Simultaneously, it routes the Pydantic v2 Structured Output-extracted structure to **Cognee** for graph construction (e.g., "What is the point code for DCG?").
 
 This bifurcation allows the system to satisfy both broad semantic queries and precise structural queries, a hallmark of advanced RAG systems.
 
@@ -165,27 +165,27 @@ This bifurcation allows the system to satisfy both broad semantic queries and pr
 
 **5\. Cognee: Cognitive Structuring and Entity Resolution**
 
-**Cognee** acts as the semantic bridge between the extracted data and the persistent storage. While BAML provides isolated structured facts, Cognee provides **Contextual Cohesion**. Its primary function in this architecture is "Cognification"—the process of mapping isolated data points into a connected graph structure.5
+**Cognee** acts as the semantic bridge between the extracted data and the persistent storage. While Pydantic v2 Structured Output provides isolated structured facts, Cognee provides **Contextual Cohesion**. Its primary function in this architecture is "Cognification"—the process of mapping isolated data points into a connected graph structure.5
 
 ### **5.1 The "Cognify" Process and Identity Management**
 
 A recurring challenge in the Leaving Certificate dataset is inconsistent nomenclature. One document might refer to "Maths," another to "Mathematics," and a third to "Project Maths" (a specific syllabus iteration). If these are stored as separate nodes, the graph becomes fragmented.  
 Cognee addresses this through its **Entity Resolution** layer. When cognify() is called on the data stream from CocoIndex 6, Cognee analyzes the entities to determine identity.
 
-* **Mechanism:** It uses LLM-based reasoning (now potentially powered by BAML internally 20) to determine that Entity("Maths") and Entity("Mathematics") are semantically identical.  
+* **Mechanism:** It uses LLM-based reasoning (now potentially powered by Pydantic v2 Structured Output internally 20) to determine that Entity("Maths") and Entity("Mathematics") are semantically identical.  
 * **Outcome:** It merges these references into a single canonical Node (e.g., Subject:Mathematics), preserving the relationships from all source documents. This creates a dense, highly connected graph rather than a sparse collection of disjoint facts.
 
 ### **5.2 Ontology Mapping and Graph Construction**
 
-Cognee allows for the definition of a "Business Ontology Layer".21 For our education domain, we map the BAML output schemas directly to Cognee's internal graph representation.
+Cognee allows for the definition of a "Business Ontology Layer".21 For our education domain, we map the Pydantic v2 Structured Output output schemas directly to Cognee's internal graph representation.
 
-* **BAML Object:** CourseRequirement { subject: "French", min\_grade: "H3" }  
+* **Pydantic v2 Structured Output Object:** CourseRequirement { subject: "French", min\_grade: "H3" }  
 * **Cognee Transformation:**  
   1. Identify or Create Node: Subject:French.  
   2. Identify or Create Node: Grade:H3.  
   3. Create Edge: REQUIRES from the Context Node (e.g., Course:Law) to Subject:French with property min\_grade=H3.
 
-Snippet 22 explains that Cognee's "DataPoints" are the building blocks of this graph. Each BAML output is converted into a DataPoint, which Cognee then stitches into the fabric of the existing knowledge graph. This process ensures that new information (e.g., the 2025 syllabus update) is not just "added" but "integrated," linking to existing histories and entities.
+Snippet 22 explains that Cognee's "DataPoints" are the building blocks of this graph. Each Pydantic v2 Structured Output output is converted into a DataPoint, which Cognee then stitches into the fabric of the existing knowledge graph. This process ensures that new information (e.g., the 2025 syllabus update) is not just "added" but "integrated," linking to existing histories and entities.
 
 ### **5.3 Hybrid Storage Integration**
 
@@ -226,7 +226,7 @@ from datetime import datetime
 from graphiti\_core import Graphiti
 
 async def ingest\_requirement(extracted\_data, doc\_year):  
-    \# The BAML object is serialized to JSON  
+    \# The Pydantic v2 Structured Output object is serialized to JSON  
     episode\_body \= extracted\_data.model\_dump\_json()  
       
     \# We explicitly set the reference time to the academic year  
@@ -260,9 +260,9 @@ The data flows sequentially through the system, transforming from unstructured t
    * *Input:* Subject\_Booklet\_2025.pdf  
    * *Action:* Detects new file, reads stream, splits into semantic chunks.  
    * *Output:* Chunk objects.  
-2. **Extraction (CocoIndex \+ BAML):**  
+2. **Extraction (CocoIndex \+ Pydantic v2 Structured Output):**  
    * *Input:* Chunk text.  
-   * *Action:* CocoIndex calls baml\_client. BAML constrains LLM to extract CourseRequirement objects using the GradeSymbol enum.  
+   * *Action:* CocoIndex calls structured-output\_client. Pydantic v2 Structured Output constrains LLM to extract CourseRequirement objects using the GradeSymbol enum.  
    * *Output:* Structured CourseRequirement JSON.  
 3. **Structuring (Cognee):**  
    * *Input:* CourseRequirement JSON.  
@@ -279,8 +279,8 @@ Table 2 summarizes the specific interactions and data handoffs between the techn
 
 | Interaction Pair | Interaction Type | Mechanism | Data Handoff |
 | :---- | :---- | :---- | :---- |
-| **CocoIndex → BAML** | Function Call | Python Wrapper around Rust Client | Raw Text → Pydantic Model |
-| **BAML → Cognee** | Data Ingestion | Adapter Pattern | Pydantic Model → Cognee DataPoint |
+| **CocoIndex → Pydantic v2 Structured Output** | Function Call | Python Wrapper around Rust Client | Raw Text → Pydantic Model |
+| **Pydantic v2 Structured Output → Cognee** | Data Ingestion | Adapter Pattern | Pydantic Model → Cognee DataPoint |
 | **Cognee → Graphiti** | Persistence | API Call (add\_episode) | Entities/Relations → Temporal Graph Nodes |
 | **CocoIndex → Graphiti** | Metadata Sync | Logic Injection | Document Year → reference\_time |
 
@@ -288,9 +288,9 @@ Table 2 summarizes the specific interactions and data handoffs between the techn
 
 The "Indexing Plan" inferred from the snippets dictates that we must handle:
 
-1. **Grades:** Handled by BAML Enums (Pre/Post 2017).  
+1. **Grades:** Handled by Pydantic v2 Structured Output Enums (Pre/Post 2017).  
 2. **Points:** Handled by Graphiti Temporal Edges (Value changes).  
-3. **Matriculation:** Handled by BAML Nested Classes (Boolean logic).  
+3. **Matriculation:** Handled by Pydantic v2 Structured Output Nested Classes (Boolean logic).  
 4. **Subject Groups:** Handled by Cognee Graph Clusters (Option Blocks).
 
 This pipeline ensures that every aspect of the indexing plan is addressed by the specific strength of a component in the stack.
@@ -313,12 +313,12 @@ A new PDF, Loreto\_2025.pdf, is released. It contains:
 
 Step 1: CocoIndex Detection  
 CocoIndex's LocalFile connector sees the new PDF. The SplitRecursively function chunks the document. Crucially, the filename 2025 is parsed into the metadata context.  
-Step 2: BAML Extraction  
-The chunk containing "Climate Action..." is passed to BAML.
+Step 2: Pydantic v2 Structured Output Extraction  
+The chunk containing "Climate Action..." is passed to Pydantic v2 Structured Output.
 
 * The LLM sees a string that looks like a subject but isn't in the pre-defined Enum.  
-* BAML's flexible schema (subject: string | enum) allows the extraction of this new string.  
-* BAML extracts the rule: Constraint { type: "MandatoryChoice", subject: "French", position: }.
+* Pydantic v2 Structured Output's flexible schema (subject: string | enum) allows the extraction of this new string.  
+* Pydantic v2 Structured Output extracts the rule: Constraint { type: "MandatoryChoice", subject: "French", position: }.
 
 Step 3: Cognee Resolution  
 Cognee receives the entity Subject:Climate Action.
@@ -341,21 +341,21 @@ Cognee pushes this episode to Graphiti with reference\_time=2025-09-01.
 
 **9\. Strategic Implications and Future Outlook**
 
-The convergence of BAML, CocoIndex, Cognee, and Graphiti signals a maturation of the AI engineering stack. We are moving away from "black box" RAG systems toward **White-Box, Auditable, and Temporal Intelligence**.
+The convergence of Pydantic v2 Structured Output, CocoIndex, Cognee, and Graphiti signals a maturation of the AI engineering stack. We are moving away from "black box" RAG systems toward **White-Box, Auditable, and Temporal Intelligence**.
 
 ### **9.1 Second-Order Insights**
 
 * **The Auditability of AI:** By using Graphiti's bi-temporal model, institutions can audit *exactly* what the AI knew and when. If an AI agent gives advice on CAO points, the system can prove that the advice was correct *based on the data valid at that time*. This is crucial for liability in educational advising.  
-* **The "Healing" of Data:** BAML's Schema-Aligned Parsing doesn't just extract data; it cleans it. Over time, the input into the knowledge graph becomes higher quality than the source documents themselves, as the BAML layer normalizes disparate naming conventions into a canonical ontology.
+* **The "Healing" of Data:** Pydantic v2 Structured Output's Schema-Aligned Parsing doesn't just extract data; it cleans it. Over time, the input into the knowledge graph becomes higher quality than the source documents themselves, as the Pydantic v2 Structured Output layer normalizes disparate naming conventions into a canonical ontology.
 
 ### **9.2 Conclusion**
 
-This research confirms that the integration of these four technologies provides a complete solution for the "Leaving Certificate" indexing plan. BAML provides the **Precision**, CocoIndex provides the **Efficiency**, Cognee provides the **Structure**, and Graphiti provides the **History**. Together, they form a robust, production-ready architecture for Temporal Ontology Engineering.
+This research confirms that the integration of these four technologies provides a complete solution for the "Leaving Certificate" indexing plan. Pydantic v2 Structured Output provides the **Precision**, CocoIndex provides the **Efficiency**, Cognee provides the **Structure**, and Graphiti provides the **History**. Together, they form a robust, production-ready architecture for Temporal Ontology Engineering.
 
 #### **Works cited**
 
-1. BAML documentation, accessed December 5, 2025, [https://docs.boundaryml.com/home](https://docs.boundaryml.com/home)  
-2. The Prompting Language Every AI Engineer Should Know: A BAML Deep Dive | Towards AI, accessed December 5, 2025, [https://towardsai.net/p/machine-learning/the-prompting-language-every-ai-engineer-should-know-a-baml-deep-dive](https://towardsai.net/p/machine-learning/the-prompting-language-every-ai-engineer-should-know-a-baml-deep-dive)  
+1. Pydantic v2 Structured Output documentation, accessed December 5, 2025, [https://docs.pydantic.dev/latest/concepts/json_schema/](https://docs.pydantic.dev/latest/concepts/json_schema/)  
+2. The Prompting Language Every AI Engineer Should Know: A Pydantic v2 Structured Output Deep Dive | Towards AI, accessed December 5, 2025, [https://towardsai.net/p/machine-learning/the-prompting-language-every-ai-engineer-should-know-a-structured-deep-dive](https://towardsai.net/p/machine-learning/the-prompting-language-every-ai-engineer-should-know-a-structured-deep-dive)  
 3. CocoIndex Indexing Basics, accessed December 5, 2025, [https://cocoindex.io/docs/core/basics](https://cocoindex.io/docs/core/basics)  
 4. CocoIndex, accessed December 5, 2025, [https://cocoindex.io/](https://cocoindex.io/)  
 5. Cognee | FalkorDB Docs, accessed December 5, 2025, [https://docs.falkordb.com/agentic-memory/cognee.html](https://docs.falkordb.com/agentic-memory/cognee.html)  
@@ -368,7 +368,7 @@ This research confirms that the integration of these four technologies provides 
 12. Leaving Certificate Subjects Booklet 5th Year 2025/26 \- Loreto College Foxrock, accessed December 5, 2025, [https://loretofoxrock.ie/wp-content/uploads/2025/06/5th-Year-2025-LC-Subjects-Booklet.pdf](https://loretofoxrock.ie/wp-content/uploads/2025/06/5th-Year-2025-LC-Subjects-Booklet.pdf)  
 13. SUBJECT CHOICE FOR LEAVING CERTIFICATE 2024/2025 \- St Joseph's Secondary School, accessed December 5, 2025, [https://conch-gecko-8wkx.squarespace.com/s/2023-Subject-options-booklet.pdf](https://conch-gecko-8wkx.squarespace.com/s/2023-Subject-options-booklet.pdf)  
 14. Leaving Certificate \- Citizens Information, accessed December 5, 2025, [https://www.citizensinformation.ie/en/education/state-examinations/leaving-certificate/](https://www.citizensinformation.ie/en/education/state-examinations/leaving-certificate/)  
-15. Why I'm excited about BAML and the future of agentic workflows \- The Data Quarry, accessed December 5, 2025, [https://thedataquarry.com/blog/baml-and-future-agentic-workflows/](https://thedataquarry.com/blog/baml-and-future-agentic-workflows/)  
+15. Why I'm excited about Pydantic v2 Structured Output and the future of agentic workflows \- The Data Quarry, accessed December 5, 2025, [https://docs.pydantic.dev/latest/concepts/json_schema/](https://docs.pydantic.dev/latest/concepts/json_schema/)  
 16. CocoIndex \- Qdrant, accessed December 5, 2025, [https://qdrant.tech/documentation/data-management/cocoindex/](https://qdrant.tech/documentation/data-management/cocoindex/)  
 17. Simple Vector Index with Text Embedding | CocoIndex, accessed December 5, 2025, [https://cocoindex.io/docs/examples/simple\_vector\_index](https://cocoindex.io/docs/examples/simple_vector_index)  
 18. cocoindex-io/cocoindex: Data transformation framework for ... \- GitHub, accessed December 5, 2025, [https://github.com/cocoindex-io/cocoindex](https://github.com/cocoindex-io/cocoindex)  

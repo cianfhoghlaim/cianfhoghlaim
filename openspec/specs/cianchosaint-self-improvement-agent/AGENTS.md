@@ -21,12 +21,12 @@ mise run cianchosaint:self-improvement:run
 
 - `agents/cianchosaint/self_improvement_agent.py` — the Google ADK root agent
 - `docs/source-catalogue/README.md` — the canonical coverage baseline
-- `baml_src/cianchosaint/` — the per-vertical BAML extractions (gap target)
+- `schemas_src/cianchosaint/` — the per-vertical Pydantic v2 + HF Transformers extractions (gap target)
 
 ## Adjacent specs
 
 - `cianchosaint-per-constituency-agents` — Google ADK parent framework
-- `cianchosaint-baml-schemas` — the layer this agent scans for gaps
+- `cianchosaint-structured-schemas` — the layer this agent scans for gaps
 - `cianchosaint-source-catalogue` — the coverage baseline
 - `cianchosaint-provider-router` — model resolution
 

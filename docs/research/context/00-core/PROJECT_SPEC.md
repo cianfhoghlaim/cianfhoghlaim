@@ -59,7 +59,7 @@ All specs MUST respect constraints from `.claude/CONSTRAINTS.md`:
 1. **Database:** Single-threaded DuckDB, MVCC LanceDB
 2. **Embeddings:** Batch minimum 100 texts
 3. **Irish language:** Use specialized models (UCCIX, GaBERT)
-4. **BAML:** Schema validation required for LLM extraction
+4. **Pydantic v2 Structured Output:** Schema validation required for LLM extraction
 
 ## Requirement Language
 

@@ -18,7 +18,7 @@ The 7 tabs render side-by-side:
   5. English (bilingual EN/GA)
   6. Computer Science
   7. EN/GA Comparison (the old `06_en_vs_ga_comparison.py`)
-+ An 8th "Ask BAML" tab (P3 — LLM chat)
++ An 8th "Ask Pydantic v2" tab (P3 — LLM chat)
 
 ## KCG patterns used
 - marimo (per `.agents/skills/marimo/SKILL.md`) — `mo.ui.tabs` for the
@@ -63,7 +63,7 @@ def _intro(mo):
         `notebooks/leaving_cert/<subject>.py` + `06_en_vs_ga_comparison.py`
         files (~2,657 LOC).
 
-        **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['baml_class_count']} BAML)
+        **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['structured_class_count']} Pydantic v2)
         **Default LLM**: `{_ctx['default_llm']}` ({_ctx['enabled_models']} enabled)
         """
     )
@@ -116,7 +116,7 @@ def _tabs(conn, subject_filter, level_filter, language_filter, mo):
         "5. English (EN/GA)": _lc_query(conn, "english", subject_filter, level_filter, language_filter, mo),
         "6. Computer Science": _lc_query(conn, "computer_science", subject_filter, level_filter, language_filter, mo),
         "7. EN/GA Comparison": _en_vs_ga_query(conn, subject_filter, level_filter, mo),
-        "8. 🤖 Ask BAML": _llm_tab(mo),  # P3 — LLM-assisted analysis tab
+        "8. 🤖 Ask Pydantic v2": _llm_tab(mo),  # P3 — LLM-assisted analysis tab
     })
     subject_tabs
 

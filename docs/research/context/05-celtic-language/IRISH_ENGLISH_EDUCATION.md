@@ -1,6 +1,6 @@
 # Technical Architecture for a Bilingual Irish/English Mathematics Education System
 
-Building an AI tutoring system for Irish Leaving Certificate mathematics that processes **8,000+ pages** of bilingual curriculum documents requires careful orchestration of cutting-edge tools across document processing, fine-tuning, RAG, and deployment. The recommended architecture combines **Qwen2.5-VL** for multimodal understanding, **ColPali** for visual document retrieval, **BAML** for structured extraction, and **Qwen2.5-Math-7B** fine-tuned via **Unsloth**—deployable within days on Modal or consumer hardware.
+Building an AI tutoring system for Irish Leaving Certificate mathematics that processes **8,000+ pages** of bilingual curriculum documents requires careful orchestration of cutting-edge tools across document processing, fine-tuning, RAG, and deployment. The recommended architecture combines **Qwen2.5-VL** for multimodal understanding, **ColPali** for visual document retrieval, **Pydantic v2 Structured Output** for structured extraction, and **Qwen2.5-Math-7B** fine-tuned via **Unsloth**—deployable within days on Modal or consumer hardware.
 
 ---
 
@@ -24,7 +24,7 @@ The document ingestion layer must handle mathematical equations, geometric diagr
 
 **ColPali** represents a paradigm shift—rather than OCR-based extraction, it creates **multi-vector embeddings directly from document page images** using PaliGemma-3B and ColBERT late-interaction mechanisms. This bypasses traditional text extraction entirely, achieving **0.81 nDCG@5** on the ViDoRe benchmark versus 0.66 for traditional pipelines. For exam papers with geometric diagrams, ColPali retrieves relevant pages visually, then Qwen2.5-VL extracts the actual content.
 
-The recommended pipeline chains these tools: **ColPali** for visual retrieval → **Qwen2.5-VL-7B** or **DeepSeek-OCR** for content extraction → **Granite-Docling** for structured table processing → **BAML** for schema-enforced output.
+The recommended pipeline chains these tools: **ColPali** for visual retrieval → **Qwen2.5-VL-7B** or **DeepSeek-OCR** for content extraction → **Granite-Docling** for structured table processing → **Pydantic v2 Structured Output** for schema-enforced output.
 
 ---
 
@@ -127,33 +127,36 @@ For inference engines, **vLLM** with PagedAttention provides 2-4x faster through
 
 ---
 
-## BAML enforces schema compliance for structured exam paper extraction
+## Pydantic v2 Structured Output enforces schema compliance for structured exam paper extraction
 
-**BAML** (BoundaryML) is a domain-specific language for building reliable AI workflows with structured outputs, perfectly suited for extracting questions, marks, and topics from exam papers. Its Schema-Aligned Parsing works even without native tool-calling APIs, handling markdown in JSON and chain-of-thought reasoning.
+**Pydantic v2 Structured Output** (Pydantic v2) is a domain-specific language for building reliable AI workflows with structured outputs, perfectly suited for extracting questions, marks, and topics from exam papers. Its Schema-Aligned Parsing works even without native tool-calling APIs, handling markdown in JSON and chain-of-thought reasoning.
 
-```baml
-class MathQuestion {
-  number string
-  text string @description("Full question in original language")  
-  text_irish string?
-  marks int
-  topic "Algebra" | "Geometry" | "Calculus" | "Statistics"
-  marking_criteria MarkingCriterion[]
-  requires_diagram bool
-}
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-function ExtractExamPaper(document: pdf) -> ParsedExam {
-  client "anthropic/claude-sonnet-4-20250514"
-  prompt #"
-    Extract all questions from this Leaving Certificate exam paper.
-    Identify marks, topics, and any diagrams required.
-    {{ document }}
-    {{ ctx.output_format }}
-  "#
-}
+# class MathQuestion {
+#   number string
+#   text string @description("Full question in original language")  
+#   text_irish string?
+#   marks int
+#   topic "Algebra" | "Geometry" | "Calculus" | "Statistics"
+#   marking_criteria MarkingCriterion[]
+#   requires_diagram bool
+# }
+# 
+# function ExtractExamPaper(document: pdf) -> ParsedExam {
+#   client "anthropic/claude-sonnet-4-20250514"
+#   prompt #"
+#     Extract all questions from this Leaving Certificate exam paper.
+#     Identify marks, topics, and any diagrams required.
+#     {{ document }}
+#     {{ ctx.output_format }}
+#   "#
+# }
 ```
 
-BAML generates type-safe clients for Python and TypeScript, enabling compile-time verification of extraction schemas. The VSCode playground provides parallel test execution for iterating on extraction prompts. Native multimodal support handles PDFs, images, and audio inputs directly.
+Pydantic v2 Structured Output generates type-safe clients for Python and TypeScript, enabling compile-time verification of extraction schemas. The VSCode playground provides parallel test execution for iterating on extraction prompts. Native multimodal support handles PDFs, images, and audio inputs directly.
 
 ---
 
@@ -167,7 +170,7 @@ BAML generates type-safe clients for Python and TypeScript, enabling compile-tim
 │  ├── Diagrams → ColPali → Visual embeddings                     │
 │  └── Tables → Granite-Docling → Structured extraction          │
 │  ↓                                                              │
-│  BAML Structured Extraction → Metadata + JSON                   │
+│  Pydantic v2 Structured Output Structured Extraction → Metadata + JSON                   │
 └─────────────────────────────────────────────────────────────────┘
                               ↓
 ┌─────────────────────────────────────────────────────────────────┐
@@ -186,7 +189,7 @@ BAML generates type-safe clients for Python and TypeScript, enabling compile-tim
 ┌─────────────────────────────────────────────────────────────────┐
 │                 GENERATION (Fine-tuned Model)                   │
 │  Qwen2.5-Math-7B fine-tuned via Unsloth on LC exam data        │
-│  BAML functions for step-by-step solutions, bilingual output   │
+│  Pydantic v2 Structured Output functions for step-by-step solutions, bilingual output   │
 │  Deployment: Modal (serverless) or vLLM (self-hosted)          │
 └─────────────────────────────────────────────────────────────────┘
 ```
@@ -196,8 +199,8 @@ BAML generates type-safe clients for Python and TypeScript, enabling compile-tim
 ## Rapid prototyping roadmap achieves demo in 3 days
 
 **Days 1-3 (Foundation):**
-- Set up BAML project with exam paper schemas
-- Create PDF extraction pipeline: PyMuPDF4LLM + BAML
+- Set up Pydantic v2 Structured Output project with exam paper schemas
+- Create PDF extraction pipeline: PyMuPDF4LLM + Pydantic v2 Structured Output
 - Initialize ChromaDB for vector storage (upgrade to Qdrant later)
 - Build Streamlit chat interface
 - Single exam paper end-to-end demo
@@ -224,8 +227,8 @@ BAML generates type-safe clients for Python and TypeScript, enabling compile-tim
 
 ## Conclusion: Achievable innovation with open-source tools
 
-This architecture leverages entirely open-source or commercially permissive models—Qwen (Apache 2.0), DeepSeek-OCR (MIT), BAML (Apache 2.0), Granite-Docling (MIT)—while addressing the unique challenges of mathematical notation, geometric diagrams, and Irish language support. 
+This architecture leverages entirely open-source or commercially permissive models—Qwen (Apache 2.0), DeepSeek-OCR (MIT), Pydantic v2 Structured Output (Apache 2.0), Granite-Docling (MIT)—while addressing the unique challenges of mathematical notation, geometric diagrams, and Irish language support. 
 
 The combination of **ColPali for visual retrieval** and **Qwen2.5-VL for content extraction** represents the cutting edge for document understanding, while **Unsloth-powered fine-tuning** of **Qwen2.5-Math-7B** enables domain adaptation at minimal cost (6-7GB VRAM). Irish language capabilities come from Qwen3's native support supplemented by UCCIX model techniques when higher accuracy is needed.
 
-Total infrastructure cost for an MVP: **~$100-300/month** on Modal with free credits, or near-zero for development on consumer RTX hardware. The prototype-focused approach—BAML + LlamaIndex + Streamlit—enables functional demos within days, with full bilingual tutoring capability achievable in 2-4 weeks.
+Total infrastructure cost for an MVP: **~$100-300/month** on Modal with free credits, or near-zero for development on consumer RTX hardware. The prototype-focused approach—Pydantic v2 Structured Output + LlamaIndex + Streamlit—enables functional demos within days, with full bilingual tutoring capability achievable in 2-4 weeks.

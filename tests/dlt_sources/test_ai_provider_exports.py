@@ -120,16 +120,16 @@ def _make_anthropic_zip(path: Path) -> Path:
     conversations = [
         {
             "uuid": "conv-claude-1",
-            "name": "BAML Schema Review",
+            "name": "Structured Schema Review",
             "created_at": "2026-06-01T10:00:00Z",
             "updated_at": "2026-06-01T10:15:00Z",
             "chat_messages": [
                 {
                     "uuid": "cmsg-1",
                     "sender": "human",
-                    "text": "Review this BAML extractor.",
-                    "content": [{"type": "text", "text": "Review this BAML extractor."}],
-                    "attachments": [{"file_name": "syllabus.baml"}],
+                    "text": "Review this Pydantic v2 extractor.",
+                    "content": [{"type": "text", "text": "Review this Pydantic v2 extractor."}],
+                    "attachments": [{"file_name": "syllabus.py"}],
                     "created_at": "2026-06-01T10:00:01Z",
                 },
                 {
@@ -183,7 +183,7 @@ def test_parse_anthropic_export(tmp_path: Path) -> None:
 
     assert len(parsed["conversations"]) == 1
     assert [m["role"] for m in parsed["messages"]] == ["user", "assistant"]
-    assert json.loads(parsed["messages"][0]["attachment_names"]) == ["syllabus.baml"]
+    assert json.loads(parsed["messages"][0]["attachment_names"]) == ["syllabus.py"]
     kinds = {m["item_kind"] for m in parsed["memories_and_projects"]}
     assert kinds == {"project", "user_profile"}
 

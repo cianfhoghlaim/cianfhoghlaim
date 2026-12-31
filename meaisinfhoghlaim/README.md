@@ -12,7 +12,7 @@
 - **Domain-transferable `DocumentSource` (`meaisinfhoghlaim/document_factory/base.py`)**:
   `DocumentSource` (`StrEnum`) decouples PDF conversion and layout selection (`pdf_factory.py:RECOMMENDED_CONVERTERS`) from any single domain, spanning both education (`NCCA`, `SEC`, `CCEA`, `DENI`, `CIRCULAR`, `TEXTBOOK`, `RESOURCE`) and bounded `sruth/*` verticals (`GENERIC`, `STATUTE`, `COURT_JUDGMENT`, `CIVIL_PLEADING`, `REGULATORY_FILING`, `POLICE_OSINT`, `CYBER_ADVISORY`, `ACADEMIC_ARCHIVE`, `MEDIA_CAPTURE`).
 - **4-path OCR/extraction ensemble (`ocr/ensemble/ensembled_extractor.py`)**:
-  Fans complex documents concurrently across BAML (`GoogleAIUltra*` -> `VertexGemini35Flash` -> `UnslothGemma4`), Unstract, Docling, and local Gemma 4 Vision, lands each output in DuckLake, and selects the consensus winner via RAGAS `biep_extraction_consensus`.
+  Fans complex documents concurrently across Pydantic v2 + HF Transformers (`GoogleAIUltra*` -> `VertexGemini35Flash` -> `UnslothGemma4`), Unstract, Docling, and local Gemma 4 Vision, lands each output in DuckLake, and selects the consensus winner via RAGAS `biep_extraction_consensus`.
 
 ## Quick start
 

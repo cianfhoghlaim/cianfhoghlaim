@@ -9,8 +9,8 @@ Primary → Junior Cycle bridging pipeline
 
 Reference surfaces:
 dlt_sources/.../education/primary_jc_combined.py + 
-baml_src/.../stages/primary.baml + 
-stages/junior_cycle.baml
+schemas_src/.../stages/primary.py + 
+stages/junior_cycle.py
 
 Run with:
     uv run marimo edit notebooks/_shared/k12/walkthroughs/03_primary_jc_combined.py
@@ -35,13 +35,13 @@ def _intro() -> None:
         This notebook walks through **Primary → Junior Cycle bridging pipeline** — what it is, how it works, where the docs live, and how to query the live DuckLake data.
 
         ## Reference surfaces
-\n        - dlt_sources/.../education/primary_jc_combined.py\n        - baml_src/.../stages/primary.baml\n        - stages/junior_cycle.baml
+\n        - dlt_sources/.../education/primary_jc_combined.py\n        - schemas_src/.../stages/primary.py\n        - stages/junior_cycle.py
 
         See:
         - `openspec/changes/2026-09-23-k12-teacher-student-pipeline-v1/specs/`
         - `openspec/changes/2026-09-23-uog-tertiary-real-data-upgrade-v1/specs/cianfhoghlaim-tertiary-pipeline/spec.md`
         - `.agents/skills/uoa-tertiary-pipeline/SKILL.md`
-        - `baml_src/british_isles/ireland/education/stages/aistear.baml`
+        - `schemas_src/british_isles/ireland/education/stages/aistear.py`
         - `cocoindex_flows/british_isles/ireland/education/_shared.py`
         """
     )

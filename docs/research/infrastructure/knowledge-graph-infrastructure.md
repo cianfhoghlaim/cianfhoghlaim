@@ -759,19 +759,19 @@ async def search_memory(query: str, time_context: str = None):
     }
 ```
 
-### 6.6 BAML Integration for Extraction
+### 6.6 Pydantic v2 Structured Output Integration for Extraction
 
 ```python
-from baml_client import b
+from schemas_src import b
 from graphiti_core import Graphiti
 
 async def extract_and_ingest(text: str, reference_time: datetime):
-    """Use BAML for extraction, Graphiti for persistence."""
+    """Use Pydantic v2 Structured Output for extraction, Graphiti for persistence."""
 
-    # BAML extracts structured data with guaranteed schema
+    # Pydantic v2 Structured Output extracts structured data with guaranteed schema
     extracted = b.ExtractEducationEntities(text)
 
-    # Convert BAML output to episode body
+    # Convert Pydantic v2 Structured Output output to episode body
     episode_body = {
         "theorems": [t.dict() for t in extracted.theorems],
         "questions": [q.dict() for q in extracted.questions],
@@ -891,7 +891,7 @@ async def export_search_result(results: SearchResult) -> dict:
 ### Phase 2: Ingestion Pipeline
 1. Integrate Cocoindex with Memgraph for static assets
 2. Configure Cognee with Graphiti adapter for dynamic memory
-3. Implement BAML extraction pipeline
+3. Implement Pydantic v2 Structured Output extraction pipeline
 4. Set up episode batching for high-volume ingestion
 
 ### Phase 3: Query Interface

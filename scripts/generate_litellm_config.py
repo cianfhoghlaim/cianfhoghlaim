@@ -303,7 +303,7 @@ def render_unsloth_gemma4() -> str:
       api_key: os.environ/UNSLOTH_API_KEY
       timeout: 1200
     model_info:
-      description: "Canonical BAML OCR/VLM route (LlamaSwapGemma4Vision / BIEPV3Vision / ComicScholarship)"
+      description: "Canonical Pydantic v2 OCR/VLM route (LlamaSwapGemma4Vision / BIEPV3Vision / ComicScholarship)"
       capabilities: ["ocr", "vision", "vlm", "tables", "diagram", "gaelic"]
       unsloth_id: "unsloth/gemma-4-26B-A4B-it-GGUF"
       upstream_id: "google/gemma-4-26B-A4B-it"

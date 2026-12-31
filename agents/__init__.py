@@ -5,7 +5,7 @@ Organized into cohesive sub-packages:
   5-layer observability hooks, 4 async dispatchers, `ROUTING_KEYWORDS`, `Letta`,
   Pydantic v2 models, and `AgentError` hierarchy.
 - `agents.services` — Pydantic AI `gateway`, `hitl` RAG agent, `translation`,
-  `vision`, `image_generation`, and `baml_pipeline`.
+  `vision`, `image_generation`, and `structured_extraction_pipeline`.
 - `agents.adk` — Google ADK 2.16+ specialist subpackages (`orchestrators`,
   `curriculum`, `research`, `domain`, `stages`, `tuatha_mmo`, `media`, `operator`,
   `subjects`, `apps`).

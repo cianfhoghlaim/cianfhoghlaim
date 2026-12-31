@@ -84,7 +84,7 @@ def _section_ocr_ensemble() -> dict:
 
         return {
             "ensembled_extractor_present": True,
-            "paths": ["baml", "unstract", "olmocr2", "gemma4"],
+            "paths": ["structured", "unstract", "olmocr2", "gemma4"],
         }
     except Exception as exc:
         return {"error": str(exc)}
@@ -126,7 +126,7 @@ def _section_openspec_status() -> dict:
     changes = [
         "2026-07-17-fix-phantom-agents-and-ocr-backend-list-v1",
         "2026-07-17-restore-ocr-python-package-v1",
-        "2026-07-21-biep-v2-england-aqa-ocr-baml-pipeline-v1",
+        "2026-07-21-biep-v2-england-aqa-ocr-structured-pipeline-v1",
         "2026-07-22-biep-v2-ocr-vlm-pipeline-convergence-v1",
     ]
     results = {}

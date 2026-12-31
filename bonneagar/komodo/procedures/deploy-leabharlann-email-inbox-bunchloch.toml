@@ -67,7 +67,7 @@ execution = { type = "RunProcedure", params = { procedure = "deploy-mailcow-dock
 # =============================================================================
 # The data plane. The new leabharlann_inbox_research_links asset
 # needs the existing leabharlann_gemini_deep_research_raw LanceDB
-# table; the leabharlann_inbox_baml_classify + thread_extract
+# table; the leabharlann_inbox_structured_classify + thread_extract
 # assets write to the ducklake_cianfhoghlaim.inbox_* tables.
 # -----------------------------------------------------------------------------
 

@@ -5,7 +5,7 @@ This directory consolidates research on modern data engineering infrastructure f
 ## Overview
 
 The research covers the complete data pipeline stack for building semantic knowledge systems:
-- **BAML Integration**: Schema-first AI output validation with dlt and Pydantic
+- **Pydantic v2 + HF Transformers Integration**: Schema-first AI output validation with dlt and Pydantic
 - **Orchestration**: Dagster asset-based workflows with dynamic partitioning
 - **Semantic Indexing**: CocoIndex for incremental vector indexing
 - **Real-Time Lakehouse**: OLake, Lakekeeper, RisingWave stack
@@ -15,7 +15,7 @@ The research covers the complete data pipeline stack for building semantic knowl
 
 | Document | Focus | Key Technologies |
 |----------|-------|------------------|
-| `baml-dlt-integration.md` | Schema-first ETL with AI validation | BAML, dlt, Pydantic, Zod, TanStack AI |
+| `structured-output-dlt-integration.md` | Schema-first ETL with AI validation | Pydantic v2 + HF Transformers, dlt, Pydantic, Zod, TanStack AI |
 | `dagster-orchestration.md` | Asset-based pipeline orchestration | Dagster, CocoIndex, Graphiti, Marker |
 | `metadata-control-plane.md` | Dynamic source management | DuckDB, Crawl4ai, TMX standards |
 | `lakehouse-architecture.md` | Real-time open data lakehouse | OLake, Lakekeeper, RisingWave, Iceberg |
@@ -25,7 +25,7 @@ The research covers the complete data pipeline stack for building semantic knowl
 ### 1. Schema-First AI Development
 
 ```
-BAML Definition (Single Source of Truth)
+Pydantic v2 + HF Transformers Definition (Single Source of Truth)
 ├── Python Layer
 │   ├── Pydantic Models (validated)
 │   ├── dlt Resources (schema hints)
@@ -63,12 +63,12 @@ Analytics/ML Applications
 ## Source Files Consolidated
 
 This category merges content from:
-- `BAML, DLT, and AI Workflow Integration.md`
+- `Pydantic v2 + HF Transformers, DLT, and AI Workflow Integration.md`
 - `Dagster Orchestration for Cocoindex, Graphiti.md`
 - `Managing Diverse Data Sources for Pipelines.md`
 - `Integrating Olake, Lakekeeper, RisingWave.md`
-- `BAML, Graphiti, Tanstack AI Pipeline.md`
-- `BAML for Syllabus-Driven Data Extraction.md`
+- `Pydantic v2 + HF Transformers, Graphiti, Tanstack AI Pipeline.md`
+- `Pydantic v2 + HF Transformers for Syllabus-Driven Data Extraction.md`
 
 ## Quick Reference
 
@@ -77,7 +77,7 @@ This category merges content from:
 | Task | Tool | Rationale |
 |------|------|-----------|
 | PDF Extraction | Marker | LaTeX preservation, 4-10x faster than Nougat |
-| Schema Validation | BAML | Compile-time verification, SAP algorithm |
+| Schema Validation | Pydantic v2 + HF Transformers | Compile-time verification, SAP algorithm |
 | ETL Orchestration | dlt | Pydantic schema inference, auto-normalization |
 | Workflow Orchestration | Dagster | Asset-based, dynamic partitions, sensors |
 | Semantic Chunking | CocoIndex | Tree-sitter syntax-aware, incremental |
@@ -99,17 +99,17 @@ This category merges content from:
 
 ### Configuration Patterns
 
-**dlt Resource with BAML Schema:**
+**dlt Resource with Pydantic v2 + HF Transformers Schema:**
 ```python
 @dlt.resource(
     name="research_insights",
     write_disposition="merge",
     primary_key="id",
-    columns=ResearchInsight  # BAML-generated Pydantic
+    columns=ResearchInsight  # Pydantic v2 + HF Transformers-generated Pydantic
 )
 def extract_insights():
     for text in texts:
-        insight = baml.ExtractInsight(text)
+        insight = structured-output.ExtractInsight(text)
         yield insight
 ```
 
@@ -126,7 +126,7 @@ def extracted_markdown(context):
 ## Implementation Priorities
 
 ### Phase 1: Schema Foundation
-1. Define BAML schemas for data entities
+1. Define Pydantic v2 schemas (`schemas_src/`) for data entities
 2. Configure dual-target code generation (Python/TypeScript)
 3. Set up dlt pipelines with Pydantic schema hints
 

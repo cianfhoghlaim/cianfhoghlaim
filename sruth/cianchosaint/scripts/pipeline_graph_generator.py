@@ -51,7 +51,7 @@ except ImportError:
 
 STAGES: list[tuple[str, str]] = [
     ("dlt", "DLT source"),
-    ("baml", "BAML extraction"),
+    ("structured", "Pydantic v2 extraction"),
     ("embedding", "CocoIndex v1 embedding"),
     ("target", "LanceDB / DuckLake target"),
     ("agui", "AG-UI consumer"),

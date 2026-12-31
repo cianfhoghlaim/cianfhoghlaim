@@ -22,7 +22,7 @@ def ocr_syllabus_source():
                     "board": "ocr",
                     "display_name_en": row.display_name_en,
                     "source_url": row.source_url,
-                    "baml_function": row.baml_function,
+                    "structured_function": row.structured_function,
                     "subnation_slug": "eng",
                     "language": "en",
                     "indexed_at": datetime.now(UTC).isoformat(),

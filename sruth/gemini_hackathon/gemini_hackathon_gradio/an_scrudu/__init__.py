@@ -4,7 +4,7 @@ Lifted from `sruth/spaces/an_scrudu/` and rewritten for the British
 Isles education theme. Modules:
 
   - app.py        — the Gradio app (build_app())
-  - extraction.py — BAML/Pydantic/regex extraction (3-tier fallback)
+  - extraction.py — Pydantic v2/Pydantic/regex extraction (3-tier fallback)
   - heatmap.py    — HTML heatmap renderer (5-stage palette gradient)
   - pclm_emitter.py — PCLM-XML + minimal-PDF emitter (lifted from
                     `gemini_hackathon_gradio._common.pclm_emitter`)

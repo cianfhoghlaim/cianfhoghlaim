@@ -36,7 +36,9 @@ const SYMBOL_GROUPS: ReadonlyArray<{
   { key: "dlt_sources", label: "@dlt.source", chipClass: "cf-chip cf-chip-accent font-mono" },
   { key: "dlt_resources", label: "@dlt.resource", chipClass: "cf-chip font-mono" },
   { key: "assets", label: "@asset", chipClass: "cf-chip cf-chip-gold font-mono" },
-  { key: "baml_defs", label: "BAML", chipClass: "cf-chip cf-layer-data font-mono" },
+  { key: "structured_models", label: "StructuredModel", chipClass: "cf-chip cf-layer-data font-mono" },
+  { key: "structured_extractors", label: "@structured_extractor", chipClass: "cf-chip cf-layer-model font-mono" },
+  { key: "schema_defs", label: "Schema", chipClass: "cf-chip cf-layer-data font-mono" },
   { key: "coco_flows", label: "CocoIndex", chipClass: "cf-chip cf-layer-model font-mono" },
 ];
 

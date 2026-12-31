@@ -84,7 +84,7 @@ change). The 6 namespaces:
 | **`core`** | 8 + omnibus | The dev environment (sync, install, test, format, typecheck, doctor, lint, clean, reset) + cross-cutting CI gates (lint:*, sync:*) |
 | **`openspec`** | 8 | Change management (list, list-specs, view, validate, validate-all, status, show, archive) |
 | **`devops`** | 13 + omnibus | IaC + 89 Docker stacks + Komodo/Pangolin/Locket/Infisical + deploy (health, plan, bootstrap, validate-stacks, secrets:*, locket:exec, stack, preflight:arm-oci, bring-up:smoke-test, deploy:full) |
-| **`data`** | 11 + omnibus | The lakehouse + BIEP + Dagster + baml_src + CocoIndex + motherduck + notebooks (up, down, setup, status, dagster:up, schema:*, biep:milestone, biep:gate, marimo:wasm:export, cocoindex:conformance) |
+| **`data`** | 11 + omnibus | The lakehouse + BIEP + Dagster + schemas_src + CocoIndex + motherduck + notebooks (up, down, setup, status, dagster:up, schema:*, biep:milestone, biep:gate, marimo:wasm:export, cocoindex:conformance) |
 | **`ml`** | 6 + omnibus + 3 templates | meaisinfhoghlaim (OCR/HTR/Alignment/Celtic) + 12-agent fleet + MODEL_REGISTRY (registry:list, registry:audit, litellm:regenerate, agents:smoke, agents:audit, agents:reproduce, + ocr:test / converter:test / agent:test templates) |
 | **`web`** | 6 + omnibus | web/apps (12 apps) + web/packages (3 shared) + web/hono-api + Turborepo (install, build, typecheck, lint, format, dev) |
 
@@ -112,7 +112,7 @@ The old bare/colon task names remain valid as aliases:
 - `iac:bootstrap` → `devops:bootstrap` · `iac:health` → `devops:health` · `iac:plan` → `devops:plan` · `iac-bootstrap` → `devops:bootstrap` (etc.)
 - `cic:stack-doctor` → `devops:validate-stacks` · `stack-doctor` → `devops:validate-stacks` · `stack-doctor:strict` → `devops:validate-stacks:strict`
 - `cic:ocr:registry-lint` → `ml:registry:audit` · `cic:meaisin:litellm-regenerate` → `ml:litellm:regenerate`
-- `baml:generate` → `data:schema:generate` · `baml:test` → `data:schema:validate`
+- `schema:generate` → `data:schema:generate` · `schema:validate` → `data:schema:validate`
 - `schema:generate` → `data:schema:generate` · `schema:validate` → `data:schema:validate`
 - `biep:v3:setup` → `data:setup` · `biep:v3:status` → `data:status` · `biep:v3:m<n>` → `data:biep:milestone -- <n>`
 - `agents:smoke` → `ml:agents:smoke` · `agents:audit` → `ml:agents:audit` · `agents:reproduce` → `ml:agents:reproduce`

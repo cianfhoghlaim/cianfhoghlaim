@@ -1,6 +1,6 @@
 # gemini_hackathon — The British Isles Education Platform
 
-> **Submission scope:** this demo runs on **97 in-scope PDFs** (5 NCCA policies + 5 NCCE artefacts + 87 English Leaving Cert syllabi + 1 sample). The full BIEP substrate (DLT + CocoIndex + BAML + Google ADK + Gemma 4 + Gemini 3.5 + A2UI + Gradio + Web SPA) is preserved. See [`docs/SUBMISSION_SCOPE.md`](docs/SUBMISSION_SCOPE.md) for the full scope and the 8 jurisdictions that are deferred for this submission.
+> **Submission scope:** this demo runs on **97 in-scope PDFs** (5 NCCA policies + 5 NCCE artefacts + 87 English Leaving Cert syllabi + 1 sample). The full BIEP substrate (DLT + CocoIndex + Pydantic v2 + HF Transformers + Google ADK + Gemma 4 + Gemini 3.5 + A2UI + Gradio + Web SPA) is preserved. See [`docs/SUBMISSION_SCOPE.md`](docs/SUBMISSION_SCOPE.md) for the full scope and the 8 jurisdictions that are deferred for this submission.
 
 > **Google All Things Agentic 2026 Hackathon submission.** Built with
 > **Gemini 3.5** (Vertex AI) + **Gemma 4 26B-A4B** (Unsloth Studio) +
@@ -37,12 +37,12 @@ how every official syllabus should be modelled. The 5 lifted PDFs:
 ### 1.1 The data flow (5 stages)
 
 ```
-NCCE PDF → DLT resource → CocoIndex App → BAML extraction → Dagster asset → Firestore + Gradio SVG
+NCCE PDF → DLT resource → CocoIndex App → Pydantic v2 + HF Transformers extraction → Dagster asset → Firestore + Gradio SVG
 ```
 
 1. **DLT** (`dlt_pipelines/uk_ncce_learning_graphs.py`) — emits 11 rows into `official_documents`
 2. **CocoIndex** (`cocoindex_flows/uk_ncce/learning_graphs_app.py`) — Docling converter that preserves the row × column grid via the new `_shared/_docling_grid_segmenter.py`
-3. **BAML** (`baml_extracts/learning_graph.baml`) — 8 classes + 9 functions; 6 per-subject extractors for Computer Science, Mathematics, English, Gaeilge, Chemistry, Geography
+3. **Pydantic v2 + HF Transformers** (`schemas_src/learning_graph.py`) — 8 classes + 9 functions; 6 per-subject extractors for Computer Science, Mathematics, English, Gaeilge, Chemistry, Geography
 4. **Dagster** (`orchestration/defs/3_model_lifecycle/uk_ncce_learning_graphs.py`) — 11 assets; sensor on `data/bi_ep/syllabi_raw/uk_ncce/`
 5. **Gradio + HF Space + React** (`gemini_hackathon_gradio/an_learning_graph/`, `hf_spaces/gemini_hackathon_learning_graphs/`, `web/src/routes/learning-graphs/`) — 4-tab studio: Render / Equivalencies / Generate from PDF / Pedagogy overlay
 
@@ -74,7 +74,7 @@ to disk + Cognee (Change C).
 | W2 | **5 NCCA policy PDFs** as committed data — the certificate source of truth |
 | W3 | `gemini_hackathon_gradio/` — the 5 editorial studios + shared library |
 | W4 | lift `sruth/tuath` non-mythology + `/dev/tuatha` subject wiring + deferred-tuatha openspec change |
-| W5 | Ireland K-12 BAML + DLT + CocoIndex (Primary + Secondary) |
+| W5 | Ireland K-12 Pydantic v2 + HF Transformers + DLT + CocoIndex (Primary + Secondary) |
 | W6 | leabharlann general sources + UoG archives (manifests only) |
 | W7 | **5 ADK 2 stage coordinators** + 5 reusable workflow pillars |
 | W8 | memory layer (`MarkdownMemoryService`) + `knowledge_graph/hybrid_search.py` |
@@ -158,15 +158,15 @@ gemini_hackathon/
 │   ├── agents/ + memory.py + observability.py + main.py
 │   ├── catalog/                            ← the Lake namespace adapter
 │   └── tests/
-├── baml_extracts/                          ← BAML contracts (existing + 2026-08-31 learning_graph.baml)
-├── baml_extracts_education/                ← W4+W5 — lifted from cianfhoghlaim
+├── schemas_src/                          ← Pydantic v2 + HF Transformers contracts (existing + 2026-08-31 learning_graph.py)
+├── schemas_src/extractors/                ← W4+W5 — lifted from cianfhoghlaim
 ├── cocoindex_flows/                        ← W5 + 2026-08-30 + 2026-08-31
 │   ├── _shared/                             ← shared_lifespan + _vector_target + _docling_grid_segmenter
 │   ├── ireland/                             ← per-stage embedding apps
 │   ├── pdf/                                 ← Phase 2b Docling converter
 │   ├── uk_ncce/                             ← 2026-08-31 NCCE learning graph App
 │   ├── equivalency/                         ← Phase 4a equivalency graph
-│   ├── education/                           ← W14 BAML extraction target
+│   ├── education/                           ← W14 Pydantic v2 + HF Transformers extraction target
 │   └── _factory/                            ← bi_jurisdiction + four_stage
 ├── dlt_pipelines/                           ← W5 + 2026-08-30 + 2026-08-31
 │   ├── ireland/                              ← 6 NCCA subject pipelines
@@ -182,7 +182,7 @@ gemini_hackathon/
 │   │   │   ├── ireland/                       ← NCCA + SEC + DES PDFs
 │   │   │   └── uk_ncce/                       ← 2026-08-31 (5 NCCE PDFs)
 │   │   ├── syllabi_md/                       ← Docling-converted Markdown
-│   │   └── extracted_syllabi.sqlite          ← the BAML extraction target
+│   │   └── extracted_syllabi.sqlite          ← the Pydantic v2 + HF Transformers extraction target
 │   ├── leabharlann/                         ← W6 — leabharlann corpus (manifests only)
 │   ├── equivalencies/, jurisdictions/, marking_schemes/, policies/, sources/, syllabi/
 ├── themes/                                  ← awarding-body palettes (NCCA, AQA, OCR, ...)
@@ -217,7 +217,7 @@ gemini_hackathon/
 
 ### 5.1 VLM + OCR ensemble
 
-The 4-path OCR/VLM ensemble (BAML + Docling + EasyOCR + Tesseract) with
+The 4-path OCR/VLM ensemble (Pydantic v2 + HF Transformers + Docling + EasyOCR + Tesseract) with
 RAGAS voting + MLflow observability. Scanned-PDF detector
 (`is_scanned_pdf()`) routes to the recommended backend via
 `select_ocr_backend()`. The 22 VLM + 6 classical OCR entries live in
@@ -232,7 +232,7 @@ RAGAS voting + MLflow observability. Scanned-PDF detector
 - `uk_ncce/learning_graphs_app.py` — 2026-08-31 NCCE learning graph App
 - `_factory/{bi_jurisdiction, four_stage}` — the 114-App 4-stage BI factory
 - `equivalency/equivalency_graph_app.py` — Phase 4a cross-jurisdiction graph
-- `education/lc6_extraction_app.py` — W14 BAML extractor target
+- `education/lc6_extraction_app.py` — W14 Pydantic v2 + HF Transformers extractor target
 
 ### 5.3 DLT pipelines
 
@@ -246,11 +246,11 @@ RAGAS voting + MLflow observability. Scanned-PDF detector
 
 `orchestration/defs/{1_ingestion, 2_materials, 3_model_lifecycle, 4_asset_generation, 5_agent_ops}`. The 2026-08-31 NCCE learning graph assets (11) + equivalency assets (48) + pedagogy overlay assets (6) + 1 sensor live under `3_model_lifecycle/`. Wired via `dg` CLI (Dagster 1.13+).
 
-### 5.5 BAML extraction
+### 5.5 Pydantic v2 + HF Transformers extraction
 
-- `baml_extracts/learning_graph.baml` (2026-08-31) — 8 classes + 9 functions for the structured learning graphs
-- `baml_extracts/extract_equivalency.baml` — topic-level + cell-level equivalencies (extended in 2026-08-31 Change B)
-- `baml_extracts_education/{celtic_curriculum, subjects/*}.baml` — per-subject BAML contracts with strand + BloomLevel metadata
+- `schemas_src/learning_graph.py` (2026-08-31) — 8 classes + 9 functions for the structured learning graphs
+- `schemas_src/extract_equivalency.py` — topic-level + cell-level equivalencies (extended in 2026-08-31 Change B)
+- `schemas_src/extractors/{celtic_curriculum, subjects/*}.py` — per-subject Pydantic v2 + HF Transformers contracts with strand + BloomLevel metadata
 
 ---
 
@@ -343,11 +343,11 @@ The canonical Google project management pattern: a single self-documenting
 (the 8-tick verify gate). Run `make help` for all 27 targets.
 
 ```bash
-# 1. Bootstrap (uv install + sync + .env + baml + verify)
+# 1. Bootstrap (uv install + sync + .env + structured + verify)
 make setup            # = ./scripts/dev.sh
 
-# 2. Generate BAML clients + run BAML tests
-make baml
+# 2. Generate Pydantic v2 + HF Transformers clients + run Pydantic v2 + HF Transformers tests
+make structured
 
 # 3. Boot the Python backend on :8000 (FastAPI + ADK 2)
 make backend
@@ -355,7 +355,7 @@ make backend
 # 4. Bring up the full lakehouse + observability stack (docker compose)
 make dev              # 6 services on :8080 + :3001 + :5050 + :5432 + :8181 + :9100
 
-# 5. Run the data plane (5 DLT pipelines → 8 CocoIndex Apps → 6 BAML extractions)
+# 5. Run the data plane (5 DLT pipelines → 8 CocoIndex Apps → 6 Pydantic v2 + HF Transformers extractions)
 make dlt-smoke-all    # writes ~31 OFFICIAL_DOC_COLUMNS rows to gemini_hackathon.duckdb
 make cocoindex-update # converts 13 PDFs to Markdown + 11 learning graphs
 
@@ -445,7 +445,7 @@ The dev demo runs against a 5-stack substrate on `bunchloch` (the M4 MacBook):
 |---|---|---|---|
 | **litellm** | 4000 | The unified OpenAI-compatible gateway (3-tier Google AI Studio Gemini → Vertex AI Gemini → Unsloth Studio Gemma 4 local GGUF routes) | `bonneagar/stacks/litellm/` (cianfhoghlaim monorepo) |
 | **langfuse** | 3001 | LLM observability — traces every `litellm` call into ClickHouse; the unified dashboard for cost + latency + prompt management | `bonneagar/stacks/langfuse/` |
-| **mlflow** | 5000 | Experiment tracking — the BAML extraction runs, the cross-jurisdiction equivalency sweeps, the Gemini-vs-Gemma4 harness | `bonneagar/stacks/mlflow/` |
+| **mlflow** | 5000 | Experiment tracking — the Pydantic v2 + HF Transformers extraction runs, the cross-jurisdiction equivalency sweeps, the Gemini-vs-Gemma4 harness | `bonneagar/stacks/mlflow/` |
 | **llama-swap** | 8080 | GGUF model swapper — 12 vision + text GGUFs (qwen3-vl-8b, gemma-4-26B-A4B, internvl3-8b, paddleocr-vl-1.6) for the Tier-2 Gemma 4 route | `bonneagar/stacks/llama-swap/` |
 | **unsloth** | 8888 | Unsloth Studio host process — the OpenAI-compatible API at `/v1/chat/completions` + Anthropic-compatible `/v1/messages`; long-running daemon on `127.0.0.1:8888` | `bonneagar/stacks/unsloth/` |
 
@@ -470,7 +470,7 @@ PDF on disk
   ↓
 [CocoIndex App]  (Docling grid segmenter + BAAI/bge-m3 embedder)
   ↓                                                                    ↘
-[BAML extract]   ExtractLearningGraphRow / ExtractCurriculumSyllabus   [OpenTelemetry OTLP]
+[Pydantic v2 + HF Transformers extract]   ExtractLearningGraphRow / ExtractCurriculumSyllabus   [OpenTelemetry OTLP]
   ↓                                                                          ↓
 [DuckLake table] cianfhoghlaim.uk_ncce.learning_graph_row              [logfire-otel collector]
                                                                               ↓
@@ -493,10 +493,10 @@ make verify                        # the 8-tick verify gate (every CI gate in on
 openspec validate <change-id> --strict
 make dlt-smoke-all                  # 9 jurisdictions (Ireland + England + NCCE + 6 Phase 2)
 dg list assets --module orchestration.defs   # ~80 assets (11 NCCE + 48 equivalency + 6 pedagogy + ...)
-uv run baml-cli test baml_extracts/learning_graph.baml  # the 10 BAML functions
+uv run schemas_src.cli test schemas_src/learning_graph.py  # the 10 Pydantic v2 + HF Transformers functions
 ```
 
-The CI workflow (`.github/workflows/ci.yml`) runs `make lint` + `make typecheck` + `make test` + `baml-cli test` on every push across the Python 3.11 + 3.12 matrix.
+The CI workflow (`.github/workflows/ci.yml`) runs `make lint` + `make typecheck` + `make test` + `schemas_src.cli test` on every push across the Python 3.11 + 3.12 matrix.
 
 ---
 

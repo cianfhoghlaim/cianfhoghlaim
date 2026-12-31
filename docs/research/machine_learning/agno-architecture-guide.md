@@ -1,6 +1,6 @@
 Multi-Agent System Architecture with Agno &
 
-BAML – Modular Teams Blueprint
+Pydantic v2 Structured Output – Modular Teams Blueprint
 
 Overview of the Architecture
 
@@ -8,7 +8,7 @@ This design introduces a  multi-agent AI system  organized into distinct domain-
 
 orchestrated by  Dagster  pipelines with  DLT  for data ingestion. The architecture leverages  Agno  – an
 
-open-source   framework   for   orchestrating   LLM   agents   –   in   combination   with  BAML   (Boundary   AI
+open-source   framework   for   orchestrating   LLM   agents   –   in   combination   with  Pydantic v2 Structured Output   (Boundary   AI
 
 Markup Language) to enforce structured prompt-response formats
 
@@ -38,7 +38,7 @@ Figure   1  below   illustrates   the   high-level   architecture.   Dagster   o
 
 indexes   it   (via   CocoIndex),   and   invokes   specialized   Agno   agents   that   produce   structured   outputs
 
-defined by BAML. All results and enriched data flow into a unified knowledge base (Cognee). This allows
+defined by Pydantic v2 Structured Output. All results and enriched data flow into a unified knowledge base (Cognee). This allows
 
 the teams to operate independently while contributing to a common semantic index and knowledge
 
@@ -50,7 +50,7 @@ team (code analysis, sentiment analysis, financial analytics). Each pipeline ing
 
 updates the DuckLake data lake (with DuckDB + Postgres), triggers CocoIndex for vector indexing, and runs
 
-Agno   LLM   agents   with   BAML   prompts   to   produce   structured   insights.   All   context   and   outputs   feed   into
+Agno   LLM   agents   with   Pydantic v2 Structured Output   prompts   to   produce   structured   insights.   All   context   and   outputs   feed   into
 
 Cognee’s unified knowledge base (PostgreSQL + Memgraph + LanceDB), enabling cross-domain query and
 
@@ -211,9 +211,9 @@ on the indexed data to dynamically fetch details
 
 •
 
-Structured Prompt & Output (BAML):  The agent’s prompt and response schema are defined
+Structured Prompt & Output (Pydantic v2 Structured Output):  The agent’s prompt and response schema are defined
 
-using BAML to ensure a consistent, parseable report format. In BAML, the task can be defined as
+using Pydantic v2 Structured Output to ensure a consistent, parseable report format. In Pydantic v2 Structured Output, the task can be defined as
 
 a function: input = repository content, output = structured report. For instance, we specify that the
 agent’s   output   should   be   a   JSON   with   fields   like   "summary" ,   "key_findings" ,   and
@@ -270,7 +270,7 @@ documented..."
 
 2
 
-– The above format is an example of a BAML-defined schema for repository analysis
+– The above format is an example of a Pydantic v2 Structured Output-defined schema for repository analysis
 
 27
 
@@ -294,7 +294,7 @@ findings
 
 .   For   simplicity,   a   single   agent   can   also   handle   both   tasks   in   one   prompt,   as
 
-illustrated above, since BAML ensures it returns all required sections
+illustrated above, since Pydantic v2 Structured Output ensures it returns all required sections
 
 26
 
@@ -500,7 +500,7 @@ positive   reception,   key   quotes...;   Topic   B:   community   is   negativ
 agent can do both – e.g., “Analyze the following social posts and produce a JSON with  topics
 and for each topic, the   sentiment   (Positive/Negative/Neutral) and a   summary   of opinions.”
 
-This prompt would be defined in BAML with an output schema specifying a list of topics with
+This prompt would be defined in Pydantic v2 Structured Output with an output schema specifying a list of topics with
 
 sentiment scores.  System Message & Prompt:  The agent is instructed as a  “sentiment analysis
 
@@ -508,7 +508,7 @@ expert AI that reads social and news content and evaluates the tone and opinions
 
 is   a   collection   of   recent   posts/articles   (fetched   via   CocoIndex’s   semantic   search   or   provided
 
-directly from the ingestion stage). Because of BAML, we enforce that the output contain specific
+directly from the ingestion stage). Because of Pydantic v2 Structured Output, we enforce that the output contain specific
 
 fields   –   for   example:
 top_positive_examples ,  top_negative_examples , and  notable_topics .
@@ -521,7 +521,7 @@ top_positive_examples ,  top_negative_examples , and  notable_topics .
 
 •
 
-BAML-Structured Output: Using BAML, we define the expected Sentiment Report format. For
+Pydantic v2 Structured Output-Structured Output: Using Pydantic v2 Structured Output, we define the expected Sentiment Report format. For
 
 instance, the agent could output:
 
@@ -552,7 +552,7 @@ instance, the agent could output:
 This structured result provides a quick view of public sentiment, with supporting details. The
 consistency of keys ( overall_sentiment ,  notable_topics , etc.) is guaranteed by the
 
-BAML schema, making it easy to store and query later
+Pydantic v2 Structured Output schema, making it easy to store and query later
 
 2
 
@@ -858,7 +858,7 @@ and “any notable events or news in the last 24h” – Cognee can return a bun
 (numbers, and maybe references to events) and vector-retrieved snippets (news headlines, social
 
 sentiment highlights). Armed with this, the LLM produces a structured Market Trends Report.
-Using BAML, we define sections such as  "market_overview" ,  "notable_events" ,
+Using Pydantic v2 Structured Output, we define sections such as  "market_overview" ,  "notable_events" ,
 "metrics_summary"  and  "outlook"  in the output. The agent then fills these in, citing data
 
 from the context (implicitly or explicitly). The output might look like: market_overview: “BTC and
@@ -909,7 +909,7 @@ with quantitative data (price, volume)
 
 34
 
-. BAML ensures the output has a fixed schema (so
+. Pydantic v2 Structured Output ensures the output has a fixed schema (so
 
 an alert can be automatically ingested by an alerting system or further pipeline).
 
@@ -1405,7 +1405,7 @@ agents (Repo
 
 Summarizer, Doc QA)
 
-with BAML schema
+with Pydantic v2 Structured Output schema
 
 25
 
@@ -1463,7 +1463,7 @@ agent (Sentiment
 
 (JSON)
 
-Analyzer) with BAML
+Analyzer) with Pydantic v2 Structured Output
 
 schema
 
@@ -1559,7 +1559,7 @@ news
 
 Detector, Q&A) with
 
-BAML
+Pydantic v2 Structured Output
 
 Market Trend
 
@@ -1603,7 +1603,7 @@ tables for metrics, Parquet)
 
 Each   team’s   configuration   includes   a  system   prompt   (role)  for   its   agents,   the  input   context  they
 
-consume (fed from the indexed data), the  output schema  enforced by BAML, and the  triggers  that
+consume (fed from the indexed data), the  output schema  enforced by Pydantic v2 Structured Output, and the  triggers  that
 
 initiate  the  pipeline  or  agent  runs.  By  encapsulating   these  in   Dagster  pipelines,   we   achieve   a   clear
 
@@ -1617,7 +1617,7 @@ Integration Summary
 
 In this modular blueprint,  Agno  provides the flexible agent orchestration needed for each analytical
 
-task, while BAML guarantees that each AI agent’s output is well-structured and reliably parsed
+task, while Pydantic v2 Structured Output guarantees that each AI agent’s output is well-structured and reliably parsed
 
 1
 
@@ -1693,7 +1693,7 @@ In   conclusion,   the   architecture   achieves   a  modular   yet   integrated
 
 contained pipeline with clear responsibilities and structured LLM interactions, and all teams contribute
 
-to a unified AI-driven data platform. The combination of structured prompt-response handling (BAML) with
+to a unified AI-driven data platform. The combination of structured prompt-response handling (Pydantic v2 Structured Output) with
 
 12
 
@@ -1711,7 +1711,7 @@ Sources:
 
 •
 
-Agno & BAML usage for structured LLM outputs
+Agno & Pydantic v2 Structured Output usage for structured LLM outputs
 
 1
 

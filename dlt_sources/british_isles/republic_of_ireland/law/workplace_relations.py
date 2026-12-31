@@ -67,7 +67,7 @@ def _crawl_wrc_decisions(max_pages: int = 300) -> Iterator[dict[str, Any]]:
     """Crawl the WRC published Adjudication Decisions database.
 
     Each decision page typically has a `case_ref` (e.g.
-    `ADJ-00012345-2024`) in the URL or as a heading. The BAML fn
+    `ADJ-00012345-2024`) in the URL or as a heading. The Pydantic v2 fn
     `b.ExtractWRCDecision` will extract the structured fields in L2.
     """
     for page in _crawl_source(

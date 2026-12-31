@@ -69,7 +69,7 @@
         "MANAGING_LEARNING_AND_SELF"
       ],
       "pitfall_observed": "Running LLMs or embeddings synchronously inside Antigravity hooks stalls tool loops and risks egressing stedding/ context.",
-      "corrective_pattern": "Keep hooks O(1) (<150 ms), fail-open, raw telemetry air-gapped in stedding/dev_telemetry/, and BAML synthesis pinned to Tier-3 local Gemma 4 (:8888).",
+      "corrective_pattern": "Keep hooks O(1) (<150 ms), fail-open, raw telemetry air-gapped in stedding/dev_telemetry/, and Pydantic structured synthesis pinned to Tier-3 local Gemma 4 (:8888).",
       "evidence_commit_sha": "dec-2026",
       "recorded_at": "2026-12-28T18:22:20.045236+00:00"
     },

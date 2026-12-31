@@ -25,7 +25,7 @@ def personal_injury_overview() -> str:
     4. Court proceedings (if settlement fails)
     5. Appeal (Circuit Court / High Court / Supreme Court)
 
-    Per the `ireland-primary-jc-dlt-baml` capability.
+    Per the `ireland-primary-jc-dlt-structured` capability.
     """
 
 

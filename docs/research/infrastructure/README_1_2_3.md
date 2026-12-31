@@ -15,15 +15,15 @@ The Irish education system presents a complex data landscape with three distinct
 
 | Document | Focus | Key Technologies |
 |----------|-------|------------------|
-| `data-architecture.md` | Knowledge graphs, ontologies, BAML schemas | FalkorDB, Cognee, Graphiti, CocoIndex |
+| `data-architecture.md` | Knowledge graphs, ontologies, Pydantic v2 schemas (`schemas_src/`) | FalkorDB, Cognee, Graphiti, CocoIndex |
 | `frontend-stack.md` | Edge-native UI, WebAssembly, visualizations | TanStack Start, Marimo, Cloudflare, Deck.gl |
-| `ai-ml-pipeline.md` | Document processing, model fine-tuning, RAG | Qwen2.5-VL, ColPali, Unsloth, BAML |
-| `subject-implementations.md` | Per-subject technical blueprints | BAML schemas, assessment logic |
+| `ai-ml-pipeline.md` | Document processing, model fine-tuning, RAG | Qwen2.5-VL, ColPali, Unsloth, Pydantic v2 + HF Transformers |
+| `subject-implementations.md` | Per-subject technical blueprints | Pydantic v2 schemas (`schemas_src/`), assessment logic |
 
 ## Key Architectural Decisions
 
 ### 1. Schema-First Design
-- BAML for type-safe LLM extraction
+- Pydantic v2 + HF Transformers for type-safe LLM extraction
 - Polymorphic schemas handling diverse content (prose, poetry, marking schemes)
 - Unified concept nodes with dual-language properties
 
@@ -45,7 +45,7 @@ The Irish education system presents a complex data landscape with three distinct
 ## Source Files Consolidated
 
 This category merges content from:
-- `BAML Schemas for Irish Education.md`
+- `Pydantic v2 Schemas for Irish Education.md`
 - `Building Bilingual EdTech Platform.md`
 - `Backend Strategy For Educational Tutoring System.md`
 - `Leaving Certificate Material App.md`
@@ -69,7 +69,7 @@ Subject (e.g., Mathematics)
 
 ### Technology Stack Summary
 ```
-Document Ingestion: ColPali → Qwen2.5-VL → Granite-Docling → BAML
+Document Ingestion: ColPali → Qwen2.5-VL → Granite-Docling → Pydantic v2 + HF Transformers
 Knowledge Base: FalkorDB + Qdrant (hybrid vector/graph)
 RAG Retrieval: BGE-M3 embeddings + ColPali visual retrieval
 Generation: Qwen2.5-Math-7B (fine-tuned via Unsloth)

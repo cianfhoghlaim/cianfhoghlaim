@@ -2,7 +2,7 @@
 
 > Canonical operational handbook for running **Google Antigravity (`agy`)**, **3-tier Gemini 4 (`Carbon` / `Neon` / `Hydrogen`)** orchestration, **Paseo (`agy acp`)**, **ADK Web Studio**, custom subagents, lifecycle hooks, `/run-workflow` multi-agent scripts, **Gemini Deep Research → Google Drive → Lakehouse** sync, and the 3-site Google AI ecosystem (`antigravity.google`, `deepmind.google`, `gemini.google.com`) across `cianfhoghlaim`.
 >
-> Navigation: [docs/README.md](README.md) · [Root README](../README.md) · Companion Handbooks: [ONBOARDING-AND-CHEATSHEET.md](ONBOARDING-AND-CHEATSHEET.md) · [MODELS-BAML-AND-OCR.md](MODELS-BAML-AND-OCR.md) · [DATA-LAKEHOUSE-AND-PIPELINES.md](DATA-LAKEHOUSE-AND-PIPELINES.md) · [CURRICULUM-AND-BIEP.md](CURRICULUM-AND-BIEP.md) · [INFRASTRUCTURE-AND-DEPLOYMENT.md](INFRASTRUCTURE-AND-DEPLOYMENT.md) · [SECURITY-SECRETS-AND-EDGE.md](SECURITY-SECRETS-AND-EDGE.md) · [HISTORY-AND-AUDITS.md](HISTORY-AND-AUDITS.md) · [examples/README.md](examples/README.md)
+> Navigation: [docs/README.md](README.md) · [Root README](../README.md) · Companion Handbooks: [ONBOARDING-AND-CHEATSHEET.md](ONBOARDING-AND-CHEATSHEET.md) · [MODELS-SCHEMAS-AND-OCR.md](MODELS-SCHEMAS-AND-OCR.md) · [DATA-LAKEHOUSE-AND-PIPELINES.md](DATA-LAKEHOUSE-AND-PIPELINES.md) · [CURRICULUM-AND-BIEP.md](CURRICULUM-AND-BIEP.md) · [INFRASTRUCTURE-AND-DEPLOYMENT.md](INFRASTRUCTURE-AND-DEPLOYMENT.md) · [SECURITY-SECRETS-AND-EDGE.md](SECURITY-SECRETS-AND-EDGE.md) · [HISTORY-AND-AUDITS.md](HISTORY-AND-AUDITS.md) · [examples/README.md](examples/README.md)
 
 ---
 
@@ -24,7 +24,7 @@
 
 ## 1. Runtime Surfaces, 3-Tier Cognitive Matrix & Hard Boundaries
 
-> **Operational Scope Note:** Ongoing AI agent & fleet operational playbooks live here (`ANTIGRAVITY-AND-ECOSYSTEM.md`), local hardware/BAML/OCR registries live in [`MODELS-BAML-AND-OCR.md`](MODELS-BAML-AND-OCR.md), host/control-plane bring-up & troubleshooting live in [`INFRASTRUCTURE-AND-DEPLOYMENT.md`](INFRASTRUCTURE-AND-DEPLOYMENT.md) and [`SECURITY-SECRETS-AND-EDGE.md`](SECURITY-SECRETS-AND-EDGE.md), and point-in-time historical reports live in [`HISTORY-AND-AUDITS.md`](HISTORY-AND-AUDITS.md).
+> **Operational Scope Note:** Ongoing AI agent & fleet operational playbooks live here (`ANTIGRAVITY-AND-ECOSYSTEM.md`), local hardware/Pydantic v2 + HF Transformers/OCR registries live in [`MODELS-SCHEMAS-AND-OCR.md`](MODELS-SCHEMAS-AND-OCR.md), host/control-plane bring-up & troubleshooting live in [`INFRASTRUCTURE-AND-DEPLOYMENT.md`](INFRASTRUCTURE-AND-DEPLOYMENT.md) and [`SECURITY-SECRETS-AND-EDGE.md`](SECURITY-SECRETS-AND-EDGE.md), and point-in-time historical reports live in [`HISTORY-AND-AUDITS.md`](HISTORY-AND-AUDITS.md).
 
 ### 1.1 Cognitive Tier Matrix & Credit Strategy
 
@@ -33,7 +33,7 @@ To maximize throughput, reasoning quality, and Google AI Ultra credit efficiency
 | Tier | `run_workflow` `model` | Registry / LiteLLM Key | Backing Model / Endpoint | Optimal Workload |
 | :--- | :--- | :--- | :--- | :--- |
 | **Tier 1A — Gemini 4 Carbon** | `pro` | `gemini-4-carbon-aistudio` (`GoogleAIUltraCarbon`) | `gemini-2.5-pro` via AI Studio (`GEMINI_STRONG_MODEL`) | System architecture, `/plan /grill-me`, `/boost`, `/teamwork` orchestrator & auditors, OpenSpec v2.3 epic/spec design, security/RBAC/legal reasoning (`sruth/cianchosaint`, `sruth/ciandlithe`), cross-package refactors (`packages/*`), final code review |
-| **Tier 1B — Gemini 4 Neon** | `flash` | `gemini-4-neon-aistudio` / `gemini-3.5-flash-aistudio` (`GoogleAIUltraNeon` / `Primary`) | `gemini-3.5-flash` via AI Studio (`GEMINI_PRIMARY_MODEL`) | Default coding workhorse, multimodal & Vision/OCR, TanStack Start + CopilotKit UI, BAML typed extraction, Dagster & DLT pipeline wiring, `/swarm` workers |
+| **Tier 1B — Gemini 4 Neon** | `flash` | `gemini-4-neon-aistudio` / `gemini-3.5-flash-aistudio` (`GoogleAIUltraNeon` / `Primary`) | `gemini-3.5-flash` via AI Studio (`GEMINI_PRIMARY_MODEL`) | Default coding workhorse, multimodal & Vision/OCR, TanStack Start + CopilotKit UI, Pydantic v2 + HF Transformers typed extraction, Dagster & DLT pipeline wiring, `/swarm` workers |
 | **Tier 1C — Gemini 4 Hydrogen** | `flash_lite` | `gemini-4-hydrogen-aistudio` / `gemini-3.5-flash-lite` (`AIStudioGemini35FlashLite`) | `gemini-3.5-flash-lite` via AI Studio | High-fan-out `/run-workflow` parallel sweeps, YAML/Compose/stack audits, Markdown link checks, inventory checks, fast classification |
 | **Tier 2 — Vertex AI Fallback** | — | `gemini-3.5-flash` (`VertexGemini35Flash`) | `GOOGLE_CLOUD_PROJECT` + ADC (EU region / `us-central1`, `bonneagar/stacks/gcp-gemini-vertex/`) | Automatic enterprise cloud fallback when Tier 1 AI Studio quotas saturate |
 | **Tier 3 — Local Unsloth Studio** | — | `gemma-4-26b-a4b` / `gemma-4-e4b` (`UnslothGemma4`) | `http://localhost:8888/v1` (Metal GPU: `unsloth/gemma-4-26B-A4B-it-GGUF:UD-Q4_K_XL` & `E4B`) | **Mandatory zero-egress** private vault processing (`./stedding/`), clearance-scoped `sruth/cianchosaint` internal agents, offline HTR/OCR, air-gapped development fallback |
@@ -84,9 +84,9 @@ flowchart TD
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Direct Chat** | Single-file edits, `mise` commands, quick `ccc:search` lookups | Seconds–mins | Active repo | Self + `mise run` | **Neon** (`flash`) |
 | **`/plan /grill-me`** | Underspecified `openspec/changes/` proposals, new `sruth/*` verticals, schema design | Minutes | Active repo (read-only until approved) | Interactive 1-question-at-a-time interview + `implementation_plan.md` | **Carbon** (`pro`) |
-| **Custom Subagents** (`.agents/agents/*.md`) | Focused specialist audits (`sruth-boundary-auditor`, `baml-schema-reviewer`, `benchmark-proxy-designer`) | Seconds–mins | `inherit`, `share`, or `branch` | Parent agent reviews structured report | Per-agent frontmatter |
+| **Custom Subagents** (`.agents/agents/*.md`) | Focused specialist audits (`sruth-boundary-auditor`, `structured-output-schema-reviewer`, `benchmark-proxy-designer`) | Seconds–mins | `inherit`, `share`, or `branch` | Parent agent reviews structured report | Per-agent frontmatter |
 | **`/boost`** | Hard bugs, DuckLake/LanceDB lock races, TanStack Start SSR/AG-UI desyncs, tricky refactors | Mins–hours | Isolated subagent contexts in current workspace | `DeepCoder`/`DeepInvestigator` + adversarial improvement rounds | **Carbon** (`pro`) |
-| **`/run-workflow`** | Deterministic fan-out across 5 `sruth/*` flows, 108 `bonneagar/` stacks, 110 skills, or `baml_src/` files | Mins | Ephemeral `inherit`/`branch`/`share` per agent | Strict JSON Schema `finish` per agent + aggregated summary | **Hydrogen** (`flash_lite`) or **Neon** |
+| **`/run-workflow`** | Deterministic fan-out across 5 `sruth/*` flows, 108 `bonneagar/` stacks, 110 skills, or `schemas_src/` files | Mins | Ephemeral `inherit`/`branch`/`share` per agent | Strict JSON Schema `finish` per agent + aggregated summary | **Hydrogen** (`flash_lite`) or **Neon** |
 | **`/swarm`** | Broad tasks splitting cleanly across independent packages (e.g., `web/packages/*` + `web/hono-api` + tests) | Mins–hours | Shared board + optional per-worker `share` copies | Dedicated `@verifier` worker + `@monitor` stall detector | **Neon** workers + **Carbon** `@verifier` |
 | **`/teamwork`** | Multi-milestone migrations, repository-scale refactors, and **benchmark-driven autonomous codebase optimization** | Hours–days | Dedicated `~/teamwork_projects/{PROJECT_NAME}` + exclusive file ownership | `Critic`, `Challenger`, `Auditor`, and `Success Auditor` gates | **Carbon** orchestrator + **Neon/Hydrogen** workers |
 | **`/goal`** | Overnight single-agent runs with explicit objective completion criteria (`mise run core:ci`) | Mins–hours | Active repo / worktree | Self-verifies exit criteria before stopping | **Carbon** / **Neon** |
@@ -115,7 +115,7 @@ Based on Google Antigravity's [Autonomous codebase optimization with Antigravity
    - **Auditor** verifies real command output against the chosen integrity mode (`development`, `demo`, or `benchmark`).
 
 ### 5-Step Recipe for Running `/teamwork` in `cianfhoghlaim`
-1. **Define the True Benchmark & Accuracy Floor first**: Use `@benchmark-proxy-designer` (`.agents/agents/benchmark-proxy-designer.md`) to lock down an authoritative, deterministic benchmark command and a non-negotiable correctness/accuracy floor (e.g., WER/CER, BAML schema pass rate, Recall@10, or `mise run core:ci`).
+1. **Define the True Benchmark & Accuracy Floor first**: Use `@benchmark-proxy-designer` (`.agents/agents/benchmark-proxy-designer.md`) to lock down an authoritative, deterministic benchmark command and a non-negotiable correctness/accuracy floor (e.g., WER/CER, Pydantic v2 + HF Transformers schema pass rate, Recall@10, or `mise run core:ci`).
 2. **Select Integrity Mode**: Use `benchmark` mode for performance optimization campaigns so the Auditor strictly rejects mocked timings, skipped tests, or dataset leakage.
 3. **Complete the Phase 1 Scoping Interview**: Provide `cianfhoghlaim`'s invariants explicitly (`sruth/*` isolation, 3-tier model routing, `USE_LOCAL_SCRAPES=true`, no `.env` hand-edits).
 4. **Monitor in `~/teamwork_projects/{PROJECT_NAME}`**: Let the team run autonomously through milestones; inspect the live subagent panel or CLI status bar.
@@ -139,7 +139,7 @@ Use **Hydrogen (`flash_lite`)** read-only `research` agents in parallel across t
 ```python
 PILLARS = [
     ("Pillar 1 — Infrastructure", "bonneagar/stacks/ and bonneagar/komodo/"),
-    ("Pillar 2 — Data & ML Core", "meaisinfhoghlaim/, dlt_sources/, baml_src/, cocoindex_flows/, orchestration/"),
+    ("Pillar 2 — Data & ML Core", "meaisinfhoghlaim/, dlt_sources/, schemas_src/, cocoindex_flows/, orchestration/"),
     ("Pillar 3 — Bounded Verticals", "sruth/cianchosaint, sruth/ciandlithe, sruth/ciancheiltis, sruth/tuatha, sruth/gemini_hackathon"),
     ("Pillar 4 — Agents & Web", "agents/, packages/, web/apps/cianfhoghlaim-nua/, web/hono-api/"),
 ]
@@ -212,7 +212,7 @@ phase("1. Carbon Architecture & Ownership Partitioning")
 workstreams = await agent(
     prompt=(
         "Inspect the target OpenSpec epic and partition the implementation into "
-        "disjoint workstreams. Assign 'flash' for Python/BAML/TypeScript feature code "
+        "disjoint workstreams. Assign 'flash' for Python/Pydantic v2 + HF Transformers/TypeScript feature code "
         "and 'flash_lite' for repetitive YAML/config/link sweeps. Every workstream's "
         "owned_paths MUST be strictly disjoint and MUST exclude shared root files "
         "(pyproject.toml, mise.toml, package.json)."
@@ -251,7 +251,7 @@ verdict = await agent(
         "All disjoint workers finished with:\n"
         f"{json.dumps(results, indent=2)}\n\n"
         "Run targeted checks (e.g. scripts/_antigravity_validate.py, pytest, "
-        "mise run core:lint:baml) and report final status."
+        "mise run schemas_src.cli check) and report final status."
     ),
     schema={"type": "string"},
     role="Carbon Verifier",
@@ -296,8 +296,8 @@ client = PaseoClient()                                  # http://127.0.0.1:6767
 status = client.daemon_status()
 if status.healthy:
     session = client.run_task(
-        "Validate baml_src/sruth/ciandlithe schemas.",
-        worktree="ciandlithe-baml-check",
+        "Validate schemas_src/sruth/ciandlithe schemas.",
+        worktree="ciandlithe-structured-check",
         role="default",
     )
     print(session.session_id, session.model)
@@ -305,14 +305,14 @@ if status.healthy:
 
 Merge verified worktree branches cleanly back on the coordinator host; never leave unmerged `.paseo/worktrees` branches drifting behind `main`.
 
-### 5.2 BAML & LiteLLM Runtime Tier Switching
+### 5.2 Pydantic v2 + HF Transformers & LiteLLM Runtime Tier Switching
 
-Runtime callers across `baml_src/clients.baml`, `bonneagar/stacks/litellm/config/config.yaml`, and `cianfhoghlaim.model_registry.MODEL_REGISTRY` switch tiers cleanly via environment variables without editing application code:
+Runtime callers across `packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py`, `bonneagar/stacks/litellm/config/config.yaml`, and `cianfhoghlaim.model_registry.MODEL_REGISTRY` switch tiers cleanly via environment variables without editing application code:
 
 1. **Profile Gate (`MODEL_PROFILE=ultra`):**
    - `MODEL_PROFILE=ultra` (default in `.env.example` and `MODEL_REGISTRY`) exposes the full Google AI Ultra + Vertex AI + Unsloth Gemma 4 chain (`hackathon` restricts to public demo routes; `dev` exposes comparison baselines).
 2. **Tier Mapping Variables (`GEMINI_CARBON_MODEL`, `GEMINI_NEON_MODEL`, `GEMINI_HYDROGEN_MODEL`):**
-   - In `baml_src/clients.baml` and `bonneagar/stacks/litellm/compose.yaml`, **Carbon** reads `GEMINI_STRONG_MODEL` (default `gemini-2.5-pro`, backing `gemini-4-carbon-aistudio`) and **Neon** reads `GEMINI_PRIMARY_MODEL` (default `gemini-3.5-flash`, backing `gemini-4-neon-aistudio`), while **Hydrogen** uses `gemini-3.5-flash-lite` (`AIStudioGemini35FlashLite`) and **Vertex** uses `GEMINI_MODEL` (`VertexGemini35Flash`).
+   - In `packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py` and `bonneagar/stacks/litellm/compose.yaml`, **Carbon** reads `GEMINI_STRONG_MODEL` (default `gemini-2.5-pro`, backing `gemini-4-carbon-aistudio`) and **Neon** reads `GEMINI_PRIMARY_MODEL` (default `gemini-3.5-flash`, backing `gemini-4-neon-aistudio`), while **Hydrogen** uses `gemini-3.5-flash-lite` (`AIStudioGemini35FlashLite`) and **Vertex** uses `GEMINI_MODEL` (`VertexGemini35Flash`).
    - When adopting explicit tier-override env vars in `.env` or per-process shells, export both the tier alias and the underlying runtime binding:
 
 ```bash
@@ -322,7 +322,7 @@ export GEMINI_CARBON_MODEL="${GEMINI_CARBON_MODEL:-gemini-4-carbon-aistudio}"
 export GEMINI_NEON_MODEL="${GEMINI_NEON_MODEL:-gemini-4-neon-aistudio}"
 export GEMINI_HYDROGEN_MODEL="${GEMINI_HYDROGEN_MODEL:-gemini-3.5-flash-lite}"
 
-# Map tier overrides onto live BAML / LiteLLM / Antigravity SDK runtime vars
+# Map tier overrides onto live Pydantic v2 + HF Transformers / LiteLLM / Antigravity SDK runtime vars
 export GEMINI_STRONG_MODEL="${GEMINI_STRONG_MODEL:-gemini-2.5-pro}"
 export GEMINI_PRIMARY_MODEL="${GEMINI_PRIMARY_MODEL:-gemini-3.5-flash}"
 export GEMINI_MODEL="${GEMINI_MODEL:-gemini-3.5-flash}"
@@ -338,10 +338,10 @@ export UNSLOTH_MODEL="unsloth/gemma-4-26B-A4B-it-GGUF:UD-Q4_K_XL"
    # Default execution routes to Tier 3 local Unsloth Gemma 4 (pass --cloud-first only for non-private public corpora)
    ANTIGRAVITY_MODEL="gemma-4-26b-a4b" uv run python sruth/ciandlithe/scripts/run_leabharlann_corpus_extract.py --dry-run
    ```
-4. **Verify Registry, BAML & LiteLLM Alignment:**
+4. **Verify Registry, Pydantic v2 + HF Transformers & LiteLLM Alignment:**
    ```bash
    mise run ml:registry:audit
-   mise run core:lint:baml
+   mise run schemas_src.cli check
    uv run python scripts/validate_litellm_config.py
    ```
 
@@ -356,13 +356,13 @@ Antigravity discovers workspace customizations automatically from `.agents/` and
 | **Root Rules** | [`../GEMINI.md`](../GEMINI.md), [`../AGENTS.md`](../AGENTS.md), `sruth/*/GEMINI.md` | Always-on workspace architecture & invariants (`< 24 KB` per file; aggregate budget `20,000` tokens) | `python3 scripts/_antigravity_validate.py` |
 | **Scoped Rules** | [`.agents/rules/sruth-boundaries.md`](../.agents/rules/sruth-boundaries.md) | Always-on or `model_decision` guardrails enforcing `sruth/*` isolation | `python3 scripts/_antigravity_validate.py` |
 | **Skills** | [`.agents/skills/`](../.agents/skills/) (110 skills) | Progressive-disclosure procedures loaded on demand (e.g., [`antigravity-workflows`](../.agents/skills/antigravity-workflows/SKILL.md), [`antigravity-sdk`](../.agents/skills/antigravity-sdk/SKILL.md), [`paseo`](../.agents/skills/paseo/SKILL.md), [`google-adk`](../.agents/skills/google-adk/SKILL.md)) | `mise run core:lint:skills` |
-| **Custom Subagents** | `.agents/agents/<name>.md` | `baml-schema-reviewer`, `benchmark-proxy-designer`, `data-pipeline-troubleshooter`, `deep-research-architect`, `infra-pangolin-verifier`, `sruth-boundary-auditor`, `web-ui-verifier` | `python3 scripts/_antigravity_validate.py` |
+| **Custom Subagents** | `.agents/agents/<name>.md` | `structured-output-schema-reviewer`, `benchmark-proxy-designer`, `data-pipeline-troubleshooter`, `deep-research-architect`, `infra-pangolin-verifier`, `sruth-boundary-auditor`, `web-ui-verifier` | `python3 scripts/_antigravity_validate.py` |
 | **Lifecycle Hooks** | [`.agents/hooks.json`](../.agents/hooks.json) + [`../scripts/hooks/antigravity_guard.py`](../scripts/hooks/antigravity_guard.py) | Deterministic `PreToolUse` guards (blocks `leabharlann/` writes, `.env` direct edits, `stedding/` cloud egress, retired configs, destructive `pulumi destroy`/`docker system prune`) | `python3 scripts/_antigravity_validate.py` + `uv run pytest tests/test_antigravity_guard.py -v` |
 | **MCP Config** | [`.gemini/mcp_config.template.json`](../.gemini/mcp_config.template.json) | Streamable HTTP (`/mcp`) & stdio MCP servers (`cognee`, `motherduck`, `crawl4ai` primary, `chrome`, `infisical`; `firecrawl` optional/legacy) | `mise run sync:mcp-config` + `mise run mcp:doctor` |
 
 ### Continuous Improvement with `/learn`
 
-Whenever you correct an agent twice or solve a tricky setup (e.g., a `mise` flag, a Dagster `dg` quirk, or a BAML codegen edge case), run `/learn`. Antigravity drafts a `learning_proposal.md` classifying the lesson as either a **Rule** (short invariant in `.agents/rules/`) or a **Skill** (multi-step procedure in `.agents/skills/`), preferring updates to existing files over duplicates, and writes only after your approval.
+Whenever you correct an agent twice or solve a tricky setup (e.g., a `mise` flag, a Dagster `dg` quirk, or a Pydantic v2 + HF Transformers codegen edge case), run `/learn`. Antigravity drafts a `learning_proposal.md` classifying the lesson as either a **Rule** (short invariant in `.agents/rules/`) or a **Skill** (multi-step procedure in `.agents/skills/`), preferring updates to existing files over duplicates, and writes only after your approval.
 
 ```bash
 # Full Antigravity customization & guardrail validation suite
@@ -468,7 +468,7 @@ uv run python3 scripts/deep_research/cli.py sync-gdrive --help
 | Site / Ecosystem | Primary Role | Associated Official Docs & Feeds | Primary `cianfhoghlaim` Surfaces |
 | :--- | :--- | :--- | :--- |
 | **[`antigravity.google`](#9-catalog-a-antigravitygoogle-platform-docs--engineering-blog)** | **Agentic Development & Multi-Agent Orchestration Platform** (App, CLI `agy`, IDE, IDE Extensions, Python SDK, Remote Agents, `/teamwork`, `/swarm`, `/run-workflow`, `/boost`, Hooks, Sidecars, MCP Apps) | `antigravity.google/docs/`, `antigravity.google/blog/`, `antigravity.google/llms.txt`, `antigravity.google/api/learning-index.json`, `antigravity.google/api/releases.json` | Root `GEMINI.md` / `AGENTS.md`, `.agents/{rules,skills,agents,hooks.json}`, `agents/antigravity_sdk/`, `bonneagar/stacks/paseo/` (`agy acp`), `scripts/_antigravity_validate.py` |
-| **[`deepmind.google`](#10-catalog-b-deepmindgoogle--google-ai-developer-docs)** | **Frontier Models, Open Weights, Generative Media, Science AI & Developer APIs** (Gemini 4 family, Decisions API, Interactions & Live APIs, Gemma 4, Veo, Imagen/Nano Banana, Genie 4, Lyria, AlphaFold, AlphaGenome, Google ADK, Vertex AI) | `deepmind.google/models/`, `ai.google.dev/gemini-api/docs/`, `aistudio.google.com/llms.txt`, `gemini-docs.dev/mcp`, `ai.google.dev/gemma/docs/`, `google.github.io/adk-docs/`, `cloud.google.com/vertex-ai/docs/` | `baml_src/clients.baml`, `packages/model-registry/`, `meaisinfhoghlaim/`, `agents/adk/`, `bonneagar/stacks/{adk-web,gcp-gemini-vertex,gcp-gemma-unsloth}/`, `sruth/tuatha`, `sruth/gemini_hackathon` |
+| **[`deepmind.google`](#10-catalog-b-deepmindgoogle--google-ai-developer-docs)** | **Frontier Models, Open Weights, Generative Media, Science AI & Developer APIs** (Gemini 4 family, Decisions API, Interactions & Live APIs, Gemma 4, Veo, Imagen/Nano Banana, Genie 4, Lyria, AlphaFold, AlphaGenome, Google ADK, Vertex AI) | `deepmind.google/models/`, `ai.google.dev/gemini-api/docs/`, `aistudio.google.com/llms.txt`, `gemini-docs.dev/mcp`, `ai.google.dev/gemma/docs/`, `google.github.io/adk-docs/`, `cloud.google.com/vertex-ai/docs/` | `packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py`, `packages/model-registry/`, `meaisinfhoghlaim/`, `agents/adk/`, `bonneagar/stacks/{adk-web,gcp-gemini-vertex,gcp-gemma-unsloth}/`, `sruth/tuatha`, `sruth/gemini_hackathon` |
 | **[`gemini.google.com`](#11-catalog-c-geminigooglecom--google-ai-ultra-workspace)** | **Consumer & Ultra Productivity Workspace** (Deep Research, Canvas, Gems, Gemini Live, Guided Learning, Audio Overviews, Google Workspace & NotebookLM integration, Google AI Pro / Ultra entitlements) | `gemini.google.com`, `support.google.com/gemini`, `one.google.com/about/google-ai-plans/`, `notebooklm.google.com` | Upstream curriculum & policy research (`gov.ie`, NCCA, NCCE), rapid pedagogy/UI prototyping in Canvas, custom Gems for non-CLI review, Google AI Ultra quota pool (`MODEL_PROFILE=ultra`) |
 
 ```mermaid
@@ -577,10 +577,10 @@ Always prefer official machine-readable Markdown mirrors (`.md`) and JSON indexe
 
 | Blog Post (`antigravity.google/blog/...`) | Core Innovation | Direct Application in `cianfhoghlaim` |
 | :--- | :--- | :--- |
-| **`autonomous-codebase-optimization-with-teamwork/`** (Dec 3, 2026) | Jointly discovers *what* to optimize and *how* to measure cheaply via dynamic fast proxies, re-validating against slow true benchmarks to defeat Goodhart's Law (2.69× DeepSeek-V4 TPU kernels, 55.1% Borg interruption drop, +5.0% DPC4 prefetcher) | Optimizing `meaisinfhoghlaim/` OCR/HTR/BAML throughput, `cocoindex_flows/` + DuckLake latency, and `sruth/tuatha` Rust/`wgpu` benchmarks |
+| **`autonomous-codebase-optimization-with-teamwork/`** (Dec 3, 2026) | Jointly discovers *what* to optimize and *how* to measure cheaply via dynamic fast proxies, re-validating against slow true benchmarks to defeat Goodhart's Law (2.69× DeepSeek-V4 TPU kernels, 55.1% Borg interruption drop, +5.0% DPC4 prefetcher) | Optimizing `meaisinfhoghlaim/` OCR/HTR/Pydantic v2 + HF Transformers throughput, `cocoindex_flows/` + DuckLake latency, and `sruth/tuatha` Rust/`wgpu` benchmarks |
 | **`teamwork-when-ai-becomes-a-research-partner/`** | Multi-day `/teamwork` collaboration with adversarial `Critic`/`Challenger`/`Auditor` verification gates | Multi-epic migrations (`epic-01`..`epic-10`) and formal curriculum/legal research synthesis |
 | **`gemini-4-carbon-in-google-antigravity/`**, **`gemini-4-neon-...`**, **`gemini-4-hydrogen-...`**, **`gemini-4-argon-...`** | Tiered Gemini 4 lineup: **Carbon** (deep architecture/reasoning), **Neon** (balanced multimodal/coding workhorse), **Hydrogen** (ultra-fast high-fan-out sweeps), **Argon** (extreme-scale scientific/systems optimization) | Directly mirrors `cianfhoghlaim`'s `.gemini/settings.json` `modelTierPolicy` |
-| **`introducing-custom-agents/`** & **`custom-agents-in-google-plugins/`** | Declarative `.agents/agents/*.md` subagents with scoped tools, models, and plugin packaging | Specialist `sruth-boundary-auditor`, `baml-schema-reviewer`, and `benchmark-proxy-designer` subagents |
+| **`introducing-custom-agents/`** & **`custom-agents-in-google-plugins/`** | Declarative `.agents/agents/*.md` subagents with scoped tools, models, and plugin packaging | Specialist `sruth-boundary-auditor`, `structured-output-schema-reviewer`, and `benchmark-proxy-designer` subagents |
 | **`mcp-apps-in-antigravity/`** & **`visualizing-with-the-help-of-antigravity/`** | Interactive UI panels rendered directly from MCP tools and generative UI widgets | Interactive DuckLake/BIEP explorers, Dagster asset dashboards, and live Marimo previews |
 | **`remote-control-for-antigravity/`** | Steering local workstation agents from web/mobile | Operating `bunchloch` agents alongside Paseo (`paseo.cianfhoghlaim.ie`) |
 | **`plugin-marketplace-in-antigravity/`** & **`plugin-ecosystem-momentum/`** | One-click official & partner plugins (Gemini API, Cloudflare, Chrome DevTools, Google Workspace, Science) | Extending workspace capabilities without hand-maintaining bespoke MCP glue |
@@ -595,7 +595,7 @@ Always prefer official machine-readable Markdown mirrors (`.md`) and JSON indexe
 
 | Model Family | Key Variants / IDs | Core Capabilities | `cianfhoghlaim` Integration |
 | :--- | :--- | :--- | :--- |
-| **Gemini 4 Family** | `gemini-4-carbon`, `gemini-4-neon`, `gemini-4-hydrogen`, `gemini-4-argon` | Native multimodal (text, code, images, audio, video, PDFs), 1M+ token shared context window, built-in thinking/reasoning, tool calling, structured outputs | **Tier 1** in `baml_src/clients.baml` (`Primary`) & `packages/model-registry/` (`MODEL_REGISTRY`) |
+| **Gemini 4 Family** | `gemini-4-carbon`, `gemini-4-neon`, `gemini-4-hydrogen`, `gemini-4-argon` | Native multimodal (text, code, images, audio, video, PDFs), 1M+ token shared context window, built-in thinking/reasoning, tool calling, structured outputs | **Tier 1** in `packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py` (`Primary`) & `packages/model-registry/` (`MODEL_REGISTRY`) |
 | **Gemini Decisions API** | `gemini-decision-2` | Ultra-fast, single-pass calibrated probability scoring across up to **1,000 closed-set / multiple-choice questions** over multimodal inputs | Leaving Cert & NCCE formative assessment grading, marking-scheme rubric scoring, RAGAS binary/ordinal faithfulness checks, and `sruth/cianchosaint` OSINT triage |
 | **Gemma 4 Open Models** | `gemma-4-31b-it`, `gemma-4-26b-a4b-it` (MoE: 26B total / 4B active), `gemma-4-e4b-it` (multimodal vision+audio+text) | Open-weight models built from Gemini research with native multi-step thinking; available both **locally** (Unsloth Studio GGUF/MLX) and **hosted** on the Gemini API | **Tier 3 Zero-Egress Local Primary** on `bunchloch` (`http://localhost:8888/v1`) for `stedding/` vaults, offline OCR/VQA, and `bonneagar/stacks/gcp-gemma-unsloth/` |
 | **EmbeddingGemma-2** | `google/embeddinggemma-2` | Matryoshka embeddings (`768`, `512`, `256`, `128` dims) with strong multilingual/Celtic retrieval quality | Canonical CocoIndex embedder (`CIANFHOGHLAIM_EMBED_MODEL=google/embeddinggemma-2`, `CIANFHOGHLAIM_EMBED_DIM=768`) |
@@ -618,14 +618,14 @@ Always prefer official machine-readable Markdown mirrors (`.md`) and JSON indexe
   - Context manifest: `https://aistudio.google.com/llms.txt` (append `.md` to any `ai.google.dev/gemini-api/docs/...` URL).
   - Live Docs MCP server: `https://gemini-docs.dev/mcp` (Streamable HTTP).
   - Canonical SDKs: `google-genai` (`from google import genai`) and `@google/genai` (TypeScript/Bun).
-  - Core primitives: **Interactions API** (`client.interactions.create` with stateful `previous_interaction_id`), **Live API** (`client.aio.live.connect` bidirectional WebSocket voice/video + `BidiGenerateContentSetup`), **Structured Outputs & JSON Schema** (`baml_src/`), **Context Caching & Batch API**, and **Grounding with Google Search & Code Execution**.
+  - Core primitives: **Interactions API** (`client.interactions.create` with stateful `previous_interaction_id`), **Live API** (`client.aio.live.connect` bidirectional WebSocket voice/video + `BidiGenerateContentSetup`), **Structured Outputs & JSON Schema** (`schemas_src/`), **Context Caching & Batch API**, and **Grounding with Google Search & Code Execution**.
   - Official Marketplace plugin: `antigravity-plugins-official/plugin/gemini-api`.
 - **Google Agent Development Kit (`google-adk` 2.16+ — `google.github.io/adk-docs/`):**
   - Deterministic `SequentialAgent`, `ParallelAgent`, and `LoopAgent` workflow graphs + dynamic LLM routing.
   - **A2A Protocol (`/.well-known/agent.json`)** across `agents/adk/` and `agents/agno/`.
   - **ADK Web Studio (`adk web` / `adk api_server`)** self-hosted at `bonneagar/stacks/adk-web/` (`:8020`, `https://adk.cianfhoghlaim.ie`).
 - **Vertex AI (`cloud.google.com/vertex-ai/docs/`):** Tier 2 Enterprise Cloud Fallback (`bonneagar/stacks/gcp-gemini-vertex/`) with EU data residency (`GOOGLE_CLOUD_PROJECT` + ADC) and Cloud Run + OTLP telemetry profiles.
-- **Gemma Developer Docs (`ai.google.dev/gemma/docs/`):** `UD-Q4_K_XL` Dynamic 4-bit quantization, Unsloth QLoRA fine-tuning ([`../.agents/skills/unsloth/SKILL.md`](../.agents/skills/unsloth/SKILL.md)), `gemma-4-e4b` vision/audio prompting, and Apple Silicon Metal (`bunchloch`) / GCP L4/A100 (`bonneagar/stacks/gcp-gemma-unsloth/`) serving (detailed in [`MODELS-BAML-AND-OCR.md`](MODELS-BAML-AND-OCR.md)).
+- **Gemma Developer Docs (`ai.google.dev/gemma/docs/`):** `UD-Q4_K_XL` Dynamic 4-bit quantization, Unsloth QLoRA fine-tuning ([`../.agents/skills/unsloth/SKILL.md`](../.agents/skills/unsloth/SKILL.md)), `gemma-4-e4b` vision/audio prompting, and Apple Silicon Metal (`bunchloch`) / GCP L4/A100 (`bonneagar/stacks/gcp-gemma-unsloth/`) serving (detailed in [`MODELS-SCHEMAS-AND-OCR.md`](MODELS-SCHEMAS-AND-OCR.md)).
 
 ---
 
@@ -655,7 +655,7 @@ Always prefer official machine-readable Markdown mirrors (`.md`) and JSON indexe
 
 ### 11.3 Recommended `cianfhoghlaim` Gem Blueprints & AI Ultra Entitlements
 
-1. **NCCA / British Isles Curriculum Comparator Gem**: Given two syllabus excerpts (Irish Leaving Cert vs. UK A-Level / Scottish Higher / Welsh WJEC), outputs a structured learning-outcome equivalency matrix ready for `baml_src/british_isles/`.
+1. **NCCA / British Isles Curriculum Comparator Gem**: Given two syllabus excerpts (Irish Leaving Cert vs. UK A-Level / Scottish Higher / Welsh WJEC), outputs a structured learning-outcome equivalency matrix ready for `schemas_src/british_isles/`.
 2. **Gaeilge & Celtic Vernacular Proofreader Gem**: Reviews bilingual EN/GA UI copy and exam rubrics for natural idiomatic Irish (Caighdeán Oifigiúil + dialect notes for Connacht/Munster/Ulster) before committing to `sruth/ciancheiltis` or `web/`.
 3. **OpenSpec RFC Critic Gem**: Stress-tests a rough feature idea on mobile/web for edge cases, `sruth/*` isolation violations, and cost implications before running `/plan /grill-me` in Antigravity.
 

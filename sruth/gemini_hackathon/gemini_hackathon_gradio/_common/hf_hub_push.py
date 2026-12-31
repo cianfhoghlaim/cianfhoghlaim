@@ -13,7 +13,7 @@ The dataset structure (per W14 certificate generation):
 
   certificates/<learner_id>/<certificate_id>.png   # the rendered certificate
   certificates/<learner_id>/<certificate_id>.pdf   # the PDF export
-  certificates/<learner_id>/<certificate_id>.json  # the BAML extraction record
+  certificates/<learner_id>/<certificate_id>.json  # the Pydantic v2 extraction record
   diagrams/<subject_slug>/<diagram_id>.png          # generated FIBO diagrams
   exit_cards/<learner_id>/<card_id>.png            # formative exit cards
 

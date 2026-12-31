@@ -5,7 +5,7 @@ TARGET_DIR="${STEDDING_DIR:-${REPO_ROOT}/stedding}/reference_examples"
 mkdir -p "${TARGET_DIR}"
 for pair in \
   "google_examples/adk-samples|https://github.com/google/adk-samples.git" \
-  "baml/ai-that-works|https://github.com/hellovai/ai-that-works.git" \
+  "structured-output/ai-that-works|https://github.com/hellovai/ai-that-works.git" \
   "cocoindex|https://github.com/cocoindex-io/cocoindex.git" \
   "copilotkit|https://github.com/CopilotKit/CopilotKit.git" \
   "marimo-examples|https://github.com/marimo-team/marimo.git" \

@@ -21,7 +21,7 @@ legal_notes: |
   Psynergy name, element, color, sprite description) from frames
   produced by the user's own ROM + save states via headless mGBA. The
   raw frames never enter the repository; only ≤480px thumbs and the
-  BAML-extracted description survive. The player must own a copy of
+  Pydantic v2-extracted description survive. The player must own a copy of
   the game; the source does not bundle any ROM.
 
 ingest:
@@ -33,7 +33,7 @@ ingest:
 
 extraction:
   flow: tuatha_gba_magic
-  baml_function: ExtractGbaMagic
+  extractor_function: ExtractGbaMagic
   vision_model: ${VISION_MODEL_GBA}    # routed via MODEL_REGISTRY ocr_vision:tier3_light
   thumbnail_max_px: 480
   bias_mode: color_heavy

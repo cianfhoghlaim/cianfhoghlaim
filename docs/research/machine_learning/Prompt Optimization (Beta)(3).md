@@ -1,6 +1,6 @@
 ---
 title: "Prompt Optimization (Beta)"
-source: "https://docs.boundaryml.com/guide/baml-advanced/prompt-optimization"
+source: "https://docs.pydantic.dev/latest/concepts/json_schema/"
 author:
   - "[[Boundary Documentation]]"
 published:
@@ -9,26 +9,26 @@ description:
 tags:
   - "clippings"
 ---
-Requires BAML version **0.215.0** or higher. Check your version with `baml-cli --version` and [upgrade](https://docs.boundaryml.com/guide/development/upgrade-baml-versions) if needed.
+Requires Pydantic v2 Structured Output version **0.215.0** or higher. Check your version with `schemas_src.cli --version` and [upgrade](https://docs.pydantic.dev/latest/concepts/json_schema/) if needed.
 
 You can run an automatic Prompt optimization procedure to improve your prompts. Prompt optimization uses the [GEPA (Genetic Pareto)](https://arxiv.org/abs/2507.19457) algorithm developed by the creators of [DSPy](https://dspy.ai/).
 
 ## Optimizing test accuracy
 
-To optimize a prompt, we have to indicate what makes the prompt better or worse. The simplest way to do this is to write [BAML Tests](https://docs.boundaryml.com/guide/baml-basics/testing-functions) that use asserts to define the expected value.
+To optimize a prompt, we have to indicate what makes the prompt better or worse. The simplest way to do this is to write [Pydantic v2 Structured Output Tests](https://docs.pydantic.dev/latest/concepts/json_schema/) that use asserts to define the expected value.
 
-To get started, [initialize a new project](https://docs.boundaryml.com/ref/baml-cli/init) or navigate to an existing BAML project.
+To get started, [initialize a new project](https://docs.pydantic.dev/latest/concepts/json_schema/) or navigate to an existing Pydantic v2 Structured Output project.
 
 We will use the following code an an example prompt to optimize:
 
 Notice that we have two tests, each with two asserts. The key getting good optimization results is to have lots of examples in the form of tests. Use inputs that are similar to those you would see in your app in production. This example only uses two because we don’t want to bloat the length of this guide.
 
-Let’s optimize the prompt’s ability to pass the tests. From your project’s root directory (usually the directory containing your `baml_src` folder), run `baml-cli optimize`:
+Let’s optimize the prompt’s ability to pass the tests. From your project’s root directory (usually the directory containing your `schemas_src` folder), run `schemas_src.cli optimize`:
 
 You will need an ANTHROPIC\_API\_KEY in your environment, because optimization uses Claude models by default.
 
 ```
-$pnpm exec baml-cli optimize --beta
+$pnpm exec schemas_src.cli optimize --beta
 ```
 
 The `--beta` flag is required because Prompt Optimization is still a beta feature. We will stabilize it after implementing more features and collecting feedback.
@@ -49,7 +49,7 @@ At any time during optimization, you can choose a candidate to overwrite your cu
 
 Test accuracy is the only thing we optimize by default, but you may want to optimize additional metrics. For instance, you might find that the default optimizer produces accurate results but uses too many input tokens to encode the instructions.
 
-The following optimization will consider inputs tokens more strongly than test accuracy, tending to produce much shorter prompts, and using BAML features that shorten the descriptions of schemas, such as removing descriptions and aliasing fields to abbreviations.
+The following optimization will consider inputs tokens more strongly than test accuracy, tending to produce much shorter prompts, and using Pydantic v2 Structured Output features that shorten the descriptions of schemas, such as removing descriptions and aliasing fields to abbreviations.
 
 There are 5 builtin measures:
 
@@ -67,20 +67,20 @@ In this example, we will use `check` instead of an `assert`, so we can give it a
 
 Prompt optimization makes several LLM calls in order to refine the prompt. You can control the cost and the time of optimization by limiting the number of trials in the search and the number of tests.
 
-Optimization runs generally start fresh from your own single prompt. However, you can resume a prior optimization run, adding more candidate prompts, using `--resume` followed by the name of some prior run. Prior runs are tracked in the optimization state directory, `.baml_optimize`.
+Optimization runs generally start fresh from your own single prompt. However, you can resume a prior optimization run, adding more candidate prompts, using `--resume` followed by the name of some prior run. Prior runs are tracked in the optimization state directory, `.structured_optimize`.
 
 ## Customizing the algorithm
 
-The GEPA optimization algorithm is implemented partially as BAML functions, allowing you to customize it. These functions are installed into your environment when you first run prompt optimization. If you want to edit them before optimization starts, you can create first, edit them, and then run optimization:
+The GEPA optimization algorithm is implemented partially as Pydantic v2 Structured Output functions, allowing you to customize it. These functions are installed into your environment when you first run prompt optimization. If you want to edit them before optimization starts, you can create first, edit them, and then run optimization:
 
-There are two safe ways to modify `gepa.baml`:
+There are two safe ways to modify `gepa.py`:
 
 1. Change the `client` field to use a model other than `openai/gpt-4`. For example, `anthropic/claude-opus-4-5`.
 2. Add text to the prompts for the functions named `ProposeImprovements`, `MergeVariants`, or `AnalyzeFailurePatterns`. These three functions constitute the LLM part of the GEPA algorithm.
 
-It is not safe to change the classes or to delete text in `gepa.baml` because the internal part of the implementation is not customizable, and it expects the types to be in their current shape.
+It is not safe to change the classes or to delete text in `gepa.py` because the internal part of the implementation is not customizable, and it expects the types to be in their current shape.
 
-`gepa.baml` is defined like this:
+`gepa.py` is defined like this:
 
 ```
 1/// Represents a class definition with its fields
@@ -111,7 +111,7 @@ It is not safe to change the classes or to delete text in `gepa.baml` because th
 26) -> ImprovedFunction {
 27    client ReflectionModel
 28    prompt ##"
-29        You are an expert at optimizing BAML functions. Your task is to improve
+29        You are an expert at optimizing Pydantic v2 Structured Output functions. Your task is to improve
 30        both the prompt and the schema annotations based on the optimization objectives.
 31
 32        ## Current Implementation
@@ -184,7 +184,7 @@ The Pareto frontier begins with only your original prompt, and the algorithm pro
 
 ### Types
 
-Optimization will modify your types’ descriptions and aliases, but it will not make other changes, such as renaming or adding fields. Modifying your types would require you to modify any application code that uses your generated BAML functions.
+Optimization will modify your types’ descriptions and aliases, but it will not make other changes, such as renaming or adding fields. Modifying your types would require you to modify any application code that uses your generated Pydantic v2 Structured Output functions.
 
 ### Template strings
 
@@ -194,7 +194,7 @@ For the purpose of optimization, all failures are treated equally. If a model is
 
 ### Compound optimization
 
-DSPy can optimize multiple prompts at once, when those prompts are part of a larger workflow with workflow-level example input-output pairs. BAML does not officially support workflows yet, so our optimizations are limited to single prompts (single BAML functions).
+DSPy can optimize multiple prompts at once, when those prompts are part of a larger workflow with workflow-level example input-output pairs. Pydantic v2 Structured Output does not officially support workflows yet, so our optimizations are limited to single prompts (single Pydantic v2 Structured Output functions).
 
 ## Future features
 

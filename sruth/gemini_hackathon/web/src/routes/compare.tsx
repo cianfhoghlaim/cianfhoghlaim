@@ -9,7 +9,7 @@ function ComparePage() {
           Gemini vs Gemma 4 — Live comparison
         </h1>
         <p className="mt-2 text-sm text-[var(--color-secondary)]/70">
-          Every extraction is run under the same BAML function, scored by the same
+          Every extraction is run under the same Pydantic v2 function, scored by the same
           RAGAS-fidelity rubric, and persisted to DuckDB. This page reads the same
           DuckDB file in your browser via <code>@duckdb/duckdb-wasm</code> — same
           SQL dialect as the server-side DuckDB.

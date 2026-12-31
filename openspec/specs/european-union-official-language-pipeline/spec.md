@@ -1,7 +1,7 @@
 # european-union-official-language-pipeline Specification
 
 ## Purpose
-The European Union official-language pipeline surface covers the 24 EU official languages (BG, CS, DA, DE, EL, EN, ES, ET, FI, FR, GA, HR, HU, IT, LT, LV, MT, NL, PL, PT, RO, SK, SL, SV) across the Cianfhoghlaim monorepo. It defines 9 invariants: the canonical european_union/ directory path, the per-language source routing, the 8 EU institutional data sources (EUR-Lex, CEDEFOP, ECDC, EMA, Eurostat, Eurydice, Commission press, Council), the cross-language translation layer, the per-language BAML extraction templates, the cognitive layer rules for EU policy + law + medicine, the marimo notebook convention, the data-sharing zero-copy policy (per the MotherDuck Dives convention), and the multi-jurisdiction link prediction across EU member states.
+The European Union official-language pipeline surface covers the 24 EU official languages (BG, CS, DA, DE, EL, EN, ES, ET, FI, FR, GA, HR, HU, IT, LT, LV, MT, NL, PL, PT, RO, SK, SL, SV) across the Cianfhoghlaim monorepo. It defines 9 invariants: the canonical european_union/ directory path, the per-language source routing, the 8 EU institutional data sources (EUR-Lex, CEDEFOP, ECDC, EMA, Eurostat, Eurydice, Commission press, Council), the cross-language translation layer, the per-language Pydantic v2 Structured Output extraction templates, the cognitive layer rules for EU policy + law + medicine, the marimo notebook convention, the data-sharing zero-copy policy (per the MotherDuck Dives convention), and the multi-jurisdiction link prediction across EU member states.
 
 ## Requirements
 ### Requirement: 24 EU official languages
@@ -118,25 +118,25 @@ press / document release streams.
 
 ### Requirement: Multilingual EU document extraction
 
-The system MUST provide a BAML extraction function
+The system MUST provide a Pydantic v2 Structured Output extraction function
 `ExtractEUDocument(language: EULanguage, text: string) -> EUDocument`
-at `baml/european_union/_shared/eu_document.baml` that
+at `structured-output/european_union/_shared/eu_document.py` that
 extracts the canonical multilingual-document class from any EU
 institutional source.
 
-#### Scenario: A EUR-Lex regulation is BAML-extracted in 8 languages
+#### Scenario: A EUR-Lex regulation is Pydantic v2 Structured Output-extracted in 8 languages
 
 - **WHEN** the EUR-Lex regulations DLT source yields 8 rows for a
   given `celex_id`
-- **THEN** the L2 BAML extraction asset MUST call
+- **THEN** the L2 Pydantic v2 Structured Output extraction asset MUST call
   `b.ExtractEUDocument(language=<each>, text=<each>)`
 - **AND** each resulting `EUDocument` MUST carry the
   `language`, `title`, `summary`, `publication_date`, and
   `official_status` fields
 
-### Requirement: Bilingual English + Irish BAML extraction
+### Requirement: Bilingual English + Irish Pydantic v2 Structured Output extraction
 
-The system MUST provide a bilingual `BilingualTextEnGa` BAML class
+The system MUST provide a bilingual `BilingualTextEnGa` Pydantic v2 Structured Output class
 that captures EU institutional documents in both English and Irish
 (Gaeilge) for later alignment with the British Isles Ireland +
 Northern Ireland corpus.

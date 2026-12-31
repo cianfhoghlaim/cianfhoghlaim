@@ -24,9 +24,9 @@ UK sources with caching fallback.
 
 - **WHEN** a developer reads the `cianfhoghlaim-pipeline` spec
 - **THEN** the spec references the 7 cianfhoghlaim-* openspec specs
-  (cianfhoghlaim-pipeline, cianfhoghlaim-leabharlann, cianfhoghlaim-baml-schemas,
+  (cianfhoghlaim-pipeline, cianfhoghlaim-leabharlann, cianfhoghlaim-structured-schemas,
   cianfhoghlaim-cognify-knowledge-graph, cianfhoghlaim-semantic-search,
-  cianfhoghlaim-marimo-dashboards, ireland-primary-jc-dlt-baml) AND
+  cianfhoghlaim-marimo-dashboards, ireland-primary-jc-dlt-structured-schemas) AND
   the 3 meaisinfhoghlaim-* specs (meaisinfhoghlaim-platform,
   meaisinfhoghlaim-agent-frameworks, meaisinfhoghlaim-ocr-htr) AND
   the 1 tuatha-platform spec AND the 3 croilar-* specs
@@ -101,7 +101,7 @@ The system SHALL support Google ADK and Agno education agents with LiteLLM routi
 - **THEN** curriculum-aware response is generated using LanceDB semantic search
 
 #### Scenario: Assessment Help
-- **GIVEN** exam question extracted via BAML
+- **GIVEN** exam question extracted via Pydantic v2 Structured Output
 - **WHEN** agent analyzes the question
 - **THEN** marking scheme guidance and prerequisite mapping are provided
 
@@ -705,9 +705,9 @@ helper for backwards compatibility with
 
 ### Requirement: ExtractCircularMeta Pydantic mirror
 
-The canonical BAML function `ExtractCircularMeta` (in `cianfhoghlaim/baml_src/circular_extraction.baml`) MUST have a Pydantic v2 mirror in `spaces/an_scrudu/extraction.py`. The Pydantic classes (`PCircularReference`, `PTopicDistribution`, `PMarkingSchemeSummary`, `PCircularExtraction`) MUST mirror the BAML class shapes exactly, and `_validate_and_coerce` MUST validate the LLM response against the Pydantic schema before falling back to the flat legacy schema.
+The canonical Pydantic v2 Structured Output function `ExtractCircularMeta` (in `cianfhoghlaim/schemas_src/circular_extraction.py`) MUST have a Pydantic v2 mirror in `spaces/an_scrudu/extraction.py`. The Pydantic classes (`PCircularReference`, `PTopicDistribution`, `PMarkingSchemeSummary`, `PCircularExtraction`) MUST mirror the Pydantic v2 Structured Output class shapes exactly, and `_validate_and_coerce` MUST validate the LLM response against the Pydantic schema before falling back to the flat legacy schema.
 
-#### Scenario: LLM returns the nested BAML shape
+#### Scenario: LLM returns the nested Pydantic v2 Structured Output shape
 
 - **WHEN** the LiteLLM gateway returns a JSON object with `{circular: {...}, scheme: {topics: [...]}}`
 - **THEN** `_validate_and_coerce` validates it against `PCircularExtraction`
@@ -722,14 +722,14 @@ The canonical BAML function `ExtractCircularMeta` (in `cianfhoghlaim/baml_src/ci
 
 ### Requirement: oideachais Mission Control Space
 
-The oideachais quadrant MUST provide a Mission Control HuggingFace Space at `spaces/cianfhoghlaim_mission_control/` that surfaces the 5 educational stages (Aistear / Primary / JC / SC / Tertiary) as marimo notebooks over the canonical MotherDuck lakehouse. The Space MUST be wired to the canonical BAML extraction + Cognee cognify + MotherDuck Dive buttons per stage.
+The oideachais quadrant MUST provide a Mission Control HuggingFace Space at `spaces/cianfhoghlaim_mission_control/` that surfaces the 5 educational stages (Aistear / Primary / JC / SC / Tertiary) as marimo notebooks over the canonical MotherDuck lakehouse. The Space MUST be wired to the canonical Pydantic v2 Structured Output extraction + Cognee cognify + MotherDuck Dive buttons per stage.
 
 #### Scenario: User opens the Mission Control
 
 - **WHEN** a user navigates to the cianfhoghlaim_mission_control Space
 - **THEN** they see 5 tabs (one per educational stage)
 - **AND** each tab shows a marimo notebook backed by MotherDuck
-- **AND** each tab has a Cognee cognify button + a BAML extraction button + a MotherDuck Dive button
+- **AND** each tab has a Cognee cognify button + a Pydantic v2 Structured Output extraction button + a MotherDuck Dive button
 
 ### Requirement: Round 11 Phase 1 — Confirmed-Dead Code Removed (2026-06-25)
 
@@ -895,7 +895,7 @@ The canonical surfaces after this change:
 
 #### Scenario: A developer adds a new study asset generation asset
 
-- **WHEN** any caller needs to add a new BAML-driven image generation asset (fibo_configs_built, study_assets_rendered, study_assets_published)
+- **WHEN** any caller needs to add a new Pydantic v2 Structured Output-driven image generation asset (fibo_configs_built, study_assets_rendered, study_assets_published)
 - **THEN** they MUST add a new `@asset` function to `cianfhoghlaim/dagster_defs/assets/asset_generation.py`
 - **AND** register it in the `asset_generation_assets` list at the bottom of the file
 - **AND** NOT add it to the deleted `cianfhoghlaim/dagster_assets/asset_generation.py`
@@ -1232,7 +1232,7 @@ The system SHALL store Ireland early-childhood, primary, junior-cycle, senior-cy
 - **WHEN** Dagster materialises an Ireland syllabus asset
 - **THEN** the asset key is `ireland_education_leaving_cert_syllabus_english` (snake_case of `ireland.education.leaving_cert_syllabus.english`)
 - **AND** the source module is `cianfhoghlaim.sources.nations.ie.education.leaving_cert.english`
-- **AND** the BAML function is `cianfhoghlaim.core.baml.curriculum.ExtractLeavingCertSyllabus`
+- **AND** the Pydantic v2 Structured Output function is `cianfhoghlaim.core.py.curriculum.ExtractLeavingCertSyllabus`
 - **AND** the CocoIndex embedding flow is `cianfhoghlaim.core.cocoindex.ocr_aware_flow`
 
 ### Requirement: Leabharlann Asset Location (v4)
@@ -1249,7 +1249,7 @@ The system SHALL store leabharlann (personal archive) assets under `cianfhoghlai
 
 ### Requirement: 16 Core Stack Packages (v4)
 
-The system SHALL organise stack concerns under 16 `cianfhoghlaim/core/` packages: `dlt`, `duckdb`, `ducklake`, `lancedb`, `motherduck`, `cocoindex`, `baml`, `marimo`, `browser`, `cognee`, `obs`, `rag`, `search`, `curriculum`, `config`, `memory`.
+The system SHALL organise stack concerns under 16 `cianfhoghlaim/core/` packages: `dlt`, `duckdb`, `ducklake`, `lancedb`, `motherduck`, `cocoindex`, `structured-output`, `marimo`, `browser`, `cognee`, `obs`, `rag`, `search`, `curriculum`, `config`, `memory`.
 
 #### Scenario: Cross-package import
 
@@ -1319,17 +1319,17 @@ be used after this change lands.
 Every L2 `CelticMaterialsComponent` SHALL emit a partition-aware
 `@asset_check` with the same `partitions_def` as the parent asset.
 
-#### Scenario: BAML fidelity check fires on a single partition
+#### Scenario: Pydantic v2 Structured Output fidelity check fires on a single partition
 
-- **GIVEN** the `2_materials/baml_extraction/leaving_cert_math` asset is partitioned by `(cycle, language, subject)`
+- **GIVEN** the `2_materials/structured_extraction/leaving_cert_math` asset is partitioned by `(cycle, language, subject)`
 - **WHEN** the partition `(2026, en, mathematics)` is materialised
-- **THEN** `2_materials/baml_extraction/leaving_cert_math_baml_fidelity_check(context, ducklake)` evaluates ONLY that partition
-- **AND** the `AssetCheckResult.passed` flag is True if the BAML extraction recovered at least 95% of expected learning outcomes
+- **THEN** `2_materials/structured_extraction/leaving_cert_math_structured_fidelity_check(context, ducklake)` evaluates ONLY that partition
+- **AND** the `AssetCheckResult.passed` flag is True if the Pydantic v2 Structured Output extraction recovered at least 95% of expected learning outcomes
 
 #### Scenario: A failing partition blocks the parent asset
 
-- **GIVEN** the `2_materials/baml_extraction/leaving_cert_math` asset has a partition-aware `@asset_check`
-- **WHEN** the `baml_fidelity_check` returns `passed=False` for the partition `(2026, en, mathematics)`
+- **GIVEN** the `2_materials/structured_extraction/leaving_cert_math` asset has a partition-aware `@asset_check`
+- **WHEN** the `structured_fidelity_check` returns `passed=False` for the partition `(2026, en, mathematics)`
 - **THEN** Dagster marks the parent asset as `failed` for that partition
 - **AND** downstream assets in L3 / L4 that depend on that partition are blocked via `AutomationCondition.all_deps_blocked()`
 
@@ -1504,7 +1504,7 @@ load (lines 99-108) and constructs the shared
 
 The dlt observability helper at
 `dlt_sources/common/observability.py` reads these via the embedded
-MLflow tracking URI; downstream BAML extractions + LanceDB
+MLflow tracking URI; downstream Pydantic v2 Structured Output extractions + LanceDB
 vector embeddings read them via the CocoIndex lifespan.
 
 #### Scenario: an operator swaps the embedder for an OCR-HTR experiment
@@ -1593,7 +1593,7 @@ the canonical way to enumerate the 1963 DLT sources (920 `@dlt.source`
 | DuckLake Client | `cianfhoghlaim/core/storage/clients/ducklake.py` | Postgres catalog + Garage S3 connection |
 | LanceDB Cloud | `cianfhoghlaim/core/storage/clients/lancedb_cloud.py` | Local/Cloud/Iceberg vector store modes |
 | Embedding Service | `cianfhoghlaim/embeddings/service.py` | Multi-provider batch embedding |
-| BAML Schemas | `baml_src/` | Type-safe LLM extraction schemas |
+| Pydantic v2 Structured Output Schemas | `schemas_src/` | Type-safe LLM extraction schemas |
 | OCR Models | `meaisínfhoghlaim/ocr/` | Multi-model comparison (Docling, PaddleOCR, ColPali) |
 | ML Training | `cianfhoghlaim/training/` | LLM, HTR, TTS training as Dagster assets |
 | Agents | `meaisínfhoghlaim/agents/` | Root Agent + 6 domain agents |
@@ -1660,19 +1660,19 @@ Firecrawl/LocalScrape → DLT Pipeline → DuckLake (Parquet + Postgres catalog)
 
 The system SHALL expose a single `pyproject.toml` at `cianfhoghlaim/pyproject.toml` declaring the wheel packages, runtime dependencies, optional-dependency groups, and CLI entry-points for the consolidated `cianfhoghlaim` Python package.
 
-The wheel package list SHALL contain exactly the 18 directories that have an `__init__.py` on disk: `agents`, `assets`, `baml`, `browser`, `cocoindex`, `cognify`, `dagster`, `dlt`, `embeddings`, `geospatial`, `leabharlann`, `meaisinfhoghlaim`, `notebooks`, `observability`, `ocr`, `pipelines`, `sources`, `storage`, plus the nested `libraries/codeolas` sub-package.
+The wheel package list SHALL contain exactly the 18 directories that have an `__init__.py` on disk: `agents`, `assets`, `structured-output`, `browser`, `cocoindex`, `cognify`, `dagster`, `dlt`, `embeddings`, `geospatial`, `leabharlann`, `meaisinfhoghlaim`, `notebooks`, `observability`, `ocr`, `pipelines`, `sources`, `storage`, plus the nested `libraries/codeolas` sub-package.
 
 The system SHALL NOT have any `_quadrant_pyproject.toml` file at the `cianfhoghlaim/` package root. The legacy `_cianfhoghlaim_pyproject.toml`, `_meaisinfhoghlaim_pyproject.toml`, `_tuatha_pyproject.toml` files SHALL be removed.
 
 ##### Scenario: All declared wheel packages resolve to directories with `__init__.py`
 
-- **WHEN** `uv sync && uv run python -c "import cianfhoghlaim.agents, cianfhoghlaim.baml, cianfhoghlaim.cocoindex, cianfhoghlaim.dagster, cianfhoghlaim.dlt, cianfhoghlaim.meaisinfhoghlaim, cianfhoghlaim.observability, cianfhoghlaim.ocr, cianfhoghlaim.notebooks, cianfhoghlaim.geospatial, cianfhoghlaim.storage, cianfhoghlaim.leabharlann"` runs
+- **WHEN** `uv sync && uv run python -c "import cianfhoghlaim.agents, cianfhoghlaim.py, cianfhoghlaim.cocoindex, cianfhoghlaim.dagster, cianfhoghlaim.dlt, cianfhoghlaim.meaisinfhoghlaim, cianfhoghlaim.observability, cianfhoghlaim.ocr, cianfhoghlaim.notebooks, cianfhoghlaim.geospatial, cianfhoghlaim.storage, cianfhoghlaim.leabharlann"` runs
 - **THEN** no `ModuleNotFoundError` is raised
 - **AND** all 12 declared wheel packages import cleanly
 
 ##### Scenario: All `[project.scripts]` entry-points resolve to real modules
 
-- **WHEN** `uv run cianfhoghlaim --help`, `uv run cianfhoghlaim-ocr --help`, `uv run cianfhoghlaim-baml --help`, `uv run cianfhoghlaim-marimo --help`, `uv run cianfhoghlaim-stack-doctor --help`, `uv run cianfhoghlaim-dagster --help`, `uv run cianfhoghlaim-dlt --help`, `uv run cianfhoghlaim-cocoindex --help` run
+- **WHEN** `uv run cianfhoghlaim --help`, `uv run cianfhoghlaim-ocr --help`, `uv run cianfhoghlaim-structured-output --help`, `uv run cianfhoghlaim-marimo --help`, `uv run cianfhoghlaim-stack-doctor --help`, `uv run cianfhoghlaim-dagster --help`, `uv run cianfhoghlaim-dlt --help`, `uv run cianfhoghlaim-cocoindex --help` run
 - **THEN** each command's `--help` is printed without `ModuleNotFoundError`
 
 ##### Scenario: No stale `_quadrant_pyproject.toml` files exist

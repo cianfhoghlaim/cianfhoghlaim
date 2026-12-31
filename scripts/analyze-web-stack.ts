@@ -5,7 +5,7 @@
 //   - tanstack routes
 //   - convex functions
 //   - cloudflare resources (wrangler.toml)
-//   - baml schemas (baml_src/*.baml)
+//   - structured schemas (schemas_src/*.py)
 //   - marimo notebooks (notebooks/*.py)
 //
 // Writes aggregate JSON to stdout (or a file with --out).
@@ -35,7 +35,7 @@ type AnalyzerKind =
   | "tanstack_routes"
   | "convex_functions"
   | "cloudflare"
-  | "baml"
+  | "structured"
   | "marimo";
 
 const ALL_PROJECTS = ["tuatha", "oideachais", "croilar", "meaisinfhoghlaim"] as const;
@@ -68,16 +68,16 @@ const WRANGLER_CONFIGS: Record<Project, string[]> = {
   meaisinfhoghlaim: [],
 };
 
-const BAML_ROOTS: Record<Project, string[]> = {
-  tuatha: ["tuatha/crypteolas/baml_src"],
-  oideachais: ["oideachais/baml_src"],
+const SCHEMA_ROOTS: Record<Project, string[]> = {
+  tuatha: ["tuatha/crypteolas/schemas_src"],
+  oideachais: ["oideachais/schemas_src"],
   croilar: [
-    "croilar/baml_src",
-    "croilar/pipelines/spotify/baml_src",
-    "croilar/pipelines/linkedin/baml_src",
-    "croilar/pipelines/researchgate/baml_src",
+    "croilar/schemas_src",
+    "croilar/pipelines/spotify/schemas_src",
+    "croilar/pipelines/linkedin/schemas_src",
+    "croilar/pipelines/researchgate/schemas_src",
   ],
-  meaisinfhoghlaim: ["meaisinfhoghlaim/baml_src"],
+  meaisinfhoghlaim: ["meaisinfhoghlaim/schemas_src"],
 };
 
 const NOTEBOOK_ROOTS: Record<Project, string[]> = {
@@ -332,8 +332,8 @@ async function analyzeCloudflare(
   return out;
 }
 
-// ── baml schemas ───────────────────────────────────────────────────────
-interface BamlSchema {
+// ── structured schemas ───────────────────────────────────────────────────────
+interface StructuredSchema {
   project: string;
   file: string;
   classCount: number;
@@ -341,15 +341,15 @@ interface BamlSchema {
   enumCount: number;
 }
 
-async function analyzeBaml(
+async function analyzeSchemas(
   project: Project,
   repoRoot: string,
-): Promise<BamlSchema[]> {
-  const out: BamlSchema[] = [];
-  for (const root of BAML_ROOTS[project]) {
+): Promise<StructuredSchema[]> {
+  const out: StructuredSchema[] = [];
+  for (const root of SCHEMA_ROOTS[project]) {
     const abs = resolve(repoRoot, root);
     if (!(await pathExists(abs))) continue;
-    const files = await listFiles(abs, (p) => p.endsWith(".baml"));
+    const files = await listFiles(abs, (p) => p.endsWith(".py"));
     for (const f of files) {
       const text = await readFile(f, "utf-8");
       const classCount = (text.match(/^\s*class\s+/gm) ?? []).length;
@@ -431,12 +431,12 @@ async function run(opts: AnalyzerOptions) {
     }
     summary.cloudflareResources = rows;
   }
-  if (opts.kind === "all" || opts.kind === "baml") {
-    const rows: BamlSchema[] = [];
+  if (opts.kind === "all" || opts.kind === "structured") {
+    const rows: StructuredSchema[] = [];
     for (const p of projects) {
-      rows.push(...(await analyzeBaml(p, opts.repoRoot)));
+      rows.push(...(await analyzeSchemas(p, opts.repoRoot)));
     }
-    summary.bamlSchemas = rows;
+    summary.structuredSchemas = rows;
   }
   if (opts.kind === "all" || opts.kind === "marimo") {
     const rows: MarimoNotebook[] = [];

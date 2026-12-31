@@ -1,7 +1,7 @@
 # Sister-Repo Lift: `gemini-hackathon-oss-substrate-lift-v1`
 
 > **One-line summary:** Lift the OSS-first substrate (NCCE
-> learning_graph + equivalencies + certification.baml + the
+> learning_graph + equivalencies + certification.py + the
 > 7-stage certificate pipeline + the CocoIndex learning_graphs
 > app) from cianfhoghlaim into gemini_hackathon (the GCP-first
 > hackathon sister repo). The CocoIndex LanceDB target is swapped
@@ -12,9 +12,9 @@
 
 | # | Source path | Bytes | Description |
 |--:|---|--:|---|
-| G.1 | `baml_src/british_isles/uk_ncce/learning_graph.baml` | ~14 KB | The NCCE learning_graph BAML — 5 NCCE subjects (Computing + Maths + Science + English + Geography) with the canonical learning_graph schema. |
-| G.2 | `baml_src/british_isles/uk_ncce/equivalencies.baml` | ~6 KB | The equivalencies BAML — maps the 5 British Isles jurisdictions (ENG + WAL + NIR + SCO + IoM) to NCCE. |
-| G.3 | `baml_src/british_isles/ireland/education/certification.baml` | ~8 KB | The LC + JC certificate schema — the canonical certification shape. |
+| G.1 | `schemas_src/british_isles/uk_ncce/learning_graph.py` | ~14 KB | The NCCE learning_graph Pydantic v2 Structured Output — 5 NCCE subjects (Computing + Maths + Science + English + Geography) with the canonical learning_graph schema. |
+| G.2 | `schemas_src/british_isles/uk_ncce/equivalencies.py` | ~6 KB | The equivalencies Pydantic v2 Structured Output — maps the 5 British Isles jurisdictions (ENG + WAL + NIR + SCO + IoM) to NCCE. |
+| G.3 | `schemas_src/british_isles/ireland/education/certification.py` | ~8 KB | The LC + JC certificate schema — the canonical certification shape. |
 | G.4 | `meaisinfhoghlaim/certificate/` (7-stage pipeline) | ~50 KB | The 7-stage certificate pipeline (pipeline.py + rubric.py + types.py + backends/). |
 | G.5 | `cocoindex_flows/uk_ncce/learning_graphs_app.py` | ~10 KB | The CocoIndex v1 NCCE learning_graphs App — the canonical reference implementation. |
 
@@ -22,15 +22,15 @@
 
 | # | Destination path | Bytes | Source |
 |--:|---|--:|---|
-| G.1.dest | `~/dev/gemini_hackathon/baml_src/education/learning_graph.baml` | ~10 KB | G.1 (drop 14 LC subject extensions; keep 5 NCCE subjects; rename package to `_education_`) |
-| G.2.dest | `~/dev/gemini_hackathon/baml_src/education/equivalencies.baml` | ~5 KB | G.2 (drop jurisdiction-specific equivalencies; keep canonical 5-jurisdiction equivalence) |
-| G.3.dest | `~/dev/gemini_hackathon/baml_src/education/certification.baml` | ~8 KB | G.3 (lift as-is — canonical LC + JC certification shape) |
+| G.1.dest | `~/dev/gemini_hackathon/schemas_src/education/learning_graph.py` | ~10 KB | G.1 (drop 14 LC subject extensions; keep 5 NCCE subjects; rename package to `_education_`) |
+| G.2.dest | `~/dev/gemini_hackathon/schemas_src/education/equivalencies.py` | ~5 KB | G.2 (drop jurisdiction-specific equivalencies; keep canonical 5-jurisdiction equivalence) |
+| G.3.dest | `~/dev/gemini_hackathon/schemas_src/education/certification.py` | ~8 KB | G.3 (lift as-is — canonical LC + JC certification shape) |
 | G.4.dest | `~/dev/gemini_hackathon/meaisinfhoghlaim/certificate/` (5 files) | ~45 KB | G.4 (lift with a `GEMINI_HACKATHON_PROFILE` flag that drops the NCCA-specific stages for the GCP-first path) |
 | G.5.dest | `~/dev/gemini_hackathon/cocoindex_flows/education/learning_graphs_app.py` | ~10 KB | G.5 (drop CocoIndex LanceDB target; switch to BigQuery + GCS path) |
 
 ## Transformation rules
 
-### G.1 — learning_graph.baml
+### G.1 — learning_graph.py
 
 | Rule | Before | After |
 |---|---|---|
@@ -39,14 +39,14 @@
 | **5 NCCE subjects** | Computing + Maths + Science + English + Geography | **Keep all 5** as-is |
 | **Function names** | `function ExtractLearningGraph(subject: NcceSubject, text: string) -> LearningGraph` | `function ExtractNCCEGraph(subject: NcceSubject, text: string) -> LearningGraph` (no rename — the function shape is identical) |
 
-### G.2 — equivalencies.baml
+### G.2 — equivalencies.py
 
 | Rule | Before | After |
 |---|---|---|
 | **Jurisdiction-specific equivalencies** | The schema references the en/wl/ni/sc/im jurisdiction pairs (the 20 jurisdiction pairs from the cianfhoghlaim 5-jurisdiction completion) | **Drop** — gemini_hackathon uses the canonical 5-jurisdiction equivalence (ENG + WAL + NIR + SCO + IoM → NCCE) |
 | **5-jurisdiction equivalence** | `enum Jurisdiction { EN, WL, NI, SC, IM }` | **Keep as-is** — the canonical 5-jurisdiction equivalence |
 
-### G.3 — certification.baml
+### G.3 — certification.py
 
 | Rule | Before | After |
 |---|---|---|
@@ -72,17 +72,17 @@
 
 ## Per-PR step-by-step checklist
 
-### PR #1 — Lift the NCCE learning_graph + equivalencies BAML (3 items)
+### PR #1 — Lift the NCCE learning_graph + equivalencies Pydantic v2 Structured Output (3 items)
 
-- [ ] **1.1** Copy `baml_src/british_isles/uk_ncce/learning_graph.baml` → `~/dev/gemini_hackathon/baml_src/education/learning_graph.baml`; apply the 4 transformation rules
-- [ ] **1.2** Copy `baml_src/british_isles/uk_ncce/equivalencies.baml` → `~/dev/gemini_hackathon/baml_src/education/equivalencies.baml`; apply the 2 transformation rules
-- [ ] **1.3** Regenerate the gemini_hackathon baml_client: `cd ~/dev/gemini_hackathon && uv run baml-cli generate`
+- [ ] **1.1** Copy `schemas_src/british_isles/uk_ncce/learning_graph.py` → `~/dev/gemini_hackathon/schemas_src/education/learning_graph.py`; apply the 4 transformation rules
+- [ ] **1.2** Copy `schemas_src/british_isles/uk_ncce/equivalencies.py` → `~/dev/gemini_hackathon/schemas_src/education/equivalencies.py`; apply the 2 transformation rules
+- [ ] **1.3** Regenerate the gemini_hackathon schemas_src: `cd ~/dev/gemini_hackathon && uv run schemas_src.cli generate`
 
-### PR #2 — Lift the certification BAML + the retooled 7-stage certificate pipeline (4 items)
+### PR #2 — Lift the certification Pydantic v2 Structured Output + the retooled 7-stage certificate pipeline (4 items)
 
-- [ ] **2.1** Copy `baml_src/british_isles/ireland/education/certification.baml` → `~/dev/gemini_hackathon/baml_src/education/certification.baml` (no transformation; rename package to `education`)
+- [ ] **2.1** Copy `schemas_src/british_isles/ireland/education/certification.py` → `~/dev/gemini_hackathon/schemas_src/education/certification.py` (no transformation; rename package to `education`)
 - [ ] **2.2** Copy `meaisinfhoghlaim/certificate/{pipeline.py,rubric.py,types.py,__init__.py}` → `~/dev/gemini_hackathon/meaisinfhoghlaim/certificate/`; apply the 3 transformation rules (PROFILE flag + Stage3 retarget + Stage5 rewire)
-- [ ] **2.3** Wire the certification BAML + the retooled pipeline into the gemini_hackathon GCP-first path (`~/dev/gemini_hackathon/meaisinfhoghlaim/certificate/gemini_hackathon_main.py`)
+- [ ] **2.3** Wire the certification Pydantic v2 Structured Output + the retooled pipeline into the gemini_hackathon GCP-first path (`~/dev/gemini_hackathon/meaisinfhoghlaim/certificate/gemini_hackathon_main.py`)
 - [ ] **2.4** Run `cd ~/dev/gemini_hackathon && uv run pytest meaisinfhoghlaim/certificate/tests/ -v`
 
 ### PR #3 — Lift the CocoIndex learning_graphs app (retargeted to BigQuery + GCS) (5 items)

@@ -58,7 +58,7 @@ services:
       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-dev-secret-key-not-for-prod}
       AWS_ENDPOINT_URL: ${AWS_ENDPOINT_URL:-http://lakehouse-garage:3900}
       AWS_REGION: ${AWS_REGION:-garage}
-      # LLM (consumed by BAML + agents that Dagster orchestrates)
+      # LLM (consumed by structured extractors + agents that Dagster orchestrates)
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-not-needed-in-dev}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-sk-1234}
       # LiteLLM gateway (the canonical LLM chokepoint)

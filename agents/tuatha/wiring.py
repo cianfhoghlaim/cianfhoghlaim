@@ -3,7 +3,7 @@
 Provides:
 - `SubjectAgentWiring` dataclass + `NCCA_SUBJECT_SPECS`
 - `build_ncca_subject_agent(slug)` constructing an ADK `LlmAgent` via `make_litellm_agent`
-  with 5 live Lakehouse + BAML tools (`syllabus_lookup`, `past_paper_lookup`,
+  with 5 live Lakehouse + Pydantic v2 tools (`syllabus_lookup`, `past_paper_lookup`,
   `marking_scheme_lookup`, `study_plan_generate`, `terminology_lookup`)
 - `register_ncca_subjects_in_agent_registry()` ensuring all 8 NCCA subject specialists
   are registered in `agents.core.registry.AGENT_REGISTRY`.
@@ -30,7 +30,7 @@ class SubjectAgentWiring:
     agent_name: str
     display_name: str
     ncca_code: str
-    baml_prefix: str
+    structured_prefix: str
     langfuse_trace_name: str
     cognee_dataset: str
     letta_agent_id: str
@@ -45,7 +45,7 @@ NCCA_SUBJECT_SPECS: dict[str, SubjectAgentWiring] = {
         agent_name="gael_agent",
         display_name="Gaeilge",
         ncca_code="LC-GAEL-LO",
-        baml_prefix="Gael",
+        structured_prefix="Gael",
         langfuse_trace_name="agent.gaeilge.tutor",
         cognee_dataset="cianfhoghlaim.agents_lc_gaeilge",
         letta_agent_id="cianfhoghlaim-gaeilge-agent",
@@ -58,7 +58,7 @@ NCCA_SUBJECT_SPECS: dict[str, SubjectAgentWiring] = {
         agent_name="math_agent",
         display_name="Mathematics",
         ncca_code="LC-MATH-LO",
-        baml_prefix="Math",
+        structured_prefix="Math",
         langfuse_trace_name="agent.mathematics.tutor",
         cognee_dataset="cianfhoghlaim.agents_lc_mathematics",
         letta_agent_id="cianfhoghlaim-mathematics-agent",
@@ -71,7 +71,7 @@ NCCA_SUBJECT_SPECS: dict[str, SubjectAgentWiring] = {
         agent_name="appm_agent",
         display_name="Applied Mathematics",
         ncca_code="LC-APM-LO",
-        baml_prefix="AppMath",
+        structured_prefix="AppMath",
         langfuse_trace_name="agent.applied_mathematics.tutor",
         cognee_dataset="cianfhoghlaim.agents_lc_applied_mathematics",
         letta_agent_id="cianfhoghlaim-applied-mathematics-agent",
@@ -84,7 +84,7 @@ NCCA_SUBJECT_SPECS: dict[str, SubjectAgentWiring] = {
         agent_name="chem_agent",
         display_name="Chemistry",
         ncca_code="LC-CHEM-LO",
-        baml_prefix="Chem",
+        structured_prefix="Chem",
         langfuse_trace_name="agent.chemistry.tutor",
         cognee_dataset="cianfhoghlaim.agents_lc_chemistry",
         letta_agent_id="cianfhoghlaim-chemistry-agent",
@@ -97,7 +97,7 @@ NCCA_SUBJECT_SPECS: dict[str, SubjectAgentWiring] = {
         agent_name="comp_agent",
         display_name="Computer Science",
         ncca_code="LC-COMP-LO",
-        baml_prefix="Comp",
+        structured_prefix="Comp",
         langfuse_trace_name="agent.computer_science.tutor",
         cognee_dataset="cianfhoghlaim.agents_lc_computer_science",
         letta_agent_id="cianfhoghlaim-computer-science-agent",
@@ -110,7 +110,7 @@ NCCA_SUBJECT_SPECS: dict[str, SubjectAgentWiring] = {
         agent_name="engl_agent",
         display_name="English",
         ncca_code="LC-ENGL-LO",
-        baml_prefix="Engl",
+        structured_prefix="Engl",
         langfuse_trace_name="agent.english.tutor",
         cognee_dataset="cianfhoghlaim.agents_lc_english",
         letta_agent_id="cianfhoghlaim-english-agent",
@@ -123,7 +123,7 @@ NCCA_SUBJECT_SPECS: dict[str, SubjectAgentWiring] = {
         agent_name="geog_agent",
         display_name="Geography",
         ncca_code="LC-GEOG-LO",
-        baml_prefix="Geog",
+        structured_prefix="Geog",
         langfuse_trace_name="agent.geography.tutor",
         cognee_dataset="cianfhoghlaim.agents_lc_geography",
         letta_agent_id="cianfhoghlaim-geography-agent",
@@ -136,7 +136,7 @@ NCCA_SUBJECT_SPECS: dict[str, SubjectAgentWiring] = {
         agent_name="hist_agent",
         display_name="History",
         ncca_code="LC-HIST-LO",
-        baml_prefix="Hist",
+        structured_prefix="Hist",
         langfuse_trace_name="agent.history.tutor",
         cognee_dataset="cianfhoghlaim.agents_lc_history",
         letta_agent_id="cianfhoghlaim-history-agent",
@@ -246,7 +246,7 @@ def build_ncca_subject_agent(module_slug: str) -> tuple[Any, WireAgent]:
         module_path=f"cianfhoghlaim.agents.tuatha.{spec.agent_name}",
         framework=AgentFramework.ADK,
         display_name=f"NCCA {spec.display_name} Specialist",
-        baml_prefix=spec.baml_prefix,
+        structured_prefix=spec.structured_prefix,
         langfuse_trace_name=spec.langfuse_trace_name,
         cognee_dataset=spec.cognee_dataset,
         letta_agent_id=spec.letta_agent_id,
@@ -254,14 +254,14 @@ def build_ncca_subject_agent(module_slug: str) -> tuple[Any, WireAgent]:
         domain="tuatha",
     )
     wire = (
-        WireAgent(agent=fleet_wiring, baml_prefix=spec.baml_prefix)
+        WireAgent(agent=fleet_wiring, structured_prefix=spec.structured_prefix)
         if disable_subject_wire
         else wire_agent(fleet_wiring)
     )
 
     description = (
         f"NCCA Leaving Certificate {spec.display_name} ({spec.ncca_code}) specialist agent "
-        "with DuckLake syllabus/exam retrieval, BAML formative items, and bilingual EN + GA support."
+        "with DuckLake syllabus/exam retrieval, Pydantic v2 formative items, and bilingual EN + GA support."
     )
     instruction = (
         f"You are the NCCA Leaving Certificate **{spec.display_name}** specialist (`{spec.agent_name}`).\n"
@@ -307,7 +307,7 @@ def register_ncca_subjects_in_agent_registry() -> list[str]:
                     module_path=f"cianfhoghlaim.agents.tuatha.{spec.agent_name}",
                     framework=AgentFramework.ADK,
                     display_name=f"NCCA {spec.display_name} Specialist",
-                    baml_prefix=spec.baml_prefix,
+                    structured_prefix=spec.structured_prefix,
                     langfuse_trace_name=spec.langfuse_trace_name,
                     cognee_dataset=spec.cognee_dataset,
                     letta_agent_id=spec.letta_agent_id,

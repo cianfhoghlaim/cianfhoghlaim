@@ -1,6 +1,6 @@
 # Sruth Pipeline Architecture
 
-Comprehensive documentation of all data flows (sruth), BAML schemas, and DLT sources in the Cianfhoghlaim Celtic education platform.
+Comprehensive documentation of all data flows (sruth), Pydantic v2 Structured Output schemas, and DLT sources in the Cianfhoghlaim Celtic education platform.
 
 ---
 
@@ -17,7 +17,7 @@ Comprehensive documentation of all data flows (sruth), BAML schemas, and DLT sou
    - [Browser (Automation)](#browser-automation)
    - [Taighde (Research)](#taighde-research)
    - [Shared (Utilities)](#shared-utilities)
-4. [BAML Schemas](#baml-schemas)
+4. [Pydantic v2 Structured Output Schemas](#structured-schemas)
 5. [DLT Sources](#dlt-sources)
 6. [Cross-Cutting Patterns](#cross-cutting-patterns)
 7. [Architecture Diagrams](#architecture-diagrams)
@@ -32,7 +32,7 @@ Comprehensive documentation of all data flows (sruth), BAML schemas, and DLT sou
 | Metric | Count |
 |--------|-------|
 | Data Flows (sruth) | 8 |
-| BAML Schema Files | 11 |
+| Pydantic v2 Structured Output Schema Files | 11 |
 | DLT Sources | 50+ |
 | Dagster Assets | 37+ |
 | Kafka Topics | 25+ |
@@ -43,7 +43,7 @@ Comprehensive documentation of all data flows (sruth), BAML schemas, and DLT sou
 ```
 Sources (DLT) -> Storage (DuckDB) -> Embeddings (CocoIndex)
   -> Vector DB (LanceDB) -> Graph DB (Memgraph/FalkorDB)
-  -> RAG Retrieval -> BAML Extraction -> Agents (ADK/Agno)
+  -> RAG Retrieval -> Pydantic v2 Structured Output Extraction -> Agents (ADK/Agno)
   -> API (FastAPI) -> UI (TanStack Start)
 ```
 
@@ -413,166 +413,178 @@ result = run_serial(lambda conn: conn.execute("SELECT * FROM table"))
 
 ---
 
-## BAML Schemas
+## Pydantic v2 Structured Output Schemas
 
-BAML (Basically A Made-up Language) provides type-safe LLM extraction with schema validation.
+Pydantic v2 Structured Output (Basically A Made-up Language) provides type-safe LLM extraction with schema validation.
 
 ### Schema Files Overview
 
 | Schema | Domain | Key Types | Functions |
 |--------|--------|-----------|-----------|
-| `generators.baml` | LLM configuration | Client configs | Retry policies |
-| `celtic_sources.baml` | Core enums | `CelticLanguage`, `FolkloreSource`, `MediaType` | Base types |
-| `isles_education.baml` | Pan-Celtic education | `BilingualText`, `CurriculumSpecification`, `ExamPaper` | 6 extraction functions |
-| `multi_nation_curriculum.baml` | Cross-nation alignment | `CrossNationLearningOutcome`, `OutcomeAlignment` | 6 comparison functions |
-| `oideachas.baml` | Irish education | `SyllabusExtraction`, `ExamPaperExtraction`, `CurriculumGraph` | 5 functions |
-| `folklore_extraction.baml` | Duchas.ie Schools Collection | `DuchasXMLRecord`, `HandwritingExtraction`, `StoryExtraction` | 3 functions |
-| `ocr_extraction.baml` | Hidden Heritages HTR | `HiddenHeritagesTale`, `HHTTranscription`, `TaleType` | 2 functions |
-| `audio_extraction.baml` | Canuint.ie dialects | Audio metadata | 3 functions |
-| `ocr_validation.baml` | OCR quality | Validation types | 4 functions |
-| `portfolio_extraction.baml` | CV/profile extraction | `HybridProfile`, `MusicProfile`, `GameProject` | 6 functions |
-| `clients.baml` | Gemini clients | Direct Gemini configs | - |
+| `generators.py` | LLM configuration | Client configs | Retry policies |
+| `celtic_sources.py` | Core enums | `CelticLanguage`, `FolkloreSource`, `MediaType` | Base types |
+| `isles_education.py` | Pan-Celtic education | `BilingualText`, `CurriculumSpecification`, `ExamPaper` | 6 extraction functions |
+| `multi_nation_curriculum.py` | Cross-nation alignment | `CrossNationLearningOutcome`, `OutcomeAlignment` | 6 comparison functions |
+| `oideachas.py` | Irish education | `SyllabusExtraction`, `ExamPaperExtraction`, `CurriculumGraph` | 5 functions |
+| `folklore_extraction.py` | Duchas.ie Schools Collection | `DuchasXMLRecord`, `HandwritingExtraction`, `StoryExtraction` | 3 functions |
+| `ocr_extraction.py` | Hidden Heritages HTR | `HiddenHeritagesTale`, `HHTTranscription`, `TaleType` | 2 functions |
+| `audio_extraction.py` | Canuint.ie dialects | Audio metadata | 3 functions |
+| `ocr_validation.py` | OCR quality | Validation types | 4 functions |
+| `portfolio_extraction.py` | CV/profile extraction | `HybridProfile`, `MusicProfile`, `GameProject` | 6 functions |
+| `clients.py` | Gemini clients | Direct Gemini configs | - |
 
 ### LiteLLM Client Configuration
 
-All BAML clients route through LiteLLM gateway for unified model access:
+All Pydantic v2 Structured Output clients route through LiteLLM gateway for unified model access:
 
-```baml
-// generators.baml - LiteLLM routing with fallback chains
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-// Primary extraction client
-// Fallback chain: gemini-2.5-pro -> glm-4.6v -> gemini-2.5-flash
-client<llm> Extractor {
-  provider openai
-  options {
-    base_url env.LITELLM_API_BASE
-    api_key env.LITELLM_API_KEY
-    model "extract"
-  }
-}
-
-// OCR extraction - Local OLMoCR MLX with fallback
-// Fallback chain: olmocr2-7b -> granite-docling
-client<llm> OCRExtractor {
-  provider openai
-  options {
-    base_url env.LITELLM_API_BASE
-    api_key env.LITELLM_API_KEY
-    model "ocr"
-  }
-}
-
-// Vision/multimodal
-// Fallback chain: qwen3-vl-30b -> glm-4.6v -> gemma-27b-vision
-client<llm> VisionExtractor {
-  provider openai
-  options {
-    base_url env.LITELLM_API_BASE
-    api_key env.LITELLM_API_KEY
-    model "vision"
-  }
-}
+# // generators.py - LiteLLM routing with fallback chains
+# 
+# // Primary extraction client
+# // Fallback chain: gemini-2.5-pro -> glm-4.6v -> gemini-2.5-flash
+# client<llm> Extractor {
+#   provider openai
+#   options {
+#     base_url env.LITELLM_API_BASE
+#     api_key env.LITELLM_API_KEY
+#     model "extract"
+#   }
+# }
+# 
+# // OCR extraction - Local OLMoCR MLX with fallback
+# // Fallback chain: olmocr2-7b -> granite-docling
+# client<llm> OCRExtractor {
+#   provider openai
+#   options {
+#     base_url env.LITELLM_API_BASE
+#     api_key env.LITELLM_API_KEY
+#     model "ocr"
+#   }
+# }
+# 
+# // Vision/multimodal
+# // Fallback chain: qwen3-vl-30b -> glm-4.6v -> gemma-27b-vision
+# client<llm> VisionExtractor {
+#   provider openai
+#   options {
+#     base_url env.LITELLM_API_BASE
+#     api_key env.LITELLM_API_KEY
+#     model "vision"
+#   }
+# }
 ```
 
 ### Core Celtic Types
 
-```baml
-// celtic_sources.baml - Core enums
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-enum CelticLanguage {
-  GA @alias("Irish (Gaeilge)")
-  GD @alias("Scottish Gaelic (Gaidhlig)")
-  CY @alias("Welsh (Cymraeg)")
-  GV @alias("Manx (Gaelg)")
-  KW @alias("Cornish (Kernewek)")
-  EN @alias("English")
-  SCO @alias("Scots")
-  ULS @alias("Ulster Scots")
-}
-
-enum FolkloreSource {
-  DUCHAS @alias("Duchas.ie - Schools Collection")
-  CANUINT @alias("Canuint.ie - Repository of Irish Dialects")
-  HIDDEN_HERITAGES @alias("Decoding Hidden Heritages")
-  NFC @alias("National Folklore Collection, UCD")
-  SSS @alias("School of Scottish Studies Archives")
-}
-
-enum IrishDialect {
-  MUNSTER @alias("Gaeilge na Mumhan - Kerry, Cork, Waterford")
-  CONNACHT @alias("Gaeilge Chonnacht - Galway, Mayo, Roscommon")
-  ULSTER @alias("Gaeilge Uladh - Donegal")
-  STANDARD @alias("An Caighdean Oifigiuil - Official Standard")
-}
+# // celtic_sources.py - Core enums
+# 
+# enum CelticLanguage {
+#   GA @alias("Irish (Gaeilge)")
+#   GD @alias("Scottish Gaelic (Gaidhlig)")
+#   CY @alias("Welsh (Cymraeg)")
+#   GV @alias("Manx (Gaelg)")
+#   KW @alias("Cornish (Kernewek)")
+#   EN @alias("English")
+#   SCO @alias("Scots")
+#   ULS @alias("Ulster Scots")
+# }
+# 
+# enum FolkloreSource {
+#   DUCHAS @alias("Duchas.ie - Schools Collection")
+#   CANUINT @alias("Canuint.ie - Repository of Irish Dialects")
+#   HIDDEN_HERITAGES @alias("Decoding Hidden Heritages")
+#   NFC @alias("National Folklore Collection, UCD")
+#   SSS @alias("School of Scottish Studies Archives")
+# }
+# 
+# enum IrishDialect {
+#   MUNSTER @alias("Gaeilge na Mumhan - Kerry, Cork, Waterford")
+#   CONNACHT @alias("Gaeilge Chonnacht - Galway, Mayo, Roscommon")
+#   ULSTER @alias("Gaeilge Uladh - Donegal")
+#   STANDARD @alias("An Caighdean Oifigiuil - Official Standard")
+# }
 ```
 
 ### Education Level Mapping
 
-```baml
-// multi_nation_curriculum.baml - Cross-nation education levels
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-enum NationEducationLevel {
-  // Ireland
-  IE_EARLY_CHILDHOOD   // Aistear framework, ages 0-6
-  IE_PRIMARY           // Primary school, classes 1-6
-  IE_JUNIOR_CYCLE      // Junior Certificate, years 1-3
-  IE_TRANSITION_YEAR   // Optional TY, year 4
-  IE_SENIOR_CYCLE      // Leaving Certificate, years 5-6
-
-  // England
-  EN_EARLY_YEARS       // EYFS, ages 0-5
-  EN_KEY_STAGE_1       // Years 1-2, ages 5-7
-  EN_KEY_STAGE_2       // Years 3-6, ages 7-11
-  EN_KEY_STAGE_3       // Years 7-9, ages 11-14
-  EN_KEY_STAGE_4       // Years 10-11, GCSE, ages 14-16
-  EN_KEY_STAGE_5       // Years 12-13, A-Level, ages 16-18
-
-  // Scotland
-  SC_EARLY_LEVEL       // Pre-school to P1
-  SC_FIRST_LEVEL       // P2-P4
-  SC_SECOND_LEVEL      // P5-P7
-  SC_THIRD_LEVEL       // S1-S3
-  SC_FOURTH_LEVEL      // S4-S6 with National Qualifications
-  SC_NATIONAL_5        // SQA National 5
-  SC_HIGHER            // SQA Higher
-  SC_ADVANCED_HIGHER   // SQA Advanced Higher
-
-  // Wales
-  WA_FOUNDATION_PHASE  // Ages 3-7
-  WA_PROGRESSION_STEP_2 // Ages 7-11
-  WA_PROGRESSION_STEP_3 // Ages 11-14
-  WA_PROGRESSION_STEP_4 // Ages 14-16, GCSE
-
-  // Northern Ireland
-  NI_FOUNDATION        // Years 1-2, ages 4-6
-  NI_KEY_STAGE_1       // Years 3-4, ages 6-8
-  NI_KEY_STAGE_2       // Years 5-7, ages 8-11
-  NI_KEY_STAGE_3       // Years 8-10, ages 11-14
-  NI_KEY_STAGE_4       // Years 11-12, GCSE, ages 14-16
-}
+# // multi_nation_curriculum.py - Cross-nation education levels
+# 
+# enum NationEducationLevel {
+#   // Ireland
+#   IE_EARLY_CHILDHOOD   // Aistear framework, ages 0-6
+#   IE_PRIMARY           // Primary school, classes 1-6
+#   IE_JUNIOR_CYCLE      // Junior Certificate, years 1-3
+#   IE_TRANSITION_YEAR   // Optional TY, year 4
+#   IE_SENIOR_CYCLE      // Leaving Certificate, years 5-6
+# 
+#   // England
+#   EN_EARLY_YEARS       // EYFS, ages 0-5
+#   EN_KEY_STAGE_1       // Years 1-2, ages 5-7
+#   EN_KEY_STAGE_2       // Years 3-6, ages 7-11
+#   EN_KEY_STAGE_3       // Years 7-9, ages 11-14
+#   EN_KEY_STAGE_4       // Years 10-11, GCSE, ages 14-16
+#   EN_KEY_STAGE_5       // Years 12-13, A-Level, ages 16-18
+# 
+#   // Scotland
+#   SC_EARLY_LEVEL       // Pre-school to P1
+#   SC_FIRST_LEVEL       // P2-P4
+#   SC_SECOND_LEVEL      // P5-P7
+#   SC_THIRD_LEVEL       // S1-S3
+#   SC_FOURTH_LEVEL      // S4-S6 with National Qualifications
+#   SC_NATIONAL_5        // SQA National 5
+#   SC_HIGHER            // SQA Higher
+#   SC_ADVANCED_HIGHER   // SQA Advanced Higher
+# 
+#   // Wales
+#   WA_FOUNDATION_PHASE  // Ages 3-7
+#   WA_PROGRESSION_STEP_2 // Ages 7-11
+#   WA_PROGRESSION_STEP_3 // Ages 11-14
+#   WA_PROGRESSION_STEP_4 // Ages 14-16, GCSE
+# 
+#   // Northern Ireland
+#   NI_FOUNDATION        // Years 1-2, ages 4-6
+#   NI_KEY_STAGE_1       // Years 3-4, ages 6-8
+#   NI_KEY_STAGE_2       // Years 5-7, ages 8-11
+#   NI_KEY_STAGE_3       // Years 8-10, ages 11-14
+#   NI_KEY_STAGE_4       // Years 11-12, GCSE, ages 14-16
+# }
 ```
 
 ### Key Extraction Functions
 
-```baml
-// Curriculum extraction
-function ExtractCurriculumSpec(document: string) -> CurriculumSpecification
-function ExtractExamPaper(document: string) -> ExamPaper
-function ExtractTerminology(document: string) -> TermEntry[]
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-// Folklore extraction
-function ParseDuchasXML(xml_content: string) -> DuchasXMLRecord
-function ExtractHandwriting(page_image: image, context: DuchasXMLRecord?) -> HandwritingExtraction
-function ExtractStory(page_images: image[], metadata: DuchasXMLRecord) -> StoryExtraction
-
-// Cross-nation comparison
-function AlignOutcomes(source: CrossNationLearningOutcome[], target: CrossNationLearningOutcome[]) -> OutcomeAlignment[]
-function CompareCurricula(specs: CrossNationCurriculumSpec[], subject: string) -> CrossNationComparison
-
-// Portfolio extraction
-function ExtractProfileFromCV(document: string) -> HybridProfile
-function ExtractMusicProfile(platformData: string, platform: PlatformType) -> MusicProfile
-function MergeProfiles(profiles: HybridProfile[]) -> HybridProfile
+# // Curriculum extraction
+# function ExtractCurriculumSpec(document: string) -> CurriculumSpecification
+# function ExtractExamPaper(document: string) -> ExamPaper
+# function ExtractTerminology(document: string) -> TermEntry[]
+# 
+# // Folklore extraction
+# function ParseDuchasXML(xml_content: string) -> DuchasXMLRecord
+# function ExtractHandwriting(page_image: image, context: DuchasXMLRecord?) -> HandwritingExtraction
+# function ExtractStory(page_images: image[], metadata: DuchasXMLRecord) -> StoryExtraction
+# 
+# // Cross-nation comparison
+# function AlignOutcomes(source: CrossNationLearningOutcome[], target: CrossNationLearningOutcome[]) -> OutcomeAlignment[]
+# function CompareCurricula(specs: CrossNationCurriculumSpec[], subject: string) -> CrossNationComparison
+# 
+# // Portfolio extraction
+# function ExtractProfileFromCV(document: string) -> HybridProfile
+# function ExtractMusicProfile(platformData: string, platform: PlatformType) -> MusicProfile
+# function MergeProfiles(profiles: HybridProfile[]) -> HybridProfile
 ```
 
 ---
@@ -836,7 +848,7 @@ async def vector_search(query: str):
                           │
                           ▼
             ┌─────────────────────────────┐
-            │       BAML Extraction       │
+            │       Pydantic v2 Structured Output Extraction       │
             │   Type-Safe LLM Outputs     │
             └─────────────┬───────────────┘
                           │

@@ -23,7 +23,7 @@
 
 The v1 plan undercounted the surface area by **6×**. The 5 sibling repos
 each contain a fully working, end-to-end **TanStack Start frontend +
-Python BAML/DLT/CocoIndex backend + Convex real-time + AG-UI bridge** that
+Python Pydantic v2 Structured Output/DLT/CocoIndex backend + Convex real-time + AG-UI bridge** that
 re-implements most of the `web/` surface from scratch. The reason: each
 sibling repo was **carved out** from the cianfhoghlaim monorepo to be
 **independently deployable** to a different cloud (GCP Cloud Run for
@@ -41,11 +41,11 @@ remain *independent deployable surfaces*.
 The **ratio of features to software usage** (the user's framing)
 is **dramatic**: the 5 sibling repos together ship **~85,000 lines
 of Python + ~10,000 lines of TSX + 30+ openspec changes + 5 bespoke
-Convex schemas + 5 BAML extract surfaces** that all reference
+Convex schemas + 5 Pydantic v2 Structured Output extract surfaces** that all reference
 the same `MODEL_REGISTRY` pattern from the parent monorepo. **Zero
 shared code between the siblings** — the `MODEL_REGISTRY` is
 wholesale-copied 5 times. The benefit of consolidating the shared
-parts (registry, BAML helpers, fleet primitives, AG-UI bridge,
+parts (registry, Pydantic v2 Structured Output helpers, fleet primitives, AG-UI bridge,
 DuckDB-WASM pattern) is **5× the maintenance, 5× the test
 coverage, 1× the source of truth**. The cost is **5× the git
 coordination overhead** unless we adopt the "git worktree" pattern
@@ -54,7 +54,7 @@ from the tuatha consolidation plan.
 The complexity of the end result the user is asking for is: **a
 single cianfhoghlaim monorepo where the 5 sibling repos become
 *sub-apps* under `apps/`, each with its own `wrangler.toml` +
-`pyproject.toml` + Convex deployment + BAML extract surface,
+`pyproject.toml` + Convex deployment + Pydantic v2 Structured Output extract surface,
 all sharing one `packages/{model-registry, fleet, ag-ui-bridge,
 theming, db, auth, ui-kit}/` workspace**. The benefits are
 listed in §B.
@@ -68,14 +68,14 @@ listed in §B.
 The 12 apps in `~/dev/cianfhoghlaim/web/apps/` (v1 §A.1) are
 only the **monorepo surface**. Adding the sibling repos:
 
-| Repo | Path | Last commit | Apps / routes | Backend (Python) | BAML | Convex | Fleet |
+| Repo | Path | Last commit | Apps / routes | Backend (Python) | Pydantic v2 Structured Output | Convex | Fleet |
 |:--|:--|:--|--:|--:|--:|--:|:--|
-| **gemini_hackathon** | `~/dev/gemini_hackathon/web/` | `8be7299` (2026-08-25) | 7 routes | 9,967 LOC | 6 .baml | 5 tables | 7 primitives |
-| **tuatha** | `~/dev/tuatha/tuatha/web/` | `b05ef4e` (2026-08-25) | (per-subject apps) | 18,340 LOC | 13 .baml | (n/a — uses parent) | 12 agents |
+| **gemini_hackathon** | `~/dev/gemini_hackathon/web/` | `8be7299` (2026-08-25) | 7 routes | 9,967 LOC | 6 schemas_src/*.py | 5 tables | 7 primitives |
+| **tuatha** | `~/dev/tuatha/tuatha/web/` | `b05ef4e` (2026-08-25) | (per-subject apps) | 18,340 LOC | 13 schemas_src/*.py | (n/a — uses parent) | 12 agents |
 | **ciancheiltis** | `~/dev/ciancheiltis/dlt_sources/` | `83c975d` (2026-08-25) | (no web — data only) | 5,171 LOC | (n/a) | (n/a) | (n/a) |
-| **cianchosaint** | `~/dev/cianchosaint/web/apps/` | `475f779` (2026-08-25) | 7 personas (per AGENTS.md) | (data + agents) | (BAML in `baml_src/cianchosaint/`) | (per-persona) | ADK |
-| **ciandlithe** | `~/dev/ciandlithe/web/apps/` | `6547ef8` (2026-08-25) | 7 personas (coroner / health / inquest / legal-aid / piab / self-rep / wrc) | (data + agents) | (BAML in `baml_src/ciandlithe/`) | (per-persona) | ADK |
-| **cianfhoghlaim** | `~/dev/cianfhoghlaim/web/` | (HEAD detached) | 12 apps (v1) | (n/a — TS-only) | (BAML in `baml_src/`) | 4 deployments | (n/a) |
+| **cianchosaint** | `~/dev/cianchosaint/web/apps/` | `475f779` (2026-08-25) | 7 personas (per AGENTS.md) | (data + agents) | (Pydantic v2 Structured Output in `schemas_src/cianchosaint/`) | (per-persona) | ADK |
+| **ciandlithe** | `~/dev/ciandlithe/web/apps/` | `6547ef8` (2026-08-25) | 7 personas (coroner / health / inquest / legal-aid / piab / self-rep / wrc) | (data + agents) | (Pydantic v2 Structured Output in `schemas_src/ciandlithe/`) | (per-persona) | ADK |
+| **cianfhoghlaim** | `~/dev/cianfhoghlaim/web/` | (HEAD detached) | 12 apps (v1) | (n/a — TS-only) | (Pydantic v2 Structured Output in `schemas_src/`) | 4 deployments | (n/a) |
 
 ### A.2 — What each repo actually is
 
@@ -97,8 +97,8 @@ only the **monorepo surface**. Adding the sibling repos:
 - `MODEL_REGISTRY` (666 LOC in `models/__init__.py`) — 24 models across 7 families, with the `hackathon` profile that only exposes Gemini 3.5 + Gemma 4 26B-A4B
 
 **`tuatha`** (the MMO, 2026-08-26):
-- 18,340 LOC of Python (the 8 NCCA subject agents + 3 educational agents + 4 hackathon features + 1 media_intel pipeline + BAML contracts + DLT sources + Dagster assets + CocoIndex flows + marimo notebooks)
-- 13 BAML contracts
+- 18,340 LOC of Python (the 8 NCCA subject agents + 3 educational agents + 4 hackathon features + 1 media_intel pipeline + Pydantic v2 Structured Output contracts + DLT sources + Dagster assets + CocoIndex flows + marimo notebooks)
+- 13 Pydantic v2 Structured Output contracts
 - The wholesale port of gemini_hackathon's 4 idea agents (marking_grader, adaptive_tutor, equivalency_generator, curriculum_change_sensor)
 - The 8 NCCA subject agents in `tuatha/subjects/` (mathematics, applied_mathematics, chemistry, geography, history, english, gaeilge, computer_science)
 - The media_intel pipeline (10 ADK tools, 5 classes of media descriptor)
@@ -142,13 +142,13 @@ question about "benefits of ratio" maps directly to this number.
 
 ### A.4 — Per-repo software-usage ratios (the metric the user asked for)
 
-| Repo | LOC Python | LOC TSX | LOC tests | BAML | Convex tables | openspec changes | Ratio (test:prod) |
+| Repo | LOC Python | LOC TSX | LOC tests | Pydantic v2 Structured Output | Convex tables | openspec changes | Ratio (test:prod) |
 |:--|--:|--:|--:|--:|--:|--:|--:|
 | gemini_hackathon | 9,967 | 1,561 | 3,484 | 6 | 5 | 1 (active) | 0.35 |
 | tuatha | 18,340 | (via parent) | (via parent) | 13 | (via parent) | 2 (active) | (via parent) |
 | ciancheiltis | 5,171 | 0 | 0 (1 dlt_smoke) | 0 | 0 | 1 (active) | 0.00 (data only) |
-| cianchosaint | (unread, ~30k est.) | (per-persona) | (unread) | (BAML in baml_src) | (per-persona) | 17 archived | (high) |
-| ciandlithe | (unread) | (per-persona) | (unread) | (BAML) | (per-persona) | 4 active | (high) |
+| cianchosaint | (unread, ~30k est.) | (per-persona) | (unread) | (Pydantic v2 Structured Output in schemas_src) | (per-persona) | 17 archived | (high) |
+| ciandlithe | (unread) | (per-persona) | (unread) | (Pydantic v2 Structured Output) | (per-persona) | 4 active | (high) |
 | cianfhoghlaim (web/) | (n/a) | ~5,000 (v1) | (n/a) | (parent) | 4 (v1) | many | (n/a) |
 
 **The gemini_hackathon repo is the ratio gold standard** — 3,484 LOC
@@ -217,7 +217,7 @@ with:
 - The media_intel pipeline (10 tools)
 - The educational-credential badge system (the replacement for the
   deprecated Crypteolas financial-token system)
-- 13 BAML contracts
+- 13 Pydantic v2 Structured Output contracts
 - 18,340 LOC of Python — the **largest** of the 5 sibling repos
 
 **The benefit proven:** the MMO surface can be a **standalone
@@ -246,7 +246,7 @@ can:
 **The benefit proven:** the ciancheiltis pattern is the **cheapest
 possible repo** for a data-only sub-project — it doesn't need
 Hono, doesn't need Convex, doesn't need a frontend, doesn't need
-a BAML surface. It just needs DLT + the shared `common/` helpers.
+a Pydantic v2 Structured Output surface. It just needs DLT + the shared `common/` helpers.
 
 ### B.4 — cianchosaint proves the **per-persona web + 5-stage pipeline** story
 
@@ -346,7 +346,7 @@ cianfhoghlaim/                         # the parent (canonical spec + schema)
 │   ├── fleet/                                # the 7 fleet primitives
 │   ├── agui-bridge/                          # the 16-event AG-UI bridge
 │   ├── theming/                              # the 13-palette theming
-│   ├── baml-helpers/                         # the BAML extract helpers
+│   ├── structured-output-helpers/                         # the Pydantic v2 Structured Output extract helpers
 │   ├── db/                                   # the Convex umbrella schema + Drizzle helpers
 │   ├── auth/                                 # the BetterAuth wrapper
 │   ├── ui-kit/                               # the shared UI components
@@ -369,7 +369,7 @@ cianfhoghlaim/                         # the parent (canonical spec + schema)
 ├── cocoindex_flows/                          # unchanged (CocoIndex)
 ├── notebooks/                                # unchanged (marimo)
 ├── motherduck/                               # unchanged (BIEP v3)
-├── baml_src/                                 # unchanged (BAML contracts)
+├── schemas_src/                                 # unchanged (Pydantic v2 Structured Output contracts)
 ├── bonneagar/                                # unchanged (IaC)
 ├── mise.toml                                 # extended with 5 subapp namespace prefixes
 ├── pyproject.toml                            # extended with workspace members
@@ -544,7 +544,7 @@ project**, not just the parent's:
 | **2** | **dagster** | 833 assets in the 5-layer `defs/` tree | 95% done | — |
 | **3** | **cocoindex** | 17+ CocoIndex v1 Apps (BGE-M3 1024-d) | 90% done | — |
 | **4** | **lakehouse** | MotherDuck + DuckLake tables under `md:cianfhoghlaim` | 85% done | — |
-| **5** | **web (the package layer)** | TIER 1 packages lifted from gemini_hackathon | **START HERE** | `packages/{model-registry,fleet,theming,agui-bridge,baml-helpers}/` |
+| **5** | **web (the package layer)** | TIER 1 packages lifted from gemini_hackathon | **START HERE** | `packages/{model-registry,fleet,theming,agui-bridge,structured-output-helpers}/` |
 | **5.1** | **web (the app layer)** | TIER 2 apps (the v1 12→5 consolidation) | blocked on 5 | `apps/{oideachais,oideachais-dashboard,cianfhoghlaim,croilar-web,tuatha-ui}/` |
 | **5.2** | **web (the sub-app layer)** | TIER 3 subapps mounted as git subtrees | blocked on 5 + 5.1 | `subapps/{gemini_hackathon,tuatha,ciancheiltis,cianchosaint,ciandlithe}/` |
 
@@ -556,7 +556,7 @@ project**, not just the parent's:
 | 2-3 | 5.B | `packages/fleet/` | `gemini_hackathon/gemini_hackathon/agents/fleet/*.py` (3,444 LOC) | 2 weeks | MED (7 primitives × 1 test per primitive) |
 | 3-4 | 5.C | `packages/theming/` | `gemini_hackathon/gemini_hackathon/theming.py` (254 LOC) + `themes/*.json` (13 files) | 1 week | LOW |
 | 4-5 | 5.D | `packages/agui-bridge/` | `gemini_hackathon/gemini_hackathon/agents/fleet/fleet_agui.py` (407 LOC) | 1 week | MED (16-event protocol + CopilotKit adapter) |
-| 5-6 | 5.E | `packages/baml-helpers/` | `gemini_hackathon/baml_extracts/gemini_hackathon/` (6 .baml + helpers) | 1 week | MED (BAML client codegen + the per-source BAML stubs) |
+| 5-6 | 5.E | `packages/structured-output-helpers/` | `gemini_hackathon/structured_extracts/gemini_hackathon/` (6 schemas_src/*.py + helpers) | 1 week | MED (Pydantic v2 Structured Output client codegen + the per-source Pydantic v2 Structured Output stubs) |
 | 6-7 | 5.F | `packages/observability/` | `gemini_hackathon/gemini_hackathon/observability.py` + `gemini_hackathon/gemini_hackathon/agents/fleet/fleet_observability.py` (694 LOC) | 1 week | LOW |
 | 7-8 | 5.G | `packages/db/` (Convex umbrella) | `gemini_hackathon/web/convex/schema.ts` (233 LOC) + `oideachais-dashboard/convex/` (10 ts files) | 1 week | HIGH (5+ Convex tables + 3 sibling Convex schemas) |
 | 8 | 5.H | `packages/ui-kit/` (shared) | lift from `oideachais-dashboard/` + `croilar-web/` + `ciancheiltis/` UI components | 1 week | LOW |
@@ -598,7 +598,7 @@ root.
 | 23-24 | 5.2.B | `subapps/ciancheiltis/` | 2 weeks | Data only — minimal integration surface |
 | 25-26 | 5.2.C | `subapps/cianchosaint/` | 2 weeks | 7 personas + 3 named pipelines |
 | 27-28 | 5.2.D | `subapps/ciandlithe/` | 2 weeks | 7 personas + composite pilot + the +PoI licence |
-| 29-30 | 5.2.E | `subapps/tuatha/` | 2 weeks | The largest of the 5 (18,340 LOC + 13 BAML + 8 NCCA subjects) |
+| 29-30 | 5.2.E | `subapps/tuatha/` | 2 weeks | The largest of the 5 (18,340 LOC + 13 Pydantic v2 Structured Output + 8 NCCA subjects) |
 
 **Phase 5.2 total: 8-9 weeks, 1-2 people, sequential.**
 
@@ -606,7 +606,7 @@ root.
 public-demo with the simplest integration; ciancheiltis next
 because it's data-only; then the 3 complex per-persona siblings;
 then tuatha last because it's the largest and the 8 NCCA
-subjects need to wire into the parent's BAML surface.
+subjects need to wire into the parent's Pydantic v2 Structured Output surface.
 
 ### D.5 — Total refactor timeline (replaces v1's 12-21 weeks)
 
@@ -680,7 +680,7 @@ unlocked by the lift).
 | 2 | **The 7 fleet primitives** | All 5 siblings + the parent | ~3,444 each = 20,664 | The single entrypoint, the identity layer, the model armor, the observability layer, the memory layer, the AG-UI bridge, the MCP curriculum server. Without them, every agent is bespoke. |
 | 3 | **The theming layer (13 palettes)** | All 5 siblings (gemini_hackathon has it; the 4 others would need it) | ~254 + 13 JSON = ~340 + JSONs | The per-source palette extraction + the CSS custom property injection. Without it, every UI is the same colour. |
 | 4 | **The AG-UI bridge (16 events)** | All 5 siblings + the parent | ~407 each = 2,442 | The SSE protocol bridge between the agent and the CopilotKit frontend. Without it, every chat is a custom API. |
-| 5 | **The BAML extract surface** | All 5 siblings + the parent | ~6 .baml each = 30+ | The per-source BAML extraction contracts (palette, equivalency, marking, asset, curriculum change, safeguarding). Without them, every BAML call is bespoke. |
+| 5 | **The Pydantic v2 Structured Output extract surface** | All 5 siblings + the parent | ~6 schemas_src/*.py each = 30+ | The per-source Pydantic v2 Structured Output extraction contracts (palette, equivalency, marking, asset, curriculum change, safeguarding). Without them, every Pydantic v2 Structured Output call is bespoke. |
 | 6 | **The observability layer** | All 5 siblings + the parent | ~694 each = 4,164 | The Langfuse + MLflow + structlog integration. Without it, every LLM call is invisible. |
 | 7 | **The Convex umbrella schema** | 4 deployments (one per sibling) | ~233 each = ~932 | The 5-table + 8-table per-source schemas. Without a single umbrella, the 4 deployments drift. |
 | 8 | **The Hono / CopilotKit route surface** | All 5 siblings + the parent | ~3 routes each = ~15 | The `/api/copilotkit` + `/api/themes` + `/api/duckdb` proxy routes. Without them, every CopilotKit chat is a custom integration. |
@@ -753,7 +753,7 @@ Per §D.2, one openspec change per package:
 5. `lift-fleet-to-t1-v1`
 6. `lift-theming-to-t1-v1`
 7. `lift-agui-bridge-to-t1-v1`
-8. `lift-baml-helpers-to-t1-v1`
+8. `lift-structured-helpers-to-t1-v1`
 9. `lift-observability-to-t1-v1`
 10. `lift-db-convex-umbrella-to-t1-v1`
 11. `lift-ui-kit-to-t1-v1`
@@ -819,7 +819,7 @@ removing the git subtree + the manifest).
 │   ├── cocoindex_flows/            # 17+ cocoindex apps
 │   ├── notebooks/                  # marimo
 │   ├── motherduck/                 # biep v3
-│   ├── baml_src/                   # baml contracts
+│   ├── schemas_src/                   # structured-output contracts
 │   ├── bonneagar/                  # iac
 │   ├── mise.toml                   # task catalogue
 │   └── opencode.json               # agent profiles
@@ -829,7 +829,7 @@ removing the git subtree + the manifest).
 │   ├── web/                        # 1,561 LOC TSX + 5 Convex tables
 │   ├── themes/                     # 13 per-source palettes
 │   ├── dlt_pipelines/              # 1,955 LOC DLT
-│   ├── baml_extracts/              # 6 .baml
+│   ├── structured_extracts/              # 6 schemas_src/*.py
 │   ├── data/                       # 13 source folders
 │   └── mise.toml                   # 9-namespace task catalogue
 │
@@ -846,7 +846,7 @@ removing the git subtree + the manifest).
 │
 ├── cianchosaint/                   # sibling 4 (defence / policing)
 │   ├── agents/                     # 12 ADK agents
-│   ├── baml_src/                   # BAML in cianchosaint/
+│   ├── schemas_src/                   # Pydantic v2 Structured Output in cianchosaint/
 │   ├── cocoindex_flows/            # 5 cocoindex apps
 │   ├── dlt_sources/                # 5-stage pipeline registry
 │   ├── orchestration/              # dagster defs
@@ -856,7 +856,7 @@ removing the git subtree + the manifest).
 │
 └── ciandlithe/                     # sibling 5 (civil litigation)
     ├── agents/                     # ADK agents + tools
-    ├── baml_src/                   # BAML in ciandlithe/
+    ├── schemas_src/                   # Pydantic v2 Structured Output in ciandlithe/
     ├── cocoindex_flows/            # cocoindex apps
     ├── dlt_sources/                # 5-stage pipeline registry
     ├── web/apps/                   # 7 per-persona apps
@@ -873,7 +873,7 @@ removing the git subtree + the manifest).
 │   ├── fleet/                       # from gemini_hackathon
 │   ├── theming/                     # from gemini_hackathon
 │   ├── agui-bridge/                 # from gemini_hackathon
-│   ├── baml-helpers/                # from gemini_hackathon
+│   ├── structured-output-helpers/                # from gemini_hackathon
 │   ├── observability/               # from gemini_hackathon
 │   ├── db/                          # umbrella Convex schema
 │   ├── auth/                        # BetterAuth wrapper
@@ -901,7 +901,7 @@ removing the git subtree + the manifest).
 ├── cocoindex_flows/                 # unchanged
 ├── notebooks/                       # unchanged
 ├── motherduck/                      # unchanged
-├── baml_src/                        # unchanged
+├── schemas_src/                        # unchanged
 ├── bonneagar/                       # unchanged
 ├── mise.toml                        # extended with 5 subapp namespace prefixes
 ├── pyproject.toml                   # extended with workspace members
@@ -989,7 +989,7 @@ hackathon (bad) or speed up the litigation platform (unsafe).
         ┌──────────────────▼──────────────────────────┐
         │ TIER 1: packages (the canonical source)    │
         │   model-registry / fleet / theming /       │
-        │   agui-bridge / baml-helpers / observability│
+        │   agui-bridge / structured-output-helpers / observability│
         │   db / auth / ui-kit / dlt-common          │
         └─────────────────────────────────────────────┘
 ```
@@ -1076,7 +1076,7 @@ cost / benefit** for each of the 21 openspec changes in §F.
 | 5 | `lift-fleet-to-t1-v1` | 2 weeks, 7 files lift + 5 re-exports | **20,664 LOC of duplicated code** → 3,444 LOC single source | **6:1** |
 | 6 | `lift-theming-to-t1-v1` | 1 week, 1 file + 13 JSON lift | **340 LOC of duplicated code** → 1 source | **n/a (data files)** |
 | 7 | `lift-agui-bridge-to-t1-v1` | 1 week, 1 file lift | **2,442 LOC of duplicated code** → 407 LOC single source | **6:1** |
-| 8 | `lift-baml-helpers-to-t1-v1` | 1 week, 6 .baml lift | **30+ .baml files of duplicated code** → 6 single source | **5:1** |
+| 8 | `lift-structured-helpers-to-t1-v1` | 1 week, 6 schemas_src/*.py lift | **30+ schemas_src/*.py files of duplicated code** → 6 single source | **5:1** |
 | 9 | `lift-observability-to-t1-v1` | 1 week, 2 files lift | **4,164 LOC of duplicated code** → 694 LOC single source | **6:1** |
 | 10 | `lift-db-convex-umbrella-to-t1-v1` | 1 week, 1 schema lift | **932 LOC of duplicated code** → 233 LOC single source | **4:1** |
 | 11 | `lift-ui-kit-to-t1-v1` | 1 week, lift from 5 subapps | **n/a (UI is subapp-specific)** | n/a |
@@ -1105,7 +1105,7 @@ Per v1 §F + §G:
 | 18 | `mount-ciancheiltis-as-subapp-v1` | 2 weeks, 2 file changes | Data-only subapp; 5,171 LOC of DLT lives in the subapp, uses the TIER 1 dlt-common package | n/a (preserves the existing pace) |
 | 19 | `mount-cianchosaint-as-subapp-v1` | 2 weeks, 2 file changes | 7 personas + 3 named pipelines + BUSL-1.1 v2 cianchosaint edition; monthly pace | n/a (preserves the existing pace) |
 | 20 | `mount-ciandlithe-as-subapp-v1` | 2 weeks, 2 file changes | 7 personas + BLIP v1 + composite pilot + BUSL-1.1 v2 ciandlíthe edition; quarterly pace | n/a (preserves the existing pace) |
-| 21 | `mount-tuatha-as-subapp-v1` | 2 weeks, 2 file changes | 18,340 LOC of Python + 13 BAML + 8 NCCA subjects; the largest subapp; per-openspec-change pace | n/a (preserves the existing pace) |
+| 21 | `mount-tuatha-as-subapp-v1` | 2 weeks, 2 file changes | 18,340 LOC of Python + 13 Pydantic v2 Structured Output + 8 NCCA subjects; the largest subapp; per-openspec-change pace | n/a (preserves the existing pace) |
 
 **TIER 3 totals: 8-9 weeks, 5 subapps mounted, 0 code changes
 in any subapp.**
@@ -1114,7 +1114,7 @@ in any subapp.**
 
 | Phase | Weeks | LOC eliminated | Ratio |
 |:--|--:|--:|--:|
-| Phase 5 (TIER 1) | 8 | ~65,000 (fleet + registry + theming + agui + baml + observability + db + dlt-common) | **14:1** |
+| Phase 5 (TIER 1) | 8 | ~65,000 (fleet + registry + theming + agui + structured-output + observability + db + dlt-common) | **14:1** |
 | Phase 5.1 (TIER 2) | 12-13 | ~25,000 (the 12→5 app consolidation) | **5:1** |
 | Phase 5.2 (TIER 3) | 8-9 | 0 (preserves the existing code) | n/a |
 | **Total** | **28-30** | **~90,000** | **~10:1** |
@@ -1145,7 +1145,7 @@ every fleet change has to be wholesale-copied into
 
 **Carried by:** TIER 3 mount + the 8 NCCA subject agents + the
 3 educational agents + the 4 hackathon features + the 1
-media_intel pipeline + the 13 BAML contracts + the badge
+media_intel pipeline + the 13 Pydantic v2 Structured Output contracts + the badge
 system.
 
 **New benefit unlocked by 3-tier:** the 4 hackathon features
@@ -1208,7 +1208,7 @@ cianchosaint and ciandlithe.
 
 **Carried by:** TIER 2 (5 apps) + TIER 1 (9 packages) + the
 orchestration + the dlt_sources + the cocoindex_flows + the
-notebooks + the motherduck + the baml_src + the bonneagar.
+notebooks + the motherduck + the schemas_src + the bonneagar.
 
 **New benefit unlocked by 3-tier:** the parent is the
 **canonical source of truth** for the 9 TIER 1 packages. Every
@@ -1277,7 +1277,7 @@ passes `--strict`, each archives after landing.
   - `LICENSE.md` (BUSL-1.1 v2 cianchosaint edition with warrant-to-enforce)
   - `dlt_sources/_cross/` (the 5-stage pipeline registry)
   - `dlt_sources/cianchosaint/bipp_v2/`, `political_parties/`, `uk/` (the BIPP v2 / political parties / UK sub-pipelines)
-  - `agents/`, `baml_src/cianchosaint/`, `cocoindex_flows/cianchosaint/`, `orchestration/defs/`
+  - `agents/`, `schemas_src/cianchosaint/`, `cocoindex_flows/cianchosaint/`, `orchestration/defs/`
   - `web/apps/cianchosaint-<persona>/` (7 per-persona web apps)
   - `mise.toml` (12 cianchosaint:* tasks)
   - `openspec/changes/` (17 archived changes)
@@ -1288,7 +1288,7 @@ passes `--strict`, each archives after landing.
   - `dlt_sources/_cross/` (the 5-stage pipeline registry with `legal_registry.py`)
   - `dlt_sources/ciandlithe/` (the cross-jurisdiction web/Scotland/NI/Wales/Ireland sub-pipelines)
   - `dlt_sources/law/` (the 8 jurisdiction sub-directories)
-  - `agents/ciandlithe/tools/`, `baml_src/ciandlithe/`
+  - `agents/ciandlithe/tools/`, `schemas_src/ciandlithe/`
   - `web/apps/ciandlithe-<persona>/` (7 per-persona web apps: coroner, health-complain, inquest, legal-aid, piab, self-rep, wrc)
   - `openspec/changes/` (4 active changes)
 

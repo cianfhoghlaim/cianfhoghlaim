@@ -18,9 +18,9 @@ England:
 
 The corresponding source code lives at:
 
-- `baml_src/british_isles/ireland/education/lc_extraction/`
-  + `baml_src/british_isles/ireland/education/junior_cycle/`
-  + `baml_src/british_isles/england/education/`
+- `schemas_src/british_isles/ireland/education/lc_extraction/`
+  + `schemas_src/british_isles/ireland/education/junior_cycle/`
+  + `schemas_src/british_isles/england/education/`
 - `dlt/british_isles/ireland/education/{leaving_cert,junior_cycle,lc_extraction,...}.py`
   + `dlt/british_isles/ireland/education/junior_cycle_subjects/`
   + `dlt/british_isles/england/education/subjects/`
@@ -42,8 +42,8 @@ extends to:
 
 - The full 18-subject Junior Cycle (was DLT-only, becomes full BIEP)
 - The 3 awarding bodies of England (was a thin scaffold, becomes full BIEP)
-- The 4-path OCR/VLM ensemble with RAGAS voting (was single-path BAML,
-  becomes ensemble of BAML + Unstract + qwen3-vl-8b + gemma-4-26B-A4B)
+- The 4-path OCR/VLM ensemble with RAGAS voting (was single-path Pydantic v2 Structured Output,
+  becomes ensemble of Pydantic v2 Structured Output + Unstract + qwen3-vl-8b + gemma-4-26B-A4B)
 - The full audit trail marimo portal (was just the 6 BIEP subject
   notebooks, becomes 10 ibis-first notebooks across 4 jurisdictions)
 
@@ -52,7 +52,7 @@ The 5 sequential openspec changes that landed this v2 umbrella:
 | Change | Status | Scope |
 |:--|:--|:--|
 | `2026-07-20-biep-v2-junior-cycle-extraction-v1` | ✅ archived | Junior Cycle full extraction |
-| `2026-07-21-biep-v2-england-aqa-ocr-baml-pipeline-v1` | ✅ archived | England AQA + OCR + Edexcel |
+| `2026-07-21-biep-v2-england-aqa-ocr-structured-pipeline-v1` | ✅ archived | England AQA + OCR + Edexcel |
 | `2026-07-22-biep-v2-ocr-vlm-pipeline-convergence-v1` | ✅ archived | OCR/VLM ensemble + RAGAS vote |
 | `2026-07-23-biep-v2-marimo-portal-v1` | ✅ archived | 4 cross-jurisdiction notebooks |
 | `2026-07-24-biep-v2-gov-uk-change-detection-v1` | ✅ archived | AQA/OCR/Edexcel change sensors |
@@ -75,7 +75,7 @@ Per the 2026-08-22-openspec-audit-and-merge-v1 audit + the 2026-08-22-archive-bi
 
 - [`british-isles-education-pipeline`](../british-isles-education-pipeline/spec.md) —
   the BIEP v1 flagship that this v2 umbrella subsumes
-- [`ireland-primary-jc-dlt-baml`](../ireland-primary-jc-dlt-baml/spec.md) —
+- [`ireland-primary-jc-dlt-structured-schemas`](../ireland-primary-jc-dlt-structured-schemas/spec.md) —
   the JC capability that v2 extends to full extraction
 - [`cross-region-pipeline`](../cross-region-pipeline/spec.md) —
   the umbrella contract (DuckLake namespace, DLT path contract, partition contract)
@@ -84,8 +84,8 @@ Per the 2026-08-22-openspec-audit-and-merge-v1 audit + the 2026-08-22-archive-bi
   Unstract backends + ensemble consensus requirement)
 - [`cianfhoghlaim-marimo-dashboards`](../cianfhoghlaim-marimo-dashboards/spec.md) —
   the marimo dashboard capability that v2 extends (adds 4 BIEP v2 notebooks)
-- [`cianfhoghlaim-baml-schemas`](../cianfhoghlaim-baml-schemas/spec.md) —
-  the BAML extraction library that v2 extends with 9 new BAML files
+- [`cianfhoghlaim-structured-schemas`](../cianfhoghlaim-structured-schemas/spec.md) —
+  the Pydantic v2 Structured Output extraction library that v2 extends with 9 new Pydantic v2 Structured Output files
   (4 JC + 5 England)
 - [`cianfhoghlaim-cocoindex-v1-migration`](../cianfhoghlaim-cocoindex-v1-migration/spec.md) —
   the R1–R4 v1 conformance contract the 4 new CocoIndex Apps obey
@@ -104,13 +104,13 @@ Per the 2026-08-22-openspec-audit-and-merge-v1 audit + the 2026-08-22-archive-bi
   the TanStack Start + CopilotKit + Hono + oRPC umbrella that v2 uses for
   the public web view
 - `archive/2026-07-20-biep-v2-junior-cycle-extraction-v1/` — the Change 1 archive
-- `archive/2026-07-21-biep-v2-england-aqa-ocr-baml-pipeline-v1/` — the Change 2 archive
+- `archive/2026-07-21-biep-v2-england-aqa-ocr-structured-pipeline-v1/` — the Change 2 archive
 - `archive/2026-07-22-biep-v2-ocr-vlm-pipeline-convergence-v1/` — the Change 3 archive
 - `archive/2026-07-23-biep-v2-marimo-portal-v1/` — the Change 4 archive
 - `archive/2026-07-24-biep-v2-gov-uk-change-detection-v1/` — the Change 5 archive
 - `docs/research/biep_v2_umbrella_audit.md` *(authoritative cross-jurisdiction audit)*
 - `.agents/skills/dlt/SKILL.md` — DLT conventions
-- `.agents/skills/baml/SKILL.md` — BAML schema patterns
+- `.agents/skills/structured-output/SKILL.md` — Pydantic v2 Structured Output schema patterns
 - `.agents/skills/cocoindex/SKILL.md` — the R1–R4 conformance contract
 - `.agents/skills/dagster/SKILL.md` — the 5-layer component architecture
 - `.agents/skills/motherduck/SKILL.md` — MotherDuck Dives + Flights

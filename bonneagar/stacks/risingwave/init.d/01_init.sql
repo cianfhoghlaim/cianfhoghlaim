@@ -51,17 +51,17 @@ FROM agent_queries_hourly
 GROUP BY date_trunc('day', hour), agent_name, language;
 
 -- ---------------------------------------------------------------------------
--- 2. BAML extraction event stream
+-- 2. Structured extraction event stream
 -- ---------------------------------------------------------------------------
 
-CREATE TABLE IF NOT EXISTS baml_extractions (
+CREATE TABLE IF NOT EXISTS structured_extractions (
     event_id    VARCHAR PRIMARY KEY,
     payload     JSONB,
     event_time  TIMESTAMP DEFAULT NOW()
 );
 
-CREATE INDEX IF NOT EXISTS idx_baml_extractions_time
-    ON baml_extractions(event_time)
+CREATE INDEX IF NOT EXISTS idx_structured_extractions_time
+    ON structured_extractions(event_time)
     INCLUDE (payload);
 
 -- ---------------------------------------------------------------------------
@@ -75,11 +75,11 @@ CREATE TABLE IF NOT EXISTS ocr_events (
 );
 
 CREATE INDEX IF NOT EXISTS idx_ocr_events_backend
-    ON ocr_extractions(payload->>'backend')
+    ON ocr_events(payload->>'backend')
     INCLUDE (event_time);
 
 -- ---------------------------------------------------------------------------
--- 4. Asset generation events (BAML → image gen → Garage S3)
+-- 4. Asset generation events (Structured extraction → image gen → Garage S3)
 -- ---------------------------------------------------------------------------
 
 CREATE TABLE IF NOT EXISTS asset_generation_events (

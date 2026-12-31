@@ -12,7 +12,7 @@
 """
 Legal Aid Board v1 CocoIndex Embedding App (Pick-8 Ireland/law quadrant).
 
-Embeds the BAML-extracted LegalAidPage + LegalAidForm content from the
+Embeds the Pydantic v2-extracted LegalAidPage + LegalAidForm content from the
 Legal Aid Board (legalaidboard.ie) into LanceDB.
 
 R1-R4 v1 conformance contract (per the `cianfhoghlaim-cocoindex-v1` skill):

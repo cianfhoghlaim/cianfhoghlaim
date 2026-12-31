@@ -1,6 +1,6 @@
 """Per-board England CocoIndex v1 Embedding Apps (BIEP v2).
 
-Per the 2026-07-21-biep-v2-england-aqa-ocr-baml-pipeline-v1 change.
+Per the 2026-07-21-biep-v2-england-aqa-ocr-structured-pipeline-v1 change.
 
 3 CocoIndex v1 Apps (one per awarding body):
     - england_aqa_education_embedding.py

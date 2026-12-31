@@ -37,7 +37,7 @@ which reads from the `oideachais.tertiary` Cognee dataset and the
 - **Cognee**: `oideachais.tertiary` dataset
 - **DLT**: `tertiary_courses` source (cao_courses, matriculation_rules,
   qqi_fet_awards, apprenticeships, application_timelines)
-- **BAML**: `baml_src/tertiary.baml` (CAOCourse, MatriculationRequirement,
+- **Pydantic v2**: `schemas_src/tertiary.py` (CAOCourse, MatriculationRequirement,
   QqiFetAward, Apprenticeship, Programme, ApplicationTimeline,
   CAOGradeProfile, CoursePointsPrediction, MatriculationAudit)
 - **JSON manifest**: `sruth/oideachais/data_platform/subjects/hei.json` (13 HEIs

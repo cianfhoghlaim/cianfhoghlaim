@@ -46,7 +46,7 @@ async def grade_criterion(node_input: Any) -> dict:
     node_input.get("student_answer", "")
 
     # Stub: a real implementation calls
-    # `baml_extracts/education/lc_subject/GradeMarkingCriterion()`.
+    # `schemas_src/education/lc_subject/GradeMarkingCriterion()`.
     # The stub returns the half-credit shape for testability.
     return {
         "criterion_id": criterion_id,

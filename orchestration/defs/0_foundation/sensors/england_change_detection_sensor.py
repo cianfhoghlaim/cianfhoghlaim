@@ -9,7 +9,7 @@ change, the sensor:
   1. Resolves the (board, subject, qualification_level) tuple from
      the webhook payload
   2. Triggers the `england_england_re_extraction_job` which re-runs
-     the per-board per-subject BAML extraction + the per-path
+     the per-board per-subject Pydantic v2 extraction + the per-path
      DuckLake landing + the RAGAS-voted canonical (the full Change 3
      ensemble)
   3. Writes an audit row to
@@ -83,7 +83,7 @@ england_re_extraction_job = define_asset_job(
     ],
     description=(
         "Re-run the Change 3 4-path OCR/VLM ensemble + the per-board "
-        "BAML extraction when a ChangeDetection.io webhook fires for "
+        "Pydantic v2 extraction when a ChangeDetection.io webhook fires for "
         "any of the 3 awarding bodies. Writes the 4-path DuckLake "
         "rows + the voted canonical."
     ),

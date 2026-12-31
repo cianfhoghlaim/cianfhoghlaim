@@ -1,6 +1,6 @@
 ---
 name: dlt
-description: Master routing skill for data load tool (dlt 1.28.1, June 2026). Use this to understand dlt rules, decide which sub-skill to invoke, and apply the Cianfhoghlaim dlt conventions (DuckLake/DuckDB destination, USE_LOCAL_SCRAPES offline fallback, relative imports only, type-safe BAML-driven pipelines, multi-destination fan-out to LanceDB / Memgraph / Graphiti, and Dagster dlt_assets wrapping). Powers the British-Isles Education pipeline (6 LC subjects + gov.ie circulars). Notes the 1.27 `dlt[hub]` plugin split and the 1.28 `refresh` > `replace` deprecation.
+description: Master routing skill for data load tool (dlt 1.28.1, June 2026). Use this to understand dlt rules, decide which sub-skill to invoke, and apply the Cianfhoghlaim dlt conventions (DuckLake/DuckDB destination, USE_LOCAL_SCRAPES offline fallback, relative imports only, type-safe Pydantic v2 + HF Transformers-driven pipelines, multi-destination fan-out to LanceDB / Memgraph / Graphiti, and Dagster dlt_assets wrapping). Powers the British-Isles Education pipeline (6 LC subjects + gov.ie circulars). Notes the 1.27 `dlt[hub]` plugin split and the 1.28 `refresh` > `replace` deprecation.
 ---
 
 ## What's new in 2026-08/09
@@ -115,10 +115,10 @@ guide to invoke the most appropriate resource:
   HubSpot, Kafka, Slack, etc.). Verified sources are downloaded into
   the working directory.
 
-### Type-safe pipelines (BAML → dlt)
+### Type-safe pipelines (Pydantic v2 + HF Transformers → dlt)
 
-- **`baml-dlt-integration`** — see `references/type-safe-pipeline.md`
-  for the canonical BAML → Pydantic → `columns=...` pattern
+- **`structured-dlt-integration`** — see `references/type-safe-pipeline.md`
+  for the canonical Pydantic v2 + HF Transformers → Pydantic → `columns=...` pattern
 
 ### Destinations
 
@@ -173,23 +173,23 @@ guide to invoke the most appropriate resource:
 
 ## 3. Project-specific recipes (Cianfhoghlaim patterns)
 
-### Type-safe pipeline (BAML → dlt → oRPC → MCP)
+### Type-safe pipeline (Pydantic v2 + HF Transformers → dlt → oRPC → MCP)
 
 ```python
 import dlt
-from cianfhoghlaim.baml import b  # post-v4 codegen path
-from cianfhoghlaim.baml.types import PrimaryLearningOutcome  # auto-generated
+from schemas_src import extractors, types  # Pydantic v2 schemas_src
+from schemas_src import extractors, types  # Pydantic v2 schemas_src
 from pydantic import BaseModel
 
 class PrimaryOutcomeRow(BaseModel):
-    """Mirror of the BAML class, with dlt column types."""
+    """Mirror of the Pydantic v2 + HF Transformers class, with dlt column types."""
     stage: str
     curriculum_area: str
     learning_outcome: str
 
 @dlt.resource(name="primary_outcomes", write_disposition="merge", primary_key=["stage", "curriculum_area", "learning_outcome"])
 def primary_outcomes(pdf_path: str) -> list[PrimaryOutcomeRow]:
-    """Extract primary learning outcomes from an NCCA PDF via BAML."""
+    """Extract primary learning outcomes from an NCCA PDF via Pydantic v2 + HF Transformers."""
     text = extract_pdf_text(pdf_path)
     outcomes = b.ExtractPrimaryLearningOutcomes(text)
     for o in outcomes:
@@ -208,14 +208,14 @@ load_info = pipeline.run(primary_outcomes("ncca_primary.pdf"))
 print(load_info)
 ```
 
-The BAML class is the **single source of truth** — both the
+The Pydantic v2 + HF Transformers class is the **single source of truth** — both the
 Pydantic `BaseModel` and the dlt `primary_key` derive from it.
 
 ### Canonical Cianfhoghlaim pattern — British-Isles Education pipeline (lc6)
 
 The post-v4 canonical pipeline ingests one of the six Irish Leaving
 Certificate subjects (Mathematics, Chemistry, Geography, Gaeilge,
-English, Computer Science) from a BAML-extracted NCCA/SEC PDF,
+English, Computer Science) from a Pydantic v2 + HF Transformers-extracted NCCA/SEC PDF,
 fan-outs to DuckLake + LanceDB, and is scheduled by Dagster via
 `@dlt_assets`:
 
@@ -224,7 +224,7 @@ import dlt
 from cianfhoghlaim.dlt.british_isles.ireland.education.ncca import (
     mathematics_syllabus as mathematics_syllabus_source,
 )
-from cianfhoghlaim.baml.education.lc_extraction.curriculum_syllabus import b
+from schemas_src import extractors, types  # Pydantic v2 schemas_src
 
 
 @dlt.resource(
@@ -233,7 +233,7 @@ from cianfhoghlaim.baml.education.lc_extraction.curriculum_syllabus import b
     primary_key=["subject", "level", "language", "module_id"],
 )
 def mathematics_syllabus(pdf_path: str):
-    """Extract Mathematics LC syllabus modules from an NCCA PDF via BAML."""
+    """Extract Mathematics LC syllabus modules from an NCCA PDF via Pydantic v2 + HF Transformers."""
     doc = b.ExtractCurriculumSyllabus(text=open(pdf_path).read())
     for module in doc.modules:
         yield {
@@ -330,7 +330,7 @@ multiprocess_executor, parallel assets, and incremental loading.
   writes) for > 1M rows
 - Use `write_disposition="merge"` with an explicit `primary_key` for
   upserts
-- Use `columns=PydanticModel` for type-safe pipelines (the BAML
+- Use `columns=PydanticModel` for type-safe pipelines (the Pydantic v2 + HF Transformers
   pattern)
 - Pre-validate inputs before the API call (catches bad PDFs early)
 
@@ -345,8 +345,8 @@ multiprocess_executor, parallel assets, and incremental loading.
   the resource yield)
 - Run live web scraping without `USE_LOCAL_SCRAPES=true` first
   (drains API credits and risks rate limits)
-- Add a BAML client inline in a function (use a named client in
-  `baml/clients.baml`)
+- Add a Pydantic v2 + HF Transformers client inline in a function (use a named client in
+  `packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py`)
 - Pin `dlt==1.27.0` or `dlt==1.27.1` — both YANKED from PyPI for a
   data-loss bug; the fix is 1.27.2 (or upgrade to ≥ 1.28.1).
 - Use `write_disposition="replace"` (deprecated in 1.28.0) — use the
@@ -366,8 +366,8 @@ orphaned are now linked from here:
   dltHub code-level design-patterns analysis (decorator, builder,
   factory, repository, strategy; resource / source / write-disposition
   patterns)
-- [`references/dlt-baml-orpc-mcp-typesafe-pipeline-analysis.md`](references/dlt-baml-orpc-mcp-typesafe-pipeline-analysis.md) —
-  the full type-safe pipeline architecture (BAML → dlt columns →
+- [`references/dlt-pydantic-orpc-mcp-typesafe-pipeline.md`](references/dlt-pydantic-orpc-mcp-typesafe-pipeline.md) —
+  the full type-safe pipeline architecture (Pydantic v2 + HF Transformers → dlt columns →
   oRPC contract → MCP tool)
 
 New references (added by the `sync-skills-from-docs` change):
@@ -391,7 +391,7 @@ New references (added by the `sync-skills-from-docs` change):
 
 - The `dlt` skill is consumed by: `data-engineer` agent (the
   primary user)
-- The `dlt` skill collaborates with: `baml` skill (type-safe
+- The `dlt` skill collaborates with: `structured-output` skill (type-safe
   pipelines), `dagster` skill (`@dlt_assets` wrapping), `sqlmesh`
   skill (`sqlmesh init -t dlt`), `lancedb` skill (vector destination),
   `cognee` skill (knowledge-graph destination), `motherduck` skill
@@ -408,7 +408,7 @@ See [`./examples/`](./examples/) for upstream dlt reference
 The `dlt` skill is the data-load backbone for the British-Isles
 Education pipeline (`openspec/changes/lc6-biep/`). It drives:
 
-- **7 per-subject BAML extraction stages** (syllabus / exam paper
+- **7 per-subject Pydantic v2 + HF Transformers extraction stages** (syllabus / exam paper
   layout / marking scheme / cross-linguistic / syllabus diagram)
   across the 6 LC subjects (Mathematics, Chemistry, Geography,
   Gaeilge, English, Computer Science) — **42 lc5/lc6 Dagster assets
@@ -421,13 +421,13 @@ Education pipeline (`openspec/changes/lc6-biep/`). It drives:
 - **Dual-language fan-out** — every resource is partitioned by
   `language` (`en` / `ga`) so the Gaeilge syllabus runs in parallel
   with English via the same `@dlt_assets` wrapper.
-- **BAML → dlt columns** — the `lc5/lc6` extraction schemas (e.g.
+- **Pydantic v2 + HF Transformers → dlt columns** — the `lc5/lc6` extraction schemas (e.g.
   `ExtractCurriculumSyllabus`, `ExtractMarkingSchemeGuideline`)
   are the `primary_key` source-of-truth for the `merge` write
   disposition.
 
 Cross-references:
-- [`baml/SKILL.md`](../baml/SKILL.md) — the BAML extraction functions
+- [`structured-output/SKILL.md`](../structured-output/SKILL.md) — the Pydantic v2 + HF Transformers extraction functions
 - [`dagster/SKILL.md`](../dagster/SKILL.md) — the `@dlt_assets`
   wrappers + lc6 schedule
 - [`motherduck/SKILL.md`](../motherduck/SKILL.md) — the 4 Dives
@@ -471,7 +471,7 @@ notebooks:
 
 ## v7 flattening migration notes (added 2026-07-19)
 
-Per openspec/changes/2026-07-14-fix-foundation-v7-flattening-and-baml-drift-v1:
+Per openspec/changes/2026-07-14-fix-foundation-v7-flattening-and-schema-drift-v1:
 
 - DLT sources are now at `cianfhoghlaim.dlt.british_isles.<jurisdiction>.education.<source>`
 - The canonical CLI entry point is `python -m cianfhoghlaim.dlt.cli run-pipeline`

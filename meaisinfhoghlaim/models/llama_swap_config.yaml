@@ -67,7 +67,7 @@ models:
       -c 32768
       --temp 0.0"
 
-  # ─── Gemma 4 explicit vision aliases (for OCR / BAML VisionExtractor) ─────
+  # ─── Gemma 4 explicit vision aliases (for OCR / Pydantic v2 VisionExtractor) ─────
   "gemma-4-26b-a4b-vision":
     proxy: "http://localhost:8085"
     cmd: >

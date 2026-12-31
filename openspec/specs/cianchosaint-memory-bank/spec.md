@@ -79,7 +79,7 @@ The system SHALL support 4 key prefixes (mirroring cianfhoghlaim's state.py):
 
 ### Requirement: The conservative-posture guard
 
-The system SHALL enforce the OSINT allowlist gate on every memory write (per `cianchosaint-per-constituency-agents` spec + `cianchosaint-baml-schemas` spec).
+The system SHALL enforce the OSINT allowlist gate on every memory write (per `cianchosaint-per-constituency-agents` spec + `cianchosaint-structured-schemas` spec).
 
 #### Scenario: Disallowed URLs are not persisted
 

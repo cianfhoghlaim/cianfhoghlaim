@@ -282,7 +282,7 @@ def _render_antigravity_plan(
         f"{work_lines}\n\n"
         "## Verification Gate\n\n"
         "```bash\n"
-        "mise run core:lint:baml && mise run lint:registry && mise run cocoindex:conformance\n"
+        "mise run core:lint:schemas && mise run lint:registry && mise run cocoindex:conformance\n"
         "```\n"
     )
 
@@ -353,7 +353,7 @@ def _render_openspec_tasks(
             "",
             "## Verification",
             "- [ ] Run targeted `pytest` and `USE_LOCAL_SCRAPES=true` offline checks",
-            "- [ ] Run `mise run core:lint:baml && mise run lint:registry && openspec validate --strict`",
+            "- [ ] Run `mise run core:lint:schemas && mise run lint:registry && openspec validate --strict`",
             "",
         ]
     )

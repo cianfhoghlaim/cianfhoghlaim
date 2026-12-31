@@ -91,7 +91,7 @@ I18N_STRINGS: dict[str, dict[str, str]] = {
         "ga": "An Scrúdú — Léarscáil Teasa an Scrúdaithe",
     },
     "an_scrudu.subtitle": {
-        "en": "BAML extracts marking schemes from Irish Leaving Cert past papers.",
+        "en": "Pydantic v2 extracts marking schemes from Irish Leaving Cert past papers.",
         "ga": "Baintear scéimeanna marcála as scrúduithe cáilitheacha na hÉireann.",
     },
     "an_scrudu.upload_label": {

@@ -1,12 +1,12 @@
 """tuatha.observability.langfuse_traces — the `@trace_agent(subject)` decorator.
 
-Per the agent-observability openspec capability, every BAML call
+Per the agent-observability openspec capability, every Pydantic v2 call
 site in the new tuatha/ project emits a `agent.<subject>.extract`
 Langfuse trace via this decorator. The decorator:
 
 1. Uses `langfuse.observe(name=..., as_type="generation")` when
    the Langfuse SDK is importable. The `as_type="generation"`
-   is the right hint for BAML extraction calls so the Langfuse
+   is the right hint for Pydantic v2 extraction calls so the Langfuse
    UI groups them under the correct LLM-call surface.
 2. Falls back to a no-op decorator when Langfuse is unavailable
    (offline dev / unit tests). The no-op preserves the trace
@@ -66,7 +66,7 @@ def trace_name_for(subject: str) -> str:
 
 
 def trace_agent(subject: str) -> Callable[[F], F]:
-    """Decorator that wraps a BAML call site with the canonical
+    """Decorator that wraps a Pydantic v2 call site with the canonical
     `agent.<subject>.extract` Langfuse trace.
 
     Args:
@@ -83,7 +83,7 @@ def trace_agent(subject: str) -> Callable[[F], F]:
 
     if _LANGFUSE_AVAILABLE and _langfuse_observe is not None:
         # The Langfuse path — wrap with the SDK decorator.
-        # as_type="generation" is the right hint for BAML
+        # as_type="generation" is the right hint for Pydantic v2
         # extraction calls.
         return _langfuse_observe(name=trace_name, as_type="generation")
 

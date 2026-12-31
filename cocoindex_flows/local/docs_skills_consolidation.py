@@ -8,8 +8,8 @@ Tag, embed, and graph-link every Markdown file under `docs/` and
 - FalkorDB graph `docs_skills_graph` (nodes: DocSkill, Concept, ConsolidationGroup;
   edges: TAGGED, CONSOLIDATED_INTO, RELATES_TO)
 
-All extraction is BAML-driven (see `baml/processing/` cluster for the generic file processing BAML files).
-The BAML client is the canonical LLM surface for this pipeline; litellm +
+All extraction is Pydantic v2-driven (see `structured/processing/` cluster for the generic file processing Pydantic v2 files).
+The Pydantic v2 client is the canonical LLM surface for this pipeline; litellm +
 instructor is NOT used here (it is reserved for the CocoIndex example paths
 in `docs/cocoindex/`).
 
@@ -17,7 +17,7 @@ Operational contract (see `openspec/changes/docs-skills-consolidation-pipeline/`
 - Phase 1 per-file is `@coco.fn(memo=True)`; unchanged files are skipped.
 - Phase 2 graph build is `@coco.fn` (not memoised) so it always reconciles.
 - Live mode (`cocoindex update -L ...`) is supported via `localfs.walk_dir(live=True)`.
-- Failure isolation: a file that fails BAML extraction is logged and skipped;
+- Failure isolation: a file that fails Pydantic v2 extraction is logged and skipped;
   the asset check reports the count.
 
 Reference patterns:
@@ -255,10 +255,10 @@ def _sha256_text(text: str) -> str:
 
 
 def _excerpt(text: str, max_chars: int = 2000) -> str:
-    """Return the first max_chars of the file for BAML triple extraction."""
+    """Return the first max_chars of the file for Pydantic v2 triple extraction."""
     if len(text) <= max_chars:
         return text
-    return text[:max_chars] + "\n\n[... truncated for BAML ...]"
+    return text[:max_chars] + "\n\n[... truncated for Pydantic v2 ...]"
 
 
 # =============================================================================
@@ -270,16 +270,16 @@ _splitter = RecursiveSplitter() if COCOINDEX_AVAILABLE else None  # type: ignore
 
 
 # =============================================================================
-# BAML extraction (lazy import — keeps the App importable when BAML client
+# Pydantic v2 extraction (lazy import — keeps the App importable when Pydantic v2 client
 # is not generated yet)
 # =============================================================================
 
 
-def _baml():
-    """Lazy import the generated BAML client."""
-    from baml_client.sync_client import b as baml_sync  # type: ignore[import-not-found]
+def _structured():
+    """Lazy import the generated Pydantic v2 client."""
+    from schemas_src import extractors as structured_sync  # type: ignore[import-not-found]
 
-    return baml_sync
+    return structured_sync
 
 
 # =============================================================================
@@ -293,9 +293,9 @@ if COCOINDEX_AVAILABLE:
     async def tag_doc_skill(  # type: ignore[no-redef]
         path: str, content: str
     ) -> dict[str, Any]:
-        """Run BAML `ExtractDocSkillTag` on one file. Memoised on (path, sha256)."""
+        """Run Pydantic v2 `ExtractDocSkillTag` on one file. Memoised on (path, sha256)."""
         try:
-            result = _baml().ExtractDocSkillTag(content=_excerpt(content), path=path)
+            result = _structured().ExtractDocSkillTag(content=_excerpt(content), path=path)
             return {
                 "category": str(result.category),
                 "quadrant": str(result.quadrant),
@@ -304,7 +304,7 @@ if COCOINDEX_AVAILABLE:
                 "is_canonical": bool(result.is_canonical),
             }
         except Exception as e:
-            logger.warning("baml_tag_failed", path=path, error=str(e))
+            logger.warning("structured_tag_failed", path=path, error=str(e))
             return {
                 "category": "OTHER",
                 "quadrant": "OTHER",
@@ -317,12 +317,12 @@ if COCOINDEX_AVAILABLE:
     async def extract_triples(  # type: ignore[no-redef]
         path: str, content: str
     ) -> list[tuple[str, str, str]]:
-        """Run BAML `ExtractTriples` on one file. Returns (s, p, o) tuples."""
+        """Run Pydantic v2 `ExtractTriples` on one file. Returns (s, p, o) tuples."""
         try:
-            result = _baml().ExtractTriples(content=_excerpt(content), path=path)
+            result = _structured().ExtractTriples(content=_excerpt(content), path=path)
             return [(str(t.subject), str(t.predicate), str(t.object)) for t in result.triples]
         except Exception as e:
-            logger.warning("baml_triples_failed", path=path, error=str(e))
+            logger.warning("structured_triples_failed", path=path, error=str(e))
             return []
 
     @coco.fn(memo=True)

@@ -141,7 +141,7 @@ matching Tailscale ACL entry at `bonneagar/tailscale/acl-{host}.json`
 
 - `openspec/changes/2026-08-15-knowledge-sync-loop-v1/` (the foundation)
 - `openspec/changes/2026-08-15-retroactive-pre-v7-cleanup-v1/` (Layer 6)
-- `openspec/changes/2026-08-15-baml-sync-loop-v1/` (Layer 7)
+- `openspec/changes/2026-08-15-structured-sync-loop-v1/` (Layer 7)
 - `openspec/specs/infrastructure-stacks/spec.md` (the 89-stack catalogue)
 - `bonneagar/stacks/` (the 89 stacks)
 - `scripts/stack-doctor.sh` (the canonical stack audit)

@@ -34,18 +34,21 @@ This document provides technical blueprints for implementing AI tutoring across 
 
 **Diagnostic Logic**: When student fails Physics question, traverse edge to check Math mastery. Diagnose as Math error if prerequisite mastery is low.
 
-**BAML Extension for Dimensional Analysis**:
-```baml
-class PhysicsValue {
-  magnitude: float
-  unit: string @description("SI Unit, derived from context")
-  dimension: string @description("e.g., Length, Time, Force")
-}
+**Pydantic v2 Structured Output Extension for Dimensional Analysis**:
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-class PhysicsQuestion {
-  given_values: PhysicsValue[]
-  required_value_dimension: string
-}
+# class PhysicsValue {
+#   magnitude: float
+#   unit: string @description("SI Unit, derived from context")
+#   dimension: string @description("e.g., Length, Time, Force")
+# }
+# 
+# class PhysicsQuestion {
+#   given_values: PhysicsValue[]
+#   required_value_dimension: string
+# }
 ```
 
 Enables "Dimensional Consistency Checks" on AI-generated answers.
@@ -128,7 +131,7 @@ Enables "Dimensional Consistency Checks" on AI-generated answers.
 
 **SRP (Significant Relevant Point) Logic**:
 - Marking: 2 marks per SRP
-- BAML extracts SRPs from marking schemes
+- Pydantic v2 Structured Output extracts SRPs from marking schemes
 - Grading: Semantic Hit Count (sentence similarity to valid SRPs)
 
 **OS Map Analysis**:
@@ -192,7 +195,7 @@ Prevents "False Negative" grading for valid dialectal variations.
 
 **Dynamic Question Generation**:
 1. Scrape current news (e.g., Le Monde)
-2. BAML extraction
+2. Pydantic v2 Structured Output extraction
 3. Generate "Leaving Cert Style" questions from learned patterns
 
 **Difficulty-Indexed Corpus**: Target-language texts indexed by reading level.
@@ -213,7 +216,7 @@ Prevents "False Negative" grading for valid dialectal variations.
 
 **Balance Validation**: If Sum(Debits) != Sum(Credits), traverse graph to find error origin.
 
-**Table Extraction**: BAML must preserve row/column structure for cell-by-cell grading.
+**Table Extraction**: Pydantic v2 Structured Output must preserve row/column structure for cell-by-cell grading.
 
 ### 5.2 Business: Structured Long Answer
 
@@ -289,58 +292,64 @@ $$\text{Recency Score} = \sum \frac{1}{\text{CurrentYear} - \text{ExamYear}}$$
 
 ---
 
-## 7. Universal BAML Schema
+## 7. Universal Pydantic v2 Structured Output Schema
 
 ### 7.1 Polymorphic Assessment Item
 
-```baml
-enum SubjectType {
-  Math
-  Science
-  Language
-  Humanities
-  Business
-}
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-class AssessmentItem {
-  id: string
-  year: int
-  level: "Higher" | "Ordinary"
-  subject: SubjectType
-  strand_ref: string
-  topic_tags: string[]
-
-  // Polymorphic Content
-  text_content: string?
-  image_assets: ImageAsset[]?
-  audio_assets: AudioAsset[]?
-  table_data: TableData?
-
-  marking_scheme_ref: string
-}
-
-class ImageAsset {
-  url: string
-  description: string @description("Alt-text from Vision Model")
-  type: "Map" | "Diagram" | "Photo" | "Chart"
-}
+# enum SubjectType {
+#   Math
+#   Science
+#   Language
+#   Humanities
+#   Business
+# }
+# 
+# class AssessmentItem {
+#   id: string
+#   year: int
+#   level: "Higher" | "Ordinary"
+#   subject: SubjectType
+#   strand_ref: string
+#   topic_tags: string[]
+# 
+#   // Polymorphic Content
+#   text_content: string?
+#   image_assets: ImageAsset[]?
+#   audio_assets: AudioAsset[]?
+#   table_data: TableData?
+# 
+#   marking_scheme_ref: string
+# }
+# 
+# class ImageAsset {
+#   url: string
+#   description: string @description("Alt-text from Vision Model")
+#   type: "Map" | "Diagram" | "Photo" | "Chart"
+# }
 ```
 
 ### 7.2 Coursework Brief Extraction
 
-```baml
-class ProjectBrief {
-  subject: string
-  year: int
-  title: string
-  constraints: Constraint[]
-}
+```python
+# Canonical Pydantic v2 StructuredModel + @structured_extractor (schemas_src/)
+from cianfhoghlaim.structured_output import StructuredModel, structured_extractor
 
-class Constraint {
-  type: "word_count" | "source_count" | "section_required"
-  value: string
-  description: string
-}
+# class ProjectBrief {
+#   subject: string
+#   year: int
+#   title: string
+#   constraints: Constraint[]
+# }
+# 
+# class Constraint {
+#   type: "word_count" | "source_count" | "section_required"
+#   value: string
+#   description: string
+# }
 ```
 
 Validate student submission against constraints before semantic grading.
@@ -392,11 +401,11 @@ def route_document(doc):
     subject = classify_subject(doc)
 
     if subject == "Math":
-        return Flow_Math  # OCR → BAML (LaTeX) → FalkorDB
+        return Flow_Math  # OCR → Pydantic v2 Structured Output (LaTeX) → FalkorDB
     elif subject in ["Irish", "English", "French"]:
-        return Flow_Language  # OCR → Audio Transcribe → BAML (PCLM)
+        return Flow_Language  # OCR → Audio Transcribe → Pydantic v2 Structured Output (PCLM)
     elif subject in ["Biology", "Geography"]:
-        return Flow_Visual  # OCR → Layout Analysis → Vision Model → BAML
+        return Flow_Visual  # OCR → Layout Analysis → Vision Model → Pydantic v2 Structured Output
     else:
         return Flow_Standard
 ```
@@ -430,7 +439,7 @@ Ensures compute-heavy resources (Vision Models) only invoked when necessary.
 
 ## 11. Subject-Specific Tech Stack Summary
 
-| Subject | BAML Focus | Visualization | Special Requirements |
+| Subject | Pydantic v2 Structured Output Focus | Visualization | Special Requirements |
 |---------|-----------|---------------|---------------------|
 | Mathematics | LaTeX, Formulas | MathBox.js, Mafs | Step-based grading |
 | Physics | Units, Dimensions | R3F simulations | Math cross-references |

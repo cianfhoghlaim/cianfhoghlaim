@@ -303,7 +303,7 @@ def extract_source_palette_from_pdf(pdf_path: str, source_name: str = "") -> dic
         "status": "stub",
         "pdf_path": pdf_path,
         "source_name": source_name,
-        "message": "In production, this calls baml_extracts/extract_palette.baml.",
+        "message": "In production, this calls schemas_src/extract_palette.py.",
     }
 
 

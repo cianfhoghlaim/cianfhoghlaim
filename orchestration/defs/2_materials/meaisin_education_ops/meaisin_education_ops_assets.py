@@ -232,7 +232,7 @@ if asset is not None:
         """Per-(subject, paper_code) alignment completeness (Plan 5 asset 4 of 6).
 
         For Plan 5 v1: returns the canonical cohort registry + alignment
-        inventory (no live ExamPaper + MarkingScheme BAML output yet).
+        inventory (no live ExamPaper + MarkingScheme Pydantic v2 output yet).
         """
         _CohortLifecycle, CohortRegistry, _CohortAuditor = _safe_lifecycle_load()
         if CohortRegistry is None:

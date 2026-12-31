@@ -3,7 +3,7 @@
 Added 2026-07-17 by the
 `openspec/changes/2026-07-17-gaois-celtic-language-pipeline-v1/`
 change. Re-activates the 4 archived morphology functions in
-`baml/celtic/morphology.baml` by providing a canonical Python
+`structured/celtic/morphology.py` by providing a canonical Python
 consumer entrypoint.
 
 Per-language routing via the shared `routing.py` module:
@@ -26,13 +26,13 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
-# BAML client (graceful degradation)
+# Pydantic v2 client (graceful degradation)
 try:
-    from baml_client import b  # type: ignore[import-not-found]
+    from schemas_src import extractors as b  # type: ignore[import-not-found]
 
-    _BAML_AVAILABLE = True
+    _STRUCTURED_EXTRACTORS_AVAILABLE = True
 except Exception:
-    _BAML_AVAILABLE = False
+    _STRUCTURED_EXTRACTORS_AVAILABLE = False
     b = None  # type: ignore[assignment]
 
 
@@ -55,7 +55,7 @@ class CelticMorphologyAgentWiring:
     Parallels `SubjectAgentWiring` in `tuatha/wiring.py`.
     """
 
-    baml_prefix: str = "Morphology"
+    structured_prefix: str = "Morphology"
     cognee_dataset: str = "cianfhoghlaim_celtic_morphology"
     langfuse_trace_name: str = "agent.celtic_morphology.<verb>"
     tuatha_de: str = "Cian"
@@ -84,15 +84,15 @@ def extract_morphology(
         - specs: list of CelticMorphologySpec dicts
         - language: the input language
         - routing: the LlamaSwap routing decision
-        - error: if BAML is unavailable
+        - error: if Pydantic v2 is unavailable
     """
-    if not _BAML_AVAILABLE or b is None:
-        logger.warning("baml_unavailable: celtic_morphology.extract_morphology")
+    if not _STRUCTURED_EXTRACTORS_AVAILABLE or b is None:
+        logger.warning("structured_unavailable: celtic_morphology.extract_morphology")
         return {
             "specs": [],
             "language": language,
             "routing": None,
-            "error": "BAML client not available",
+            "error": "Pydantic v2 client not available",
         }
 
     routing = route_language("celtic_curriculum", language) if _ROUTING_AVAILABLE else None
@@ -120,8 +120,8 @@ def extract_verb_conjugation(verb: str, language: str) -> dict[str, Any]:
     Wraps `ExtractVerbConjugation` (one of the 4 re-activated
     morphology functions).
     """
-    if not _BAML_AVAILABLE or b is None:
-        return {"verb": verb, "paradigm": [], "language": language, "error": "BAML not available"}
+    if not _STRUCTURED_EXTRACTORS_AVAILABLE or b is None:
+        return {"verb": verb, "paradigm": [], "language": language, "error": "Pydantic v2 not available"}
 
     try:
         result = b.ExtractVerbConjugation(verb=verb, language=language)
@@ -143,8 +143,8 @@ def extract_noun_declension(noun: str, language: str, gender: str | None = None)
     Wraps `ExtractNounDeclension` (another of the 4 re-activated
     morphology functions).
     """
-    if not _BAML_AVAILABLE or b is None:
-        return {"noun": noun, "paradigm": [], "language": language, "error": "BAML not available"}
+    if not _STRUCTURED_EXTRACTORS_AVAILABLE or b is None:
+        return {"noun": noun, "paradigm": [], "language": language, "error": "Pydantic v2 not available"}
 
     try:
         result = b.ExtractNounDeclension(noun=noun, language=language, gender=gender)
@@ -166,13 +166,13 @@ def compare_adjective(adjective: str, language: str) -> dict[str, Any]:
     Wraps `CompareAdjective` (the 4th of the 4 re-activated morphology
     functions).
     """
-    if not _BAML_AVAILABLE or b is None:
+    if not _STRUCTURED_EXTRACTORS_AVAILABLE or b is None:
         return {
             "adjective": adjective,
             "comparative": None,
             "superlative": None,
             "language": language,
-            "error": "BAML not available",
+            "error": "Pydantic v2 not available",
         }
 
     try:
@@ -213,12 +213,12 @@ def _build_celtic_morphology_agent() -> Any:
 
         return make_litellm_agent(
             name="celtic_morphology_agent",
-            description="BAML-backed Celtic morphology, verb conjugation, and noun declension specialist.",
+            description="Pydantic v2-backed Celtic morphology, verb conjugation, and noun declension specialist.",
             model_alias=None,
             temperature=0.2,
             instruction=(
                 "You are the Cianfhoghlaim Celtic Morphology Agent covering Irish, Scottish Gaelic, "
-                "Welsh, Manx, Cornish, and Breton. Use the 4 BAML morphology extraction tools."
+                "Welsh, Manx, Cornish, and Breton. Use the 4 Pydantic v2 morphology extraction tools."
             ),
             tools=tools,
         )

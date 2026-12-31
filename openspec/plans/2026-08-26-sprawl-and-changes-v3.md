@@ -65,7 +65,7 @@
 **Total LOC delta vs v2 plan**: the v2 plan (§A.1) undercounted by
 **6×**. The 5 sister repos together ship ~85,000 LOC of Python +
 ~10,000 LOC of TSX + 30+ openspec changes + 5 bespoke Convex
-schemas + 5 BAML extract surfaces that all reference the same
+schemas + 5 Pydantic v2 Structured Output extract surfaces that all reference the same
 `MODEL_REGISTRY` pattern. Zero shared code between the siblings.
 
 ## 2. What shipped — openspec change inventory
@@ -103,7 +103,7 @@ Per the openspec changes visible in `cianfhoghlaim/openspec/changes/`
 - `2026-08-26-lift-db-to-t1-v1`
 - `2026-08-26-lift-auth-to-t1-v1`
 - `2026-08-26-lift-ui-kit-to-t1-v1`
-- `2026-08-26-lift-baml-helpers-to-t1-v1`
+- `2026-08-26-lift-structured-helpers-to-t1-v1`
 - `2026-08-26-lift-observability-to-t1-v1`
 
 ### Per-sister-repo backlogs (in sister repos, not in `cianfhoghlaim/`)
@@ -132,7 +132,7 @@ the new 5 changes authored 2026-08-26:
 | Workstream | Open | Most-impactful item |
 |---|--:|---|
 | **Master Wave 3** (CocoIndex Live mode) | 11 → covered by `2026-08-26-cocoindex-live-mode-v1/` (28 tasks) | `live=True` + `StateBackedComponent` on the 7 BIEP v1 Apps + the 8 LC subjects |
-| **Master Wave 5** (Web cascade) | 13 | 4 cianfhoghlaim web surfaces + per-sister web apps + BAML → Convex → CopilotKit → AG-UI → TanStack Start pipeline |
+| **Master Wave 5** (Web cascade) | 13 | 4 cianfhoghlaim web surfaces + per-sister web apps + Pydantic v2 Structured Output → Convex → CopilotKit → AG-UI → TanStack Start pipeline |
 | **Master Wave 6** (Frontend modernisation) | 12 | TanStack Start + `@copilotkit/react-core/v2` + AG-UI bridge on the 4 surfaces |
 | **Master Q.1–Q.7** (Cross-cutting quality gates) | 7 | `dlt:smoke-all`, `sync:all`, `openspec validate`, `lint:registry`, `dagster:defs-validate`, `ducklake:nightly`, `web:cascade-validate` |
 | **4 HUMAN-side hand-offs** | 4 | §23.1 git tag `dlt_sources-v1.0`; §23.2 openspec validate+archive × 7 changes; §23.3 gh repo create × 3 sister repos; §21.3b deferred |

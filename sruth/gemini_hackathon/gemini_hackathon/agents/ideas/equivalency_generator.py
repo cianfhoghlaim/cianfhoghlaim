@@ -12,11 +12,11 @@ names in each of the other 7 British Isles jurisdictions:
 * Northern Ireland (CCEA)
 * Isle of Man (IoM Government Education Service)
 
-The agent is the canonical Python wrapper around the BAML
+The agent is the canonical Python wrapper around the Pydantic v2
 ``ExtractEquivalencies`` function (see
-``baml_extracts/extract_equivalency.baml``). When a live BAML
+``schemas_src/extract_equivalency.py``). When a live Pydantic v2
 client is available, the wrapper delegates the heavy lifting to
-the BAML function; otherwise it returns a deterministic stub so
+the Pydantic v2 function; otherwise it returns a deterministic stub so
 the rest of the fleet can be exercised in tests + CI.
 
 The agent always uses the canonical :func:`gemini_hackathon.call_llm`
@@ -111,7 +111,7 @@ class EquivalencyRow:
         confidence: The mapping confidence in [0.0, 1.0].
         palette: The :class:`Palette` for the target jurisdiction
             (or ``None`` if the palette file is missing).
-        notes: Optional caveat from the BAML extraction.
+        notes: Optional caveat from the Pydantic v2 extraction.
     """
 
     target_jurisdiction: str
@@ -161,7 +161,7 @@ class EquivalencyGenerator:
         *,
         mcp_server: MCPCurriculumServer | None = None,
         observability: Observability | None = None,
-        baml_client: Any | None = None,
+        structured_client: Any | None = None,
     ) -> None:
         """Initialise the generator.
 
@@ -170,15 +170,15 @@ class EquivalencyGenerator:
                 a fresh instance).
             observability: The :class:`Observability` (default: a
                 fresh instance).
-            baml_client: Optional BAML client. When supplied, the
+            structured_client: Optional Pydantic v2 client. When supplied, the
                 agent delegates the heavy lifting to
-                ``baml_client.ExtractEquivalencies(...)``; otherwise
+                ``structured_client.ExtractEquivalencies(...)``; otherwise
                 it falls back to calling :func:`call_llm` with the
                 canonical prompt + JSON parsing.
         """
         self.mcp_server = mcp_server or MCPCurriculumServer()
         self.observability = observability or Observability()
-        self.baml_client = baml_client
+        self.py_client = structured_client
 
     # ------------------------------------------------------------------
     # Public API
@@ -224,12 +224,12 @@ class EquivalencyGenerator:
             close_cm = None
 
         try:
-            # Try the live BAML client first.
+            # Try the live Pydantic v2 client first.
             raw_equivalents: dict[str, str] = {}
             confidence: dict[str, float] = {}
             notes_map: dict[str, str] = {}
-            if self.baml_client is not None:
-                raw_equivalents, confidence, notes_map = self._call_baml(request)
+            if self.py_client is not None:
+                raw_equivalents, confidence, notes_map = self._call_structured(request)
                 llm_response = _make_fake_response(trace.trace_id)
             else:
                 messages = self._build_messages(request)
@@ -310,12 +310,12 @@ class EquivalencyGenerator:
     # Internals
     # ------------------------------------------------------------------
 
-    def _call_baml(
+    def _call_structured(
         self, request: EquivalencyRequest
     ) -> tuple[dict[str, str], dict[str, float], dict[str, str]]:
-        """Delegate to the BAML client (when available)."""
+        """Delegate to the Pydantic v2 client (when available)."""
         try:
-            result = self.baml_client.ExtractEquivalencies(  # type: ignore[attr-defined]
+            result = self.py_client.ExtractEquivalencies(  # type: ignore[attr-defined]
                 topic=request.topic,
                 source_jurisdiction=request.source_jurisdiction,
                 target_jurisdictions=list(request.target_jurisdictions),
@@ -330,7 +330,7 @@ class EquivalencyGenerator:
             return equivalents, confidence, notes_map
         except Exception as e:
             logger.warning(
-                "equivalency.baml_call_failed",
+                "equivalency.py_call_failed",
                 error=f"{type(e).__name__}: {e}",
             )
             return {}, {}, {}
@@ -471,7 +471,7 @@ def _parse_llm_response(
 
 
 def _make_fake_response(trace_id: str) -> LLMResponse:
-    """Construct a stub :class:`LLMResponse` for the BAML path.
+    """Construct a stub :class:`LLMResponse` for the Pydantic v2 path.
 
     Args:
         trace_id: The observability trace ID (used for the
@@ -485,7 +485,7 @@ def _make_fake_response(trace_id: str) -> LLMResponse:
 
     return LLMResponse(
         content="",
-        model="baml-extract-equivalencies",
+        model="structured-extract-equivalencies",
         tier=1,
         latency_ms=0,
         tokens_in=0,

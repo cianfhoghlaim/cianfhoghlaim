@@ -19,7 +19,7 @@ DOMAIN_TARGETS = [
     {
         "domain": "data_engineering",
         "command": "USE_LOCAL_SCRAPES=true mise run data:verify",
-        "scope": "BAML lint/test, DLT hints/paths, Dagster AST & sensor coverage",
+        "scope": "Pydantic v2 schemas_src.cli check/test, DLT hints/paths, Dagster AST & sensor coverage",
     },
     {
         "domain": "web_bombadil",

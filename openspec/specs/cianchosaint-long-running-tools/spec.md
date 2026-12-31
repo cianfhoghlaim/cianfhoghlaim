@@ -78,7 +78,7 @@ The system SHALL preserve the existing `CianchosaintAgentBase.get_active_model()
 
 ### Requirement: Conservative-posture guard
 
-The system SHALL enforce the conservative-posture contract on every wrapped tool (per the existing `cianchosaint-per-constituency-agents` spec + the existing `cianchosaint-baml-schemas` spec): every wrapped tool SHALL have `osint_ceiling_enforced=True` (the OSINT allowlist is checked via `CianchosaintAgentBase.check_osint_source()`).
+The system SHALL enforce the conservative-posture contract on every wrapped tool (per the existing `cianchosaint-per-constituency-agents` spec + the existing `cianchosaint-structured-schemas` spec): every wrapped tool SHALL have `osint_ceiling_enforced=True` (the OSINT allowlist is checked via `CianchosaintAgentBase.check_osint_source()`).
 
 #### Scenario: OSINT allowlist gate is preserved
 

@@ -25,7 +25,7 @@ import pytest
 
 @pytest.fixture(autouse=True)
 def _offline_env(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("BAML_TEST_MODE", "true")
+    monkeypatch.setenv("STRUCTURED_TEST_MODE", "true")
 
 
 @pytest.fixture(autouse=True)
@@ -156,4 +156,4 @@ def test_build_workflow_canvas_still_present() -> None:
     from gemini_hackathon_gradio import editorial_studio
 
     assert hasattr(editorial_studio, "build_workflow_canvas")
-    # Don't actually invoke (it requires BAML imports); just verify existence.
+    # Don't actually invoke (it requires Pydantic v2 imports); just verify existence.

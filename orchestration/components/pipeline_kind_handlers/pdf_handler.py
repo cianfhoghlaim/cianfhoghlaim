@@ -1,6 +1,6 @@
-"""PDF handler — OCR + BAML extraction for PDFs.
+"""PDF handler — OCR + Pydantic v2 extraction for PDFs.
 
-Pipeline: pdf → OCR → BAML → embeddings
+Pipeline: pdf → OCR → Pydantic v2 → embeddings
 """
 from typing import TYPE_CHECKING
 
@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 
 
 class PdfHandler:
-    """Handler for OCR + BAML extraction of PDFs."""
+    """Handler for OCR + Pydantic v2 extraction of PDFs."""
 
     def __init__(self, ctx: "PipelineContext") -> None:
         self.ctx = ctx
@@ -38,12 +38,12 @@ class PdfHandler:
             return dg.MaterializeResult(metadata={"source": source_name, "kind": "ocr"})
 
         @dg.asset(
-            name=f"{source_name}_baml_extraction",
+            name=f"{source_name}_structured_extraction",
             group_name=f"pdf_{source_name}",
-            compute_kind="baml",
-            description=f"BAML structured extraction from {source_name} OCR output.",
+            compute_kind="structured",
+            description=f"Pydantic v2 structured extraction from {source_name} OCR output.",
         )
-        def baml_extraction(context) -> dg.MaterializeResult:
-            return dg.MaterializeResult(metadata={"source": source_name, "kind": "baml"})
+        def structured_extraction(context) -> dg.MaterializeResult:
+            return dg.MaterializeResult(metadata={"source": source_name, "kind": "structured"})
 
-        return [ocr, baml_extraction]
+        return [ocr, structured_extraction]

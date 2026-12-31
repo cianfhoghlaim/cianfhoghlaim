@@ -368,7 +368,7 @@ con.close()
 
 The post-v4 BIEP (`openspec/changes/lc6-biep/`) uses DuckDB as
 the **federated SQL layer** that joins DuckLake (the OLTP sink
-for BAML-extracted rows) with LanceDB (the vector store for
+for Pydantic v2 + HF Transformers-extracted rows) with LanceDB (the vector store for
 chunks) via `lance_scan()`. The canonical connection string is
 `md:cianfhoghlaim` (MotherDuck + DuckLake + Lance Namespace sidecar
 on port 9000):
@@ -433,7 +433,7 @@ df = con.execute("""
   populates `cianfhoghlaim.education.ie.gov_circulars_archive`
   in DuckLake + `cianfhoghlaim.education.ie.gov_circulars` in LanceDB.
 - **Federated SQL** — the marimo notebooks use
-  `duckdb.connect("md:cianfhoghlaim")` to combine BAML-extracted
+  `duckdb.connect("md:cianfhoghlaim")` to combine Pydantic v2 + HF Transformers-extracted
   DuckLake rows with vector-search LanceDB results in a single
   query.
 - **`QUALIFY` for "latest version"** — the BIEP curriculum

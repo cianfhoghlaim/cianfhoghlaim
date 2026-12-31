@@ -1,6 +1,6 @@
 """gemini_hackathon.syllabus.vlm_extractor — 3 VLM-backed syllabus extractors.
 
-Per the user's "compare BAML vs VLM" ask + the HF google/collections
+Per the user's "compare Pydantic v2 vs VLM" ask + the HF google/collections
 inventory, we ship 3 VLM extractors:
 
   1. GeminiFlashVLMSyllabusExtractor   — Gemini 3.5 Flash (online, primary, via LiteLLM)
@@ -17,7 +17,7 @@ import logging
 import time
 from typing import Any
 
-from .baml_extractor import _read_source_text
+from .structured_extractor import _read_source_text
 from .extractor import (
     ExtractedSyllabus,
     ExtractionMethod,
@@ -27,7 +27,7 @@ from .extractor import (
 logger = logging.getLogger(__name__)
 
 
-# The JSON schema we send to every VLM (matches the BAML LCSyllabusDocument)
+# The JSON schema we send to every VLM (matches the Pydantic v2 LCSyllabusDocument)
 VLM_RESPONSE_SCHEMA: dict[str, Any] = {
     "type": "object",
     "required": ["subject", "language", "module_topics", "total_learning_outcomes"],
@@ -133,7 +133,7 @@ class _BaseVLMSyllabusExtractor:
             formulas=raw.get("formulas", []) or [],
             extraction_method=self.method,
             extraction_latency_ms=latency_ms,
-            extraction_confidence=0.85,  # VLM JSON mode, slightly lower than BAML
+            extraction_confidence=0.85,  # VLM JSON mode, slightly lower than Pydantic v2
             raw_response=str(raw),
         )
 

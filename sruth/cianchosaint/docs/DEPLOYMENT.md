@@ -22,7 +22,7 @@ The platform comprises:
   `agents/cianchosaint/` (3 root + 15 specialists + 6 FunctionTool
   wrappers; see §7).
 - **The 4-tier `ModelProviderRouter`** at
-  `baml_src/_shared/provider_router.py` — Unsloth Studio → LiteLLM →
+  `schemas_src/_shared/provider_router.py` — Unsloth Studio → LiteLLM →
   MiniMax → Gemini (see §5).
 - **CCC semantic code search** at `.cocoindex_code/` (12 initial concept
   guides; see §5).
@@ -311,12 +311,12 @@ proxy + identity layer. The wiring:
 
 ### 5.3 The 4-tier provider chain
 
-The `ModelProviderRouter` (at `baml_src/_shared/provider_router.py`)
+The `ModelProviderRouter` (at `schemas_src/_shared/provider_router.py`)
 routes LLM calls through 4 tiers:
 
 | Tier | Provider | URL | Role |
 |--:|:--|:--|:--|
-| 1 | **Unsloth Studio** (local GGUF) | `http://localhost:8889/v1` | **Primary**. Default for all BAML calls. |
+| 1 | **Unsloth Studio** (local GGUF) | `http://localhost:8889/v1` | **Primary**. Default for all Pydantic v2 + HF Transformers calls. |
 | 2 | **LiteLLM** (our gateway) | `http://litellm:4000/v1` | Fallback #1. Routes the 76-entry MODEL_REGISTRY. |
 | 3 | **MiniMax Token Plan** | `https://api.minimax.chat/v1` | Fallback #2. Hosted. |
 | 4 | **Gemini API** | `https://generativelanguage.googleapis.com/v1` | Fallback #3. Last-resort. |
@@ -358,7 +358,7 @@ bun run ccc:search "Dagster asset partition"
 
 The `.cocoindex_code/guides.yml` file ships with 12 initial concept
 guides (`openspec-change-search`, `dlt-source-search`,
-`baml-function-search`, `cocoindex-flow-search`,
+`structured-function-search`, `cocoindex-flow-search`,
 `browser-tool-router-search`, `bipp-v1-policing`, `bidp-v1-defence`,
 `biip-v1-intel-oversight`, `firecrawl-corpus-search`,
 `agent-fleet-search`, `per-persona-web-surfaces`,
@@ -391,7 +391,7 @@ the web).
 
 The 24-agent fleet lives at `agents/cianchosaint/`. The breakdown:
 
-| # | Agent | Constituency | Sub-domain | Backing BAML |
+| # | Agent | Constituency | Sub-domain | Backing Pydantic v2 + HF Transformers |
 |--:|:--|:--|:--|:--|
 | 1 | `ga_root_agent` | An Garda Síochána | orchestration | (router) |
 | 2 | `ga_crime_statistics_agent` | An Garda Síochána | crime_statistics | `ExtractCrimeStatistics` |

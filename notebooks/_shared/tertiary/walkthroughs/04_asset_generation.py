@@ -41,7 +41,7 @@ def _intro() -> None:
         - `openspec/changes/2026-09-23-consolidate-uog-tertiary-pipeline-v1/specs/cianfhoghlaim-tertiary-pipeline/spec.md`
         - `notebooks/_shared/tertiary/students_union_adk_case_studies.py`
         - `.agents/skills/uoa-tertiary-pipeline/SKILL.md`
-        - `baml_src/british_isles/ireland/tertiary/university_extraction.baml`
+        - `schemas_src/british_isles/ireland/tertiary/university_extraction.py`
         """
     )
     return

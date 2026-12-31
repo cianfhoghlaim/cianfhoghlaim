@@ -117,7 +117,7 @@ async def run_closed_loop(subject: str, language: str) -> dict:
         lang_info = next((lang for lang in SUPPORTED_LANGS if lang["code"] == language), None)
         if lang_info:
             print(f"    language: {lang_info['label']} ({language})")
-            print(f"    BAML function: {lang_info['function']}")
+            print(f"    Pydantic v2 function: {lang_info['function']}")
             print(f"    target table: media.image_gen_chunks_{language}")
     except ImportError:
         print("    ⚠ celtic_assets not importable")

@@ -88,12 +88,12 @@ agent.print_response(
 )
 ```
 
-### Structured outputs with Pydantic (BAML optional)
+### Structured outputs with Pydantic (Pydantic v2 Structured Output optional)
 
-**Clarification**: Agno uses Pydantic `response_model` for structured outputs. BAML is a separate DSL from BoundaryML that **generates** Pydantic models. The workflow is:
+**Clarification**: Agno uses Pydantic `response_model` for structured outputs. Pydantic v2 Structured Output is a separate DSL from Pydantic v2 that **generates** Pydantic models. The workflow is:
 
-1. **Without BAML**: Define Pydantic models directly in Python
-2. **With BAML**: Define schemas in `.baml` files → BAML compiler generates Pydantic models → Agno uses generated models
+1. **Without Pydantic v2 Structured Output**: Define Pydantic models directly in Python
+2. **With Pydantic v2 Structured Output**: Define schemas in `schemas_src/*.py` files → Pydantic v2 Structured Output compiler generates Pydantic models → Agno uses generated models
 
 For simple cases, define Pydantic models directly:
 

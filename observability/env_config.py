@@ -4,7 +4,7 @@ Canonical env-var matrix for the Cianfhoghlaim code-side callers.
 This module is the single source of truth for the
 ``CIANFHOGHLAIM_*`` env-var matrix introduced by openspec change
 ``2026-07-02-align-cianfhoghlaim-env-with-stacks``. Every code-side
-caller (Dagster resources, BAML clients, DLT destinations, CocoIndex
+caller (Dagster resources, Pydantic v2 clients, DLT destinations, CocoIndex
 flows, Langfuse / Logfire / MLflow clients, Cognee memory) MUST
 import from here rather than re-declaring the env-var defaults
 locally.

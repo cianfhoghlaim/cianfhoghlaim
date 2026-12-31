@@ -10,7 +10,7 @@ The Irish Primary Curriculum (NCCA, 1999 + 2023 refresh) spans
 8 stages (Junior Infants → 6th Class) across 6 curricular areas:
 Language (Gaeilge + English), Mathematics, SESE (Science, History,
 Geography), Arts Education, PE, SPHE. This adapter cognifies
-the BAML-extracted ``PrimaryLearningOutcome`` rows into the
+the Pydantic v2-extracted ``PrimaryLearningOutcome`` rows into the
 ``oideachais_primary`` Cognee dataset with 5 edge types:
 
   * (:PrimaryLearningOutcome) -[:BELONGS_TO]-> (:CurricularArea)
@@ -73,12 +73,12 @@ async def cognify_primary_rows(
     *,
     locale: str = "en",
 ) -> dict[str, Any]:
-    """Cognify a batch of BAML-extracted PrimaryLearningOutcome rows.
+    """Cognify a batch of Pydantic v2-extracted PrimaryLearningOutcome rows.
 
     Parameters
     ----------
     rows
-        A list of dicts. Expected shape is the BAML-extracted
+        A list of dicts. Expected shape is the Pydantic v2-extracted
         ``PrimaryLearningOutcome`` row produced by
         ``cianfhoghlaim.dlt.british_isles.ireland.education.stages.primary``.
     locale

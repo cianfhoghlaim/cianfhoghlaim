@@ -18,9 +18,9 @@ shippable: false    # per the tuatha skill: never commit comic pages
 legal_notes: |
   Absolute Superman © DC Comics. This source extracts typed descriptions
   (panel coordinate, particle_form, color_hex, motion, character
-  attribution) from comic book pages via BAML. The page pixels never
+  attribution) from comic book pages via Pydantic v2. The page pixels never
   enter the repository. The Lance fat table carries only ≤768px thumbs
-  and the BAML-extracted description text. Bias mode is
+  and the Pydantic v2-extracted description text. Bias mode is
   `description_heavy` — color + motion are described in qualitative,
   not quantitative, terms to reduce the risk of reproducing the
   distinctive red-dust motif verbatim.
@@ -33,7 +33,7 @@ ingest:
 
 extraction:
   flow: tuatha_comic_particles
-  baml_function: ExtractComicParticle
+  extractor_function: ExtractComicParticle
   vision_model: ${VISION_MODEL_COMIC}
   thumbnail_max_px: 768
   bias_mode: description_heavy

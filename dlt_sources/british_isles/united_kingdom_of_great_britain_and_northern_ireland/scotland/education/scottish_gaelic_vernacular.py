@@ -58,7 +58,7 @@ def scottish_gaelic_vernacular_source(max_pages: int = 100, include_pdf_specs: b
                     "stage": row.stage,
                     "display_name_en": row.display_name_en,
                     "display_name_gd": row.display_name_local,
-                    "baml_function": row.baml_function,
+                    "structured_function": row.structured_function,
                     "language": "gd",
                     "jurisdiction": "scotland",
                     "subnation_slug": "sct",

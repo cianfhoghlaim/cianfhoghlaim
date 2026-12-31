@@ -1,16 +1,16 @@
-"""agents/adk/tools/retro_pattern_extractor.py — the BAML → typed pattern tool.
+"""agents/adk/tools/retro_pattern_extractor.py — the Pydantic v2 → typed pattern tool.
 
 Per the 2026-10-03-cocoindex-retro-gameplay-v1 saga change (Plan 3 of
 openspec/plans/2026-10-01-convergence-saga-v1.md).
 
-Wraps the BAML ``ExtractGameplayPattern`` function (in
-``baml_src/media/extract_design_pattern.baml``) + the SAM3 sprite
+Wraps the Pydantic v2 ``ExtractGameplayPattern`` function (in
+``schemas_src/media/extract_design_pattern.py``) + the SAM3 sprite
 segmentation glue (against the ``sam3-server`` stack).
 
 This is the second tool in the retro_pattern_agent's toolchain:
 1. capture_screenshot (from retro_capture.py)
 2. sam3_segment (in this module) — segment the screenshot
-3. extract_retro_pattern (in this module) — BAML call → typed RetroGameplayPattern
+3. extract_retro_pattern (in this module) — Pydantic v2 call → typed RetroGameplayPattern
 """
 from __future__ import annotations
 
@@ -76,27 +76,27 @@ async def extract_retro_pattern(
     save_state_path: str | None = None,
     macro_script_path: str | None = None,
 ) -> dict[str, Any]:
-    """Run the BAML ExtractGameplayPattern on a screenshot.
+    """Run the Pydantic v2 ExtractGameplayPattern on a screenshot.
 
-    Reads the PNG → base64-encodes → calls the BAML client → returns the
+    Reads the PNG → base64-encodes → calls the Pydantic v2 client → returns the
     typed RetroGameplayPattern record (which feeds into the
     retro_design_embedding CocoIndex flow).
 
-    When the BAML client isn't generated (per the standard
-    ``baml_client not generated`` warning), this falls back to a stub
+    When the Pydantic v2 client isn't generated (per the standard
+    ``structured_client not generated`` warning), this falls back to a stub
     pattern with deterministic placeholder fields.
     """
     try:
-        from baml_client.baml_client.sync_client import b  # type: ignore[import-not-found]
+        from schemas_src import extractors as b  # type: ignore[import-not-found]
     except ImportError:
-        logger.warning("baml_client not generated — returning stub pattern")
+        logger.warning("structured_client not generated — returning stub pattern")
         return _stub_pattern(screenshot_path, game_id, platform, rom_sha256, scene_id)
 
     try:
         with open(screenshot_path, "rb") as fh:
             png_b64 = base64.b64encode(fh.read()).decode()
 
-        # The BAML function signature is in baml_src/media/extract_design_pattern.baml
+        # The Pydantic v2 function signature is in schemas_src/media/extract_design_pattern.py
         pattern = b.ExtractGameplayPattern(
             screenshot_b64=png_b64,
             session_log=None,
@@ -110,14 +110,14 @@ async def extract_retro_pattern(
         # pattern is a RetroGameplayPattern Pydantic model → dict
         return pattern.model_dump()
     except Exception as exc:
-        logger.warning("BAML ExtractGameplayPattern failed: %s — falling back to stub", exc)
+        logger.warning("Pydantic v2 ExtractGameplayPattern failed: %s — falling back to stub", exc)
         return _stub_pattern(screenshot_path, game_id, platform, rom_sha256, scene_id)
 
 
 def _stub_pattern(
     screenshot_path: str, game_id: str, platform: str, rom_sha256: str, scene_id: str
 ) -> dict[str, Any]:
-    """The stub pattern when the BAML client isn't generated yet."""
+    """The stub pattern when the Pydantic v2 client isn't generated yet."""
     import hashlib
     from datetime import UTC, datetime
 
@@ -154,7 +154,7 @@ def _stub_pattern(
             "dominant_hex": [], "accent_hex": [], "emissive_hex": [],
             "per_element_palette": {}, "contrast_strategy": "",
         },
-        "design_notes": "(stub: baml_client not generated)",
+        "design_notes": "(stub: structured_client not generated)",
         "ingested_at": datetime.now(UTC).isoformat(),
     }
 

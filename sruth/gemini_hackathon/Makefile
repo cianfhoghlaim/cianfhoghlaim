@@ -2,7 +2,7 @@
 # gemini-hackathon — the canonical Google project-management Makefile.
 #
 # This is the ONLY task runner for local dev. Every recipe is a thin
-# wrapper around `uv`, `docker compose`, `baml-cli`, or direct
+# wrapper around `uv`, `docker compose`, `schemas_src.cli`, or direct
 # `python -m` invocations — there is no `mise.toml`, no `task` file,
 # no `justfile`, no `lefthook.yml`.
 #
@@ -14,7 +14,7 @@
 #   make help            # the canonical Google `help` target
 #   make                 # alias for `make help`
 #   make install         # uv sync --all-groups
-#   make baml            # regenerate + test the BAML client
+#   make structured            # regenerate + test the Pydantic v2 client
 #   make verify          # the 8-tick verify gate (calls scripts/verify.sh)
 #   make dev             # docker compose up --build (the local stack)
 #   make cloudbuild      # gcloud builds submit --config=cloudbuild.yaml
@@ -31,7 +31,7 @@ PY       := $(UV) run python
 PYTEST   := $(UV) run pytest
 RUFF     := $(UV) run ruff
 MYPY     := $(UV) run mypy
-BAML     := $(UV) run baml-cli
+Pydantic v2     := $(UV) run schemas_src.cli
 DAGSTER  := $(UV) run dagster
 DG       := $(UV) run dg
 
@@ -61,15 +61,15 @@ help: ## show this help message (the default target)
 # ============================================================================
 # Setup — bootstrap a fresh checkout
 # ============================================================================
-.PHONY: install baml setup
+.PHONY: install structured setup
 install: ## uv sync --all-groups (deps + every dependency group)
 	$(UV) sync --all-groups
 
-baml: ## regenerate the BAML client + run BAML tests
-	$(BAML) generate
-	$(BAML) test
+structured: ## regenerate the Pydantic v2 client + run Pydantic v2 tests
+	$(Pydantic v2) generate
+	$(Pydantic v2) test
 
-setup: ## full bootstrap — uv install + sync + .env + baml + verify
+setup: ## full bootstrap — uv install + sync + .env + structured + verify
 	./scripts/dev.sh
 
 # ============================================================================
@@ -84,15 +84,15 @@ format: ## ruff format (in-place)
 	$(RUFF) format .
 
 typecheck: ## mypy gemini_hackathon/ (strict, dignified-python-312)
-	$(BAML) generate
+	$(Pydantic v2) generate
 	$(MYPY) gemini_hackathon/
 
 test: ## pytest tests/ -v
-	$(BAML) generate
+	$(Pydantic v2) generate
 	$(PYTEST) tests/ -v
 
 test-cov: ## pytest + coverage report
-	$(BAML) generate
+	$(Pydantic v2) generate
 	$(PYTEST) tests/ -v --cov=gemini_hackathon --cov-report=term-missing --cov-report=xml
 
 journey-test: ## Run the sourcing pipeline tests with the Firestore emulator auto-started
@@ -112,11 +112,11 @@ verify: ## the 8-tick verify gate (calls scripts/verify.sh)
 # ============================================================================
 .PHONY: run backend web notebook docs shell
 run: ## uv run python -m gemini_hackathon.cli (the canonical CLI entry)
-	$(BAML) generate
+	$(Pydantic v2) generate
 	$(PY) -m gemini_hackathon.cli
 
 backend: ## boot the Python backend on :8000 (FastAPI + ADK 2)
-	$(BAML) generate
+	$(Pydantic v2) generate
 	$(PY) -m gemini_hackathon.backend
 
 web: ## boot the TanStack Start web surface on :3000
@@ -180,7 +180,7 @@ llama-swap-download-models: ## download the 7 active llama-swap GGUFs from Huggi
 lift-lc-pdfs: ## lift the 134-PDF LC corpus from cianfhoghlaim worktree (Phase 4)
 	$(PY) scripts/lift_lc_pdfs.py
 
-extract-ondisk-pdfs: ## extract structured BAML data from the 10 on-disk PDFs (writes to extracted_syllabi.sqlite)
+extract-ondisk-pdfs: ## extract structured Pydantic v2 data from the 10 on-disk PDFs (writes to extracted_syllabi.sqlite)
 	$(PY) scripts/extract_ondisk_pdfs.py
 
 # ============================================================================

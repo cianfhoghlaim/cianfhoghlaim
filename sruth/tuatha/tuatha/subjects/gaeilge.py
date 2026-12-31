@@ -1,9 +1,9 @@
 """tuatha.subjects.gaeilge — the Gaeilge (Irish) ADK agent.
 
-One of 8 NCCA subject agents. BAML prefix: Gael.
+One of 8 NCCA subject agents. Pydantic v2 prefix: Gael.
 
 The Gaeilge agent has the special bilingual EN + GA surface
-(per the bilingual_extraction invariant in BAML). The agent
+(per the bilingual_extraction invariant in Pydantic v2). The agent
 operates in both languages; the user can switch languages at
 query time.
 
@@ -32,7 +32,7 @@ _wire = build_wire(
     ncca_subject="gaeilge",
     module_slug="gael",
     display_name="Gaeilge",
-    baml_prefix="Gael",
+    schema_prefix="Gael",
     langfuse_trace_name="agent.gaeilge.<verb>",
     cognee_dataset="cianfhoghlaim_lc_gaeilge",
     letta_agent_id="cianfhoghlaim-gaeilge-agent",
@@ -42,7 +42,7 @@ config = TuathaConfig.from_env()
 
 # The 5 per-subject tools, bound via bind_subject_tools. The
 # underlying functions are wrapped below with ``@trace_agent``
-# so every BAML call site emits the canonical
+# so every Pydantic v2 call site emits the canonical
 # ``agent.gaeilge.extract`` Langfuse trace.
 _bound_tools = bind_subject_tools("gaeilge")
 
@@ -124,8 +124,8 @@ gael_agent = LlmAgent(
         "Béarla amháin). Seolann tú iarratais chuig na 5 huirlisí "
         "ábhair (syllabus_lookup / past_paper_lookup / "
         "marking_scheme_lookup / formative_item_generate / "
-        "response_score) agus scaoileann tú freagraí BAML de "
-        "réir `qpack_gaeilge.baml`.\n\n"
+        "response_score) agus scaoileann tú freagraí Pydantic v2 de "
+        "réir `qpack_gaeilge.py`.\n\n"
         "NA 5 HUIRLISÍ — CATAGÓIR:\n"
         "- syllabus_lookup: 'cad a deir an syllabus faoi X' → "
         "SyllabusChunk le foinse (source_pdf + source_page + "

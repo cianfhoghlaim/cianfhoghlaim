@@ -10,7 +10,7 @@ Press releases + research outputs pipelines
 Reference surfaces:
 dlt_sources/.../tertiary/uog/{press_releases,research_outputs}.py + 
 2 CocoIndex flows + 
-2 BAML files
+2 Pydantic v2 files
 
 Run with:
     uv run marimo edit notebooks/_shared/tertiary/walkthroughs/07_press_research.py
@@ -35,14 +35,14 @@ def _intro() -> None:
         This notebook walks through **Press releases + research outputs pipelines** — what it is, how it works, where the docs live, and how to query the live DuckLake data.
 
         ## Reference surfaces
-\n        - dlt_sources/.../tertiary/uog/{press_releases,research_outputs}.py\n        - 2 CocoIndex flows\n        - 2 BAML files
+\n        - dlt_sources/.../tertiary/uog/{press_releases,research_outputs}.py\n        - 2 CocoIndex flows\n        - 2 Pydantic v2 files
 
         See:
         - `openspec/changes/2026-09-23-uog-tertiary-real-data-upgrade-v1/specs/`
         - `openspec/changes/2026-09-23-consolidate-uog-tertiary-pipeline-v1/specs/cianfhoghlaim-tertiary-pipeline/spec.md`
         - `notebooks/_shared/tertiary/students_union_adk_case_studies.py`
         - `.agents/skills/uoa-tertiary-pipeline/SKILL.md`
-        - `baml_src/british_isles/ireland/tertiary/university_extraction.baml`
+        - `schemas_src/british_isles/ireland/tertiary/university_extraction.py`
         """
     )
     return

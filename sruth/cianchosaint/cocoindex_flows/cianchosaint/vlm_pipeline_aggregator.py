@@ -5,10 +5,10 @@ Per the canonical spec at
 ``openspec/specs/cianchosaint-vlm-ocr-pipeline/spec.md``.
 
 A CocoIndex v1 App that aggregates the per-source VLM/OCR
-extraction results across all 8 per-vertical BAML extraction
-functions (the 7 existing at ``baml_src/cianchosaint/processing/`` +
-the new ``political_party.baml`` per the
-``cianchosaint-baml-schemas-v1`` change) into a single queryable
+extraction results across all 8 per-vertical Pydantic v2 extraction
+functions (the 7 existing at ``schemas_src/cianchosaint/processing/`` +
+the new ``political_party.py`` per the
+``cianchosaint-structured-schemas-v1`` change) into a single queryable
 surface:
 
 - LanceDB table ``cianchosaint.vlm_pipeline_dashboard`` (for

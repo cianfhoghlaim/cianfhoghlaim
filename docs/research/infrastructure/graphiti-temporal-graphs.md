@@ -249,19 +249,19 @@ def ingest_curriculum_episodes(context: AssetExecutionContext):
     context.log.info(f"Ingested {len(documents)} curriculum episodes")
 ```
 
-### 5.2 With BAML for Extraction
+### 5.2 With Pydantic v2 Structured Output for Extraction
 
 ```python
-from baml_client import b
+from schemas_src import b
 from graphiti_core import Graphiti
 
 async def extract_and_ingest(text: str, reference_time: datetime):
-    """Use BAML for extraction, Graphiti for persistence."""
+    """Use Pydantic v2 Structured Output for extraction, Graphiti for persistence."""
 
-    # BAML extracts structured data with guaranteed schema
+    # Pydantic v2 Structured Output extracts structured data with guaranteed schema
     extracted = b.ExtractEducationEntities(text)
 
-    # Convert BAML output to episode body
+    # Convert Pydantic v2 Structured Output output to episode body
     episode_body = {
         "theorems": [t.dict() for t in extracted.theorems],
         "questions": [q.dict() for q in extracted.questions],
@@ -437,7 +437,7 @@ client = Graphiti(
 ### Phase 2: Ingestion Pipeline
 1. Integrate with Dagster assets
 2. Implement episode batching
-3. Configure BAML extraction pipeline
+3. Configure Pydantic v2 Structured Output extraction pipeline
 
 ### Phase 3: Query Interface
 1. Implement hybrid search

@@ -25,7 +25,7 @@ Each asset SHALL materialise a `LearningGraph` (or `PedagogyPrinciple[]` or `Cur
 
 #### Scenario: Asset retry works
 
-- **WHEN** the BAML extraction fails on first attempt
+- **WHEN** the Pydantic v2 Structured Output extraction fails on first attempt
 - **THEN** Dagster's declarative automation SHALL retry the asset up to 3 times
 - **AND** the asset SHALL eventually succeed (assuming a transient failure)
 

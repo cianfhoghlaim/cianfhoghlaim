@@ -17,7 +17,7 @@ def hackathon_l1(context: AssetExecutionContext) -> dict:
     return {"status": "dispatched", "config": config.litellm.api_base}
 
 
-@asset(group_name="tuatha_hackathon", compute_kind="baml")
+@asset(group_name="tuatha_hackathon", compute_kind="structured")
 def hackathon_l2(context: AssetExecutionContext) -> dict:
     """The L2 Materials asset for 4 BIEP hackathon features (marking grader + adaptive tutor + equivalency generator + curriculum change sensor)."""
     context.add_output_metadata({"status": "extracted"})

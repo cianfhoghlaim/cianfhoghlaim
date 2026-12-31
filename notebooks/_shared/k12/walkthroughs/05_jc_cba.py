@@ -8,7 +8,7 @@ _phase_status() cell querying DuckLake).
 Junior Cycle Classroom-Based Assessment (CBA) tracker
 
 Reference surfaces:
-baml_src/.../junior_cycle_extraction/cba_task_extraction.baml + 
+schemas_src/.../junior_cycle_extraction/cba_task_extraction.py + 
 agents/.../students_jc/cba_planner_agent.py
 
 Run with:
@@ -34,13 +34,13 @@ def _intro() -> None:
         This notebook walks through **Junior Cycle Classroom-Based Assessment (CBA) tracker** — what it is, how it works, where the docs live, and how to query the live DuckLake data.
 
         ## Reference surfaces
-\n        - baml_src/.../junior_cycle_extraction/cba_task_extraction.baml\n        - agents/.../students_jc/cba_planner_agent.py
+\n        - schemas_src/.../junior_cycle_extraction/cba_task_extraction.py\n        - agents/.../students_jc/cba_planner_agent.py
 
         See:
         - `openspec/changes/2026-09-23-k12-teacher-student-pipeline-v1/specs/`
         - `openspec/changes/2026-09-23-uog-tertiary-real-data-upgrade-v1/specs/cianfhoghlaim-tertiary-pipeline/spec.md`
         - `.agents/skills/uoa-tertiary-pipeline/SKILL.md`
-        - `baml_src/british_isles/ireland/education/stages/aistear.baml`
+        - `schemas_src/british_isles/ireland/education/stages/aistear.py`
         - `cocoindex_flows/british_isles/ireland/education/_shared.py`
         """
     )

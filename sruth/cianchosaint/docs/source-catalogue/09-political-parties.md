@@ -427,4 +427,4 @@ Holyrood, Sinn Féin in ROI + NI) are listed once.
 - The per-political-party registry:
   [`dlt_sources/cianchosaint/political_parties/_registry.py`](../../../dlt_sources/cianchosaint/political_parties/_registry.py)
 - The 4-tier provider chain:
-  [`baml_src/_shared/provider_router.py`](../../../baml_src/_shared/provider_router.py)
+  [`schemas_src/_shared/provider_router.py`](../../../schemas_src/_shared/provider_router.py)

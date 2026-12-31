@@ -1,9 +1,8 @@
-"""Land England's first real BAML-extracted content into silver.
+"""Land England's first real structured-extracted content into silver.
 
 Per the local-lakehouse plan's Phase 7/gap-closing follow-up: reuse the
 generic ExtractUKQualSpec(pdf_text, board, subject, qualification_level)
--> UKQualificationSpec BAML function (client BIEPV3Extract, MiniMax
-primary) against the real OCR GCSE Mathematics specification page landed
+-> UKQualificationSpec structured extractor (client BIEPV3Extract) against the real OCR GCSE Mathematics specification page landed
 in Phase 6 (cianfhoghlaim.bronze.england_curriculum.ocr_pages) — the
 aqa_pages row was tried first but turned out to be a JS-rendered soft-404
 shell (350 chars, "This page was not found"), not real content; OCR's
@@ -20,7 +19,7 @@ import hashlib
 import dlt
 
 from dlt_sources.common.destinations_cianfhoghlaim import get_dlt_destination
-from dlt_sources.local.lc6_cross_check import _load_baml
+from schemas_src import extractors as _extractors
 
 
 def main() -> int:
@@ -40,12 +39,12 @@ def main() -> int:
             )
         )
 
-    b = _load_baml()
+    b = _extractors
     if b is None:
-        print("baml_client unavailable")
+        print("schemas_src.extractors unavailable")
         return 1
 
-    from baml_client.baml_client import types
+    from schemas_src import types
 
     print(f"extracting from {len(markdown)} chars of real OCR GCSE Maths spec page content")
     try:

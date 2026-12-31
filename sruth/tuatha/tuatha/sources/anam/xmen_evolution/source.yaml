@@ -4,7 +4,7 @@
 # The full-resolution episode stills + frame samples are extracted into the
 # private Pangolin volume (s3://cianfhoghlaim-tuatha-raw/xmen/). No raw
 # animation frames ever enter the repo. The Lance fat table carries only
-# the BAML-extracted description (character, team, ability, power_class,
+# the Pydantic v2-extracted description (character, team, ability, power_class,
 # effect, color, motion) + a ≤1024px JPEG thumb.
 
 source:
@@ -22,7 +22,7 @@ shippable: false    # per the tuatha skill: never commit raw frames
 legal_notes: |
   X-Men: Evolution is a copyrighted animated television series owned
   by Marvel Animation (now part of Disney+). This source extracts
-  typed BAML descriptions (character, team, ability_name,
+  typed Pydantic v2 descriptions (character, team, ability_name,
   power_class, effect_text, color_hex, particle_motion) from
   captured frames; the pixels never enter the repository. The
   full capture stays in a Pangolin-private volume. Use of the
@@ -45,7 +45,7 @@ ingest:
 
 extraction:
   flow: tuatha_xmen_scenes
-  baml_function: ExtractXmenScene
+  extractor_function: ExtractXmenScene
   vision_model: ${VISION_MODEL_XMEN}        # routed via MODEL_REGISTRY ocr_vision:xmen_scene
   thumbnail_max_px: 1024
   fts_columns: [effect_text, character, ability_name]
@@ -53,7 +53,7 @@ extraction:
 
 character_roster: |
   The full X-Men: Evolution (2000-2003) character roster is
-  embedded in the BAML `ExtractXmenScene` function prompt. The
+  embedded in the Pydantic v2 `ExtractXmenScene` function prompt. The
   canonical roster (30+ characters) covers:
 
   X-MEN TEAM:
@@ -88,7 +88,7 @@ character_roster: |
     Scarlet Witch (cameo Season 2)     — reality warping (Omega)
     Quicksilver (cameo Season 2)       — super-speed (Alpha)
 
-  See tuatha/baml/anam_xmen.baml::XMEN_ROSTER for the canonical
+  See tuatha/structured/anam_xmen.py::XMEN_ROSTER for the canonical
   embedded prompt.
 
 celtic_deity_map: |

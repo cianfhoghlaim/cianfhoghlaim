@@ -4,7 +4,7 @@
 Iterates read-only over curated legal and medical research PDFs and companion
 Markdown files in ``/Users/cianmacandeisigh/dev/leabharlann/gemini_deep_research/{law,medical}``,
 extracts structured text via ``LazyPDFFactory`` (``DocumentSource.STATUTE`` /
-``DocumentSource.COURT_JUDGMENT``) with PyMuPDF fallback, attempts live BAML
+``DocumentSource.COURT_JUDGMENT``) with PyMuPDF fallback, attempts live Pydantic v2
 extraction (``Primary`` -> ``GoogleAIUltraNeon`` / ``UnslothGemma4``) when
 credentials or local Unsloth ``:8888`` are reachable, falls back to rich
 deterministic legal/medical structure extraction when offline, persists records
@@ -268,7 +268,7 @@ def _is_unsloth_reachable() -> bool:
         return False
 
 
-def _detect_live_baml_backend(prefer_local: bool = True) -> tuple[bool, str | None]:
+def _detect_live_structured_backend(prefer_local: bool = True) -> tuple[bool, str | None]:
     """Detect whether Tier-1 Gemini, Tier-2 Vertex, or Tier-3 Unsloth is live."""
     has_gemini = bool(os.getenv("GEMINI_API_KEY", "").strip())
     has_vertex = bool(os.getenv("GOOGLE_CLOUD_PROJECT", "").strip())
@@ -291,16 +291,16 @@ def _detect_live_baml_backend(prefer_local: bool = True) -> tuple[bool, str | No
     return False, None
 
 
-def _invoke_live_baml(
+def _invoke_live_structured(
     text: str,
     doc_source: str,
     *,
     client_name: str,
 ) -> dict[str, Any] | None:
-    """Invoke live BAML extraction when a canonical LLM client is reachable."""
+    """Invoke live Pydantic v2 extraction when a canonical LLM client is reachable."""
     try:
-        from baml_client.baml_client.sync_client import b as sync_b
-        from baml_py import ClientRegistry
+        from schemas_src import extractors as sync_b
+        from cianfhoghlaim.structured_output import StructuredClientRegistry as ClientRegistry
     except ImportError:
         return None
 
@@ -308,15 +308,14 @@ def _invoke_live_baml(
     if not excerpt.strip():
         return None
 
-    registry = ClientRegistry()
-    registry.set_primary(client_name)
+    registry = ClientRegistry(primary=client_name)
     options = {"client_registry": registry}
 
     try:
         if doc_source == "court_judgment":
-            parsed = sync_b.ExtractCourtJudgment(input=excerpt, baml_options=options)
+            parsed = sync_b.ExtractCourtJudgment(input=excerpt, structured_options=options)
         else:
-            parsed = sync_b.ExtractStatuteReference(input=excerpt, baml_options=options)
+            parsed = sync_b.ExtractStatuteReference(input=excerpt, structured_options=options)
         if hasattr(parsed, "model_dump"):
             return dict(parsed.model_dump())
         if isinstance(parsed, dict):
@@ -497,14 +496,14 @@ def _score_record_quality(structured: dict[str, Any], sha256: str) -> tuple[floa
     return citation_grounding, provenance_completeness
 
 
-def run_baml_extraction(
+def run_structured_extraction(
     doc: dict[str, Any],
     model_id: str,
     *,
     dry_run: bool = False,
     prefer_local: bool = True,
 ) -> dict[str, Any]:
-    """Run BAML + deterministic structured extraction for one document."""
+    """Run Pydantic v2 + deterministic structured extraction for one document."""
     path = Path(doc["path"])
     sha256 = _sha256_file(path) if path.is_file() else ""
     doc_source = select_document_source(path, doc["domain"])
@@ -523,7 +522,7 @@ def run_baml_extraction(
         "analyst_review_required": True,
         "extracted_at": datetime.now(UTC).isoformat(),
         "extraction_status": "dry_run_planned" if dry_run else "pending",
-        "baml_client_loaded": False,
+        "structured_client_loaded": False,
         "extracted_entities": [],
     }
     if dry_run:
@@ -532,40 +531,40 @@ def run_baml_extraction(
     text_payload = extract_text_for_document(path, doc["domain"])
     structured = _deterministic_structured_extract(doc, text_payload)
 
-    baml_loaded = False
+    structured_loaded = False
     try:
-        from baml_client.baml_client.sync_client import b as sync_b  # noqa: F401
+        from schemas_src import extractors as sync_b  # noqa: F401
 
-        baml_loaded = True
+        structured_loaded = True
     except ImportError:
-        baml_loaded = False
+        structured_loaded = False
 
-    record["baml_client_loaded"] = baml_loaded
-    live_reachable, client_name = _detect_live_baml_backend(prefer_local=prefer_local)
-    live_baml_payload: dict[str, Any] | None = None
-    if baml_loaded and live_reachable and client_name is not None:
-        live_baml_payload = _invoke_live_baml(
+    record["structured_client_loaded"] = structured_loaded
+    live_reachable, client_name = _detect_live_structured_backend(prefer_local=prefer_local)
+    live_structured_payload: dict[str, Any] | None = None
+    if structured_loaded and live_reachable and client_name is not None:
+        live_structured_payload = _invoke_live_structured(
             structured.get("_full_text", ""),
             doc_source,
             client_name=client_name,
         )
 
-    if live_baml_payload is not None:
-        record["extraction_status"] = "baml_live_extracted"
-        record["baml_client_used"] = client_name
-        record["baml_payload"] = live_baml_payload
+    if live_structured_payload is not None:
+        record["extraction_status"] = "structured_live_extracted"
+        record["structured_client_used"] = client_name
+        record["structured_payload"] = live_structured_payload
         if doc_source == "court_judgment":
-            for leg in live_baml_payload.get("legislation_referenced") or []:
+            for leg in live_structured_payload.get("legislation_referenced") or []:
                 if isinstance(leg, str) and leg not in structured["statutes_referenced"]:
                     structured["statutes_referenced"].append(leg)
-            nc = live_baml_payload.get("neutral_citation")
+            nc = live_structured_payload.get("neutral_citation")
             if isinstance(nc, str) and nc and nc not in structured["case_citations"]:
                 structured["case_citations"].append(nc)
         else:
-            title_val = live_baml_payload.get("title")
+            title_val = live_structured_payload.get("title")
             if isinstance(title_val, str) and title_val.strip():
                 structured["title"] = title_val.strip()
-            cit = live_baml_payload.get("canonical_citation")
+            cit = live_structured_payload.get("canonical_citation")
             if isinstance(cit, str) and cit and cit not in structured["statutes_referenced"]:
                 structured["statutes_referenced"].append(cit)
     else:
@@ -574,7 +573,7 @@ def run_baml_extraction(
             if structured["char_count"] > 0
             else "extraction_empty"
         )
-        record["baml_client_used"] = "deterministic_fallback"
+        record["structured_client_used"] = "deterministic_fallback"
 
     citation_grounding, provenance_completeness = _score_record_quality(structured, sha256)
     structured.pop("_full_text", None)
@@ -678,7 +677,7 @@ def run_ragas_legal_eval(
     )
     mean_faithfulness = round((mean_grounding + mean_provenance) / 2.0, 4)
 
-    live_reachable, _ = _detect_live_baml_backend()
+    live_reachable, _ = _detect_live_structured_backend()
     mode = (
         "ragas_dataset_live_capable"
         if (ragas_installed and live_reachable)
@@ -731,8 +730,8 @@ def persist_to_duckdb(
                 cohort VARCHAR,
                 model_id VARCHAR,
                 extraction_status VARCHAR NOT NULL,
-                baml_client_loaded BOOLEAN NOT NULL,
-                baml_client_used VARCHAR,
+                structured_client_loaded BOOLEAN NOT NULL,
+                structured_client_used VARCHAR,
                 extractor_used VARCHAR,
                 page_count INTEGER,
                 char_count INTEGER,
@@ -788,8 +787,8 @@ def persist_to_duckdb(
                     rec.get("cohort", "unclassified"),
                     rec.get("model_id", ""),
                     rec.get("extraction_status", "deterministic_extracted"),
-                    bool(rec.get("baml_client_loaded", False)),
-                    rec.get("baml_client_used", "deterministic_fallback"),
+                    bool(rec.get("structured_client_loaded", False)),
+                    rec.get("structured_client_used", "deterministic_fallback"),
                     rec.get("extractor_used", "unknown"),
                     int(rec.get("page_count", 0)),
                     int(rec.get("char_count", 0)),
@@ -915,7 +914,7 @@ def main(argv: list[str] | None = None) -> int:
     model_id = resolve_extraction_model(prefer_local=prefer_local)
     docs = discover_documents(args.corpus_dir, args.domains, limit=args.limit)
     records = [
-        run_baml_extraction(
+        run_structured_extraction(
             doc,
             model_id,
             dry_run=args.dry_run,

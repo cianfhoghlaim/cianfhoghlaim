@@ -228,7 +228,7 @@ This rule resolves 7 grey-area files (see appendix A for the per-file carve tabl
    - `SORTED BY (jurisdiction, stage, subject)` on the hot LC tables
    - Nightly Dagster asset: `expire_snapshots()` + `cleanup_old_files()` + `merge_adjacent_files()` + `rewrite_data_files()`
    - `automatic_migration=True` on Postgres catalog attaches
-8. **Populate the 8 cianfhoghlaim-scope Cognee clusters** (`openspec_changes`, `baml_schemas`, `dagster_assets`, `agents`, `dlt_sources`, `notebooks`, `stacks`, `firecrawl_concepts`) per the existing `knowledge-sync-loop` skill's `sync:paths` + `sync:cognee` tasks.
+8. **Populate the 8 cianfhoghlaim-scope Cognee clusters** (`openspec_changes`, `structured_schemas`, `dagster_assets`, `agents`, `dlt_sources`, `notebooks`, `stacks`, `firecrawl_concepts`) per the existing `knowledge-sync-loop` skill's `sync:paths` + `sync:cognee` tasks.
 9. **Add the `mise run dlt:smoke-all` task** + wire into CI.
 
 **Phase 0 exits when**: `mise run dlt:smoke-all` passes with no `ImportError`; all broken legacy imports fixed; 0 dead helpers in `common/`; `lakehouse/` follows the convention; dlt 1.30 features in use; DuckLake 1.0 best practices in use; Cognee clusters populated.
@@ -257,7 +257,7 @@ This rule resolves 7 grey-area files (see appendix A for the per-file carve tabl
    - `mise.toml` (`ciandlithe:<verb>:*` task namespace)
    - `openspec/{specs,changes}/`
    - `dlt_sources/` (empty, with `law/` + `_cross/`)
-   - `baml/`, `dagster/`, `cocoindex/`, `notebooks/`, `tests/`, `ci/`, `docs/`
+   - `schemas_src/`, `dagster/`, `cocoindex/`, `notebooks/`, `tests/`, `ci/`, `docs/`
 2. **Add `.github/workflows/dlt-sister-sync.yml`** (the **reusable workflow** definition) in cianfhoghlaim. Add `.github/workflows/dlt-sister-sync-call.yml` **in ciandlíthe** that calls it.
 3. **Add Cognee clusters for ciandlíthe**: `ciandlithe_dlt_sources`, `ciandlithe_openspec_changes`, `ciandlithe_dagster_assets`. Configure the per-repo `.cocoindex_code/guides.yml`.
 4. **Add the intra-Cognee nightly sync**: Dagster sensor in cianfhoghlaim that runs each night and pushes `ciandlíthe.*` cluster changes into the cianfhoghlaim-scope `*` clusters (and vice-versa).
@@ -329,10 +329,10 @@ Each cascade names the **push direction** (cianfhoghlaim → sister; sister → 
 
 ### 3. Schema cascade (cianfhoghlaim → sister for compilation; sister → cianfhoghlaim for new fields)
 
-- **Trigger**: A `baml_src/*.baml` change in any repo.
-- **Cianfhoghlaim→sister**: existing `baml build` step (per `baml-schema-sync` skill) regenerates the per-repo Pydantic client in the sister's `baml/` directory.
-- **Sister→cianfhoghlaim**: a new BAML field added in a sister repo is mirrored back via the per-PR workflow + nightly sync.
-- **Stack reuse**: BAML CLI + `baml-schema-sync` skill + Cognee `baml_schemas` cluster (with per-repo twins: `tuatha_baml_schemas`, `ciandlithe_baml_schemas`, `ciancheiltis_baml_schemas`, etc.).
+- **Trigger**: A `schemas_src/*.py` change in any repo.
+- **Cianfhoghlaim→sister**: existing `structured-output build` step (per `structured-schema-sync` skill) regenerates the per-repo Pydantic client in the sister's `schemas_src/` directory.
+- **Sister→cianfhoghlaim**: a new Pydantic v2 Structured Output field added in a sister repo is mirrored back via the per-PR workflow + nightly sync.
+- **Stack reuse**: Pydantic v2 Structured Output CLI + `structured-schema-sync` skill + Cognee `structured_schemas` cluster (with per-repo twins: `tuatha_structured_schemas`, `ciandlithe_structured_schemas`, `ciancheiltis_structured_schemas`, etc.).
 
 ### 4. Destination cascade (cianfhoghlaim → sister; downgrades gated)
 
@@ -374,7 +374,7 @@ For each component: what it does in cianfhoghlaim today → reuse for the multi-
 | **MotherDuck + DuckLake 1.0** | Shared `md:cianfhoghlaim` destination with per-quadrant `metadata_schema` (1.25.0) + the 4 nightly maintenance tasks | `motherduck` skill + `ducklake` skill + the dlt+DuckLake 1.0 destinations |
 | **TanStack Start + CopilotKit (4 web surfaces)** | Add 4 sister-repo web surfaces (planned: `ciandlithe-web`, `cianchosaint-web`, `ciancheiltis-web`) using the same `agentic-frontend-frameworks` umbrella + `tuatha-ui/` as the reference pattern | `agentic-frontend-frameworks` skill + the existing `tuatha-ui/` |
 | **HTTPX retry v2 + EndpointRecovery v2 + Firecrawl adapter v2** | Each sister repo consumes via `cianfhoghlaim.dlt_sources.common.{endpoint_recovery, firecrawl_source, http_client}` — the 200-importer `endpoint_recovery.py` becomes the cross-repo canonical primitive | `firecrawl-build-scrape` skill + the Cianfhoghlaim-200-importer `common/endpoint_recovery.py` |
-| **BAML contracts + `@observe` + Cognee recall + Langfuse trace + DAG lineage** | The full agentic-pipeline observability stack — every per-sister-repo pipeline emits to all 4 | `baml` skill + the 12-agent fleet from `agent-fleet-orchestration` skill |
+| **Pydantic v2 Structured Output contracts + `@observe` + Cognee recall + Langfuse trace + DAG lineage** | The full agentic-pipeline observability stack — every per-sister-repo pipeline emits to all 4 | `structured-output` skill + the 12-agent fleet from `agent-fleet-orchestration` skill |
 
 ---
 
@@ -382,14 +382,14 @@ For each component: what it does in cianfhoghlaim today → reuse for the multi-
 
 Concrete mechanisms (the answer to the user's "how cianfhoghlaim being our main repo will later when pipelines improved" question):
 
-1. **Schema-driven improvements propagate back** — when ciandlíthe improves `ExtractStatuteConcept` BAML (e.g. adds a `court_division` field), the field flows back via the per-PR workflow → cianfhoghlaim's `baml_schemas` Cognee cluster → surfaces in the marimo knowledge-graph notebook for the next LC History "Irish legal history" lesson (per `tuatha/subjects/history.py`).
+1. **Schema-driven improvements propagate back** — when ciandlíthe improves `ExtractStatuteConcept` Pydantic v2 Structured Output (e.g. adds a `court_division` field), the field flows back via the per-PR workflow → cianfhoghlaim's `structured_schemas` Cognee cluster → surfaces in the marimo knowledge-graph notebook for the next LC History "Irish legal history" lesson (per `tuatha/subjects/history.py`).
 2. **Cross-domain context data gets richer** — new WRC rulings + statutory amendments + court procedural rules from ciandlíthe surface in cianfhoghlaim's BIEP v3 jurisdiction registry (the `british_isles/_cross/` registry) and become context data for the LC History + LC English syllabi (which both cite case law).
 3. **Defence-pipeline cross-fertilisation** — when cianchosaint adds a new police-data quality checker, that checker is adapted for LC subject agents' input validation in `tuatha/subjects/` via the per-PR reciprocal mirror.
-4. **Celtic-language improvements lift terminology** — when ciancheiltis improves `ExtractTermFrequency` + `ExtractWordAlignment` BAML (the patterns from existing `tearma_search.py` + `gaois.py`), the LC Gaeilge subject agent benefits (the `tuatha/subjects/gaeilge.py` + the `gael_gramadach_review` BAML tool).
+4. **Celtic-language improvements lift terminology** — when ciancheiltis improves `ExtractTermFrequency` + `ExtractWordAlignment` Pydantic v2 Structured Output (the patterns from existing `tearma_search.py` + `gaois.py`), the LC Gaeilge subject agent benefits (the `tuatha/subjects/gaeilge.py` + the `gael_gramadach_review` Pydantic v2 Structured Output tool).
 5. **UD corpora stay canonical for LC Gaeilge + WJEC Welsh-medium** — ciancheiltis owns the canonical `UD/ud_irish` + `UD/ud_welsh` corpora; cianfhoghlaim's LC Gaeilge + WJEC Welsh-medium pipelines consume via the versioned `ciar://ciancheiltis/datasets/ud_<lang>@v<N>` URI contract (parallel to the existing `infisical://dev-baile/...` secrets contract).
 6. **Library catalogue enrichment** — leabharlann_books + leabharlann_education_notes (staying in cianfhoghlaim) benefit when ciancheiltis publishes new Irish-language bibliographic metadata into the Cognee twin cluster.
 7. **Infrastructure improvements flow down** (Phase 5+) — when `bonneagar` provisions a new Cognee cluster tier or a faster MotherDuck Duckling instance, all 8 repos benefit immediately via the mise + uv workspace contract.
-8. **ML training pipeline improvements** (Phase 5+, future state) — when `meaisinfhoghlaim` trains a new TinyLLaMA + CroilarWeb BERT on the legal / medical / defence corpora, the trained LoRA adapters are served via Hugging Face Inference Endpoints to cianfhoghlaim's BAML `equivalency_generator.baml` for the LC subject agents.
+8. **ML training pipeline improvements** (Phase 5+, future state) — when `meaisinfhoghlaim` trains a new TinyLLaMA + CroilarWeb BERT on the legal / medical / defence corpora, the trained LoRA adapters are served via Hugging Face Inference Endpoints to cianfhoghlaim's Pydantic v2 Structured Output `equivalency_generator.py` for the LC subject agents.
 
 ---
 
@@ -405,7 +405,7 @@ Concrete mechanisms (the answer to the user's "how cianfhoghlaim being our main 
 | 2 | **Per-PR workflow gets out of sync** with the canonical cianfhoghlaim destination version | MEDIUM | Phase 2.7 + downgrade-gate via `dlt:destination-validate` |
 | 2 | **Cognee twin cluster naming drift** — sister clusters not consistently suffixed with `_ciandlithe_*`, etc. | LOW | Phase 2.3 standardised cluster naming convention |
 | 3 | **`british_isles/<j>/law/` doesn't exist as a per-jurisdiction subtree** for all BI jurisdictions yet — needs creation from per-nation + BIEP cross data | HIGH | Phase 3.1 creates the subtree pattern per the `JurisdictionPipelineBase` |
-| 3 | **The 4 BI jurisdiction law-style sources** need new BAML contracts (`ExtractCourtRuling`, `ExtractWRCAdjudication`, etc.) | MEDIUM | Phase 3.2 alongside the move; mirror back via cascade contract 3 |
+| 3 | **The 4 BI jurisdiction law-style sources** need new Pydantic v2 Structured Output contracts (`ExtractCourtRuling`, `ExtractWRCAdjudication`, etc.) | MEDIUM | Phase 3.2 alongside the move; mirror back via cascade contract 3 |
 | 4 | **LC Gaeilge + WJEC Welsh-medium + UoG bilingual data must keep flowing into cianfhoghlaim** post-ciancheiltis carve | HIGH | Appendix A carve rule + the `ciar://ciancheiltis/datasets/ud_irish@v<N>` versioned URI contract |
 | 4 | **cianchosaint** has no existing precedent in this codebase (new vertical) | LOW | Use the ciandlíthe skeleton as the reference pattern |
 | 5+ | **bonneagar + meaisinfhoghlaim hive-out** is conceptually large | DEFERRED | No ETA; revisit at Phase 4 review |

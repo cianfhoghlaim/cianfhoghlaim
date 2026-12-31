@@ -6,7 +6,7 @@
 platform. The corresponding source code lives at
 `cianfhoghlaim/web/apps/cianfhoghlaim-leaving-cert/` (TanStack Start
 front-end + Hono oRPC API + Convex `conic-leaving-cert` deployment) +
-`cianfhoghlaim/{baml,cocoindex,dagster,dlt,leaving_certificate,notebooks}/<subject>/`
+`cianfhoghlaim/{structured-output,cocoindex,dagster,dlt,leaving_certificate,notebooks}/<subject>/`
 (per-subject end-to-end pipelines for the 8 NCCA Leaving Certificate
 subjects + the 5 NCCA root-level programme PDFs).
 
@@ -68,7 +68,7 @@ Leaving Cert 2026 exam-window compat for 7 legacy subjects
 
 - **GIVEN** the user navigates to `/en/leaving-cert/mathematics` or `/ga/leaving-cert/mata`
 - **WHEN** the page loads
-- **THEN** the syllabus section renders ≥1 topic per `qpack_mathematics.baml` topic
+- **THEN** the syllabus section renders ≥1 topic per `qpack_mathematics.py` topic
 - **AND** the CopilotKit sidebar mounts in the same language
 - **AND** the `TranslationToggle` swaps EN↔GA labels without page reload
 
@@ -270,34 +270,34 @@ build if any file is added, removed, or its SHA-256 / page_count has changed.
   Report / Online Learning / Online Certification)
 - **AND** each carries `subject: null` (they are not subject-scoped)
 
-### Requirement: BAML `LineageTrace` extension on the 5 canonical LC extraction functions (R28)
+### Requirement: Pydantic v2 Structured Output `LineageTrace` extension on the 5 canonical LC extraction functions (R28)
 
-The system SHALL extend the existing per-subject BAML extraction functions
+The system SHALL extend the existing per-subject Pydantic v2 Structured Output extraction functions
 (`ExtractCurriculumSyllabus`, `ExtractExamPaperLayout`,
 `ExtractMarkingSchemeGuideline`, `ExtractCrossLinguisticConcept`,
-`ExtractSyllabusDiagram`) to emit a `LineageTrace` payload as part of their BAML
+`ExtractSyllabusDiagram`) to emit a `LineageTrace` payload as part of their Pydantic v2 Structured Output
 output. The `LineageTrace` class SHALL be defined in
-`baml_src/british_isles/ireland/education/lc_extraction/_shared/lineage_trace.baml`
+`schemas_src/british_isles/ireland/education/lc_extraction/_shared/lineage_trace.py`
 and composed into each extraction function's return type.
 
 The `LineageTrace` class SHALL carry:
 - `source_pdf: string` — absolute path or R2 key to the source PDF
 - `source_page: int` — 1-indexed PDF page number
-- `extraction_function: string` — the BAML function name
-- `extraction_client: string` — the BAML client used (ExtractEn / ExtractGa /
+- `extraction_function: string` — the Pydantic v2 Structured Output function name
+- `extraction_client: string` — the Pydantic v2 Structured Output client used (ExtractEn / ExtractGa /
   ExtractEnStrong / LocalVision)
 - `extracted_at: string` — ISO 8601 timestamp
 - `confidence: float?` — optional confidence score (0.0–1.0)
 - `chunk_id: string?` — the CocoIndex chunk ID when this row was embedded
   (nullable in v1)
 
-The BAML `LineageTrace` extension SHALL be additive (no breaking change to existing
-extraction output consumers). The new field SHALL be optional in the BAML output so
+The Pydantic v2 Structured Output `LineageTrace` extension SHALL be additive (no breaking change to existing
+extraction output consumers). The new field SHALL be optional in the Pydantic v2 Structured Output output so
 existing callers can ignore it.
 
 #### Scenario: ExtractCurriculumSyllabus returns LineageTrace
 
-- **GIVEN** the BAML function runs against
+- **GIVEN** the Pydantic v2 Structured Output function runs against
   `leaving_certificate/mathematics/en/SCSEC25_Maths_syllabus_examination-2015_English.pdf`
   page 14 (Algebra module)
 - **WHEN** the call returns
@@ -317,13 +317,13 @@ existing callers can ignore it.
 - **AND** clicking a row's lineage badge opens the PDF.js viewer to
   `?page=<source_page>`
 
-#### Scenario: BAML backward compatibility
+#### Scenario: Pydantic v2 Structured Output backward compatibility
 
 - **GIVEN** an existing consumer reads `SyllabusDocument` without reading `lineage`
-- **WHEN** the BAML function returns the extended output
+- **WHEN** the Pydantic v2 Structured Output function returns the extended output
 - **THEN** the existing consumer sees the same fields it always did
 - **AND** the new `lineage` field is ignored
-- **AND** `mise run baml:cli:test` still passes
+- **AND** `mise run structured-output:cli:test` still passes
 
 ### Requirement: Marimo + MotherDuck Dive + Flight cell mapping on `BIEPVisualizations` (R29)
 
@@ -474,7 +474,7 @@ in the right "lineage DAG" pane SHALL:
 4. Dim unrelated fields/nodes to **40% opacity** (`var(--ci-lineage-dim)`)
 
 The lineage DAG SHALL be a directed acyclic graph rendered with D3 v8 force layout,
-showing nodes for: `pdf_page → ocr_chunk → baml_extraction → marimo_cell →
+showing nodes for: `pdf_page → ocr_chunk → structured_extraction → marimo_cell →
 web_component`. Edges SHALL carry labels indicating the field-mapped relationship
 (e.g. `module_topics[0].name_en`).
 
@@ -483,7 +483,7 @@ The click-to-highlight state SHALL live in a Zustand store at
 `selectedId: string | null`, `upstreamIds: Set<string>`,
 `downstreamIds: Set<string>`.
 
-#### Scenario: User clicks a BAML extracted field
+#### Scenario: User clicks a Pydantic v2 Structured Output extracted field
 
 - **GIVEN** the user is on `/en/leaving-cert/mathematics/lineage` and sees
   `module_topics[0].learning_outcomes[2]` in the left pane
@@ -496,7 +496,7 @@ The click-to-highlight state SHALL live in a Zustand store at
 #### Scenario: User clicks a DAG node
 
 - **GIVEN** the lineage DAG is rendered
-- **WHEN** the user clicks the `baml_extraction` node for
+- **WHEN** the user clicks the `structured_extraction` node for
   `ExtractCurriculumSyllabus`
 - **THEN** all 5 fields it produced highlight in purple in the left pane
 - **AND** the 1 PDF page node + the 3 marimo cell nodes it feeds highlight
@@ -563,11 +563,11 @@ The CI gate SHALL include `bun run lineage:validate` (R27) +
   registry
 - **AND** the next CI run passes all gates
 
-### Requirement: study_plan.baml BAML schema (ExtractStudyPlan) (R11)
+### Requirement: study_plan.py Pydantic v2 Structured Output schema (ExtractStudyPlan) (R11)
 
-The system SHALL provide a BAML file at `baml/portal/study_plan.baml`
+The system SHALL provide a Pydantic v2 Structured Output file at `structured-output/portal/study_plan.py`
 that defines the `StudyPlan` class + the `ExtractStudyPlan` function +
-the `GenerateStudyPlanAssets` function. The BAML file SHALL be the
+the `GenerateStudyPlanAssets` function. The Pydantic v2 Structured Output file SHALL be the
 **single source of truth** for all four agentic-chat outputs (JSON +
 PDF + marimo + Convex).
 
@@ -580,10 +580,10 @@ marks ÷ study-hours), `total_hours` (int), `assets` (AssetDescriptor[]),
 
 #### Scenario: A developer reads the study-plan schema
 
-- **GIVEN** a developer reads `baml/portal/study_plan.baml`
+- **GIVEN** a developer reads `structured-output/portal/study_plan.py`
 - **WHEN** they look at the `StudyPlan` class
 - **THEN** they see all 10 fields documented with EN + GA descriptions
-- **AND** the BAML file passes `mise run baml:cli:test`
+- **AND** the Pydantic v2 Structured Output file passes `mise run structured-output:cli:test`
 
 #### Scenario: ExtractStudyPlan dispatches through LlamaSwap
 
@@ -629,7 +629,7 @@ once per day.
 
 - **WHEN** the cron fires
 - **THEN** `lc_study_plan_flight` materialises the `study_plan_extract` Dagster asset
-- **AND** the BAML row backfill runs against the freshest MotherDuck rows
+- **AND** the Pydantic v2 Structured Output row backfill runs against the freshest MotherDuck rows
 - **AND** the marimo notebook is regenerated
 
 ### Requirement: Cloudflare R2 + Hono-issued signed URLs (R14)
@@ -695,25 +695,25 @@ labels + dark/light themes.
 
 The system SHALL render 4 (+1) stage breadcrumbs on the central portal
 home page. The **primary 3 stages** (Primary / Junior Cycle / Leaving
-Cycle) are populated in v1 from the existing per-stage BAML extraction
+Cycle) are populated in v1 from the existing per-stage Pydantic v2 Structured Output extraction
 files + CocoIndex apps + notebooks. The **Aistear + Tertiary stages**
 are **deferred to v2** (a follow-up openspec change) — their tabs
-render with a "Phase 2 coming soon" badge and link to the BAML
+render with a "Phase 2 coming soon" badge and link to the Pydantic v2 Structured Output
 extraction function documentation.
 
-| Stage | BAML source | CocoIndex app | Notebook(s) | v1 status |
+| Stage | Pydantic v2 Structured Output source | CocoIndex app | Notebook(s) | v1 status |
 |---|---|---|---|---|
-| **Aistear** | `baml/education/stages/aistear.baml` | (deferred — does not exist yet) | `notebooks/07_educational_stages/aistear.py` | **Phase 2 badge** |
-| **Primary** | `baml/education/stages/primary.baml` + `baml/education/primary/primary_extraction.baml` | `primary_embedding.py` | `notebooks/07_educational_stages/primary.py` | **v1 active** |
-| **Junior Cycle** | `baml/education/stages/junior_cycle.baml` + `baml/education/junior_cycle/junior_cycle_extraction.baml` | `junior_cycle_embedding.py` | `notebooks/07_educational_stages/junior_cycle.py` | **v1 active** |
-| **Leaving Cycle** | `baml/education/stages/senior_cycle.baml` + `baml/education/lc_extraction/*.baml` + 6 `<subject>_web.baml` | 8 per-subject `*_embedding.py` + `cross_subject_competency_embedding.py` | 23 + 7 + 6 notebooks | **v1 active** |
-| **Tertiary** | `baml/education/stages/tertiary.baml` | (deferred — does not exist yet) | `notebooks/07_educational_stages/tertiary.py` | **Phase 2 badge** |
+| **Aistear** | `schemas_src/british_isles/stages/aistear.py` | (deferred — does not exist yet) | `notebooks/07_educational_stages/aistear.py` | **Phase 2 badge** |
+| **Primary** | `schemas_src/british_isles/stages/primary.py` + `schemas_src/british_isles/primary/primary_extraction.py` | `primary_embedding.py` | `notebooks/07_educational_stages/primary.py` | **v1 active** |
+| **Junior Cycle** | `schemas_src/british_isles/stages/junior_cycle.py` + `schemas_src/british_isles/junior_cycle/junior_cycle_extraction.py` | `junior_cycle_embedding.py` | `notebooks/07_educational_stages/junior_cycle.py` | **v1 active** |
+| **Leaving Cycle** | `schemas_src/british_isles/stages/senior_cycle.py` + `schemas_src/british_isles/lc_extraction/*.py` + 6 `<subject>_web.py` | 8 per-subject `*_embedding.py` + `cross_subject_competency_embedding.py` | 23 + 7 + 6 notebooks | **v1 active** |
+| **Tertiary** | `schemas_src/british_isles/stages/tertiary.py` | (deferred — does not exist yet) | `notebooks/07_educational_stages/tertiary.py` | **Phase 2 badge** |
 
 The stage breadcrumbs SHALL be populated dynamically from the 5 stage
-BAML extraction files via the `ExtractAistearFramework` /
+Pydantic v2 Structured Output extraction files via the `ExtractAistearFramework` /
 `ExtractPrimaryLearningOutcomes` / `ExtractJCSpec` /
 `ExtractSeniorCycleSubject` / `ExtractTertiaryProgramme` functions
-(declared in `baml/education/stages/{aistear,primary,junior_cycle,senior_cycle,tertiary}.baml`).
+(declared in `schemas_src/british_isles/stages/{aistear,primary,junior_cycle,senior_cycle,tertiary}.py`).
 
 For v2 (deferred), the `Aistear` and `Tertiary` CocoIndex apps
 (`aistear_embedding.py`, `tertiary_embedding.py`) will be added to
@@ -725,7 +725,7 @@ following the pattern of the existing `primary_embedding.py` +
 
 - **GIVEN** the user is on `portal.cianfhoghlaim.ie/en`
 - **WHEN** they click the "Aistear" breadcrumb
-- **THEN** the page renders the 4 Aistear themes from the BAML extraction
+- **THEN** the page renders the 4 Aistear themes from the Pydantic v2 Structured Output extraction
 - **AND** a "Phase 2 — CocoIndex embedding coming soon" badge is shown
 - **AND** the underlying data is sourced from `ExtractAistearFramework`
 
@@ -759,7 +759,7 @@ following the pattern of the existing `primary_embedding.py` +
 - **GIVEN** the user clicks the "Tertiary" breadcrumb
 - **WHEN** the page loads
 - **THEN** a "Phase 2 — coming soon" badge is shown
-- **AND** the page links to the `ExtractTertiaryProgramme` BAML function documentation
+- **AND** the page links to the `ExtractTertiaryProgramme` Pydantic v2 Structured Output function documentation
 
 ### Requirement: A2UI declarative surfaces emitted by the 8 NCCA ADK specialists (R18)
 
@@ -767,10 +767,10 @@ The system SHALL enable CopilotKit v2 A2UI (`runtime.a2ui: {}`) on the
 server + `<CopilotKit a2ui={{ theme, catalog }}>` on the client. The
 A2UI catalog at
 `web/apps/cianfhoghlaim-leaving-cert/apps/web/packages/ui/a2ui-catalog.tsx`
-SHALL map each of the 6 per-subject BAML `<subject>_web.baml` output
+SHALL map each of the 6 per-subject Pydantic v2 Structured Output `<subject>_web.py` output
 classes to an A2UI component definition + renderer:
 
-| BAML class | A2UI definition | A2UI renderer |
+| Pydantic v2 Structured Output class | A2UI definition | A2UI renderer |
 |---|---|---|
 | `MathematicsWebStudyPlanResponse` (+ 5 siblings) | `StudyPlanCard` | `<StudyPlanCard>` |
 | `MathematicsStudyWeek` (+ 5 siblings) | `WeekTimeline` | `<WeekTimeline>` |
@@ -778,7 +778,7 @@ classes to an A2UI component definition + renderer:
 | `MathematicsWebExamPaperDiscussionResponse` (+ 5 siblings) | `ExamPaperCard` | `<ExamPaperCard>` |
 | `MathematicsMarksBreakdown` (+ 5 siblings) | `MarksBreakdownTable` | `<MarksBreakdownTable>` |
 | `MathematicsKCWeight` (+ 5 siblings) | `KCWeightsBar` | `<KCWeightsBar>` |
-| (per-stage BAML output) | `StageOverview` | `<StageOverview>` |
+| (per-stage Pydantic v2 Structured Output output) | `StageOverview` | `<StageOverview>` |
 | (per-subject CocoIndex query) | `SubjectCard` | `<SubjectCard>` |
 | (marimo embed) | `MarimoEmbed` | `<MarimoEmbed>` |
 | (R2 signed URL) | `PdfLibraryPanel` | `<PdfLibraryPanel>` |
@@ -802,7 +802,7 @@ generation.
 - **WHEN** they type "give me a 12-week study plan for HL Maths"
 - **THEN** the orchestrator dispatches to `math_agent`
 - **AND** `make_study_plan_handler` invokes `b.WebStudyPlan(subject="mathematics", weeks_until_exam=12, target_level="LC_HL", language="en")`
-- **AND** the agent emits `createSurface({ surfaceId: "study-plan-card", ... })` with the BAML output
+- **AND** the agent emits `createSurface({ surfaceId: "study-plan-card", ... })` with the Pydantic v2 Structured Output output
 - **AND** the client auto-mounts `<StudyPlanCard>` via `createA2UIMessageRenderer`
 
 #### Scenario: A user asks Gaeilge agent for a past paper discussion (in Irish)
@@ -848,8 +848,8 @@ existing per-subject routes
 The system SHALL publish design tokens, component schemas, and layout
 contracts in **machine-readable form**: CSS custom properties (consumed
 by every `<Ci*>` component) + TypeScript types (consumed by every React
-component) + JSON Schema (consumed by the A2UI catalog) + BAML classes
-(consumed by the BAML extraction layer) + A2UI catalog definitions
+component) + JSON Schema (consumed by the A2UI catalog) + Pydantic v2 Structured Output classes
+(consumed by the Pydantic v2 Structured Output extraction layer) + A2UI catalog definitions
 (consumed by the agent runtime).
 
 No design decision SHALL be encoded only in prose, screenshots, or
@@ -861,7 +861,7 @@ machine-readable source.
 - **GIVEN** the designer changes `--color-primary` in `tokens.css`
 - **WHEN** the change is committed
 - **THEN** every `<Ci*>` component + every A2UI catalog entry + every Storybook story + every marimo notebook cell re-renders with the new colour
-- **AND** the CI gate `bun run tokens:validate` confirms the change propagated to all 5 sources (`.css`, `.ts`, `.schema.json`, `.baml`, `a2ui-catalog.tsx`)
+- **AND** the CI gate `bun run tokens:validate` confirms the change propagated to all 5 sources (`.css`, `.ts`, `.schema.json`, `schemas_src/*.py`, `a2ui-catalog.tsx`)
 
 #### Scenario: A new component is added
 
@@ -880,7 +880,7 @@ story, and marimo notebook cell.
 
 The CI gate SHALL be `bun run tokens:validate`, which:
 1. Parses `tokens.css` and emits a normalized JSON token set
-2. Compares the JSON against `tokens.ts` (TypeScript types) + `tokens.schema.json` + `tokens.baml`
+2. Compares the JSON against `tokens.ts` (TypeScript types) + `tokens.schema.json` + `tokens.py`
 3. Fails the build if any source is out of sync
 
 #### Scenario: A token drift is detected

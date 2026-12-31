@@ -2,7 +2,7 @@
 
 Handles queries about the grammar of the 6 Celtic languages
 (Irish + Welsh + Scottish Gaelic + Breton + Cornish + Manx).
-Routes via the BAML `qpack_celtic_grammar.baml` contract.
+Routes via the Pydantic v2 `qpack_celtic_grammar.py` contract.
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ _wire = build_wire(
     ncca_subject="celtic_grammar",
     module_slug="celtic_grammar",
     display_name="Celtic Grammar",
-    baml_prefix="CeltGram",
+    schema_prefix="CeltGram",
     langfuse_trace_name="agent.celtic_grammar.<verb>",
     cognee_dataset="cianfhoghlaim_celtic_grammar",
     letta_agent_id="cianfhoghlaim-celtic-grammar-agent",
@@ -36,8 +36,8 @@ celtic_grammar_agent = LlmAgent(
     instruction=(
         "You are the Celtic grammar specialist agent. You handle "
         "queries about the grammar of the 6 Celtic languages. "
-        "Route keyword-level traffic and emit typed BAML responses "
-        "per the `qpack_celtic_grammar.baml` contract.\n\n"
+        "Route keyword-level traffic and emit typed Pydantic v2 responses "
+        "per the `qpack_celtic_grammar.py` contract.\n\n"
         "LANGUAGE: English by default; Irish (Gaeilge) for Irish queries."
     ),
     output_key="celtic_grammar_response",

@@ -12,15 +12,15 @@ The user said:
 
 Three problems converge:
 
-1. **The 98 Gemini Deep Research politics files** in `leabharlann/gemini_deep_research/politics/` are unprocessed — they sit on disk but have no BAML extraction + no CocoIndex embedding + no DuckLake hydration + no FalkorDB graft integration
-2. **The existing cianchosaint political_parties pipeline** (`dlt_sources/cianchosaint/political_parties/` + `baml_src/cianchosaint/political_parties/`) is generic enough to handle these files but is specific to the 38 BI parties in the cianchosaint data, not the 98 Gemini files
+1. **The 98 Gemini Deep Research politics files** in `leabharlann/gemini_deep_research/politics/` are unprocessed — they sit on disk but have no Pydantic v2 + HF Transformers extraction + no CocoIndex embedding + no DuckLake hydration + no FalkorDB graft integration
+2. **The existing cianchosaint political_parties pipeline** (`dlt_sources/cianchosaint/political_parties/` + `schemas_src/cianchosaint/political_parties/`) is generic enough to handle these files but is specific to the 38 BI parties in the cianchosaint data, not the 98 Gemini files
 3. **The graft database (FalkorDB) pattern** that cianfhoghlaim uses for education + cianchosaint uses for defence + ciancheiltis uses for Celtic AI is not applied to the politics dir yet
 
 Without this change, the politics dir remains unstructured + the graft database pattern is incomplete for the politics domain.
 
 ## What changes
 
-### 1. BAML extraction schemas (4 new) — per `baml-schemas.md`
+### 1. Pydantic v2 + HF Transformers extraction schemas (4 new) — per `structured-schemas.md`
 
 - `PoliticalParty` (party_id, party_name_*, jurisdiction, ideology, etc.)
 - `PoliticalEvent` (event_id, type, date, location, participants)
@@ -64,7 +64,7 @@ Without this change, the politics dir remains unstructured + the graft database 
 
 - **Affected changes**: 1 new + subsumes the existing `2026-08-22-sister-umbrella-mirror-v1` (cianchosaint political parties)
 - **Affected code**:
-  - 4 NEW BAML schemas
+  - 4 NEW Pydantic v2 schemas (`schemas_src/`)
   - 1 NEW DLT source
   - 1 NEW CocoIndex flow
   - 1 NEW DuckLake table
@@ -92,7 +92,7 @@ This change ships the cianfhoghlaim-side + cianchosaint-side graft integration. 
 
 ```bash
 cd /Users/cianmacandeisigh/dev/cianfhoghlaim
-# BAML extraction test
+# Pydantic v2 + HF Transformers extraction test
 openspec validate 2026-10-30-cianchosaint-politics-indexing-v1 --strict
 # DLT source test
 python3 -m dlt_sources.cianchosaint.political_parties.gemini_deep_research_dlt
@@ -140,8 +140,8 @@ This enables cross-domain queries like:
 
 ## See also
 
-- `baml-schemas.md` — the 4 BAML extraction schemas
+- `structured-schemas.md` — the 4 Pydantic v2 + HF Transformers extraction schemas
 - `README.md` — the directory index
-- `../../2026-medical-sodium-valproate-case-study/baml-schemas.md` — the medical BAML schemas (similar pattern)
+- `../../2026-medical-sodium-valproate-case-study/structured-schemas.md` — the medical Pydantic v2 schemas (`schemas_src/`) (similar pattern)
 - `../../2026-09-13-cross-repo-reintegration/sister-repos/01-cianchosaint-pushed.md` — cianchosaint details
 - `../../2026-09-13-cross-repo-reintegration/openspec/12-pending-changes.md` — the active umbrellas

@@ -41,9 +41,9 @@ class BoardDiffer:
 
         Args:
             board_a: the first board (e.g. AQA)
-            board_a_syllabus: the BAML ExtractUKQualSpec output for board_a
+            board_a_syllabus: the Pydantic v2 ExtractUKQualSpec output for board_a
             board_b: the second board (e.g. OCR)
-            board_b_syllabus: the BAML ExtractUKQualSpec output for board_b
+            board_b_syllabus: the Pydantic v2 ExtractUKQualSpec output for board_b
             cohort_key: the canonical cohort key (e.g. 'england/gcse/chemistry/2024')
 
         Returns:

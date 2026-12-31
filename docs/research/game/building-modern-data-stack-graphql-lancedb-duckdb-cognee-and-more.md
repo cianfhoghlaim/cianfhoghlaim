@@ -44,7 +44,7 @@ Analytical DB: Use DuckDB (or PostgreSQL) for relational queries and analytics o
 
 •
 
-AI Memory Engine: Integrate Cognee (with BAML for structured LLM output) to build a self-
+AI Memory Engine: Integrate Cognee (with Pydantic v2 Structured Output for structured LLM output) to build a self-
 
 updating knowledge graph and memory layer from raw documents.
 
@@ -490,15 +490,15 @@ has shown auto-optimizations: e.g., Cognee can prune unused nodes or optimize th
 
 •
 
-BAML Integration: BAML (from BoundaryML) stands for “Build, Analyze, Model, and Learn”, but in
+Pydantic v2 Structured Output Integration: Pydantic v2 Structured Output (from Pydantic v2) stands for “Build, Analyze, Model, and Learn”, but in
 
-context here it specifically refers to structured output for LLMs. BAML provides a DSL to
+context here it specifically refers to structured output for LLMs. Pydantic v2 Structured Output provides a DSL to
 
 enforce type-safe, validated outputs from LLMs
 
 24
 
-. Cognee + BAML means when Cognee
+. Cognee + Pydantic v2 Structured Output means when Cognee
 
 prompts an LLM to extract a knowledge graph from text, the LLM’s output is constrained to a
 
@@ -509,7 +509,7 @@ hallucinations in the graph creation process – ensuring that, say, an  Agreeme
 
 25
 
-required properties, or that relationships use allowed types. In practice, BAML gives you compile-
+required properties, or that relationships use allowed types. In practice, Pydantic v2 Structured Output gives you compile-
 
 time or runtime validation of the AI’s output, so you don’t blindly trust the LLM. This is crucial for
 
@@ -525,14 +525,14 @@ enriched knowledge graph.
 
 Example: If Cognee is ingesting a contract, it might use an LLM (with a prompt crafted to extract
 
-parties, dates, terms, etc.) to produce a JSON of entities. BAML can enforce that the JSON
+parties, dates, terms, etc.) to produce a JSON of entities. Pydantic v2 Structured Output can enforce that the JSON
 matches a Pydantic or TypeScript type definition for, say,  Contract { id, parties:
 
 4
 
 [Party], effectiveDate, clauses: [Clause] } . If the LLM output doesn’t conform,
 
-BAML will flag it or try to correct via few-shot examples. This is akin to how Havona used
+Pydantic v2 Structured Output will flag it or try to correct via few-shot examples. This is akin to how Havona used
 
 Pydantic for validation, but here the validation is happening on AI-generated content.
 
@@ -601,7 +601,7 @@ assistant for trade contracts. It will enable features like natural language que
 
 base   creation,   and  self-healing   data   links  that   can   significantly   improve   user   experience   and   insight
 
-generation. And by using BAML with Cognee, you ensure the AI’s contributions remain reliable and
+generation. And by using Pydantic v2 Structured Output with Cognee, you ensure the AI’s contributions remain reliable and
 
 schema-consistent, which is critical in a domain like contracts where correctness matters.
 
@@ -744,7 +744,7 @@ easily (e.g.,  pipeline.run(data)  as in the docs
 
 Transform & Index: Now call out to CocoIndex/Cognee. For each new or updated item,
 
-invoke Cognee’s ingestion with BAML to update the knowledge graph and LanceDB. This
+invoke Cognee’s ingestion with Pydantic v2 Structured Output to update the knowledge graph and LanceDB. This
 
 could be done in Python inside the DLT pipeline, since Cognee has a Python SDK.
 
@@ -1315,7 +1315,7 @@ in it.
 
 ◦
 
-Cognee (with BAML) processes the text and identifies, say, clauses and obligations,
+Cognee (with Pydantic v2 Structured Output) processes the text and identifies, say, clauses and obligations,
 adding those as nodes/edges in Memgraph connected to the  Contract  node
 
 41
@@ -1695,7 +1695,7 @@ a question that the text can answer) to see the result.
 
 9.
 
-This will help you calibrate prompts and understand how to use BAML. Perhaps run the Cognee
+This will help you calibrate prompts and understand how to use Pydantic v2 Structured Output. Perhaps run the Cognee
 
 + Memgraph HackerNews demo if available
 
@@ -1836,7 +1836,7 @@ Test the Cognee pipeline on various inputs to ensure it consistently produces go
 
 don’t want it creating junk nodes on a weirdly phrased contract – this might involve refining
 
-BAML schemas or adding ontology rules).
+Pydantic v2 Structured Output schemas or adding ontology rules).
 
 29.
 
@@ -1955,7 +1955,7 @@ Cypher
 
 •
 
-BAML (BoundaryML) – type-safe, structured outputs for LLMs to enforce schemas
+Pydantic v2 Structured Output (Pydantic v2) – type-safe, structured outputs for LLMs to enforce schemas
 
 24
 
@@ -2105,15 +2105,15 @@ https://www.cognee.ai/blog/fundamentals/knowledge-graph-myths
 
 24
 
-BAML
+Pydantic v2 Structured Output
 
-https://boundaryml.com/
+https://docs.pydantic.dev/latest/concepts/json_schema/
 
 25
 
-BAML x cognee: Structured Output & AI Memory in Production
+Pydantic v2 Structured Output x cognee: Structured Output & AI Memory in Production
 
-https://www.cognee.ai/blog/integrations/structured-outputs-with-baml-and-cognee
+https://www.cognee.ai/blog/integrations/structured-outputs-with-structured-and-cognee
 
 29
 

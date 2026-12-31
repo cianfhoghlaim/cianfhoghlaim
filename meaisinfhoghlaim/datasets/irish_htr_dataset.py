@@ -631,7 +631,7 @@ class IrishHTRDatasetGenerator:
             ).hexdigest(),
             jurisdiction="IE",
             subject_slug="gaeilge",
-            converter_or_baml_fn="IrishHTRDatasetGenerator.process_duchas_source",
+            converter_or_structured_fn="IrishHTRDatasetGenerator.process_duchas_source",
             duration_ms=(time.monotonic() - t0) * 1000.0,
             output_table=self.config.lancedb_table,
             rows_emitted=emitted,

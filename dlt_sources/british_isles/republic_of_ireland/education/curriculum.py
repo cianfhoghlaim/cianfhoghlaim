@@ -736,18 +736,18 @@ def curriculum_source(
 
             seen_pdfs.update(new_pdf_links)
 
-            # Use BAML to classify all new PDFs based on markdown context
-            baml_metadata = {}
+            # Use Pydantic v2 to classify all new PDFs based on markdown context
+            structured_metadata = {}
             if new_pdf_links and markdown:
                 try:
-                    from baml_client import b
+                    from schemas_src import extractors as b
 
                     trunc_markdown = markdown[:15000]
                     res = b.ExtractAllPdfMetadata(page_markdown=trunc_markdown, pdf_urls=new_pdf_links)
                     for meta in res:
-                        baml_metadata[meta.url] = meta
+                        structured_metadata[meta.url] = meta
                 except ImportError:
-                    logger.warning("baml_client_not_available_using_litellm_fallback")
+                    logger.warning("structured_client_not_available_using_litellm_fallback")
                     try:
                         import json
 
@@ -803,16 +803,16 @@ Respond ONLY with a valid JSON array of objects.
                                         self.year_examined = d.get("year_examined")
                                         self.language = d.get("language")
                                 meta = FallbackMeta(item)
-                                baml_metadata[meta.url] = meta
+                                structured_metadata[meta.url] = meta
                     except Exception as fallback_err:
                         logger.error("litellm_fallback_failed", error=str(fallback_err))
                 except Exception as e:
-                    logger.error("baml_extraction_failed", error=str(e))
+                    logger.error("structured_extraction_failed", error=str(e))
 
             for link in new_pdf_links:
-                meta = baml_metadata.get(link)
+                meta = structured_metadata.get(link)
 
-                # Resolve values from BAML or fallbacks
+                # Resolve values from Pydantic v2 or fallbacks
                 resolved_cycle = cycle
                 resolved_subject = page_data.get("subject")
                 resolved_language = language
@@ -835,7 +835,7 @@ Respond ONLY with a valid JSON array of objects.
                     "source": page_data.get("source"),
                     "pdf_type": resolved_pdf_type,
                     "year": resolved_year,
-                    "level": None,  # Can add if BAML extracts level later
+                    "level": None,  # Can add if Pydantic v2 extracts level later
                     "discovered_at": datetime.now(UTC).isoformat(),
                 }
 

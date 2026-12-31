@@ -26,6 +26,6 @@ window.
 
 - CyberChef wholesale source: `hmgcc/CyberChef/` (Apache 2.0)
 - DLT source: `dlt_sources/cianchosaint/uk/cyberchef/recipe_extraction.py`
-- BAML extraction: `baml_src/cianchosaint/processing/cyberchef_recipe_extraction.baml`
+- Pydantic v2 + HF Transformers extraction: `schemas_src/cianchosaint/processing/cyberchef_recipe_extraction.py`
 - FunctionTool: `agents/cianchosaint/tools/cyberchef_execute.py`
 - Source catalogue: `docs/source-catalogue/14-uk-gchq-cyberchef.md`

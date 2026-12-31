@@ -17,10 +17,10 @@ from orchestration.automation.biep_scheduling import (
 )
 
 try:
-    from baml_client import b
-    BAML_AVAILABLE = True
+    from schemas_src import extractors as b
+    STRUCTURED_EXTRACTORS_AVAILABLE = True
 except ImportError:
-    BAML_AVAILABLE = False
+    STRUCTURED_EXTRACTORS_AVAILABLE = False
     b = None  # type: ignore[assignment]
 
 logger = logging.getLogger(__name__)
@@ -61,15 +61,15 @@ def scottish_gaelic_vernacular_documents_ingested(context) -> dict[str, Any]:
 @asset(
     group_name=SCOTTISH_GAELIC_EXTRACTION_GROUP,
     description=(
-        "Scottish Gaelic (Gàidhlig) BAML extraction (Phase 14). "
+        "Scottish Gaelic (Gàidhlig) Pydantic v2 extraction (Phase 14). "
         "Calls ``b.ExtractScottishGaelicSubjectSpec`` and "
         "materialises to the Convex ``vernacular_documents`` table."
     ),
     automation_condition=make_yearly_education_automation(),
 )
 def scottish_gaelic_vernacular_extractions(context) -> dict[str, Any]:
-    """Layer 2 — BAML extraction for Scottish Gaelic vernacular."""
-    if not BAML_AVAILABLE:
+    """Layer 2 — Pydantic v2 extraction for Scottish Gaelic vernacular."""
+    if not STRUCTURED_EXTRACTORS_AVAILABLE:
         return {"rows_extracted": 0}
     fn = getattr(b, "ExtractScottishGaelicSubjectSpec", None)
     rows_extracted = 0
@@ -84,7 +84,7 @@ def scottish_gaelic_vernacular_extractions(context) -> dict[str, Any]:
             rows_extracted = 1 if spec is not None else 0
         except Exception as e:
             context.log.warning("ExtractScottishGaelicSubjectSpec soft-fail: %s", e)
-    return {"rows_extracted": rows_extracted, "baml_function": "ExtractScottishGaelicSubjectSpec"}
+    return {"rows_extracted": rows_extracted, "structured_function": "ExtractScottishGaelicSubjectSpec"}
 
 
 @asset(

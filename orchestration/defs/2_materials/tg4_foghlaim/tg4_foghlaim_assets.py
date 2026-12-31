@@ -25,8 +25,8 @@ The 2 DLT sources are at:
   dlt_sources/api_sources/tg4_player_shows.py
   dlt_sources/api_sources/foghlaim_lessons.py
 
-The BAML functions are at:
-  baml_src/media/broadcast/tg4_classification.baml
+The Pydantic v2 functions are at:
+  schemas_src/media/broadcast/tg4_classification.py
 
 The v1 App is at:
   cocoindex_flows/media/tg4_foghlaim_embedding.py
@@ -278,7 +278,7 @@ def tg4_v1_embedding(context) -> dict[str, Any]:
     MP4 + VTT in `stedding/ingest_queue/tg4/`. It writes to 4 LanceDB
     tables.
 
-    Returns a dict with the per-table row counts + the BAML fn call
+    Returns a dict with the per-table row counts + the Pydantic v2 fn call
     counts.
     """
     try:

@@ -10,7 +10,7 @@ from dagster import AssetExecutionContext, AssetKey, MaterializeResult, asset
         "Stage 3 — feeds typed DuckLake rows into `UoGOfficialDocsApp` "
         "(google/embeddinggemma-2 768-d Matryoshka into LanceDB)."
     ),
-    deps=[AssetKey(["uog_official_docs", "baml_extract"])],
+    deps=[AssetKey(["uog_official_docs", "structured_extract"])],
 )
 def uog_official_docs_embed_lance(context: AssetExecutionContext) -> MaterializeResult:
     try:

@@ -4,7 +4,7 @@ Ireland Junior Cycle DLT source.
 Reads the 18 NCCA Junior Cycle subject specifications + 16 short courses
 + 36 CBAs (2 per JC subject) from the local scrape cache. Each
 specification is a PDF that yields `JCSubjectSpec`, `CBATask[]`, and
-`RubricDescriptor[]` rows after BAML extraction.
+`RubricDescriptor[]` rows after Pydantic v2 extraction.
 
 Honors `USE_LOCAL_SCRAPES=true` (default) to read from
 `/stedding/ingest_queue/junior_cycle/` cache; live scraping is Phase 2.
@@ -15,11 +15,11 @@ Source URLs:
   - https://www.examinations.ie/?l=en&mc=jc&fs=c  (CBA descriptors)
 
 Datasets produced (3 resources):
-  jc_specifications    — JCSubjectSpec rows (BAML-extracted)
+  jc_specifications    — JCSubjectSpec rows (Pydantic v2-extracted)
   jc_short_courses     — 16 short courses (Coding, Chinese, etc.)
-  cba_tasks            — CBATask[] (2 per JC subject, BAML-extracted)
+  cba_tasks            — CBATask[] (2 per JC subject, Pydantic v2-extracted)
 
-BAML extraction (per `baml/education/stages/junior_cycle.baml`):
+Pydantic v2 extraction (per `structured/education/stages/junior_cycle.py`):
   b.ExtractJCSpec(text)           -> JuniorCycleSubjectSpec
   b.ExtractCBADescriptor(text)    -> CBATask
 """
@@ -47,7 +47,7 @@ JC_SOURCE_URLS = [
     "https://www.examinations.ie/?l=en&mc=jc&fs=c",
 ]
 
-# 18 NCCA Junior Cycle subjects (kept in sync with `baml/education/stages/junior_cycle.baml:JuniorCycleSubject`).
+# 18 NCCA Junior Cycle subjects (kept in sync with `structured/education/stages/junior_cycle.py:JuniorCycleSubject`).
 JC_SUBJECTS: list[str] = [
     "english",
     "gaeilge",
@@ -122,27 +122,27 @@ def _extract_text_from_pdf(path: Path, max_chars: int = 50_000) -> str:
         return ""
 
 
-def _baml_extract(
+def _structured_extract(
     text: str,
     file_name: str,
     function_name: str,
 ) -> dict[str, Any]:
-    """Invoke the canonical BIEP v3 Junior Cycle BAML functions.
+    """Invoke the canonical BIEP v3 Junior Cycle Pydantic v2 functions.
 
     Maps the legacy v1 function names to the v3 function names:
     - "ExtractJCSpec" (legacy) → "ExtractJCSubjectSpec" (v3)
     - "ExtractCBADescriptor" (legacy) → "ExtractCBADescriptor" (v3, unchanged)
     - "ExtractJCCurriculum" (v3, new — for syllabi)
 
-    The v3 BAML functions are declared in:
-    - baml_src/british_isles/ireland/education/junior_cycle/junior_cycle_extraction.baml
-    - baml_src/british_isles/ireland/education/junior_cycle/jc_curriculum_syllabus.baml
-    - baml_src/british_isles/ireland/education/junior_cycle/jc_cba_descriptor.baml
+    The v3 Pydantic v2 functions are declared in:
+    - schemas_src/british_isles/ireland/education/junior_cycle/junior_cycle_extraction.py
+    - schemas_src/british_isles/ireland/education/junior_cycle/jc_curriculum_syllabus.py
+    - schemas_src/british_isles/ireland/education/junior_cycle/jc_cba_descriptor.py
     """
     try:
-        from baml_client import b  # type: ignore[import-not-found]
+        from schemas_src import extractors as b  # type: ignore[import-not-found]
     except ImportError:
-        logger.warning("baml_client_not_generated_jc_extraction_skipped")
+        logger.warning("structured_client_not_generated_jc_extraction_skipped")
         return {"status": "skipped_no_client", "result": None}
 
     # Map legacy function names to the v3 BIEP function names
@@ -178,7 +178,7 @@ def _baml_extract(
         return {"status": "success", "result": result}
     except Exception as e:
         logger.warning(
-            "jc_baml_extraction_failed",
+            "jc_structured_extraction_failed",
             file_name=file_name,
             function=v3_function_name,
             error=str(e),
@@ -192,7 +192,7 @@ def _baml_extract(
     primary_key=["file_hash", "subject"],
 )
 def jc_specifications() -> Any:
-    """BAML-extracted `JCSubjectSpec` rows (one per JC subject PDF)."""
+    """Pydantic v2-extracted `JCSubjectSpec` rows (one per JC subject PDF)."""
     if not JC_CACHE_DIR.exists():
         return
     for pdf in sorted(JC_CACHE_DIR.glob("**/*.pdf")):
@@ -203,7 +203,7 @@ def jc_specifications() -> Any:
         # Derive subject from the file name (e.g. "mathematics_spec.pdf" -> "mathematics").
         subject = pdf.stem.split("_")[0]
         text = _extract_text_from_pdf(pdf)
-        result = _baml_extract(text, pdf.name, "ExtractJCSpec")
+        result = _structured_extract(text, pdf.name, "ExtractJCSpec")
         if result["status"] != "success" or not result["result"]:
             yield {
                 "file_hash": file_hash,
@@ -211,7 +211,7 @@ def jc_specifications() -> Any:
                 "file_path": str(pdf),
                 "account": "ireland_junior_cycle",
                 "cycle": "junior_cycle",
-                "baml_extraction_status": result["status"],
+                "structured_extraction_status": result["status"],
                 "extracted_at": datetime.now(UTC).isoformat(),
             }
             continue
@@ -231,7 +231,7 @@ def jc_specifications() -> Any:
             "file_path": str(pdf),
             "account": "ireland_junior_cycle",
             "cycle": "junior_cycle",
-            "baml_extraction_status": "success",
+            "structured_extraction_status": "success",
             "extracted_at": datetime.now(UTC).isoformat(),
         }
 
@@ -259,7 +259,7 @@ def jc_short_courses() -> Any:
     primary_key=["file_hash", "task_id"],
 )
 def cba_tasks() -> Any:
-    """BAML-extracted `CBATask[]` rows (2 per JC subject, 36 total)."""
+    """Pydantic v2-extracted `CBATask[]` rows (2 per JC subject, 36 total)."""
     if not JC_CACHE_DIR.exists():
         return
     for pdf in sorted(JC_CACHE_DIR.glob("**/*.pdf")):
@@ -269,7 +269,7 @@ def cba_tasks() -> Any:
             continue
         subject = pdf.stem.split("_")[0]
         text = _extract_text_from_pdf(pdf)
-        result = _baml_extract(text, pdf.name, "ExtractCBADescriptor")
+        result = _structured_extract(text, pdf.name, "ExtractCBADescriptor")
         if result["status"] != "success" or not result["result"]:
             continue
         items = result["result"]
@@ -287,7 +287,7 @@ def cba_tasks() -> Any:
                 "title_en": task.get("title", ""),
                 "weighting_pct": task.get("weighting", 0),
                 "assessment_format": task.get("format", ""),
-                "baml_extraction_status": "success",
+                "structured_extraction_status": "success",
                 "extracted_at": datetime.now(UTC).isoformat(),
             }
 
@@ -304,7 +304,7 @@ def ireland_junior_cycle_source(
     Args:
         base_path: Local cache directory (default `/stedding/ingest_queue/junior_cycle/`).
         max_files: Cap on rows (testing).
-        include_extraction: If True, run the BAML-extracting resources too.
+        include_extraction: If True, run the Pydantic v2-extracting resources too.
     """
     if not Path(base_path).exists():
         # The short_courses resource is always yielded (registry, no PDFs).

@@ -17,7 +17,7 @@ def educational_l1(context: AssetExecutionContext) -> dict:
     return {"status": "dispatched", "config": config.litellm.api_base}
 
 
-@asset(group_name="tuatha_educational", compute_kind="baml")
+@asset(group_name="tuatha_educational", compute_kind="structured")
 def educational_l2(context: AssetExecutionContext) -> dict:
     """The L2 Materials asset for 3 educational agents (academic history + celtic grammar + celtic morphology)."""
     context.add_output_metadata({"status": "extracted"})

@@ -41,11 +41,11 @@ The system SHALL provide `season_known_issue(mark: str)` at `agents/cianchosaint
 - **THEN` the function SHALL return a dict with `count`, `who`, `said`, `known_issue`, `found_by`, `walked`, `path`
 - `AND` SHALL fall back gracefully when no dossier graph is available
 
-### Requirement: The NarrativeContext BAML extraction
+### Requirement: The NarrativeContext Pydantic v2 Structured Output extraction
 
-The system SHALL provide a BAML function `ExtractNarrativeContext` in `baml_src/cianchosaint/politics/bipp_v2_narrative.baml`.
+The system SHALL provide a Pydantic v2 Structured Output function `ExtractNarrativeContext` in `schemas_src/cianchosaint/politics/bipp_v2_narrative.py`.
 
-#### Scenario: The BAML function extracts the canonical narrative arc
+#### Scenario: The Pydantic v2 Structured Output function extracts the canonical narrative arc
 
 - **WHEN` the operator calls `b.ExtractNarrativeContext(input=dossier)`
 - `THEN` the function SHALL return a `NarrativeContext` record

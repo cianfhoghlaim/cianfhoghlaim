@@ -82,7 +82,7 @@ def _intro(mo):
         **276 cohorts** across 147 A-Level (49 × 3 boards) + 129 GCSE
         (43 × 3 boards: AQA + OCR + Edexcel).
 
-        **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['baml_class_count']} BAML)
+        **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['structured_class_count']} Pydantic v2)
         **Default LLM**: `{_ctx['default_llm']}` ({_ctx['enabled_models']} enabled)
 
         ## Run modes

@@ -316,7 +316,7 @@ For building Irish language AI agents using the Agno framework.
 
 The neuro-symbolic pipeline fuses LMMs with Knowledge Graphs:
 - **Agno** as the agentic control plane (~3μs agent instantiation)
-- **BAML** for schema-enforced structured output
+- **Pydantic v2 + HF Transformers** for schema-enforced structured output
 - **Cognee** for semantic graph construction
 - **Cocoindex** for incremental ETL
 
@@ -361,9 +361,9 @@ vision_specialist = Agent(
 )
 ```
 
-### BAML Schema for Irish Content
+### Pydantic v2 + HF Transformers Schema for Irish Content
 
-```baml
+```python
 enum ExamLevel {
     Higher
     Ordinary

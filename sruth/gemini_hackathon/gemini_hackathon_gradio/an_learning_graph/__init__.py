@@ -10,7 +10,7 @@ canonical 4-tab interface per the proposal:
                        the learning graph as Plotly SVG.
     Tab 2 — Equivalencies : cell-level cross-jurisdiction equivalencies
                               (STUB — shipped by Change B).
-    Tab 3 — Generate from PDF : upload a syllabus PDF -> run the BAML
+    Tab 3 — Generate from PDF : upload a syllabus PDF -> run the Pydantic v2
                                   extractor -> preview the generated grid.
     Tab 4 — Pedagogy overlay : dynamic overlay of the 12 NCCE pedagogy
                                   principles onto the graph cells
@@ -73,7 +73,7 @@ def build_app() -> Any:
             "The 4-tab interface for the BIEP v3 learning-graph substrate:\n\n"
             "  1. **Render** — pick (jurisdiction, subject, year_level) and view the graph\n"
             "  2. **Equivalencies** — cell-level cross-jurisdiction equivalencies (*shipped by Change B*)\n"
-            "  3. **Generate** — upload a syllabus PDF → run the BAML extractor → preview the grid\n"
+            "  3. **Generate** — upload a syllabus PDF → run the Pydantic v2 extractor → preview the grid\n"
             "  4. **Pedagogy overlay** — overlay the 12 NCCE pedagogy principles (*shipped by Change C*)\n"
         )
 

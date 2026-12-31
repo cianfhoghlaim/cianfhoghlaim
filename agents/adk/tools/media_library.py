@@ -47,7 +47,7 @@ class MediaClass(StrEnum):
 
 
 class MediaMedium(StrEnum):
-    """The medium of the source work (mirrors the BAML MediaMedium enum)."""
+    """The medium of the source work (mirrors the Pydantic v2 MediaMedium enum)."""
 
     COMIC = "Comic"
     PROSE = "Prose"
@@ -57,7 +57,7 @@ class MediaMedium(StrEnum):
 
 
 class PowerSystemKind(StrEnum):
-    """Mirrors ``baml_src/media/media_power_system.baml::PowerSystemKind``."""
+    """Mirrors ``schemas_src/media/media_power_system.py::PowerSystemKind``."""
 
     DIVINE_BOON = "DivineBoon"
     ELEMENTAL_BENDING = "ElementalBending"
@@ -112,7 +112,7 @@ class MediaEntry:
     media_class: MediaClass
     medium: MediaMedium
     power_system_kind: PowerSystemKind
-    baml_function: str
+    structured_function: str
     model_family: str
     model_role: str
     source_url: str
@@ -154,7 +154,7 @@ MEDIA_LIBRARY: list[MediaEntry] = [
         media_class=MediaClass.GAME,
         medium=MediaMedium.GAME,
         power_system_kind=PowerSystemKind.DIVINE_BOON,
-        baml_function="ExtractHadesBoon",
+        structured_function="ExtractHadesBoon",
         model_family="ocr_vision",
         model_role="hades_boon",
         source_url="https://www.supergiantgames.com/games/hades/",
@@ -172,7 +172,7 @@ MEDIA_LIBRARY: list[MediaEntry] = [
         media_class=MediaClass.GAME,
         medium=MediaMedium.GAME,
         power_system_kind=PowerSystemKind.DIVINE_BOON,
-        baml_function="ExtractHadesBoon",
+        structured_function="ExtractHadesBoon",
         model_family="ocr_vision",
         model_role="hades_boon",
         source_url="https://www.supergiantgames.com/games/hades-ii/",
@@ -188,7 +188,7 @@ MEDIA_LIBRARY: list[MediaEntry] = [
         media_class=MediaClass.ANIMATION,
         medium=MediaMedium.ANIMATION,
         power_system_kind=PowerSystemKind.ELEMENTAL_BENDING,
-        baml_function="ExtractAnimationDescriptor",
+        structured_function="ExtractAnimationDescriptor",
         model_family="ocr_vision",
         model_role="media_descriptor",
         source_url="https://en.wikipedia.org/wiki/Avatar:_The_Last_Airbender",
@@ -208,7 +208,7 @@ MEDIA_LIBRARY: list[MediaEntry] = [
         media_class=MediaClass.ANIMATION,
         medium=MediaMedium.ANIMATION,
         power_system_kind=PowerSystemKind.ELEMENTAL_BENDING,
-        baml_function="ExtractAnimationDescriptor",
+        structured_function="ExtractAnimationDescriptor",
         model_family="ocr_vision",
         model_role="media_descriptor",
         source_url="https://en.wikipedia.org/wiki/The_Legend_of_Korra",
@@ -224,7 +224,7 @@ MEDIA_LIBRARY: list[MediaEntry] = [
         media_class=MediaClass.COMIC,
         medium=MediaMedium.COMIC,
         power_system_kind=PowerSystemKind.COSMIC,
-        baml_function="ExtractComicParticle",
+        structured_function="ExtractComicParticle",
         model_family="ocr_vision",
         model_role="sol_particle_companion",
         source_url="https://www.dc.com/comics/absolute-superman-2024/absolute-superman-1",
@@ -245,7 +245,7 @@ MEDIA_LIBRARY: list[MediaEntry] = [
         media_class=MediaClass.COMIC,
         medium=MediaMedium.COMIC,
         power_system_kind=PowerSystemKind.MUTANT_GENE,
-        baml_function="ExtractComicDescriptor",
+        structured_function="ExtractComicDescriptor",
         model_family="ocr_vision",
         model_role="xmen_scene",
         source_url="https://www.marvel.com/comics/guides/1174/x-men",
@@ -266,7 +266,7 @@ MEDIA_LIBRARY: list[MediaEntry] = [
         media_class=MediaClass.COMIC,
         medium=MediaMedium.COMIC,
         power_system_kind=PowerSystemKind.COSMIC,
-        baml_function="ExtractComicDescriptor",
+        structured_function="ExtractComicDescriptor",
         model_family="ocr_vision",
         model_role="xmen_scene",
         source_url="https://en.wikipedia.org/wiki/Secret_Wars_(2015_miniseries)",
@@ -290,7 +290,7 @@ MEDIA_LIBRARY: list[MediaEntry] = [
         media_class=MediaClass.PROSE,
         medium=MediaMedium.PROSE,
         power_system_kind=PowerSystemKind.CHANNELING,
-        baml_function="ExtractWotChapterSchema",
+        structured_function="ExtractWotChapterSchema",
         model_family="text_llm",
         model_role="Primary",
         source_url="https://en.wikipedia.org/wiki/The_Wheel_of_Time",
@@ -310,7 +310,7 @@ MEDIA_LIBRARY: list[MediaEntry] = [
         media_class=MediaClass.RETRO,
         medium=MediaMedium.GAME,
         power_system_kind=PowerSystemKind.OTHER,
-        baml_function="ExtractGameplayPattern",
+        structured_function="ExtractGameplayPattern",
         model_family="ocr_vision",
         model_role="media_descriptor",
         source_url="https://en.wikipedia.org/wiki/Number_Munchers",
@@ -326,7 +326,7 @@ MEDIA_LIBRARY: list[MediaEntry] = [
         media_class=MediaClass.RETRO,
         medium=MediaMedium.GAME,
         power_system_kind=PowerSystemKind.OTHER,
-        baml_function="ExtractGameplayPattern",
+        structured_function="ExtractGameplayPattern",
         model_family="ocr_vision",
         model_role="media_descriptor",
         source_url="https://en.wikipedia.org/wiki/Golden_Sun",
@@ -398,7 +398,7 @@ def resolve_model(entry: MediaEntry, *, language: str | None = None) -> str | No
 
 
 def power_descriptor_targets() -> list[dict[str, Any]]:
-    """Yield the (media_class → BAML function → model) routing table.
+    """Yield the (media_class → Pydantic v2 function → model) routing table.
 
     Consumed by ``cocoindex_flows/media/media_power_embedding.py`` and the
     marimo comparative-study dashboard.
@@ -412,7 +412,7 @@ def power_descriptor_targets() -> list[dict[str, Any]]:
                 "media_class": entry.media_class.value,
                 "medium": entry.medium.value,
                 "power_system_kind": entry.power_system_kind.value,
-                "baml_function": entry.baml_function,
+                "structured_function": entry.structured_function,
                 "model_family": entry.model_family,
                 "model_role": entry.model_role,
                 "resolved_model": resolve_model(entry),

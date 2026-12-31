@@ -35,7 +35,7 @@ gemini_hackathon/
 │   ├── sources.py + theming.py
 │   └── subnations.py                       ← W11 — 9 jurisdictions
 ├── gemini_hackathon_gradio/                ← W3 — the 5 editorial studios + an_learning_graph (2026-08-31)
-│   ├── _common/                            ← shared library (theme, baml, pclm, hlml, ...)
+│   ├── _common/                            ← shared library (theme, structured, pclm, hlml, ...)
 │   ├── an_scrudu/                          ← LC past-paper heatmap studio
 │   ├── anam_education/                     ← 7-feature integration studio
 │   ├── oideachais_mission_control/         ← 5-stage control
@@ -50,18 +50,18 @@ gemini_hackathon/
 │   ├── agents/ + main.py + observability.py
 │   ├── catalog/                            ← Lake namespace adapter (Phase 3 GCP-first)
 │   ├── pyproject.toml + tests/
-├── baml_extracts/                          ← BAML contracts (existing + 2026-08-31 learning_graph.baml)
-├── baml_extracts_education/                ← W4+W5 — lifted from cianfhoghlaim
-│   ├── stages/{aistear,primary,junior_cycle,senior_cycle}.baml
-│   ├── celtic_curriculum.baml, player_assessment.baml
-│   └── certification_criteria.baml         ← W14 (referenced)
+├── schemas_src/                          ← Pydantic v2 contracts (existing + 2026-08-31 learning_graph.py)
+├── schemas_src/extractors/                ← W4+W5 — lifted from cianfhoghlaim
+│   ├── stages/{aistear,primary,junior_cycle,senior_cycle}.py
+│   ├── celtic_curriculum.py, player_assessment.py
+│   └── certification_criteria.py         ← W14 (referenced)
 ├── cocoindex_flows/                        ← W5 + 2026-08-30 + 2026-08-31
 │   ├── _shared/                             ← shared_lifespan + _vector_target + _vertex_embedder + _docling_grid_segmenter (2026-08-31)
 │   ├── ireland/                             ← per-stage embedding apps
 │   ├── pdf/                                 ← Phase 2b Docling converter (2026-08-30)
 │   ├── uk_ncce/                             ← 2026-08-31 NCCE learning graph App + pedagogy_cache
 │   ├── equivalency/                         ← Phase 4a equivalency graph
-│   ├── education/                           ← W14 BAML extraction target
+│   ├── education/                           ← W14 Pydantic v2 extraction target
 │   └── _factory/                            ← bi_jurisdiction + four_stage
 ├── dlt_pipelines/                           ← W5 + 2026-08-30 + 2026-08-31
 │   ├── ireland/                              ← 6 NCCA subject pipelines
@@ -76,7 +76,7 @@ gemini_hackathon/
 │   │   │   ├── ireland/                       ← NCCA + SEC + DES PDFs
 │   │   │   └── uk_ncce/                       ← 2026-08-31 (5 NCCE PDFs)
 │   │   ├── syllabi_md/                       ← Docling-converted Markdown
-│   │   └── extracted_syllabi.sqlite          ← the BAML extraction target
+│   │   └── extracted_syllabi.sqlite          ← the Pydantic v2 extraction target
 │   ├── leabharlann/                         ← W6 — leabharlann corpus (manifests only)
 │   ├── equivalencies/, jurisdictions/, marking_schemes/, policies/, sources/, syllabi/
 ├── themes/                                  ← awarding-body palettes (NCCA, AQA, OCR, ...)
@@ -131,7 +131,7 @@ W4 — the canonical routing table for the ADK 2 stage coordinators:
 
 SUBJECT_WIRING_REGISTRY: dict[slug, SubjectAgentWiring]
   where SubjectAgentWiring has 8 fields:
-    ncca_subject / module_slug / display_name / baml_prefix /
+    ncca_subject / module_slug / display_name / schema_prefix /
     langfuse_trace_name / cognee_dataset / memory_namespace / litellm_routing_key
 
 The routing keywords (`ROUTING_KEYWORDS`) classify learner messages to
@@ -184,7 +184,7 @@ of these PDFs (W14).
 7 stages:
 
 ```
-extract_criteria     → BAML extract from the 5 NCCA PDFs
+extract_criteria     → Pydantic v2 extract from the 5 NCCA PDFs
 decompose_outcomes    → split learner outcomes by mastery score
 extract_paper+marking → DLT from data/ireland/lc_subject/
 search_official       → RAG over the 5 NCCA policy corpus
@@ -232,8 +232,8 @@ See `gemini_hackathon/ledger/backends/firestore_ledger.py` and
 gemini_hackathon_gradio/
 ├── _common/                                shared library
 │   ├── theme.py (5-stage British Isles palette + Hades)
-│   ├── baml_client.py (3-tier LiteLLM → Unsloth → HF)
-│   ├── baml_pydantic_bridge.py
+│   ├── structured_client.py (3-tier LiteLLM → Unsloth → HF)
+│   ├── cianfhoghlaim.structured_outputdantic_bridge.py
 │   ├── pclm_emitter.py + hlml_emitter.py
 │   ├── anam_bonneagar.py (Anam Faisnéise footer)
 │   ├── hf_hub_push.py + demo_recorder.py
@@ -299,7 +299,7 @@ See `docs/TUATHA_CONSOLIDATION_MAP.md` for the full details.
 2026-08-27-lift-sruth-tuath-non-mythology-v1          (W4a)
 2026-08-27-lift-dev-tuatha-subject-wiring-v1         (W4b)
 2026-08-27-defer-tuatha-consolidation-v1             (W4c)
-2026-08-27-lift-ireland-k12-baml-dlt-cocoindex-v1     (W5)
+2026-08-27-lift-ireland-k12-structured-dlt-cocoindex-v1     (W5)
 2026-08-27-lift-leabharlann-personal-archive-v1       (W6)
 2026-08-27-adk-2-stage-coordinators-v1               (W7)
 2026-08-27-memory-knowledge-graph-v1                 (W8)
@@ -412,13 +412,13 @@ syllabus becomes a structured row × column learning graph.
 ### 15.2 The data flow
 
 ```
-NCCE PDF → DLT (jurisdiction #9) → CocoIndex (grid-preserving) → BAML (8 classes + 9 functions)
+NCCE PDF → DLT (jurisdiction #9) → CocoIndex (grid-preserving) → Pydantic v2 (8 classes + 9 functions)
        → Dagster (11 assets + 1 sensor) → Firestore + Gradio SVG + HF Space + React landing page
 ```
 
 ### 15.3 The 6 priority subjects
 
-The 6 per-subject BAML extractors in `baml_extracts/learning_graph.baml`:
+The 6 per-subject Pydantic v2 extractors in `schemas_src/learning_graph.py`:
 
 - Computer Science (Y6 / Y7 / Y8 NCCE learning graphs cover this end-to-end)
 - Mathematics (NCEA + AQA + OCR + Edexcel comparability is strong)
