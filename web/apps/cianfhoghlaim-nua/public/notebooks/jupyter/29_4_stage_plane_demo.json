@@ -1,0 +1,64 @@
+{
+  "slug": "29_4_stage_plane_demo",
+  "zone": "A",
+  "source_marimo": "notebooks/29_4_stage_plane_demo.py",
+  "cell_count": 9,
+  "cells": [
+    {
+      "id": "29_4_stage_plane_demo-header",
+      "cell_type": "markdown",
+      "source": "# `29_4_stage_plane_demo` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/29_4_stage_plane_demo.ipynb)\n\n*Converted from `notebooks/29_4_stage_plane_demo.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "29_4_stage_plane_demo-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "29_4_stage_plane_demo-code-0",
+      "cell_type": "code",
+      "source": "import marimo as mo\nmo.md(\n    \"\"\"\n    # BIEP v3 4-Stage Plane Demo\n\n    This notebook demonstrates the end-to-end 4-stage plane flow.\n\n    ## The 4 stages\n\n    1. **Leaving Cycle** (`lc_subject_agent` + 14 LC subjects)\n    2. **Junior Cycle** (`jc_subject_agent` + 8 NCCA JC subjects at full scope)\n    3. **A-Level** (`alevel_subject_agent` + 15 A-Level \u00d7 3 boards)\n    4. **GCSE** (`gcse_subject_agent` + 9 GCSE \u00d7 3 boards)\n\n    ## The 4 runtimes\n\n    | Runtime | Module | Purpose |\n    | -- | -- | -- |\n    | Pydantic v2 \u2192 CocoIndex | `cocoindex_flows.curriculum.structured_extraction_bridge` | `run_stage_extraction(stage, chunk_text, subject, **kwargs)` |\n    | ADK \u2192 CopilotKit | `agents.integrations.agent_registry_runtime` | `register_all_agents_with_copilotkit()` |\n    | AG-UI Bridge | `agents.integrations.agent_ui_bridge` | `register_adk_agent(agent, name)` |\n    | Marimo Integration | `notebooks._shared.marimo_integration_runtime` | `make_structured_chat_for_stage(stage, subject)` |\n    \"\"\"\n)\n",
+      "tags": []
+    },
+    {
+      "id": "29_4_stage_plane_demo-code-1",
+      "cell_type": "code",
+      "source": "import sys\nfrom pathlib import Path\nsys.path.insert(0, str(Path(__file__).resolve().parents[1]))\n\n# Pydantic v2 \u2192 CocoIndex runtime\nfrom cocoindex_flows.curriculum.structured_extraction_bridge import (\n    run_stage_extraction,\n    get_search_closure_for_stage,\n    get_extraction_metrics,\n)\n\n# ADK \u2192 CopilotKit runtime\nfrom agents.integrations.agent_registry_runtime import (\n    register_all_agents_with_copilotkit,\n    collect_all_agui_events,\n    build_copilotkit_runtime_config,\n)\n\n# AG-UI bridge\nfrom agents.integrations.agent_ui_bridge import (\n    make_planner_agent,\n    register_adk_agent,\n    emit_agui_registration_event,\n)\n\n# Marimo integration runtime\nfrom notebooks._shared.marimo_integration_runtime import (\n    make_structured_chat_for_stage,\n)\n\n# The 4 stage agents\nfrom agents.adk.agent_registry import AGENT_REGISTRY\n",
+      "tags": []
+    },
+    {
+      "id": "29_4_stage_plane_demo-code-2",
+      "cell_type": "code",
+      "source": "import marimo as mo\n\n# Display the 4 stage agents\nmo.md(\"## The 4 Stage Agents (from AGENT_REGISTRY)\")\n\nagent_rows = []\nfor name, wiring in AGENT_REGISTRY.items():\n    agent_rows.append({\n        \"name\": name,\n        \"stage\": wiring.stage or \"\u2014\",\n        \"tools\": len(wiring.tools),\n        \"description\": wiring.description[:80],\n    })\n\nimport pandas as pd\ndf = pd.DataFrame(agent_rows)\nmo.ui.table(df)\n",
+      "tags": []
+    },
+    {
+      "id": "29_4_stage_plane_demo-code-3",
+      "cell_type": "code",
+      "source": "import marimo as mo\n\n# The 4 stage runtimes\nmo.md(\"## The 4 Stage Runtimes (Pydantic v2 \u2192 CocoIndex)\")\n\n# Try a sample Pydantic v2 + HF Transformers extraction (will be a stub if cianfhoghlaim-structured-output not installed)\nsample_chunk = \"Students should be able to calculate the equilibrium constant for reversible reactions.\"\nresult = await run_stage_extraction(\n    \"lc\",\n    sample_chunk,\n    \"chemistry\",\n    ncca_lo_code=\"LC-CHEM-LO-023\",\n)\nif isinstance(result, dict) and \"status\" in result:\n    mo.md(f\"Sample extraction result:\\n\\n```\\n{result}\\n```\")\nelse:\n    mo.md(f\"Sample extraction (cianfhoghlaim-structured-output not available): {result}\")\n",
+      "tags": []
+    },
+    {
+      "id": "29_4_stage_plane_demo-code-4",
+      "cell_type": "code",
+      "source": "import marimo as mo\n\n# Display the AG-UI registration events\nmo.md(\"## The AG-UI Registration Events\")\n\nevents = collect_all_agui_events()\nmo.md(f\"Total AG-UI events: {len(events)}\")\nfor event in events[:4]:  # Show first 4 (one per stage)\n    mo.md(\n        f\"- **{event['name']}** ({event['description'][:60]}...): \"\n        f\"{len(event['tools'])} tools\"\n    )\n",
+      "tags": []
+    },
+    {
+      "id": "29_4_stage_plane_demo-code-5",
+      "cell_type": "code",
+      "source": "import marimo as mo\n\n# The 4 stage extraction metrics\nmo.md(\"## The 4 Stage Extraction Metrics\")\n\nmetrics = get_extraction_metrics(\"lc\")\nmo.md(f\"LC stage metrics: {metrics}\")\n",
+      "tags": []
+    },
+    {
+      "id": "29_4_stage_plane_demo-code-6",
+      "cell_type": "code",
+      "source": "import marimo as mo\n\n# The Pydantic v2 chat for the LC stage\nmo.md(\"## The Pydantic v2 Chat for the LC Stage\")\n\nchat = make_structured_chat_for_stage(\"lc\", \"chemistry\")\nmo.md(f\"LC stage chat created: {type(chat).__name__}\")\n",
+      "tags": []
+    }
+  ]
+}

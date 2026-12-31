@@ -1,0 +1,52 @@
+{
+  "slug": "24_deployment_control_panel",
+  "zone": "A",
+  "source_marimo": "notebooks/24_deployment_control_panel.py",
+  "cell_count": 7,
+  "cells": [
+    {
+      "id": "24_deployment_control_panel-header",
+      "cell_type": "markdown",
+      "source": "# `24_deployment_control_panel` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/24_deployment_control_panel.ipynb)\n\n*Converted from `notebooks/24_deployment_control_panel.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "24_deployment_control_panel-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "24_deployment_control_panel-code-0",
+      "cell_type": "code",
+      "source": "\"\"\"R1 \u2014 `setup_biep_registry_header()` collapses the 14-line header.\"\"\"\n_ctx = setup_biep_registry_header()\nmo.md(\n    f\"\"\"\n    # \ud83c\udf9b\ufe0f Deployment Control Panel\n\n    The **sync health + model registry + schema + stacks** dashboard.\n\n    **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['structured_class_count']} Pydantic v2)\n    **Default LLM**: `{_ctx['default_llm']}` ({_ctx['enabled_models']} enabled)\n\n    ## Run modes\n\n    - **Marimo mode**: `marimo edit notebooks/24_deployment_control_panel.py`\n    - **CLI mode**: `python notebooks/24_deployment_control_panel.py --milestone m0 --asset-check documents_ingested`\n\n    Per https://docs.marimo.io/guides/scripts/ \u2014 the CLI mode\n    emits a JSON payload to stdout (for `mise run sync:all`\n    consumption).\n    \"\"\"\n)\n",
+      "tags": []
+    },
+    {
+      "id": "24_deployment_control_panel-code-1",
+      "cell_type": "code",
+      "source": "\"\"\"Parse the latest sync report from stedding/sync-reports/.\"\"\"\nfrom pathlib import Path\nfrom datetime import datetime, timezone\n\nREPORTS_DIR = Path(\"stedding/sync-reports\")\nlatest = None\nif REPORTS_DIR.is_dir():\n    reports = sorted(REPORTS_DIR.glob(\"all-*.md\"), reverse=True)\n    if reports:\n        latest = reports[0]\nif latest is None:\n    mo.output.replace(\n        mo.md(\n            f\"# Deployment Control Panel\\n\\n\"\n            f\"**No sync reports found in `{REPORTS_DIR}/`.**\\n\\n\"\n            f\"Run `mise run sync:all` to generate the first report.\\n\"\n        )\n    )\nelse:\n    mtime = datetime.fromtimestamp(latest.stat().st_mtime, tz=timezone.utc)\n    text = latest.read_text()\n    mo.md(\n        f\"# Deployment Control Panel\\n\\n\"\n        f\"**Sync report:** `{latest}` (modified {mtime.isoformat()})\\n\\n\"\n    )\n    return (mtime, text, latest)\n",
+      "tags": []
+    },
+    {
+      "id": "24_deployment_control_panel-code-2",
+      "cell_type": "code",
+      "source": "\"\"\"Parse the 11 sync layer statuses from the report text.\"\"\"\nstatuses = {}\nif text is None:\n    return (statuses,)\n\n# Layer 1: paths (drift detection)\nif \"OK: 0 pre-v7 path drift\" in text:\n    statuses[\"paths\"] = \"ok\"\nelse:\n    statuses[\"paths\"] = \"fail\"\n\n# Layer 2: skills (canonical .agents/skills/ validation)\nif \"53 skills pass\" in text or \"157 skills pass\" in text or \"skills pass\" in text:\n    statuses[\"skills\"] = \"ok\"\nelse:\n    statuses[\"skills\"] = \"fail\"\n\n# Layer 6: Dagster (per 2026-08-15-retroactive-pre-v7-cleanup-v1)\nif \"OK:\" in text and \"assets registered across the 5-layer defs/\" in text:\n    statuses[\"dagster\"] = \"ok\"\nelse:\n    statuses[\"dagster\"] = \"fail\"\n\n# Layer 7: Pydantic v2 (per 2026-08-15-structured-schema-sync-loop-v1)\nif \"OK:\" in text and \".py files registered across the 7 clusters\" in text:\n    statuses[\"structured\"] = \"ok\"\nelse:\n    statuses[\"structured\"] = \"fail\"\n\n# Layer 8: Stacks (per 2026-08-15-stacks-sync-loop-v1)\nif \"OK:\" in text and (\"stacks registered across the 87-stack catalog\" in text or \"stacks registered across the\" in text):\n    statuses[\"stacks\"] = \"ok\"\nelse:\n    statuses[\"stacks\"] = \"fail\"\n\n# Layer 10: Agents (per 2026-08-15-agent-definitions-sync-loop-v1)\nif \"OK:\" in text and \".py files registered across the 7 agent subdirs\" in text:\n    statuses[\"agents\"] = \"ok\"\nelse:\n    statuses[\"agents\"] = \"fail\"\n\n# Layers 3, 4, 5 (CCC + cognee + mcp) are informational\nstatuses[\"ccc\"] = \"info\"\nstatuses[\"cognee\"] = \"info\"\nstatuses[\"mcp\"] = \"info\"\n",
+      "tags": []
+    },
+    {
+      "id": "24_deployment_control_panel-code-3",
+      "cell_type": "code",
+      "source": "\"\"\"Display the 11 sync layer statuses in a `mo.ui.tabs` operator console (P1).\"\"\"\nif not statuses:\n    return\n\npass_count = sum(1 for s in statuses.values() if s == \"ok\")\nfail_count = sum(1 for s in statuses.values() if s == \"fail\")\ninfo_count = sum(1 for s in statuses.values() if s == \"info\")\n\n# The 11 layer status grid\ngrid_md = (\n    f\"## 11 Sync Layer Statuses\\n\\n\"\n    f\"- **paths**: {statuses.get('paths', '?')} {'\u2705' if statuses.get('paths') == 'ok' else '\u274c'}\\n\"\n    f\"- **ccc**: {statuses.get('ccc', '?')} (informational)\\n\"\n    f\"- **cognee**: {statuses.get('cognee', '?')} (informational)\\n\"\n    f\"- **skills**: {statuses.get('skills', '?')} {'\u2705' if statuses.get('skills') == 'ok' else '\u274c'}\\n\"\n    f\"- **mcp**: {statuses.get('mcp', '?')} (informational)\\n\"\n    f\"- **dagster**: {statuses.get('dagster', '?')} {'\u2705' if statuses.get('dagster') == 'ok' else '\u274c'} (Layer 6)\\n\"\n    f\"- **structured**: {statuses.get('structured', '?')} {'\u2705' if statuses.get('structured') == 'ok' else '\u274c'} (Layer 7)\\n\"\n    f\"- **stacks**: {statuses.get('stacks', '?')} {'\u2705' if statuses.get('stacks') == 'ok' else '\u274c'} (Layer 8)\\n\"\n    f\"- **agents**: {statuses.get('agents', '?')} {'\u2705' if statuses.get('agents') == 'ok' else '\u274c'} (Layer 10)\\n\\n\"\n    f\"**Summary**: {pass_count} pass / {fail_count} fail / {info_count} info\\n\"\n)\n\n# The MCP server inventory\nfrom pathlib import Path\nimport json as _json\nmcp_config = Path(\".gemini/mcp_config.template.json\")\nmcp_servers = {}\nif mcp_config.is_file():\n    cfg = _json.loads(mcp_config.read_text())\n    mcp_servers = cfg.get(\"mcpServers\", {})\n\nmcp_md = f\"## {len(mcp_servers)} Antigravity MCP Servers\\n\\n\" + \"\\n\".join(\n    f\"- **{name}** ({'streamable-http' if srv.get('url') else 'stdio'})\"\n    for name, srv in mcp_servers.items()\n    if isinstance(srv, dict)\n)\n\n# The skills inventory\nskills_dir = Path(\".agents/skills\")\nskills = sorted(\n    p.parent.name\n    for p in skills_dir.rglob(\"SKILL.md\")\n) if skills_dir.is_dir() else []\nskills_md = f\"## {len(skills)} Agent Skills\\n\\n\" + \", \".join(f\"`{s}`\" for s in skills[:30]) + (\n    f\", ... (+{len(skills) - 30} more)\" if len(skills) > 30 else \"\"\n)\n\n# Wrap in mo.ui.tabs (P1) \u2014 the operator console has 4 tabs now\ntabs = mo.ui.tabs({\n    \"Status Grid\": mo.md(grid_md),\n    \"MCP Servers\": mo.md(mcp_md),\n    \"Skills\": mo.md(skills_md),\n    \"\ud83e\udd16 Ask Pydantic v2\": _llm_tab(mo),  # P3 \u2014 LLM tab\n})\ntabs\n",
+      "tags": []
+    },
+    {
+      "id": "24_deployment_control_panel-code-4",
+      "cell_type": "code",
+      "source": "\"\"\"P3 \u2014 LLM-assisted analysis tab via mo.ui.chat + mo.ai.llm.openai().\"\"\"\n_chat = llm_chat_with_prompts(\n    system_message=(\n        \"You are the cianfhoghlaim deployment control panel assistant. \"\n        \"You have access to the 11 sync layer statuses, the 14 MCP servers, \"\n        \"and the 70+ model names. When the user asks about a sync layer, \"\n        \"refer to the stedding/sync-reports/all-<date>.md file.\"\n    ),\n    prompts=[\n        \"\ud83d\udca1 Which sync layers are currently failing?\",\n        \"\ud83d\udca1 Show me the most recent 5 sync reports.\",\n        \"\ud83d\udca1 Which MCP servers are unhealthy?\",\n        \"\ud83d\udca1 How many models are enabled in deployment-choice.yaml?\",\n        \"\ud83d\udca1 What's the status of the Pydantic v2 schema sync?\",\n    ],\n)\nmo.vstack([mo.md(\"## \ud83e\udd16 Ask the Deployment Control Panel (via litellm)\"), _chat])\n",
+      "tags": []
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "slug": "13_official_media_02_email_inbox_triage",
+  "zone": "A",
+  "source_marimo": "notebooks/13_official_media_02_email_inbox_triage.py",
+  "cell_count": 16,
+  "cells": [
+    {
+      "id": "13_official_media_02_email_inbox_triage-header",
+      "cell_type": "markdown",
+      "source": "# `13_official_media_02_email_inbox_triage` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/13_official_media_02_email_inbox_triage.ipynb)\n\n*Converted from `notebooks/13_official_media_02_email_inbox_triage.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "13_official_media_02_email_inbox_triage-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "13_official_media_02_email_inbox_triage-code-0",
+      "cell_type": "code",
+      "source": "import marimo as mo\n",
+      "tags": []
+    },
+    {
+      "id": "13_official_media_02_email_inbox_triage-md-1",
+      "cell_type": "markdown",
+      "source": "\n        # Leabharlann Email Inbox Triage\n        ## *Cianfhoghlaim Oideachais*\n\n        5-section manual-triage surface for the `cianfhoghlaim_email_inbox`\n        cognify dataset + the `cianfhoghlaim_inbox_messages` LanceDB\n        table. Backed by the new `leabharlann_email_inbox` DLT source +\n        the `email.py` Pydantic v2 functions + the\n        `leabharlann_inbox_embedding` CocoIndex v1 App.\n\n        > **Zone-B Zero-Egress Rule**: Legal-case and medical-access inbox threads\n        > MUST be triaged exclusively via local GGUF `/v1/systemone`\n        > (`http://127.0.0.1:8892/v1/systemone`, `trust_env=False`) \u2192 local Gemma 4\n        > (`http://127.0.0.1:8888/v1`). Never send legal/medical threads to\n        > MotherDuck `prompt_jev()` or cloud System-1/System-2 APIs.\n        \n",
+      "tags": []
+    },
+    {
+      "id": "13_official_media_02_email_inbox_triage-code-2",
+      "cell_type": "code",
+      "source": "import os\nfrom pathlib import Path\n\nimport duckdb\nimport ibis\n\nZONE_B_LOCAL_SYSTEM1_URL = os.environ.get(\n    \"LOCAL_SYSTEM1_URL\", \"http://127.0.0.1:8892/v1/systemone\"\n)\nZONE_B_TRIAGE_TRUST_ENV = False  # Enforce loopback-only httpx(trust_env=False) for legal/medical threads\n_PRIVATE_INBOX_TABLES = (\"inbox_legal_threads\", \"inbox_medical_threads\")\n\nuse_md = os.environ.get(\"MOTHERDUCK_ENABLED\", \"false\").lower() == \"true\"\nallow_cloud_private_inbox = os.environ.get(\"ALLOW_CLOUD_LEGAL_MEDICAL_INBOX\", \"\").lower() == \"true\"\nif use_md and not allow_cloud_private_inbox:\n    # Guard against routing legal/medical inbox triage to MotherDuck / cloud prompt_jev().\n    use_md = False\ninbox_index_df = None\ninbox_threads_df = None\ninbox_legal_df = None\ncon = None\ndb_label = \"\"\n\nif use_md:\n    token = os.environ.get(\"MOTHERDUCK_TOKEN\", \"\")\n    if token:\n        try:\n            duckdb.sql(f\"SET motherduck_token='{token}'\")\n            con = ibis.duckdb.connect(\"md:cianfhoghlaim\")\n            inbox_index_df = con.execute(\n                \"SELECT * FROM leabharlann_inbox.inbox_index \"\n                \"ORDER BY date_iso DESC LIMIT 500\"\n            ).fetchdf()\n            inbox_threads_df = con.execute(\n                \"SELECT * FROM leabharlann_inbox.inbox_threads \"\n                \"ORDER BY last_message_at DESC LIMIT 200\"\n            ).fetchdf()\n            inbox_legal_df = con.execute(\n                \"SELECT * FROM leabharlann_inbox.inbox_legal_threads \"\n                \"ORDER BY last_message_at DESC LIMIT 200\"\n            ).fetchdf()\n            db_label = \"md:cianfhoghlaim (MotherDuck + DuckLake)\"\n        except Exception:\n            inbox_index_df = None\n            inbox_threads_df = None\n            inbox_legal_df = None\n            db_label = \"md:cianfhoghlaim (query failed)\"\nelse:\n    db_path = os.environ.get(\n        \"OIDEACHAIS_DUCKDB\", \"/tmp/cianfhoghlaim.duckdb\"\n    )\n    demo_db = Path(db_path)\n    if demo_db.exists():\n        try:\n            con = ibis.duckdb.connect(str(demo_db), read_only=True)\n            inbox_index_df = con.execute(\n                \"SELECT * FROM leabharlann_inbox.inbox_index \"\n                \"ORDER BY date_iso DESC LIMIT 500\"\n            ).fetchdf()\n            inbox_threads_df = con.execute(\n                \"SELECT * FROM leabharlann_inbox.inbox_threads \"\n                \"ORDER BY last_message_at DESC LIMIT 200\"\n            ).fetchdf()\n            inbox_legal_df = con.execute(\n                \"SELECT * FROM leabharlann_inbox.inbox_legal_threads \"\n                \"ORDER BY last_message_at DESC LIMIT 200\"\n            ).fetchdf()\n            db_label = f\"local DuckDB ({demo_db})\"\n        except Exception:\n            inbox_index_df = None\n            inbox_threads_df = None\n            inbox_legal_df = None\n            db_label = f\"local DuckDB ({demo_db}) \u2014 query failed\"\n    else:\n        db_label = f\"local DuckDB ({db_path}) \u2014 not yet created\"\n\nif con is not None:\n    try:\n        con.close()\n    except Exception:\n        pass\nreturn (\n    Path,\n    con,\n    db_label,\n    duckdb,\n    inbox_index_df,\n    inbox_legal_df,\n    inbox_threads_df,\n    os,\n    use_md,\n)\n",
+      "tags": []
+    },
+    {
+      "id": "13_official_media_02_email_inbox_triage-md-3",
+      "cell_type": "markdown",
+      "source": "## 1. Loose threads sorted by urgency\n",
+      "tags": []
+    },
+    {
+      "id": "13_official_media_02_email_inbox_triage-code-4",
+      "cell_type": "code",
+      "source": "if inbox_threads_df is None or len(inbox_threads_df) == 0:\n    mo.md(\n        \"**No inbox threads yet.** Run the `leabharlann_inbox_raw` \"\n        \"Dagster asset first.\"\n    )\nelse:\n    import datetime as _dt\n\n    cutoff = _dt.datetime.now(_dt.UTC) - _dt.timedelta(days=7)\n    last_msg_col = inbox_threads_df[\"last_message_at\"]\n    if last_msg_col.dtype.kind in {\"M\", \"m\"}:\n        loose = inbox_threads_df[\n            last_msg_col < cutoff\n        ].sort_values(\"legal_flag\", ascending=False)\n    else:\n        loose = inbox_threads_df[\n            last_msg_col.astype(str) < cutoff.isoformat()\n        ].sort_values(\"legal_flag\", ascending=False)\n    mo.md(\n        f\"**{len(loose)} loose threads** across all accounts \"\n        f\"(no message in the last 7 days, sorted by legal_flag).\"\n    )\n",
+      "tags": []
+    },
+    {
+      "id": "13_official_media_02_email_inbox_triage-md-5",
+      "cell_type": "markdown",
+      "source": "\n        ## 2. Legal-case prioritisation\n\n        Threads where `structured_class == \"legal_case\"`. Each row links to\n        the top-3 Gemini Deep Research PDFs from\n        `leabharlann/gemini_deep_research/law/` via the\n        `LinkEmailToResearch` Pydantic v2 function.\n        \n",
+      "tags": []
+    },
+    {
+      "id": "13_official_media_02_email_inbox_triage-code-6",
+      "cell_type": "code",
+      "source": "if inbox_legal_df is None or len(inbox_legal_df) == 0:\n    mo.md(\n        \"**No legal-class threads yet.** Run \"\n        \"`leabharlann_inbox_structured_classify` first.\"\n    )\nelse:\n    mo.md(\n        f\"**{len(inbox_legal_df)} legal-case threads** ready for \"\n        f\"prioritisation. Click a row to call the ADK \"\n        f\"`email_triage` agent's `link_thread_to_research` tool.\"\n    )\n",
+      "tags": []
+    },
+    {
+      "id": "13_official_media_02_email_inbox_triage-md-7",
+      "cell_type": "markdown",
+      "source": "\n        ## 3. Medical-access prioritisation\n\n        Threads where `structured_class == \"medical_access\"`. Each row links\n        to the top-3 Gemini Deep Research PDFs from\n        `leabharlann/gemini_deep_research/medical/`.\n        \n",
+      "tags": []
+    },
+    {
+      "id": "13_official_media_02_email_inbox_triage-code-8",
+      "cell_type": "code",
+      "source": "if inbox_index_df is None or len(inbox_index_df) == 0:\n    mo.md(\"**No medical-access threads yet.**\")\nelse:\n    medical = inbox_index_df[inbox_index_df.get(\"legal_flag\", False) == False]\n    mo.md(\n        f\"**{len(medical)} medical-access candidates** (placeholder \"\n        f\"filter \u2014 will be replaced by the Pydantic v2 `medical_access` \"\n        f\"class once the classify asset has run).\"\n    )\n",
+      "tags": []
+    },
+    {
+      "id": "13_official_media_02_email_inbox_triage-md-9",
+      "cell_type": "markdown",
+      "source": "\n        ## 4. Thread explorer\n\n        Pick an account, see all threads as a tree. Every thread has a\n        \"Summarise\" button that calls the ADK `email_triage` agent's\n        `summarise_thread` tool.\n        \n",
+      "tags": []
+    },
+    {
+      "id": "13_official_media_02_email_inbox_triage-code-10",
+      "cell_type": "code",
+      "source": "if inbox_threads_df is None or len(inbox_threads_df) == 0:\n    mo.md(\"**No threads to explore yet.**\")\nelse:\n    accounts = sorted(inbox_threads_df[\"account\"].unique().tolist())\n    account_picker = mo.ui.dropdown(\n        options=accounts,\n        value=accounts[0] if accounts else None,\n        label=\"Account\",\n    )\n    account_picker\n",
+      "tags": []
+    },
+    {
+      "id": "13_official_media_02_email_inbox_triage-code-11",
+      "cell_type": "code",
+      "source": "if account_picker is None or inbox_threads_df is None:\n    tree_view = mo.md(\"\")\nelse:\n    filtered = inbox_threads_df[\n        inbox_threads_df[\"account\"] == account_picker.value\n    ].sort_values(\"last_message_at\", ascending=False)\n    tree_data = {\n        \"account\": account_picker.value,\n        \"threads\": [\n            {\n                \"thread_id\": str(row[\"thread_id\"]),\n                \"subject\": str(row.get(\"subject\", \"(no subject)\")),\n                \"message_count\": int(row.get(\"message_count\", 0)),\n                \"last_message_at\": str(row.get(\"last_message_at\", \"\")),\n                \"legal_flag\": bool(row.get(\"legal_flag\", False)),\n            }\n            for _, row in filtered.iterrows()\n        ],\n    }\n    tree_view = mo.ui.tree(\n        tree_data,\n        multiple_selection=False,\n        label=\"Threads\",\n    )\ntree_view\n",
+      "tags": []
+    },
+    {
+      "id": "13_official_media_02_email_inbox_triage-md-12",
+      "cell_type": "markdown",
+      "source": "\n        ## 5. Hybrid search (RRF-fused cosine + BM25)\n\n        Search the `cianfhoghlaim_inbox_messages` LanceDB table via the\n        `search_inbox` query handler. Filters: `account`, `year`,\n        `structured_class`, `urgency_min`. Default limit: 20.\n        \n",
+      "tags": []
+    },
+    {
+      "id": "13_official_media_02_email_inbox_triage-code-13",
+      "cell_type": "code",
+      "source": "query_input = mo.ui.text(\n    value=\"HSE Ireland malpractice appeal\",\n    label=\"Query\",\n)\nstructured_class_filter = mo.ui.dropdown(\n    options=[\"\", \"legal_case\", \"medical_access\", \"personal_correspondence\", \"other\"],\n    value=\"legal_case\",\n    label=\"Pydantic v2 class filter\",\n)\naccount_filter = mo.ui.text(\n    value=\"\",\n    label=\"Account filter (optional)\",\n)\nurgency_filter = mo.ui.slider(\n    start=0.0,\n    stop=1.0,\n    step=0.05,\n    value=0.0,\n    label=\"Min urgency\",\n)\nmo.vstack([query_input, structured_class_filter, account_filter, urgency_filter])\n",
+      "tags": []
+    }
+  ]
+}

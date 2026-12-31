@@ -1,0 +1,58 @@
+{
+  "slug": "00_hitl_workbench",
+  "zone": "A",
+  "source_marimo": "notebooks/00_hitl_workbench.py",
+  "cell_count": 8,
+  "cells": [
+    {
+      "id": "00_hitl_workbench-header",
+      "cell_type": "markdown",
+      "source": "# `00_hitl_workbench` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/00_hitl_workbench.ipynb)\n\n*Converted from `notebooks/00_hitl_workbench.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "00_hitl_workbench-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "00_hitl_workbench-code-0",
+      "cell_type": "code",
+      "source": "import sys\nfrom pathlib import Path\n\nimport marimo as mo\nimport pandas as pd\n\nrepo_root = Path(__file__).resolve().parent.parent\nif str(repo_root) not in sys.path:\n    sys.path.insert(0, str(repo_root))\n\nfrom observability.hitl_ops_service import (\n    HitlReviewStore,\n    compute_anam_delta_e,\n    get_hitl_queue,\n    preview_caighdean_normalization,\n    revalidate_ipad_response,\n    seed_hitl_demo_workspace,\n)\n\nreturn (\n    HitlReviewStore,\n    compute_anam_delta_e,\n    get_hitl_queue,\n    mo,\n    pd,\n    preview_caighdean_normalization,\n    revalidate_ipad_response,\n    seed_hitl_demo_workspace,\n)\n",
+      "tags": []
+    },
+    {
+      "id": "00_hitl_workbench-code-1",
+      "cell_type": "code",
+      "source": "store = HitlReviewStore()\nseed_btn = mo.ui.button(\n    label=\"Seed Demo Samples (iPad Bilingual PDF + Lineage)\",\n    kind=\"success\",\n    on_click=lambda _: seed_hitl_demo_workspace(),\n)\ncounts = store.summary_counts()\nmo.vstack(\n    [\n        mo.md(\n            \"# Cianfhoghlaim HITL Review Workbench\\n\"\n            \"Interactive human-in-the-loop verification for **Zotero Highlights**, \"\n            \"**iPad Bilingual Leaving Cert Exams**, **D\u00fachas & HiddenHeritages Seanchl\u00f3 HTR**, \"\n            \"and **Zero-Pixel Media-Intel (`shippable=False`)**.\\n\\n\"\n            f\"**Approved counts in `stedding/lakehouse/hitl_reviews.duckdb`**: `{counts}`\"\n        ),\n        seed_btn,\n    ]\n)\n",
+      "tags": []
+    },
+    {
+      "id": "00_hitl_workbench-code-2",
+      "cell_type": "code",
+      "source": "z_q = get_hitl_queue(\"zotero\", limit=15)[\"items\"]\ni_q = get_hitl_queue(\"ipad_exams\", limit=15)[\"items\"]\nh_q = get_hitl_queue(\"heritage_htr\", limit=15)[\"items\"]\nm_q = get_hitl_queue(\"media_intel\", limit=15)[\"items\"]\n\ntab_zotero = mo.vstack(\n    [\n        mo.md(f\"### Zotero PDF Highlights ({len(z_q)} queued, read-only `../leabharlann/zotero/`)\"),\n        mo.ui.table(pd.DataFrame(z_q), selection=None) if z_q else mo.md(\"_No Zotero highlights queued._\"),\n    ]\n)\ntab_ipad = mo.vstack(\n    [\n        mo.md(f\"### iPad Handwritten Bilingual LC Exams ({len(i_q)} queued, local Gemma 4 `:8888` only)\"),\n        mo.ui.table(\n            pd.DataFrame([{k: v for k, v in r.items() if not k.endswith(\"_b64\")} for r in i_q]),\n            selection=None,\n        )\n        if i_q\n        else mo.md(\"_No iPad exam pages queued \u2014 click Seed Demo Samples above._\"),\n    ]\n)\ntab_heritage = mo.vstack(\n    [\n        mo.md(f\"### D\u00fachas & HiddenHeritages Seanchl\u00f3 HTR ({len(h_q)} queued)\"),\n        mo.ui.table(pd.DataFrame(h_q), selection=None) if h_q else mo.md(\"_No heritage items queued._\"),\n    ]\n)\ntab_media = mo.vstack(\n    [\n        mo.md(f\"### Zero-Pixel Media-Intel & ANAM (`shippable=False`, {len(m_q)} queued)\"),\n        mo.ui.table(pd.DataFrame(m_q), selection=None) if m_q else mo.md(\"_No media descriptors queued._\"),\n    ]\n)\n\nmo.ui.tabs(\n    {\n        \"1. Zotero Highlights\": tab_zotero,\n        \"2. iPad Bilingual LC Exams\": tab_ipad,\n        \"3. D\u00fachas & HiddenHeritages HTR\": tab_heritage,\n        \"4. Zero-Pixel Media & ANAM\": tab_media,\n    }\n)\n",
+      "tags": []
+    },
+    {
+      "id": "00_hitl_workbench-code-3",
+      "cell_type": "code",
+      "source": "math_input = mo.ui.text(value=\"2*x + 4 = 2*(x + 2)\", label=\"SymPy LaTeX/Algebra Step\")\nchem_input = mo.ui.text(value=\"Na2CO3 + 2HCl -> 2NaCl + H2O + CO2\", label=\"Chemical Equation\")\nseanchlo_input = mo.ui.text(value=\"Bh\u00ed sgeul fada \u204a oidhche dorcha\", label=\"Seanchl\u00f3 Diplomatic Line\")\nhex_input = mo.ui.text(value=\"#2DD4BF, #F59E0B\", label=\"ANAM Palette Hexes (comma-separated)\")\nmo.vstack([mo.md(\"## Live Validators Playground\"), math_input, chem_input, seanchlo_input, hex_input])\n",
+      "tags": []
+    },
+    {
+      "id": "00_hitl_workbench-code-4",
+      "cell_type": "code",
+      "source": "ipad_val = revalidate_ipad_response(\n    subject_slug=\"chemistry\",\n    transcript=f\"{math_input.value}\\n{chem_input.value}\",\n    latex_steps=[math_input.value] if math_input.value.strip() else [],\n    chemical_equations=[chem_input.value] if chem_input.value.strip() else [],\n    language_code=\"ga\",\n)\ncaigh = preview_caighdean_normalization(seanchlo_input.value)\nhexes = [h.strip() for h in hex_input.value.split(\",\") if h.strip()]\ndelta_e = compute_anam_delta_e(hexes)\nmo.md(\n    f\"- **iPad SymPy/Chem Validation**: `all_passed={ipad_val['all_passed']}` | `fadas={ipad_val['fada_count']}`\\n\"\n    f\"- **Caighde\u00e1n Normalisation**: `{caigh['caighdean_text']}` (seanchl\u00f3 chars: `{caigh['seanchlo_char_count']}`)\\n\"\n    f\"- **ANAM CIE76 \u0394E**: `min_delta_e={delta_e['min_delta_e']}` | `passed_gate={delta_e['passed_gate']}`\"\n)\n",
+      "tags": []
+    },
+    {
+      "id": "00_hitl_workbench-code-5",
+      "cell_type": "code",
+      "source": "SYSTEM1_AUDIT_COLUMNS = (\n    \"jev_backend\",\n    \"jev_model_version\",\n    \"jev_confidence\",\n    \"jev_prompt_hash\",\n    \"escalation_reason\",\n)\n\ndef _sort_by_uncertainty(rows: list[dict]) -> list[dict]:\n    \"\"\"Sort rows ascending by |jev_confidence - 0.50| so uncertain 0.30..0.70 items surface first.\"\"\"\n    def _key(r: dict) -> tuple[int, float]:\n        val = r.get(\"jev_confidence\")\n        if val is None:\n            return (1, 1.0)\n        try:\n            return (0, abs(float(val) - 0.50))\n        except (TypeError, ValueError):\n            return (1, 1.0)\n    return sorted(rows, key=_key)\n\n_store = HitlReviewStore()\n_regions = _sort_by_uncertainty(_store.list_region_annotations(limit=50))\n_comparisons = _store.list_model_comparisons(limit=50)\n_photos = _sort_by_uncertainty(_store.list_photo_routing_decisions(limit=50))\n_dr = _store.list_deep_research_verifications(limit=50)\n_has_audit = any(\n    any(col in r for col in SYSTEM1_AUDIT_COLUMNS) for r in (*_regions, *_photos)\n)\nmo.vstack(\n    [\n        mo.md(\n            \"## Unified 5-Domain Document Workbench Telemetry\\n\"\n            f\"- **Region BBox / Transcription Annotations**: `{len(_regions)}` (sorted by uncertainty `|p - 0.50|`)\\n\"\n            f\"- **Side-by-Side Model Comparisons**: `{len(_comparisons)}`\\n\"\n            f\"- **Apple Photos Routing Gate Decisions**: `{len(_photos)}` (sorted by uncertainty `|p - 0.50|`)\\n\"\n            f\"- **Deep Research Citation Verifications**: `{len(_dr)}`\\n\"\n            f\"- **System-1 Audit Columns Detected**: `{_has_audit}` (`{', '.join(SYSTEM1_AUDIT_COLUMNS)}`)\"\n        ),\n        mo.ui.tabs(\n            {\n                \"Region Annotations\": mo.ui.table(_regions) if _regions else mo.md(\"_No region annotations yet._\"),\n                \"Model A/B Votes\": mo.ui.table(_comparisons) if _comparisons else mo.md(\"_No A/B votes yet._\"),\n                \"Apple Photos Gate\": mo.ui.table(_photos) if _photos else mo.md(\"_No photo routing decisions yet._\"),\n                \"Deep Research Citations\": mo.ui.table(_dr) if _dr else mo.md(\"_No citation verifications yet._\"),\n            }\n        ),\n    ]\n)\n",
+      "tags": []
+    }
+  ]
+}

@@ -28,9 +28,11 @@ services:
   # INFISICAL BACKEND
   # ---------------------------------------------------------------------------
   backend:
-    image: infisical/infisical:v0.167.8
+    image: infisical/infisical:v0.167.32
     container_name: infisical-backend
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     depends_on:
       db:
         condition: service_healthy
@@ -40,22 +42,27 @@ services:
       - path: .env.dev
         required: false
     ports:
-      - "8081:8080"  # host:container — expose UI on bunchloch only
+      - "127.0.0.1:8081:8080"  # loopback-only; private ingress via Pangolin Newt
     environment:
       - NODE_ENV=production
-      # The 5 mandated env vars come from .env.dev (see runbook Phase 1 step 2):
+      - TELEMETRY_ENABLED=false
+      # Mandated env vars:
       # ENCRYPTION_KEY    - 16-byte hex  (openssl rand -hex 16)
       # AUTH_SECRET       - 32-byte base64 (openssl rand -base64 32)
       # DB_CONNECTION_URI - postgres://infisical:${POSTGRES_PASSWORD}@db:5432/infisical
-      # REDIS_URL         - redis://redis:6379
-      # SITE_URL          - http://localhost:8081
-      # HOST              - 0.0.0.0  (required to accept external conns on bunchloch)
+      # REDIS_URL         - redis://:${REDIS_PASSWORD}@redis:6379
+      # SITE_URL          - https://infisical.cianfhoghlaim.ie (or http://localhost:8081)
+      # HOST              - 0.0.0.0
       - ENCRYPTION_KEY=${ENCRYPTION_KEY}
       - AUTH_SECRET=${AUTH_SECRET}
       - DB_CONNECTION_URI=${DB_CONNECTION_URI}
       - REDIS_URL=${REDIS_URL}
       - SITE_URL=${SITE_URL}
       - HOST=${HOST:-0.0.0.0}
+      # Pocket ID v3 passkey SSO via internal OAuth2 bridge (CE-compatible, zero Enterprise license needed)
+      - CLIENT_ID_GITLAB_LOGIN=${CLIENT_ID_GITLAB_LOGIN:-}
+      - CLIENT_SECRET_GITLAB_LOGIN=${CLIENT_SECRET_GITLAB_LOGIN:-}
+      - CLIENT_GITLAB_LOGIN_URL=${CLIENT_GITLAB_LOGIN_URL:-https://auth.cianfhoghlaim.ie}
     volumes:
       - infisical_keys:/app/keys
     healthcheck:
@@ -68,27 +75,25 @@ services:
       - bunchloch-infra
 
   # ---------------------------------------------------------------------------
-  # REDIS - cache + queue (Infisical recommends 7.x)
+  # REDIS - cache + queue (authenticated, noeviction)
   # ---------------------------------------------------------------------------
   redis:
     container_name: infisical-redis
     image: redis:8.8.3-alpine
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     env_file:
       - path: .env.dev
         required: false
-    environment:
-      - ALLOW_EMPTY_PASSWORD=yes
     command:
-      - redis-server
-      - --maxmemory-policy
-      - noeviction
-      - --appendonly
-      - "yes"
+      - /bin/sh
+      - -c
+      - 'if [ -n "$${REDIS_PASSWORD:-}" ]; then exec redis-server --requirepass "$${REDIS_PASSWORD}" --maxmemory-policy noeviction --appendonly yes; else exec redis-server --maxmemory-policy noeviction --appendonly yes; fi'
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD-SHELL", "if [ -n \"$${REDIS_PASSWORD:-}\" ]; then redis-cli -a \"$${REDIS_PASSWORD}\" ping; else redis-cli ping; fi"]
       interval: 5s
       timeout: 3s
       retries: 5
@@ -96,12 +101,14 @@ services:
       - bunchloch-infra
 
   # ---------------------------------------------------------------------------
-  # POSTGRES - 16 (upstream recommends ≥14; 16 is current LTS)
+  # POSTGRES - 16 (upstream recommends >=14; 16 is current LTS)
   # ---------------------------------------------------------------------------
   db:
     container_name: infisical-db
     image: postgres:16.15-alpine3.23
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     env_file:
       - path: .env.dev
         required: false

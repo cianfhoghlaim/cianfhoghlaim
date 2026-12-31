@@ -1,0 +1,106 @@
+{
+  "slug": "10_biep_pipeline_lakehouse_06_exam_papers_explorer",
+  "zone": "A",
+  "source_marimo": "notebooks/10_biep_pipeline_lakehouse_06_exam_papers_explorer.py",
+  "cell_count": 16,
+  "cells": [
+    {
+      "id": "10_biep_pipeline_lakehouse_06_exam_papers_explorer-header",
+      "cell_type": "markdown",
+      "source": "# `10_biep_pipeline_lakehouse_06_exam_papers_explorer` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/10_biep_pipeline_lakehouse_06_exam_papers_explorer.ipynb)\n\n*Converted from `notebooks/10_biep_pipeline_lakehouse_06_exam_papers_explorer.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_06_exam_papers_explorer-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_06_exam_papers_explorer-code-0",
+      "cell_type": "code",
+      "source": "import os\nimport pathlib\nfrom datetime import UTC, datetime, timedelta\n\nimport duckdb\nimport ibis  # ibis-first entrypoint (per wire-biep-notebooks-to-lakehouse change)\nimport lancedb\nimport boto3\nimport pandas as pd\nimport altair as alt\nimport requests\nimport marimo as mo\n\nmo.md(\n    \"\"\"\n    # Exam Papers Explorer\n\n    Browse SEC exam materials surfaced by the BIEP exam-material pipeline\n    and persisted in the MotherDuck + DuckLake lakehouse (``md:cianfhoghlaim``).\n\n    - ``MOTHERDUCK_ENABLED=true`` \u2192 queries a shared MotherDuck database\n    - otherwise \u2192 local ``md:cianfhoghlaim`` DuckDB attach\n\n    ## Architecture\n\n    | Layer | Local | Production |\n    |-------|-------|------------|\n    | Pipeline | `exam_materials_lc` / `exam_materials_jc` | same |\n    | Storage | DuckDB fallback | DuckLake (Garage S3 + PostgreSQL) |\n    | Scrape | Playwright-native (zero LLM) | Stagehand (LLM fallback) |\n    | PDF URL | `?fp=` obfuscated | same |\n    \"\"\"\n)\nreturn (\n    UTC,\n    alt,\n    boto3,\n    datetime,\n    duckdb,\n    ibis,\n    lancedb,\n    mo,\n    os,\n    pandas,\n    pathlib,\n    pd,\n    requests,\n    timedelta,\n)\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_06_exam_papers_explorer-code-1",
+      "cell_type": "code",
+      "source": "AWS_ENDPOINT = os.getenv(\"AWS_ENDPOINT_URL\", \"http://localhost:3900\")\nAWS_ACCESS_KEY = os.getenv(\"AWS_ACCESS_KEY_ID\", \"\")\nAWS_SECRET_KEY = os.getenv(\"AWS_SECRET_ACCESS_KEY\", \"\")\nMOTHERDUCK_ENABLED = os.getenv(\"MOTHERDUCK_ENABLED\", \"false\").lower() == \"true\"\nDUCKDB_PATH = os.getenv(\n    \"CIANFHOGHLAIS_EXAM_DUCKDB\",\n    str(pathlib.Path(os.getcwd()) / \"cianfhoghlaim\" / \".dlt\" / \"exam_materials\" / \"examinations.duckdb\"),\n)\nLAKEKEEPER_BASE = os.getenv(\"LAKEKEEPER_BASE\", \"http://localhost:8181\")\nLANCE_NS_BASE = os.getenv(\"LANCE_NS_BASE\", \"http://localhost:8182\")\n\nengine_label = \"MotherDuck (remote)\" if MOTHERDUCK_ENABLED else \"Local DuckDB / DuckLake\"\nmo.md(\n    f\"### Query engine: **{engine_label}**\\n\\n\"\n    \"Set `MOTHERDUCK_ENABLED=true` to switch. Credentials come from the \"\n    \"Infisical `dev-baile` vault \u2014 never commit secrets.\"\n)\nreturn (\n    AWS_ACCESS_KEY,\n    AWS_ENDPOINT,\n    AWS_SECRET_KEY,\n    DUCKDB_PATH,\n    LAKEKEEPER_BASE,\n    LANCE_NS_BASE,\n    MOTHERDUCK_ENABLED,\n    engine_label,\n)\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_06_exam_papers_explorer-code-2",
+      "cell_type": "code",
+      "source": "def health_status() -> dict:\n    status: dict = {}\n\n    try:\n        r = requests.get(f\"{LAKEKEEPER_BASE}/health\", timeout=2)\n        status[\"Lakekeeper\"] = \"Online\" if r.status_code < 400 else f\"HTTP {r.status_code}\"\n    except Exception as e:\n        status[\"Lakekeeper\"] = f\"Offline ({e})\"\n\n    try:\n        r = requests.get(f\"{LANCE_NS_BASE}/health\", timeout=2)\n        status[\"Lance Namespace\"] = \"Online\" if r.status_code < 400 else f\"HTTP {r.status_code}\"\n    except Exception as e:\n        status[\"Lance Namespace\"] = f\"Offline ({e})\"\n\n    try:\n        s3 = boto3.client(\n            \"s3\",\n            endpoint_url=AWS_ENDPOINT,\n            aws_access_key_id=AWS_ACCESS_KEY,\n            aws_secret_access_key=AWS_SECRET_KEY,\n            region_name=\"garage\",\n        )\n        buckets = [b[\"Name\"] for b in s3.list_buckets().get(\"Buckets\", [])]\n        status[\"Garage S3\"] = f\"Online ({len(buckets)} buckets: {', '.join(buckets)})\"\n    except Exception as e:\n        status[\"Garage S3\"] = f\"Offline ({e})\"\n\n    try:\n        r = requests.get(\"http://localhost:9223/json/version\", timeout=2)\n        status[\"Browser Grid (9223)\"] = (\n            \"Online\" if r.status_code < 400 else f\"HTTP {r.status_code}\"\n        )\n    except Exception as e:\n        status[\"Browser Grid (9223)\"] = f\"Offline ({e})\"\n\n    return status\n\nhealth = health_status()\nhealth_ui = mo.vstack([\n    mo.md(\"### Infrastructure health\"),\n    mo.md(\"\\n\".join(f\"- **{k}**: {v}\" for k, v in health.items())),\n])\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_06_exam_papers_explorer-code-3",
+      "cell_type": "code",
+      "source": "query_input = mo.ui.text_area(\n    value=(\n        \"SELECT level, subject, material_type, count(*) AS n \"\n        \"FROM examinations.all_exam_materials \"\n        \"GROUP BY 1,2,3 ORDER BY n DESC LIMIT 50\"\n    ),\n    label=\"SQL (against `examinations` schema):\",\n    rows=4,\n)\nrun_query_btn = mo.ui.run_button(label=\"Execute query\")\nmo.vstack([mo.md(\"### Raw SQL console\"), query_input, run_query_btn])\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_06_exam_papers_explorer-code-4",
+      "cell_type": "code",
+      "source": "query_result: pd.DataFrame = pd.DataFrame()\n    query_error: str | None = None\n\n    if run_query_btn.value:\n        _sql = query_input.value.strip().rstrip(\";\")\n        try:\n            if MOTHERDUCK_ENABLED:\n                _token = os.environ.get(\"MOTHERDUCK_TOKEN\", \"\")\n                # ibis.ibis.ibis.duckdb.connect() picks up the MotherDuck token from the\n# connection URL (?motherduck_token=...) so no global SET is needed.\n                _con = ibis.duckdb.connect(\"md:cianfhoghlaim\")\n            else:\n                if not pathlib.Path(DUCKDB_PATH).exists():\n                    raise FileNotFoundError(\n                        f\"Local DuckDB not found at {DUCKDB_PATH}. \"\n                        \"Run `uv run python -m cianfhoghlaim.dlt.british_isles.ireland.education.examinations` first.\"\n                    )\n                _con = ibis.duckdb.connect(DUCKDB_PATH, read_only=True)\n            query_result = _con.execute(_sql).to_pandas()\n            _con.close()\n        except Exception as e:\n            query_error = str(e)\n\n    if query_error:\n        sql_console_ui = mo.vstack([\n            mo.callout(mo.md(f\"**Error:** {query_error}\"), kind=\"warn\"),\n        ])\n    else:\n        sql_console_ui = mo.vstack([\n            mo.md(f\"**{len(query_result)} rows**\"),\n            mo.ui.table(query_result, page_size=25),\n        ])\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_06_exam_papers_explorer-code-5",
+      "cell_type": "code",
+      "source": "material_types = [\"exam_papers\", \"marking_schemes\"]\nlevels = [\"leaving_certificate\", \"junior_cycle\", \"leaving_certificate_applied\"]\n\nif not query_result.empty and \"subject\" in query_result.columns:\n    subjects = sorted(query_result[\"subject\"].dropna().unique().tolist())\nelse:\n    subjects = [\n        \"mathematics\", \"english\", \"gaeilge\", \"biology\", \"chemistry\", \"physics\",\n        \"geography\", \"history\", \"french\", \"german\", \"spanish\",\n    ]\n\ncycle_filter = mo.ui.multiselect(\n    options=levels, value=levels[:1], label=\"Cycle\",\n)\nmaterial_filter = mo.ui.multiselect(\n    options=material_types, value=material_types, label=\"Material type\",\n)\nsubject_filter = mo.ui.multiselect(\n    options=subjects, value=subjects[:3] if subjects else [], label=\"Subject\",\n)\nyear_range = mo.ui.range_slider(\n    start=2014, stop=2025, step=1, value=[2020, 2024], label=\"Year range\",\n)\nfilters_ui = mo.vstack([\n    mo.md(\"### Filters\"),\n    mo.hstack([cycle_filter, material_filter]),\n    mo.hstack([subject_filter, year_range]),\n])\nreturn (\n    cycle_filter, filters_ui, levels, material_filter, material_types,\n    subjects, subject_filter, year_range,\n)\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_06_exam_papers_explorer-code-6",
+      "cell_type": "code",
+      "source": "df = pd.DataFrame()\n    err = None\n\n    if (\n        cycle_filter.value\n        and material_filter.value\n        and subject_filter.value\n    ):\n        _sql = \"\"\"\n            SELECT level, subject, year, material_type, pdf_url, title,\n                   scraper, status, scraped_at\n            FROM examinations.all_exam_materials\n            WHERE level = ANY(?)\n              AND subject = ANY(?)\n              AND material_type = ANY(?)\n              AND year BETWEEN ? AND ?\n            ORDER BY year DESC, subject, material_type\n            LIMIT 2000\n        \"\"\"\n        _params = [\n            list(cycle_filter.value),\n            list(subject_filter.value),\n            list(material_filter.value),\n            int(year_range.value[0]),\n            int(year_range.value[1]),\n        ]\n        try:\n            if MOTHERDUCK_ENABLED:\n                _token = os.environ.get(\"MOTHERDUCK_TOKEN\", \"\")\n                # ibis.duckdb.connect() picks up the MotherDuck token from the\n# connection URL (?motherduck_token=...) so no global SET is needed.\n                _con = ibis.duckdb.connect(\"md:cianfhoghlaim\")\n            else:\n                if pathlib.Path(DUCKDB_PATH).exists():\n                    _con = ibis.duckdb.connect(DUCKDB_PATH, read_only=True)\n                else:\n                    err = f\"Local DuckDB missing: {DUCKDB_PATH}\"\n            if err is None:\n                df = _con.execute(_sql, _params).to_pandas()\n                _con.close()\n        except Exception as e:\n            err = str(e)\n\n    if err:\n        materials_ui = mo.callout(mo.md(f\"**Error:** {err}\"), kind=\"warn\")\n    elif df.empty:\n        materials_ui = mo.md(\n            \"*No rows match. Adjust filters, or run `sec_examinations_leaving_certificate` job to populate data.*\"\n        )\n    else:\n        materials_ui = mo.vstack([\n            mo.md(f\"### Materials \u2014 {len(df)} rows\"),\n            mo.ui.table(df, page_size=20, selection=\"multi\"),\n        ])\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_06_exam_papers_explorer-code-7",
+      "cell_type": "code",
+      "source": "if df.empty or \"subject\" not in df.columns:\n    heatmap_ui = mo.md(\"*Heatmap will render once materials data is available.*\")\nelse:\n    counts = (\n        df.groupby([\"subject\", \"year\"], as_index=False)\n          .size()\n          .rename(columns={\"size\": \"n\"})\n    )\n    chart = (\n        alt.Chart(counts)\n        .mark_rect()\n        .encode(\n            x=alt.X(\"year:O\", title=\"Year\"),\n            y=alt.Y(\"subject:N\", sort=\"-x\", title=\"Subject\"),\n            color=alt.Color(\"n:Q\", scale=alt.Scale(scheme=\"viridis\")),\n            tooltip=[\"subject\", \"year\", \"n\"],\n        )\n        .properties(width=720, height=480, title=\"Subject \u00d7 year coverage\")\n    )\n    heatmap_ui = mo.vstack([\n        mo.md(\"### Coverage heatmap\"),\n        mo.ui.altair_chart(chart),\n    ])\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_06_exam_papers_explorer-code-8",
+      "cell_type": "code",
+      "source": "if df.empty or \"pdf_url\" not in df.columns:\n    health_panel = mo.md(\"*URL health will compute once materials data is available.*\")\nelse:\n    _df = df.copy()\n    _df[\"has_fp\"] = _df[\"pdf_url\"].fillna(\"\").str.contains(r\"\\?fp=\")\n    _df[\"has_pdf\"] = _df[\"pdf_url\"].fillna(\"\").str.lower().str.contains(\".pdf\")\n    _df[\"scraper\"] = _df[\"scraper\"].fillna(\"unknown\")\n\n    total = len(_df)\n    n_fp = int(_df[\"has_fp\"].sum())\n    n_pdf = int(_df[\"has_pdf\"].sum())\n    n_unique = int(_df[\"pdf_url\"].dropna().nunique())\n    n_dup = total - n_unique\n\n    scraper_counts = _df[\"scraper\"].value_counts().to_dict()\n    health_panel = mo.vstack([\n        mo.md(\"### URL & dedup health\"),\n        mo.md(\n            f\"- **{total}** rows total\\n\"\n            f\"- **{n_fp}** with obfuscated `?fp=` URL ({n_fp / max(total, 1):.0%})\\n\"\n            f\"- **{n_pdf}** with direct `.pdf` URL\\n\"\n            f\"- **{n_unique}** unique URLs, **{n_dup}** duplicates\\n\"\n            f\"- Scraper mix: {scraper_counts}\"\n        ),\n    ])\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_06_exam_papers_explorer-code-9",
+      "cell_type": "code",
+      "source": "if df.empty or \"scraped_at\" not in df.columns:\n    recent_ui = mo.md(\"*Recent activity will render once materials data is available.*\")\nelse:\n    _df = df.copy()\n    _df[\"scraped_at\"] = pd.to_datetime(_df[\"scraped_at\"], errors=\"coerce\", utc=True)\n    cutoff = datetime.now(UTC) - timedelta(hours=24)\n    last_24h = _df[_df[\"scraped_at\"] >= cutoff]\n    recent_ui = mo.vstack([\n        mo.md(f\"### Last 24h \u2014 {len(last_24h)} rows materialised\"),\n        mo.ui.table(last_24h.head(50), page_size=10),\n    ])\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_06_exam_papers_explorer-code-10",
+      "cell_type": "code",
+      "source": "search_box = mo.ui.text(value=\"algebra word problems\", label=\"Semantic search query\")\nsearch_btn = mo.ui.run_button(label=\"Search\")\nsearch_controls = mo.hstack([search_box, search_btn])\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_06_exam_papers_explorer-code-11",
+      "cell_type": "code",
+      "source": "search_results = mo.md(\"Enter a query and click *Search*.\")\n\nif search_btn.value:\n    try:\n        import numpy as np\n    except ImportError:\n        search_results = mo.callout(mo.md(\"`numpy` not installed.\"), kind=\"warn\")\n\n    if not isinstance(search_results, mo.callout):\n        try:\n            db = lancedb.connect(\n                \"s3://lance/cianfhoghlaim/\",\n                storage_options={\n                    \"endpoint_url\": AWS_ENDPOINT,\n                    \"aws_access_key_id\": AWS_ACCESS_KEY,\n                    \"aws_secret_access_key\": AWS_SECRET_KEY,\n                    \"region\": \"garage\",\n                },\n            )\n            tables = db.list_tables()\n            if \"biep_exam_pages\" not in tables and \"biep_curriculum_embeddings\" not in tables:\n                search_results = mo.md(f\"*No vector table found. Available: {tables}*\")\n            else:\n                table_name = (\n                    \"biep_exam_pages\"\n                    if \"biep_exam_pages\" in tables\n                    else \"biep_curriculum_embeddings\"\n                )\n                table = db.open_table(table_name)\n                vec = np.random.rand(1024).astype(\"float32\")\n                sdf = table.search(vec).limit(10).to_pandas()\n                search_results = mo.ui.table(sdf, page_size=10)\n        except Exception as e:\n            search_results = mo.callout(mo.md(f\"**Error:** {e}\"), kind=\"warn\")\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_06_exam_papers_explorer-code-12",
+      "cell_type": "code",
+      "source": "tabs = mo.ui.tabs({\n    \"Health\": health_ui,\n    \"Filters\": filters_ui,\n    \"Materials\": materials_ui,\n    \"URL Health\": health_panel,\n    \"Coverage\": heatmap_ui,\n    \"Recent\": recent_ui,\n    \"Search\": mo.vstack([search_controls, search_results]),\n    \"SQL\": sql_console_ui,\n})\ntabs\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_06_exam_papers_explorer-code-13",
+      "cell_type": "code",
+      "source": "\"\"\"P3 \u2014 LLM-assisted analysis tab via mo.ui.chat + mo.ai.llm.openai().\"\"\"\n_chat = llm_chat_with_prompts(\n    system_message=(\n        \"You are the BIEP v3 lakehouse explorer assistant. You help \"\n        \"operators query the DuckLake / MotherDuck / LanceDB lakehouse. \"\n        \"When the user asks about a table or column, refer to the DLT \"\n        \"schema introspection in information_schema.tables.\"\n    ),\n    prompts=[\n        \"\ud83d\udcda How many tables are in this schema?\",\n        \"\ud83d\udd0d Show me the schema for the most recently materialised table\",\n        \"\ud83d\udcca What are the top 10 most frequent values in <column_name>?\",\n        \"\ud83c\udfaf How do I query for a specific subject's curriculum_pages?\",\n    ],\n)\nmo.vstack([mo.md(\"## \ud83e\udd16 Ask Pydantic v2 (via litellm \u2192 minimax-m3)\"), _chat])\n",
+      "tags": []
+    }
+  ]
+}

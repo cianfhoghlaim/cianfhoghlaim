@@ -1,0 +1,28 @@
+# Self-hosted Convex on arm1-oci (lakehouse-postgres + lakehouse-garage S3 + newt_default)
+services:
+  backend:
+    networks:
+      - convex
+      - newt_default
+      - lakehouse_lakehouse
+
+  dashboard:
+    image: ${CONVEX_DASHBOARD_IMAGE:-ghcr.io/get-convex/convex-dashboard:latest}
+    container_name: convex-dashboard
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      NEXT_PUBLIC_DEPLOYMENT_URL: ${CONVEX_CLOUD_ORIGIN:-https://convex.cianfhoghlaim.ie}
+    ports:
+      - "127.0.0.1:${CONVEX_DASHBOARD_PORT:-6791}:6791"
+    networks:
+      - convex
+      - newt_default
+
+networks:
+  newt_default:
+    external: true
+  lakehouse_lakehouse:
+    external: true

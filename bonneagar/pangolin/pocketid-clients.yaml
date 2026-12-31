@@ -1,0 +1,185 @@
+# =============================================================================
+# Pocket ID v3.0.0 — Declarative OIDC Client Catalog
+# =============================================================================
+# Canonical Issuer: https://auth.cianfhoghlaim.ie
+# Admin Identity:   eolas@cianfhoghlaim.ie (group: admin)
+#
+# Reconciled by: cd bonneagar && bun run iac/cli.ts wire-pocketid-as-oidc
+# Secrets stored in Infisical (`dev-baile`) only — zero plaintext in Git.
+# =============================================================================
+
+issuer: https://auth.cianfhoghlaim.ie
+canonical_admin_email: eolas@cianfhoghlaim.ie
+admin_group: admin
+
+clients:
+  - name: pangolin
+    tier: control-plane
+    pkce_enabled: true
+    is_public: false
+    infisical_path: /pangolin
+    callback_urls:
+      - https://pangolin.cianfhoghlaim.ie/api/v1/auth/oidc/callback
+    logout_callback_urls:
+      - https://pangolin.cianfhoghlaim.ie/auth/login
+
+  - name: tinyauth
+    tier: control-plane
+    pkce_enabled: true
+    is_public: false
+    infisical_path: /tinyauth
+    callback_urls:
+      - https://tinyauth.cianfhoghlaim.ie/api/oauth/callback/pocketid
+    logout_callback_urls:
+      - https://tinyauth.cianfhoghlaim.ie/
+
+  - name: infisical
+    tier: control-plane
+    pkce_enabled: true
+    is_public: false
+    infisical_path: /infisical
+    callback_urls:
+      - https://infisical.cianfhoghlaim.ie/api/v1/sso/gitlab
+    logout_callback_urls:
+      - https://infisical.cianfhoghlaim.ie/login
+
+  - name: komodo
+    tier: control-plane
+    pkce_enabled: true
+    is_public: false
+    infisical_path: /komodo
+    callback_urls:
+      - https://komodo.cianfhoghlaim.ie/auth/oidc/callback
+    logout_callback_urls:
+      - https://komodo.cianfhoghlaim.ie/
+
+  - name: forgejo
+    tier: tier-a-oidc
+    pkce_enabled: true
+    is_public: false
+    infisical_path: /forgejo
+    callback_urls:
+      - https://git.cianfhoghlaim.ie/user/oauth2/pocketid/callback
+    logout_callback_urls:
+      - https://git.cianfhoghlaim.ie/
+
+  - name: convex
+    tier: tier-a-oidc
+    pkce_enabled: true
+    is_public: false
+    infisical_path: /convex
+    callback_urls:
+      - https://convex.cianfhoghlaim.ie/api/auth/callback/pocketid
+      - https://demo.cianfhoghlaim.ie/api/auth/callback/pocketid
+      - http://localhost:3087/api/auth/callback/pocketid
+    logout_callback_urls:
+      - https://demo.cianfhoghlaim.ie/
+
+  - name: jupyter
+    tier: tier-a-oidc
+    pkce_enabled: true
+    is_public: false
+    infisical_path: /jupyter
+    callback_urls:
+      - https://jupyter.cianfhoghlaim.ie/oauth_callback
+      - https://notebooks.cianfhoghlaim.ie/oauth_callback
+    logout_callback_urls:
+      - https://jupyter.cianfhoghlaim.ie/
+
+  - name: paperless-ngx
+    tier: tier-a-oidc
+    pkce_enabled: true
+    is_public: false
+    infisical_path: /paperless-ngx
+    callback_urls:
+      - https://paperless.cianfhoghlaim.ie/accounts/oidc/pocketid/login/callback/
+
+  - name: vikunja
+    tier: tier-a-oidc
+    pkce_enabled: true
+    is_public: false
+    infisical_path: /vikunja
+    callback_urls:
+      - https://vikunja.cianfhoghlaim.ie/auth/openid/pocketid
+
+  - name: audiobookshelf
+    tier: tier-a-oidc
+    pkce_enabled: true
+    is_public: false
+    infisical_path: /audiobookshelf
+    callback_urls:
+      - https://audiobookshelf.cianfhoghlaim.ie/auth/openid/callback
+      - https://audiobookshelf.cianfhoghlaim.ie/auth/openid/mobile-redirect
+
+  - name: komga
+    tier: tier-a-oidc
+    pkce_enabled: true
+    is_public: false
+    infisical_path: /komga
+    callback_urls:
+      - https://komga.cianfhoghlaim.ie/login/oauth2/code/pocketid
+
+  - name: linkwarden
+    tier: tier-a-oidc
+    pkce_enabled: true
+    is_public: false
+    infisical_path: /linkwarden
+    callback_urls:
+      - https://linkwarden.cianfhoghlaim.ie/api/v1/auth/callback/oidc
+
+  - name: karakeep
+    tier: tier-a-oidc
+    pkce_enabled: true
+    is_public: false
+    infisical_path: /karakeep
+    callback_urls:
+      - https://karakeep.cianfhoghlaim.ie/api/auth/callback/custom
+
+  - name: romm
+    tier: tier-a-oidc
+    pkce_enabled: true
+    is_public: false
+    infisical_path: /romm
+    callback_urls:
+      - https://romm.cianfhoghlaim.ie/api/oauth/openid
+
+  - name: langfuse
+    tier: tier-a-oidc
+    pkce_enabled: true
+    is_public: false
+    infisical_path: /langfuse
+    callback_urls:
+      - https://langfuse.cianfhoghlaim.ie/api/auth/callback/custom
+
+  - name: headscale
+    tier: tier-a-oidc
+    pkce_enabled: true
+    is_public: false
+    infisical_path: /headscale
+    callback_urls:
+      - https://headscale.cianfhoghlaim.ie/oidc/callback
+
+  - name: windmill
+    tier: tier-a-oidc
+    pkce_enabled: true
+    is_public: false
+    infisical_path: /windmill
+    callback_urls:
+      - https://windmill.cianfhoghlaim.ie/user/login_callback/pocketid
+
+  - name: coder
+    tier: tier-a-oidc
+    pkce_enabled: true
+    is_public: false
+    infisical_path: /coder
+    callback_urls:
+      - https://coder.cianfhoghlaim.ie/api/v2/users/oidc/callback
+
+  - name: bons-iac
+    tier: automation
+    pkce_enabled: false
+    is_public: false
+    infisical_path: /pocketid/clients/bons-iac
+    callback_urls:
+      - https://pangolin.cianfhoghlaim.ie
+      - http://localhost:9120

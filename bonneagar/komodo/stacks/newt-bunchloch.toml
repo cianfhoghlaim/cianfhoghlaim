@@ -40,5 +40,6 @@ file_paths = [
 
 # Required env vars: INFISICAL_SECRET_FILE (path to the Infisical machine
 # identity secret file used by Locket to authenticate to dev-baile).
-[stack.config.environment]
-INFISICAL_SECRET_FILE = "${INFISICAL_SECRET_FILE}"
+environment = """
+INFISICAL_SECRET_FILE = ${INFISICAL_SECRET_FILE}
+"""

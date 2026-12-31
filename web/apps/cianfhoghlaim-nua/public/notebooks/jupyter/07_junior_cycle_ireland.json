@@ -1,0 +1,58 @@
+{
+  "slug": "07_junior_cycle_ireland",
+  "zone": "A",
+  "source_marimo": "notebooks/07_junior_cycle_ireland.py",
+  "cell_count": 8,
+  "cells": [
+    {
+      "id": "07_junior_cycle_ireland-header",
+      "cell_type": "markdown",
+      "source": "# `07_junior_cycle_ireland` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/07_junior_cycle_ireland.ipynb)\n\n*Converted from `notebooks/07_junior_cycle_ireland.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "07_junior_cycle_ireland-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "07_junior_cycle_ireland-code-0",
+      "cell_type": "code",
+      "source": "import marimo as mo\nmo.md(\n    \"\"\"\n    # Junior Cycle Explorer \u2014 18 NCCA JC subjects \u00d7 36 CBAs\n\n    Drill into the 18 NCCA Junior Cycle subjects and the 36 Classroom-Based\n    Assessments (2 per subject). The Year 3 \u2192 Year 4 (Ordinary Level LC)\n    topic progression is shown when a subject overlaps with the BIEP v1\n    Leaving Certificate pipeline.\n    \"\"\"\n)\n",
+      "tags": []
+    },
+    {
+      "id": "07_junior_cycle_ireland-code-1",
+      "cell_type": "code",
+      "source": "jc_subject_filter = mo.ui.multiselect(\n    options=[\n        \"english\", \"gaeilge\", \"mathematics\", \"irish_history\", \"geography\",\n        \"science\", \"business_studies\", \"french\", \"german\", \"spanish\",\n        \"italian\", \"home_economics\", \"music\", \"art\", \"technology\",\n        \"engineering\", \"graphics\", \"wood_technology\",\n    ],\n    value=[\"english\", \"gaeilge\", \"mathematics\", \"science\"],\n    label=\"Junior Cycle subject\",\n)\nyear_filter = mo.ui.multiselect(\n    options=[\"year_1\", \"year_2\", \"year_3\"],\n    value=[\"year_1\", \"year_2\", \"year_3\"],\n    label=\"Year\",\n)\nlanguage_filter = mo.ui.multiselect(\n    options=[\"en\", \"ga\"],\n    value=[\"en\", \"ga\"],\n    label=\"Language\",\n)\nmo.vstack([jc_subject_filter, year_filter, language_filter])\n",
+      "tags": []
+    },
+    {
+      "id": "07_junior_cycle_ireland-code-2",
+      "cell_type": "code",
+      "source": "\"\"\"The ibis-first contract per the BIEP v2 spec.\"\"\"\nimport ibis\n\nconn = ibis.duckdb.connect(\"md:cianfhoghlaim\")\nlance = ibis.lancedb.connect(\"rest://lakehouse-lance-namespace:8182\")\nmo.md(\"\u2713 ibis-first contract wired \u2014 JC LanceDB namespace ready\")\n",
+      "tags": []
+    },
+    {
+      "id": "07_junior_cycle_ireland-code-3",
+      "cell_type": "code",
+      "source": "\"\"\"The JC learning outcomes drill-down.\"\"\"\njc_outcomes = conn.sql(\n    \"\"\"\n    SELECT subject, year, language, strand, learning_outcome_id,\n           learning_outcome_text_en, learning_outcome_text_ga,\n           blooms_taxonomy_level\n    FROM cianfhoghlaim.education.british_isles.ireland.junior_cycle._all_outcomes\n    WHERE subject IN %(subjects)s\n      AND year IN %(years)s\n      AND language IN %(languages)s\n    ORDER BY subject, year, strand, learning_outcome_id\n    \"\"\",\n    params={\n        \"subjects\": tuple(jc_subject_filter.value),\n        \"years\": tuple(year_filter.value),\n        \"languages\": tuple(language_filter.value),\n    },\n).execute()\njc_outcomes\n",
+      "tags": []
+    },
+    {
+      "id": "07_junior_cycle_ireland-code-4",
+      "cell_type": "code",
+      "source": "\"\"\"The 36 NCCA JC CBAs (Classroom-Based Assessments).\"\"\"\njc_cbas = conn.sql(\n    \"\"\"\n    SELECT subject, cba_id, title_en, weighting, year,\n           evidence_of_learning, success_criteria\n    FROM cianfhoghlaim.education.british_isles.ireland.junior_cycle._all_cbas\n    WHERE subject IN %(subjects)s\n    ORDER BY subject, cba_id\n    \"\"\",\n    params={\"subjects\": tuple(jc_subject_filter.value)},\n).execute()\njc_cbas\n",
+      "tags": []
+    },
+    {
+      "id": "07_junior_cycle_ireland-code-5",
+      "cell_type": "code",
+      "source": "\"\"\"The Year 3 (JC) \u2192 Year 4 (LC OL) topic progression.\n\nJoins the JC LanceDB table to the LC LanceDB table for the same subject.\n\"\"\"\nprogression = conn.sql(\n    \"\"\"\n    SELECT\n        jc.subject AS jc_subject,\n        jc.year AS jc_year,\n        jc.learning_outcome_id AS jc_lo_id,\n        jc.learning_outcome_text_en AS jc_lo_text,\n        lc.learning_outcome_id AS lc_lo_id,\n        lc.learning_outcome_text_en AS lc_lo_text,\n        'YEAR_3 -> LC_OL' AS progression_label\n    FROM cianfhoghlaim.education.british_isles.ireland.junior_cycle._all_outcomes jc\n    LEFT JOIN cianfhoghlaim.leaving_cert._all_syllabus lc\n      ON lc.subject = jc.subject\n     AND lc.level = 'ol'\n     AND lc.language = jc.language\n    WHERE jc.year = 'year_3'\n      AND jc.subject IN %(subjects)s\n    ORDER BY jc.subject, jc.learning_outcome_id\n    \"\"\",\n    params={\"subjects\": tuple(jc_subject_filter.value)},\n).execute()\nprogression\n",
+      "tags": []
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "slug": "meaisin_ops_console",
+  "zone": "A",
+  "source_marimo": "notebooks/meaisin_ops_console.py",
+  "cell_count": 5,
+  "cells": [
+    {
+      "id": "meaisin_ops_console-header",
+      "cell_type": "markdown",
+      "source": "# `meaisin_ops_console` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/meaisin_ops_console.ipynb)\n\n*Converted from `notebooks/meaisin_ops_console.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "meaisin_ops_console-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "meaisin_ops_console-code-0",
+      "cell_type": "code",
+      "source": "\"\"\"R1 - `setup_biep_registry_header()` + the meaisin console intro.\"\"\"\n_ctx = setup_biep_registry_header()\nmo.md(\n    f\"\"\"\n    # \ud83e\udd16 Meaisin Ops Console\n\n    The **canonical 12-agent fleet operator dashboard**. Consolidates\n    the 5 legacy meaisin ops dashboards into a single 6-tab grouped\n    marimo notebook.\n\n    **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['structured_class_count']} Pydantic v2)\n    **Default LLM**: `{_ctx['default_llm']}` ({_ctx['enabled_models']} enabled)\n    \"\"\"\n)\n",
+      "tags": []
+    },
+    {
+      "id": "meaisin_ops_console-code-1",
+      "cell_type": "code",
+      "source": "\"\"\"The 6-tab operator console (P1 - mo.ui.tabs).\"\"\"\n_tab_dict = {\n    name: mo.md(content_fn())\n    for name, content_fn in MEAISIN_OVERVIEW_TABS\n}\ntabs = tabbed_biep_operator_console(_tab_dict)\ntabs\n",
+      "tags": []
+    },
+    {
+      "id": "meaisin_ops_console-code-2",
+      "cell_type": "code",
+      "source": "\"\"\"P3 - LLM-assisted analysis tab via mo.ui.chat + mo.ai.llm.openai().\"\"\"\n_chat = llm_chat_with_prompts(\n    system_message=(\n        \"You are the Meaisin 12-agent fleet operator console assistant. \"\n        \"You have access to the 12 agents across 4 surfaces (openclaw + \"\n        \"openchamber + hermes + ocr-router). When the user asks about \"\n        \"an agent or surface, refer to the meaisin agent registry.\"\n    ),\n    prompts=[\n        \"\ud83e\udd16 List all 12 agents and their domains\",\n        \"\ud83d\udcca What's the current extraction completion % for Ireland LC Mathematics?\",\n        \"\ud83d\udd0d Find cohorts where the RAGAS score has regressed by >0.05\",\n        \"\ud83c\udf10 Show me the bilingual coverage for the Gaeilge LC curriculum\",\n        \"\ud83d\udccb Generate a per-jurisdiction missing-subject audit\",\n    ],\n)\nmo.vstack([mo.md(\"## \ud83e\udd16 Ask the Meaisin Ops Console (via litellm)\"), _chat])\n",
+      "tags": []
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "slug": "35_onboarding_05_duchas_htr",
+  "zone": "A",
+  "source_marimo": "notebooks/35_onboarding_05_duchas_htr.py",
+  "cell_count": 6,
+  "cells": [
+    {
+      "id": "35_onboarding_05_duchas_htr-header",
+      "cell_type": "markdown",
+      "source": "# `35_onboarding_05_duchas_htr` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/35_onboarding_05_duchas_htr.ipynb)\n\n*Converted from `notebooks/35_onboarding_05_duchas_htr.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "35_onboarding_05_duchas_htr-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "35_onboarding_05_duchas_htr-md-0",
+      "cell_type": "markdown",
+      "source": "\n        # Tutorial 5: D\u00fachas.ie HTR fine-tune (~20 min)\n\n        Per the 2026-08-21-meaisinfhoghlaim-unsloth-agents-integration-v1 change.\n\n        **The HTR pipeline** (in ciancheiltis sister repo):\n        - **Source**: `dlt_sources/cultural_heritage/duchas_images_htr.py`\n        - **Dataset**: D\u00fachas.ie National Folklore Collection (cbes, transcribed-only)\n        - **Fine-tune**: Unsloth + QLoRA r=8 (fits in M4 Max 48 GB)\n        - **Output**: `gemma-4-e2b-gaeilge-htr-v1` adapter \u2192 HuggingFace Hub\n        - **Inference**: Unsloth Studio loads the adapter for downstream HTR\n\n        **Bilingual context**:\n        - **English + Irish** (Gaeilge) \u2014 NCCA Leaving Certificate + WJEC Welsh-medium\n        - **EU** \u2014 EUR-Lex Irish-English parallel corpus\n        - **Dataset alignment** \u2014 `bilingual_align` tool (fast_align + eflomal)\n        \n",
+      "tags": []
+    },
+    {
+      "id": "35_onboarding_05_duchas_htr-code-1",
+      "cell_type": "code",
+      "source": "base_model_picker = mo.ui.dropdown(\n    options=[\n        \"unsloth/gemma-4-E2B-it-GGUF\",\n        \"unsloth/Qwen3-VL-8B-Instruct-GGUF\",\n        \"unsloth/gemma-4-E4B-it-GGUF\",\n    ],\n    value=\"unsloth/gemma-4-E2B-it-GGUF\",\n    label=\"Base model (Unsloth GGUF)\",\n)\ndataset_picker = mo.ui.dropdown(\n    options=[\n        \"cianfhoghlaim.cultural_heritage.cbes\",\n        \"ciancheiltis.language.duchas_transcriptions\",\n        \"tuatha.educational.gaeilge_syllabus\",\n    ],\n    value=\"cianfhoghlaim.cultural_heritage.cbes\",\n    label=\"DuckLake dataset (target)\",\n)\nlora_r = mo.ui.slider(start=4, stop=64, step=4, value=8, label=\"LoRA rank\")\nepochs = mo.ui.slider(start=1, stop=10, step=1, value=3, label=\"Epochs\")\nbackend_picker = mo.ui.dropdown(\n    options=[\"m4_max\", \"modal_h100\"],\n    value=\"m4_max\",\n    label=\"Backend\",\n)\nrun_button = mo.ui.run_button(label=\"Start fine-tune (dry-run preview)\")\n",
+      "tags": []
+    },
+    {
+      "id": "35_onboarding_05_duchas_htr-code-2",
+      "cell_type": "code",
+      "source": "if not run_button.value:\n    return mo.md(\"> Click **Start fine-tune (dry-run preview)** to see the command that would be run\")\n\ncmd = [\n    \"uv run python3 meaisinfhoghlaim/training/modal_finetune/finetune_unsloth_local.py\",\n    f\"  --base-model {base_model_picker.value}\",\n    f\"  --dataset {dataset_picker.value}\",\n    f\"  --lora-r {lora_r.value}\",\n    f\"  --epochs {epochs.value}\",\n    f\"  --output-dir ./checkpoints/gaeilge-htr\",\n    f\"  --hub-model-id meaisinfhoghlaim/gaeilge-htr-adapter-v1\",\n]\n\nreturn mo.md(\n    f\"### Fine-tune command (dry-run)\\n\\n```bash\\n{chr(10).join(cmd)}\\n```\\n\\n\"\n    f\"**Config**:\\n\"\n    f\"- Base model: `{base_model_picker.value}`\\n\"\n    f\"- Dataset: `{dataset_picker.value}`\\n\"\n    f\"- LoRA rank: {lora_r.value}\\n\"\n    f\"- Epochs: {epochs.value}\\n\"\n    f\"- Backend: `{backend_picker.value}`\\n\\n\"\n    f\"**Note**: this is a DRY-RUN preview. The actual fine-tune is triggered via the `htr_finetune_unsloth_local` tool \"\n    f\"(see `packages/fleet/src/cianfhoghlaim/fleet/tools/htr_finetune_unsloth_local.py`).\"\n)\n",
+      "tags": []
+    },
+    {
+      "id": "35_onboarding_05_duchas_htr-md-3",
+      "cell_type": "markdown",
+      "source": "\n        ## \ud83c\udf89 Tutorial series complete\n\n        You've now walked through:\n        1. **Tutorial 1**: dev env validation\n        2. **Tutorial 2**: first Unsloth Studio chat\n        3. **Tutorial 3**: 4-stack walkthrough\n        4. **Tutorial 4**: 4-path OCR ensemble\n        5. **Tutorial 5**: D\u00fachas.ie HTR fine-tune\n\n        ## Next steps\n\n        - Run `mise run tutorial:verify` \u2014 the 7-step verification protocol\n        - Read `openspec/changes/2026-08-21-meaisinfhoghlaim-unsloth-agents-integration-v1/` \u2014 the umbrella change\n        - Read `openspec/specs/meaisinfhoghlaim-ocr-htr/` \u2014 the OCR/HTR spec\n        - Explore `packages/fleet/src/cianfhoghlaim/fleet/educational/` \u2014 the 5 agents\n        - Explore `packages/fleet/src/cianfhoghlaim/fleet/tools/` \u2014 the 8 tools\n        \n",
+      "tags": []
+    }
+  ]
+}

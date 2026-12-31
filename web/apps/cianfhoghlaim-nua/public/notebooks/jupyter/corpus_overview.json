@@ -1,0 +1,40 @@
+{
+  "slug": "corpus_overview",
+  "zone": "A",
+  "source_marimo": "notebooks/corpus_overview.py",
+  "cell_count": 5,
+  "cells": [
+    {
+      "id": "corpus_overview-header",
+      "cell_type": "markdown",
+      "source": "# `corpus_overview` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/corpus_overview.ipynb)\n\n*Converted from `notebooks/corpus_overview.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "corpus_overview-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "corpus_overview-code-0",
+      "cell_type": "code",
+      "source": "_ctx = setup_biep_registry_header()\nmo.md(\n    f\"\"\"\n    # \ud83d\udcda Corpus Overview\n\n    The **canonical BIEP + Leabharlann corpus operator dashboard**.\n    Consolidates the 8 legacy corpus overview sub-notebooks into a\n    single 7-tab grouped marimo notebook.\n\n    **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['structured_class_count']} Pydantic v2)\n    **Default LLM**: `{_ctx['default_llm']}` ({_ctx['enabled_models']} enabled)\n    \"\"\"\n)\n",
+      "tags": []
+    },
+    {
+      "id": "corpus_overview-code-1",
+      "cell_type": "code",
+      "source": "_tab_dict = {\n    name: mo.md(content_fn())\n    for name, content_fn in CORPUS_OVERVIEW_TABS\n}\ntabs = tabbed_biep_operator_console(_tab_dict)\ntabs\n",
+      "tags": []
+    },
+    {
+      "id": "corpus_overview-code-2",
+      "cell_type": "code",
+      "source": "_chat = llm_chat_with_prompts(\n    system_message=(\n        \"You are the Corpus Overview assistant. You have access to the \"\n        \"BIEP corpus (388 per-cohort LanceDB tables), the Leabharlann \"\n        \"corpus (216 documents), and the Cognee knowledge graph (11 clusters).\"\n    ),\n    prompts=[\n        \"\ud83d\udcda How many BIEP tables cover Ireland LC Mathematics?\",\n        \"\ud83d\udd0d Search Leabharlann for documents about 'Celtic Revival'\",\n        \"\ud83e\udde0 What's in the Cognee 'structured_schemas' cluster?\",\n        \"\ud83e\uddee What % of BIEP tables have BGE-M3 embeddings?\",\n        \"\ud83e\udded Navigate across BIEP + Leabharlann for 'atomic structure'\",\n    ],\n)\nmo.vstack([mo.md(\"## \ud83e\udd16 Ask the Corpus Overview (via litellm)\"), _chat])\n",
+      "tags": []
+    }
+  ]
+}

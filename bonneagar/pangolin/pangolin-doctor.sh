@@ -141,13 +141,19 @@ check_blueprint_drift() {
   [[ -f "$BLUEPRINT" ]] || { warn "blueprint not found: $BLUEPRINT"; return; }
   command -v python3 >/dev/null || { warn "python3 not available; skipping"; return; }
 
-  local declared; declared="$(python3 -c '
+  local declared; declared="$(
+    local py_cmd=(python3)
+    if ! python3 -c 'import yaml' >/dev/null 2>&1 && command -v uv >/dev/null 2>&1; then
+      py_cmd=(uv run --project "$(cd "$(dirname "$0")/../.." && pwd)" python)
+    fi
+    "${py_cmd[@]}" -c '
 import sys, yaml
 d = yaml.safe_load(open(sys.argv[1])) or {}
 sec = d.get("private-resources") or d.get("client-resources") or {}
 for k, v in sec.items():
     print("%s|%s|%s" % (k, v.get("destination",""), v.get("destination-port","")))
-' "$BLUEPRINT" 2>/dev/null)"
+' "$BLUEPRINT" 2>/dev/null
+  )"
   [[ -z "$declared" ]] && { warn "no private-resources declared in blueprint"; return; }
 
   while IFS='|' read -r nice dest port; do
@@ -261,6 +267,21 @@ check_pocketid_oidc_health() {
       bad "IdP #$idp_id ($name) has 0 idpOrg links — bind via PUT /v1/idp/$idp_id/org/<orgId>"
     fi
   done <<< "$rows"
+  local locket_state
+  locket_state="$(ssh -n -o BatchMode=yes "$SSH_TARGET" \
+    "sudo docker inspect pangolin-locket --format '{{.State.Status}}|{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}|{{.RestartCount}}' 2>/dev/null || echo 'missing'")"
+  if [[ "$locket_state" == "running|healthy|0" ]]; then
+    ok "pangolin-locket healthy ($locket_state)"
+  else
+    bad "pangolin-locket unhealthy: $locket_state"
+  fi
+  local bridge_code
+  bridge_code="$(curl -sS -o /dev/null -w '%{http_code}' 'https://auth.cianfhoghlaim.ie/oauth/authorize?client_id=health&redirect_uri=https://infisical.cianfhoghlaim.ie/api/v1/sso/gitlab&response_type=code&scope=read_user' 2>/dev/null || echo '000')"
+  if [[ "$bridge_code" == "302" ]]; then
+    ok "pocketid-oauth-bridge /oauth/authorize -> HTTP 302"
+  else
+    bad "pocketid-oauth-bridge /oauth/authorize -> HTTP $bridge_code"
+  fi
 }
 
 # -----------------------------------------------------------------------------

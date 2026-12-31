@@ -1,0 +1,46 @@
+{
+  "slug": "34_onboarding_04_biep_ocr_eval",
+  "zone": "A",
+  "source_marimo": "notebooks/34_onboarding_04_biep_ocr_eval.py",
+  "cell_count": 6,
+  "cells": [
+    {
+      "id": "34_onboarding_04_biep_ocr_eval-header",
+      "cell_type": "markdown",
+      "source": "# `34_onboarding_04_biep_ocr_eval` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/34_onboarding_04_biep_ocr_eval.ipynb)\n\n*Converted from `notebooks/34_onboarding_04_biep_ocr_eval.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "34_onboarding_04_biep_ocr_eval-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "34_onboarding_04_biep_ocr_eval-md-0",
+      "cell_type": "markdown",
+      "source": "\n        # Tutorial 4: BIEP 4-path OCR ensemble (~15 min)\n\n        Per the 2026-08-21-meaisinfhoghlaim-unsloth-agents-integration-v1 change.\n\n        **The 4-path OCR ensemble** (per the BIEP v2 federated module):\n        1. **Unsloth Qwen3-VL-8B** (via litellm \u2192 Unsloth Studio) \u2014 primary\n        2. **llama-swap Gemma 4 26B-A4B** (via litellm) \u2014 fallback\n        3. **Docling** (via docling-serve:5001) \u2014 layout-aware\n        4. **OlmOCR** (via transformers backend) \u2014 clean printed-text baseline\n\n        The canonical 5-rung provenance ladder is preserved:\n        Document \u2192 Location \u2192 Extraction \u2192 Evaluation \u2192 Anchor\n        \n",
+      "tags": []
+    },
+    {
+      "id": "34_onboarding_04_biep_ocr_eval-code-1",
+      "cell_type": "code",
+      "source": "pdf_picker = mo.ui.dropdown(\n    options=[\n        \"/stedding/huggingface/unsloth/gaeilge/sample.pdf\",\n        \"/Users/cianmacandeisigh/dev/ciandlithe/data/ireland/samples/lc_gaeilge_2024.pdf\",\n        \"/stedding/ingest_queue/gaeilge/lc_2024_paper_1.pdf\",\n    ],\n    value=\"/stedding/ingest_queue/gaeilge/lc_2024_paper_1.pdf\",\n    label=\"Sample LC Gaeilge paper\",\n)\nrun_button = mo.ui.run_button(label=\"Run 4-path OCR ensemble\")\n",
+      "tags": []
+    },
+    {
+      "id": "34_onboarding_04_biep_ocr_eval-code-2",
+      "cell_type": "code",
+      "source": "import asyncio\nimport os\nimport sys\nimport urllib.request\nimport json\n\nif not run_button.value:\n    return mo.md(\"> Click **Run 4-path OCR ensemble** to start\")\n\n# The OCR-Router agent (per the umbrella change) does this automatically\n# We just call it via the litellm gateway\n\nlitellm_key = os.environ.get(\"LITELLM_MASTER_KEY\", \"\")\nif not litellm_key:\n    return mo.md(\"> \u26a0\ufe0f LITELLM_MASTER_KEY not set\")\n\n# Primary: Unsloth Studio (Qwen3-VL-8B)\npayload = json.dumps({\n    \"model\": \"local/unsloth/qwen3-vl-8b-instruct\",\n    \"messages\": [{\n        \"role\": \"user\",\n        \"content\": f\"Extract all text from this LC Gaeilge paper at {pdf_picker.value}. Use the bilingual EN + GA surface.\"\n    }],\n    \"max_tokens\": 4096,\n}).encode()\n\nreq = urllib.request.Request(\n    \"http://localhost:4000/v1/chat/completions\",\n    data=payload,\n    headers={\"Content-Type\": \"application/json\", \"Authorization\": f\"Bearer {litellm_key}\"},\n    method=\"POST\",\n)\n\ntry:\n    with urllib.request.urlopen(req, timeout=120) as resp:\n        data = json.loads(resp.read().decode())\n        content = data[\"choices\"][0][\"message\"][\"content\"]\n        return mo.md(f\"### OCR result (Qwen3-VL-8B via Unsloth Studio)\\n\\n{content[:3000]}\")\nexcept urllib.error.HTTPError as e:\n    if e.code == 400 and \"No model loaded\" in e.read().decode():\n        return mo.md(\n            \"### Expected: No model loaded in Unsloth Studio yet\\n\\n\"\n            \"The route works! Load a model via:\\n\"\n            \"```bash\\n\"\n            \"unsloth studio run --model unsloth/Qwen3-VL-8B-Instruct-GGUF:UD-Q4_K_XL --port 8888\\n\"\n            \"```\"\n        )\n    return mo.md(f\"### HTTP {e.code}: {e.read().decode()[:500]}\")\nexcept Exception as e:\n",
+      "tags": []
+    },
+    {
+      "id": "34_onboarding_04_biep_ocr_eval-md-3",
+      "cell_type": "markdown",
+      "source": "\n        ## Next steps\n\n        - **Tutorial 5**: `mise run tutorial:05-duchas-htr` \u2014 Fine-tune Gemma 4 4B on D\u00fachas.ie transcriptions\n        \n",
+      "tags": []
+    }
+  ]
+}

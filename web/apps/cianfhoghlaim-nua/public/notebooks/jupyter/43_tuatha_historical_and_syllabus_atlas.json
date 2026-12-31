@@ -1,0 +1,40 @@
+{
+  "slug": "43_tuatha_historical_and_syllabus_atlas",
+  "zone": "A",
+  "source_marimo": "notebooks/43_tuatha_historical_and_syllabus_atlas.py",
+  "cell_count": 5,
+  "cells": [
+    {
+      "id": "43_tuatha_historical_and_syllabus_atlas-header",
+      "cell_type": "markdown",
+      "source": "# `43_tuatha_historical_and_syllabus_atlas` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/43_tuatha_historical_and_syllabus_atlas.ipynb)\n\n*Converted from `notebooks/43_tuatha_historical_and_syllabus_atlas.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "43_tuatha_historical_and_syllabus_atlas-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "43_tuatha_historical_and_syllabus_atlas-code-0",
+      "cell_type": "code",
+      "source": "import sys\nfrom pathlib import Path\n\nimport marimo as mo\nimport pandas as pd\n\nrepo_root = Path(__file__).resolve().parent.parent\nif str(repo_root) not in sys.path:\n    sys.path.insert(0, str(repo_root))\n\nfrom sruth.tuatha.tuatha.geospatial.historical_ireland_atlas import (\n    ERA_METADATA,\n    build_tuatha_historical_atlas_bundle,\n)\n",
+      "tags": []
+    },
+    {
+      "id": "43_tuatha_historical_and_syllabus_atlas-code-1",
+      "cell_type": "code",
+      "source": "era_selector = mo.ui.dropdown(\n    options={e[\"label\"]: e[\"era_id\"] for e in ERA_METADATA},\n    value=\"Era 2 \u00b7 Early Medieval Kingdoms & T\u00faatha (Aileach \u00b7 U\u00ed Liath\u00e1in \u00b7 D\u00e9isi)\",\n    label=\"Historical Era of \u00c9ire\",\n)\nworld_selector = mo.ui.dropdown(\n    options=[\"dual\", \"ancient\", \"syllabus\"],\n    value=\"dual\",\n    label=\"World Mode\",\n)\nmo.vstack(\n    [\n        mo.md(\n            \"# T\u00faatha Dual-World Geospatial Atlas (Modern Syllabi \u2194 Historical \u00c9ire)\\n\"\n            \"Backed by DuckDB `spatial`, GeoParquet (`tuatha_historical_polities.parquet`), and \"\n            \"`packages/codeolas/catalog/tuatha_history.yaml` (CC-BY-SA-4.0 Wikipedia).\"\n        ),\n        mo.hstack([era_selector, world_selector]),\n    ]\n)\n",
+      "tags": []
+    },
+    {
+      "id": "43_tuatha_historical_and_syllabus_atlas-code-2",
+      "cell_type": "code",
+      "source": "bundle = build_tuatha_historical_atlas_bundle(\n    era_id=era_selector.value,\n    world_mode=world_selector.value,\n    persist_geoparquet=False,\n)\npolities_df = pd.DataFrame([f[\"properties\"] for f in bundle[\"geojson\"][\"historical_polities\"][\"features\"]])\nseats_df = pd.DataFrame([f[\"properties\"] for f in bundle[\"geojson\"][\"royal_seats\"][\"features\"]])\nsyllabi_df = pd.DataFrame([f[\"properties\"] for f in bundle[\"geojson\"][\"modern_syllabi\"][\"features\"]])\n\nmo.ui.tabs(\n    {\n        f\"1. Historical Polities ({len(polities_df)})\": mo.ui.table(polities_df, selection=None),\n        f\"2. Royal Seats & S\u00eddhe ({len(seats_df)})\": mo.ui.table(seats_df, selection=None),\n        f\"3. Modern British Isles Syllabi ({len(syllabi_df)})\": mo.ui.table(syllabi_df, selection=None),\n    }\n)\n",
+      "tags": []
+    }
+  ]
+}

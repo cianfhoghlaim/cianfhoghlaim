@@ -1,0 +1,76 @@
+{
+  "slug": "10_biep_pipeline_lakehouse_11_dpre_lag_analysis",
+  "zone": "A",
+  "source_marimo": "notebooks/10_biep_pipeline_lakehouse_11_dpre_lag_analysis.py",
+  "cell_count": 11,
+  "cells": [
+    {
+      "id": "10_biep_pipeline_lakehouse_11_dpre_lag_analysis-header",
+      "cell_type": "markdown",
+      "source": "# `10_biep_pipeline_lakehouse_11_dpre_lag_analysis` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/10_biep_pipeline_lakehouse_11_dpre_lag_analysis.ipynb)\n\n*Converted from `notebooks/10_biep_pipeline_lakehouse_11_dpre_lag_analysis.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_11_dpre_lag_analysis-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_11_dpre_lag_analysis-code-0",
+      "cell_type": "code",
+      "source": "import marimo as mo\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_11_dpre_lag_analysis-code-1",
+      "cell_type": "code",
+      "source": "import altair as alt\nimport ibis\nimport pandas as pd\nfrom dotenv import load_dotenv\n\nload_dotenv()\ncon = ibis.duckdb.connect(\"md:cianfhoghlaim\")\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_11_dpre_lag_analysis-md-2",
+      "cell_type": "markdown",
+      "source": "\n        # OCR materialization lag analysis\n\n        Time-series of `DynamicPartitionsDefinition` materialization lags\n        across the 10 OCR models registered in `meaisinfhoghlaim/ocr/`.\n        Plus a correlation heatmap of Pydantic v2 + HF Transformers extraction confidence vs\n        OCR word error rate (WER). Data source: the dbt\n        `ocr_confidence_by_model` model in `cianfhoghlaim/dbt_project/`.\n        \n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_11_dpre_lag_analysis-code-3",
+      "cell_type": "code",
+      "source": "window_days = mo.ui.slider(\n    start=1,\n    stop=90,\n    step=1,\n    value=14,\n    label=\"Window (days)\",\n    show_value=True,\n)\nwindow_days\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_11_dpre_lag_analysis-code-4",
+      "cell_type": "code",
+      "source": "\"\"\"Per-OCR-model materialization lag (s) over a rolling window.\n\nReal query: aggregates the `cianfhoghlaim.ocr_materialization_lags`\nheartbeat table written by the existing `cianfhoghlaim/dagster_defs/`\nassets.\n\nSynthetic fallback: deterministic DataFrame with 10 OCR models \u00d7\n14 days of plausible lag values (0.5\u201325 s).\n\"\"\"\nlag_is_synthetic = False\ntry:\n    df = con.sql(\n        f\"\"\"\n        SELECT\n            date_trunc('day', materialization_time) AS day,\n            ocr_model,\n            AVG(EXTRACT(EPOCH FROM (materialization_time - partition_ts))) AS avg_lag_s\n        FROM cianfhoghlaim.ocr_materialization_lags\n        WHERE materialization_time > CURRENT_TIMESTAMP - INTERVAL '{window_days.value} days'\n        GROUP BY ALL\n        \"\"\"\n    ).execute()\nexcept Exception:\n    # Per the 2026-08-08-lakehouse-extensive-hydration-v1 change:\n    # this used to fall back to fabricated data with no visible\n    # signal to the reader that the chart isn't showing real\n    # materialization lags -- now flagged via lag_is_synthetic,\n    # surfaced in the _synthetic_warning footer cell below.\n    lag_is_synthetic = True\n    _random_mod = __import__(\"random\")\n    _lag_rng = _random_mod.Random(7)\n    _lag_models = [\n        \"pylaia\", \"trocr\", \"paddleocr\", \"tesseract\", \"dots_ocr\",\n        \"qwen2_vl\", \"phi3_vision\", \"paligemma\", \"llava\", \"gemma_vision\",\n    ]\n    _lag_rows = []\n    for _d in pd.date_range(end=pd.Timestamp.now().normalize(), periods=window_days.value):\n        for _model in _lag_models:\n            _lag_rows.append(\n                {\"day\": _d, \"ocr_model\": _model, \"avg_lag_s\": _lag_rng.uniform(0.5, 25.0)}\n            )\n    df = pd.DataFrame(_lag_rows)\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_11_dpre_lag_analysis-code-5",
+      "cell_type": "code",
+      "source": "chart_lag = (\n    alt.Chart(df)\n    .mark_line()\n    .encode(\n        x=alt.X(\"day:T\", title=\"Day\"),\n        y=alt.Y(\"avg_lag_s:Q\", title=\"Avg lag (s)\"),\n        color=alt.Color(\"ocr_model:N\", title=\"Model\"),\n    )\n    .properties(\n        title=f\"Avg materialization lag (last {window_days.value} days)\",\n        height=300,\n    )\n)\nchart_lag\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_11_dpre_lag_analysis-code-6",
+      "cell_type": "code",
+      "source": "\"\"\"Pydantic v2 confidence vs OCR WER per (model, document).\n\nReal query: reads from the dbt `ocr_confidence_by_model` model\n(one row per (model, document)). Falls back to synthetic\nnegative-correlation data (high WER \u2192 low confidence).\n\"\"\"\ncorr_is_synthetic = False\ntry:\n    df_corr = con.sql(\n        \"\"\"\n        SELECT\n            ocr_model,\n            document_id,\n            structured_confidence,\n            ocr_wer\n        FROM cianfhoghlaim_dbt.ocr_confidence_by_model\n        \"\"\"\n    ).execute()\nexcept Exception:\n    corr_is_synthetic = True\n    _random_mod2 = __import__(\"random\")\n    _corr_rng = _random_mod2.Random(13)\n    _corr_models = [\n        \"pylaia\", \"trocr\", \"paddleocr\", \"tesseract\", \"dots_ocr\",\n        \"qwen2_vl\", \"phi3_vision\", \"paligemma\", \"llava\", \"gemma_vision\",\n    ]\n    _corr_rows = []\n    for _cm in _corr_models:\n        for _ in range(50):\n            _wer = _corr_rng.uniform(0.01, 0.5)\n            _confidence = max(0.0, min(1.0, 0.95 - _wer * 1.2 + _corr_rng.uniform(-0.05, 0.05)))\n            _corr_rows.append(\n                {\n                    \"ocr_model\": _cm,\n                    \"document_id\": f\"doc-{_corr_rng.randint(0, 9999)}\",\n                    \"structured_confidence\": _confidence,\n                    \"ocr_wer\": _wer,\n                }\n            )\n    df_corr = pd.DataFrame(_corr_rows)\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_11_dpre_lag_analysis-code-7",
+      "cell_type": "code",
+      "source": "chart_corr = (\n    alt.Chart(df_corr)\n    .mark_point(opacity=0.5)\n    .encode(\n        x=alt.X(\"ocr_wer:Q\", title=\"OCR WER\"),\n        y=alt.Y(\"structured_confidence:Q\", title=\"Pydantic v2 + HF Transformers extraction confidence\"),\n        color=alt.Color(\"ocr_model:N\"),\n    )\n    .properties(title=\"Pydantic v2 confidence vs OCR WER\", height=300)\n)\nchart_corr\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_11_dpre_lag_analysis-code-8",
+      "cell_type": "code",
+      "source": "if lag_is_synthetic or corr_is_synthetic:\n    _which = []\n    if lag_is_synthetic:\n        _which.append(\"materialization-lag\")\n    if corr_is_synthetic:\n        _which.append(\"Pydantic v2-confidence-vs-WER\")\n    mo.md(\n        f\"> \u26a0\ufe0f **Synthetic data**: the real `cianfhoghlaim.\"\n        f\"ocr_materialization_lags` / `cianfhoghlaim_dbt.\"\n        f\"ocr_confidence_by_model` table(s) were unreachable, so the \"\n        f\"{' and '.join(_which)} chart(s) above are rendering \"\n        f\"deterministic synthetic data, not real pipeline metrics.\"\n    )\n",
+      "tags": []
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "slug": "speedrun_mmo",
+  "zone": "A",
+  "source_marimo": "notebooks/speedrun_mmo.py",
+  "cell_count": 5,
+  "cells": [
+    {
+      "id": "speedrun_mmo-header",
+      "cell_type": "markdown",
+      "source": "# `speedrun_mmo` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/speedrun_mmo.ipynb)\n\n*Converted from `notebooks/speedrun_mmo.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "speedrun_mmo-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "speedrun_mmo-code-0",
+      "cell_type": "code",
+      "source": "_ctx = setup_biep_registry_header()\nmo.md(\n    f\"\"\"\n    # \ud83c\udfae Speedrun MMO (T\u00faatha)\n\n    The **canonical T\u00faatha educational MMO operator dashboard**.\n    Consolidates the 8 legacy speedrun MMO sub-notebooks into a\n    single 7-tab grouped marimo notebook.\n\n    **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['structured_class_count']} Pydantic v2)\n    **Default LLM**: `{_ctx['default_llm']}` ({_ctx['enabled_models']} enabled)\n    \"\"\"\n)\n",
+      "tags": []
+    },
+    {
+      "id": "speedrun_mmo-code-1",
+      "cell_type": "code",
+      "source": "_tab_dict = {\n    name: mo.md(content_fn())\n    for name, content_fn in SPEEDRUN_MMO_TABS\n}\ntabs = tabbed_biep_operator_console(_tab_dict)\ntabs\n",
+      "tags": []
+    },
+    {
+      "id": "speedrun_mmo-code-2",
+      "cell_type": "code",
+      "source": "_chat = llm_chat_with_prompts(\n    system_message=(\n        \"You are the Speedrun MMO assistant. You have access to the \"\n        \"T\u00faatha Celtic NFT collection (216 unique NFTs), the 100+ \"\n        \"missions across 6 seasons, and the language staking pools \"\n        \"(Irish / Welsh / Scottish Gaelic / Breton).\"\n    ),\n    prompts=[\n        \"\ud83c\udfa8 Show me my Celtic NFT collection\",\n        \"\ud83c\udfaf What missions are available in Season 3?\",\n        \"\ud83d\udcb0 What's the current staking APY for Irish tokens?\",\n        \"\ud83d\udcca Show my MMO progress (level, XP, achievements)\",\n        \"\ud83d\uded2 What items can I buy in the token shop?\",\n    ],\n)\nmo.vstack([mo.md(\"## \ud83e\udd16 Ask the Speedrun MMO (via litellm)\"), _chat])\n",
+      "tags": []
+    }
+  ]
+}

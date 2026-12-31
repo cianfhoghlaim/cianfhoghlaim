@@ -1,0 +1,34 @@
+{
+  "slug": "23_8_jurisdiction_overview",
+  "zone": "A",
+  "source_marimo": "notebooks/23_8_jurisdiction_overview.py",
+  "cell_count": 4,
+  "cells": [
+    {
+      "id": "23_8_jurisdiction_overview-header",
+      "cell_type": "markdown",
+      "source": "# `23_8_jurisdiction_overview` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/23_8_jurisdiction_overview.ipynb)\n\n*Converted from `notebooks/23_8_jurisdiction_overview.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "23_8_jurisdiction_overview-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "23_8_jurisdiction_overview-code-0",
+      "cell_type": "code",
+      "source": "\"\"\"The 8-jurisdiction overview intro cell.\n\n2026-08-08 fix (per issue #152): the marimo `app.run()` script-runner\ninvokes cell functions in a sandboxed namespace that does NOT see\nthe module-scope imports. Re-import the function locally so the\nname is in the cell's local scope (works for the `marimo edit`\nUI; the CLI mode takes a different path).\n\"\"\"\nfrom notebooks._shared.marimo_patterns import setup_biep_registry_header\n_ctx = setup_biep_registry_header()\nmo.callout(\n    mo.md(\n        \"\"\"\n        \ud83c\udfaf **Cross-jurisdiction overview** \u2014 8 British Isles jurisdictions + 2 scanner domains:\n\n        | Jurisdiction | Stage | Active milestones | Cohorts (active + deferred) |\n        |:--|:--|:--|--:|\n        | \ud83c\uddee\ud83c\uddea Ireland | LC + JC | M1 + M2 | 100 active (12 LC + 88 JC) |\n        | \ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7f England | A-Level + GCSE | M3 + M4 | 276 active (147 A-Level + 129 GCSE) |\n        | \ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc73\udb40\udc63\udb40\udc74\udb40\udc7f Scotland | SQA | deferred to SCT/WLS/NI | 150 reserved |\n        | \ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc77\udb40\udc6c\udb40\udc73\udb40\udc7f Wales | WJEC | deferred to SCT/WLS/NI | 160 reserved |\n        | \ud83c\uddec\ud83c\udde7 Northern Ireland | CCEA | deferred to SCT/WLS/NI | 70 reserved |\n        | \ud83c\uddef\ud83c\uddea Jersey | IoQ | deferred to Crown | 120 reserved |\n        | \ud83c\uddec\ud83c\uddec Guernsey | IoQ | deferred to Crown | 120 reserved |\n        | \ud83c\uddee\ud83c\uddf2 Isle of Man | IoM | deferred to Crown | 120 reserved |\n        | **Total** | | **M0 + M1 + M2 + M3 + M4** | **376 active + 740 reserved = 1,116** |\n        \"\"\"\n    ),\n    kind=\"info\",\n)\nmo.md(\n    f\"\"\"\n    # \ud83c\udf0d BIEP v3 \u2014 8-Jurisdiction Overview Dashboard\n\n    The **cross-jurisdiction operator console** for the BIEP v3\n    pipelines. The 8-cell surface is hoisted into\n    `notebooks/_shared/area_shims/biep_v3_dashboard.py:build_biep_v3_dashboard()`\n    wrapped in `mo.ui.tabs` (P1).\n\n    **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['structured_class_count']} Pydantic v2)\n    **Default LLM**: `{_ctx['default_llm']}` ({_ctx['enabled_models']} enabled)\n    \"\"\"\n)\n",
+      "tags": []
+    },
+    {
+      "id": "23_8_jurisdiction_overview-code-1",
+      "cell_type": "code",
+      "source": "\"\"\"The single composable call \u2014 the entire 8-jurisdiction operator console.\"\"\"\ntabs = build_biep_v3_dashboard(\n    jurisdiction=\"all\",\n    milestone=None,\n    deferred=False,\n)\ntabs\n",
+      "tags": []
+    }
+  ]
+}

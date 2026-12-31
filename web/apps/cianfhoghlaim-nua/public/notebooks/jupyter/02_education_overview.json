@@ -1,0 +1,52 @@
+{
+  "slug": "02_education_overview",
+  "zone": "A",
+  "source_marimo": "notebooks/02_education_overview.py",
+  "cell_count": 7,
+  "cells": [
+    {
+      "id": "02_education_overview-header",
+      "cell_type": "markdown",
+      "source": "# `02_education_overview` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/02_education_overview.ipynb)\n\n*Converted from `notebooks/02_education_overview.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "02_education_overview-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "02_education_overview-code-0",
+      "cell_type": "code",
+      "source": "import marimo as mo\nmo.md(\n    \"\"\"\n    # BIEP v2 Overview \u2014 cross-jurisdiction curriculum portal\n\n    Filter the 4 BIEP v2 jurisdictions (Leaving Cert + Junior Cycle +\n    A-Level + GCSE) and browse the canonical LanceDB tables.\n\n    ## Filter\n\n    Use the controls below to filter the cohort.\n    \"\"\"\n)\n",
+      "tags": []
+    },
+    {
+      "id": "02_education_overview-code-1",
+      "cell_type": "code",
+      "source": "jurisdiction_filter = mo.ui.multiselect(\n    options=[\"ireland_lc\", \"ireland_jc\", \"england_aqa\", \"england_ocr\", \"england_edexcel\"],\n    value=[\"ireland_lc\", \"england_aqa\"],\n    label=\"Jurisdiction\",\n)\nsubject_filter = mo.ui.multiselect(\n    options=[\n        \"mathematics\", \"english\", \"gaeilge\", \"chemistry\", \"biology\", \"physics\",\n        \"computer_science\", \"history\", \"geography\", \"english_language\",\n        \"english_literature\",\n    ],\n    value=[\"mathematics\", \"english\"],\n    label=\"Subject\",\n)\nlevel_filter = mo.ui.multiselect(\n    options=[\"hl\", \"ol\", \"fl\", \"gcse\", \"a_level\", \"year_1\", \"year_2\", \"year_3\"],\n    value=[\"hl\", \"gcse\", \"year_1\"],\n    label=\"Level\",\n)\nlanguage_filter = mo.ui.multiselect(\n    options=[\"en\", \"ga\"],\n    value=[\"en\"],\n    label=\"Language\",\n)\nmo.vstack([jurisdiction_filter, subject_filter, level_filter, language_filter])\n",
+      "tags": []
+    },
+    {
+      "id": "02_education_overview-code-2",
+      "cell_type": "code",
+      "source": "\"\"\"The ibis-first contract per the BIEP v2 spec.\n\nFirst data cell executes the canonical ibis queries.\nNo raw `ibis.duckdb.connect()` per the ibis-first contract.\n\"\"\"\nimport ibis\n\n# The DuckLake (analytics) side\nconn = ibis.duckdb.connect(\"md:cianfhoghlaim\")\n# The Lance (vector + structured) side\nlance = ibis.lancedb.connect(\"rest://lakehouse-lance-namespace:8182\")\nmo.md(\"\u2713 ibis-first contract wired (md:cianfhoghlaim + rest://lakehouse-lance-namespace:8182)\")\n",
+      "tags": []
+    },
+    {
+      "id": "02_education_overview-code-3",
+      "cell_type": "code",
+      "source": "\"\"\"The cross-jurisdiction cohort view.\"\"\"\n# ibis query: total chunk counts per jurisdiction \u00d7 subject \u00d7 level.\n# Real impl: union of 4 jurisdiction tables via ibis.\ncohort_table = conn.sql(\n    \"\"\"\n    SELECT jurisdiction, board, subject, level, language, COUNT(*) AS chunk_count\n    FROM cianfhoghlaim.education.british_isles._biep_v2_cohort\n    WHERE jurisdiction IN %(jurisdictions)s\n      AND subject IN %(subjects)s\n    GROUP BY jurisdiction, board, subject, level, language\n    ORDER BY jurisdiction, board, subject, level, language\n    \"\"\",\n    params={\n        \"jurisdictions\": tuple(jurisdiction_filter.value),\n        \"subjects\": tuple(subject_filter.value),\n    },\n).execute()\ncohort_table\n",
+      "tags": []
+    },
+    {
+      "id": "02_education_overview-code-4",
+      "cell_type": "code",
+      "source": "\"\"\"The cross-jurisdiction summary.\"\"\"\nmo.md(f\"## Total cohort size: **{len(cohort_table)} jurisdiction \u00d7 subject \u00d7 level triples**\")\n",
+      "tags": []
+    }
+  ]
+}

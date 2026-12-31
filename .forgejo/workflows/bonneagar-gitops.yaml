@@ -1,0 +1,35 @@
+name: bonneagar-gitops
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "bonneagar/komodo/**"
+      - "bonneagar/pangolin/**"
+      - "bonneagar/stacks/**"
+      - "bonneagar/iac/**"
+  pull_request:
+    paths:
+      - "bonneagar/komodo/**"
+      - "bonneagar/pangolin/**"
+      - "bonneagar/stacks/**"
+      - "bonneagar/iac/**"
+  workflow_dispatch:
+
+jobs:
+  validate-and-reconcile:
+    runs-on: [self-hosted, forgejo]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Komodo v2.4 TOML schema & Pangolin blueprints
+        run: |
+          cd bonneagar
+          bun run iac/cli.ts gitops:verify --dry-run
+          python3 -m pip install --quiet pyyaml 2>/dev/null || true
+      - name: Run stack-doctor (CRITICALS fail)
+        run: bash scripts/stack-doctor.sh
+      - name: Check Pocket ID v3 discovery & OAuth2 bridge
+        run: |
+          curl -fsS --max-time 10 https://auth.cianfhoghlaim.ie/.well-known/openid-configuration | grep -q '"issuer":"https://auth.cianfhoghlaim.ie"'
+          curl -sS --max-time 10 -o /dev/null -w "%{http_code}" 'https://auth.cianfhoghlaim.ie/oauth/authorize?client_id=probe&redirect_uri=https://infisical.cianfhoghlaim.ie/api/v1/sso/gitlab&response_type=code&scope=read_user' | grep -q '^302$'

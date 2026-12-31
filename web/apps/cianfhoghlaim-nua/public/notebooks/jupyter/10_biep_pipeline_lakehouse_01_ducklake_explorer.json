@@ -1,0 +1,100 @@
+{
+  "slug": "10_biep_pipeline_lakehouse_01_ducklake_explorer",
+  "zone": "A",
+  "source_marimo": "notebooks/10_biep_pipeline_lakehouse_01_ducklake_explorer.py",
+  "cell_count": 15,
+  "cells": [
+    {
+      "id": "10_biep_pipeline_lakehouse_01_ducklake_explorer-header",
+      "cell_type": "markdown",
+      "source": "# `10_biep_pipeline_lakehouse_01_ducklake_explorer` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/10_biep_pipeline_lakehouse_01_ducklake_explorer.ipynb)\n\n*Converted from `notebooks/10_biep_pipeline_lakehouse_01_ducklake_explorer.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_01_ducklake_explorer-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_01_ducklake_explorer-code-0",
+      "cell_type": "code",
+      "source": "\"\"\"R1 \u2014 `setup_biep_registry_header()` + the DuckLake Explorer intro.\"\"\"\n_ctx = setup_biep_registry_header()\nmo.md(\n    f\"\"\"\n    # \ud83e\udd86 DuckLake Explorer\n\n    Interactive validation for **oideachais** curriculum pipelines.\n    Validate data locally before deploying to production.\n\n    **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['structured_class_count']} Pydantic v2)\n    **Default LLM**: `{_ctx['default_llm']}` ({_ctx['enabled_models']} enabled)\n\n    ## Run modes\n\n    - **Marimo mode**: `marimo edit notebooks/10_biep_pipeline_lakehouse_01_ducklake_explorer.py`\n    - **CLI mode**: `python notebooks/10_biep_pipeline_lakehouse_01_ducklake_explorer.py --milestone m0 --asset-check documents_ingested`\n\n    Per https://docs.marimo.io/guides/scripts/ \u2014 the CLI mode\n    emits a JSON payload to stdout.\n    \"\"\"\n)\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_01_ducklake_explorer-code-1",
+      "cell_type": "code",
+      "source": "\"\"\"Environment selector \u2014 `mo.ui.dropdown` per the marimo reactivity rule.\"\"\"\nenv_options = [\"local\", \"production\"]\ncurrent_env = os.environ.get(\"DLT_ENVIRONMENT\", \"local\")\nenv_dropdown = mo.ui.dropdown(\n    options=env_options,\n    value=current_env,\n    label=\"Environment\",\n)\nmo.hstack([mo.md(\"**Select Environment:**\"), env_dropdown])\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_01_ducklake_explorer-code-2",
+      "cell_type": "code",
+      "source": "\"\"\"Update the environment when the dropdown changes (per marimo reactivity rule).\"\"\"\nimport os\nselected_env = env_dropdown.value or \"local\"\nos.environ[\"DLT_ENVIRONMENT\"] = selected_env\n\nif selected_env == \"local\":\n    env_info = \"\"\"\n    **Local Development Configuration:**\n    - Data: Garage S3 at `s3://ducklake/cianfhoghlaim/`\n    - Metadata: PostgreSQL at `localhost:5432`\n    - Requires: `docker compose up -d` in `bonneagar/storage/lakehouse/`\n    \"\"\"\nelse:\n    env_info = \"\"\"\n    **Production Configuration:**\n    - Data: Cloudflare R2 (via `R2_BUCKET` env var)\n    - Metadata: PlanetScale (via `PLANETSCALE_CONNECTION_STRING` env var)\n    - Requires: Production credentials configured\n    \"\"\"\n\nmo.md(env_info)\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_01_ducklake_explorer-code-3",
+      "cell_type": "code",
+      "source": "\"\"\"DLT Pipeline status (per the 2026-08-10 refactor: tabs wrapping).\"\"\"\nimport dlt_sources\n\ntry:\n    pipeline = dlt_sources.attach(\"curriculum_unified\")\n    with pipeline.sql_client() as client:\n        tables_query = \"\"\"\n        SELECT table_name\n        FROM information_schema.tables\n        WHERE table_schema = 'curriculum'\n        \"\"\"\n        tables = [row[0] for row in client.execute_sql(tables_query)]\n\n    status_msg = f\"\"\"\n    ### Pipeline Status\n\n    | Property | Value |\n    |----------|-------|\n    | Pipeline | `curriculum_unified` |\n    | Environment | `{selected_env}` |\n    | Tables | {len(tables)} |\n    | Dataset | `curriculum` |\n\n    **Tables:** {', '.join(f'`{t}`' for t in tables)}\n    \"\"\"\n    mo.md(status_msg)\nexcept Exception as e:\n    mo.md(f\"\"\"\n    ### Pipeline Not Found\n\n    The `curriculum_unified` pipeline hasn't been run yet.\n\n    **To create data:**\n    ```bash\n    # Start lakehouse infrastructure\n    cd bonneagar/storage/lakehouse\n    docker compose up -d\n\n    # Run a curriculum asset\n    dagster dev -m oideachais\n    # Then materialize ireland/curriculum/senior_cycle\n    ```\n\n    **Error:** `{e}`\n    \"\"\")\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_01_ducklake_explorer-code-4",
+      "cell_type": "code",
+      "source": "\"\"\"SQL query interface (per the 2026-08-10 refactor: tabs wrapping).\"\"\"\nquery_input = mo.ui.text_area(\n    value=\"SELECT COUNT(*) as row_count FROM curriculum.curriculum_pages\",\n    label=\"SQL Query\",\n    rows=3,\n    full_width=True,\n)\nrun_button = mo.ui.run_button(label=\"Run Query\")\nmo.vstack([mo.md(\"### Query Dataset\"), query_input, run_button])\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_01_ducklake_explorer-code-5",
+      "cell_type": "code",
+      "source": "\"\"\"Execute the query (P2 \u2014 gated via run_button + mo.stop).\"\"\"\nmo.stop(not run_button.value, mo.md(\"*Click 'Run Query' to execute*\"))\n\ntry:\n    import pandas as pd\n    from notebooks._shared.db import connect_md as _connect_md\n\n    _conn = _connect_md()\n    df = _conn.execute(query_input.value).execute()\n    if hasattr(df, 'to_pandas'):\n        df = df.to_pandas()\n    mo.vstack([\n        mo.md(f\"**{len(df)} rows**\"),\n        mo.ui.table(df, page_size=25),\n    ])\nexcept Exception as e:\n    mo.callout(mo.md(f\"**Query Error:** `{e}`\"), kind=\"warn\")\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_01_ducklake_explorer-code-6",
+      "cell_type": "code",
+      "source": "\"\"\"P3 \u2014 LLM-assisted analysis tab via mo.ui.chat + mo.ai.llm.openai().\"\"\"\n_chat = llm_chat_with_prompts(\n    system_message=(\n        \"You are the DuckLake Explorer assistant. You help operators query \"\n        \"and validate the oideachais curriculum_unified DuckLake pipeline. \"\n        \"When the user asks about a table or column, refer to the DLT \"\n        \"schema introspection in information_schema.tables.\"\n    ),\n    prompts=[\n        \"\ud83d\udcda How many tables are in the curriculum schema?\",\n        \"\ud83d\udd0d Show me the schema for the curriculum_pages table\",\n        \"\ud83d\udcca What are the top 10 most frequent values in <column_name>?\",\n        \"\ud83c\udfaf How do I query for a specific subject's curriculum_pages?\",\n    ],\n)\nmo.vstack([mo.md(\"## \ud83e\udd16 Ask the DuckLake Explorer (via litellm)\"), _chat])\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_01_ducklake_explorer-code-7",
+      "cell_type": "code",
+      "source": "\"\"\"The 4-tab operator console (P1 \u2014 mo.ui.tabs).\"\"\"\ntabs = mo.ui.tabs({\n    \"Environment\": _update_env_dropdown_area(mo),\n    \"Status\": _pipeline_status_area(mo),\n    \"SQL Console\": _sql_console_area(mo),\n    \"\ud83e\udd16 Ask Pydantic v2\": _llm_tab(mo),\n})\ntabs\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_01_ducklake_explorer-code-8",
+      "cell_type": "code",
+      "source": "_e = mo.ui.dropdown(options=[\"local\", \"production\"], value=\"local\", label=\"Environment\")\nmo.vstack([mo.md(\"### Environment\"), _e])\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_01_ducklake_explorer-md-9",
+      "cell_type": "markdown",
+      "source": "### Pipeline Status\n\nClick **Re-run** to refresh.\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_01_ducklake_explorer-code-10",
+      "cell_type": "code",
+      "source": "_q = mo.ui.text_area(value=\"SELECT COUNT(*) FROM information_schema.tables\", label=\"SQL Query\")\n_b = mo.ui.run_button(label=\"Execute\")\nmo.vstack([mo.md(\"### SQL Console\"), _q, _b])\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_01_ducklake_explorer-code-11",
+      "cell_type": "code",
+      "source": "\"\"\"Schema export options.\"\"\"\nmo.md(\"\"\"\n### Export Schema\n\nUse DLT CLI to export schema for documentation:\n```bash\ndlt pipeline curriculum_unified schema --format dbml\ndlt pipeline curriculum_unified schema --format json\ndlt workspace\n```\n\"\"\")\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_01_ducklake_explorer-code-12",
+      "cell_type": "code",
+      "source": "\"\"\"Development tips.\"\"\"\nmo.md(\"\"\"\n---\n\n## Development Workflow\n\n1. **Start infrastructure:**\n   ```bash\n   cd bonneagar/storage/lakehouse\n   docker compose up -d\n   ```\n\n2. **Run pipeline locally:**\n   ```bash\n   # Via Dagster\n   dagster dev -m oideachais\n\n   # Or directly\n   DLT_ENVIRONMENT=local python -c \"from cianfhoghlaim.dlt import create_pipeline; ...\"\n   ```\n\n3. **Validate in this notebook:**\n   - Check row counts\n   - Preview data\n   - Run validation queries\n\n4. **Deploy to production:**\n   ```bash\n   DLT_ENVIRONMENT=production dagster job execute ...\n   ```\n\n### Environment Variables\n\n| Variable | Description | Default |\n|----------|-------------|---------|\n| `DLT_ENVIRONMENT` | `local` or `production` | `local` |\n| `USE_DUCKLAKE` | Enable DuckLake destination | `true` |\n| `R2_BUCKET` | Cloudflare R2 bucket (prod) | - |\n| `PLANETSCALE_CONNECTION_STRING` | PlanetScale URI (prod) | - |\n\"\"\")\n",
+      "tags": []
+    }
+  ]
+}

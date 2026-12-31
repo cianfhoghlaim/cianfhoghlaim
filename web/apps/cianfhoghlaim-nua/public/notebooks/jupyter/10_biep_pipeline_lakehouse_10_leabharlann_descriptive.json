@@ -1,0 +1,88 @@
+{
+  "slug": "10_biep_pipeline_lakehouse_10_leabharlann_descriptive",
+  "zone": "A",
+  "source_marimo": "notebooks/10_biep_pipeline_lakehouse_10_leabharlann_descriptive.py",
+  "cell_count": 13,
+  "cells": [
+    {
+      "id": "10_biep_pipeline_lakehouse_10_leabharlann_descriptive-header",
+      "cell_type": "markdown",
+      "source": "# `10_biep_pipeline_lakehouse_10_leabharlann_descriptive` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/10_biep_pipeline_lakehouse_10_leabharlann_descriptive.ipynb)\n\n*Converted from `notebooks/10_biep_pipeline_lakehouse_10_leabharlann_descriptive.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_10_leabharlann_descriptive-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_10_leabharlann_descriptive-code-0",
+      "cell_type": "code",
+      "source": "import marimo as mo\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_10_leabharlann_descriptive-code-1",
+      "cell_type": "code",
+      "source": "import altair as alt\nimport ibis\nimport pandas as pd\nfrom dotenv import load_dotenv\n\nload_dotenv()\n# Pattern A6: `md:cianfhoghlaim?motherduck_token=$MOTHERDUCK_TOKEN` (prod) vs\n# local DuckDB (dev). The .infisical.env template hydrates MOTHERDUCK_TOKEN.\ncon = ibis.duckdb.connect(\"md:cianfhoghlaim\")\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_10_leabharlann_descriptive-md-2",
+      "cell_type": "markdown",
+      "source": "\n        # Leabharlann descriptive statistics\n\n        Reactive descriptive stats on the `leabharlann/` corpus. Drag the\n        sample-size slider to re-run all 4 charts. Data source: the dbt\n        `weekly_downloads` model in `cianfhoghlaim/dbt_project/`, read from\n        `md:cianfhoghlaim` (MotherDuck).\n        \n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_10_leabharlann_descriptive-code-3",
+      "cell_type": "code",
+      "source": "sample_size = mo.ui.slider(\n    start=100,\n    stop=10_000,\n    step=100,\n    value=1_000,\n    label=\"Sample size\",\n    show_value=True,\n)\nsample_size\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_10_leabharlann_descriptive-code-4",
+      "cell_type": "code",
+      "source": "\"\"\"Read the dbt `weekly_downloads` model from `md:cianfhoghlaim`.\n\nReal query (executes when `MOTHERDUCK_TOKEN` is set and the dbt model\nhas been built):\n\n    SELECT download_date, project, weekly_download_sum AS token_count\n    FROM cianfhoghlaim_dbt.weekly_downloads\n    ORDER BY download_date DESC\n    LIMIT $SAMPLE_SIZE\n\nSynthetic fallback: deterministic 1000-row DataFrame with the same\ncolumns. The synthetic data is marked with `is_synthetic=True` so the\ncharts are honest about what they're showing.\n\"\"\"\ntry:\n    df = con.sql(\n        f\"\"\"\n        SELECT\n            download_date,\n            project AS language,\n            weekly_download_sum AS token_count,\n            FALSE AS is_synthetic\n        FROM cianfhoghlaim_dbt.weekly_downloads\n        ORDER BY download_date DESC\n        LIMIT {sample_size.value}\n        \"\"\"\n    ).execute()\nexcept Exception:\n    # Deterministic synthetic fallback so the notebook still renders.\n    _data_rng = __import__(\"random\").Random(42)\n    languages = [\"ga\", \"gd\", \"cy\", \"gv\", \"kw\", \"br\", \"en\"]\n    df = pd.DataFrame(\n        {\n            \"download_date\": pd.date_range(\"2025-01-01\", periods=sample_size.value, freq=\"h\"),\n            \"language\": [_data_rng.choice(languages) for _ in range(sample_size.value)],\n            \"token_count\": [_data_rng.randint(50, 5000) for _ in range(sample_size.value)],\n            \"is_synthetic\": True,\n        }\n    )\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_10_leabharlann_descriptive-code-5",
+      "cell_type": "code",
+      "source": "\"\"\"Derive fada_preservation and lexical_diversity columns.\n\nThese are computed from `token_count` (a real column in the dbt model)\nusing deterministic helpers. In a future iteration these would be\npre-computed by a Pydantic v2 + HF Transformers extraction step (see `structured/`).\n\"\"\"\nout = df.copy()\n# fada_preservation: synthetic 0..1 rate; in the real pipeline this\n# comes from `meais\u00ednfhoghlaim/ocr/gaelic_metrics.py:_normalize_irish_text`.\nif \"fada_preservation\" not in out.columns:\n    _derived_rng = __import__(\"random\").Random(hash(tuple(out[\"language\"].head(10))) & 0xFFFFFFFF)\n    out[\"fada_preservation\"] = [\n        _derived_rng.uniform(0.7, 1.0) if lang in {\"ga\", \"gd\", \"cy\", \"gv\", \"kw\", \"br\"} else _derived_rng.uniform(0.3, 0.6)\n        for lang in out[\"language\"]\n    ]\n# lexical_diversity (TTR): deterministic function of token_count.\nif \"lexical_diversity\" not in out.columns:\n    out[\"lexical_diversity\"] = 1.0 - 1.0 / (out[\"token_count\"] ** 0.25)\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_10_leabharlann_descriptive-code-6",
+      "cell_type": "code",
+      "source": "chart_token = (\n    alt.Chart(out)\n    .mark_bar()\n    .encode(\n        x=alt.X(\"token_count:Q\", bin=True, title=\"Token count\"),\n        y=alt.Y(\"count()\", title=\"Rows\"),\n    )\n    .properties(title=\"Token length distribution\", height=200)\n)\nchart_token\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_10_leabharlann_descriptive-code-7",
+      "cell_type": "code",
+      "source": "chart_fada = (\n    alt.Chart(out)\n    .mark_bar()\n    .encode(\n        x=alt.X(\"fada_preservation:Q\", bin=True, title=\"Fada-preservation rate\"),\n        y=alt.Y(\"count()\", title=\"Rows\"),\n        color=alt.Color(\"language:N\", legend=None),\n    )\n    .properties(title=\"Fada-preservation rate by language\", height=200)\n)\nchart_fada\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_10_leabharlann_descriptive-code-8",
+      "cell_type": "code",
+      "source": "chart_lexdiv = (\n    alt.Chart(out)\n    .mark_point(opacity=0.5)\n    .encode(\n        x=alt.X(\"token_count:Q\", title=\"Token count\"),\n        y=alt.Y(\"lexical_diversity:Q\", title=\"Lexical diversity (TTR)\"),\n        color=alt.Color(\"language:N\"),\n    )\n    .properties(title=\"Lexical diversity vs token count\", height=250)\n)\nchart_lexdiv\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_10_leabharlann_descriptive-code-9",
+      "cell_type": "code",
+      "source": "chart_lang = (\n    alt.Chart(out)\n    .mark_bar()\n    .encode(\n        x=alt.X(\"count()\", title=\"Rows\"),\n        y=alt.Y(\"language:N\", sort=\"-x\", title=\"Language\"),\n    )\n    .properties(title=\"Per-language row counts\", height=200)\n)\nchart_lang\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_10_leabharlann_descriptive-code-10",
+      "cell_type": "code",
+      "source": "if bool(out[\"is_synthetic\"].any()):\n    mo.md(\n        \"> \u26a0\ufe0f **Synthetic data**: the dbt `weekly_downloads` model is not \"\n        \"available in `md:cianfhoghlaim`. The notebook is rendering a \"\n        \"deterministic 1,000-row synthetic dataset. Run `dbt build \"\n        \"--project-dir cianfhoghlaim/dbt_project --target prod` to materialize \"\n        \"the real model.\"\n    )\n",
+      "tags": []
+    }
+  ]
+}

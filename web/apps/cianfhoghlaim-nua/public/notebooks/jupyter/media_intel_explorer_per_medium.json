@@ -1,0 +1,34 @@
+{
+  "slug": "media_intel_explorer_per_medium",
+  "zone": "A",
+  "source_marimo": "notebooks/media_intel_explorer_per_medium.py",
+  "cell_count": 4,
+  "cells": [
+    {
+      "id": "media_intel_explorer_per_medium-header",
+      "cell_type": "markdown",
+      "source": "# `media_intel_explorer_per_medium` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/media_intel_explorer_per_medium.ipynb)\n\n*Converted from `notebooks/media_intel_explorer_per_medium.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "media_intel_explorer_per_medium-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "media_intel_explorer_per_medium-code-0",
+      "cell_type": "code",
+      "source": "import marimo as mo\nimport pandas as pd\n\nfrom agents.adk.tools.media_library import power_descriptor_targets, summary\nfrom notebooks._shared.subject_notebook_engine import load_anam_media_descriptors\n\nlib_summary = summary()\ntargets = power_descriptor_targets()\nanam_rows = load_anam_media_descriptors()\n",
+      "tags": []
+    },
+    {
+      "id": "media_intel_explorer_per_medium-code-1",
+      "cell_type": "code",
+      "source": "df_targets = pd.DataFrame(targets)\ndf_anam = pd.DataFrame(anam_rows)\nmo.vstack(\n    [\n        mo.md(\n            f\"# Media-Intel Explorer \u2014 Per-Medium Catalogue  \\n\"\n            f\"**First-Class Works:** `{lib_summary['first_class']}` \u00b7 **Retro Homage Tier:** `{lib_summary['artifacts']}` \u00b7 \"\n            f\"**All `shippable=False`:** `{lib_summary['all_description_only']}`\"\n        ),\n        mo.md(\"## 1. Registered `MEDIA_LIBRARY` Routing Table (`MODEL_REGISTRY` Resolved)\"),\n        mo.ui.table(df_targets, page_size=15),\n        mo.md(\"## 2. Extracted `ANAM` Spirit Descriptors (`CRRA 2000` & `S.I. No. 567/2021`)\"),\n        mo.ui.table(df_anam, page_size=15),\n    ]\n)\n",
+      "tags": []
+    }
+  ]
+}

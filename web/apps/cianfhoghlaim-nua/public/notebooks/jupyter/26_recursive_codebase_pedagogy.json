@@ -1,0 +1,40 @@
+{
+  "slug": "26_recursive_codebase_pedagogy",
+  "zone": "A",
+  "source_marimo": "notebooks/26_recursive_codebase_pedagogy.py",
+  "cell_count": 5,
+  "cells": [
+    {
+      "id": "26_recursive_codebase_pedagogy-header",
+      "cell_type": "markdown",
+      "source": "# `26_recursive_codebase_pedagogy` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/26_recursive_codebase_pedagogy.ipynb)\n\n*Converted from `notebooks/26_recursive_codebase_pedagogy.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "26_recursive_codebase_pedagogy-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "26_recursive_codebase_pedagogy-code-0",
+      "cell_type": "code",
+      "source": "import json\nfrom pathlib import Path\n\nimport duckdb\nimport marimo as mo\n\nmo.md(\n    \"\"\"\n    # Recursive Formative Codebase Pedagogy (`cianfhoghlaim.dev_analytics`)\n\n    Self-referential analytics tracking our own **PRIMM**\n    (`PREDICT` \u2192 `INVESTIGATE` \u2192 `MODIFY` \u2192 `RUN` \u2192 `MAKE`), **NCCA 7 Key Competencies**,\n    and **5-Rung Evidence Ladder** across planning, critique, implementation, and CI/GitOps.\n    \"\"\"\n)\n",
+      "tags": []
+    },
+    {
+      "id": "26_recursive_codebase_pedagogy-code-1",
+      "cell_type": "code",
+      "source": "db_path = Path(\"stedding/dev_telemetry/dev_pedagogy_tracker.duckdb\")\nsnap_path = Path(\"web/apps/cianfhoghlaim-nua/public/edge-snapshots/repo-pedagogy.v1.json\")\n\nif db_path.is_file():\n    con = duckdb.connect(str(db_path), read_only=True)\n    outcomes_df = con.execute(\n        \"SELECT directory_scope, primm_stage, evidence_rung, pitfall_observed, corrective_pattern \"\n        \"FROM dev_analytics.formative_learning_outcomes ORDER BY recorded_at DESC\"\n    ).df()\n    con.close()\n    source_label = f\"DuckDB (`{db_path}`)\"\nelif snap_path.is_file():\n    import pandas as pd\n\n    payload = json.loads(snap_path.read_text(encoding=\"utf-8\"))\n    outcomes_df = pd.DataFrame(payload.get(\"outcomes\", []))\n    source_label = f\"Sanitized Snapshot (`{snap_path}`)\"\nelse:\n    import pandas as pd\n\n    outcomes_df = pd.DataFrame()\n    source_label = \"No telemetry yet \u2014 run `mise run sync:pedagogy`\"\n\nmo.md(f\"**Active data source:** {source_label} \u00b7 **Rows:** `{len(outcomes_df)}`\")\n",
+      "tags": []
+    },
+    {
+      "id": "26_recursive_codebase_pedagogy-code-2",
+      "cell_type": "code",
+      "source": "if outcomes_df.empty:\n    view = mo.md(\"_Run `python3 -m dlt_sources.local.dev_pedagogy_source --export-public` to populate._\")\nelse:\n    view = mo.ui.table(outcomes_df)\nview\n",
+      "tags": []
+    }
+  ]
+}

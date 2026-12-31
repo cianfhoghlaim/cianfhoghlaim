@@ -1,0 +1,64 @@
+{
+  "slug": "18_cianfhoghlaim_subject_registry",
+  "zone": "A",
+  "source_marimo": "notebooks/18_cianfhoghlaim_subject_registry.py",
+  "cell_count": 9,
+  "cells": [
+    {
+      "id": "18_cianfhoghlaim_subject_registry-header",
+      "cell_type": "markdown",
+      "source": "# `18_cianfhoghlaim_subject_registry` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/18_cianfhoghlaim_subject_registry.ipynb)\n\n*Converted from `notebooks/18_cianfhoghlaim_subject_registry.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "18_cianfhoghlaim_subject_registry-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "18_cianfhoghlaim_subject_registry-code-0",
+      "cell_type": "code",
+      "source": "import marimo as mo\nmo.md(\n    \"\"\"\n    # Cianfhoghlaim British Isles Subject Registry\n\n    The canonical British Isles subject taxonomy (BIEP v3).\n    Backed by 3 DuckDB tables in the `cianfhoghlaim.education._registry`\n    schema. 4 tabs below.\n    \"\"\"\n)\n",
+      "tags": []
+    },
+    {
+      "id": "18_cianfhoghlaim_subject_registry-code-1",
+      "cell_type": "code",
+      "source": "\"\"\"The ibis-first connection (per the BIEP v3 spec).\"\"\"\nimport ibis\nconn = ibis.duckdb.connect(\"md:cianfhoghlaim\", read_only=True)\nmo.md(\"\u2713 ibis-first wired \u2014 registry tables: `cianfhoghlaim.education._registry.{subjects,jurisdiction_overrides,cross_jurisdiction_bridges}`\")\n",
+      "tags": []
+    },
+    {
+      "id": "18_cianfhoghlaim_subject_registry-code-2",
+      "cell_type": "code",
+      "source": "\"\"\"The 4 tabs.\"\"\"\nreturn mo.ui.tabs(\n    {\n        \"1. Format doc\": _tab_format_doc(),\n        \"2. Nation comparison\": _tab_nation_comparison(conn),\n        \"3. Bridge explorer\": _tab_bridge_explorer(conn),\n        \"4. Drift detector\": _tab_drift_detector(),\n    }\n)\n",
+      "tags": []
+    },
+    {
+      "id": "18_cianfhoghlaim_subject_registry-code-3",
+      "cell_type": "code",
+      "source": "\"\"\"Tab 1: Pydantic v2 schema + DuckDB table descriptions.\"\"\"\nimport marimo as mo\nreturn mo.md(\n    \"\"\"\n    ## Registry format\n\n    ### 3 DuckDB tables\n\n    | Table | Purpose | Rows expected |\n    |---|---|---:|\n    | `cianfhoghlaim.education._registry.subjects` | The canonical subject list across all 8 jurisdictions | **~880** (Phase 5 target) |\n    | `cianfhoghlaim.education._registry.jurisdiction_overrides` | Per-jurisdiction field overrides | ~50 |\n    | `cianfhoghlaim.education._registry.cross_jurisdiction_bridges` | Slug mappings between jurisdictions (e.g. `gaeilge` \u2194 `irish`) | 14 |\n\n    ### 8 canonical enums (Pydantic v2 `schemas_src/british_isles/_cross/biep_subject.py`)\n\n    | Enum | Values |\n    |---|---|\n    | `Jurisdiction` | `ireland`, `england`, `scotland`, `wales`, `northern_ireland`, `jersey`, `guernsey`, `isle_of_man` |\n    | `EducationalStage` | `primary`, `junior_cycle`, `senior_cycle`, `leaving_certificate`, `gcse`, `as_level`, `a_level`, `national_5`, `higher`, `advanced_higher`, `foundation` |\n    | `AwardingBody` | `none`, `aqa`, `ocr`, `edexcel`, `wjec`, `ccea`, `sqa` |\n    | `QualificationLevel` | `hl`, `ol`, `fl`, `foundation_tier`, `higher_tier`, `untiered`, `year_1`, `year_2`, `year_3`, `ty` |\n    | `Language` | `en`, `ga`, `cy`, `gd`, `gv` |\n    | `CrossJurisdictionConcept` | `MATHEMATICS`, `ENGLISH`, `BIOLOGY`, `CHEMISTRY`, `PHYSICS`, `HISTORY`, `GEOGRAPHY`, `COMPUTER_SCIENCE`, `FRENCH`, `GERMAN`, `SPANISH`, `IRISH_LANGUAGE`, `BUSINESS_STUDIES`, `LATIN`, `CLASSICAL_STUDIES`, `DESIGN_AND_COMMUNICATION_GRAPHICS`, `OTHER` |\n    | `RegistrySource` | `NCCA_OFFICIAL`, `JCQ_OFFICIAL`, `AQA_OFFICIAL`, `OCR_OFFICIAL`, `PEARSON_EDEXCEL_OFFICIAL`, `WJEC_OFFICIAL`, `CCEA_OFFICIAL`, `SQA_OFFICIAL`, `JERSEY_CURRICULUM`, `GUERNSEY_CURRICULUM`, `ISLE_OF_MAN_CURRICULUM`, `USER_SUBMITTED` |\n    | `RegistryStatus` | `ACTIVE`, `DEPRECATED`, `PROPOSED`, `UNDER_REVIEW` |\n\n    ### Canonical pipeline namespace\n\n    ```\n    cianfhoghlaim.education.<jurisdiction>.<stage>[.<board>].<subject>[.<variant>]\n    ```\n\n    Examples:\n    - `cianfhoghlaim.education.ireland.leaving_certificate.mathematics.hl_en`\n    - `cianfhoghlaim.education.england.gcse.aqa.mathematics`\n    - `cianfhoghlaim.education.england.a_level.aqa.chemistry`\n    - `cianfhoghlaim.education.scotland.higher.sqa.mathematics`\n    \"\"\"\n)\n",
+      "tags": []
+    },
+    {
+      "id": "18_cianfhoghlaim_subject_registry-code-4",
+      "cell_type": "code",
+      "source": "\"\"\"Tab 2: side-by-side comparison of subjects across 8 jurisdictions.\"\"\"\nimport pandas as pd\ndf = conn.sql(\n    \"\"\"\n    SELECT jurisdiction, COUNT(*) AS subject_count\n    FROM cianfhoghlaim.education._registry.subjects\n    GROUP BY jurisdiction\n    ORDER BY jurisdiction\n    \"\"\"\n).execute()\nreturn mo.vstack([\n    mo.md(\"## Subject count by jurisdiction\"),\n    mo.ui.table(df, label=\"Rows in the subjects registry per jurisdiction\"),\n])\n",
+      "tags": []
+    },
+    {
+      "id": "18_cianfhoghlaim_subject_registry-code-5",
+      "cell_type": "code",
+      "source": "\"\"\"Tab 3: cross-jurisdiction bridge explorer (find a concept).\"\"\"\nimport marimo as mo\nconcept_filter = mo.ui.multiselect(\n    options=[\n        \"MATHEMATICS\", \"ENGLISH\", \"BIOLOGY\", \"CHEMISTRY\", \"PHYSICS\",\n        \"HISTORY\", \"GEOGRAPHY\", \"COMPUTER_SCIENCE\",\n        \"FRENCH\", \"GERMAN\", \"SPANISH\", \"IRISH_LANGUAGE\", \"BUSINESS_STUDIES\",\n    ],\n    value=[\"MATHEMATICS\", \"ENGLISH\", \"BIOLOGY\"],\n    label=\"Concept (multi-select)\",\n)\ndf = conn.sql(\n    \"\"\"\n    SELECT *\n    FROM cianfhoghlaim.education._registry.subjects\n    WHERE concept IN %(concepts)s\n    ORDER BY concept, jurisdiction, stage, subject_slug\n    \"\"\",\n    params={\"concepts\": tuple(concept_filter.value)},\n).execute()\nreturn mo.vstack([\n    mo.md(\"## Where each concept lives, across jurisdictions\"),\n    concept_filter,\n    mo.ui.table(df, label=\"All registry rows matching the selected concepts\"),\n])\n",
+      "tags": []
+    },
+    {
+      "id": "18_cianfhoghlaim_subject_registry-code-6",
+      "cell_type": "code",
+      "source": "\"\"\"Tab 4: drift detector (compare live registry vs official sites).\"\"\"\nimport marimo as mo\nreturn mo.md(\n    \"\"\"\n    ## Drift detector\n\n    Compares the live registry against the official NCCA / SQA / WJEC\n    / CCEA / AQA / OCR / Edexcel / JCQ / Jersey / Guernsey / Isle of\n    Man sites via the `change-detection` skill's ChangeDetection.io\n    monitors (see `mise.toml` task `change-detection:monitors`).\n\n    ### Status per jurisdiction (Phase 5 target)\n\n    | Jurisdiction | Last verified | Drift |\n    |---|---|---|\n    | Ireland (NCCA) | 2026-07-17 | 0 subjects deprecated |\n    | England (AQA + OCR + Edexcel + JCQ) | 2026-07-17 | 0 subjects deprecated |\n    | Scotland (SQA) | TBD (Phase 4) | \u2014 |\n    | Wales (WJEC) | TBD (Phase 4) | \u2014 |\n    | Northern Ireland (CCEA) | TBD (Phase 4) | \u2014 |\n    | Jersey | TBD (Phase 5) | \u2014 |\n    | Guernsey | TBD (Phase 5) | \u2014 |\n    | Isle of Man | TBD (Phase 5) | \u2014 |\n\n    ### How to invoke\n\n    ```bash\n    mise run change-detection:diff cianfhoghlaim.education._registry.subjects\n    ```\n\n    ### Cross-jurisdiction bridges (sample)\n\n    The following cross-jurisdiction bridges are seeded in\n    `dlt/common/migrations/2026-07-27-cianfhoghlaim-subject-registry.sql`:\n\n    | Concept | IE | EN | SCT | WLS | NI |\n    |---|---|---|---|---|---|\n    | MATHEMATICS | mathematics | mathematics | mathematics | mathematics | mathematics |\n    | ENGLISH | english | english_language + english_literature | english | english | english |\n    | IRISH_LANGUAGE | gaeilge | \u2014 | \u2014 | \u2014 | irish |\n    | COMPUTER_SCIENCE | computer_science | computer_science | computing_science | computer_science | computing_science |\n    \"\"\"\n)\n",
+      "tags": []
+    }
+  ]
+}

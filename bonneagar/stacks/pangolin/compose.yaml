@@ -186,11 +186,13 @@ services:
     environment:
       TINYAUTH_SERVER_PORT: "10000"
       TINYAUTH_SERVER_ADDRESS: "0.0.0.0"
+      TINYAUTH_SERVER_TRUSTEDPROXIES: "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,127.0.0.1/32"
       TINYAUTH_APPURL: https://tinyauth.cianfhoghlaim.ie
       TINYAUTH_AUTH_SECURECOOKIE: "true"
       TINYAUTH_AUTH_SESSIONEXPIRY: "86400"
       TINYAUTH_LOG_LEVEL: info
       TINYAUTH_ANALYTICS_ENABLED: "false"
+      TINYAUTH_OAUTH_AUTOREDIRECT: pocketid
       TINYAUTH_OAUTH_PROVIDERS_POCKETID_CLIENTID: ${POCKETID_CLIENT_ID}
       TINYAUTH_OAUTH_PROVIDERS_POCKETID_CLIENTSECRET: ${POCKETID_CLIENT_SECRET}
       TINYAUTH_OAUTH_PROVIDERS_POCKETID_AUTHURL: https://auth.cianfhoghlaim.ie/authorize
@@ -207,6 +209,38 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
+    networks:
+      - pangolin
+
+  # ---------------------------------------------------------------------------
+  # POCKETID OAUTH2 BRIDGE — Translates Infisical CE GitLab OAuth -> Pocket ID
+  # ---------------------------------------------------------------------------
+  pocketid-oauth-bridge:
+    image: node:22-alpine
+    container_name: pocketid-oauth-bridge
+    restart: unless-stopped
+    user: "65532:65532"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    depends_on:
+      pocket-id:
+        condition: service_healthy
+    command: ["node", "/app/pocketid-oauth-bridge.mjs"]
+    environment:
+      PORT: "1412"
+      POCKETID_PUBLIC_URL: https://auth.cianfhoghlaim.ie
+      POCKETID_INTERNAL_URL: http://pocket-id:1411
+    volumes:
+      - ./pocketid-oauth-bridge.mjs:/app/pocketid-oauth-bridge.mjs:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:1412/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
     networks:
       - pangolin
 

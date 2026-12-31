@@ -1,0 +1,51 @@
+name: jupyter
+
+services:
+  jupyter-server:
+    image: ${JUPYTER_IMAGE:-ghcr.io/cianfhoghlaim/jupyter-lab:4.4-py313}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: jupyter-server
+    restart: unless-stopped
+    user: "65532:65532"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    ports:
+      - "127.0.0.1:${JUPYTER_PORT:-8889}:8889"
+    environment:
+      JUPYTER_PORT: "8889"
+      JUPYTER_TOKEN: ${JUPYTER_TOKEN:-}
+      CONVEX_SITE_URL: ${CONVEX_SITE_URL:-https://convex-site.cianfhoghlaim.ie}
+      CONVEX_INGEST_SECRET: ${CONVEX_INGEST_SECRET:-}
+      ADK_WEB_URL: ${ADK_WEB_URL:-http://adk-web:8020}
+    command:
+      - jupyter
+      - lab
+      - --ip=0.0.0.0
+      - --port=8889
+      - --no-browser
+      - --ServerApp.allow_remote_access=True
+      - --ServerApp.trust_xheaders=True
+      - --ServerApp.root_dir=/workspace/notebooks
+      - --ServerApp.token=${JUPYTER_TOKEN:-}
+    volumes:
+      - ../../../notebooks:/workspace/notebooks:rw
+      - jupyter_data:/home/jupyter/.local/share/jupyter
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8889/api/status', timeout=4)\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    networks:
+      - jupyter_net
+
+volumes:
+  jupyter_data:
+
+networks:
+  jupyter_net:
+    driver: bridge

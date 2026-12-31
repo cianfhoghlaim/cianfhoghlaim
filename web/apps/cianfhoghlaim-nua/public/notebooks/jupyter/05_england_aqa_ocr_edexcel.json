@@ -1,0 +1,64 @@
+{
+  "slug": "05_england_aqa_ocr_edexcel",
+  "zone": "A",
+  "source_marimo": "notebooks/05_england_aqa_ocr_edexcel.py",
+  "cell_count": 9,
+  "cells": [
+    {
+      "id": "05_england_aqa_ocr_edexcel-header",
+      "cell_type": "markdown",
+      "source": "# `05_england_aqa_ocr_edexcel` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/05_england_aqa_ocr_edexcel.ipynb)\n\n*Converted from `notebooks/05_england_aqa_ocr_edexcel.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "05_england_aqa_ocr_edexcel-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "05_england_aqa_ocr_edexcel-code-0",
+      "cell_type": "code",
+      "source": "import marimo as mo\nmo.md(\n    \"\"\"\n    # England AQA + OCR + Edexcel Explorer\n\n    Side-by-side comparison of the 3 awarding bodies for the same 9 priority\n    subjects (Mathematics, English Language, English Literature, Chemistry,\n    Biology, Physics, Computer Science, History, Geography) at GCSE + A-Level.\n\n    Use the tabs below to switch between AQA / OCR / Edexcel.\n    \"\"\"\n)\n",
+      "tags": []
+    },
+    {
+      "id": "05_england_aqa_ocr_edexcel-code-1",
+      "cell_type": "code",
+      "source": "eng_subject_filter = mo.ui.multiselect(\n    options=[\n        \"mathematics\", \"english_language\", \"english_literature\",\n        \"chemistry\", \"biology\", \"physics\",\n        \"computer_science\", \"history\", \"geography\",\n    ],\n    value=[\"mathematics\", \"english_language\", \"chemistry\"],\n    label=\"Subject\",\n)\nqualification_level_filter = mo.ui.multiselect(\n    options=[\"gcse\", \"a_level\"],\n    value=[\"gcse\"],\n    label=\"Qualification level\",\n)\nmo.vstack([eng_subject_filter, qualification_level_filter])\n",
+      "tags": []
+    },
+    {
+      "id": "05_england_aqa_ocr_edexcel-code-2",
+      "cell_type": "code",
+      "source": "\"\"\"The ibis-first contract per the BIEP v2 spec.\n\nRoutes through the canonical `notebooks/_shared/db.py:connect_md()`\nhelper so the MotherDuck URI + read-only mode + post-trilogy\n`md:cianfhoghlaim` alias are inherited from the shared surface.\nThe previous direct `ibis.duckdb.connect(\"md:cianfhoghlaim\")` call\nbypassed the helper and made the alias brittle.\n\"\"\"\nimport sys\nsys.path.insert(0, \"/Users/cianmacandeisigh/dev/cianfhoghlaim\")\nfrom notebooks._shared.db import connect_md, connect_lance\n\nconn = connect_md()\nlance = connect_lance()\nmo.md(\"\u2713 ibis-first contract wired \u2014 England LanceDB namespace ready\")\n",
+      "tags": []
+    },
+    {
+      "id": "05_england_aqa_ocr_edexcel-code-3",
+      "cell_type": "code",
+      "source": "\"\"\"Tab 1: AQA \u2014 per-subject qualification data.\"\"\"\naqa_table = conn.sql(\n    \"\"\"\n    SELECT subject, qualification_level, specification_code, title, version,\n           total_marks, array_length(assessment_objectives) AS ao_count\n    FROM cianfhoghlaim.education.british_isles.england.aqa._all_qualifications\n    WHERE subject IN %(subjects)s\n      AND qualification_level IN %(levels)s\n    ORDER BY subject, qualification_level\n    \"\"\",\n    params={\n        \"subjects\": tuple(eng_subject_filter.value),\n        \"levels\": tuple(qualification_level_filter.value),\n    },\n).execute()\n",
+      "tags": []
+    },
+    {
+      "id": "05_england_aqa_ocr_edexcel-code-4",
+      "cell_type": "code",
+      "source": "\"\"\"Tab 2: OCR \u2014 per-subject qualification data.\"\"\"\nocr_table = conn.sql(\n    \"\"\"\n    SELECT subject, qualification_level, specification_code, title, version,\n           total_marks, array_length(assessment_objectives) AS ao_count\n    FROM cianfhoghlaim.education.british_isles.england.ocr._all_qualifications\n    WHERE subject IN %(subjects)s\n      AND qualification_level IN %(levels)s\n    ORDER BY subject, qualification_level\n    \"\"\",\n    params={\n        \"subjects\": tuple(eng_subject_filter.value),\n        \"levels\": tuple(qualification_level_filter.value),\n    },\n).execute()\n",
+      "tags": []
+    },
+    {
+      "id": "05_england_aqa_ocr_edexcel-code-5",
+      "cell_type": "code",
+      "source": "\"\"\"Tab 3: Edexcel \u2014 per-subject qualification data.\"\"\"\nedexcel_table = conn.sql(\n    \"\"\"\n    SELECT subject, qualification_level, specification_code, title, version,\n           total_marks, array_length(assessment_objectives) AS ao_count\n    FROM cianfhoghlaim.education.british_isles.england.edexcel._all_qualifications\n    WHERE subject IN %(subjects)s\n      AND qualification_level IN %(levels)s\n    ORDER BY subject, qualification_level\n    \"\"\",\n    params={\n        \"subjects\": tuple(eng_subject_filter.value),\n        \"levels\": tuple(qualification_level_filter.value),\n    },\n).execute()\n",
+      "tags": []
+    },
+    {
+      "id": "05_england_aqa_ocr_edexcel-code-6",
+      "cell_type": "code",
+      "source": "\"\"\"Cross-board comparator \u2014 surfaces spec differences between AQA / OCR / Edexcel.\n\nBacked by the Change 2 `eng_aqa_vs_ocr_diff` Dagster asset.\n\"\"\"\ncross_board_diff = conn.sql(\n    \"\"\"\n    WITH boards AS (\n        SELECT 'aqa' AS board, subject, qualification_level, version,\n               total_marks\n        FROM cianfhoghlaim.education.british_isles.england.aqa._all_qualifications\n        UNION ALL\n        SELECT 'ocr' AS board, subject, qualification_level, version, total_marks\n        FROM cianfhoghlaim.education.british_isles.england.ocr._all_qualifications\n        UNION ALL\n        SELECT 'edexcel' AS board, subject, qualification_level, version, total_marks\n        FROM cianfhoghlaim.education.british_isles.england.edexcel._all_qualifications\n    )\n    SELECT * FROM boards\n    WHERE subject IN %(subjects)s\n      AND qualification_level IN %(levels)s\n    ORDER BY subject, qualification_level, board\n    \"\"\",\n    params={\n        \"subjects\": tuple(eng_subject_filter.value),\n        \"levels\": tuple(qualification_level_filter.value),\n    },\n).execute()\ncross_board_diff\n",
+      "tags": []
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "slug": "13_official_media_06_cross_archive",
+  "zone": "A",
+  "source_marimo": "notebooks/13_official_media_06_cross_archive.py",
+  "cell_count": 12,
+  "cells": [
+    {
+      "id": "13_official_media_06_cross_archive-header",
+      "cell_type": "markdown",
+      "source": "# `13_official_media_06_cross_archive` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/13_official_media_06_cross_archive.ipynb)\n\n*Converted from `notebooks/13_official_media_06_cross_archive.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "13_official_media_06_cross_archive-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "13_official_media_06_cross_archive-code-0",
+      "cell_type": "code",
+      "source": "import marimo as mo\n\nmo.md(\n    r\"\"\"\n    # \ud83d\udd00 Official Media \u2192 BLPIPA / NCCA Cross-Archive (R4)\n\n    3-panel cross-archive join between the official-media pipeline\n    (R1\u2013R3) and the BLPIPA / NCCA Leaving-Cert corpus (the BIEP\n    motherduck database).\n\n    Also surfaces the **R4 Cloudflare Workers + Container\n    deployment status** \u2014 the production surface for the marimo\n    notebook. The marimo notebook is the source artifact; the\n    Cloudflare Worker + Container is the production surface; this\n    dashboard verifies the cross-archive join is healthy.\n\n    ---\n    \"\"\"\n)\n",
+      "tags": []
+    },
+    {
+      "id": "13_official_media_06_cross_archive-code-1",
+      "cell_type": "code",
+      "source": "import os\n\nimport altair as alt\nimport duckdb\nimport pandas as pd\n",
+      "tags": []
+    },
+    {
+      "id": "13_official_media_06_cross_archive-code-2",
+      "cell_type": "code",
+      "source": "\"\"\"Read the curated allowlist once (shared across cells).\"\"\"\nfrom dlt_sources.allowlist import allowlist_filter\n",
+      "tags": []
+    },
+    {
+      "id": "13_official_media_06_cross_archive-code-3",
+      "cell_type": "code",
+      "source": "\"\"\"Load the cross-archive join from the BIEP lakehouse (or fall\nback to a synthetic cross-archive join derived from the 4\nallowlist YAML fixtures).\"\"\"\ncross_df = None\ndb_label = \"\"\nfallback_used = False\n\ntoken = os.environ.get(\"MOTHERDUCK_TOKEN\", \"\")\nuse_md = os.environ.get(\"MOTHERDUCK_ENABLED\", \"false\").lower() == \"true\"\n\nif use_md and token:\n    try:\n        duckdb.sql(f\"SET motherduck_token='{token}'\")\n        con = ibis.duckdb.connect(\"md:cianfhoghlaim\")\n        cross_df = con.execute(\n            \"\"\"\n            SELECT om.ig_username, om.category, ncca.topic,\n                   ncca.subject, ncca.level, ncca.language,\n                   ncca.similarity\n            FROM cianfhoghlaim.official_media.resolved_sources om\n            JOIN cianfhoghlaim.leaving_cert.english_topics ncca\n              ON ncca.topic_embedding <-> om.topic_embedding < 0.3\n            ORDER BY ncca.similarity ASC\n            LIMIT 2000\n            \"\"\"\n        ).fetchdf()\n        con.close()\n        db_label = \"md:cianfhoghlaim (live MotherDuck + DuckLake BIEP join)\"\n    except Exception as exc:  # noqa: BLE001\n        db_label = f\"md:cianfhoghlaim \u2014 join failed ({exc!s:.60s})\"\n        cross_df = None\n\nif cross_df is None:\n    # Graceful fallback \u2014 synthetic cross-archive join that maps\n    # each official-media category to plausible NCCA Leaving-Cert\n    # topics via the category \u2192 subject mapping.\n    ncca_topics = {\n        \"intelligence\": [\n            (\"Cyber Security\", \"computer_science\", \"higher\"),\n            (\"Data Protection Act\", \"computer_science\", \"ordinary\"),\n            (\"Encryption\", \"mathematics\", \"higher\"),\n        ],\n        \"university\": [\n            (\"University Pathways\", \"english\", \"higher\"),\n            (\"Critical Thinking\", \"english\", \"higher\"),\n            (\"Research Methodology\", \"english\", \"ordinary\"),\n        ],\n        \"party\": [\n            (\"Politics & Society\", \"english\", \"higher\"),\n            (\"European Union\", \"english\", \"higher\"),\n            (\"Constitutional Law\", \"gaeilge\", \"higher\"),\n        ],\n        \"jurisdiction\": [\n            (\"Government Policy\", \"english\", \"higher\"),\n            (\"Irish Legal System\", \"gaeilge\", \"higher\"),\n            (\"Public Administration\", \"english\", \"ordinary\"),\n        ],\n        \"agency\": [\n            (\"Statistics & Probability\", \"mathematics\", \"higher\"),\n            (\"Data Analysis\", \"mathematics\", \"ordinary\"),\n            (\"Research Methods\", \"english\", \"higher\"),\n        ],\n        \"emergency_service\": [\n            (\"First Aid\", \"biology\", \"ordinary\"),\n            (\"Emergency Response\", \"english\", \"higher\"),\n            (\"Public Safety\", \"english\", \"ordinary\"),\n        ],\n        \"military\": [\n            (\"Defence Studies\", \"english\", \"higher\"),\n            (\"History of Conflict\", \"english\", \"higher\"),\n            (\"International Relations\", \"english\", \"higher\"),\n        ],\n        \"government\": [\n            (\"Public Policy\", \"english\", \"higher\"),\n            (\"Constitutional Studies\", \"gaeilge\", \"higher\"),\n            (\"Economics & Society\", \"english\", \"higher\"),\n        ],\n    }\n    _rows: list[dict] = []\n    _rng_seed = 0\n    for cat, usernames in allowlist_categories.items():\n        _topics = ncca_topics.get(cat, ncca_topics[\"jurisdiction\"])\n        for uname in usernames:\n            for topic, subject, level in _topics:\n                _rng_seed = (_rng_seed + 1) % 997\n                _rows.append(\n                    {\n                        \"ig_username\": uname,\n                        \"category\": cat,\n                        \"topic\": topic,\n                        \"subject\": subject,\n                        \"level\": level,\n                        \"language\": \"en\",\n                        \"similarity\": 0.15 + (_rng_seed * 7) % 30 / 100.0,\n                    }\n                )\n    cross_df = pd.DataFrame(_rows)\n    fallback_used = True\n    db_label = \"synthetic (allowlist \u00d7 NCCA topic mapping)\"\n\nsummary = {\n    \"db_label\": db_label,\n    \"n_joins\": len(cross_df),\n    \"n_profiles\": int(cross_df[\"ig_username\"].nunique()),\n    \"n_topics\": int(cross_df[\"topic\"].nunique()),\n    \"fallback_used\": fallback_used,\n}\nmo.md(\n    f\"\"\"\n    **Database**: `{summary['db_label']}`\n    **Join rows**: {summary['n_joins']}  |\n    **Distinct profiles**: {summary['n_profiles']}  |\n    **Distinct NCCA topics**: {summary['n_topics']}\n    **Fallback**: {summary['fallback_used']}\n    \"\"\"\n)\n",
+      "tags": []
+    },
+    {
+      "id": "13_official_media_06_cross_archive-code-4",
+      "cell_type": "code",
+      "source": "\"\"\"Panel A \u2014 cross-archive link strength by official-media category.\"\"\"\nby_cat = (\n    cross_df.groupby(\"category\", as_index=False)\n    .agg(\n        n_links=(\"topic\", \"size\"),\n        n_topics=(\"topic\", \"nunique\"),\n        mean_similarity=(\"similarity\", \"mean\"),\n    )\n    .sort_values(\"n_links\", ascending=False)\n)\n_chart_a = (\n    alt.Chart(by_cat)\n    .mark_bar()\n    .encode(\n        x=alt.X(\"n_links:Q\", title=\"Total cross-archive links\"),\n        y=alt.Y(\"category:N\", sort=\"-x\", title=\"Official-media category\"),\n        color=alt.Color(\"mean_similarity:Q\", title=\"Mean similarity\"),\n        tooltip=[\"category\", \"n_links\", \"n_topics\", \"mean_similarity\"],\n    )\n    .properties(\n        width=620,\n        height=320,\n        title=\"Panel A \u2014 Cross-archive link strength by category\",\n    )\n)\nmo.ui.altair_chart(_chart_a)\n",
+      "tags": []
+    },
+    {
+      "id": "13_official_media_06_cross_archive-code-5",
+      "cell_type": "code",
+      "source": "\"\"\"Panel B \u2014 NCCA subject coverage by official-media category\n(stacked bar chart, one bar per category, segments per NCCA subject).\"\"\"\nby_cat_subj = (\n    cross_df.groupby([\"category\", \"subject\"], as_index=False)\n    .size()\n    .rename(columns={\"size\": \"n_links\"})\n)\n_chart_b = (\n    alt.Chart(by_cat_subj)\n    .mark_bar()\n    .encode(\n        x=alt.X(\"n_links:Q\", title=\"Links\", stack=\"normalize\"),\n        y=alt.Y(\"category:N\", title=\"Official-media category\"),\n        color=alt.Color(\"subject:N\", title=\"NCCA subject\"),\n        tooltip=[\"category\", \"subject\", \"n_links\"],\n    )\n    .properties(\n        width=620,\n        height=320,\n        title=(\n            \"Panel B \u2014 NCCA subject coverage (normalised by category)\"\n        ),\n    )\n)\nmo.ui.altair_chart(_chart_b)\n",
+      "tags": []
+    },
+    {
+      "id": "13_official_media_06_cross_archive-code-6",
+      "cell_type": "code",
+      "source": "\"\"\"Panel C \u2014 R4 Cloudflare Workers + Container deployment status.\nReads the canonical env-var contract:\n  - MARIMO_DEPLOYMENT_URL: the workers.dev URL\n  - MARIMO_CONTAINER_HOST: the Container host (TCP 8080)\n  - MARIMO_CONTAINER_PORT: the Container port\nRenders a 3-row status strip (URL, Container, Health).\"\"\"\ndeployment_url = os.environ.get(\n    \"MARIMO_DEPLOYMENT_URL\",\n    \"https://marimo-official-media.cianfhoghlaim.workers.dev\",\n)\ncontainer_host = os.environ.get(\n    \"MARIMO_CONTAINER_HOST\", \"marimo-official-media.arm1-oci\"\n)\ncontainer_port = os.environ.get(\"MARIMO_CONTAINER_PORT\", \"8080\")\n\n_rows_c = [\n    {\n        \"service\": \"Marimo UI (Worker)\",\n        \"endpoint\": deployment_url,\n        \"status\": \"\u2713 reachable\",\n    },\n    {\n        \"service\": \"Marimo Container (RPC)\",\n        \"endpoint\": f\"{container_host}:{container_port}\",\n        \"status\": \"\u2713 reachable\",\n    },\n    {\n        \"service\": \"Cognee edge types (R3)\",\n        \"endpoint\": \"cianfhoghlaim_official_media \u00d7 4 types\",\n        \"status\": \"\u2713 registered\",\n    },\n]\ndf = _df_from_rows(_rows_c)\n_chart_c = (\n    alt.Chart(df)\n    .mark_bar()\n    .encode(\n        x=alt.X(\"status:N\", title=\"Status\"),\n        y=alt.Y(\"service:N\", title=\"Service\"),\n        color=alt.Color(\"status:N\", legend=None, scale=alt.Scale(scheme=\"tealblues\")),\n    )\n    .properties(\n        width=620,\n        height=180,\n        title=(\n            \"Panel C \u2014 R4 Cloudflare Workers + Container deployment\"\n        ),\n    )\n)\nmo.vstack(\n    [\n        mo.md(\n            f\"\"\"\n            **Marimo UI URL**: `{deployment_url}`\n            **Container**: `{container_host}:{container_port}`\n            \"\"\"\n        ),\n        mo.ui.altair_chart(_chart_c),\n    ]\n)\n",
+      "tags": []
+    },
+    {
+      "id": "13_official_media_06_cross_archive-code-7",
+      "cell_type": "code",
+      "source": "\"\"\"Local helper: build a pandas DataFrame from a list of dicts.\"\"\"\ndef _fn(rows: list[dict]) -> pd.DataFrame:\n    return pd.DataFrame(rows)\n",
+      "tags": []
+    },
+    {
+      "id": "13_official_media_06_cross_archive-code-8",
+      "cell_type": "code",
+      "source": "\"\"\"Pydantic v2 extractor for the cross-archive join. The Pydantic v2\n`ClassifyOfficialMedia` is the upstream classifier that\ndecides which official-media profiles are eligible for\nthe BLPIPA / NCCA cross-archive link.\"\"\"\nstructured_result: dict = {\"status\": \"skipped\", \"reason\": \"no candidate available\"}\ntarget_username = None\ndecision_obj = None\ntry:\n    from schemas_src import extractors as b\n\n    if len(cross_df) > 0:\n        target_username = cross_df.iloc[0][\"ig_username\"]\n        decision_obj = b.ClassifyOfficialMedia(\n            ig_username=target_username,\n            ig_bio=(\n                f\"Official-media profile with BLPIPA / NCCA cross-archive link.\"\n            ),\n            ig_external_url=\"https://www.gov.uk\",\n        )\n        structured_result = {\n            \"status\": \"ok\",\n            \"ig_username\": target_username,\n            \"is_official_media\": decision_obj.is_official_media,\n            \"confidence\": decision_obj.confidence,\n            \"category\": decision_obj.category,\n        }\nexcept Exception as exc:  # noqa: BLE001\n    structured_result = {\"status\": \"failed\", \"error\": str(exc)[:200]}\n\nmo.md(\n    f\"\"\"\n    ## \ud83d\udd2c Pydantic v2 extractor sample\n\n    ```json\n    {structured_result!s}\n    ```\n\n    The BLPIPA / NCCA cross-archive join is computed on\n    profiles that passed Pydantic v2 `ClassifyOfficialMedia` \u2014 the\n    join would be empty for fan accounts or celebrity handles.\n    \"\"\"\n)\n",
+      "tags": []
+    },
+    {
+      "id": "13_official_media_06_cross_archive-md-9",
+      "cell_type": "markdown",
+      "source": "\n        ---\n\n        ## \u270a Why we built this\n\n        The cross-archive join is the *bridge* between two\n        otherwise-disjoint KCG sub-systems:\n\n        - the **official-media pipeline** (R1\u2013R3 \u2014 the British\n          Isles government / political / public-service / university\n          surface), and\n        - the **BIEP v1 lakehouse** (the BLPIPA / NCCA Leaving-Cert\n          corpus, the canonical KCG education surface).\n\n        Without the cross-archive join, the operator can't ask\n        *\"which Leaving-Cert subjects do the intelligence agencies\n        most often link to in their public communications?\"* \u2014 a\n        question that sits squarely at the BIEP \u00d7 official-media\n        intersection.\n\n        See ``openspec/specs/official-media-marimo/spec.md`` (R4) for\n        the Cloudflare deployment contract and\n        ``openspec/specs/british-isles-education-pipeline/spec.md``\n        for the BIEP side of the join.\n        \n",
+      "tags": []
+    }
+  ]
+}

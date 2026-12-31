@@ -31,10 +31,11 @@ file_paths = [
   "bonneagar/stacks/pocket-id/blueprint.yaml",
 ]
 
-[stack.config.environment]
-POCKETID_ENCRYPTION_KEY = "${POCKETID_ENCRYPTION_KEY}"
-POCKETID_URL = "https://auth.cianfhoghlaim.ie"
-APP_URL = "https://auth.cianfhoghlaim.ie"
+environment = """
+POCKETID_ENCRYPTION_KEY = ${POCKETID_ENCRYPTION_KEY}
+POCKETID_URL = https://auth.cianfhoghlaim.ie
+APP_URL = https://auth.cianfhoghlaim.ie
+"""
 
 # Stack stats: limit CPU + memory to prevent runaway
 [stack.stats]

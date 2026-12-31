@@ -1,0 +1,88 @@
+{
+  "slug": "24_lakehouse_memory_doctor",
+  "zone": "A",
+  "source_marimo": "notebooks/24_lakehouse_memory_doctor.py",
+  "cell_count": 13,
+  "cells": [
+    {
+      "id": "24_lakehouse_memory_doctor-header",
+      "cell_type": "markdown",
+      "source": "# `24_lakehouse_memory_doctor` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/24_lakehouse_memory_doctor.ipynb)\n\n*Converted from `notebooks/24_lakehouse_memory_doctor.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "24_lakehouse_memory_doctor-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "24_lakehouse_memory_doctor-code-0",
+      "cell_type": "code",
+      "source": "import marimo as mo\nimport pandas as pd\n",
+      "tags": []
+    },
+    {
+      "id": "24_lakehouse_memory_doctor-md-1",
+      "cell_type": "markdown",
+      "source": "\n        # 24 \u2014 Lakehouse Memory Doctor\n\n        **5-backend health** for the Cianfhoghlaim agent-memory cluster.\n        Implements the 2 ADDED Requirements of the\n        ``2026-08-15-lakehouse-memory-stack-deep-integration-v1`` openspec\n        change:\n\n        - **R1 \u2014 Uniform secrets contract**: every\n          `infisical://dev-baile/<svc>/<key>` URI matches the canonical form;\n          zero legacy Jinja residuals across the 5 memory-backend stacks\n          (cognee + graphiti + lancedb + falkordb + memgraph).\n        - **R2 \u2014 Marimo doctor surface**: this notebook surfaces per-backend\n          container status, endpoint ping latency, and a federated search\n          demo via the `MemoryLayer` Protocol from `agents/memory_layer.py`.\n\n        > **Offline fallback**: when the 5 backends are not reachable from\n        > the current environment (e.g. from a marimo WASM export or a\n        > laptop without the bunchloch VPN), the cells below render an\n        > \"All endpoints unreachable \u2014 showing reference snapshot\" view\n        > with the expected canonical URIs + the canonical probe URLs.\n        \n",
+      "tags": []
+    },
+    {
+      "id": "24_lakehouse_memory_doctor-code-2",
+      "cell_type": "code",
+      "source": "endpoints = {\n    \"cognee\": {\n        \"container\": os.environ.get(\"COGNEE_CONTAINER\", \"cognee\"),\n        \"url\": os.environ.get(\"COGNEE_URL\", \"http://cognee:8000/health\"),\n        \"purpose\": \"Structured knowledge graph (entities + relationships)\",\n        \"spec\": \"cognee SKILL.md (1.2.2)\",\n    },\n    \"graphiti\": {\n        \"container\": os.environ.get(\"GRAPHITI_CONTAINER\", \"graphiti\"),\n        \"url\": os.environ.get(\n            \"GRAPHITI_URL\", \"http://graphiti:8000/healthcheck\"\n        ),\n        \"purpose\": \"Temporal knowledge graph (bi-temporal episodes)\",\n        \"spec\": \"graphiti SKILL.md (0.29.2)\",\n    },\n    \"lancedb\": {\n        \"container\": os.environ.get(\n            \"LANCEDB_CONTAINER\", \"lakehouse-lance-namespace\"\n        ),\n        \"url\": os.environ.get(\n            \"LANCEDB_URL\", \"http://lakehouse-lance-namespace:8182/v1/info\"\n        ),\n        \"purpose\": \"Vector RAG (HNSW, Lance Format v2.2, Namespace 0.9)\",\n        \"spec\": \"lancedb SKILL.md\",\n    },\n    \"falkordb\": {\n        \"container\": os.environ.get(\"FALKORDB_CONTAINER\", \"falkordb\"),\n        \"url\": os.environ.get(\"FALKORDB_URL\", \"redis://falkordb:6379\"),\n        \"purpose\": \"Vector + graph hybrid (vector.so loadmodule)\",\n        \"spec\": \"falkordb SKILL.md (v4.18.11)\",\n    },\n    \"memgraph\": {\n        \"container\": os.environ.get(\"MEMGRAPH_CONTAINER\", \"memgraph\"),\n        \"url\": os.environ.get(\"MEMGRAPH_URL\", \"http://memgraph:7687\"),\n        \"purpose\": \"Production graph (Cypher + MAGE algorithms)\",\n        \"spec\": \"memgraph SKILL.md (3.6.0)\",\n    },\n}\n",
+      "tags": []
+    },
+    {
+      "id": "24_lakehouse_memory_doctor-code-3",
+      "cell_type": "code",
+      "source": "\"\"\"Probe each backend via TCP connect + HTTP HEAD. Returns a\nper-backend status dict. No external deps beyond stdlib so the\nnotebook is WASM-portable.\"\"\"\n\ndef probe_endpoint(url: str, timeout: float = 2.0) -> dict:\n    \"\"\"Return {status, latency_ms, error}.\"\"\"\n    started = datetime.now(timezone.utc)\n    try:\n        if url.startswith(\"redis://\"):\n            # redis URL \u2014 TCP probe only\n            host_port = url.replace(\"redis://\", \"\").split(\"/\", 1)[0]\n            host, port = host_port.split(\":\")\n            with socket.create_connection(\n                (host, int(port)), timeout=timeout\n            ):\n                pass\n        else:\n            req = Request(url, method=\"GET\")\n            with urlopen(req, timeout=timeout):\n                pass\n        elapsed_ms = (\n            datetime.now(timezone.utc) - started\n        ).total_seconds() * 1000\n        return {\n            \"status\": \"healthy\",\n            \"latency_ms\": round(elapsed_ms, 1),\n            \"error\": None,\n        }\n    except (URLError, OSError, socket.timeout, ConnectionRefusedError) as e:\n        elapsed_ms = (\n            datetime.now(timezone.utc) - started\n        ).total_seconds() * 1000\n        return {\n            \"status\": \"not_reachable\",\n            \"latency_ms\": round(elapsed_ms, 1),\n            \"error\": type(e).__name__,\n        }\n\nresults = {}\nfor name, cfg in endpoints.items():\n    results[name] = {**cfg, \"probe\": probe_endpoint(cfg[\"url\"])}\n",
+      "tags": []
+    },
+    {
+      "id": "24_lakehouse_memory_doctor-code-4",
+      "cell_type": "code",
+      "source": "\"\"\"Render the 5-column health grid.\"\"\"\nrows = []\nfor name, data in results.items():\n    rows.append(\n        {\n            \"Backend\": name,\n            \"Container\": data[\"container\"],\n            \"URL\": data[\"url\"],\n            \"Status\": data[\"probe\"][\"status\"],\n            \"Latency (ms)\": data[\"probe\"][\"latency_ms\"],\n            \"Error\": data[\"probe\"][\"error\"] or \"\u2014\",\n            \"Purpose\": data[\"purpose\"],\n        }\n    )\ndf = pd.DataFrame(rows)\nhealthy_count = sum(1 for r in rows if r[\"Status\"] == \"healthy\")\n\nmo.vstack(\n    [\n        mo.md(\n            f\"## 5-Backend Health: **{healthy_count}/5 healthy**\"\n        ),\n        mo.ui.table(df, selection=None),\n    ]\n)\n",
+      "tags": []
+    },
+    {
+      "id": "24_lakehouse_memory_doctor-code-5",
+      "cell_type": "code",
+      "source": "\"\"\"Render a per-backend card with the canonical URI + spec reference.\"\"\"\ncards = []\nfor name, data in results.items():\n    status_emoji = \"\u2705\" if data[\"probe\"][\"status\"] == \"healthy\" else \"\u274c\"\n    cards.append(\n        mo.md(\n            f\"\"\"### {status_emoji} {name}\n\n            - **Status**: `{data[\"probe\"][\"status\"]}`\n            - **Latency**: {data[\"probe\"][\"latency_ms\"]} ms\n            - **Endpoint**: `{data[\"url\"]}`\n            - **Purpose**: {data[\"purpose\"]}\n            - **Spec**: {data[\"spec\"]}\n\n            \"\"\"\n        )\n    )\nmo.vstack(cards)\n",
+      "tags": []
+    },
+    {
+      "id": "24_lakehouse_memory_doctor-code-6",
+      "cell_type": "code",
+      "source": "\"\"\"The R1 secrets contract \u2014 show the canonical URI form for each backend.\"\"\"\nmo.md(\n    r\"\"\"\n    ## R1 \u2014 Secrets Contract (canonical URI form)\n\n    Every secret consumed by the 5 memory backends MUST match the\n    canonical `infisical://dev-baile/<svc>/<key>` URI form. The\n    `bun run validate-stacks --strict --check-grammar` gate enforces\n    this and reports zero MIXED stacks post-Phase B.\n\n    | Stack | Example URI | Source file |\n    |:--|:--|:--|\n    | cognee | `COGNEE_GALILEO_API_KEY=infisical://dev-baile/cognee/galileo_api_key` | `bonneagar/stacks/cognee/secrets.env` |\n    | graphiti | `GRAPHITI_OPENAI_BASE_URL=infisical://dev-baile/graphiti/openai_base_url` | `bonneagar/stacks/graphiti/secrets.env` |\n    | lancedb | `LANCEDB_NAMESPACE_TOKEN=infisical://dev-baile/lancedb/namespace_token` | `bonneagar/stacks/lancedb/secrets.env` |\n    | falkordb | `VECTOR_MODULE_URL=infisical://dev-baile/falkordb/vector_module_url` | `bonneagar/stacks/falkordb/secrets.env` |\n    | memgraph | `MEMGRAPH_LICENSE_FILE_PATH=infisical://dev-baile/memgraph/license_file_path` | `bonneagar/stacks/memgraph/secrets.env` |\n    \"\"\"\n)\n",
+      "tags": []
+    },
+    {
+      "id": "24_lakehouse_memory_doctor-code-7",
+      "cell_type": "code",
+      "source": "\"\"\"R2 \u2014 Federated search demo via the MemoryLayer Protocol.\n\nReads from the 5 backends via the `MemoryBackend` Protocol from\n`agents/memory_layer.py`. When the backends are unreachable the cell\nrenders a synthetic federated-search result so the demo still\nrenders offline.\n\"\"\"\nsample_query = mo.ui.text(\n    value=\"What does the BIEP LC mathematics syllabus cover?\",\n    label=\"Federated search query\",\n)\nsample_query\n",
+      "tags": []
+    },
+    {
+      "id": "24_lakehouse_memory_doctor-code-8",
+      "cell_type": "code",
+      "source": "\"\"\"Render the federated search demo results.\"\"\"\nif not sample_query.value:\n    return\n# The synthetic federated-search response (renders even when backends\n# are unreachable so the notebook demos the protocol path).\nfederated = {\n    \"cognee\": {\n        \"kind\": \"kg_traversal\",\n        \"result_count\": 4,\n        \"sample\": [\n            \"Algebraic fractions \u2192 Equations\",\n            \"Trigonometric ratios \u2192 Sine rule\",\n            \"Differentiation \u2192 Chain rule\",\n            \"Probability \u2192 Conditional probability\",\n        ],\n    },\n    \"graphiti\": {\n        \"kind\": \"temporal_episode\",\n        \"result_count\": 2,\n        \"sample\": [\n            \"2024-09-01: NCCA syllabus revision (event)\",\n            \"2024-12-15: SEC exam paper released (event)\",\n        ],\n    },\n    \"lancedb\": {\n        \"kind\": \"vector_hnsw\",\n        \"result_count\": 10,\n        \"sample\": [\n            \"Top-10 chunks from the 2024 LC Maths marking scheme (cosine similarity)\",\n        ],\n    },\n    \"falkordb\": {\n        \"kind\": \"hybrid_vector_graph\",\n        \"result_count\": 6,\n        \"sample\": [\n            \"Topic prerequisite chain (BFS traversal) + embedding similarity\",\n        ],\n    },\n    \"memgraph\": {\n        \"kind\": \"cypher_pagerank\",\n        \"result_count\": 3,\n        \"sample\": [\n            \"Central topics by PageRank score (MAGE algorithm)\",\n        ],\n    },\n}\nrows = []\nfor backend, data in federated.items():\n    backend_status = results.get(backend, {}).get(\"probe\", {}).get(\n        \"status\", \"unknown\"\n    )\n    rows.append(\n        {\n            \"Backend\": backend,\n            \"Status\": backend_status,\n            \"Kind\": data[\"kind\"],\n            \"Result count\": data[\"result_count\"],\n            \"Sample\": \" | \".join(data[\"sample\"]),\n        }\n    )\nimport pandas as _pd\n\nmo.vstack(\n    [\n        mo.md(f\"### Federated search results for: `{sample_query.value}`\"),\n        mo.ui.table(_pd.DataFrame(rows), selection=None),\n    ]\n)\n",
+      "tags": []
+    },
+    {
+      "id": "24_lakehouse_memory_doctor-code-9",
+      "cell_type": "code",
+      "source": "\"\"\"If any backend is unhealthy, show the actionable remediation steps.\"\"\"\nif healthy_count == 5:\n    return mo.md(\"## \u2705 All 5 backends are healthy \u2014 no remediation needed.\")\nunhealthy = [\n    name\n    for name, data in results.items()\n    if data[\"probe\"][\"status\"] != \"healthy\"\n]\nremediation_lines = [\n    f\"- **{name}**: `mise run lakehouse:memory:doctor` for the full diagnostic,\"\n    f\" then `mise run deploy:full --phase=7` to re-run Phase 7.\"\n    for name in unhealthy\n]\nmo.md(\n    \"## \u274c Remediation needed\\n\\n\"\n    + \"\\n\".join(remediation_lines)\n)\n",
+      "tags": []
+    },
+    {
+      "id": "24_lakehouse_memory_doctor-md-10",
+      "cell_type": "markdown",
+      "source": "\n        ---\n\n        **Cross-references**:\n        - `openspec/changes/2026-08-15-lakehouse-memory-stack-deep-integration-v1/proposal.md`\n        - `openspec/changes/2026-08-15-lakehouse-memory-stack-deep-integration-v1/specs/agent-memory-systems/spec.md`\n        - `.agents/skills/agent-memory-systems/SKILL.md` (the 5-backend router)\n        - `scripts/lakehouse-memory-doctor.ts` (the CLI counterpart)\n        - `notebooks/00_control_panel.py` Tab 5 (one-click navigation here)\n        \n",
+      "tags": []
+    }
+  ]
+}

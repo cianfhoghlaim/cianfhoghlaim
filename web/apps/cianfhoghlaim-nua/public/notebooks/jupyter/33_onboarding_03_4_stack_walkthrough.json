@@ -1,0 +1,46 @@
+{
+  "slug": "33_onboarding_03_4_stack_walkthrough",
+  "zone": "A",
+  "source_marimo": "notebooks/33_onboarding_03_4_stack_walkthrough.py",
+  "cell_count": 6,
+  "cells": [
+    {
+      "id": "33_onboarding_03_4_stack_walkthrough-header",
+      "cell_type": "markdown",
+      "source": "# `33_onboarding_03_4_stack_walkthrough` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/33_onboarding_03_4_stack_walkthrough.ipynb)\n\n*Converted from `notebooks/33_onboarding_03_4_stack_walkthrough.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "33_onboarding_03_4_stack_walkthrough-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "33_onboarding_03_4_stack_walkthrough-md-0",
+      "cell_type": "markdown",
+      "source": "\n        # Tutorial 3: 4-stack walkthrough (~10 min)\n\n        Per the 2026-08-21-meaisinfhoghlaim-unsloth-agents-integration-v1 change.\n\n        **The 4-stack**:\n        1. **Unsloth Studio** (host:8888) \u2014 local LLM inference via llama-server\n        2. **Hermes** (Docker:9119) \u2014 agent control plane + LiteLLM chokepoint\n        3. **OpenClaw** (Docker:18789) \u2014 consumer gateway (Slack/Teams/Discord/etc.)\n        4. **OpenChamber** (Docker) \u2014 OpenCode IDE for the 12-agent fleet\n\n        **Architecture**:\n        ```\n        [OpenChamber]    [OpenClaw]      [Hermes]    [litellm]    [Unsloth Studio]\n        agent UI    \u2192   gateway      \u2192   channels   \u2192   4000    \u2192   8888\n                                                                     llama-server\n        ```\n        \n",
+      "tags": []
+    },
+    {
+      "id": "33_onboarding_03_4_stack_walkthrough-code-1",
+      "cell_type": "code",
+      "source": "import urllib.request\n\nendpoints = {\n    \"Unsloth Studio (8888)\": \"http://localhost:8888/api/auth/status\",\n    \"Litellm (4000)\": \"http://localhost:4000/health/liveliness\",\n    \"Marimo (2718)\": \"http://localhost:2718/health\",\n}\nrows = []\nfor name, url in endpoints.items():\n    try:\n        req = urllib.request.Request(url)\n        with urllib.request.urlopen(req, timeout=3) as resp:\n            rows.append({\"Service\": name, \"Status\": f\"\u2705 HTTP {resp.status}\"})\n    except Exception as e:\n        rows.append({\"Service\": name, \"Status\": f\"\u274c {type(e).__name__}\"})\n",
+      "tags": []
+    },
+    {
+      "id": "33_onboarding_03_4_stack_walkthrough-code-2",
+      "cell_type": "code",
+      "source": "import os\nimport subprocess\n\nif not os.system(\"docker ps | grep -q hermes >/dev/null 2>&1\"):\n    try:\n        out = subprocess.check_output(\n            [\"docker\", \"exec\", \"hermes\", \"env\"],\n            stderr=subprocess.STDOUT, text=True, timeout=5,\n        )\n        lines = [l for l in out.split(\"\\n\") if \"UNSLOTH\" in l]\n        return mo.md(\"### Hermes env (Unsloth-related)\\n\\n\" + \"\\n\".join(f\"- `{l}`\" for l in lines))\n    except Exception as e:\n        return mo.md(f\"### Hermes env error: {e}\")\n",
+      "tags": []
+    },
+    {
+      "id": "33_onboarding_03_4_stack_walkthrough-md-3",
+      "cell_type": "markdown",
+      "source": "\n        ## What's running\n\n        - **Unsloth Studio** runs on the host (not a container) at 8888\n        - **Hermes / OpenClaw / OpenChamber** run in Docker containers\n        - **litellm** routes through to the Studio\n        - **marimo** serves all 57 notebooks (including these 5 tutorials)\n\n        ## Next steps\n\n        - **Tutorial 4**: `mise run tutorial:04-biep-ocr` \u2014 4-path OCR ensemble\n        - **Tutorial 5**: `mise run tutorial:05-duchas-htr` \u2014 Fine-tune Gemma 4 4B\n        \n",
+      "tags": []
+    }
+  ]
+}

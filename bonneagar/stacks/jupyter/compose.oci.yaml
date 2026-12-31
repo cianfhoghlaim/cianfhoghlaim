@@ -1,0 +1,12 @@
+services:
+  jupyter-server:
+    networks:
+      - jupyter_net
+      - newt_default
+      - lakehouse_lakehouse
+
+networks:
+  newt_default:
+    external: true
+  lakehouse_lakehouse:
+    external: true

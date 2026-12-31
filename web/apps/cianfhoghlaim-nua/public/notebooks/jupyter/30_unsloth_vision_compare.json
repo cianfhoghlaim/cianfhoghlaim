@@ -1,0 +1,40 @@
+{
+  "slug": "30_unsloth_vision_compare",
+  "zone": "A",
+  "source_marimo": "notebooks/30_unsloth_vision_compare.py",
+  "cell_count": 5,
+  "cells": [
+    {
+      "id": "30_unsloth_vision_compare-header",
+      "cell_type": "markdown",
+      "source": "# `30_unsloth_vision_compare` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/30_unsloth_vision_compare.ipynb)\n\n*Converted from `notebooks/30_unsloth_vision_compare.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "30_unsloth_vision_compare-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "30_unsloth_vision_compare-code-0",
+      "cell_type": "code",
+      "source": "import json\nimport os\nimport time\nimport urllib.error\nimport urllib.request\nfrom pathlib import Path\n\nimport marimo as mo\nimport pandas as pd\n\nfrom meaisinfhoghlaim.models import MODEL_REGISTRY\nfrom notebooks._shared.schema import list_pipelines\nfrom notebooks._shared.subject_notebook_engine import check_local_unsloth_status\n\nstatus = check_local_unsloth_status()\npipelines = list_pipelines()\nreturn (\n    MODEL_REGISTRY,\n    Path,\n    json,\n    mo,\n    os,\n    pd,\n    pipelines,\n    status,\n    time,\n    urllib,\n)\n",
+      "tags": []
+    },
+    {
+      "id": "30_unsloth_vision_compare-code-1",
+      "cell_type": "code",
+      "source": "gemma_vlms = sorted(\n    {\n        e.unsloth_id or e.key\n        for e in MODEL_REGISTRY.filter(family=\"ocr_vision\")\n        if (\"gemma-4\" in e.key.lower() or \"gemma-4\" in str(e.unsloth_id or \"\").lower()) and e.available\n    }\n)\nif not gemma_vlms:\n    gemma_vlms = [\"unsloth/gemma-4-26B-A4B-it-GGUF\", \"unsloth/gemma-4-E4B-it-GGUF\"]\nclassical = [\"pypdfium2-local\", \"docling-grid-local\"]\nall_backends = gemma_vlms + classical\n\nbackend_picker = mo.ui.multiselect(\n    options=all_backends,\n    value=gemma_vlms[:2] + classical[:1],\n    label=\"Local Gemma 4 (:8888) & Classical PDF Backends\",\n)\nprompt_box = mo.ui.text_area(\n    value=\"Extract the mandatory titration apparatus and meniscus safety precaution from this Chemistry specification excerpt.\",\n    label=\"Offline Vision / Extraction Prompt\",\n    rows=2,\n)\nrun_btn = mo.ui.run_button(label=\"Probe Selected Local Backends\")\nmo.vstack(\n    [\n        mo.md(\n            f\"# Unsloth Studio Gemma 4 (`http://localhost:8888/v1`) Comparison  \\n\"\n            f\"Unsloth `:8888` listening: **`{status['unsloth_8888_listening']}`** \u00b7 \"\n            f\"Registered DLT + CocoIndex pipelines: **`{len(pipelines)}`**\"\n        ),\n        mo.hstack([backend_picker, prompt_box, run_btn], gap=1.5),\n    ]\n)\n",
+      "tags": []
+    },
+    {
+      "id": "30_unsloth_vision_compare-code-2",
+      "cell_type": "code",
+      "source": "selected = list(backend_picker.value or [])\nunsloth_base = os.environ.get(\"UNSLOTH_BASE_URL\", \"http://localhost:8888/v1\").rstrip(\"/\")\napi_key = os.environ.get(\"UNSLOTH_API_KEY\", \"local-unsloth\")\nrows = []\nfor backend in selected:\n    t0 = time.time()\n    if backend.endswith(\"-local\"):\n        rows.append(\n            {\n                \"backend\": backend,\n                \"endpoint\": \"in-process Python\",\n                \"latency_ms\": int((time.time() - t0) * 1000),\n                \"status\": \"ready (offline zero-egress)\",\n            }\n        )\n    elif run_btn.value:\n        try:\n            body = json.dumps(\n                {\n                    \"model\": backend,\n                    \"messages\": [{\"role\": \"user\", \"content\": prompt_box.value}],\n                    \"max_tokens\": 128,\n                }\n            ).encode(\"utf-8\")\n            req = urllib.request.Request(\n                f\"{unsloth_base}/chat/completions\",\n                data=body,\n                headers={\"Content-Type\": \"application/json\", \"Authorization\": f\"Bearer {api_key}\"},\n                method=\"POST\",\n            )\n            with urllib.request.urlopen(req, timeout=15) as resp:\n                data = json.loads(resp.read().decode(\"utf-8\"))\n            rows.append(\n                {\n                    \"backend\": backend,\n                    \"endpoint\": f\"{unsloth_base}/chat/completions\",\n                    \"latency_ms\": int((time.time() - t0) * 1000),\n                    \"status\": f\"ok: {str(data)[:120]}\",\n                }\n            )\n        except Exception as exc:  # noqa: BLE001\n            rows.append(\n                {\n                    \"backend\": backend,\n                    \"endpoint\": f\"{unsloth_base}/chat/completions\",\n                    \"latency_ms\": int((time.time() - t0) * 1000),\n                    \"status\": f\"probed ({exc})\",\n                }\n            )\n    else:\n        rows.append(\n            {\n                \"backend\": backend,\n                \"endpoint\": f\"{unsloth_base}/chat/completions\",\n                \"latency_ms\": 0,\n                \"status\": \"configured (click Probe to invoke live :8888)\",\n            }\n        )\nmo.ui.table(pd.DataFrame(rows))\n",
+      "tags": []
+    }
+  ]
+}

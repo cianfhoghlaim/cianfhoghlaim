@@ -1,0 +1,593 @@
+{
+  "count": 84,
+  "notebooks": [
+    {
+      "slug": "00_biep_v3_dashboard_template",
+      "zone": "A",
+      "cell_count": 4,
+      "source_marimo": "notebooks/00_biep_v3_dashboard_template.py",
+      "jupyter_path": "notebooks/jupyter/00_biep_v3_dashboard_template.ipynb"
+    },
+    {
+      "slug": "00_control_panel",
+      "zone": "A",
+      "cell_count": 13,
+      "source_marimo": "notebooks/00_control_panel.py",
+      "jupyter_path": "notebooks/jupyter/00_control_panel.ipynb"
+    },
+    {
+      "slug": "00_e2e_pipeline_debugger",
+      "zone": "A",
+      "cell_count": 6,
+      "source_marimo": "notebooks/00_e2e_pipeline_debugger.py",
+      "jupyter_path": "notebooks/jupyter/00_e2e_pipeline_debugger.ipynb"
+    },
+    {
+      "slug": "00_hitl_workbench",
+      "zone": "A",
+      "cell_count": 8,
+      "source_marimo": "notebooks/00_hitl_workbench.py",
+      "jupyter_path": "notebooks/jupyter/00_hitl_workbench.ipynb"
+    },
+    {
+      "slug": "00_marimo_patterns_tour",
+      "zone": "A",
+      "cell_count": 16,
+      "source_marimo": "notebooks/00_marimo_patterns_tour.py",
+      "jupyter_path": "notebooks/jupyter/00_marimo_patterns_tour.ipynb"
+    },
+    {
+      "slug": "01_overview_setup",
+      "zone": "A",
+      "cell_count": 11,
+      "source_marimo": "notebooks/01_overview_setup.py",
+      "jupyter_path": "notebooks/jupyter/01_overview_setup.ipynb"
+    },
+    {
+      "slug": "02_education_overview",
+      "zone": "A",
+      "cell_count": 7,
+      "source_marimo": "notebooks/02_education_overview.py",
+      "jupyter_path": "notebooks/jupyter/02_education_overview.ipynb"
+    },
+    {
+      "slug": "05_england_aqa_ocr_edexcel",
+      "zone": "A",
+      "cell_count": 9,
+      "source_marimo": "notebooks/05_england_aqa_ocr_edexcel.py",
+      "jupyter_path": "notebooks/jupyter/05_england_aqa_ocr_edexcel.ipynb"
+    },
+    {
+      "slug": "07_junior_cycle_ireland",
+      "zone": "A",
+      "cell_count": 8,
+      "source_marimo": "notebooks/07_junior_cycle_ireland.py",
+      "jupyter_path": "notebooks/jupyter/07_junior_cycle_ireland.ipynb"
+    },
+    {
+      "slug": "08_ocr_ensemble_audit",
+      "zone": "A",
+      "cell_count": 5,
+      "source_marimo": "notebooks/08_ocr_ensemble_audit.py",
+      "jupyter_path": "notebooks/jupyter/08_ocr_ensemble_audit.ipynb"
+    },
+    {
+      "slug": "10_biep_pipeline_lakehouse_01_curriculum_educator",
+      "zone": "A",
+      "cell_count": 14,
+      "source_marimo": "notebooks/10_biep_pipeline_lakehouse_01_curriculum_educator.py",
+      "jupyter_path": "notebooks/jupyter/10_biep_pipeline_lakehouse_01_curriculum_educator.ipynb"
+    },
+    {
+      "slug": "10_biep_pipeline_lakehouse_01_ducklake_explorer",
+      "zone": "A",
+      "cell_count": 15,
+      "source_marimo": "notebooks/10_biep_pipeline_lakehouse_01_ducklake_explorer.py",
+      "jupyter_path": "notebooks/jupyter/10_biep_pipeline_lakehouse_01_ducklake_explorer.ipynb"
+    },
+    {
+      "slug": "10_biep_pipeline_lakehouse_01_knowledge_graph",
+      "zone": "A",
+      "cell_count": 14,
+      "source_marimo": "notebooks/10_biep_pipeline_lakehouse_01_knowledge_graph.py",
+      "jupyter_path": "notebooks/jupyter/10_biep_pipeline_lakehouse_01_knowledge_graph.ipynb"
+    },
+    {
+      "slug": "10_biep_pipeline_lakehouse_02_lakehouse_inspector",
+      "zone": "A",
+      "cell_count": 14,
+      "source_marimo": "notebooks/10_biep_pipeline_lakehouse_02_lakehouse_inspector.py",
+      "jupyter_path": "notebooks/jupyter/10_biep_pipeline_lakehouse_02_lakehouse_inspector.ipynb"
+    },
+    {
+      "slug": "10_biep_pipeline_lakehouse_02_syllabus_visualizer",
+      "zone": "A",
+      "cell_count": 5,
+      "source_marimo": "notebooks/10_biep_pipeline_lakehouse_02_syllabus_visualizer.py",
+      "jupyter_path": "notebooks/jupyter/10_biep_pipeline_lakehouse_02_syllabus_visualizer.ipynb"
+    },
+    {
+      "slug": "10_biep_pipeline_lakehouse_03_all_nations",
+      "zone": "A",
+      "cell_count": 8,
+      "source_marimo": "notebooks/10_biep_pipeline_lakehouse_03_all_nations.py",
+      "jupyter_path": "notebooks/jupyter/10_biep_pipeline_lakehouse_03_all_nations.ipynb"
+    },
+    {
+      "slug": "10_biep_pipeline_lakehouse_03_dlt_pipeline_overview",
+      "zone": "A",
+      "cell_count": 9,
+      "source_marimo": "notebooks/10_biep_pipeline_lakehouse_03_dlt_pipeline_overview.py",
+      "jupyter_path": "notebooks/jupyter/10_biep_pipeline_lakehouse_03_dlt_pipeline_overview.ipynb"
+    },
+    {
+      "slug": "10_biep_pipeline_lakehouse_04_cocoindex_embedding_coverage",
+      "zone": "A",
+      "cell_count": 9,
+      "source_marimo": "notebooks/10_biep_pipeline_lakehouse_04_cocoindex_embedding_coverage.py",
+      "jupyter_path": "notebooks/jupyter/10_biep_pipeline_lakehouse_04_cocoindex_embedding_coverage.ipynb"
+    },
+    {
+      "slug": "10_biep_pipeline_lakehouse_04_university_courses",
+      "zone": "A",
+      "cell_count": 10,
+      "source_marimo": "notebooks/10_biep_pipeline_lakehouse_04_university_courses.py",
+      "jupyter_path": "notebooks/jupyter/10_biep_pipeline_lakehouse_04_university_courses.ipynb"
+    },
+    {
+      "slug": "10_biep_pipeline_lakehouse_05_marking_scheme_analyzer",
+      "zone": "A",
+      "cell_count": 13,
+      "source_marimo": "notebooks/10_biep_pipeline_lakehouse_05_marking_scheme_analyzer.py",
+      "jupyter_path": "notebooks/jupyter/10_biep_pipeline_lakehouse_05_marking_scheme_analyzer.ipynb"
+    },
+    {
+      "slug": "10_biep_pipeline_lakehouse_06_exam_papers_explorer",
+      "zone": "A",
+      "cell_count": 16,
+      "source_marimo": "notebooks/10_biep_pipeline_lakehouse_06_exam_papers_explorer.py",
+      "jupyter_path": "notebooks/jupyter/10_biep_pipeline_lakehouse_06_exam_papers_explorer.ipynb"
+    },
+    {
+      "slug": "10_biep_pipeline_lakehouse_07_subject_full_pipeline",
+      "zone": "A",
+      "cell_count": 17,
+      "source_marimo": "notebooks/10_biep_pipeline_lakehouse_07_subject_full_pipeline.py",
+      "jupyter_path": "notebooks/jupyter/10_biep_pipeline_lakehouse_07_subject_full_pipeline.ipynb"
+    },
+    {
+      "slug": "10_biep_pipeline_lakehouse_08_leabharlann_full_stack_demo",
+      "zone": "A",
+      "cell_count": 13,
+      "source_marimo": "notebooks/10_biep_pipeline_lakehouse_08_leabharlann_full_stack_demo.py",
+      "jupyter_path": "notebooks/jupyter/10_biep_pipeline_lakehouse_08_leabharlann_full_stack_demo.ipynb"
+    },
+    {
+      "slug": "10_biep_pipeline_lakehouse_09_pipeline_e2e_test",
+      "zone": "A",
+      "cell_count": 10,
+      "source_marimo": "notebooks/10_biep_pipeline_lakehouse_09_pipeline_e2e_test.py",
+      "jupyter_path": "notebooks/jupyter/10_biep_pipeline_lakehouse_09_pipeline_e2e_test.ipynb"
+    },
+    {
+      "slug": "10_biep_pipeline_lakehouse_10_leabharlann_descriptive",
+      "zone": "A",
+      "cell_count": 13,
+      "source_marimo": "notebooks/10_biep_pipeline_lakehouse_10_leabharlann_descriptive.py",
+      "jupyter_path": "notebooks/jupyter/10_biep_pipeline_lakehouse_10_leabharlann_descriptive.ipynb"
+    },
+    {
+      "slug": "10_biep_pipeline_lakehouse_11_dpre_lag_analysis",
+      "zone": "A",
+      "cell_count": 11,
+      "source_marimo": "notebooks/10_biep_pipeline_lakehouse_11_dpre_lag_analysis.py",
+      "jupyter_path": "notebooks/jupyter/10_biep_pipeline_lakehouse_11_dpre_lag_analysis.ipynb"
+    },
+    {
+      "slug": "10_biep_pipeline_lakehouse_semantic_01_search",
+      "zone": "A",
+      "cell_count": 11,
+      "source_marimo": "notebooks/10_biep_pipeline_lakehouse_semantic_01_search.py",
+      "jupyter_path": "notebooks/jupyter/10_biep_pipeline_lakehouse_semantic_01_search.ipynb"
+    },
+    {
+      "slug": "11_uog_exam_papers",
+      "zone": "A",
+      "cell_count": 7,
+      "source_marimo": "notebooks/11_uog_exam_papers.py",
+      "jupyter_path": "notebooks/jupyter/11_uog_exam_papers.ipynb"
+    },
+    {
+      "slug": "12_uog_exam_papers",
+      "zone": "A",
+      "cell_count": 12,
+      "source_marimo": "notebooks/12_uog_exam_papers.py",
+      "jupyter_path": "notebooks/jupyter/12_uog_exam_papers.ipynb"
+    },
+    {
+      "slug": "13_nui_federation",
+      "zone": "A",
+      "cell_count": 9,
+      "source_marimo": "notebooks/13_nui_federation.py",
+      "jupyter_path": "notebooks/jupyter/13_nui_federation.ipynb"
+    },
+    {
+      "slug": "13_official_media_01_official_media",
+      "zone": "A",
+      "cell_count": 14,
+      "source_marimo": "notebooks/13_official_media_01_official_media.py",
+      "jupyter_path": "notebooks/jupyter/13_official_media_01_official_media.ipynb"
+    },
+    {
+      "slug": "13_official_media_02_email_inbox_triage",
+      "zone": "A",
+      "cell_count": 16,
+      "source_marimo": "notebooks/13_official_media_02_email_inbox_triage.py",
+      "jupyter_path": "notebooks/jupyter/13_official_media_02_email_inbox_triage.ipynb"
+    },
+    {
+      "slug": "13_official_media_03_post_trends",
+      "zone": "A",
+      "cell_count": 11,
+      "source_marimo": "notebooks/13_official_media_03_post_trends.py",
+      "jupyter_path": "notebooks/jupyter/13_official_media_03_post_trends.ipynb"
+    },
+    {
+      "slug": "13_official_media_04_mention_network",
+      "zone": "A",
+      "cell_count": 11,
+      "source_marimo": "notebooks/13_official_media_04_mention_network.py",
+      "jupyter_path": "notebooks/jupyter/13_official_media_04_mention_network.ipynb"
+    },
+    {
+      "slug": "13_official_media_05_fediverse_coverage",
+      "zone": "A",
+      "cell_count": 13,
+      "source_marimo": "notebooks/13_official_media_05_fediverse_coverage.py",
+      "jupyter_path": "notebooks/jupyter/13_official_media_05_fediverse_coverage.ipynb"
+    },
+    {
+      "slug": "13_official_media_06_cross_archive",
+      "zone": "A",
+      "cell_count": 12,
+      "source_marimo": "notebooks/13_official_media_06_cross_archive.py",
+      "jupyter_path": "notebooks/jupyter/13_official_media_06_cross_archive.ipynb"
+    },
+    {
+      "slug": "13_official_media_07_moderation_sentiment",
+      "zone": "A",
+      "cell_count": 8,
+      "source_marimo": "notebooks/13_official_media_07_moderation_sentiment.py",
+      "jupyter_path": "notebooks/jupyter/13_official_media_07_moderation_sentiment.ipynb"
+    },
+    {
+      "slug": "14_uog_students_union",
+      "zone": "A",
+      "cell_count": 11,
+      "source_marimo": "notebooks/14_uog_students_union.py",
+      "jupyter_path": "notebooks/jupyter/14_uog_students_union.ipynb"
+    },
+    {
+      "slug": "15_personal_archive",
+      "zone": "A",
+      "cell_count": 15,
+      "source_marimo": "notebooks/15_personal_archive.py",
+      "jupyter_path": "notebooks/jupyter/15_personal_archive.ipynb"
+    },
+    {
+      "slug": "18_cianfhoghlaim_subject_registry",
+      "zone": "A",
+      "cell_count": 9,
+      "source_marimo": "notebooks/18_cianfhoghlaim_subject_registry.py",
+      "jupyter_path": "notebooks/jupyter/18_cianfhoghlaim_subject_registry.ipynb"
+    },
+    {
+      "slug": "19_ireland_pipeline_dashboard",
+      "zone": "A",
+      "cell_count": 5,
+      "source_marimo": "notebooks/19_ireland_pipeline_dashboard.py",
+      "jupyter_path": "notebooks/jupyter/19_ireland_pipeline_dashboard.ipynb"
+    },
+    {
+      "slug": "19_junior_cycle_pipeline_dashboard",
+      "zone": "A",
+      "cell_count": 5,
+      "source_marimo": "notebooks/19_junior_cycle_pipeline_dashboard.py",
+      "jupyter_path": "notebooks/jupyter/19_junior_cycle_pipeline_dashboard.ipynb"
+    },
+    {
+      "slug": "20_england_alevel_pipeline_dashboard",
+      "zone": "A",
+      "cell_count": 5,
+      "source_marimo": "notebooks/20_england_alevel_pipeline_dashboard.py",
+      "jupyter_path": "notebooks/jupyter/20_england_alevel_pipeline_dashboard.ipynb"
+    },
+    {
+      "slug": "20_england_gcse_pipeline_dashboard",
+      "zone": "A",
+      "cell_count": 5,
+      "source_marimo": "notebooks/20_england_gcse_pipeline_dashboard.py",
+      "jupyter_path": "notebooks/jupyter/20_england_gcse_pipeline_dashboard.ipynb"
+    },
+    {
+      "slug": "20_england_pipeline_dashboard",
+      "zone": "A",
+      "cell_count": 4,
+      "source_marimo": "notebooks/20_england_pipeline_dashboard.py",
+      "jupyter_path": "notebooks/jupyter/20_england_pipeline_dashboard.ipynb"
+    },
+    {
+      "slug": "21_sct_wls_ni_pipeline_dashboard",
+      "zone": "A",
+      "cell_count": 4,
+      "source_marimo": "notebooks/21_sct_wls_ni_pipeline_dashboard.py",
+      "jupyter_path": "notebooks/jupyter/21_sct_wls_ni_pipeline_dashboard.ipynb"
+    },
+    {
+      "slug": "22_crown_dependencies_dashboard",
+      "zone": "A",
+      "cell_count": 4,
+      "source_marimo": "notebooks/22_crown_dependencies_dashboard.py",
+      "jupyter_path": "notebooks/jupyter/22_crown_dependencies_dashboard.ipynb"
+    },
+    {
+      "slug": "22_ni_roi_english_secondary_lakehouse",
+      "zone": "A",
+      "cell_count": 5,
+      "source_marimo": "notebooks/22_ni_roi_english_secondary_lakehouse.py",
+      "jupyter_path": "notebooks/jupyter/22_ni_roi_english_secondary_lakehouse.ipynb"
+    },
+    {
+      "slug": "23_8_jurisdiction_overview",
+      "zone": "A",
+      "cell_count": 4,
+      "source_marimo": "notebooks/23_8_jurisdiction_overview.py",
+      "jupyter_path": "notebooks/jupyter/23_8_jurisdiction_overview.ipynb"
+    },
+    {
+      "slug": "24_deployment_control_panel",
+      "zone": "A",
+      "cell_count": 7,
+      "source_marimo": "notebooks/24_deployment_control_panel.py",
+      "jupyter_path": "notebooks/jupyter/24_deployment_control_panel.ipynb"
+    },
+    {
+      "slug": "24_lakehouse_memory_doctor",
+      "zone": "A",
+      "cell_count": 13,
+      "source_marimo": "notebooks/24_lakehouse_memory_doctor.py",
+      "jupyter_path": "notebooks/jupyter/24_lakehouse_memory_doctor.ipynb"
+    },
+    {
+      "slug": "26_aistear_dashboard",
+      "zone": "A",
+      "cell_count": 4,
+      "source_marimo": "notebooks/26_aistear_dashboard.py",
+      "jupyter_path": "notebooks/jupyter/26_aistear_dashboard.ipynb"
+    },
+    {
+      "slug": "26_recursive_codebase_pedagogy",
+      "zone": "A",
+      "cell_count": 5,
+      "source_marimo": "notebooks/26_recursive_codebase_pedagogy.py",
+      "jupyter_path": "notebooks/jupyter/26_recursive_codebase_pedagogy.ipynb"
+    },
+    {
+      "slug": "27_platform_policies_and_radicalisation_tangents",
+      "zone": "A",
+      "cell_count": 7,
+      "source_marimo": "notebooks/27_platform_policies_and_radicalisation_tangents.py",
+      "jupyter_path": "notebooks/jupyter/27_platform_policies_and_radicalisation_tangents.ipynb"
+    },
+    {
+      "slug": "27_primary_dashboard",
+      "zone": "A",
+      "cell_count": 4,
+      "source_marimo": "notebooks/27_primary_dashboard.py",
+      "jupyter_path": "notebooks/jupyter/27_primary_dashboard.ipynb"
+    },
+    {
+      "slug": "28_knowledge_graph_health",
+      "zone": "A",
+      "cell_count": 7,
+      "source_marimo": "notebooks/28_knowledge_graph_health.py",
+      "jupyter_path": "notebooks/jupyter/28_knowledge_graph_health.ipynb"
+    },
+    {
+      "slug": "29_4_stage_plane_demo",
+      "zone": "A",
+      "cell_count": 9,
+      "source_marimo": "notebooks/29_4_stage_plane_demo.py",
+      "jupyter_path": "notebooks/jupyter/29_4_stage_plane_demo.ipynb"
+    },
+    {
+      "slug": "29_cross_destination_join_lc6",
+      "zone": "A",
+      "cell_count": 6,
+      "source_marimo": "notebooks/29_cross_destination_join_lc6.py",
+      "jupyter_path": "notebooks/jupyter/29_cross_destination_join_lc6.ipynb"
+    },
+    {
+      "slug": "30_unsloth_vision_compare",
+      "zone": "A",
+      "cell_count": 5,
+      "source_marimo": "notebooks/30_unsloth_vision_compare.py",
+      "jupyter_path": "notebooks/jupyter/30_unsloth_vision_compare.ipynb"
+    },
+    {
+      "slug": "31_onboarding_01_env_check",
+      "zone": "A",
+      "cell_count": 7,
+      "source_marimo": "notebooks/31_onboarding_01_env_check.py",
+      "jupyter_path": "notebooks/jupyter/31_onboarding_01_env_check.ipynb"
+    },
+    {
+      "slug": "32_onboarding_02_first_unsloth_chat",
+      "zone": "A",
+      "cell_count": 6,
+      "source_marimo": "notebooks/32_onboarding_02_first_unsloth_chat.py",
+      "jupyter_path": "notebooks/jupyter/32_onboarding_02_first_unsloth_chat.ipynb"
+    },
+    {
+      "slug": "33_onboarding_03_4_stack_walkthrough",
+      "zone": "A",
+      "cell_count": 6,
+      "source_marimo": "notebooks/33_onboarding_03_4_stack_walkthrough.py",
+      "jupyter_path": "notebooks/jupyter/33_onboarding_03_4_stack_walkthrough.ipynb"
+    },
+    {
+      "slug": "34_onboarding_04_biep_ocr_eval",
+      "zone": "A",
+      "cell_count": 6,
+      "source_marimo": "notebooks/34_onboarding_04_biep_ocr_eval.py",
+      "jupyter_path": "notebooks/jupyter/34_onboarding_04_biep_ocr_eval.ipynb"
+    },
+    {
+      "slug": "35_onboarding_05_duchas_htr",
+      "zone": "A",
+      "cell_count": 6,
+      "source_marimo": "notebooks/35_onboarding_05_duchas_htr.py",
+      "jupyter_path": "notebooks/jupyter/35_onboarding_05_duchas_htr.ipynb"
+    },
+    {
+      "slug": "40_leaving_cert_subject_panel",
+      "zone": "A",
+      "cell_count": 9,
+      "source_marimo": "notebooks/40_leaving_cert_subject_panel.py",
+      "jupyter_path": "notebooks/jupyter/40_leaving_cert_subject_panel.ipynb"
+    },
+    {
+      "slug": "41_tg4_foghlaim_corpus",
+      "zone": "A",
+      "cell_count": 11,
+      "source_marimo": "notebooks/41_tg4_foghlaim_corpus.py",
+      "jupyter_path": "notebooks/jupyter/41_tg4_foghlaim_corpus.ipynb"
+    },
+    {
+      "slug": "42_tuatha_syllabus_to_game_workbench",
+      "zone": "A",
+      "cell_count": 6,
+      "source_marimo": "notebooks/42_tuatha_syllabus_to_game_workbench.py",
+      "jupyter_path": "notebooks/jupyter/42_tuatha_syllabus_to_game_workbench.ipynb"
+    },
+    {
+      "slug": "43_tuatha_historical_and_syllabus_atlas",
+      "zone": "A",
+      "cell_count": 5,
+      "source_marimo": "notebooks/43_tuatha_historical_and_syllabus_atlas.py",
+      "jupyter_path": "notebooks/jupyter/43_tuatha_historical_and_syllabus_atlas.ipynb"
+    },
+    {
+      "slug": "44_cianchosaint_elections_and_census_atlas",
+      "zone": "B",
+      "cell_count": 5,
+      "source_marimo": "notebooks/44_cianchosaint_elections_and_census_atlas.py",
+      "jupyter_path": "notebooks/jupyter/44_cianchosaint_elections_and_census_atlas.ipynb"
+    },
+    {
+      "slug": "45_unified_deep_research_and_ciandlithe_cases",
+      "zone": "B",
+      "cell_count": 6,
+      "source_marimo": "notebooks/45_unified_deep_research_and_ciandlithe_cases.py",
+      "jupyter_path": "notebooks/jupyter/45_unified_deep_research_and_ciandlithe_cases.ipynb"
+    },
+    {
+      "slug": "46_deep_research_e2e_pipeline_ducklake",
+      "zone": "A",
+      "cell_count": 13,
+      "source_marimo": "notebooks/46_deep_research_e2e_pipeline_ducklake.py",
+      "jupyter_path": "notebooks/jupyter/46_deep_research_e2e_pipeline_ducklake.ipynb"
+    },
+    {
+      "slug": "academic_history",
+      "zone": "A",
+      "cell_count": 5,
+      "source_marimo": "notebooks/academic_history.py",
+      "jupyter_path": "notebooks/jupyter/academic_history.ipynb"
+    },
+    {
+      "slug": "ai_chat_temporal_planner",
+      "zone": "A",
+      "cell_count": 12,
+      "source_marimo": "notebooks/ai_chat_temporal_planner.py",
+      "jupyter_path": "notebooks/jupyter/ai_chat_temporal_planner.ipynb"
+    },
+    {
+      "slug": "celtic_languages",
+      "zone": "A",
+      "cell_count": 5,
+      "source_marimo": "notebooks/celtic_languages.py",
+      "jupyter_path": "notebooks/jupyter/celtic_languages.ipynb"
+    },
+    {
+      "slug": "corpus_overview",
+      "zone": "A",
+      "cell_count": 5,
+      "source_marimo": "notebooks/corpus_overview.py",
+      "jupyter_path": "notebooks/jupyter/corpus_overview.ipynb"
+    },
+    {
+      "slug": "hmgcc_cocreation_poc_workbench",
+      "zone": "A",
+      "cell_count": 8,
+      "source_marimo": "notebooks/hmgcc_cocreation_poc_workbench.py",
+      "jupyter_path": "notebooks/jupyter/hmgcc_cocreation_poc_workbench.ipynb"
+    },
+    {
+      "slug": "ie_law_explorer",
+      "zone": "B",
+      "cell_count": 10,
+      "source_marimo": "notebooks/ie_law_explorer.py",
+      "jupyter_path": "notebooks/jupyter/ie_law_explorer.ipynb"
+    },
+    {
+      "slug": "irish_law",
+      "zone": "B",
+      "cell_count": 5,
+      "source_marimo": "notebooks/irish_law.py",
+      "jupyter_path": "notebooks/jupyter/irish_law.ipynb"
+    },
+    {
+      "slug": "meaisin_ops_console",
+      "zone": "A",
+      "cell_count": 5,
+      "source_marimo": "notebooks/meaisin_ops_console.py",
+      "jupyter_path": "notebooks/jupyter/meaisin_ops_console.ipynb"
+    },
+    {
+      "slug": "media_intel_explorer_cross_medium",
+      "zone": "A",
+      "cell_count": 4,
+      "source_marimo": "notebooks/media_intel_explorer_cross_medium.py",
+      "jupyter_path": "notebooks/jupyter/media_intel_explorer_cross_medium.ipynb"
+    },
+    {
+      "slug": "media_intel_explorer_per_medium",
+      "zone": "A",
+      "cell_count": 4,
+      "source_marimo": "notebooks/media_intel_explorer_per_medium.py",
+      "jupyter_path": "notebooks/jupyter/media_intel_explorer_per_medium.ipynb"
+    },
+    {
+      "slug": "speedrun_mmo",
+      "zone": "A",
+      "cell_count": 5,
+      "source_marimo": "notebooks/speedrun_mmo.py",
+      "jupyter_path": "notebooks/jupyter/speedrun_mmo.ipynb"
+    },
+    {
+      "slug": "sync_health",
+      "zone": "A",
+      "cell_count": 5,
+      "source_marimo": "notebooks/sync_health.py",
+      "jupyter_path": "notebooks/jupyter/sync_health.ipynb"
+    },
+    {
+      "slug": "tuatha_anam_dashboard",
+      "zone": "A",
+      "cell_count": 4,
+      "source_marimo": "notebooks/tuatha_anam_dashboard.py",
+      "jupyter_path": "notebooks/jupyter/tuatha_anam_dashboard.ipynb"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "slug": "19_junior_cycle_pipeline_dashboard",
+  "zone": "A",
+  "source_marimo": "notebooks/19_junior_cycle_pipeline_dashboard.py",
+  "cell_count": 5,
+  "cells": [
+    {
+      "id": "19_junior_cycle_pipeline_dashboard-header",
+      "cell_type": "markdown",
+      "source": "# `19_junior_cycle_pipeline_dashboard` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/19_junior_cycle_pipeline_dashboard.ipynb)\n\n*Converted from `notebooks/19_junior_cycle_pipeline_dashboard.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "19_junior_cycle_pipeline_dashboard-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "19_junior_cycle_pipeline_dashboard-code-0",
+      "cell_type": "code",
+      "source": "from notebooks._shared.biep_v3_dashboard_v2 import build_biep_v3_dashboard\ntabs = build_biep_v3_dashboard(\n    jurisdiction=\"ireland_jc\",\n    milestone=\"M3\",\n)\ntabs\n",
+      "tags": []
+    },
+    {
+      "id": "19_junior_cycle_pipeline_dashboard-code-1",
+      "cell_type": "code",
+      "source": "import marimo as mo\n# The Junior Cycle dashboard exposes 8 NCCA JC subjects at full scope\nmo.md(\n    f\"\"\"\n    # Junior Cycle (Ireland, ages 12-15)\n\n    ## 8 NCCA JC Subjects at Full Scope\n\n    1. **Mathematics** (`JC-MATH`)\n    2. **English** (`JC-ENGL`)\n    3. **Gaeilge** (`JC-GAEL`)\n    4. **Science** (`JC-SCI`)\n    5. **Geography** (`JC-GEOG`)\n    6. **History** (`JC-HIST`)\n    7. **CSPE** (Civic, Social, Political Education) (`JC-CSPE`)\n    8. **SPHE** (Social, Personal, Health Education) (`JC-SPHE`)\n\n    ## 4 Cell Operator Console\n\n    {tabs}\n\n    ## Cross-References\n\n    - Pydantic v2 template: `schemas_src/british_isles/_shared/junior_cycle_template.py`\n    - ADK agent: `agents/adk/jc_subject_agent.py`\n    - CocoIndex factory: `cocoindex_flows/biep_parity/4_stage_factory.py`\n    - Dashboard helper: `notebooks/_shared/biep_v3_dashboard_v2.py`\n    \"\"\"\n)\n",
+      "tags": []
+    },
+    {
+      "id": "19_junior_cycle_pipeline_dashboard-code-2",
+      "cell_type": "code",
+      "source": "\"\"\"The Pydantic v2 chat for the JC stage (per Mega-3d Phase 2 wire-up).\n\nRoutes through the canonical `make_structured_chat_for_stage` runtime\nhelper from `notebooks/_shared/marimo_integration_runtime.py`.\nThe stage = \"jc\" selects the JC_FUNCTIONS list from\n`notebooks/_shared/marimo_structured.py`.\n\"\"\"\nfrom notebooks._shared.marimo_integration_runtime import (\n    make_structured_chat_for_stage,\n)\nchat = make_structured_chat_for_stage(stage=\"jc\", subject=None)\nif chat is None:\n    return mo.md(\"Pydantic v2 chat unavailable (cianfhoghlaim-structured-output not installed).\")\n",
+      "tags": []
+    }
+  ]
+}

@@ -48,9 +48,12 @@ jobs:
         working-directory: bonneagar/iac
         run: bun install
 
-      - name: GitOps ethos verification (dry-run)
+      - name: Validate Komodo v2.4 TOML schema & GitOps ethos (dry-run)
         working-directory: bonneagar
-        run: bun run iac/cli.ts gitops:verify --dry-run
+        run: |
+          bun run iac/cli.ts gitops:verify --dry-run
+          bun run iac/cli.ts lakehouse:verify
+          bun run iac/cli.ts backup:verify
 
       - name: Verify Locket Infisical sidecar versions (>= 0.18.0 or shim >= 0.2.2)
         run: python3 scripts/lint_locket_version.py
@@ -67,6 +70,10 @@ jobs:
         run: |
           if [ -z "${KOMODO_SIGNING_PRIVATE_KEY}" ] && { [ -z "${KOMODO_API_KEY}" ] || [ -z "${KOMODO_API_SECRET}" ]; }; then
             echo "::notice::No Komodo credentials configured; Komodo ResourceSync will pull this commit on its 60s poll."
+            exit 0
+          fi
+          if [ -n "${KOMODO_SIGNING_PRIVATE_KEY}" ]; then
+            bun run iac/cli.ts komodo:sync --sync="${SYNC_NAME}" || echo "::notice::Komodo signing-key nudge skipped (behind Pangolin private mesh); relying on 60s pull sync."
             exit 0
           fi
           if ! curl -fsS --max-time 8 -X POST \

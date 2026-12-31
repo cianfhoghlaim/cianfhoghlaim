@@ -1,0 +1,100 @@
+{
+  "slug": "15_personal_archive",
+  "zone": "A",
+  "source_marimo": "notebooks/15_personal_archive.py",
+  "cell_count": 15,
+  "cells": [
+    {
+      "id": "15_personal_archive-header",
+      "cell_type": "markdown",
+      "source": "# `15_personal_archive` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/15_personal_archive.ipynb)\n\n*Converted from `notebooks/15_personal_archive.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "15_personal_archive-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "15_personal_archive-code-0",
+      "cell_type": "code",
+      "source": "\"\"\"Setup: ibis-first entrypoint with DuckLake primary + DuckDB fallback.\"\"\"\n    import os\n    from datetime import UTC, datetime, timedelta\n\n    import duckdb\n    import ibis\n    import marimo as mo\n    import pandas as pd\n\n    backend = os.environ.get(\"UOG_DASHBOARD_BACKEND\", \"duckdb-local\")\n    db_path = os.environ.get(\"OOG_LOCAL_DUCKDB_PATH\", \"/tmp/cianfhoghlaim.duckdb\")\n\n    mo.output.replace(\n        mo.md(\n            f\"\"\"\n# UoG Personal Archive \u2014 Tertiary Modules Dashboard\n\nBackend: **{backend}** | DB: `{db_path}`\n\n8 tabs follow the canonical BIEP pattern (Health / Filters / Materials /\nURL Health / Heatmap / Recent / Lance Search / SQL Console).\n\nThe CS4423 worked example (the Numerical Analysis 2 module from the\nHDip Software Design programme) is the canonical pre-filter for the\nsidebar.\n            \"\"\"\n        )\n    )\n",
+      "tags": []
+    },
+    {
+      "id": "15_personal_archive-code-1",
+      "cell_type": "code",
+      "source": "\"\"\"Sidebar \u2014 the CS4423 worked example selector.\"\"\"\nexample_module = mo.ui.dropdown(\n    options=[\n        \"CS4423 \u2014 Numerical Analysis 2\",\n        \"MP491 \u2014 Mathematics Project\",\n        \"MA344 \u2014 Differential Equations\",\n        \"GA201 \u2014 Irish Language C1\",\n    ],\n    value=\"CS4423 \u2014 Numerical Analysis 2\",\n    label=\"Worked example module\",\n)\nmo.output.replace(example_module)\n",
+      "tags": []
+    },
+    {
+      "id": "15_personal_archive-code-2",
+      "cell_type": "code",
+      "source": "\"\"\"Tab 1 \u2014 Lakehouse health.\"\"\"\n    try:\n        if backend == \"duckdb-local\":\n            conn = duckdb.connect(db_path, read_only=True)\n            tables = sorted(\n                r[0]\n                for r in conn.execute(\n                    \"SELECT table_name FROM information_schema.tables \"\n                    \"WHERE table_schema LIKE 'cianfhoghlaim.%'\"\n                ).fetchall()\n            )\n            pa_count = sum(\n                1 for t in tables if t.startswith(\"personal_archive_\")\n            )\n            transcript_count = sum(\n                1 for t in tables if \"transcript\" in t.lower()\n            )\n            mo.output.replace(\n                mo.md(\n                    f\"\"\"\n## Tab 1 \u2014 Health\n\n- {len(tables)} cianfhoghlaim.* tables found\n- {pa_count} `personal_archive_*` tables present\n- {transcript_count} transcript tables present\n- Healthy = all 9 personal-archive + 1 transcript tables present\n                    \"\"\"\n                )\n            )\n        else:\n            mo.output.replace(mo.md(f\"**Backend {backend!r} not yet wired.**\"))\n    except Exception as exc:\n        mo.output.replace(mo.md(f\"**No data yet.** `{exc}`\"))\n",
+      "tags": []
+    },
+    {
+      "id": "15_personal_archive-code-3",
+      "cell_type": "code",
+      "source": "\"\"\"Tab 2 \u2014 Filters.\"\"\"\nmodule_filter = mo.ui.text(\n    label=\"Filter by module_code (e.g. CS4, MA3, GA2)\"\n)\nprogramme_filter = mo.ui.dropdown(\n    options=[\"ALL\", \"BA_MATHS_ED\", \"HDIP_SD\", \"DIP_IRISH_C1\", \"OTHER\"],\n    value=\"ALL\",\n    label=\"Programme\",\n)\nprovenance_filter = mo.ui.multiselect(\n    options=[\n        \"PERSONAL_SUBMISSION\",\n        \"LECTURE_PROVIDED\",\n        \"TRANSCRIPT_PDF\",\n        \"PUBLIC_ARCHIVE\",\n    ],\n    label=\"Provenance\",\n)\nkind_filter = mo.ui.multiselect(\n    options=[\n        \"ASSIGNMENT_SUBMISSION\",\n        \"LECTURE_NOTES\",\n        \"READING_LIST\",\n        \"CODE_CELL\",\n        \"EXAM_PAPER\",\n        \"TRANSCRIPT\",\n        \"OTHER\",\n    ],\n    label=\"Artefact kind\",\n)\nmo.output.replace(\n    mo.vstack(\n        [module_filter, programme_filter, provenance_filter, kind_filter]\n    )\n)\n",
+      "tags": []
+    },
+    {
+      "id": "15_personal_archive-code-4",
+      "cell_type": "code",
+      "source": "\"\"\"Tab 3 \u2014 Materials table.\"\"\"\nwhere_parts: list[str] = []\nparams: list = []\nif module_filter.value:\n    where_parts.append(\"module_code ILIKE ?\")\n    params.append(f\"%{module_filter.value}%\")\nif programme_filter.value and programme_filter.value != \"ALL\":\n    where_parts.append(\"programme = ?\")\n    params.append(programme_filter.value)\nif provenance_filter.value:\n    placeholders = \",\".join(\"?\" for _ in provenance_filter.value)\n    where_parts.append(f\"artefact_provenance IN ({placeholders})\")\n    params.extend(provenance_filter.value)\nif kind_filter.value:\n    placeholders = \",\".join(\"?\" for _ in kind_filter.value)\n    where_parts.append(f\"artefact_kind IN ({placeholders})\")\n    params.extend(kind_filter.value)\nwhere = (\"WHERE \" + \" AND \".join(where_parts)) if where_parts else \"\"\nsql = f\"\"\"\n    SELECT artefact_id, artefact_title, artefact_kind,\n           artefact_provenance, module_code, academic_year,\n           programme, lecturer_name\n    FROM cianfhoghlaim.education.ie.personal_archive_artefacts\n    {where}\n    ORDER BY module_code, academic_year DESC, artefact_title\n\"\"\"\ndf = (\n    conn.execute(sql, params).fetch_df()\n    if where_parts\n    else conn.execute(sql).fetch_df()\n)\n",
+      "tags": []
+    },
+    {
+      "id": "15_personal_archive-code-5",
+      "cell_type": "code",
+      "source": "\"\"\"Tab 3 render: paginated table.\"\"\"\nmo.ui.table(df, page_size=25, label=f\"Personal-archive artefacts ({len(df)} rows)\")\n",
+      "tags": []
+    },
+    {
+      "id": "15_personal_archive-code-6",
+      "cell_type": "code",
+      "source": "\"\"\"Tab 4 \u2014 URL Health + transcript join coverage.\"\"\"\ntry:\n    total = conn.execute(\n        \"SELECT COUNT(*) FROM cianfhoghlaim.education.ie.personal_archive_artefacts\"\n    ).fetchone()[0]\n    with_lecturer = conn.execute(\n        \"SELECT COUNT(*) FROM cianfhoghlaim.education.ie.personal_archive_artefacts \"\n        \"WHERE artefact_provenance = 'LECTURE_PROVIDED' \"\n        \"  AND lecturer_name IS NOT NULL AND lecturer_name != ''\"\n    ).fetchone()[0]\n    transcript_join = conn.execute(\n        \"\"\"\n        SELECT COUNT(*) FROM cianfhoghlaim.education.ie.student_transcripts t\n        JOIN cianfhoghlaim.education.ie.personal_archive_artefacts a\n          ON a.module_code = t.module_code\n         AND a.academic_year = t.academic_year\n        \"\"\"\n    ).fetchone()[0]\n    artefacts_with_kind = total\nexcept Exception:\n    total = artefacts_with_kind = with_lecturer = transcript_join = 0\nlecturer_pct = round((with_lecturer / artefacts_with_kind * 100) if artefacts_with_kind else 100.0, 1)\njoin_pct = round((transcript_join / total * 100) if total else 100.0, 1)\n",
+      "tags": []
+    },
+    {
+      "id": "15_personal_archive-code-7",
+      "cell_type": "code",
+      "source": "\"\"\"Tab 4 render \u2014 URL health card.\"\"\"\n    mo.output.replace(\n        mo.md(\n            f\"\"\"\n## Tab 4 \u2014 URL / Join Health\n\n- Total artefacts: **{total}**\n- Artefacts with `lecturer_name` filled: **{with_lecturer}** ({lecturer_pct}%)\n- Artefacts joined to `student_transcripts`: **{transcript_join}** ({join_pct}%)\n- Healthy = lecturer % >= 80 AND transcript join % >= 60\n            \"\"\"\n        )\n    )\n",
+      "tags": []
+    },
+    {
+      "id": "15_personal_archive-code-8",
+      "cell_type": "code",
+      "source": "\"\"\"Tab 5 \u2014 Heatmap (module \u00d7 topic_category).\"\"\"\ntry:\n    df = conn.execute(\n        \"\"\"\n        SELECT module_code, topic_category, COUNT(*) AS n\n        FROM cianfhoghlaim.education.ie.personal_archive_topics\n        GROUP BY module_code, topic_category\n        ORDER BY module_code, topic_category\n        \"\"\"\n    ).fetch_df()\nexcept Exception:\n    df = None\nif df is None or len(df) == 0:\n    mo.output.replace(mo.md(\"**No data for heatmap yet.**\"))\nelse:\n    import plotly.express as px\n\n    fig = px.imshow(\n        df.pivot_table(\n            values=\"n\",\n            index=\"module_code\",\n            columns=\"topic_category\",\n        ).fillna(0),\n        color_continuous_scale=\"Greens\",\n        labels={\n            \"x\": \"topic_category\",\n            \"y\": \"module_code\",\n            \"color\": \"topics\",\n        },\n    )\n    mo.output.replace(fig)\n",
+      "tags": []
+    },
+    {
+      "id": "15_personal_archive-code-9",
+      "cell_type": "code",
+      "source": "\"\"\"Tab 6 \u2014 Recent (last 24h).\"\"\"\ncutoff = (datetime.now(UTC) - timedelta(hours=24)).isoformat()\ntry:\n    df = conn.execute(\n        \"\"\"\n        SELECT artefact_id, artefact_title, module_code, scraped_at\n        FROM cianfhoghlaim.education.ie.personal_archive_artefacts\n        WHERE scraped_at >= ?\n        ORDER BY scraped_at DESC\n        \"\"\",\n        [cutoff],\n    ).fetch_df()\n    mo.ui.table(df, page_size=20, label=f\"Last 24h ({len(df)} rows)\")\nexcept Exception as exc:\n    mo.output.replace(\n        mo.md(f\"**Recent panel requires the pipeline to have run at least once.** `{exc}`\")\n    )\n",
+      "tags": []
+    },
+    {
+      "id": "15_personal_archive-code-10",
+      "cell_type": "code",
+      "source": "\"\"\"Tab 7 \u2014 Lance Search (semantic search over the 4 LanceDB tables).\"\"\"\nmo.output.replace(\n    mo.md(\n        \"## Tab 7 \u2014 Lance Search\\n\\n\"\n        \"Semantic search over the 4 personal-archive LanceDB tables \"\n        \"(`personal_archive_artefacts`, `personal_archive_questions`, \"\n        \"`personal_archive_topics`, `personal_archive_lecture_notes`) \"\n        \"via BGE-M3 1024-d.\\n\\n\"\n        \"Powered by the canonical `UoGPersonalArchive{Artefacts,\"\n        \"Questions,Topics,LectureNotes}App` v1 Apps. \"\n        \"Run `cocoindex update` then re-open this notebook.\"\n    )\n)\n",
+      "tags": []
+    },
+    {
+      "id": "15_personal_archive-code-11",
+      "cell_type": "code",
+      "source": "\"\"\"Tab 8 \u2014 SQL Console.\"\"\"\nsql = mo.ui.text_area(\n    label=\"DuckLake SQL (personal_archive_*)\",\n    value=(\n        \"SELECT module_code, COUNT(*) AS artefacts \"\n        \"FROM cianfhoghlaim.education.ie.personal_archive_artefacts \"\n        \"GROUP BY module_code ORDER BY artefacts DESC\"\n    ),\n)\nif sql.value:\n    try:\n        df = conn.execute(sql.value).fetch_df()\n    except Exception as exc:\n        df = f\"ERROR: {exc}\"\nelse:\n    df = \"\"\nmo.vstack([sql, mo.ui.table(df) if hasattr(df, \"columns\") else df])\n",
+      "tags": []
+    },
+    {
+      "id": "15_personal_archive-code-12",
+      "cell_type": "code",
+      "source": "\"\"\"CS4423 worked-example sidebar \u2014 pre-filtered dossier.\"\"\"\n    module_code = example_module.value.split(\" \")[0]\n    mo.output.replace(\n        mo.md(\n            f\"\"\"\n## CS4423 Worked Example \u2014 Module Dossier\n\nSidebar selected module: **{module_code}**\n\n- Every artefact from `personal_archive_artefacts WHERE module_code='{module_code}'`\n- Every question from `personal_archive_questions WHERE module_code='{module_code}'`\n- Every topic from `personal_archive_topics WHERE module_code='{module_code}'`\n- Every code cell from `personal_archive_code_cells WHERE module_code='{module_code}'`\n- Transcript rows from `student_transcripts WHERE module_code='{module_code}'`\n\nRun the SQL Console (Tab 8) with a `WHERE module_code='{module_code}'`\nfilter to inspect.\n            \"\"\"\n        )\n    )\n",
+      "tags": []
+    }
+  ]
+}

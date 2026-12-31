@@ -1,0 +1,40 @@
+{
+  "slug": "22_ni_roi_english_secondary_lakehouse",
+  "zone": "A",
+  "source_marimo": "notebooks/22_ni_roi_english_secondary_lakehouse.py",
+  "cell_count": 5,
+  "cells": [
+    {
+      "id": "22_ni_roi_english_secondary_lakehouse-header",
+      "cell_type": "markdown",
+      "source": "# `22_ni_roi_english_secondary_lakehouse` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/22_ni_roi_english_secondary_lakehouse.ipynb)\n\n*Converted from `notebooks/22_ni_roi_english_secondary_lakehouse.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "22_ni_roi_english_secondary_lakehouse-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "22_ni_roi_english_secondary_lakehouse-code-0",
+      "cell_type": "code",
+      "source": "import os\nfrom pathlib import Path\nimport duckdb\nimport marimo as mo\nimport pandas as pd\n",
+      "tags": []
+    },
+    {
+      "id": "22_ni_roi_english_secondary_lakehouse-code-1",
+      "cell_type": "code",
+      "source": "pg_host = os.environ.get(\"POSTGRES_HOST\", \"lakehouse-postgres\")\npg_port = os.environ.get(\"POSTGRES_PORT\", \"5432\")\npg_user = os.environ.get(\"POSTGRES_USER\", \"lakekeeper\")\npg_pw = os.environ.get(\"POSTGRES_PASSWORD\", \"\")\nduck_mirror = Path(\"/data/ni_roi_secondary_lakehouse.duckdb\")\nif not duck_mirror.exists():\n    duck_mirror = Path(__file__).resolve().parents[1] / \"data\" / \"ni_roi_secondary_lakehouse.duckdb\"\n\ncon = duckdb.connect()\nsource_label = \"DuckDB Local Mirror\"\nconnected = False\nif pg_pw:\n    try:\n        con.execute(\"LOAD postgres;\")\n        dsn = f\"host={pg_host} port={pg_port} dbname=ducklake_cianfhoghlaim user={pg_user} password={pg_pw}\"\n        con.execute(f\"ATTACH '{dsn}' AS lh (TYPE POSTGRES, READ_ONLY);\")\n        con.execute(\"SELECT COUNT(*) FROM lh.cianfhoghlaim.subject_registry\").fetchone()\n        source_label = f\"Live Lakehouse Postgres ({pg_host}:{pg_port}/ducklake_cianfhoghlaim)\"\n        connected = True\n    except Exception:\n        try:\n            con.execute(\"INSTALL postgres; LOAD postgres;\")\n            dsn = f\"host=127.0.0.1 port=5433 dbname=ducklake_cianfhoghlaim user={pg_user} password={pg_pw}\"\n            con.execute(f\"ATTACH '{dsn}' AS lh (TYPE POSTGRES, READ_ONLY);\")\n            con.execute(\"SELECT COUNT(*) FROM lh.cianfhoghlaim.subject_registry\").fetchone()\n            source_label = \"Live Lakehouse Postgres (127.0.0.1:5433/ducklake_cianfhoghlaim)\"\n            connected = True\n        except Exception:\n            connected = False\n\nif not connected and duck_mirror.exists():\n    con.execute(f\"ATTACH '{duck_mirror.as_posix()}' AS lh (READ_ONLY);\")\n    source_label = f\"DuckDB Lakehouse Mirror ({duck_mirror.name})\"\n    connected = True\n\ncohorts_df = (\n    con.execute(\"SELECT jurisdiction, stage, board, subject_slug, display_name, language FROM lh.cianfhoghlaim.subject_registry ORDER BY jurisdiction, stage, subject_slug\").df()\n    if connected\n    else pd.DataFrame()\n)\nni_docs_df = (\n    con.execute(\"SELECT stage, subject, doc_kind, title, page_count, extractor_used, source_url FROM lh.cianfhoghlaim.ni_secondary_documents ORDER BY stage, subject\").df()\n    if connected\n    else pd.DataFrame()\n)\nenglish_df = (\n    con.execute(\"SELECT jurisdiction, stage, subject, level, doc_kind, title, page_count, char_count, highlights FROM lh.cianfhoghlaim.english_deep_dive ORDER BY jurisdiction, stage\").df()\n    if connected\n    else pd.DataFrame()\n)\nequiv_df = (\n    con.execute(\"SELECT jurisdiction_a, qualification_a, subject_a, jurisdiction_b, qualification_b, subject_b, equivalence_strength, notes FROM lh.cianfhoghlaim.cross_border_equivalency WHERE jurisdiction_a = 'northern_ireland' OR jurisdiction_b = 'northern_ireland' ORDER BY equivalence_strength DESC\").df()\n    if connected\n    else pd.DataFrame()\n)\nchunks_df = (\n    con.execute(\"SELECT chunk_id, jurisdiction, stage, subject, doc_kind, title, substr(content, 1, 360) AS excerpt FROM lh.cianfhoghlaim.document_chunks LIMIT 500\").df()\n    if connected\n    else pd.DataFrame()\n)\n\nmo.md(\n    f\"\"\"\n    # Northern Ireland & Republic of Ireland \u2014 Secondary School English-Medium Lakehouse\n    **Connected Data Plane**: `{source_label}`\n\n    | Metric | Value |\n    |---|---|\n    | **Secondary Subject Cohorts (`language='en'`)** | **{len(cohorts_df)}** (NI CCEA KS3/GCSE/A-Level + ROI NCCA/SEC JC/TY/LC) |\n    | **Live Downloaded NI CCEA PDFs & Docs** | **{len(ni_docs_df)}** |\n    | **English Language & Literature Deep-Dive Specs/Papers** | **{len(english_df)}** |\n    | **NI (CCEA) \u2194 ROI (JC/TY/LC) Cross-Border Equivalencies** | **{len(equiv_df)}** |\n    | **Indexed Curriculum & Exam Chunks (Sampled)** | **{len(chunks_df)}+** |\n    \"\"\"\n)\n",
+      "tags": []
+    },
+    {
+      "id": "22_ni_roi_english_secondary_lakehouse-code-2",
+      "cell_type": "code",
+      "source": "tabs = mo.ui.tabs(\n    {\n        \"English Deep-Dive (NI & ROI)\": mo.ui.table(english_df),\n        \"NI \u2194 ROI Cross-Border Equivalency\": mo.ui.table(equiv_df),\n        \"Live Downloaded NI CCEA Corpus\": mo.ui.table(ni_docs_df),\n        \"All 126 NI & ROI Secondary Cohorts\": mo.ui.table(cohorts_df),\n        \"Searchable Curriculum Chunks\": mo.ui.table(chunks_df),\n    }\n)\ntabs\n",
+      "tags": []
+    }
+  ]
+}

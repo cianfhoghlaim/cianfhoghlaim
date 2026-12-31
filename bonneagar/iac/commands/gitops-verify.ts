@@ -90,6 +90,23 @@ export async function gitopsVerify() {
   let failures = 0;
 
   // 1. Verify all Komodo ResourceSync TOMLs enforce managed=true and delete=false
+  //    AND lint all Komodo stack TOMLs for v2.4.0 [*.config.environment] map errors.
+  const KOMODO_STACKS_DIR = join(REPO_ROOT, "bonneagar", "komodo", "stacks");
+  if (existsSync(KOMODO_STACKS_DIR)) {
+    const stackTomls = readdirSync(KOMODO_STACKS_DIR).filter((f) => f.endsWith(".toml"));
+    let mapEnvErrors = 0;
+    for (const file of stackTomls) {
+      const content = readFileSync(join(KOMODO_STACKS_DIR, file), "utf8");
+      if (/^\[[^\]]*\.config\.environment\]/m.test(content)) {
+        logError(`Komodo stack ${file}: forbidden v1 map table [*.config.environment] — use multiline environment = """...""" for Komodo v2.4.0`);
+        failures++;
+        mapEnvErrors++;
+      }
+    }
+    if (mapEnvErrors === 0) {
+      logOk(`Komodo v2.4 TOML schema: ${stackTomls.length} stack file(s) clean (0 map-table environment errors)`);
+    }
+  }
   if (!existsSync(RESOURCE_SYNCS_DIR)) {
     logError(`Missing ${RESOURCE_SYNCS_DIR}`);
     failures++;

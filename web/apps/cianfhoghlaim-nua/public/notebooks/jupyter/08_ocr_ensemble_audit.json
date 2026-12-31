@@ -1,0 +1,40 @@
+{
+  "slug": "08_ocr_ensemble_audit",
+  "zone": "A",
+  "source_marimo": "notebooks/08_ocr_ensemble_audit.py",
+  "cell_count": 5,
+  "cells": [
+    {
+      "id": "08_ocr_ensemble_audit-header",
+      "cell_type": "markdown",
+      "source": "# `08_ocr_ensemble_audit` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/08_ocr_ensemble_audit.ipynb)\n\n*Converted from `notebooks/08_ocr_ensemble_audit.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "08_ocr_ensemble_audit-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "08_ocr_ensemble_audit-code-0",
+      "cell_type": "code",
+      "source": "import altair as alt\nimport marimo as mo\nimport pandas as pd\n\nfrom notebooks._shared.db import connect_md\nfrom notebooks._shared.subject_notebook_engine import (\n    load_official_documents_for_subject,\n    load_subject_practical_items,\n    render_pdf_page_preview_html,\n)\n\nconn = connect_md()\nreturn (\n    alt,\n    conn,\n    load_official_documents_for_subject,\n    load_subject_practical_items,\n    mo,\n    pd,\n    render_pdf_page_preview_html,\n)\n",
+      "tags": []
+    },
+    {
+      "id": "08_ocr_ensemble_audit-code-1",
+      "cell_type": "code",
+      "source": "subj_dropdown = mo.ui.dropdown(\n    options=[\"chemistry\", \"mathematics\", \"computer_science\"],\n    value=\"chemistry\",\n    label=\"Subject\",\n)\njur_dropdown = mo.ui.dropdown(\n    options=[\"IE\", \"EN\", \"SC\", \"WL\", \"NI\"],\n    value=\"IE\",\n    label=\"Jurisdiction\",\n)\nmo.vstack(\n    [\n        mo.md(\"# 4-Path OCR & Unsloth Gemma 4 (`:8888`) Extraction Provenance Audit\"),\n        mo.hstack([subj_dropdown, jur_dropdown], gap=2),\n    ]\n)\n",
+      "tags": []
+    },
+    {
+      "id": "08_ocr_ensemble_audit-code-2",
+      "cell_type": "code",
+      "source": "docs = load_official_documents_for_subject(subj_dropdown.value, conn)\nitems = load_subject_practical_items(subj_dropdown.value, jur_dropdown.value, conn)\nchosen = items[0]\n\ndf_scores = pd.DataFrame(\n    [\n        {\"path\": \"pypdfium2 + Docling Grid\", \"metric\": \"faithfulness\", \"score\": 0.95},\n        {\"path\": \"Unsloth Gemma 4 E4B Vision (:8888)\", \"metric\": \"faithfulness\", \"score\": 0.93},\n        {\"path\": \"Unsloth Gemma 4 26B-A4B (:8888)\", \"metric\": \"faithfulness\", \"score\": 0.96},\n        {\"path\": \"Voted Consensus (Rung 4)\", \"metric\": \"faithfulness\", \"score\": float(chosen.get(\"ragas_faithfulness\") or 0.95)},\n    ]\n)\nchart = (\n    alt.Chart(df_scores)\n    .mark_bar()\n    .encode(\n        x=alt.X(\"path:N\", title=\"Extraction Path\", sort=None),\n        y=alt.Y(\"score:Q\", title=\"RAGAS Faithfulness\", scale=alt.Scale(domain=[0, 1])),\n        color=alt.Color(\"path:N\"),\n        tooltip=[\"path\", \"metric\", \"score\"],\n    )\n    .properties(width=460, height=220, title=\"Multi-Page Extraction Consensus Scores\")\n)\n\nmo.vstack(\n    [\n        mo.hstack(\n            [\n                mo.Html(render_pdf_page_preview_html(chosen)),\n                mo.vstack([mo.ui.altair_chart(chart), mo.md(f\"**Verbatim Extracted Quote:**\\n> {chosen.get('verbatim_quote')}\")]),\n            ],\n            widths=[1, 1.1],\n            gap=1.5,\n        ),\n        mo.md(f\"### Indexed Official Documents (`{len(docs)}`)\"),\n        mo.ui.table(pd.DataFrame(docs), page_size=6),\n    ]\n)\n",
+      "tags": []
+    }
+  ]
+}

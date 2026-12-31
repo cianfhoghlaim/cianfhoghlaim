@@ -1,0 +1,94 @@
+{
+  "slug": "10_biep_pipeline_lakehouse_02_lakehouse_inspector",
+  "zone": "A",
+  "source_marimo": "notebooks/10_biep_pipeline_lakehouse_02_lakehouse_inspector.py",
+  "cell_count": 14,
+  "cells": [
+    {
+      "id": "10_biep_pipeline_lakehouse_02_lakehouse_inspector-header",
+      "cell_type": "markdown",
+      "source": "# `10_biep_pipeline_lakehouse_02_lakehouse_inspector` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/10_biep_pipeline_lakehouse_02_lakehouse_inspector.ipynb)\n\n*Converted from `notebooks/10_biep_pipeline_lakehouse_02_lakehouse_inspector.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_02_lakehouse_inspector-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_02_lakehouse_inspector-code-0",
+      "cell_type": "code",
+      "source": "import os\nimport pathlib\nimport sys\nimport duckdb\nimport ibis\nimport requests\nimport pandas as pd\nimport lancedb\nimport boto3\nimport marimo as mo\n\n_platform = os.path.abspath(os.path.join(os.getcwd(), \"bonneagar/stacks/lakehouse\"))\nif _platform not in sys.path:\n    sys.path.insert(0, _platform)\n\nmo.md(\n    \"\"\"\n    # Lakehouse Inspector\n\n    Cross-flow operator console for the `bonneagar/stacks/lakehouse/`\n    stack: Garage S3, Lakekeeper Iceberg catalog, Lance Namespace sidecar,\n    DuckLake tables.\n\n    The notebook binds to:\n    - **Garage** at `AWS_ENDPOINT_URL` (default `http://localhost:3900`)\n    - **Lakekeeper** at `LAKEKEEPER_BASE` (default `http://localhost:8181`)\n    - **Lance NS** at `LANCE_NS_BASE` (default `http://localhost:8182`)\n    - **Postgres** (Lakekeeper metadata) at `localhost:5433`\n\n    Use the cross-flow search tab to find code chunks, curriculum passages,\n    or protocol docs in one call.\n    \"\"\"\n)\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_02_lakehouse_inspector-code-1",
+      "cell_type": "code",
+      "source": "AWS_ENDPOINT = os.getenv(\"AWS_ENDPOINT_URL\", \"http://localhost:3900\")\nAWS_ACCESS_KEY = os.getenv(\"GARAGE_ACCESS_KEY_ID\", \"\")\nAWS_SECRET_KEY = os.getenv(\"GARAGE_SECRET_ACCESS_KEY\", \"\")\nLAKEKEEPER_BASE = os.getenv(\"LAKEKEEPER_BASE\", \"http://localhost:8181\")\nLANCE_NS_BASE = os.getenv(\"LANCE_NS_BASE\", \"http://localhost:8182\")\nPG_URI = os.getenv(\"DUCKLAKE_CATALOG_URI\", \"postgresql://lakekeeper:devpassword@localhost:5433/ducklake_oideachais\")\nmo.md(\n    f\"### Configuration\\n\\n\"\n    f\"- Garage: `{AWS_ENDPOINT}`\\n\"\n    f\"- Lakekeeper: `{LAKEKEEPER_BASE}`\\n\"\n    f\"- Lance NS: `{LANCE_NS_BASE}`\\n\"\n    f\"- PostgreSQL: `{PG_URI}`\"\n)\nreturn (\n    AWS_ACCESS_KEY, AWS_ENDPOINT, AWS_SECRET_KEY, LAKEKEEPER_BASE,\n    LANCE_NS_BASE, PG_URI,\n)\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_02_lakehouse_inspector-code-2",
+      "cell_type": "code",
+      "source": "def health() -> dict:\n    out: dict = {}\n    try:\n        r = requests.get(f\"{LAKEKEEPER_BASE}/health\", timeout=2)\n        out[\"Lakekeeper\"] = \"Online\" if r.status_code < 400 else f\"HTTP {r.status_code}\"\n    except Exception as e:\n        out[\"Lakekeeper\"] = f\"Offline ({e})\"\n    try:\n        r = requests.get(f\"{LANCE_NS_BASE}/health/deep\", timeout=2)\n        if r.status_code < 400:\n            body = r.json()\n            out[\"Lance NS (deep)\"] = f\"{body.get('status', '?')} \u00b7 {body.get('checks', {})}\"\n        else:\n            out[\"Lance NS (deep)\"] = f\"HTTP {r.status_code}\"\n    except Exception as e:\n        out[\"Lance NS (deep)\"] = f\"Offline ({e})\"\n    try:\n        s3 = boto3.client(\n            \"s3\",\n            endpoint_url=AWS_ENDPOINT,\n            aws_access_key_id=AWS_ACCESS_KEY,\n            aws_secret_access_key=AWS_SECRET_KEY,\n            region_name=\"garage\",\n        )\n        resp = s3.list_buckets()\n        names = [b[\"Name\"] for b in resp.get(\"Buckets\", [])]\n        out[\"Garage S3\"] = f\"Online ({len(names)} buckets: {', '.join(names)})\"\n    except Exception as e:\n        out[\"Garage S3\"] = f\"Offline ({e})\"\n    return out\n\nrefresh = mo.ui.run_button(label=\"Re-run health checks\")\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_02_lakehouse_inspector-code-3",
+      "cell_type": "code",
+      "source": "if refresh.value:\n    h = health()\n    health_ui = mo.vstack([\n        mo.md(\"### Service health\"),\n        mo.md(\"\\n\".join(f\"- **{k}**: {v}\" for k, v in h.items())),\n    ])\nelse:\n    health_ui = mo.vstack([refresh, mo.md(\"*Click the button to refresh.*\")])\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_02_lakehouse_inspector-code-4",
+      "cell_type": "code",
+      "source": "bucket_ui = mo.md(\"*Click the health-check button first.*\")\nif refresh.value:\n    try:\n        _s3 = boto3.client(\n            \"s3\",\n            endpoint_url=AWS_ENDPOINT,\n            aws_access_key_id=AWS_ACCESS_KEY,\n            aws_secret_access_key=AWS_SECRET_KEY,\n            region_name=\"garage\",\n        )\n        _rows = []\n        for _b in [\"ducklake\", \"lance\", \"iceberg\"]:\n            try:\n                _resp = _s3.list_objects_v2(Bucket=_b)\n                _objs = _resp.get(\"Contents\", [])\n                _size_mb = sum(o.get(\"Size\", 0) for o in _objs) / 1024 / 1024\n                _rows.append({\n                    \"bucket\": _b,\n                    \"objects\": len(_objs),\n                    \"size_mb\": round(_size_mb, 2),\n                })\n            except Exception as e:\n                _rows.append({\"bucket\": _b, \"objects\": \"?\", \"size_mb\": f\"err: {e}\"})\n        bucket_ui = mo.vstack([\n            mo.md(\"### Garage bucket inventory\"),\n            mo.ui.table(_rows, page_size=10),\n        ])\n    except Exception as e:\n        bucket_ui = mo.callout(mo.md(f\"**Error:** {e}\"), kind=\"warn\")\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_02_lakehouse_inspector-code-5",
+      "cell_type": "code",
+      "source": "iceberg_ui = mo.md(\"*Click the health-check button first.*\")\nif refresh.value:\n    try:\n        r = requests.get(f\"{LANCE_NS_BASE}/namespaces\", timeout=5)\n        if r.status_code < 400:\n            payload = r.json()\n            namespaces = payload.get(\"namespaces\", [])\n            iceberg_ui = mo.vstack([\n                mo.md(f\"### Iceberg namespaces \u2014 {len(namespaces)} found\"),\n                mo.ui.table(pd.DataFrame(namespaces) if namespaces else pd.DataFrame(), page_size=15),\n            ])\n        else:\n            iceberg_ui = mo.callout(mo.md(f\"**HTTP {r.status_code}**\"), kind=\"warn\")\n    except Exception as e:\n        iceberg_ui = mo.callout(mo.md(f\"**Error:** {e}\"), kind=\"warn\")\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_02_lakehouse_inspector-code-6",
+      "cell_type": "code",
+      "source": "lance_ui = mo.md(\"*Click the health-check button first.*\")\nif refresh.value:\n    try:\n        db = lancedb.connect(\n            \"s3://lance/cianfhoghlaim/\",\n            storage_options={\n                \"endpoint_url\": AWS_ENDPOINT,\n                \"aws_access_key_id\": AWS_ACCESS_KEY,\n                \"aws_secret_access_key\": AWS_SECRET_KEY,\n                \"region\": \"garage\",\n            },\n        )\n        tables = db.list_tables()\n        _rows = []\n        for _t in tables:\n            try:\n                _tbl = db.open_table(_t)\n                _rows.append({\n                    \"table\": _t,\n                    \"rows\": _tbl.count_rows(),\n                    \"schema\": \", \".join(_tbl.schema.names),\n                })\n            except Exception as e:\n                _rows.append({\"table\": _t, \"rows\": \"?\", \"schema\": f\"err: {e}\"})\n        lance_ui = mo.vstack([\n            mo.md(f\"### Lance tables \u2014 {len(tables)} found\"),\n            mo.ui.table(pd.DataFrame(_rows) if _rows else pd.DataFrame(), page_size=15),\n        ])\n    except Exception as e:\n        lance_ui = mo.callout(mo.md(f\"**Error:** {e}\"), kind=\"warn\")\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_02_lakehouse_inspector-code-7",
+      "cell_type": "code",
+      "source": "sql_input = mo.ui.text_area(\n    value=\"SELECT * FROM information_schema.tables WHERE table_schema NOT IN ('information_schema', 'pg_catalog') LIMIT 50\",\n    label=\"DuckLake SQL:\",\n    rows=4,\n)\nrun_btn = mo.ui.run_button(label=\"Execute\")\nducklake_ui = mo.vstack([\n    mo.md(\"### DuckLake console\"),\n    sql_input,\n    run_btn,\n])\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_02_lakehouse_inspector-code-8",
+      "cell_type": "code",
+      "source": "if not run_btn.value:\n    result_ui = mo.md(\"*Click *Execute* to run the query.*\")\nelse:\n    try:\n        _pg = os.environ.get(\n            \"DUCKLAKE_CATALOG_URI\",\n            \"postgresql://lakekeeper:devpassword@localhost:5433/ducklake_oideachais\",\n        )\n        _con = ibis.duckdb.connect()\n        _con.execute(\"INSTALL postgres; LOAD postgres;\")\n        _df = _con.execute(\n            f\"SELECT * FROM postgres_scan('{_pg}', 'information_schema', 'tables') LIMIT 200\"\n        ).fetchdf()\n        _con.close()\n        result_ui = mo.vstack([\n            mo.md(f\"**{len(_df)} rows from information_schema.tables**\"),\n            mo.ui.table(_df, page_size=20),\n        ])\n    except Exception as e:\n        result_ui = mo.callout(mo.md(f\"**Error:** {e}\"), kind=\"warn\")\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_02_lakehouse_inspector-code-9",
+      "cell_type": "code",
+      "source": "try:\n    from cross_flow_client import (\n        FlowType, get_cross_flow_client, search_all,\n    )\n    cf_available = True\nexcept Exception:\n    cf_available = False\n\nif not cf_available:\n    cross_ui = mo.callout(\n        mo.md(\n            \"**Cross-flow client not importable.** \"\n            \"Run from the repo root, or set `PYTHONPATH=bonneagar/stacks/lakehouse`.\"\n        ),\n        kind=\"warn\",\n    )\nelse:\n    query = mo.ui.text(value=\"algebra word problems\", label=\"Cross-flow query\")\n    limit = mo.ui.slider(start=1, stop=50, value=10, label=\"Limit per flow\")\n    run = mo.ui.run_button(label=\"Search\")\n    cross_ui = mo.vstack([mo.md(\"### Cross-flow search\"), query, limit, run])\nreturn (\n    FlowType, cf_available, cross_ui, get_cross_flow_client, limit, query,\n    run, search_all,\n)\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_02_lakehouse_inspector-code-10",
+      "cell_type": "code",
+      "source": "cross_results = mo.md(\"*Click *Search* to run.*\")\nif run.value:\n    try:\n        client = get_cross_flow_client()\n        results = search_all(query.value, limit=limit.value)\n        _rows = [\n            {\n                \"flow\": r.flow.value,\n                \"score\": round(r.score, 3),\n                \"id\": r.id,\n                \"text\": r.text[:200],\n            }\n            for r in results\n        ]\n        cross_results = mo.vstack([\n            mo.md(f\"### {len(results)} results\"),\n            mo.ui.table(pd.DataFrame(_rows) if _rows else pd.DataFrame(), page_size=15),\n        ])\n    except Exception as e:\n        cross_results = mo.callout(mo.md(f\"**Error:** {e}\"), kind=\"warn\")\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_02_lakehouse_inspector-code-11",
+      "cell_type": "code",
+      "source": "tabs = mo.ui.tabs({\n    \"Health\": health_ui,\n    \"Buckets\": bucket_ui,\n    \"Iceberg NS\": iceberg_ui,\n    \"Lance tables\": lance_ui,\n    \"DuckLake\": mo.vstack([ducklake_ui, result_ui]),\n    \"Cross-flow\": mo.vstack([cross_ui, cross_results]),\n})\ntabs\n",
+      "tags": []
+    }
+  ]
+}

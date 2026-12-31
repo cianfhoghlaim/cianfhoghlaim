@@ -171,14 +171,14 @@ export async function pocketIdHealth(): Promise<PocketIdHealth> {
     // Couldn't query the container; assume OIDC discovery is enough
   }
 
-  // 3. DB stats (via docker exec sqlite query) — with 3s timeout + fallback
+  // 3. DB stats (via docker exec sqlite query) — Pocket ID v3 tables (clients, kv)
   let dbUsers = 0, dbOidcClients = 0, signupEnabled = false;
   try {
     const db = (await Promise.race([
       new Promise<{ stdout: string }>((resolve, reject) => {
         const cp = require("node:child_process").spawn("docker", [
           "exec", "pocket-id", "sh", "-c",
-          "test -x /usr/bin/sqlite3 && sqlite3 /app/data/pocket-id.db \"SELECT (SELECT COUNT(*) FROM users), (SELECT COUNT(*) FROM oidc_clients), COALESCE((SELECT value FROM app_config_variables WHERE key='signupEnabled'), 'false');\" || echo 'no-sqlite3'",
+          "test -x /usr/bin/sqlite3 && sqlite3 /app/data/pocket-id.db \"SELECT (SELECT COUNT(*) FROM users), (SELECT COUNT(*) FROM clients), COALESCE((SELECT value FROM kv WHERE key='allowUserSignups'), 'false');\" || echo 'no-sqlite3'",
         ]);
         let out = "";
         cp.stdout.on("data", (d: Buffer) => out += d.toString());
@@ -241,7 +241,7 @@ export async function pocketIdSetSignupEnabled(
   );
   // If the key doesn't exist yet, add it
   if (!current.find((c) => c.key === "allowUserSignups")) {
-    updated.push({ key: "allowUserSignups", value: enabled ? "open" : "disabled", type: "" });
+    updated.push({ key: "allowUserSignups", value: enabled ? "open" : "disabled" });
   }
   const putR = await fetch(`${POCKETID_ISSUER}/api/application-configuration`, {
     method: "PUT",
@@ -414,6 +414,57 @@ export async function pocketIdGetOidcClient(
 // ---------------------------------------------------------------------------
 // Users (for admin verification + first-user management)
 // ---------------------------------------------------------------------------
+
+/**
+ * Update an existing OIDC client (Pocket ID v3.0.0 PUT /api/admin/clients/:id).
+ */
+export async function pocketIdUpdateOidcClient(
+  adminCookie: string,
+  id: string,
+  input: Partial<CreateOidcClientInput> & { logoutCallbackURLs?: string[] },
+  apiKey: string = "",
+): Promise<OidcClientSummary> {
+  const authHeaders: Record<string, string> = apiKey
+    ? { "X-API-Key": apiKey, "Content-Type": "application/json" }
+    : { Cookie: adminCookie, "Content-Type": "application/json" };
+  const payload: Record<string, unknown> = {};
+  if (input.name !== undefined) payload.name = input.name;
+  if (input.redirectUris !== undefined) payload.callbackURLs = input.redirectUris;
+  if (input.logoutCallbackURLs !== undefined) payload.logoutCallbackURLs = input.logoutCallbackURLs;
+  if (input.isPublic !== undefined) payload.isPublic = input.isPublic;
+  if (input.grantTypes !== undefined) {
+    payload.pkceEnabled = input.grantTypes.includes("authorization_code");
+  }
+  const r = await fetch(`${POCKETID_ISSUER}/api/admin/clients/${id}`, {
+    method: "PUT",
+    headers: authHeaders,
+    body: JSON.stringify(payload),
+  });
+  if (!r.ok) {
+    throw new Error(`pocketid update oidc-client ${id} failed: ${r.status} ${await r.text()}`);
+  }
+  return (await r.json()) as OidcClientSummary;
+}
+
+/**
+ * Delete an OIDC client (Pocket ID v3.0.0 DELETE /api/admin/clients/:id).
+ */
+export async function pocketIdDeleteOidcClient(
+  adminCookie: string,
+  id: string,
+  apiKey: string = "",
+): Promise<void> {
+  const authHeaders: Record<string, string> = apiKey
+    ? { "X-API-Key": apiKey }
+    : { Cookie: adminCookie };
+  const r = await fetch(`${POCKETID_ISSUER}/api/admin/clients/${id}`, {
+    method: "DELETE",
+    headers: authHeaders,
+  });
+  if (!r.ok && r.status !== 404) {
+    throw new Error(`pocketid delete oidc-client ${id} failed: ${r.status} ${await r.text()}`);
+  }
+}
 
 /**
  * List all users in Pocket ID. Used by iac:health to count.

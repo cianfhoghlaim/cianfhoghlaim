@@ -142,6 +142,51 @@ private-resources:
     roles: []
     machines: []
 
+  # Forgejo Git-over-SSH (:2222) via Pangolin tunnel (zero public SSH port)
+  forgejo-ssh:
+    name: Forgejo Git SSH (arm1-oci)
+    mode: ssh
+    sites:
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}
+    destination: forgejo
+    destination-port: 2222
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-admin@example.com}
+    roles: []
+    machines: []
+
+  # arm1-oci Host SSH (:22) for Antigravity App 'Connect over SSH' & `agy --hub`
+  arm1-oci-ssh:
+    name: arm1-oci Dev SSH
+    mode: ssh
+    sites:
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}
+    destination: host.docker.internal
+    destination-port: 22
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-admin@example.com}
+    roles: []
+    machines: []
+
+  # Secondary host-native Paseo daemon for alt Linux user (`cian-alt` on :6768)
+  paseo-alt:
+    name: Paseo Alt Account (arm1-oci)
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}
+    destination: host.docker.internal
+    destination-port: 6768
+    full-domain: paseo-alt.cianfhoghlaim.ie
+    enabled: false
+    users:
+      - ${ADMIN_EMAIL:-admin@example.com}
+    roles: []
+    machines: []
+
   # ---------------------------------------------------------------------------
   # ADK Web Studio — Google DeepMind Agent Development Kit UI & API (:8020)
   # ---------------------------------------------------------------------------
@@ -228,19 +273,126 @@ private-resources:
   #
   # UNAUTHENTICATED: marimo notebooks execute arbitrary Python. Reaching this
   # is equivalent to code execution on the workload host.
-  marimo:
-    name: Marimo Notebooks
+  # ---------------------------------------------------------------------------
+  # JupyterLab — Self-hosted Notebook & ADK Research Server (arm1-oci :8889)
+  # ---------------------------------------------------------------------------
+  # Replaces retired Marimo (:2718). Authenticated via TinyAuth ForwardAuth
+  # (`Remote-User` header from Pocket ID v3 passkey session).
+  jupyter:
+    name: JupyterLab Workbench (arm1-oci)
     mode: http
     scheme: http
     ssl: true
     sites:
-      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
-    destination: host.docker.internal
-    destination-port: 2718
-    full-domain: marimo.cianfhoghlaim.ie
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}
+    destination: jupyter-server
+    destination-port: 8889
+    full-domain: jupyter.cianfhoghlaim.ie
     enabled: true
     users:
-      - ${ADMIN_EMAIL:-admin@example.com}
+      - ${ADMIN_EMAIL:-eolas@cianfhoghlaim.ie}
+    roles: []
+    machines: []
+
+  # ---------------------------------------------------------------------------
+  # Self-Hosted Convex — Reactive State Bus for Jupyter + ADK + TanStack Start
+  # ---------------------------------------------------------------------------
+  convex:
+    name: Convex Backend API (arm1-oci)
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}
+    destination: convex-backend
+    destination-port: 3210
+    full-domain: convex.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-eolas@cianfhoghlaim.ie}
+    roles: []
+    machines: []
+
+  convex-site:
+    name: Convex HTTP Actions (arm1-oci)
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}
+    destination: convex-backend
+    destination-port: 3211
+    full-domain: convex-site.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-eolas@cianfhoghlaim.ie}
+    roles: []
+    machines: []
+
+  convex-dashboard:
+    name: Convex Dashboard (arm1-oci)
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}
+    destination: convex-dashboard
+    destination-port: 6791
+    full-domain: convex-dashboard.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-eolas@cianfhoghlaim.ie}
+    roles: []
+    machines: []
+
+  # ---------------------------------------------------------------------------
+  # Always-on Lakehouse Memory & Vector Services on arm1-oci (re-bound from macbook)
+  # ---------------------------------------------------------------------------
+  cognee:
+    name: Cognee Knowledge Graph (arm1-oci)
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}
+    destination: lakehouse-cognee
+    destination-port: 8000
+    full-domain: cognee.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-eolas@cianfhoghlaim.ie}
+    roles: []
+    machines: []
+
+  graphiti:
+    name: Graphiti Temporal Knowledge Graph (arm1-oci)
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}
+    destination: lakehouse-graphiti
+    destination-port: 8000
+    full-domain: graphiti.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-eolas@cianfhoghlaim.ie}
+    roles: []
+    machines: []
+
+  lance-api:
+    name: Lance Namespace API (arm1-oci)
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}
+    destination: lakehouse-lance-namespace
+    destination-port: 8182
+    full-domain: lance-api.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-eolas@cianfhoghlaim.ie}
     roles: []
     machines: []
 

@@ -1,0 +1,76 @@
+{
+  "slug": "41_tg4_foghlaim_corpus",
+  "zone": "A",
+  "source_marimo": "notebooks/41_tg4_foghlaim_corpus.py",
+  "cell_count": 11,
+  "cells": [
+    {
+      "id": "41_tg4_foghlaim_corpus-header",
+      "cell_type": "markdown",
+      "source": "# `41_tg4_foghlaim_corpus` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/41_tg4_foghlaim_corpus.ipynb)\n\n*Converted from `notebooks/41_tg4_foghlaim_corpus.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "41_tg4_foghlaim_corpus-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "41_tg4_foghlaim_corpus-md-0",
+      "cell_type": "markdown",
+      "source": "\n        # TG4 + Foghlaim Media Corpus\n\n        The largest open corpus of modern spoken Irish on the public\n        internet. Built per the\n        [`2026-08-25-tg4-foghlaim-corpus-v1`](../openspec/changes/2026-08-25-tg4-foghlaim-corpus-v1/)\n        openspec change.\n\n        ## Sources\n\n        - **TG4 player catalog** \u2014 `dlt_sources/api_sources/tg4_player_shows.py`\n        - **Foghlaim lessons** \u2014 `dlt_sources/api_sources/foghlaim_lessons.py`\n        - **Pydantic v2 classification** \u2014 `schemas_src/media/broadcast/tg4_classification.py`\n        - **v1 embedding App** \u2014 `cocoindex_flows/languages/tg4_foghlaim.py`\n        - **Dagster asset group** \u2014 `orchestration/defs/2_materials/tg4_foghlaim/`\n\n        ## Architecture\n\n        - TG4 player uses Video.js + Brightcove Video Cloud (13-digit `pid`)\n        - Foghlaim uses Nuxt.js (lessons at `/ceacht/<id>`, Brightcove + YouTube sources)\n        - Subtitles are the canonical source of truth (Brightcove WebVTT)\n        - Audio audit (WhisperX) runs on a 5% sample + every NCCA-tagged lesson\n        - Frames at 0.1 fps (one frame per 10s) via `gemma-4-e4b` + `molmo2-8b`\n        \n",
+      "tags": []
+    },
+    {
+      "id": "41_tg4_foghlaim_corpus-code-1",
+      "cell_type": "code",
+      "source": "\"\"\"Set up the canonical ibis-first MotherDuck connection.\"\"\"\ntry:\n    from notebooks._shared.db import connect_md\n\n    conn = connect_md(read_only=True)\n    engine_status = \"\u2705 connected to md:cianfhoghlaim\"\nexcept Exception as e:  # noqa: BLE001 \u2014 degrade gracefully\n    conn = None\n    engine_status = f\"\u26a0\ufe0f  MotherDuck unavailable: {e}\"\n\nmo.md(f\"**Lakehouse engine status:** {engine_status}\")\n",
+      "tags": []
+    },
+    {
+      "id": "41_tg4_foghlaim_corpus-code-2",
+      "cell_type": "code",
+      "source": "\"\"\"Section 1: catalogue overview \u2014 total episodes / lessons / genres / levels.\"\"\"\nmo.md(\"## 1. Catalogue overview\")\n\nif conn is None:\n    mo.callout(\n        mo.md(\n            \"MotherDuck unavailable \u2014 this section requires `connect_md()`.\"\n        ),\n        kind=\"warn\",\n    )\n    return\n\ntry:\n    total_shows = conn.sql(\n        \"SELECT COUNT(*) AS n FROM cianfhoghlaim.tg4.player_shows\"\n    ).execute()\n    total_lessons = conn.sql(\n        \"SELECT COUNT(*) AS n FROM cianfhoghlaim.tg4.foghlaim_lessons\"\n    ).execute()\n    genre_distribution = conn.sql(\n        \"\"\"\n        SELECT genre_gaelic, COUNT(*) AS n\n        FROM cianfhoghlaim.tg4.player_shows\n        GROUP BY genre_gaelic\n        ORDER BY n DESC\n        \"\"\"\n    ).execute()\n    biep_distribution = conn.sql(\n        \"\"\"\n        SELECT biep_subject, COUNT(*) AS n\n        FROM cianfhoghlaim.tg4.foghlaim_lessons\n        GROUP BY biep_subject\n        ORDER BY n DESC\n        LIMIT 10\n        \"\"\"\n    ).execute()\n    mo.callout(\n        mo.md(\n            f\"\"\"\n            - **Total TG4 player shows**: {total_shows['n'].iloc[0]:,}\n            - **Total Foghlaim lessons**: {total_lessons['n'].iloc[0]:,}\n            - **Top genres**: {genre_distribution.head(5).to_dict('records')}\n            - **Top BIEP subjects**: {biep_distribution.head(5).to_dict('records')}\n            \"\"\"\n        ),\n        kind=\"info\",\n    )\nexcept Exception as e:  # noqa: BLE001 \u2014 degrade gracefully\n    mo.callout(\n        mo.md(f\"Tables not yet populated: {e}\"),\n        kind=\"warn\",\n    )\n",
+      "tags": []
+    },
+    {
+      "id": "41_tg4_foghlaim_corpus-code-3",
+      "cell_type": "code",
+      "source": "\"\"\"Section 2: BIEP subject \u00d7 stage coverage heatmap.\"\"\"\nmo.md(\"## 2. Coverage heatmap (BIEP subject \u00d7 Bunscoil/JC/LC)\")\n\nif conn is None:\n    return\n\ntry:\n    coverage = conn.sql(\n        \"\"\"\n        SELECT\n          biep_subject,\n          biep_stage,\n          COUNT(*) AS lesson_count\n        FROM cianfhoghlaim.tg4.foghlaim_lessons\n        WHERE biep_subject != 'non_curriculum'\n        GROUP BY biep_subject, biep_stage\n        ORDER BY biep_subject, biep_stage\n        \"\"\"\n    ).execute()\n    mo.callout(\n        mo.md(\n            f\"Coverage heatmap: {len(coverage)} subject \u00d7 stage cells, \"\n            f\"{coverage['lesson_count'].sum():,} total curriculum-tagged lessons.\"\n        ),\n        kind=\"info\",\n    )\n    mo.ui.table(coverage)\nexcept Exception as e:  # noqa: BLE001\n    mo.callout(\n        mo.md(f\"Coverage table not yet populated: {e}\"),\n        kind=\"warn\",\n    )\n",
+      "tags": []
+    },
+    {
+      "id": "41_tg4_foghlaim_corpus-code-4",
+      "cell_type": "code",
+      "source": "\"\"\"Section 3: subtitle\u2013audio alignment (the AuditTranscriptQuality output).\"\"\"\nmo.md(\n    \"\"\"\n    ## 3. Subtitle\u2013audio alignment\n\n    Per the user decision: **subtitles are the canonical source of\n    truth**; the audio re-decode via WhisperX is the proof-of-alignment\n    audit, run on a 5% sample + every NCCA-tagged lesson.\n    \"\"\"\n)\n\nif conn is None:\n    return\n\ntry:\n    alignment = conn.sql(\n        \"\"\"\n        SELECT\n          assessment,\n          COUNT(*) AS n,\n          AVG(coverage) AS avg_coverage,\n          AVG(disagreement_rate) AS avg_disagreement\n        FROM cianfhoghlaim.tg4.tg4_quality_audits\n        GROUP BY assessment\n        ORDER BY n DESC\n        \"\"\"\n    ).execute()\n    mo.callout(\n        mo.md(\n            f\"Quality audit distribution: {alignment.to_dict('records')}\"\n        ),\n        kind=\"info\",\n    )\n    mo.ui.table(alignment)\nexcept Exception as e:  # noqa: BLE001\n    mo.callout(\n        mo.md(f\"Quality audit table not yet populated: {e}\"),\n        kind=\"warn\",\n    )\n",
+      "tags": []
+    },
+    {
+      "id": "41_tg4_foghlaim_corpus-code-5",
+      "cell_type": "code",
+      "source": "\"\"\"Section 4: sample search \u2014 multilingual RAG against the LanceDB segments.\"\"\"\nmo.md(\n    \"\"\"\n    ## 4. Sample search (multilingual RAG)\n\n    Search the `tg4_segments` LanceDB table for a sample query.\n    Returns the top-5 matching 30-second transcript windows with\n    the episode title + BEP subject tag.\n    \"\"\"\n)\n\nquery_input = mo.ui.text(\n    value=\"s\u00e9imhi\u00fa ur\u00fa\",\n    label=\"Search query (Irish / English)\",\n)\nquery_input\n",
+      "tags": []
+    },
+    {
+      "id": "41_tg4_foghlaim_corpus-code-6",
+      "cell_type": "code",
+      "source": "\"\"\"Execute the multilingual RAG query.\"\"\"\nif conn is None or not query_input.value:\n    return\n\ntry:\n    results = conn.sql(\n        f\"\"\"\n        SELECT\n          episode_title,\n          biep_subject,\n          t_start_s,\n          t_end_s,\n          transcript\n        FROM cianfhoghlaim.tg4.tg4_segments\n        WHERE LOWER(transcript) LIKE '%{query_input.value.lower()}%'\n        ORDER BY t_start_s\n        LIMIT 5\n        \"\"\"\n    ).execute()\n    mo.callout(\n        mo.md(f\"Top-5 matches for `{query_input.value}`:\"),\n        kind=\"info\",\n    )\n    mo.ui.table(results)\nexcept Exception as e:  # noqa: BLE001\n    mo.callout(\n        mo.md(f\"RAG query failed: {e}\"),\n        kind=\"warn\",\n    )\n",
+      "tags": []
+    },
+    {
+      "id": "41_tg4_foghlaim_corpus-code-7",
+      "cell_type": "code",
+      "source": "\"\"\"Section 5: export the derived dataset to HuggingFace Hub.\"\"\"\nmo.md(\n    \"\"\"\n    ## 5. Export to HuggingFace Hub\n\n    Publish the derived dataset\n    (`cianfhoghlaim/tg4-foghlaim-corpus-v1`) with:\n\n    - **License**: CC-BY-SA-4.0\n    - **NOT included**: the MP4 video files (TG4 broadcast content is copyrighted)\n    - **Included**: VTT subtitles, frame captions, Pydantic v2 triples,\n      quality audits, and the per-episode metadata\n    \"\"\"\n)\n\nexport_button = mo.ui.button(\n    label=\"\ud83d\ude80 Push to HuggingFace Hub\",\n    kind=\"success\",\n)\nexport_button\n\nmo.callout(\n    mo.md(\n        \"\"\"\n        The push is a no-op in this notebook \u2014 it shells out to\n        `datasets.push_to_hub(\"cianfhoghlaim/tg4-foghlaim-corpus-v1\", ...)`\n        against the `HUGGINGFACE_HUB_TOKEN` injected by Locket.\n        \"\"\"\n    ),\n    kind=\"info\",\n)\n",
+      "tags": []
+    },
+    {
+      "id": "41_tg4_foghlaim_corpus-code-8",
+      "cell_type": "code",
+      "source": "\"\"\"The actual push action \u2014 no-op unless the button is clicked.\"\"\"\nif not export_button.value or conn is None:\n    return\n\ntry:\n    from datasets import Dataset\n\n    rows = conn.sql(\n        \"\"\"\n        SELECT pid, episode_title, biep_subject, dialect,\n               irish_purity_score, transcript\n        FROM cianfhoghlaim.tg4.tg4_segments\n        \"\"\"\n    ).execute()\n    ds = Dataset.from_list(rows.to_dict(\"records\"))\n    ds.push_to_hub(\n        \"cianfhoghlaim/tg4-foghlaim-corpus-v1\",\n        private=False,\n    )\n    mo.callout(\n        mo.md(\"\u2705 Pushed to HuggingFace Hub\"),\n        kind=\"success\",\n    )\nexcept Exception as e:  # noqa: BLE001\n    mo.callout(\n        mo.md(f\"Push failed: {e}\"),\n        kind=\"warn\",\n    )\n",
+      "tags": []
+    }
+  ]
+}

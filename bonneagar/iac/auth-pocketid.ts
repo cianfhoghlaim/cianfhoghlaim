@@ -115,7 +115,7 @@ export async function pocketIdFreshPangolinSecret(
         "https://auth.cianfhoghlaim.ie → Settings → OIDC Clients → Create.",
     );
   }
-  const url = `${POCKETID_ISSUER.replace(/\/$/, "")}/api/oidc/clients/${clientId}/secret`;
+  const url = `${POCKETID_ISSUER.replace(/\/$/, "")}/api/admin/clients/${clientId}/secret`;
   const r = await fetch(url, {
     method: "POST",
     headers: { "X-API-Key": apiKey, "Content-Type": "application/json" },

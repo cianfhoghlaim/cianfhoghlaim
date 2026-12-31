@@ -1,0 +1,16 @@
+# =============================================================================
+# Reusable TinyAuth v5.2.0 ForwardAuth Guard Overlay
+# =============================================================================
+# Usage:
+#   docker compose -f compose.yaml -f ../_shared/compose.tinyauth-guard.yaml up -d
+# Adds standard ForwardAuth labels/metadata so Pangolin/Traefik enforces
+# Pocket ID v3 passkey login via TinyAuth (:10000) and forwards Remote-User /
+# Remote-Email / Remote-Groups headers to the upstream web UI.
+# =============================================================================
+
+x-tinyauth-labels: &tinyauth-labels
+  traefik.enable: "true"
+  traefik.http.middlewares.tinyauth-browser.forwardauth.address: "http://tinyauth:10000/api/auth/traefik"
+  traefik.http.middlewares.tinyauth-browser.forwardauth.trustForwardHeader: "true"
+  traefik.http.middlewares.tinyauth-browser.forwardauth.authResponseHeaders: "Remote-User,Remote-Email,Remote-Groups,X-Forwarded-User"
+  cianfhoghlaim.auth.mode: "tinyauth-pocketid"

@@ -1,0 +1,40 @@
+{
+  "slug": "celtic_languages",
+  "zone": "A",
+  "source_marimo": "notebooks/celtic_languages.py",
+  "cell_count": 5,
+  "cells": [
+    {
+      "id": "celtic_languages-header",
+      "cell_type": "markdown",
+      "source": "# `celtic_languages` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/celtic_languages.ipynb)\n\n*Converted from `notebooks/celtic_languages.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "celtic_languages-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "celtic_languages-code-0",
+      "cell_type": "code",
+      "source": "_ctx = setup_biep_registry_header()\nmo.md(\n    f\"\"\"\n    # \ud83c\udf10 Celtic Languages\n\n    The **canonical Celtic languages operator dashboard**. Consolidates\n    the 7 legacy Celtic language sub-notebooks into a single 7-tab\n    grouped marimo notebook.\n\n    **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['structured_class_count']} Pydantic v2)\n    **Default LLM**: `{_ctx['default_llm']}` ({_ctx['enabled_models']} enabled)\n    \"\"\"\n)\n",
+      "tags": []
+    },
+    {
+      "id": "celtic_languages-code-1",
+      "cell_type": "code",
+      "source": "_tab_dict = {\n    name: mo.md(content_fn())\n    for name, content_fn in CELTIC_LANGUAGES_TABS\n}\ntabs = tabbed_biep_operator_console(_tab_dict)\ntabs\n",
+      "tags": []
+    },
+    {
+      "id": "celtic_languages-code-2",
+      "cell_type": "code",
+      "source": "_chat = llm_chat_with_prompts(\n    system_message=(\n        \"You are the Celtic Languages assistant. You have access to the \"\n        \"Gaois terminology database, the D\u00fachas folklore archive, the \"\n        \"UD Celtic treebank, and the cross-linguistic Celtic curriculum.\"\n    ),\n    prompts=[\n        \"\ud83d\udcda Translate the Irish term 'leabhar' to English\",\n        \"\ud83c\udfdb\ufe0f Find heritage sites in county Galway\",\n        \"\ud83c\udf99\ufe0f Find Can\u00faint audio recordings from county Kerry\",\n        \"\ud83c\udf32 Show me UD treebank parses for the Irish sentence 'T\u00e1 an l\u00e1 grianmhar'\",\n        \"\ud83c\udf93 Compare Irish and Welsh curricula for primary mathematics\",\n    ],\n)\nmo.vstack([mo.md(\"## \ud83e\udd16 Ask the Celtic Languages (via litellm)\"), _chat])\n",
+      "tags": []
+    }
+  ]
+}

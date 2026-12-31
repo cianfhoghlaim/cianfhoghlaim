@@ -1,0 +1,82 @@
+{
+  "slug": "12_uog_exam_papers",
+  "zone": "A",
+  "source_marimo": "notebooks/12_uog_exam_papers.py",
+  "cell_count": 12,
+  "cells": [
+    {
+      "id": "12_uog_exam_papers-header",
+      "cell_type": "markdown",
+      "source": "# `12_uog_exam_papers` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/12_uog_exam_papers.ipynb)\n\n*Converted from `notebooks/12_uog_exam_papers.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "12_uog_exam_papers-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "12_uog_exam_papers-code-0",
+      "cell_type": "code",
+      "source": "\"\"\"Setup: ibis-first entrypoint with DuckLake primary + DuckDB fallback.\"\"\"\n    import os\n    from datetime import UTC, datetime, timedelta\n\n    import duckdb\n    import ibis  # ibis-first entrypoint (per the BIEP notebook convention)\n    import marimo as mo\n    import pandas as pd\n    import plotly.graph_objects as go\n\n    backend = os.environ.get(\"UOG_DASHBOARD_BACKEND\", \"duckdb-local\")\n    db_path = os.environ.get(\"OOG_LOCAL_DUCKDB_PATH\", \"/tmp/cianfhoghlaim.duckdb\")\n\n    mo.output.replace(\n        mo.md(\n            f\"\"\"\n# UoG Past Exam Papers \u2014 M.Sc. AI Thesis Dashboard\n\nBackend: **{backend}** | DB: `{db_path}`\n\n8 tabs follow the canonical BIEP pattern (Health / Filters / Materials /\nURL Health / Heatmap / Recent / Lance Search / SQL Console).\n            \"\"\"\n        )\n    )\n",
+      "tags": []
+    },
+    {
+      "id": "12_uog_exam_papers-code-1",
+      "cell_type": "code",
+      "source": "\"\"\"Tab 1 \u2014 Lakehouse health.\"\"\"\n    try:\n        if backend == \"duckdb-local\":\n            conn = duckdb.connect(db_path, read_only=True)\n            tables = sorted(\n                r[0]\n                for r in conn.execute(\n                    \"SELECT table_name FROM information_schema.tables \"\n                    \"WHERE table_schema LIKE 'cianfhoghlaim.%'\"\n                ).fetchall()\n            )\n            uog_count = sum(1 for t in tables if \"uog\" in t.lower())\n            nui_count = sum(1 for t in tables if \"nui\" in t.lower())\n            mo.output.replace(\n                mo.md(\n                    f\"\"\"\n## Tab 1 \u2014 Health\n\n- {len(tables)} cianfhoghlaim.* tables found\n- {uog_count} UoG-prefixed tables\n- {nui_count} NUI-prefixed tables\n- Healthy = all UoG exam-papers tables present\n                    \"\"\"\n                )\n            )\n        else:\n            mo.output.replace(mo.md(f\"**Backend {backend!r} not yet wired.**\"))\n    except Exception as exc:\n        mo.output.replace(mo.md(f\"**No data yet.** `{exc}`\"))\n",
+      "tags": []
+    },
+    {
+      "id": "12_uog_exam_papers-code-2",
+      "cell_type": "code",
+      "source": "\"\"\"Tab 2 \u2014 Filters (module_code \u00d7 year \u00d7 sitting).\"\"\"\nmodule_filter = mo.ui.text(label=\"Filter by module_code (e.g. CT5)\")\nyear_filter = mo.ui.slider(\n    start=2020, stop=2026, value=2024, label=\"Academic year\"\n)\nsitting_filter = mo.ui.dropdown(\n    options=[\"ALL\", \"AUTUMN\", \"SPRING\", \"SUMMER\", \"WINTER\", \"AUTUMN_SUPPLEMENTARY\"],\n    value=\"ALL\",\n    label=\"Sitting\",\n)\nmo.vstack([module_filter, year_filter, sitting_filter])\n",
+      "tags": []
+    },
+    {
+      "id": "12_uog_exam_papers-code-3",
+      "cell_type": "code",
+      "source": "\"\"\"Tab 3 \u2014 Materials table.\"\"\"\nwhere_parts: list[str] = []\nparams: list = []\nif module_filter.value:\n    where_parts.append(\"module_code ILIKE ?\")\n    params.append(f\"%{module_filter.value}%\")\nif year_filter.value:\n    where_parts.append(\"academic_year = ?\")\n    params.append(int(year_filter.value))\nif sitting_filter.value and sitting_filter.value != \"ALL\":\n    where_parts.append(\"sitting = ?\")\n    params.append(sitting_filter.value)\nwhere = (\"WHERE \" + \" AND \".join(where_parts)) if where_parts else \"\"\ndf = conn.execute(\n    f\"\"\"\n    SELECT module_code, academic_year, sitting,\n           total_marks, paper_format, language, source_url\n    FROM cianfhoghlaim.education.ie.uog_exam_papers\n    {where}\n    ORDER BY module_code, academic_year DESC, sitting\n    \"\"\",\n    params,\n).fetch_df() if where_parts else conn.execute(\n    \"\"\"\n    SELECT module_code, academic_year, sitting,\n           total_marks, paper_format, language, source_url\n    FROM cianfhoghlaim.education.ie.uog_exam_papers\n    ORDER BY module_code, academic_year DESC, sitting\n    \"\"\",\n).fetch_df()\n",
+      "tags": []
+    },
+    {
+      "id": "12_uog_exam_papers-code-4",
+      "cell_type": "code",
+      "source": "\"\"\"Tab 3 render: paginated table.\"\"\"\nmo.ui.table(df, page_size=25, label=f\"UoG past exam papers ({len(df)} rows)\")\n",
+      "tags": []
+    },
+    {
+      "id": "12_uog_exam_papers-code-5",
+      "cell_type": "code",
+      "source": "\"\"\"Tab 4 \u2014 URL Health.\"\"\"\nif len(df) == 0:\n    total = valid = 0\nelse:\n    total = len(df)\n    valid = int(df[\"source_url\"].str.startswith(\"https://exams.\").sum())\npct = round((valid / total * 100) if total else 100.0, 1)\n",
+      "tags": []
+    },
+    {
+      "id": "12_uog_exam_papers-code-6",
+      "cell_type": "code",
+      "source": "\"\"\"Tab 5 \u2014 Heatmap (module \u00d7 year).\"\"\"\ndf = conn.execute(\n    \"\"\"\n    SELECT module_code, academic_year, COUNT(*) AS n\n    FROM cianfhoghlaim.education.ie.uog_exam_papers\n    GROUP BY module_code, academic_year\n    ORDER BY module_code, academic_year\n    \"\"\"\n).fetch_df()\nif len(df) == 0:\n    mo.output.replace(mo.md(\"**No data for heatmap yet.**\"))\nelse:\n    import plotly.express as px\n\n    fig = px.imshow(\n        df.pivot_table(\n            values=\"n\", index=\"module_code\", columns=\"academic_year\"\n        ).fillna(0),\n        color_continuous_scale=\"Blues\",\n        labels={\"x\": \"academic_year\", \"y\": \"module_code\", \"color\": \"papers\"},\n    )\n    mo.output.replace(fig)\n",
+      "tags": []
+    },
+    {
+      "id": "12_uog_exam_papers-code-7",
+      "cell_type": "code",
+      "source": "\"\"\"Tab 6 \u2014 Recent (last 24h).\"\"\"\ncutoff = (datetime.now(UTC) - timedelta(hours=24)).isoformat()\ndf = conn.execute(\n    \"\"\"\n    SELECT module_code, academic_year, sitting, scraped_at\n    FROM cianfhoghlaim.education.ie.uog_exam_papers\n    WHERE scraped_at >= ?\n    ORDER BY scraped_at DESC\n    \"\"\",\n    [cutoff],\n).fetch_df()\nmo.ui.table(df, page_size=20, label=f\"Last 24h ({len(df)} rows)\")\n",
+      "tags": []
+    },
+    {
+      "id": "12_uog_exam_papers-code-8",
+      "cell_type": "code",
+      "source": "\"\"\"Tab 7 \u2014 Lance Search placeholder (semantic search via CocoIndex).\"\"\"\nmo.output.replace(\n    mo.md(\n        \"## Tab 7 \u2014 Lance Search\\n\\n\"\n        \"Semantic search over `uog_exam_papers` LanceDB table.\\n\"\n        \"Powered by BGE-M3 1024-d via the canonical `UoGExamPapersApp`.\\n\"\n        \"Run `cocoindex update UoGExamPapersApp` then re-open this notebook.\"\n    )\n)\n",
+      "tags": []
+    },
+    {
+      "id": "12_uog_exam_papers-code-9",
+      "cell_type": "code",
+      "source": "\"\"\"Tab 8 \u2014 SQL Console.\"\"\"\nsql = mo.ui.text_area(\n    label=\"DuckLake SQL\",\n    value=\"SELECT COUNT(*) FROM cianfhoghlaim.education.ie.uog_exam_papers\",\n)\nif sql.value:\n    try:\n        df = conn.execute(sql.value).fetch_df()\n    except Exception as exc:\n        df = f\"ERROR: {exc}\"\nelse:\n    df = \"\"\nmo.vstack([sql, mo.ui.table(df) if isinstance(df, type(sql.value)) else df])\n",
+      "tags": []
+    }
+  ]
+}

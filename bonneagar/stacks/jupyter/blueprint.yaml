@@ -1,0 +1,16 @@
+private-resources:
+  jupyter:
+    name: JupyterLab Workbench (arm1-oci)
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}
+    destination: jupyter-server
+    destination-port: 8889
+    full-domain: jupyter.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-eolas@cianfhoghlaim.ie}
+    roles: []
+    machines: []

@@ -92,12 +92,15 @@ entryPoints:
   web:
     address: ":80"
     http:
+      aliasHeadersStrategy: delete
       redirections:
         entryPoint:
           to: websecure
           scheme: https
   websecure:
     address: ":443"
+    http:
+      aliasHeadersStrategy: delete
   # Internal entrypoint for OLM/Newt auth (bypasses Cloudflare)
   # Use direct IP access: http://132.145.27.89:8443
   internal:

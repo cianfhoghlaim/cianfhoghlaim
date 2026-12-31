@@ -1,0 +1,52 @@
+{
+  "slug": "31_onboarding_01_env_check",
+  "zone": "A",
+  "source_marimo": "notebooks/31_onboarding_01_env_check.py",
+  "cell_count": 7,
+  "cells": [
+    {
+      "id": "31_onboarding_01_env_check-header",
+      "cell_type": "markdown",
+      "source": "# `31_onboarding_01_env_check` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/31_onboarding_01_env_check.ipynb)\n\n*Converted from `notebooks/31_onboarding_01_env_check.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "31_onboarding_01_env_check-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "31_onboarding_01_env_check-md-0",
+      "cell_type": "markdown",
+      "source": "\n        # Tutorial 1: Dev environment validation (~3 min)\n\n        Per the 2026-08-21-meaisinfhoghlaim-unsloth-agents-integration-v1 change.\n\n        This notebook validates:\n        1. Required CLI tools (docker, mise, uv, bun, openspec, marimo, dlt, structured)\n        2. The 4-stack health (Unsloth Studio + Hermes + OpenClaw + OpenChamber)\n        3. The litellm unsloth routes (18+)\n        4. The marimo multi-notebook server (57 notebooks)\n        \n",
+      "tags": []
+    },
+    {
+      "id": "31_onboarding_01_env_check-code-1",
+      "cell_type": "code",
+      "source": "import shutil\nimport subprocess\n\ntools = [\"docker\", \"mise\", \"uv\", \"bun\", \"openspec\", \"marimo\", \"dlt\", \"structured\"]\nresults = []\nfor tool in tools:\n    path = shutil.which(tool)\n    if path:\n        try:\n            out = subprocess.run([tool, \"--version\"], capture_output=True, text=True, timeout=5)\n            version = (out.stdout or out.stderr).strip().split(\"\\n\")[0][:60]\n            results.append((tool, \"\u2705\", f\"{version} at {path}\"))\n        except Exception as e:\n            results.append((tool, \"\u274c\", f\"Error: {e}\"))\n    else:\n        results.append((tool, \"\u274c\", \"Not found in PATH\"))\n\nrows = [{\"Tool\": t, \"Status\": s, \"Detail\": d} for t, s, d in results]\n",
+      "tags": []
+    },
+    {
+      "id": "31_onboarding_01_env_check-code-2",
+      "cell_type": "code",
+      "source": "import urllib.request\n\nendpoints = {\n    \"Unsloth Studio (8888)\": \"http://localhost:8888/api/auth/status\",\n    \"Litellm (4000)\": \"http://localhost:4000/health/liveliness\",\n    \"Marimo (2718)\": \"http://localhost:2718/health\",\n}\nrows = []\nfor name, url in endpoints.items():\n    try:\n        req = urllib.request.Request(url)\n        with urllib.request.urlopen(req, timeout=3) as resp:\n            rows.append({\"Service\": name, \"Status\": f\"\u2705 HTTP {resp.status}\"})\n    except Exception as e:\n        rows.append({\"Service\": name, \"Status\": f\"\u274c {type(e).__name__}\"})\n",
+      "tags": []
+    },
+    {
+      "id": "31_onboarding_01_env_check-code-3",
+      "cell_type": "code",
+      "source": "import json\nimport os\nimport urllib.request\n\nlitellm_key = os.environ.get(\"LITELLM_MASTER_KEY\", \"\")\nif not litellm_key:\n    return mo.md(\"> \u26a0\ufe0f LITELLM_MASTER_KEY not set in environment. Run: `export LITELLM_MASTER_KEY=...`\")\n\ntry:\n    req = urllib.request.Request(\n        \"http://localhost:4000/v1/models\",\n        headers={\"Authorization\": f\"Bearer {litellm_key}\"},\n    )\n    with urllib.request.urlopen(req, timeout=5) as resp:\n        data = json.loads(resp.read().decode())\n        unsloth_routes = [m for m in data[\"data\"] if \"unsloth\" in m[\"id\"].lower()]\n        return mo.md(\n            f\"### Litellm unsloth routes: **{len(unsloth_routes)}** loaded\\n\\n\"\n            + \"\\n\".join(f\"- `{m['id']}`\" for m in unsloth_routes[:5])\n            + (f\"\\n- ... and {len(unsloth_routes) - 5} more\" if len(unsloth_routes) > 5 else \"\")\n        )\nexcept Exception as e:\n",
+      "tags": []
+    },
+    {
+      "id": "31_onboarding_01_env_check-md-4",
+      "cell_type": "markdown",
+      "source": "\n        ## Next steps\n\n        If all checks pass, proceed to:\n        - **Tutorial 2**: `mise run tutorial:02-first-chat` \u2014 Send your first chat to Unsloth Studio\n        - **Tutorial 3**: `mise run tutorial:03-walkthrough` \u2014 4-stack walkthrough\n        - **Tutorial 4**: `mise run tutorial:04-biep-ocr` \u2014 4-path OCR ensemble on a LC Gaeilge paper\n        - **Tutorial 5**: `mise run tutorial:05-duchas-htr` \u2014 Fine-tune Gemma 4 4B on D\u00fachas.ie transcriptions\n        \n",
+      "tags": []
+    }
+  ]
+}

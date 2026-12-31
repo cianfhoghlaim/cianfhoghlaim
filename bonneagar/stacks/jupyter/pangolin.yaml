@@ -1,0 +1,11 @@
+pangolin:
+  private-resources:
+    jupyter:
+      name: JupyterLab Workbench (arm1-oci)
+      mode: http
+      full-domain: jupyter.cianfhoghlaim.ie
+      destination-port: 8889
+      protocol: http
+      auth: tinyauth-browser
+      roles:
+        - Member

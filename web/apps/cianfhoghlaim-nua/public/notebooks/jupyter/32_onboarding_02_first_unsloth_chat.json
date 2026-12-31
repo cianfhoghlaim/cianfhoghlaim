@@ -1,0 +1,46 @@
+{
+  "slug": "32_onboarding_02_first_unsloth_chat",
+  "zone": "A",
+  "source_marimo": "notebooks/32_onboarding_02_first_unsloth_chat.py",
+  "cell_count": 6,
+  "cells": [
+    {
+      "id": "32_onboarding_02_first_unsloth_chat-header",
+      "cell_type": "markdown",
+      "source": "# `32_onboarding_02_first_unsloth_chat` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/32_onboarding_02_first_unsloth_chat.ipynb)\n\n*Converted from `notebooks/32_onboarding_02_first_unsloth_chat.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "32_onboarding_02_first_unsloth_chat-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "32_onboarding_02_first_unsloth_chat-md-0",
+      "cell_type": "markdown",
+      "source": "\n        # Tutorial 2: First Unsloth Studio chat (~5 min)\n\n        Per the 2026-08-21-meaisinfhoghlaim-unsloth-agents-integration-v1 change.\n\n        This notebook sends the first chat completion to Unsloth Studio via\n        litellm (Unsloth-first fallback chain per the spec).\n\n        **Architecture**:\n        ```\n        marimo \u2192 litellm (4000) \u2192 unsloth:8889 \u2192 Unsloth Studio (8888) \u2192 llama-server\n        ```\n\n        If Unsloth Studio is empty, the response is \"No model loaded\" \u2014 that's\n        expected (Unsloth Studio doesn't have any model loaded by default in\n        this dev env). The important thing is that the route is wired.\n        \n",
+      "tags": []
+    },
+    {
+      "id": "32_onboarding_02_first_unsloth_chat-code-1",
+      "cell_type": "code",
+      "source": "import os\nlitellm_key = os.environ.get(\"LITELLM_MASTER_KEY\", \"\")\nif not litellm_key:\n    return mo.md(\"> \u26a0\ufe0f LITELLM_MASTER_KEY not set. Run: `export LITELLM_MASTER_KEY=...`\")\n\nmodel_picker = mo.ui.dropdown(\n    options=[\n        \"local/unsloth/qwen3.8-27b\",\n        \"local/unsloth/qwen3-vl-8b-instruct\",\n        \"local/unsloth/qwen3-vl-32b-instruct\",\n        \"local/unsloth/gemma-4-26B-A4B\",\n        \"public/unsloth/qwen3.8-27b\",\n    ],\n    value=\"local/unsloth/qwen3.8-27b\",\n    label=\"Unsloth model (via litellm)\",\n)\nprompt = mo.ui.text(\n    value=\"What is the capital of France?\",\n    label=\"Prompt\",\n)\nsend_button = mo.ui.run_button(label=\"Send to Unsloth Studio\")\n",
+      "tags": []
+    },
+    {
+      "id": "32_onboarding_02_first_unsloth_chat-code-2",
+      "cell_type": "code",
+      "source": "import json\nimport os\nimport urllib.request\n\nif not send_button.value:\n    return mo.md(\"> Click **Send to Unsloth Studio** to send the first chat\")\n\nlitellm_key = os.environ.get(\"LITELLM_MASTER_KEY\", \"\")\npayload = json.dumps({\n    \"model\": model_picker.value,\n    \"messages\": [{\"role\": \"user\", \"content\": prompt.value}],\n    \"max_tokens\": 256,\n}).encode()\n\nreq = urllib.request.Request(\n    \"http://localhost:4000/v1/chat/completions\",\n    data=payload,\n    headers={\"Content-Type\": \"application/json\", \"Authorization\": f\"Bearer {litellm_key}\"},\n    method=\"POST\",\n)\n\ntry:\n    with urllib.request.urlopen(req, timeout=30) as resp:\n        data = json.loads(resp.read().decode())\n        if \"choices\" in data:\n            content = data[\"choices\"][0][\"message\"][\"content\"]\n            return mo.md(f\"### Response from `{model_picker.value}`\\n\\n{content}\")\n        else:\n            return mo.md(f\"### Error\\n\\n```json\\n{json.dumps(data, indent=2)[:1000]}\\n```\")\nexcept urllib.error.HTTPError as e:\n    body = e.read().decode()[:1000]\n    if \"No model loaded\" in body:\n        return mo.md(\n            f\"### Expected response (no model loaded)\\n\\n\"\n            f\"**HTTP {e.code}** \u2014 The route is working, but no model is loaded in Unsloth Studio yet.\\n\\n\"\n            f\"To load a model, run from the bunchloch host:\\n\"\n            f\"```bash\\n\"\n            f\"unsloth studio run --model unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_XL --port 8888\\n\"\n            f\"```\\n\\n\"\n            f\"Or via the Studio UI: Settings \u2192 API \u2192 Model \u2192 Select \u2192 Download\"\n        )\n    return mo.md(f\"### HTTP {e.code}\\n\\n```\\n{body}\\n```\")\nexcept Exception as e:\n",
+      "tags": []
+    },
+    {
+      "id": "32_onboarding_02_first_unsloth_chat-md-3",
+      "cell_type": "markdown",
+      "source": "\n        ## Next steps\n\n        - **Tutorial 3**: `mise run tutorial:03-walkthrough` \u2014 4-stack walkthrough\n        - **Tutorial 4**: `mise run tutorial:04-biep-ocr` \u2014 4-path OCR ensemble\n        - **Tutorial 5**: `mise run tutorial:05-duchas-htr` \u2014 Fine-tune Gemma 4 4B on D\u00fachas\n        \n",
+      "tags": []
+    }
+  ]
+}

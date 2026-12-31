@@ -1,0 +1,88 @@
+{
+  "slug": "00_control_panel",
+  "zone": "A",
+  "source_marimo": "notebooks/00_control_panel.py",
+  "cell_count": 13,
+  "cells": [
+    {
+      "id": "00_control_panel-header",
+      "cell_type": "markdown",
+      "source": "# `00_control_panel` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/00_control_panel.ipynb)\n\n*Converted from `notebooks/00_control_panel.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "00_control_panel-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "00_control_panel-code-0",
+      "cell_type": "code",
+      "source": "import sys\nfrom pathlib import Path\n\nimport marimo as mo\nimport pandas as pd\n\nrepo_root = Path(__file__).resolve().parent.parent\nif str(repo_root) not in sys.path:\n    sys.path.insert(0, str(repo_root))\nif str(repo_root / \"notebooks\" / \"_shared\") not in sys.path:\n    sys.path.insert(0, str(repo_root / \"notebooks\" / \"_shared\"))\n\nfrom db import connect_md\nfrom meaisinfhoghlaim.models import MODEL_REGISTRY, filter_models\nfrom observability.hitl_ops_service import (\n    get_architecture_topology_and_explanations,\n    get_bonneagar_and_lakehouse_status,\n    get_lakehouse_and_observability_snapshot,\n)\nfrom schema import (\n    deployment_choice_path,\n    list_structured_classes,\n    list_cocoindex_apps,\n    list_dlt_sources,\n    read_deployment_choice,\n    schema_introspect_full,\n    write_deployment_choice,\n)\n\nreturn (\n    MODEL_REGISTRY,\n    connect_md,\n    deployment_choice_path,\n    filter_models,\n    get_architecture_topology_and_explanations,\n    get_bonneagar_and_lakehouse_status,\n    get_lakehouse_and_observability_snapshot,\n    list_structured_classes,\n    list_cocoindex_apps,\n    list_dlt_sources,\n    mo,\n    pd,\n    read_deployment_choice,\n    schema_introspect_full,\n    write_deployment_choice,\n)\n",
+      "tags": []
+    },
+    {
+      "id": "00_control_panel-code-1",
+      "cell_type": "code",
+      "source": "all_model_entries = list(MODEL_REGISTRY.entries())\nstate = read_deployment_choice()\nif not state:\n    state = {\n        \"version\": 1,\n        \"enabled_models\": {e.key: e.available for e in all_model_entries},\n        \"enabled_pipelines\": {},\n        \"enabled_datasets\": {},\n        \"enabled_stacks\": {},\n        \"monitoring\": {\"registry_audit\": True, \"structured_ts_codegen\": True},\n    }\n",
+      "tags": []
+    },
+    {
+      "id": "00_control_panel-code-2",
+      "cell_type": "code",
+      "source": "families = (\n    \"ocr_vision\",\n    \"text_llm\",\n    \"embedder\",\n    \"rerank\",\n    \"image_gen\",\n    \"voice\",\n    \"translation\",\n    \"decision_system1\",\n    \"tabular_fm\",\n)\nfamily_checkboxes = {}\nfor fam in families:\n    fam_entries = filter_models(fam)\n    family_checkboxes[fam] = mo.ui.multiselect(\n        options=[e.key for e in fam_entries],\n        value=[\n            k\n            for k, v in state.get(\"enabled_models\", {}).items()\n            if v and k in {e.key for e in fam_entries}\n        ],\n        label=f\"{fam} ({len(fam_entries)})\",\n    )\n\ndef _save_models(_: object) -> None:\n    selected = {k for cb in family_checkboxes.values() for k in cb.value}\n    updated = dict(state)\n    updated[\"enabled_models\"] = {e.key: (e.key in selected) for e in all_model_entries}\n    write_deployment_choice(updated)\n\nsave_models_btn = mo.ui.button(\n    label=\"Save Models to deployment-choice.yaml\",\n    kind=\"success\",\n    on_click=_save_models,\n)\nmodels_df = pd.DataFrame(\n    [\n        {\n            \"enabled\": state.get(\"enabled_models\", {}).get(e.key, e.available),\n            \"key\": e.key,\n            \"family\": e.family,\n            \"role\": e.role,\n            \"backend\": e.backend,\n            \"available\": e.available,\n        }\n        for e in all_model_entries\n    ]\n)\ntab_models_view = mo.vstack(\n    [\n        mo.md(f\"## 1. Models ({len(all_model_entries)} entries across 7 families)\"),\n        mo.hstack([family_checkboxes[f] for f in families[:4]], wrap=True),\n        mo.hstack([family_checkboxes[f] for f in families[4:]], wrap=True),\n        save_models_btn,\n        mo.ui.table(models_df, selection=None),\n    ]\n)\n",
+      "tags": []
+    },
+    {
+      "id": "00_control_panel-code-3",
+      "cell_type": "code",
+      "source": "dlt_rows = list_dlt_sources()\ncoco_rows = list_cocoindex_apps()\ndlt_names = sorted({r[\"source_name\"] for r in dlt_rows})\ncoco_names = sorted({r[\"app_name\"] for r in coco_rows if r.get(\"app_name\")})\n\ndlt_checkbox = mo.ui.multiselect(\n    options=dlt_names[:200],\n    value=[k for k, v in state.get(\"enabled_pipelines\", {}).items() if v and k in set(dlt_names[:200])],\n    label=f\"Enabled DLT sources ({len(dlt_names)} total)\",\n)\ncoco_checkbox = mo.ui.multiselect(\n    options=coco_names[:200],\n    value=[k for k, v in state.get(\"enabled_pipelines\", {}).items() if v and k in set(coco_names[:200])],\n    label=f\"Enabled CocoIndex Apps ({len(coco_names)} total)\",\n)\n\ndef _save_pipelines(_: object) -> None:\n    updated = dict(state)\n    enabled = dict(updated.get(\"enabled_pipelines\", {}))\n    for k in dlt_names[:200]:\n        enabled[k] = k in set(dlt_checkbox.value)\n    for k in coco_names[:200]:\n        enabled[k] = k in set(coco_checkbox.value)\n    updated[\"enabled_pipelines\"] = enabled\n    write_deployment_choice(updated)\n\nsave_pipelines_btn = mo.ui.button(\n    label=\"Save Pipelines to deployment-choice.yaml\",\n    kind=\"success\",\n    on_click=_save_pipelines,\n)\ntab_pipelines_view = mo.vstack(\n    [\n        mo.md(\n            f\"## 2. Pipelines\\n- **DLT sources**: {len(dlt_rows)}\\n- **CocoIndex Apps**: {len(coco_rows)}\"\n        ),\n        dlt_checkbox,\n        coco_checkbox,\n        save_pipelines_btn,\n        mo.ui.table(pd.DataFrame(dlt_rows[:100]), selection=None),\n    ]\n)\n",
+      "tags": []
+    },
+    {
+      "id": "00_control_panel-code-4",
+      "cell_type": "code",
+      "source": "try:\n    conn = connect_md()\nexcept Exception:\n    conn = None\nrows = schema_introspect_full(conn)\ndf = pd.DataFrame(rows[:250]) if rows else pd.DataFrame([{\"schema_name\": \"none\", \"table_name\": \"no tables\", \"source\": \"metadata\"}])\nby_source = pd.DataFrame(rows)[\"source\"].value_counts().to_dict() if rows else {}\ntab_datasets_view = mo.vstack(\n    [\n        mo.md(\n            f\"## 3. Datasets (Read-Only)\\n\"\n            f\"- **DuckDB**: {by_source.get('duckdb', 0)} cols | \"\n            f\"**LanceDB**: {by_source.get('lance', 0)} mounts | \"\n            f\"**Pydantic v2**: {by_source.get('structured', 0)} classes\"\n        ),\n        mo.ui.table(df, selection=None),\n    ]\n)\n",
+      "tags": []
+    },
+    {
+      "id": "00_control_panel-code-5",
+      "cell_type": "code",
+      "source": "infra = get_bonneagar_and_lakehouse_status(include_live_docker=False)\nstacks = infra.get(\"stacks\", [])\nstack_names = [s[\"stack_name\"] for s in stacks]\n\nstack_checkbox = mo.ui.multiselect(\n    options=stack_names,\n    value=[s[\"stack_name\"] for s in stacks if s.get(\"enabled\")],\n    label=f\"Enabled bonneagar stacks ({len(stack_names)} discovered)\",\n)\n\ndef _save_stacks(_: object) -> None:\n    selected = set(stack_checkbox.value)\n    updated = dict(state)\n    updated[\"enabled_stacks\"] = {name: (name in selected) for name in stack_names}\n    write_deployment_choice(updated)\n\nsave_stacks_btn = mo.ui.button(\n    label=\"Save Stacks to deployment-choice.yaml\",\n    kind=\"success\",\n    on_click=_save_stacks,\n)\nlh_df = pd.DataFrame(infra.get(\"lakehouse_services\", []))\nstacks_df = pd.DataFrame(\n    [\n        {\n            \"stack\": s[\"stack_name\"],\n            \"enabled\": s[\"enabled\"],\n            \"gold_standard\": s[\"gold_standard\"],\n            \"port\": s.get(\"port\") or \"-\",\n            \"category\": s.get(\"category\") or \"-\",\n        }\n        for s in stacks\n    ]\n)\ntab_stacks_view = mo.vstack(\n    [\n        mo.md(\n            f\"## 4. Bonneagar Stacks & 16-Service Lakehouse\\n\"\n            f\"Discovered **{len(stacks)}** stacks in `bonneagar/stacks/` \"\n            f\"(core lakehouse probes: **{sum(1 for r in infra.get('lakehouse_services', []) if r.get('up'))}/{len(infra.get('lakehouse_services', []))} UP**).\"\n        ),\n        mo.ui.table(lh_df, selection=None),\n        stack_checkbox,\n        save_stacks_btn,\n        mo.ui.table(stacks_df, selection=None),\n    ]\n)\n",
+      "tags": []
+    },
+    {
+      "id": "00_control_panel-code-6",
+      "cell_type": "code",
+      "source": "fam_rows = []\nfor _fam in (\"ocr_vision\", \"text_llm\", \"embedder\", \"rerank\", \"image_gen\", \"voice\", \"translation\"):\n    entries = filter_models(_fam)\n    available = sum(1 for e in entries if e.available)\n    fam_rows.append({\"family\": _fam, \"total\": len(entries), \"available\": available, \"deprecated\": len(entries) - available})\ntab_registry_view = mo.vstack(\n    [\n        mo.md(\n            f\"## 5. Centralized Registry & Pydantic v2\\n\"\n            f\"- **MODEL_REGISTRY**: {len(all_model_entries)} entries\\n\"\n            f\"- **Pydantic v2 classes**: {len(list_structured_classes())}\\n\"\n            f\"- Run `mise run lint:registry --strict` for drift checks.\"\n        ),\n        mo.ui.table(pd.DataFrame(fam_rows), selection=None),\n    ]\n)\n",
+      "tags": []
+    },
+    {
+      "id": "00_control_panel-code-7",
+      "cell_type": "code",
+      "source": "from pathlib import Path as _Path\nimport duckdb as _duckdb\n\ndb = _Path(\"stedding/codeolas/tracker.duckdb\")\nif not db.is_file():\n    tab_codeolas_view = mo.md(\"## 6. C\u00f3deolas Source Tracker\\nNo `stedding/codeolas/tracker.duckdb` found. Run `mise run codeolas:sync`.\")\nelse:\n    con = _duckdb.connect(str(db), read_only=True)\n    try:\n        recent = con.execute(\n            \"SELECT domain, source_id, kind, headline, CAST(detected_at AS VARCHAR) AS detected_at \"\n            \"FROM codeolas.changes ORDER BY detected_at DESC LIMIT 25\"\n        ).df()\n    finally:\n        con.close()\n    tab_codeolas_view = mo.vstack([mo.md(\"## 6. C\u00f3deolas Source Tracker\"), mo.ui.table(recent, selection=None)])\n",
+      "tags": []
+    },
+    {
+      "id": "00_control_panel-code-8",
+      "cell_type": "code",
+      "source": "import json\nfrom dlt_sources.bonneagar.interactive_workflows import collect_interactive_workflows\n\nwf_rows = collect_interactive_workflows(check_services=False)\nwf_df = pd.DataFrame(\n    [\n        {\n            \"workflow_id\": r[\"workflow_id\"],\n            \"privacy_tier\": r[\"privacy_tier\"],\n            \"ready\": \"YES\" if r[\"ready\"] else \"WARN\",\n            \"files\": r[\"total_landed_files\"],\n            \"adk_app\": r[\"adk_app\"] or \"-\",\n            \"mise_tasks\": \", \".join(json.loads(r[\"mise_tasks_json\"])[:2]) or \"-\",\n        }\n        for r in wf_rows\n    ]\n)\ntab_workflows_view = mo.vstack([mo.md(\"## 7. Interactive Operator Workflows\"), mo.ui.table(wf_df, selection=None)])\n",
+      "tags": []
+    },
+    {
+      "id": "00_control_panel-code-9",
+      "cell_type": "code",
+      "source": "snap = get_lakehouse_and_observability_snapshot()\ntopo = get_architecture_topology_and_explanations()\nruns = snap.get(\"observability_runs\", {})\nfp_df = pd.DataFrame(runs.get(\"file_processing_runs\", []))\nmc_df = pd.DataFrame(runs.get(\"media_capture_runs\", []))\nev_df = pd.DataFrame(runs.get(\"evaluation_runs\", []))\nplanes_df = pd.DataFrame(\n    [\n        {\n            \"plane\": p[\"title\"],\n            \"probes_up\": f\"{sum(1 for pr in p['probes'] if pr['up'])}/{len(p['probes'])}\",\n            \"cli\": p[\"cli\"],\n        }\n        for p in topo.get(\"planes\", [])\n    ]\n)\ntab_observability_view = mo.vstack(\n    [\n        mo.md(\n            \"## 8. Observability, DuckLake Lineage & Architecture Planes\\n\"\n            f\"HITL approved counts: `{snap.get('hitl_counts', {})}`\"\n        ),\n        mo.ui.table(planes_df, selection=None),\n        mo.md(\"### Recent `observability.file_processing_runs`\"),\n        mo.ui.table(fp_df, selection=None) if not fp_df.empty else mo.md(\"_No file processing runs recorded yet._\"),\n        mo.md(\"### Recent `observability.media_capture_runs`\"),\n        mo.ui.table(mc_df, selection=None) if not mc_df.empty else mo.md(\"_No media capture runs recorded yet._\"),\n        mo.md(\"### Recent `observability.evaluation_runs`\"),\n        mo.ui.table(ev_df, selection=None) if not ev_df.empty else mo.md(\"_No evaluation runs recorded yet._\"),\n    ]\n)\n",
+      "tags": []
+    },
+    {
+      "id": "00_control_panel-code-10",
+      "cell_type": "code",
+      "source": "mo.vstack(\n    [\n        mo.md(\n            f\"# Cianfhoghlaim Deployment Control Panel\\n\"\n            f\"State file: `{deployment_choice_path()}` | Shared with Web `/ops` (`:3087`) and HITL Workbench (`notebooks/00_hitl_workbench.py`).\"\n        ),\n        mo.ui.tabs(\n            {\n                \"1. Models\": tab_models_view,\n                \"2. Pipelines\": tab_pipelines_view,\n                \"3. Datasets\": tab_datasets_view,\n                \"4. Stacks & Lakehouse\": tab_stacks_view,\n                \"5. Registry\": tab_registry_view,\n                \"6. C\u00f3deolas\": tab_codeolas_view,\n                \"7. Workflows\": tab_workflows_view,\n                \"8. Observability & Lineage\": tab_observability_view,\n            }\n        ),\n    ]\n)\n",
+      "tags": []
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "slug": "10_biep_pipeline_lakehouse_01_curriculum_educator",
+  "zone": "A",
+  "source_marimo": "notebooks/10_biep_pipeline_lakehouse_01_curriculum_educator.py",
+  "cell_count": 14,
+  "cells": [
+    {
+      "id": "10_biep_pipeline_lakehouse_01_curriculum_educator-header",
+      "cell_type": "markdown",
+      "source": "# `10_biep_pipeline_lakehouse_01_curriculum_educator` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/10_biep_pipeline_lakehouse_01_curriculum_educator.ipynb)\n\n*Converted from `notebooks/10_biep_pipeline_lakehouse_01_curriculum_educator.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_01_curriculum_educator-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_01_curriculum_educator-code-0",
+      "cell_type": "code",
+      "source": "import os\nimport marimo as mo\nimport duckdb\nimport ibis  # ibis-first entrypoint (per wire-biep-notebooks-to-lakehouse change)\n\nmo.md(\n    \"\"\"\n    # BIEP \u2014 From Syllabus to Vector Space\n\n    Welcome to the interactive educator notebook! This guide traces the journey\n    of the **6 LC subjects** (mathematics, applied_mathematics, english,\n    gaeilge, biology, chemistry) from raw NCCA / SEC / curriculumonline.ie\n    pages all the way to typed BGE-M3 embeddings in LanceDB.\n\n    ### The Modern Data Stack\n\n    Our architecture is local-first but production-ready:\n\n    1. **Extraction (DLT + Firecrawl/Stagehand)** \u2014 crawl the curriculum sites\n       and parse the content. Firecrawl v2 handles standard web pages\n       (markdown + link extraction); Stagehand automates complex interactions\n       like downloading SEC exam papers from dropdowns.\n    2. **Orchestration (Dagster)** \u2014 concurrent, partitioned runs to avoid\n       rate limits while ensuring robust retries.\n    3. **Storage (DuckLake)** \u2014 lightweight lakehouse: DuckDB compute +\n       Garage S3 storage + PostgreSQL catalog metadata.\n    4. **Transformation (CocoIndex v1)** \u2014 incremental BGE-M3 chunking +\n       embedding into LanceDB.\n    5. **Retrieval (LanceDB)** \u2014 embedded vector storage with HNSW indexing\n       and hybrid text/vector search.\n    \"\"\"\n)\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_01_curriculum_educator-code-1",
+      "cell_type": "code",
+      "source": "env_dropdown = mo.ui.dropdown(\n    options=[\"md:cianfhoghlaim\", \"local_duckdb\"],\n    value=\"md:cianfhoghlaim\",\n    label=\"Lakehouse attach\",\n)\n\nsenior_cycle_subjects = [\n    \"mathematics\",\n    \"applied_mathematics\",\n    \"english\",\n    \"gaeilge\",\n    \"biology\",\n    \"chemistry\",\n]\n\nsubject_selector = mo.ui.multiselect(\n    options=senior_cycle_subjects,\n    value=[\"biology\", \"chemistry\"],\n    label=\"Target LC subjects\",\n)\n\nlanguage_selector = mo.ui.multiselect(\n    options=[\"en\", \"ga\"],\n    value=[\"en\"],\n    label=\"Working languages\",\n)\n\nmo.hstack(\n    [env_dropdown, subject_selector, language_selector],\n    justify=\"start\",\n    gap=1.0,\n)\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_01_curriculum_educator-code-2",
+      "cell_type": "code",
+      "source": "engine_label = env_dropdown.value\nsubjects = \", \".join(f\"`{s}`\" for s in subject_selector.value)\nlangs = \", \".join(f\"`{l}`\" for l in language_selector.value)\nmo.md(\n    f\"\"\"\n    **Current configuration:**\n\n    - **Engine:** `{engine_label}` (live MotherDuck + DuckLake lakehouse, or\n      local `.duckdb` file for offline dev)\n    - **Selected subjects:** {subjects}\n    - **Working languages:** {langs}\n    \"\"\"\n)\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_01_curriculum_educator-md-3",
+      "cell_type": "markdown",
+      "source": "\n    ## 2. Orchestration with Dagster\n\n    To process the 6 LC subjects + gov.ie circulars without triggering API\n    rate limits on Firecrawl or the SEC website, we use **Dagster\n    MultiPartitions**.\n\n    Instead of one massive run, we partition by `subject` and `language`.\n\n    ```python\n    # cianfhoghlaim/orchestration/components/layer1_ingestion.py\n\n    from dagster import MultiPartitionsDefinition, StaticPartitionsDefinition\n\n    senior_cycle_partition = MultiPartitionsDefinition({\n        \"subject\": StaticPartitionsDefinition([\n            \"mathematics\", \"applied_mathematics\", \"english\",\n            \"gaeilge\", \"biology\", \"chemistry\",\n        ]),\n        \"language\": StaticPartitionsDefinition([\"en\", \"ga\"]),\n    })\n\n    @dg.asset(\n        partitions_def=senior_cycle_partition,\n        op_tags={\"dagster/concurrency_key\": \"cianfhoghlaim_lc\"},\n    )\n    def senior_cycle_asset(context):\n        partition_key_str = context.partition_key  # e.g. \"en|biology\"\n        ...\n    ```\n    \n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_01_curriculum_educator-md-4",
+      "cell_type": "markdown",
+      "source": "\n    ## 3. How Dagster Routes to DuckDB / DuckLake\n\n    Before data is extracted, Dagster decides *where* the data should land.\n    In the v4 layer-1 ingestion component\n    (`cianfhoghlaim/orchestration/components/layer1_ingestion.py`), the DLT\n    pipeline output is routed dynamically:\n\n    ```python\n    from dlt_sources.common.motherduck_options import byob_destination\n\n    # Default to the BIEP \"sweet spot\": MotherDuck catalog + Garage S3 storage\n    destination = byob_destination()\n    ```\n\n    This seamless routing means developers can test locally on a simple\n    `.duckdb` file, while production leverages the scalable, multi-user\n    DuckLake architecture with Garage S3 + PostgreSQL.\n    \n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_01_curriculum_educator-md-5",
+      "cell_type": "markdown",
+      "source": "\n    ## 4. Extraction with DLT and Firecrawl v2\n\n    DLT (Data Load Tool) dynamically creates table schemas based on the data\n    we `yield`. The v4 source registry lives at\n    `cianfhoghlaim/dlt/british_isles/ireland/education/`.\n\n    ```python\n    # cianfhoghlaim/dlt/british_isles/ireland/education/curriculum_source.py\n\n    @dlt.resource(\n        name=\"curriculum_pages\",\n        write_disposition=\"merge\",\n        primary_key=[\"content_hash\"],\n    )\n    def curriculum_pages() -> Iterator[dict]:\n        scrape_opts = ScrapeOptions(formats=[\"markdown\", \"links\"], onlyMainContent=True)\n        result = app.crawl(\n            url=\"https://www.curriculumonline.ie/Senior-cycle/Senior-Cycle-Subjects/Biology/\",\n            limit=50,\n            scrape_options=scrape_opts,\n        )\n        for page in result.data:\n            yield {\n                \"url\": page.metadata[\"sourceURL\"],\n                \"markdown\": page.markdown,\n                \"content_hash\": hashlib.sha256(page.markdown.encode()).hexdigest(),\n                \"subject\": \"biology\",\n            }\n    ```\n\n    Notice `write_disposition=\"merge\"`: ensures idempotent runs \u2014 we only\n    update rows where the `content_hash` changes.\n    \n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_01_curriculum_educator-md-6",
+      "cell_type": "markdown",
+      "source": "\n    ## 5. The DuckLake Architecture & Dual Execution\n\n    Once DLT extracts the data, it routes to two distinct locations:\n\n    1. **DuckLake (Primary):** the BIEP default \u2014 MotherDuck catalog +\n       Garage S3 storage + DuckDB compute.\n\n       - **Compute:** Fast, local, in-process analytics using `DuckDB`.\n       - **Storage:** Cheap, decoupled Parquet files in `s3://ducklake/cianfhoghlaim/`.\n       - **Metadata:** ACID compliance via the MotherDuck Postgres endpoint.\n\n    2. **Filesystem Export (Secondary):** for offline educators /\n       researchers. DLT maps a secondary `filesystem` destination to\n       `./downloads/structured_export/`. PDFs are normalised by Pydantic v2 schema\n       metadata (e.g. `2024_Higher_Biology_ExamPaper_a1b2c3.pdf`).\n    \n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_01_curriculum_educator-code-7",
+      "cell_type": "code",
+      "source": "query_text = f\"\"\"\n-- Querying the BIEP DuckLake catalog\nSELECT\n    cp.subject,\n    cp.language,\n    COUNT(DISTINCT cp.content_hash) AS pages_crawled,\n    COUNT(DISTINCT pdfs.url) AS pdfs_discovered,\n    COUNT(DISTINCT CASE\n        WHEN dl.status IN ('downloaded', 'already_exists') THEN dl.url\n    END) AS pdfs_downloaded,\n    COUNT(DISTINCT CASE\n        WHEN pdfs.pdf_type = 'exam_paper' THEN pdfs.url\n    END) AS exam_papers,\n    COUNT(DISTINCT CASE\n        WHEN pdfs.pdf_type = 'marking_scheme' THEN pdfs.url\n    END) AS marking_schemes\nFROM curriculum.curriculum_pages cp\nLEFT JOIN curriculum.curriculum_pdfs pdfs\n    ON cp.subject = pdfs.subject AND cp.language = pdfs.language\nLEFT JOIN curriculum.pdf_downloads dl ON pdfs.url = dl.url\nWHERE cp.subject IN ({\", \".join(f\"'{s}'\" for s in subject_selector.value)})\n  AND cp.language IN ({\", \".join(f\"'{l}'\" for l in language_selector.value)})\nGROUP BY cp.subject, cp.language\nORDER BY cp.subject, cp.language\n\"\"\"\n\nsql_area = mo.ui.text_area(\n    value=query_text.strip(), rows=10, full_width=True, label=\"Test query\"\n)\nrun_query = mo.ui.run_button(label=\"Execute against md:cianfhoghlaim\")\nmo.vstack([mo.md(\"### Query the BIEP lakehouse\"), sql_area, run_query])\n# Per the 2026-08-08-lakehouse-extensive-hydration-v1 change: this\n# cell used to `return` nothing, so sql_area/run_query were never\n# actually reachable by the next cell -- masked before this fix\n# because that cell was itself an unparsable app._unparsable_cell(...)\n# raw string that marimo's dependency graph never real-checked.\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_01_curriculum_educator-code-8",
+      "cell_type": "code",
+      "source": "import pandas as pd\n\nmo.stop(\n    not run_query.value,\n    mo.md(\"*Click *Execute* to run the SQL query against the active lakehouse.*\"),\n)\n\noutput_ui = None\ntry:\n    # ibis.duckdb.connect() picks up the MotherDuck token from the\n    # connection URL (?motherduck_token=...) so no global SET is\n    # needed, regardless of whether MOTHERDUCK_TOKEN happens to be set.\n    con = ibis.duckdb.connect(\"md:cianfhoghlaim\")\n    df = con.execute(sql_area.value).to_pandas()\n    con.close()\n    output_ui = mo.ui.table(df) if not df.empty else mo.md(\n        \"*Query executed successfully \u2014 0 rows returned.*\"\n    )\nexcept Exception as e:\n    output_ui = mo.callout(\n        mo.md(\n            f\"**Execution Error:**\\n\\n```text\\n{e}\\n```\\n\\n\"\n            \"*(Have you run the BIEP Dagster job to populate the \"\n            \"`md:cianfhoghlaim` lakehouse yet?)*\"\n        ),\n        kind=\"danger\",\n    )\noutput_ui\n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_01_curriculum_educator-md-9",
+      "cell_type": "markdown",
+      "source": "\n    ## 6. Stagehand: Browser Automation for Exam Papers\n\n    While Firecrawl handles standard sites, downloading past papers from the\n    SEC (`examinations.ie`) requires interacting with dropdowns. We use\n    **Stagehand** via Browserbase for this.\n\n    ```python\n    # The Stagehand extraction logic for the BIEP\n    materials = scrape_exam_materials_sync(\n        subject=\"biology\",\n        years=[2023, 2024],\n        level=\"leaving_certificate\",\n    )\n    ```\n    \n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_01_curriculum_educator-md-10",
+      "cell_type": "markdown",
+      "source": "\n    ## 7. CocoIndex v1: Incremental BGE-M3 Transformations\n\n    Now that our lakehouse holds clean Markdown and downloaded PDFs, we\n    convert them into vector embeddings for RAG. **CocoIndex v1** is our\n    transformation engine.\n\n    CocoIndex operates **incrementally** \u2014 it tracks which rows have changed\n    and only processes the new ones. The v1 BIEP Apps at\n    `cianfhoghlaim/cocoindex_flows/` are: `leabharlann_books_embedding`,\n    `leabharlann_zotero_embedding`, `leabharlann_takeout_embedding`, and the\n    per-subject syllabus embeddings.\n\n    ```python\n    import cocoindex\n    from annotated_types import Annotated\n    from numpy import NDArray\n\n    @cocoindex.flow_def(name=\"BiepSyllabusEmbedding\")\n    def embed_curriculum(flow_builder, data_scope):\n        data_scope[\"pages\"] = flow_builder.add_source(\n            cocoindex.sources.Postgres(\n                connection=...,\n                query=\"SELECT content_hash, subject, markdown FROM curriculum.curriculum_pages\",\n            )\n        )\n        target = data_scope.add_collector()\n        with data_scope[\"pages\"].row() as page:\n            page[\"chunks\"] = page[\"markdown\"].transform(\n                cocoindex.functions.SplitRecursively(\n                    language=\"markdown\", chunk_size=1500,\n                )\n            )\n            with page[\"chunks\"].row() as chunk:\n                chunk[\"vector\"] = chunk[\"text\"].transform(\n                    cocoindex.functions.EmbedText(\n                        api_type=cocoindex.LlmApiType.OPENAI,\n                        model=\"BAAI/bge-m3\",\n                    )\n                )\n                target.collect(\n                    id=cocoindex.GeneratedField.UUID,\n                    subject=page[\"subject\"],\n                    content_hash=page[\"content_hash\"],\n                    text=chunk[\"text\"],\n                    vector=chunk[\"vector\"],\n                )\n        target.export(\n            \"lancedb_export\",\n            cocoindex.targets.LanceDB(\n                uri=\"s3://lance/cianfhoghlaim/\",\n                table_name=\"biep_curriculum_embeddings\",\n            ),\n            primary_key_fields=[\"id\"],\n        )\n    ```\n    \n",
+      "tags": []
+    },
+    {
+      "id": "10_biep_pipeline_lakehouse_01_curriculum_educator-md-11",
+      "cell_type": "markdown",
+      "source": "\n    ## 8. LanceDB: Vector Retrieval\n\n    Finally, CocoIndex writes the BGE-M3 embeddings directly to **LanceDB**\n    in the `biep_curriculum_embeddings` table.\n\n    Why LanceDB?\n\n    - **Embedded:** Runs in-process via `lance_scan('s3://...')`.\n    - **Multimodal:** Supports text, images, and vectors in one place.\n    - **HNSW Indexing:** High-speed approximate nearest neighbor search.\n    - **Hybrid Search:** Mixes semantic search with keyword filtering.\n\n    ```python\n    import lancedb\n\n    db = lancedb.connect(\"s3://lance/cianfhoghlaim/\")\n    table = db.open_table(\"biep_curriculum_embeddings\")\n    table.create_fts_index(\"text\")\n\n    results = (\n        table.search(\"mitosis cellular division\", query_type=\"hybrid\")\n        .where(\"subject = 'biology'\")\n        .limit(5)\n        .rerank(method=\"rrf\")\n        .to_pandas()\n    )\n    ```\n\n    And just like that, the 6 LC subjects have been fully ingested,\n    processed, embedded, and are ready to power our AI agents!\n    \n",
+      "tags": []
+    }
+  ]
+}

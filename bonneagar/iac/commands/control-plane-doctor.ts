@@ -79,8 +79,11 @@ export async function controlPlaneDoctor(): Promise<void> {
     }
   }
 
-  // 2. Infisical Universal Auth (:8081 local)
-  const infUrl = (envMap.INFISICAL_URL || "http://localhost:8081").replace(/\/+$/, "");
+  // 2. Infisical Universal Auth (arm1-oci primary https://infisical.cianfhoghlaim.ie)
+  const infUrl = (envMap.INFISICAL_URL && !envMap.INFISICAL_URL.includes("localhost")
+    ? envMap.INFISICAL_URL
+    : "https://infisical.cianfhoghlaim.ie"
+  ).replace(/\/+$/, "");
   const infId = envMap.INFISICAL_CLIENT_ID || "";
   const infSec = envMap.INFISICAL_CLIENT_SECRET || "";
   if (!infId || !infSec) {

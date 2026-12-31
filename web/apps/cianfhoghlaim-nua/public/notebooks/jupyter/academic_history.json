@@ -1,0 +1,40 @@
+{
+  "slug": "academic_history",
+  "zone": "A",
+  "source_marimo": "notebooks/academic_history.py",
+  "cell_count": 5,
+  "cells": [
+    {
+      "id": "academic_history-header",
+      "cell_type": "markdown",
+      "source": "# `academic_history` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/academic_history.ipynb)\n\n*Converted from `notebooks/academic_history.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "academic_history-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "academic_history-code-0",
+      "cell_type": "code",
+      "source": "_ctx = setup_biep_registry_header()\nmo.md(\n    f\"\"\"\n    # \ud83c\udf93 Academic History (M.Sc. AI 25/26)\n\n    The **canonical UoG M.Sc. AI academic history dashboard**.\n    Consolidates the 8 legacy academic history sub-notebooks into a\n    single 8-tab grouped marimo notebook.\n\n    **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['structured_class_count']} Pydantic v2)\n    **Default LLM**: `{_ctx['default_llm']}` ({_ctx['enabled_models']} enabled)\n    \"\"\"\n)\n",
+      "tags": []
+    },
+    {
+      "id": "academic_history-code-1",
+      "cell_type": "code",
+      "source": "_tab_dict = {\n    name: mo.md(content_fn())\n    for name, content_fn in ACADEMIC_HISTORY_TABS\n}\ntabs = tabbed_biep_operator_console(_tab_dict)\ntabs\n",
+      "tags": []
+    },
+    {
+      "id": "academic_history-code-2",
+      "cell_type": "code",
+      "source": "_chat = llm_chat_with_prompts(\n    system_message=(\n        \"You are the Academic History assistant. You have access to the \"\n        \"M.Sc. AI 25/26 corpus (250 documents, 12 modules, 1000+ formulas \"\n        \"+ theorems, 250+ past assignments + exam papers).\"\n    ),\n    prompts=[\n        \"\ud83d\udcda List all 12 M.Sc. AI modules with ECTS weightings\",\n        \"\ud83d\udcca Find statistics methods for survival analysis\",\n        \"\ud83d\udd22 Show me Newton-Raphson method for root finding\",\n        \"\u3030\ufe0f Explain logistic map bifurcation diagram\",\n        \"\ud83d\udd23 What's the spectral theorem for symmetric matrices?\",\n    ],\n)\nmo.vstack([mo.md(\"## \ud83e\udd16 Ask the Academic History (via litellm)\"), _chat])\n",
+      "tags": []
+    }
+  ]
+}

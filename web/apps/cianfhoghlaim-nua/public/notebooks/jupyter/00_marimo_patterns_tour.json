@@ -1,0 +1,106 @@
+{
+  "slug": "00_marimo_patterns_tour",
+  "zone": "A",
+  "source_marimo": "notebooks/00_marimo_patterns_tour.py",
+  "cell_count": 16,
+  "cells": [
+    {
+      "id": "00_marimo_patterns_tour-header",
+      "cell_type": "markdown",
+      "source": "# `00_marimo_patterns_tour` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/00_marimo_patterns_tour.ipynb)\n\n*Converted from `notebooks/00_marimo_patterns_tour.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "00_marimo_patterns_tour-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "00_marimo_patterns_tour-code-0",
+      "cell_type": "code",
+      "source": "import marimo as mo\nmo.md(\n    \"\"\"\n    # \ud83c\udf93 Marimo Patterns Tour\n\n    Welcome to the **marimo v14 features tour** for the cianfhoghlaim\n    notebook surface. This notebook demonstrates every marimo v14\n    feature used by the BIEP v3 jurisdiction dashboards + the Tier 3\n    grouped dashboards + the sync_health dashboard.\n\n    ## What you'll learn\n\n    1. **P1** \u2014 `mo.ui.tabs` for the tabbed operator console\n    2. **P2** \u2014 `mo.status.progress_bar` + `mo.ui.run_button(...).form()`\n    3. **P3** \u2014 `mo.ui.chat` + `mo.ai.llm.openai(base_url=LITELLM_BASE_URL)`\n    4. **P4** \u2014 `@app.cell(column=N)` + `layout_file=\".../grid.json\"`\n    5. **P5** \u2014 `mo.ui.anywidget(RAGASGaugeWidget(...))`\n    6. **P6** \u2014 Dual-mode (marimo + CLI) per\n       [docs.marimo.io/guides/scripts/](https://docs.marimo.io/guides/scripts/)\n\n    ## Run modes\n\n    - **Marimo mode**: `marimo edit notebooks/00_marimo_patterns_tour.py`\n    - **CLI mode**: `python notebooks/00_marimo_patterns_tour.py --milestone m1 --asset-check documents_ingested`\n\n    Per https://docs.marimo.io/guides/scripts/ \u2014 the CLI mode emits\n    JSON to stdout (for `mise run biep:v3:gate` consumption).\n    \"\"\"\n)\n",
+      "tags": []
+    },
+    {
+      "id": "00_marimo_patterns_tour-code-1",
+      "cell_type": "code",
+      "source": "\"\"\"R1 \u2014 `setup_biep_registry_header()` collapses the 14-line header.\n\nThe canonical KCG header (model registry + schema introspection +\ndeployment choice) is now a single function call instead of a\n14-line `try/except ImportError` block.\n\nPer https://docs.marimo.io/guides/best_practices.md \u2014 \"Use\nfunctions. Encapsulate logic into functions to avoid polluting\nthe global namespace with temporary or intermediate variables,\nand to avoid code duplication.\"\n\"\"\"\n_ctx = setup_biep_registry_header()\nmo.md(\n    f\"\"\"\n    ## R1 \u2014 `setup_biep_registry_header()` \u2713\n\n    | Field | Value |\n    |---|---|\n    | Default LLM | `{_ctx['default_llm']}` |\n    | Registry summary | `{_ctx['registry_summary']}` |\n    | DLT source count | `{_ctx['dlt_source_count']}` |\n    | CocoIndex App count | `{_ctx['coco_app_count']}` |\n    | Pydantic v2 class count | `{_ctx['structured_class_count']}` |\n    | Enabled models (deployment-choice.yaml) | `{_ctx['enabled_models']}` |\n    \"\"\"\n)\n",
+      "tags": []
+    },
+    {
+      "id": "00_marimo_patterns_tour-md-2",
+      "cell_type": "markdown",
+      "source": "\n        ## P1 \u2014 Tabbed operator console (`mo.ui.tabs`)\n\n        Per https://docs.marimo.io/guides/interactivity.md \u2014 UI elements\n        assigned to global variables are reactive. `mo.ui.tabs` is a\n        composite UI element that lets the operator pick from a tab\n        bar.\n\n        Reference: `docs/research/marimo/marimo/youtube-material/examples/motherduck-demo.py`\n        (l. 124) + `notebooks/10_biep_pipeline_lakehouse_06_exam_papers_explorer.py`\n        (l. 478-494 \u2014 the existing 8-tab operator console).\n        \n",
+      "tags": []
+    },
+    {
+      "id": "00_marimo_patterns_tour-code-3",
+      "cell_type": "code",
+      "source": "\"\"\"P1 \u2014 A `mo.ui.dropdown` that controls which tab is highlighted.\"\"\"\n_selected_tab = mo.ui.dropdown(\n    options=[\"Overview\", \"Cohorts\", \"Drill\", \"Schedule\", \"Asset Checks\", \"Dives\", \"Activity\"],\n    value=\"Overview\",\n    label=\"Tab to highlight\",\n)\nmo.vstack([_selected_tab])\n",
+      "tags": []
+    },
+    {
+      "id": "00_marimo_patterns_tour-code-4",
+      "cell_type": "code",
+      "source": "\"\"\"P1 \u2014 The 7-tab operator console.\n\nPer the BIEP v3 spec \u2014 the canonical 7 tabs are:\nOverview / Cohorts / Drill / Schedule / Asset Checks / Dives / Activity.\n\"\"\"\ntabs = tabbed_biep_operator_console({\n    \"Overview\": mo.md(\"## \ud83d\udcca Overview\\n\\nThe BIEP v3 milestone summary + scheduling policy.\"),\n    \"Cohorts\": mo.md(\"## \ud83c\udfaf Cohorts\\n\\nThe per-jurisdiction cohort matrix (Ireland 100 rows, England 276 rows, etc.).\"),\n    \"Drill\": mo.md(\"## \ud83d\udd0d Drill\\n\\nThe per-cohort drill-down with RAGAS gauge (P5).\"),\n    \"Schedule\": mo.md(\"## \u23f0 Schedule\\n\\nThe 4-cadence scheduling policy (yearly / monthly / weekly / nightly + event-driven).\"),\n    \"Asset Checks\": mo.md(\"## \u2705 Asset Checks\\n\\nThe live `dagster asset check` for the selected milestone.\"),\n    \"Dives\": mo.md(\"## \ud83e\udd86 Dives\\n\\nThe canonical MotherDuck Dives + Flights per jurisdiction.\"),\n    \"Activity\": mo.md(\"## \ud83e\udd16 Activity\\n\\nThe LLM-assisted analysis tab (P3).\"),\n})\nmo.vstack([tabs, mo.md(f\"_Currently selected tab: **{_selected_tab.value}**_\")])\n",
+      "tags": []
+    },
+    {
+      "id": "00_marimo_patterns_tour-md-5",
+      "cell_type": "markdown",
+      "source": "\n        ## P2 \u2014 Live progress bar + form gating\n\n        Per https://docs.marimo.io/guides/expensive_notebooks.md \u2014 the\n        canonical way to gate an expensive operation is `mo.ui.run_button`\n        + `mo.stop`. The advanced pattern adds `mo.status.progress_bar`\n        for ETA + rate feedback.\n\n        Reference: `docs/research/marimo/marimo/youtube-material/examples/lance-demo.py`\n        (l. 39-46 \u2014 250-row progress bar) + `chroma-db-search.py`\n        (l. 320 \u2014 `mo.ui.text_area(...).form()`).\n        \n",
+      "tags": []
+    },
+    {
+      "id": "00_marimo_patterns_tour-code-6",
+      "cell_type": "code",
+      "source": "\"\"\"P2 \u2014 `form_gated_run_button()` returns a (run_button, form) pair.\n\nThe button only fires on form submit (not on every click).\n\"\"\"\n_run_button, _form = form_gated_run_button(label=\"Run progress bar demo\")\nmo.vstack([\n    mo.md(\"Click the button below to start a 30-second progress bar:\"),\n    _run_button,\n    _form,\n])\n",
+      "tags": []
+    },
+    {
+      "id": "00_marimo_patterns_tour-code-7",
+      "cell_type": "code",
+      "source": "\"\"\"P2 \u2014 Iterate the progress bar inside the form.\"\"\"\n_progress = progress_bar_with_eta(title=\"Demo operation\", total=30)\nif _run_button.value:\n    for _i in _progress:\n        import time\n        time.sleep(1)\nmo.vstack([_progress])\n",
+      "tags": []
+    },
+    {
+      "id": "00_marimo_patterns_tour-code-8",
+      "cell_type": "code",
+      "source": "mo.md(\n    f\"\"\"\n    ## P3 \u2014 LLM-assisted analysis tab\n\n    Per the `centralized-model-registry` capability \u2014 the canonical\n    LLM is `minimax-m3`, routed through the litellm proxy at\n    `{LITELLM_BASE_URL}` (which dispatches to local llama-swap models\n    OR the minimax-m3 token plan API).\n\n    The `llm_chat_with_prompts()` helper wraps `mo.ui.chat` +\n    `mo.ai.llm.openai(base_url=LITELLM_BASE_URL, model=...)` with 5\n    jurisdiction-specific built-in prompts.\n\n    Reference: `docs/research/marimo/marimo/youtube-material/examples/motherduck-demo.py`\n    (l. 81-87 \u2014 the `prompt()` LLM SQL trick) +\n    `notebooks/10_biep_pipeline_lakehouse_05_marking_scheme_analyzer.py`\n    (l. 248-270 \u2014 `mo.ui.chat(mo.ai.llm.openai(model=\"gpt-4o-mini\", ...))`).\n    \"\"\"\n)\n",
+      "tags": []
+    },
+    {
+      "id": "00_marimo_patterns_tour-code-9",
+      "cell_type": "code",
+      "source": "\"\"\"P3 \u2014 The LLM chat widget with 5 built-in prompts.\"\"\"\n_chat = llm_chat_with_prompts(\n    system_message=(\n        \"You are the cianfhoghlaim marimo patterns tour assistant. \"\n        \"You help operators understand the marimo v14 features used by the BIEP v3 dashboards.\"\n    ),\n    prompts=[\n        \"\ud83d\udca1 What is the marimo reactivity rule?\",\n        \"\ud83d\udca1 How do I wrap a dashboard in mo.ui.tabs?\",\n        \"\ud83d\udca1 How do I write a dual-mode (marimo + CLI) notebook?\",\n        \"\ud83d\udca1 How do I build a custom anywidget like the RAGASGaugeWidget?\",\n        \"\ud83d\udca1 What is the BIEP v3 8-cell operator console?\",\n    ],\n)\nmo.vstack([mo.md(\"## \ud83e\udd16 Ask the LLM (via litellm)\"), _chat])\n",
+      "tags": []
+    },
+    {
+      "id": "00_marimo_patterns_tour-md-10",
+      "cell_type": "markdown",
+      "source": "\n        ## P5 \u2014 RAGAS gauge widget (anywidget)\n\n        Per https://docs.marimo.io/guides/integrating_with_marimo/custom_ui_plugins.md\n        \u2014 `mo.ui.anywidget` is the canonical way to embed custom\n        interactive widgets (anywidget + traitlets) in a marimo\n        notebook.\n\n        The `RAGASGaugeWidget` renders a circular progress gauge with a\n        colour band (green \u22650.85 / yellow \u22650.70 / red <0.70) + a\n        sparkline of the last N RAGAS scores.\n\n        Reference: `docs/research/marimo/marimo/youtube-material/examples/chroma-db-search.py`\n        (l. 388 \u2014 mopad gamepad widget).\n        \n",
+      "tags": []
+    },
+    {
+      "id": "00_marimo_patterns_tour-code-11",
+      "cell_type": "code",
+      "source": "\"\"\"P5 \u2014 The RAGAS gauge widget.\"\"\"\n_gauge = ragas_gauge_widget(\n    score=0.82,\n    history=[0.78, 0.79, 0.82],\n    cohort_slug=\"ireland_lc_mathematics_higher_en\",\n)\nmo.vstack([mo.md(\"## \ud83d\udcca RAGAS Gauge (per-cohort)\"), _gauge])\n",
+      "tags": []
+    },
+    {
+      "id": "00_marimo_patterns_tour-code-12",
+      "cell_type": "code",
+      "source": "\"\"\"P5 \u2014 A slider that live-updates the gauge.\"\"\"\n_slider = mo.ui.slider(start=0.0, stop=1.0, step=0.01, value=0.82, label=\"RAGAS score\")\n_gauge_live = ragas_gauge_widget(\n    score=_slider.value,\n    history=[0.78, 0.79, _slider.value],\n    cohort_slug=f\"live (score={_slider.value:.2f})\",\n)\nmo.vstack([\n    mo.md(\"## \ud83d\udcca Live RAGAS Gauge (try the slider)\"),\n    _slider,\n    _gauge_live,\n])\n",
+      "tags": []
+    },
+    {
+      "id": "00_marimo_patterns_tour-md-13",
+      "cell_type": "markdown",
+      "source": "\n        ## P6 \u2014 Dual-mode (marimo + CLI) per https://docs.marimo.io/guides/scripts/\n\n        Per the official marimo scripts guide \u2014 every BIEP v3 jurisdiction\n        dashboard is **dual-mode**:\n        - **Marimo mode**: `marimo edit notebooks/19_ireland_pipeline_dashboard.py`\n        - **CLI mode**: `python notebooks/19_ireland_pipeline_dashboard.py --milestone m1 --asset-check documents_ingested`\n\n        The CLI mode emits a JSON payload to stdout (for `mise run\n        biep:v3:gate` consumption).\n\n        The canonical pattern is:\n        ```python\n        def _cli_main(argv=None) -> int:\n            parser = cli_argparser_biep(\"19_ireland_pipeline_dashboard\")\n            args = parser.parse_args(argv)\n            # ... invoke dagster asset check ...\n            return 0\n\n        if __name__ == \"__main__\":\n            cli_main_if_argv(_cli_main, app)\n        ```\n        \n",
+      "tags": []
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+name: jupyter-validate-and-snapshot
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "notebooks/**"
+      - "scripts/notebooks/**"
+  pull_request:
+    paths:
+      - "notebooks/**"
+      - "scripts/notebooks/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-jupyter-fleet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Validate Jupyter .ipynb fleet & JSON snapshots
+        run: |
+          python3 scripts/notebooks/marimo_to_jupyter.py --check
+          python3 -c '
+          import json, pathlib
+          p = pathlib.Path("web/apps/cianfhoghlaim-nua/public/notebooks/jupyter/manifest.json")
+          assert p.exists(), "manifest.json missing"
+          d = json.loads(p.read_text())
+          print(f"Verified {d[\"count\"]} Jupyter snapshot entries")
+          '

@@ -1,0 +1,46 @@
+{
+  "slug": "00_e2e_pipeline_debugger",
+  "zone": "A",
+  "source_marimo": "notebooks/00_e2e_pipeline_debugger.py",
+  "cell_count": 6,
+  "cells": [
+    {
+      "id": "00_e2e_pipeline_debugger-header",
+      "cell_type": "markdown",
+      "source": "# `00_e2e_pipeline_debugger` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/00_e2e_pipeline_debugger.ipynb)\n\n*Converted from `notebooks/00_e2e_pipeline_debugger.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "00_e2e_pipeline_debugger-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "00_e2e_pipeline_debugger-code-0",
+      "cell_type": "code",
+      "source": "import sys\nfrom pathlib import Path\n\nimport duckdb\nimport marimo as mo\nimport pandas as pd\n\nrepo_root = Path(__file__).resolve().parent.parent\nif str(repo_root) not in sys.path:\n    sys.path.insert(0, str(repo_root))\n\nfrom observability.hitl_ops_service import get_lakehouse_and_observability_snapshot\nfrom observability.storage_inventory_service import get_storage_and_lakehouse_map\n\nreturn (\n    Path,\n    duckdb,\n    get_lakehouse_and_observability_snapshot,\n    get_storage_and_lakehouse_map,\n    mo,\n    pd,\n    repo_root,\n)\n",
+      "tags": []
+    },
+    {
+      "id": "00_e2e_pipeline_debugger-code-1",
+      "cell_type": "code",
+      "source": "smap = get_storage_and_lakehouse_map(include_live_docker=True)\nobs = get_lakehouse_and_observability_snapshot()\n\nsub_df = pd.DataFrame(\n    [\n        {\n            \"tier\": s[\"tier\"],\n            \"subnation\": s[\"name\"],\n            \"pdfs_on_disk\": s[\"pdf_count\"],\n            \"total_files\": s[\"total_files\"],\n            \"size_mb\": s[\"size_mb\"],\n            \"authorities\": s[\"authorities\"],\n        }\n        for s in smap[\"subnations\"]\n    ]\n)\ngarage_df = pd.DataFrame(smap[\"garage_buckets\"]) if smap[\"garage_buckets\"] else pd.DataFrame([{\"bucket\": \"(docker offline)\", \"objects\": 0, \"size_human\": \"0 B\"}])\n\nmo.vstack(\n    [\n        mo.md(\n            \"# End-to-End Pipeline Debugger (Disk \u2192 Manifest \u2192 Garage S3 \u2192 DuckLake \u2192 Pydantic v2 \u2192 LanceDB \u2192 RAGAS)\\n\\n\"\n            f\"**Sync Gap**: `{smap['sync_gap_note']}`  \\n\"\n            f\"**DuckLake Active Tables (`:5433`)**: `{len(smap['ducklake_tables'])}` | \"\n            f\"**HITL Approvals**: `{obs.get('hitl_counts', {})}`\"\n        ),\n        mo.md(\"## Stage 1\u20133: Sub-Nation Disk Inventory & Garage S3 Buckets\"),\n        mo.ui.table(sub_df, selection=None),\n        mo.ui.table(garage_df, selection=None),\n    ]\n)\n",
+      "tags": []
+    },
+    {
+      "id": "00_e2e_pipeline_debugger-code-2",
+      "cell_type": "code",
+      "source": "manifest_db = repo_root.parent / \"stedding\" / \"lakehouse\" / \"british_isles_corpus_manifest.duckdb\"\nif not manifest_db.exists():\n    view = mo.md(\n        \"> `british_isles_corpus_manifest.duckdb` not found. Run: \"\n        \"`uv run python scripts/sync_british_isles_corpus_to_lakehouse.py --subnation all --write-duckdb`\"\n    )\nelse:\n    _con = duckdb.connect(str(manifest_db), read_only=True)\n    try:\n        agg_df = _con.sql(\n            \"\"\"\n            SELECT subnation, qualification, doc_kind, COUNT(*) AS pdfs,\n                   ROUND(SUM(size_bytes) / 1048576.0, 2) AS size_mb\n            FROM corpus_manifest.british_isles_pdfs\n            GROUP BY 1, 2, 3\n            ORDER BY pdfs DESC\n            LIMIT 50\n            \"\"\"\n        ).df()\n    finally:\n        _con.close()\n    view = mo.vstack(\n        [\n            mo.md(\"## Stage 2: `british_isles_corpus_manifest.duckdb` Breakdown\"),\n            mo.ui.table(agg_df, selection=None),\n        ]\n    )\nview\n",
+      "tags": []
+    },
+    {
+      "id": "00_e2e_pipeline_debugger-code-3",
+      "cell_type": "code",
+      "source": "pol_db = repo_root.parent / \"stedding\" / \"lakehouse\" / \"british_isles_politics.duckdb\"\npol_rows = []\nif pol_db.exists():\n    _pol_con = duckdb.connect(str(pol_db), read_only=True)\n    try:\n        for tbl in (\n            \"official_jurisdiction_portals\",\n            \"political_parties_master\",\n            \"political_people_roles\",\n            \"political_social_media_timeline\",\n        ):\n            try:\n                cnt = _pol_con.execute(f\"SELECT count(*) FROM cianchosaint_politics.{tbl}\").fetchone()[0]\n                pol_rows.append({\"table\": f\"cianchosaint_politics.{tbl}\", \"rows\": int(cnt), \"zone\": \"PUBLIC OSINT\"})\n            except Exception:\n                pass\n    finally:\n        _pol_con.close()\n\nmo.vstack(\n    [\n        mo.md(\"## Cianchosaint Zone A (`british_isles_politics.duckdb` \u2014 Public OSINT)\"),\n        mo.ui.table(pd.DataFrame(pol_rows), selection=None) if pol_rows else mo.md(\"_No public politics tables found._\"),\n    ]\n)\n",
+      "tags": []
+    }
+  ]
+}

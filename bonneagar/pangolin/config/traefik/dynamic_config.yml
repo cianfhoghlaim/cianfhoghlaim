@@ -1,112 +1,64 @@
 # =============================================================================
-# TRAEFIK DYNAMIC CONFIGURATION
+# TRAEFIK DYNAMIC CONFIGURATION — arm1-oci (Unified Pangolin EE 1.29.1)
+# =============================================================================
+# Single source of truth matching live /opt/pangolin/config/traefik/dynamic_config.yml
+# Zero-password SSO via Pocket ID v3.0.0 (:1411), OAuth2 bridge (:1412), and
+# TinyAuth v5.2.0 ForwardAuth (:10000).
 # =============================================================================
 
 http:
-  # ---------------------------------------------------------------------------
-  # Middlewares
-  # ---------------------------------------------------------------------------
   middlewares:
-    # HTTP to HTTPS redirect
+    badger:
+      plugin:
+        badger:
+          disableForwardAuth: true
+
     redirect-to-https:
       redirectScheme:
         scheme: https
         permanent: true
 
-    # Security headers for all traffic
     secure-headers:
       headers:
-        # HSTS - Strict Transport Security
         stsSeconds: 63072000
         stsIncludeSubdomains: true
         stsPreload: true
         forceSTSHeader: true
-        # Frame options
-        frameDeny: true
         customFrameOptionsValue: "SAMEORIGIN"
-        # XSS Protection
-        browserXssFilter: true
-        customBrowserXSSValue: "1; mode=block"
-        # Content type sniffing
         contentTypeNosniff: true
-        # Referrer policy
         referrerPolicy: "strict-origin-when-cross-origin"
-        # Permissions policy
-        permissionsPolicy: "camera=(), microphone=(), geolocation=(), payment=()"
-        # Custom response headers
         customResponseHeaders:
           X-Robots-Tag: "noindex,nofollow,nosnippet,noarchive,notranslate,noimageindex"
           X-Powered-By: ""
           Server: ""
 
-    # TinyAuth Forward Authentication
-    tinyauth:
+    tinyauth-browser:
       forwardAuth:
-        address: "http://tinyauth:3000/api/auth/traefik"
+        address: "http://tinyauth:10000/api/auth/traefik"
         trustForwardHeader: true
+        maxResponseBodySize: 1048576
         authResponseHeaders:
           - "Remote-User"
           - "Remote-Email"
           - "Remote-Groups"
+          - "X-Forwarded-User"
 
-    # Rate limiting for API endpoints
     rate-limit-api:
       rateLimit:
-        average: 100
-        burst: 50
+        average: 150
+        burst: 75
         period: 1m
 
-    # Rate limiting for auth endpoints
     rate-limit-auth:
       rateLimit:
-        average: 10
-        burst: 5
+        average: 20
+        burst: 10
         period: 1m
 
-    # Strict rate limiting for sensitive endpoints
-    rate-limit-strict:
-      rateLimit:
-        average: 5
-        burst: 3
-        period: 1m
-
-    # CrowdSec Bouncer (intrusion prevention)
-    crowdsec:
-      plugin:
-        crowdsec:
-          enabled: true
-          crowdsecLapiHost: "crowdsec:8080"
-          crowdsecLapiScheme: "http"
-          crowdsecMode: "live"
-          crowdsecAppsecEnabled: true
-          crowdsecAppsecHost: "crowdsec:7422"
-          updateIntervalSeconds: 60
-          defaultDecisionSeconds: 60
-          httpTimeoutSeconds: 10
-
-  # ---------------------------------------------------------------------------
-  # Routers - Internal OLM/Newt Auth (bypasses Cloudflare)
-  # ---------------------------------------------------------------------------
   routers:
-    # Internal auth router - used by OLM/Newt to bypass Cloudflare Bot Fight Mode
-    # Access via: http://132.145.27.89:8443/api/v1/auth/...
-    internal-auth-router:
-      rule: "PathPrefix(`/api/v1/auth`)"
-      service: api-service
-      entryPoints:
-        - internal
-
-    # Internal API router - for other internal API calls
-    internal-api-router:
-      rule: "PathPrefix(`/api/v1`)"
-      service: api-service
-      entryPoints:
-        - internal
-
-  # ---------------------------------------------------------------------------
-  # Routers - Pangolin Dashboard
-  # ---------------------------------------------------------------------------
-    # HTTP to HTTPS redirect router
+    # -------------------------------------------------------------------------
+    # Pangolin Dashboard, API, WebSocket & Integration API (:3003)
+    # -------------------------------------------------------------------------
     main-app-router-redirect:
       rule: "Host(`pangolin.cianfhoghlaim.ie`)"
       service: next-service
@@ -114,67 +66,56 @@ http:
         - web
       middlewares:
         - redirect-to-https
+        - badger
 
-    # Next.js router (handles everything except API and WebSocket paths)
     next-router:
-      rule: "Host(`pangolin.cianfhoghlaim.ie`) && !PathPrefix(`/api/v1`)"
+      rule: "Host(`pangolin.cianfhoghlaim.ie`) && !PathPrefix(`/api/v1`) && !PathPrefix(`/v1`)"
       service: next-service
       entryPoints:
         - websecure
+      middlewares:
+        - badger
+        - secure-headers
       tls:
         certResolver: letsencrypt
-      middlewares:
-        - secure-headers
 
-    # API router (handles /api/v1 paths)
     api-router:
       rule: "Host(`pangolin.cianfhoghlaim.ie`) && PathPrefix(`/api/v1`)"
       service: api-service
       entryPoints:
         - websecure
+      middlewares:
+        - badger
+        - rate-limit-api
       tls:
         certResolver: letsencrypt
-      middlewares:
-        - secure-headers
-        - rate-limit-api
 
-    # WebSocket router
     ws-router:
-      rule: "Host(`pangolin.cianfhoghlaim.ie`) && Headers(`Connection`, `Upgrade`)"
+      rule: "Host(`pangolin.cianfhoghlaim.ie`) && HeaderRegexp(`Connection`, `(?i).*upgrade.*`)"
+      priority: 120
       service: api-service
       entryPoints:
         - websecure
+      middlewares:
+        - badger
       tls:
         certResolver: letsencrypt
 
-  # ---------------------------------------------------------------------------
-  # Routers - Integration API
-  # ---------------------------------------------------------------------------
-    # Integration API HTTP redirect
-    int-api-router-redirect:
-      rule: "Host(`api.cianfhoghlaim.ie`)"
-      service: int-api-service
-      entryPoints:
-        - web
-      middlewares:
-        - redirect-to-https
-
-    # Integration API HTTPS router
-    int-api-router:
-      rule: "Host(`api.cianfhoghlaim.ie`)"
-      service: int-api-service
+    integration-api-router:
+      rule: "Host(`pangolin.cianfhoghlaim.ie`) && PathPrefix(`/v1`)"
+      priority: 100
+      service: integration-api-service
       entryPoints:
         - websecure
+      middlewares:
+        - badger
+        - rate-limit-api
       tls:
         certResolver: letsencrypt
-      middlewares:
-        - secure-headers
-        - rate-limit-api
 
-  # ---------------------------------------------------------------------------
-  # Routers - Authentication Services
-  # ---------------------------------------------------------------------------
-    # Pocket ID (OIDC Provider) HTTP redirect
+    # -------------------------------------------------------------------------
+    # Pocket ID v3.0.0 (:1411) + Infisical CE OAuth2 Bridge (:1412)
+    # -------------------------------------------------------------------------
     pocket-id-router-redirect:
       rule: "Host(`auth.cianfhoghlaim.ie`)"
       service: pocket-id-service
@@ -183,18 +124,32 @@ http:
       middlewares:
         - redirect-to-https
 
-    # Pocket ID HTTPS router
+    pocket-id-oauth-bridge-router:
+      rule: "Host(`auth.cianfhoghlaim.ie`) && (PathPrefix(`/oauth/`) || Path(`/api/v4/user`))"
+      priority: 200
+      service: pocketid-oauth-bridge-service
+      entryPoints:
+        - websecure
+      middlewares:
+        - secure-headers
+        - rate-limit-auth
+      tls:
+        certResolver: letsencrypt
+
     pocket-id-router:
       rule: "Host(`auth.cianfhoghlaim.ie`)"
       service: pocket-id-service
       entryPoints:
         - websecure
-      tls:
-        certResolver: letsencrypt
       middlewares:
         - secure-headers
+        - rate-limit-auth
+      tls:
+        certResolver: letsencrypt
 
-    # TinyAuth login page HTTP redirect
+    # -------------------------------------------------------------------------
+    # TinyAuth v5.2.0 ForwardAuth (:10000)
+    # -------------------------------------------------------------------------
     tinyauth-router-redirect:
       rule: "Host(`tinyauth.cianfhoghlaim.ie`)"
       service: tinyauth-service
@@ -203,238 +158,105 @@ http:
       middlewares:
         - redirect-to-https
 
-    # TinyAuth HTTPS router
     tinyauth-router:
       rule: "Host(`tinyauth.cianfhoghlaim.ie`)"
+      priority: 300
       service: tinyauth-service
       entryPoints:
         - websecure
-      tls:
-        certResolver: letsencrypt
       middlewares:
         - secure-headers
+        - rate-limit-auth
+      tls:
+        certResolver: letsencrypt
 
-  # ---------------------------------------------------------------------------
-  # Routers - Middleware Manager
-  # ---------------------------------------------------------------------------
-    # Middleware Manager HTTP redirect
-    middleware-manager-router-redirect:
-      rule: "Host(`middleware.cianfhoghlaim.ie`)"
-      service: middleware-manager-service
+    # -------------------------------------------------------------------------
+    # Infisical CE v0.167.32 — API pass-through for Locket/CLI + SSO callbacks
+    # -------------------------------------------------------------------------
+    infisical-api-router:
+      rule: "(Host(`infisical.cianfhoghlaim.ie`) || Host(`api.infisical.cianfhoghlaim.ie`)) && (PathPrefix(`/api/v1/auth`) || PathPrefix(`/api/v1/sso`) || PathPrefix(`/api/v1/admin/config`) || PathPrefix(`/api/v2`) || PathPrefix(`/api/v3`) || PathPrefix(`/api/v4`) || Path(`/api/status`))"
+      priority: 600
+      service: infisical-frontend-service
+      entryPoints:
+        - websecure
+      middlewares:
+        - badger
+        - rate-limit-api
+      tls:
+        certResolver: letsencrypt
+
+    infisical-frontend-router:
+      rule: "Host(`infisical.cianfhoghlaim.ie`) || Host(`api.infisical.cianfhoghlaim.ie`)"
+      priority: 500
+      service: infisical-frontend-service
+      entryPoints:
+        - websecure
+      middlewares:
+        - badger
+        - secure-headers
+      tls:
+        certResolver: letsencrypt
+
+    # -------------------------------------------------------------------------
+    # Self-Hosted JupyterLab & Notebooks (replaces retired oci-marimo-public)
+    # -------------------------------------------------------------------------
+    jupyter-router-redirect:
+      rule: "Host(`jupyter.cianfhoghlaim.ie`) || Host(`notebooks.cianfhoghlaim.ie`)"
+      service: jupyter-service
       entryPoints:
         - web
       middlewares:
         - redirect-to-https
 
-    # Middleware Manager HTTPS router (protected by TinyAuth)
-    middleware-manager-router:
-      rule: "Host(`middleware.cianfhoghlaim.ie`)"
-      service: middleware-manager-service
+    jupyter-router:
+      rule: "Host(`jupyter.cianfhoghlaim.ie`) || Host(`notebooks.cianfhoghlaim.ie`)"
+      priority: 500
+      service: jupyter-service
       entryPoints:
         - websecure
+      middlewares:
+        - tinyauth-browser
+        - secure-headers
       tls:
         certResolver: letsencrypt
-      middlewares:
-        - secure-headers
-        - tinyauth
 
-  # ---------------------------------------------------------------------------
-  # Routers - Log Dashboard
-  # ---------------------------------------------------------------------------
-    # Log Dashboard HTTP redirect
-    log-dashboard-router-redirect:
-      rule: "Host(`logs.cianfhoghlaim.ie`)"
-      service: log-dashboard-service
-      entryPoints:
-        - web
-      middlewares:
-        - redirect-to-https
-
-    # Log Dashboard HTTPS router (protected by TinyAuth)
-    log-dashboard-router:
-      rule: "Host(`logs.cianfhoghlaim.ie`)"
-      service: log-dashboard-service
-      entryPoints:
-        - websecure
-      tls:
-        certResolver: letsencrypt
-      middlewares:
-        - secure-headers
-        - tinyauth
-
-  # ---------------------------------------------------------------------------
-  # Routers - Forgejo Git Server
-  # ---------------------------------------------------------------------------
-    # Forgejo HTTP redirect
-    forgejo-router-redirect:
-      rule: "Host(`git.cianfhoghlaim.ie`)"
-      service: forgejo-service
-      entryPoints:
-        - web
-      middlewares:
-        - redirect-to-https
-
-    # Forgejo HTTPS router
-    forgejo-router:
-      rule: "Host(`git.cianfhoghlaim.ie`)"
-      service: forgejo-service
-      entryPoints:
-        - websecure
-      tls:
-        certResolver: letsencrypt
-      middlewares:
-        - secure-headers
-
-  # ---------------------------------------------------------------------------
-  # Routers - Lakehouse (via Pangolin VPN to mbp site)
-  # ---------------------------------------------------------------------------
-    # Lakekeeper HTTP redirect
-    lakehouse-lakekeeper-router-redirect:
-      rule: "Host(`lakehouse-lakekeeper.cianfhoghlaim.ie`)"
-      service: lakehouse-lakekeeper-service
-      entryPoints:
-        - web
-      middlewares:
-        - redirect-to-https
-
-    # Lakekeeper HTTPS router (protected by TinyAuth)
-    lakehouse-lakekeeper-router:
-      rule: "Host(`lakehouse-lakekeeper.cianfhoghlaim.ie`)"
-      service: lakehouse-lakekeeper-service
-      entryPoints:
-        - websecure
-      tls:
-        certResolver: letsencrypt
-      middlewares:
-        - secure-headers
-        - tinyauth
-
-    # Garage HTTP redirect
-    lakehouse-garage-router-redirect:
-      rule: "Host(`lakehouse-garage.cianfhoghlaim.ie`)"
-      service: lakehouse-garage-service
-      entryPoints:
-        - web
-      middlewares:
-        - redirect-to-https
-
-    # Garage HTTPS router (protected by TinyAuth)
-    lakehouse-garage-router:
-      rule: "Host(`lakehouse-garage.cianfhoghlaim.ie`)"
-      service: lakehouse-garage-service
-      entryPoints:
-        - websecure
-      tls:
-        certResolver: letsencrypt
-      middlewares:
-        - secure-headers
-        - tinyauth
-
-    # Lance HTTP redirect
-    lakehouse-lance-router-redirect:
-      rule: "Host(`lakehouse-lance.cianfhoghlaim.ie`)"
-      service: lakehouse-lance-service
-      entryPoints:
-        - web
-      middlewares:
-        - redirect-to-https
-
-    # Lance HTTPS router (protected by TinyAuth)
-    lakehouse-lance-router:
-      rule: "Host(`lakehouse-lance.cianfhoghlaim.ie`)"
-      service: lakehouse-lance-service
-      entryPoints:
-        - websecure
-      tls:
-        certResolver: letsencrypt
-      middlewares:
-        - secure-headers
-        - tinyauth
-
-  # ---------------------------------------------------------------------------
-  # Services
-  # ---------------------------------------------------------------------------
   services:
-    # Pangolin Next.js frontend
+    integration-api-service:
+      loadBalancer:
+        servers:
+          - url: "http://pangolin:3003"
     next-service:
       loadBalancer:
         servers:
           - url: "http://pangolin:3002"
-
-    # Pangolin API/WebSocket
     api-service:
       loadBalancer:
         servers:
           - url: "http://pangolin:3000"
-
-    # Pangolin Integration API
-    int-api-service:
-      loadBalancer:
-        servers:
-          - url: "http://pangolin:3003"
-
-    # Pocket ID (OIDC Provider)
     pocket-id-service:
       loadBalancer:
         servers:
-          - url: "http://pocket-id:8080"
-
-    # TinyAuth (Forward Auth)
+          - url: "http://pocket-id:1411"
+    pocketid-oauth-bridge-service:
+      loadBalancer:
+        servers:
+          - url: "http://pocketid-oauth-bridge:1412"
     tinyauth-service:
       loadBalancer:
         servers:
-          - url: "http://tinyauth:3000"
+          - url: "http://tinyauth:10000"
+    infisical-frontend-service:
+      loadBalancer:
+        servers:
+          - url: "http://infisical-backend:8080"
+    jupyter-service:
+      loadBalancer:
+        servers:
+          - url: "http://jupyter-server:8889"
 
-    # Middleware Manager
-    middleware-manager-service:
-      loadBalancer:
-        servers:
-          - url: "http://middleware-manager:3456"
-
-    # Forgejo Git Server
-    forgejo-service:
-      loadBalancer:
-        servers:
-          - url: "http://forgejo:3000"
-
-    # Log Dashboard (Traefik access log visualization)
-    log-dashboard-service:
-      loadBalancer:
-        servers:
-          - url: "http://log-dashboard-frontend:3000"
-
-    # Lakehouse services (via SSH tunnel to mbp - VPN workaround)
-    # SSH tunnels: ssh -fN -R 127.0.0.1:PORT:localhost:PORT arm1.oci
-    # TODO: Replace with native newt on macOS for proper VPN routing
-    lakehouse-lakekeeper-service:
-      loadBalancer:
-        servers:
-          - url: "http://127.0.0.1:18181"
-    lakehouse-garage-service:
-      loadBalancer:
-        servers:
-          - url: "http://127.0.0.1:13904"
-    lakehouse-lance-service:
-      loadBalancer:
-        servers:
-          - url: "http://127.0.0.1:18182"
-
-# =============================================================================
-# TLS Configuration
-# =============================================================================
 tls:
   options:
     default:
       minVersion: VersionTLS12
       maxVersion: VersionTLS13
       sniStrict: true
-      cipherSuites:
-        - TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
-        - TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
-        - TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384
-        - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
-        - TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256
-        - TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256
-      curvePreferences:
-        - X25519
-        - CurveP384

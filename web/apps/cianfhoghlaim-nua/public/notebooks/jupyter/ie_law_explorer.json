@@ -1,0 +1,70 @@
+{
+  "slug": "ie_law_explorer",
+  "zone": "B",
+  "source_marimo": "notebooks/ie_law_explorer.py",
+  "cell_count": 10,
+  "cells": [
+    {
+      "id": "ie_law_explorer-header",
+      "cell_type": "markdown",
+      "source": "# `ie_law_explorer` \u2014 Jupyter Notebook\n\n> **Zone-B Local Only:** Contains legal/OSINT/vault references. Execute only on local `bunchloch` kernels with Tier-3 Gemma 4 (`:8888`).\n\n*Converted from `notebooks/ie_law_explorer.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "ie_law_explorer-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "ie_law_explorer-code-0",
+      "cell_type": "code",
+      "source": "import marimo as mo\n\nmo.md(\n    \"\"\"\n    # Pick-8 Ireland/law Explorer\n\n    Unified dashboard across the 5 operational-law sources\n    in the Ireland/law quadrant:\n\n    1. **piab** \u2014 Personal Injuries Assessment Board (PIAB)\n    2. **courts** \u2014 Courts Service (forms + fees)\n    3. **judgements** \u2014 Judgements.ie (~30,000 published decisions)\n    4. **court_rules** \u2014 Rules of Court (PDF library)\n    5. **legal_aid** \u2014 Legal Aid Board (Ireland)\n\n    All 5 sources are read from `cianfhoghlaim.law.ie.*` DuckLake\n    tables (MotherDuck `md:cianfhoghlaim` or local DuckDB fallback).\n    \"\"\"\n)\n",
+      "tags": []
+    },
+    {
+      "id": "ie_law_explorer-code-1",
+      "cell_type": "code",
+      "source": "\"\"\"Connect to the BIEP v3 lakehouse via the canonical connect_md() helper (R1).\"\"\"\ntry:\n    from notebooks._shared.db import connect_md\n\n    con = connect_md()\n    engine_label = \"MotherDuck (`md:cianfhoghlaim`)\"\n    con_status = \"Connected to `md:cianfhoghlaim`\"\nexcept Exception as exc:\n    # Hard fallback to in-memory DuckDB so the notebook still renders.\n    import duckdb\n\n    con = duckdb.connect(\":memory:\")\n    engine_label = \"Local DuckDB (`:memory:` fallback)\"\n    con_status = f\"In-memory DuckDB (connect_md failed: {exc})\"\n\nmo.md(f\"**Lakehouse:** {con_status}\")\n",
+      "tags": []
+    },
+    {
+      "id": "ie_law_explorer-code-2",
+      "cell_type": "code",
+      "source": "import polars as pl\n\n# The 7 Pick-8 IE/law DuckLake tables (L2-mirrored Pydantic v2 + HF Transformers extractions).\n# Coalesce to 0 rows when the table is missing (local fallback path).\ntables: list[tuple[str, str]] = [\n    (\"piab\",         \"cianfhoghlaim.law.ie.piab_pages\"),\n    (\"piab\",         \"cianfhoghlaim.law.ie.piab_forms\"),\n    (\"courts\",       \"cianfhoghlaim.law.ie.courts_forms\"),\n    (\"courts\",       \"cianfhoghlaim.law.ie.court_fees\"),\n    (\"judgements\",   \"cianfhoghlaim.law.ie.judgements\"),\n    (\"court_rules\",  \"cianfhoghlaim.law.ie.court_rules\"),\n    (\"legal_aid\",    \"cianfhoghlaim.law.ie.legal_aid_pages\"),\n    (\"legal_aid\",    \"cianfhoghlaim.law.ie.legal_aid_forms\"),\n]\n\nrows: list[dict] = []\nfor source, table in tables:\n    try:\n        n = con.execute(f\"SELECT COUNT(*) FROM {table}\").fetchone()[0]\n    except Exception:\n        n = 0\n    rows.append({\"source\": source, \"table\": table, \"row_count\": n})\n\ndf = pl.DataFrame(rows)\nmo.ui.table(df, label=f\"Row counts ({engine_label})\")\n",
+      "tags": []
+    },
+    {
+      "id": "ie_law_explorer-code-3",
+      "cell_type": "code",
+      "source": "_union_parts: list[str] = []\nfor _, row in df.iter_rows(named=True):\n    tbl = row[\"table\"]\n    _union_parts.append(\n        f\"SELECT '{row['source']}' AS source, '{tbl}' AS origin_table, \"\n        f\"COALESCE(title, form_title, case_name, neutral_citation, headline, '') AS title, \"\n        f\"COALESCE(url, source_url, '') AS url, \"\n        f\"COALESCE(summary, holding, purpose, '') AS snippet \"\n        f\"FROM {tbl}\"\n    )\n_union_sql = \" UNION ALL \".join(_union_parts) if _union_parts else \"SELECT 1 WHERE FALSE\"\n\nsearch_input = mo.ui.text(\n    value=\"\",\n    placeholder=\"Search across all 5 sources (title / summary / snippet)...\",\n    full_width=True,\n)\nmo.vstack([\n    mo.md(\"### Cross-source search\"),\n    search_input,\n])\n",
+      "tags": []
+    },
+    {
+      "id": "ie_law_explorer-code-4",
+      "cell_type": "code",
+      "source": "import polars as pl\n\n_q = (search_input.value or \"\").strip()\nif not _q:\n    result = pl.DataFrame(\n        {\"source\": [], \"origin_table\": [], \"title\": [], \"url\": [], \"snippet\": []}\n    )\nelse:\n    try:\n        _rows = con.execute(\n            f\"SELECT * FROM ({_union_sql}) WHERE \"\n            f\"  LOWER(title)   LIKE LOWER('%{_q}%') OR \"\n            f\"  LOWER(snippet) LIKE LOWER('%{_q}%') \"\n            f\"LIMIT 100\"\n        ).fetchall()\n        _cols = [d[0] for d in con.description]\n        result = pl.DataFrame(_rows, schema=_cols, orient=\"row\")\n    except Exception as exc:\n        result = pl.DataFrame(\n            {\"error\": [f\"search failed: {exc}\"]}\n        )\nmo.ui.table(result, label=f\"Search results for `{_q}`\")\n",
+      "tags": []
+    },
+    {
+      "id": "ie_law_explorer-code-5",
+      "cell_type": "code",
+      "source": "import polars as pl\n\nmo.md(\n    \"\"\"\n    ### Statute-citation cross-reference\n\n    The canonical join key: the `statutes_cited` /\n    `related_statutes` / `statutory_basis` arrays extracted by the\n    6 Pydantic v2 functions in `cianfhoghlaim/structured/education/law/*.py` are\n    joined to the canonical\n    `cianfhoghlaim.education.ie.irish_statute_book.acts` table.\n    \"\"\"\n)\n\n# The cross-source statute linkage view is the L2 asset\n# `ie_law_statute_linkage` (defined in\n# cianfhoghlaim/orchestration/defs/2_materials/ie_law/assets.py).\n# It writes to cianfhoghlaim.law.ie.ie_law_statute_links.\n_linkage_table = \"cianfhoghlaim.law.ie.ie_law_statute_links\"\ntry:\n    _n = con.execute(f\"SELECT COUNT(*) FROM {_linkage_table}\").fetchone()[0]\n    _top_statutes = con.execute(\n        f\"SELECT matched_act_id, COUNT(*) AS n \"\n        f\"FROM {_linkage_table} \"\n        f\"WHERE matched_act_id IS NOT NULL \"\n        f\"GROUP BY matched_act_id ORDER BY n DESC LIMIT 20\"\n    ).fetchall()\n    _statute_df = pl.DataFrame(_top_statutes, schema=[\"act_id\", \"citation_count\"], orient=\"row\")\nexcept Exception:\n    _n = 0\n    _statute_df = pl.DataFrame({\"act_id\": [], \"citation_count\": []})\n\nmo.vstack([\n    mo.md(f\"**Total statute links:** `{_n}` ({engine_label})\"),\n    mo.ui.table(_statute_df, label=\"Top 20 cited acts across all 5 sources\"),\n])\n",
+      "tags": []
+    },
+    {
+      "id": "ie_law_explorer-code-6",
+      "cell_type": "code",
+      "source": "sources = sorted({row[\"source\"] for row in df.iter_rows(named=True)})\nsource_picker = mo.ui.dropdown(\n    options=sources,\n    value=sources[0] if sources else \"piab\",\n    label=\"Drill into source\",\n)\nmo.vstack([source_picker])\n",
+      "tags": []
+    },
+    {
+      "id": "ie_law_explorer-code-7",
+      "cell_type": "code",
+      "source": "import polars as pl\n\n_src = source_picker.value\n_tables = [\n    row[\"table\"]\n    for row in df.iter_rows(named=True)\n    if row[\"source\"] == _src\n]\nif not _tables:\n    return\n\ntable_picker = mo.ui.dropdown(\n    options=_tables,\n    value=_tables[0],\n    label=\"DuckLake table\",\n)\n\n# Try a 50-row sample of the picked table.\ntry:\n    _tbl = table_picker.value\n    _rows = con.execute(f\"SELECT * FROM {_tbl} LIMIT 50\").fetchall()\n    _cols = [d[0] for d in con.description]\n    sample = pl.DataFrame(_rows, schema=_cols, orient=\"row\")\nexcept Exception as exc:\n    sample = pl.DataFrame({\"error\": [f\"sample failed: {exc}\"]})\n\nmo.vstack([\n    table_picker,\n    mo.ui.table(sample, label=f\"Sample from `{_src}`\"),\n])\n",
+      "tags": []
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "slug": "27_platform_policies_and_radicalisation_tangents",
+  "zone": "A",
+  "source_marimo": "notebooks/27_platform_policies_and_radicalisation_tangents.py",
+  "cell_count": 7,
+  "cells": [
+    {
+      "id": "27_platform_policies_and_radicalisation_tangents-header",
+      "cell_type": "markdown",
+      "source": "# `27_platform_policies_and_radicalisation_tangents` \u2014 Jupyter Notebook\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cianfhoghlaim/cianfhoghlaim/blob/main/notebooks/jupyter/27_platform_policies_and_radicalisation_tangents.ipynb)\n\n*Converted from `notebooks/27_platform_policies_and_radicalisation_tangents.py` via `marimo_to_jupyter.py`.*\n",
+      "tags": []
+    },
+    {
+      "id": "27_platform_policies_and_radicalisation_tangents-bootstrap",
+      "cell_type": "code",
+      "source": "# Dual-runtime bootstrap (JupyterLab / Google Colab / ADK nbclient)\nfrom notebooks._shared.jupyter_patterns import (\n    display_arrow_df, display_md, publish_run_to_convex,\n    ragas_gauge_widget, setup_biep_registry_header, tabbed_jupyter_console,\n)\n_ctx = setup_biep_registry_header()\n",
+      "tags": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "27_platform_policies_and_radicalisation_tangents-code-0",
+      "cell_type": "code",
+      "source": "import duckdb\nimport marimo as mo\n\nfrom dlt_sources.platform_policies import (\n    OFFICIAL_PLATFORM_POLICY_ENDPOINTS,\n    SEVEN_PLATFORM_DISCLOSURE_MATRIX,\n)\nfrom meaisinfhoghlaim.nlp.radicalisation_case_studies import (\n    analyze_coercive_parenting_router_and_funnel_case,\n    analyze_manosphere_high_control_funnel,\n    analyze_vigilante_false_accusation_block_case,\n    detect_two_server_exit_liquidity_manipulation,\n)\n\nmo.md(\n    r\"\"\"\n    # \ud83d\udd0d 7-Platform Official Policy Explorer & Paid-Researcher Radicalisation Tangents\n\n    **Open Repository Backend (`cianfhoghlaim`)** \u2014 Runs 100% offline (`USE_LOCAL_SCRAPES=true`) with **zero PII**.\n    Queries official public Terms, Community Guidelines, Privacy Policies, E2EE / Cloud-Backup boundaries,\n    and Law-Enforcement Guidelines across **Discord, Meta (Facebook), Instagram, Telegram, Signal, WhatsApp, and Apple iMessage**,\n    paired with four reproducible paid-researcher case-study tangents.\n    \"\"\"\n)\nreturn (\n    OFFICIAL_PLATFORM_POLICY_ENDPOINTS,\n    SEVEN_PLATFORM_DISCLOSURE_MATRIX,\n    analyze_coercive_parenting_router_and_funnel_case,\n    analyze_manosphere_high_control_funnel,\n    analyze_vigilante_false_accusation_block_case,\n    detect_two_server_exit_liquidity_manipulation,\n    duckdb,\n    mo,\n)\n",
+      "tags": []
+    },
+    {
+      "id": "27_platform_policies_and_radicalisation_tangents-code-1",
+      "cell_type": "code",
+      "source": "\"\"\"Materialise an in-memory DuckDB mirror of the 7-platform DLT tables for instant SQL exploration.\"\"\"\ncon = duckdb.connect(\":memory:\")\ncon.execute(\n    \"\"\"\n    CREATE TABLE platform_disclosure_matrix (\n        platform_id VARCHAR PRIMARY KEY,\n        display_name VARCHAR,\n        eu_controller VARCHAR,\n        us_or_global_controller VARCHAR,\n        immutable_uid_format VARCHAR,\n        wire_e2ee_default BOOLEAN,\n        server_can_produce_message_content BOOLEAN,\n        cloud_backup_exception VARCHAR,\n        retained_server_metadata VARCHAR,\n        group_graph_visible_to_server BOOLEAN,\n        notifies_user_by_default_absent_ndo BOOLEAN,\n        preservation_days INTEGER,\n        blocked_victim_reporting_path VARCHAR,\n        dsa_osa_applicable BOOLEAN\n    )\n    \"\"\"\n)\nfor r in SEVEN_PLATFORM_DISCLOSURE_MATRIX:\n    con.execute(\n        \"INSERT INTO platform_disclosure_matrix VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)\",\n        [\n            r[\"platform_id\"],\n            r[\"display_name\"],\n            r[\"eu_controller\"],\n            r[\"us_or_global_controller\"],\n            r[\"immutable_uid_format\"],\n            r[\"wire_e2ee_default\"],\n            r[\"server_can_produce_message_content\"],\n            r[\"cloud_backup_exception\"],\n            r[\"retained_server_metadata\"],\n            r[\"group_graph_visible_to_server\"],\n            r[\"notifies_user_by_default_absent_ndo\"],\n            r[\"preservation_days\"],\n            r[\"blocked_victim_reporting_path\"],\n            r[\"dsa_osa_applicable\"],\n        ],\n    )\n\ncon.execute(\n    \"\"\"\n    CREATE TABLE platform_policy_documents (\n        doc_id VARCHAR PRIMARY KEY,\n        platform_id VARCHAR,\n        policy_category VARCHAR,\n        title VARCHAR,\n        url VARCHAR,\n        summary VARCHAR\n    )\n    \"\"\"\n)\nfor ep in OFFICIAL_PLATFORM_POLICY_ENDPOINTS:\n    con.execute(\n        \"INSERT INTO platform_policy_documents VALUES (?, ?, ?, ?, ?, ?)\",\n        [ep.doc_id, ep.platform_id, ep.policy_category, ep.title, ep.url, ep.baseline_summary],\n    )\n",
+      "tags": []
+    },
+    {
+      "id": "27_platform_policies_and_radicalisation_tangents-code-2",
+      "cell_type": "code",
+      "source": "matrix_rows = con.execute(\n    \"\"\"\n    SELECT\n        platform_id,\n        display_name,\n        eu_controller,\n        wire_e2ee_default,\n        server_can_produce_message_content,\n        group_graph_visible_to_server,\n        notifies_user_by_default_absent_ndo AS notifies_absent_ndo,\n        preservation_days,\n        cloud_backup_exception\n    FROM platform_disclosure_matrix\n    ORDER BY platform_id\n    \"\"\"\n).df()\nmo.vstack(\n    [\n        mo.md(\"## \ud83d\udccb 7-Platform Public Policy, E2EE & Cloud-Backup Disclosure Matrix (DuckDB SQL)\"),\n        mo.ui.table(matrix_rows),\n    ]\n)\n",
+      "tags": []
+    },
+    {
+      "id": "27_platform_policies_and_radicalisation_tangents-code-3",
+      "cell_type": "code",
+      "source": "jurisdiction_select = mo.ui.dropdown(\n    options=[\"NI\", \"IE\", \"EN\"],\n    value=\"NI\",\n    label=\"Jurisdiction\",\n)\npre_pump_multiplier = mo.ui.slider(\n    start=1.0,\n    stop=8.0,\n    step=0.5,\n    value=5.0,\n    label=\"Tangent 2: Inner-Server Pre-Signal Volume Spike Multiplier\",\n)\nos_parental_only = mo.ui.checkbox(\n    value=False,\n    label=\"Tangent 1 Control: Transparent OS Parental Supervision Only (e.g. Apple Screen Time)\",\n)\nmo.hstack([jurisdiction_select, pre_pump_multiplier, os_parental_only])\n",
+      "tags": []
+    },
+    {
+      "id": "27_platform_policies_and_radicalisation_tangents-code-4",
+      "cell_type": "code",
+      "source": "jur = jurisdiction_select.value\nmult = float(pre_pump_multiplier.value)\nbenign_only = bool(os_parental_only.value)\n\nt1 = analyze_coercive_parenting_router_and_funnel_case(\n    jurisdiction=jur,\n    transparent_os_parental_controls_only=benign_only,\n    covert_shared_router_dns_or_mitm_filter=not benign_only,\n    conversion_therapy_or_identity_coercion_present=not benign_only,\n)\nt2 = detect_two_server_exit_liquidity_manipulation(\n    pre_signal_window_volumes=[100.0 * mult, 110.0 * mult, 120.0 * mult],\n)\nt3 = analyze_manosphere_high_control_funnel()\nt4 = analyze_vigilante_false_accusation_block_case(jurisdiction=jur)\n\nmo.ui.tabs(\n    {\n        \"1. Coercive Parenting & Shared-Router Filter\": mo.json(t1),\n        \"2. Two-Server Crypto Exit-Liquidity & Propaganda\": mo.json(t2),\n        \"3. Manosphere Tiered High-Control Funnel\": mo.json(t3),\n        \"4. NI Vigilante False-Accusation & Block\": mo.json(t4),\n    }\n)\n",
+      "tags": []
+    }
+  ]
+}

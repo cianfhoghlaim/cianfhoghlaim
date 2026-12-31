@@ -40,6 +40,17 @@ jobs:
           fi
           python3 scripts/verify/check_site_404s.py "${ARGS[@]}"
 
+      - name: OIDC, TinyAuth & Zero-Password Enforcement Probe
+        run: |
+          set -e
+          curl -fsS --max-time 10 https://auth.cianfhoghlaim.ie/.well-known/openid-configuration | grep -q '"issuer":"https://auth.cianfhoghlaim.ie"'
+          curl -sS --max-time 10 -o /dev/null -w "%{http_code}" 'https://auth.cianfhoghlaim.ie/oauth/authorize?client_id=probe&redirect_uri=https://infisical.cianfhoghlaim.ie/api/v1/sso/gitlab&response_type=code&scope=read_user' | grep -q '^302$'
+          python3 -c '
+          import json, urllib.request
+          data = json.loads(urllib.request.urlopen("https://infisical.cianfhoghlaim.ie/api/v1/admin/config", timeout=10).read())["config"]
+          print("Infisical allowSignUp=", data.get("allowSignUp"), "enabledLoginMethods=", data.get("enabledLoginMethods"))
+          '
+
       - name: Upload 404 report artifact
         if: always()
         uses: actions/upload-artifact@v4

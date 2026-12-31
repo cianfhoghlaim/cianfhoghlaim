@@ -36,15 +36,16 @@ file_paths = [
   "bonneagar/stacks/tinyauth/blueprint.yaml",
 ]
 
-[stack.config.environment]
-APP_URL = "https://tinyauth.cianfhoghlaim.ie"
-SECURE_COOKIE = "true"
-INFISICAL_URL = "https://infisical.cianfhoghlaim.ie"
-INFISICAL_PROJECT_ID = "f3cff583-b74b-4804-b9d3-db8b68885236"
-INFISICAL_ENVIRONMENT = "dev"
-POCKETID_AUTH_URL = "https://auth.cianfhoghlaim.ie/authorize"
-POCKETID_TOKEN_URL = "https://auth.cianfhoghlaim.ie/api/oidc/token"
-POCKETID_USER_INFO_URL = "https://auth.cianfhoghlaim.ie/api/oidc/userinfo"
+environment = """
+APP_URL = https://tinyauth.cianfhoghlaim.ie
+SECURE_COOKIE = true
+INFISICAL_URL = https://infisical.cianfhoghlaim.ie
+INFISICAL_PROJECT_ID = f3cff583-b74b-4804-b9d3-db8b68885236
+INFISICAL_ENVIRONMENT = dev
+POCKETID_AUTH_URL = https://auth.cianfhoghlaim.ie/authorize
+POCKETID_TOKEN_URL = https://auth.cianfhoghlaim.ie/api/oidc/token
+POCKETID_USER_INFO_URL = https://auth.cianfhoghlaim.ie/api/oidc/userinfo
+"""
 
 # Stack stats: limit CPU + memory
 [stack.stats]
