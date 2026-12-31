@@ -78,14 +78,13 @@ with app.setup:
     CATALOG_PATH = LAKEHOUSE_DIR / "deep_research.ducklake"
     DATA_PATH = LAKEHOUSE_DIR / "ducklake_data"
 
-    # Swarm-generated read-only metadata manifests (zero private body text)
-    _SCRATCH_DIR = Path(
-        "/Users/cianmacandeisigh/.gemini/antigravity/brain/"
-        "d2894ee6-f5b4-4b21-a363-2d4c2805c762/scratch"
+    # Canonical repo-relative manifest paths (auto-discovered; zero hardcoded scratch paths)
+    _MANIFEST_DIR = LAKEHOUSE_DIR / "manifests"
+    LEABHARLANN_MANIFEST_PATH = _MANIFEST_DIR / "leabharlann_manifest.json"
+    GDRIVE_MANIFEST_PATH = (
+        _REPO_ROOT / "stedding" / "deep_research" / "gdrive_exports" / ".gdrive_manifest.json"
     )
-    LEABHARLANN_MANIFEST_PATH = _SCRATCH_DIR / "leabharlann_manifest.json"
-    GDRIVE_MANIFEST_PATH = _SCRATCH_DIR / "gdrive_manifest.json"
-    ARCH_MANIFEST_PATH = _SCRATCH_DIR / "pipeline_architecture.json"
+    ARCH_MANIFEST_PATH = _MANIFEST_DIR / "pipeline_architecture.json"
 
 
 @app.function

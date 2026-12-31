@@ -49,11 +49,22 @@ DEFAULT_STEDDING_DEEP_RESEARCH_PATH = Path(
     )
 )
 
+_DOCS_GEMINI_PATH = REPO_ROOT / "docs" / "gemini_deep_research"
+
 DEFAULT_GEMINI_PATH = Path(
     os.environ.get(
         "AUTHOR_ARCHIVE_GEMINI_PATH",
-        str(REPO_ROOT.parent / "leabharlann" / "gemini_deep_research"),
+        str(
+            _DOCS_GEMINI_PATH
+            if _DOCS_GEMINI_PATH.is_dir()
+            else (REPO_ROOT.parent / "leabharlann" / "gemini_deep_research")
+        ),
     )
+)
+
+DEFAULT_LAKEHOUSE_SOURCE_PATHS: tuple[Path, ...] = (
+    DEFAULT_GEMINI_PATH,
+    DEFAULT_STEDDING_DEEP_RESEARCH_PATH,
 )
 
 DEFAULT_DEEP_RESEARCH_DUCKDB = (
@@ -363,6 +374,18 @@ def _build_document_bundle(
 
     doc_id = f"dr_{file_hash[:16]}"
     privacy_tier = "zero_egress_stedding" if "stedding" in path.parts else "public_tracked"
+    from cianfhoghlaim.dlt_common.modality_substrate import classify_clearance_and_domains
+
+    clearance_zone_enum, _clearance_reason, _domains = classify_clearance_and_domains(
+        path, title=heading, text_sample=markdown[:2500]
+    )
+    category_folder = (
+        path.parent.name
+        if path.parent.name in GEMINI_DOMAINS
+        else (
+            next((p for p in path.parts if p in GEMINI_DOMAINS), "other")
+        )
+    )
     now = datetime.now(UTC).isoformat()
 
     sections = _extract_sections_from_markdown(
@@ -412,6 +435,8 @@ def _build_document_bundle(
         "gdrive_url": gdrive_url,
         "gdrive_modified_time": gdrive_modified_time,
         "privacy_tier": privacy_tier,
+        "clearance_zone": clearance_zone_enum.value,
+        "category_folder": category_folder,
         "title": heading[:240],
         "research_intent": classification["research_intent"],
         "secondary_intents_json": json.dumps(classification["secondary_intents"]),
@@ -442,16 +467,30 @@ def _build_document_bundle(
 def deep_research_lakehouse_source(
     base_path: str | Path = DEFAULT_STEDDING_DEEP_RESEARCH_PATH,
     *,
+    base_paths: list[str | Path] | tuple[str | Path, ...] | None = None,
     origin_surface: str = "gemini_web_google_docs_export",
     max_files: int | None = None,
+    skip_hashes: set[str] | None = None,
 ):
-    """Canonical 4-table DLT source for `.docx`, `.pdf`, and `.md` Deep Research exports."""
-    root = Path(base_path)
-    grammar = _gemini_grammar(root)
-    manifest_index = _load_gdrive_manifest_index(root)
+    """Canonical 4-table DLT source for `.docx`, `.pdf`, and `.md` Deep Research exports.
 
+    Supports single-root (`base_path=...`) or multi-root (`base_paths=[...]`)
+    SHA-256 deduplicated ingestion with incremental `skip_hashes`.
+    """
+    roots = [Path(p) for p in base_paths] if base_paths is not None else [Path(base_path)]
+    seen_hashes: set[str] = set(skip_hashes or ())
     bundles: list[tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]] = []
-    if root.exists():
+
+    for root in roots:
+        if not root.exists():
+            continue
+        grammar = _gemini_grammar(root)
+        manifest_index = _load_gdrive_manifest_index(root)
+        root_origin = (
+            "docs_gemini_deep_research"
+            if ("docs" in root.parts and "gemini_deep_research" in root.parts)
+            else origin_surface
+        )
         for raw_row in scan_directory(
             base_path=root,
             grammar=grammar,
@@ -459,14 +498,20 @@ def deep_research_lakehouse_source(
             file_types=["word", "pdf", "text"],
             max_files=max_files,
         ):
-            if _is_excluded_research_path(Path(raw_row["file_path"])):
+            file_path = Path(raw_row["file_path"])
+            if _is_excluded_research_path(file_path) or file_path.name.lower() == "readme.md":
                 continue
+            fhash = str(raw_row.get("file_hash") or "")
+            if fhash and fhash in seen_hashes:
+                continue
+            if fhash:
+                seen_hashes.add(fhash)
             bundles.append(
                 _build_document_bundle(
                     raw_row,
                     root,
                     grammar,
-                    origin_surface=origin_surface,
+                    origin_surface=root_origin,
                     manifest_index=manifest_index,
                 )
             )
@@ -617,9 +662,11 @@ def gemini_deep_research_source(
 def run_deep_research_ingestion(
     *,
     base_path: str | Path = DEFAULT_STEDDING_DEEP_RESEARCH_PATH,
+    base_paths: list[str | Path] | tuple[str | Path, ...] | None = None,
     duckdb_path: str | Path = DEFAULT_DEEP_RESEARCH_DUCKDB,
     dataset_name: str = "deep_research",
     max_files: int | None = None,
+    incremental_skip: bool = True,
 ) -> dict[str, Any]:
     """Run the 4-table Deep Research ingestion into DuckDB / DuckLake.
 
@@ -627,10 +674,33 @@ def run_deep_research_ingestion(
     ``duckdb.connect(..., read_only=True)`` and isolated from remote vaults).
     Override the default path with ``DEEP_RESEARCH_DUCKDB_PATH``.
     """
+    import duckdb
+
     env_override = os.environ.get("DEEP_RESEARCH_DUCKDB_PATH")
     resolved_path = env_override if (env_override and Path(duckdb_path) == Path(DEFAULT_DEEP_RESEARCH_DUCKDB)) else duckdb_path
     db_path = Path(resolved_path)
     db_path.parent.mkdir(parents=True, exist_ok=True)
+
+    skip_hashes: set[str] = set()
+    if incremental_skip and db_path.is_file():
+        try:
+            with duckdb.connect(str(db_path), read_only=True) as con:
+                has_tbl = con.execute(
+                    "SELECT COUNT(*) FROM information_schema.tables "
+                    "WHERE table_schema = ? AND table_name = 'deep_research_documents'",
+                    [dataset_name],
+                ).fetchone()[0]
+                if has_tbl:
+                    skip_hashes = {
+                        str(r[0])
+                        for r in con.execute(
+                            f"SELECT file_hash FROM {dataset_name}.deep_research_documents"
+                        ).fetchall()
+                        if r[0]
+                    }
+        except Exception as exc:
+            logger.debug("deep_research_skip_hash_load_failed", error=str(exc))
+
     pipeline = dlt.pipeline(
         pipeline_name="cianfhoghlaim_deep_research",
         pipelines_dir=str(db_path.parent / ".dlt_pipelines"),
@@ -638,9 +708,13 @@ def run_deep_research_ingestion(
         dataset_name=dataset_name,
     )
     load_info = pipeline.run(
-        deep_research_lakehouse_source(base_path=base_path, max_files=max_files)
+        deep_research_lakehouse_source(
+            base_path=base_path,
+            base_paths=base_paths,
+            max_files=max_files,
+            skip_hashes=skip_hashes if incremental_skip else None,
+        )
     )
-    import duckdb
 
     with duckdb.connect(str(db_path), read_only=True) as con:
         counts = {
@@ -655,6 +729,7 @@ def run_deep_research_ingestion(
     return {
         "duckdb_path": str(db_path),
         "dataset_name": dataset_name,
+        "skipped_existing_hashes": len(skip_hashes),
         "counts": counts,
         "load_info": str(load_info),
     }
@@ -848,6 +923,7 @@ def build_two_zone_deep_research_catalog(
 __all__ = [
     "DEFAULT_DEEP_RESEARCH_DUCKDB",
     "DEFAULT_GEMINI_PATH",
+    "DEFAULT_LAKEHOUSE_SOURCE_PATHS",
     "DEFAULT_STEDDING_DEEP_RESEARCH_PATH",
     "GEMINI_DOMAINS",
     "build_two_zone_deep_research_catalog",

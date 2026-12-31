@@ -321,6 +321,7 @@ def index_deep_research_from_duckdb(
     lance_table: str = TABLE_NAME,
     use_embeddings: bool = False,
     write_mode: Literal["upsert", "overwrite"] = "upsert",
+    zone_filter: Literal["all", "PUBLIC"] = "all",
 ) -> dict[str, Any]:
     """Index `deep_research_sections` from DuckDB into LanceDB with unified DeepResearchChunk/v2 schema.
 
@@ -343,15 +344,22 @@ def index_deep_research_from_duckdb(
             ).fetchall()
         }
         gdrive_expr = "d.gdrive_doc_id" if "gdrive_doc_id" in doc_cols else "'' AS gdrive_doc_id"
+        zone_expr = "d.clearance_zone" if "clearance_zone" in doc_cols else "'PRIVATE_VAULT' AS clearance_zone"
+        cat_expr = "d.category_folder" if "category_folder" in doc_cols else "'other' AS category_folder"
+        where_clause = ""
+        if zone_filter == "PUBLIC" and "clearance_zone" in doc_cols:
+            where_clause = "WHERE d.clearance_zone = 'PUBLIC'"
         rows = con.execute(
             f"""
             SELECT s.section_id, s.document_id, s.file_name, {gdrive_expr},
                    s.heading_path, s.section_title, s.section_index,
                    s.markdown_body,
-                   d.primary_quadrant, d.research_intent, d.reconciled_epic_id
+                   d.primary_quadrant, d.research_intent, d.reconciled_epic_id,
+                   {zone_expr}, {cat_expr}
             FROM {dataset_name}.deep_research_sections s
             JOIN {dataset_name}.deep_research_documents d
               ON s.document_id = d.document_id
+            {where_clause}
             ORDER BY s.document_id, s.section_index
             """
         ).fetchall()
@@ -370,6 +378,8 @@ def index_deep_research_from_duckdb(
         quadrant,
         intent,
         epic_id,
+        clearance_zone,
+        category_folder,
     ) in rows:
         if not (body or "").strip():
             continue
@@ -387,6 +397,8 @@ def index_deep_research_from_duckdb(
                 "chunk_index": int(section_index or 0),
                 "text": str(body)[:4000],
                 "indexed_at": now,
+                "clearance_zone": str(clearance_zone or "PRIVATE_VAULT"),
+                "category": str(category_folder or "other"),
             }
         )
 

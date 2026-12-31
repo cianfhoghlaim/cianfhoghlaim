@@ -425,10 +425,15 @@ class GDriveCliExporter:
         return [item for item in items if isinstance(item, dict) and item.get("id")]
 
     def _resolve_folder_id(self, folder_name: str) -> str | None:
-        items = self._run_json(
-            ["readonly", "search", "--type", "folder", "--name-exact", folder_name, "--max", "5"]
-        )
-        return str(items[0]["id"]) if items else None
+        for candidate in (folder_name, "cianfhoghlaim_deep_research", "Gemini Deep Research"):
+            if not candidate:
+                continue
+            items = self._run_json(
+                ["readonly", "search", "--type", "folder", "--name-exact", candidate, "--max", "5"]
+            )
+            if items:
+                return str(items[0]["id"])
+        return None
 
     def list_folder_docs(
         self,
@@ -436,13 +441,29 @@ class GDriveCliExporter:
         folder_name: str,
         folder_id: str | None = None,
         scan_root: bool = False,
+        modified_after: str | None = None,
     ) -> list[GDriveDocRecord]:
         target_folder_id = folder_id or self._resolve_folder_id(folder_name)
         raw_items: list[dict[str, Any]] = []
         if target_folder_id:
-            raw_items.extend(self._run_json(["readonly", "ls", target_folder_id, "--max", "0"]))
+            raw_items.extend(self._run_json(["readonly", "ls", target_folder_id, "--max", "100"]))
         if scan_root:
-            raw_items.extend(self._run_json(["readonly", "ls", "--max", "0"]))
+            # Use windowed search instead of unbounded `ls --max 0` to avoid Drive 403 rateLimitExceeded.
+            since = modified_after or os.environ.get("GEMINI_GDRIVE_MODIFIED_AFTER", "2026-10-01T00:00:00Z")
+            raw_items.extend(
+                self._run_json(
+                    [
+                        "readonly",
+                        "search",
+                        "--type",
+                        "document",
+                        "--modified-after",
+                        since,
+                        "--max",
+                        "100",
+                    ]
+                )
+            )
 
         seen_ids: set[str] = set()
         records: list[GDriveDocRecord] = []
@@ -698,6 +719,65 @@ def select_exporter(transport: str = "auto") -> DriveExporter:
     return GoogleDriveApiExporter()
 
 
+def classify_doc_category(title: str, body_text: str = "") -> str:
+    """Classify a Deep Research Google Doc into one of the 5 `docs/gemini_deep_research/` folders."""
+    haystack = f"{title}\n{body_text[:12000]}".lower()
+    scores = {
+        "medical": sum(haystack.count(k) for k in ("epilepsy", "cptsd", "c-ptsd", "tbi", "medical cannabis", "clinical", "sudep", "valproate", "neurobiological", "neuropeptide", "primary care")),
+        "law": sum(haystack.count(k) for k in ("statutory", "legislation", "hate crime", "stalking", "harassment", "noise nuisance", "dda 1995", "psni", "solicitor", "court", "busking", "safeguarding", "pace", "echr")),
+        "politics": sum(haystack.count(k) for k in ("election", "devolution", "barnett", "consociational", "petition of concern", "unionist", "sinn féin", "dup", "labour", "reform uk", "darknet", "geopolitics", "propaganda", "liverpool")),
+        "culture": sum(haystack.count(k) for k in ("gaeilge", "celtic", "heritage", "genealogy", "education pipeline", "ncca", "ccea", "curriculum", "university of galway")),
+        "technology": sum(haystack.count(k) for k in ("ducklake", "duckdb", "lancedb", "cocoindex", "gemma 4", "agentic", "x-ray", "counterfeit phone", "pipeline architecture", "private cloud compute", "instagram vlm", "navidrome")),
+    }
+    best_cat, best_score = max(scores.items(), key=lambda kv: kv[1])
+    return best_cat if best_score > 0 else "technology"
+
+
+def _reconcile_dispatch_registry_for_doc(doc_id: str, title: str) -> bool:
+    """Mark matching `queued`/`running` entries in `deep_research_dispatch_registry` as completed."""
+    try:
+        import duckdb
+
+        from dlt_sources.local.gemini_deep_research import DEFAULT_DEEP_RESEARCH_DUCKDB
+
+        db_path = Path(DEFAULT_DEEP_RESEARCH_DUCKDB)
+        if not db_path.is_file():
+            return False
+        norm_title = re.sub(r"[^a-z0-9]+", " ", normalize_doc_title(title).lower()).strip()
+        if not norm_title:
+            return False
+        title_tokens = {w for w in norm_title.split() if len(w) > 3}
+        with duckdb.connect(str(db_path)) as con:
+            tbl_exists = con.execute(
+                "SELECT COUNT(*) FROM information_schema.tables WHERE table_name = 'deep_research_dispatch_registry'"
+            ).fetchone()[0]
+            if not tbl_exists:
+                return False
+            rows = con.execute(
+                """
+                SELECT prompt_id, prompt_sha256, created_at
+                FROM deep_research_dispatch_registry
+                WHERE status IN ('queued', 'running') AND gdrive_doc_id IS NULL
+                """
+            ).fetchall()
+            now_ts = datetime.now(UTC).replace(tzinfo=None)
+            for prompt_id, p_sha, created_at in rows:
+                p_tokens = {w for w in re.sub(r"[^a-z0-9]+", " ", str(prompt_id).lower()).split() if len(w) > 3}
+                if title_tokens and p_tokens and len(title_tokens & p_tokens) >= max(2, min(len(p_tokens), 3)):
+                    con.execute(
+                        """
+                        UPDATE deep_research_dispatch_registry
+                        SET status = 'completed', gdrive_doc_id = ?, completed_at = ?
+                        WHERE prompt_sha256 = ? AND created_at = ?
+                        """,
+                        [doc_id, now_ts, p_sha, created_at],
+                    )
+                    return True
+    except Exception as exc:
+        logger.debug("dispatch_registry_reconcile_skipped", doc_id=doc_id, error=str(exc))
+    return False
+
+
 def sync_gdrive_deep_research(
     *,
     output_dir: Path = DEFAULT_OUTPUT_DIR,
@@ -714,6 +794,8 @@ def sync_gdrive_deep_research(
     dry_run: bool = False,
     transport: str = "auto",
     exporter: DriveExporter | None = None,
+    promote_pdfs_dir: Path | None = None,
+    reconcile_registry: bool = True,
 ) -> SyncResult:
     """Incrementally sync Gemini Deep Research Google Docs into `stedding/deep_research/gdrive_exports/`."""
     manifest_path = output_dir / MANIFEST_FILENAME
@@ -830,6 +912,29 @@ def sync_gdrive_deep_research(
 
             dest_path.write_bytes(final_bytes)
             digest = hashlib.sha256(final_bytes).hexdigest()
+            pdf_dest_str = ""
+            if promote_pdfs_dir is not None and isinstance(active_exporter, GDriveCliExporter):
+                body_preview = (
+                    raw_bytes.decode("utf-8", errors="replace")
+                    if export_format == "md"
+                    else ""
+                )
+                cat = classify_doc_category(record.title, body_preview)
+                pdf_dir = promote_pdfs_dir / cat
+                pdf_dir.mkdir(parents=True, exist_ok=True)
+                pdf_stem = re.sub(r"[^a-z0-9]+", "_", normalize_doc_title(record.title).lower()).strip("_")[:72]
+                pdf_path = pdf_dir / f"{pdf_stem or 'deep_research'}.pdf"
+                if not pdf_path.exists():
+                    proc = active_exporter._run_with_retry(
+                        ["readonly", "export", record.doc_id, str(pdf_path), "--format", "pdf"],
+                        timeout=90.0,
+                    )
+                    if proc.returncode == 0 and pdf_path.is_file() and pdf_path.stat().st_size > 1024:
+                        pdf_dest_str = str(pdf_path)
+
+            if reconcile_registry:
+                _reconcile_dispatch_registry_for_doc(record.doc_id, record.title)
+
             docs_state[record.doc_id] = {
                 "doc_id": record.doc_id,
                 "title": record.title,
@@ -837,6 +942,7 @@ def sync_gdrive_deep_research(
                 "web_view_link": record.web_view_link,
                 "export_format": export_format,
                 "local_path": str(dest_path),
+                "promoted_pdf_path": pdf_dest_str,
                 "sha256": digest,
                 "superseded_ids": list(record.superseded_ids),
                 "synced_at": datetime.now(UTC).isoformat(),
@@ -865,6 +971,7 @@ __all__ = [
     "GDriveDocRecord",
     "GoogleDriveApiExporter",
     "SyncResult",
+    "classify_doc_category",
     "collapse_duplicate_docs",
     "detect_local_gdrive_my_drive",
     "discover_local_gdoc_stubs",

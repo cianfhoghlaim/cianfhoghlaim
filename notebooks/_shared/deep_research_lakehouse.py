@@ -41,13 +41,20 @@ import duckdb
 _REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 _DEV_ROOT = _REPO_ROOT.parent
 
-DEFAULT_LEABHARLANN_RESEARCH_DIR = _DEV_ROOT / "leabharlann" / "gemini_deep_research"
-DEFAULT_MANIFEST_DIR = _DEV_ROOT / "stedding" / "deep_research_e2e_ducklake" / "manifests"
+_DOCS_GEMINI_DIR = _REPO_ROOT / "docs" / "gemini_deep_research"
+DEFAULT_LEABHARLANN_RESEARCH_DIR = (
+    _DOCS_GEMINI_DIR
+    if _DOCS_GEMINI_DIR.is_dir()
+    else (_DEV_ROOT / "leabharlann" / "gemini_deep_research")
+)
+DEFAULT_MANIFEST_DIR = _REPO_ROOT / "stedding" / "deep_research_e2e_ducklake" / "manifests"
 DEFAULT_LEABHARLANN_MANIFEST_PATH = DEFAULT_MANIFEST_DIR / "leabharlann_manifest.json"
-DEFAULT_GDRIVE_MANIFEST_PATH = DEFAULT_MANIFEST_DIR / "gdrive_manifest.json"
-DEFAULT_DB_PATH = _DEV_ROOT / "stedding" / "lakehouse" / "deep_research_medallion.duckdb"
-DEFAULT_DUCKLAKE_CATALOG_PATH = _DEV_ROOT / "stedding" / "lakehouse" / "deep_research.ducklake"
-DEFAULT_DUCKLAKE_DATA_PATH = _DEV_ROOT / "stedding" / "lakehouse" / "deep_research_ducklake_data"
+DEFAULT_GDRIVE_MANIFEST_PATH = (
+    _REPO_ROOT / "stedding" / "deep_research" / "gdrive_exports" / ".gdrive_manifest.json"
+)
+DEFAULT_DB_PATH = _REPO_ROOT / "stedding" / "lakehouse" / "deep_research_medallion.duckdb"
+DEFAULT_DUCKLAKE_CATALOG_PATH = _REPO_ROOT / "stedding" / "lakehouse" / "deep_research.ducklake"
+DEFAULT_DUCKLAKE_DATA_PATH = _REPO_ROOT / "stedding" / "lakehouse" / "deep_research_ducklake_data"
 
 MEDALLION_SCHEMAS: tuple[str, ...] = ("bronze", "silver", "gold", "graph", "audit")
 

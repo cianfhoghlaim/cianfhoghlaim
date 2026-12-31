@@ -634,11 +634,15 @@ run = "cd ${MISE_PROJECT_ROOT:-.}/agents && uv add --directory .. pydantic-ai@la
 
 [tasks."ml:agents:upgrade:google-adk"]
 description = "ML agents upgrade google-adk — bump google-adk to latest + uv sync + ml:agents:smoke (per the 2026-08-23-agent-meaisinfhoghlaim-upgrade-cycle-v1 change)"
-run = "cd ${MISE_PROJECT_ROOT:-.}/agents && uv add --directory .. google-adk@latest && uv sync --directory .. && mise run ml:agents:smoke"
+run = "cd ${MISE_PROJECT_ROOT:-.}/agents && uv add --directory .. 'google-adk[a2a]@latest' && uv sync --directory .. && mise run ml:agents:smoke"
 
-[tasks."ml:agents:upgrade:agno"]
-description = "ML agents upgrade agno — bump agno to latest + uv sync + ml:agents:smoke (per the 2026-08-23-agent-meaisinfhoghlaim-upgrade-cycle-v1 change)"
-run = "cd ${MISE_PROJECT_ROOT:-.}/agents && uv add --directory .. agno@latest && uv sync --directory .. && mise run ml:agents:smoke"
+[tasks."ml:agents:upgrade:google-genai"]
+description = "ML agents upgrade google-genai — bump google-genai to latest + uv sync + ml:agents:smoke"
+run = "cd ${MISE_PROJECT_ROOT:-.}/agents && uv add --directory .. google-genai@latest && uv sync --directory .. && mise run ml:agents:smoke"
+
+[tasks."ml:agents:upgrade:google-antigravity"]
+description = "ML agents upgrade google-antigravity — bump google-antigravity SDK to latest + uv sync + ml:agents:smoke"
+run = "cd ${MISE_PROJECT_ROOT:-.}/agents && uv add --directory .. google-antigravity@latest && uv sync --directory .. && mise run ml:agents:smoke"
 
 [tasks."ml:agents:upgrade:pipecat"]
 description = "ML agents upgrade pipecat — bump pipecat-ai to latest + uv sync + ml:agents:smoke (per the 2026-08-23-agent-meaisinfhoghlaim-upgrade-cycle-v1 change)"
@@ -649,11 +653,11 @@ description = "ML agents upgrade copilotkit — bump copilotkit to latest + uv s
 run = "cd ${MISE_PROJECT_ROOT:-.}/agents && uv add --directory .. copilotkit@latest && uv sync --directory .. && mise run ml:agents:smoke"
 
 [tasks."ml:agents:upgrade:all"]
-description = "ML agents upgrade all — bump all 5 frameworks sequentially (pydantic-ai + google-adk + agno + pipecat + copilotkit). USE WITH CAUTION — each framework may have breaking changes."
+description = "ML agents upgrade all — bump Google ADK + google-genai + google-antigravity + pipecat + copilotkit sequentially. USE WITH CAUTION — each framework may have breaking changes."
 depends = [
-  "ml:agents:upgrade:pydantic-ai",
   "ml:agents:upgrade:google-adk",
-  "ml:agents:upgrade:agno",
+  "ml:agents:upgrade:google-genai",
+  "ml:agents:upgrade:google-antigravity",
   "ml:agents:upgrade:pipecat",
   "ml:agents:upgrade:copilotkit",
 ]
@@ -2594,6 +2598,18 @@ run = 'uv run --no-sync python scripts/deep_research/iac_queue.py record "$@"'
 [tasks."research:prompts:budget"]
 description = "RESEARCH prompts:budget — Print rolling 24h/30d Deep Research tier budget summary as JSON"
 run = 'uv run --no-sync python scripts/deep_research/iac_queue.py budget "$@"'
+
+[tasks."research:prompts:generate"]
+description = "RESEARCH prompts:generate — Recursively mine public stale_refs/drift gaps and generate deduplicated IaC Deep Research prompts"
+run = 'uv run python3 scripts/deep_research/cli.py generate-prompts "${@:-}"'
+
+[tasks."research:gitops:dispatch"]
+description = "RESEARCH gitops:dispatch — Verify and dispatch READY public IaC Deep Research prompts into registry and Tier-1 HITL queue"
+run = 'uv run python3 scripts/deep_research/cli.py dispatch-iac "${@:-}"'
+
+[tasks."research:harvest-all"]
+description = "RESEARCH harvest-all — Windowed Drive sync -> multi-root DuckDB/DuckLake -> LanceDB v2 -> Plan Compiler -> recursive prompt check"
+run = 'uv run python3 scripts/deep_research/cli.py sync-gdrive --scan-root --only-deep-research "${@:-}" && uv run python3 scripts/deep_research/cli.py ingest --embed && uv run python3 scripts/deep_research/cli.py compile-plan && uv run python3 scripts/deep_research/cli.py generate-prompts'
 
 [tasks."mcp:smoke:core"]
 description = "MCP smoke:core — Check core zero-cost MCP servers (codeolas, cocoindex-code, gemini-docs, crawl4ai, dlt-workspace-mcp, design-system, chrome)"

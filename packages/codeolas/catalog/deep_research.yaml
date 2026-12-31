@@ -17,6 +17,18 @@
     gemini.google.com (Export to Google Docs -> .docx/.pdf). Processed via
     `mise run research:ingest` with zero-egress Tier-3 Gemma 4 default.
 
+- id: local.docs.gemini-deep-research.public
+  kind: local_path
+  domain: deep_research
+  title: Unified Gemini Deep Research Corpus (Public Zone-A — culture, technology, politics)
+  locator: docs/gemini_deep_research
+  private: false
+  tags: [gemini, deep-research, pdf, unified-corpus]
+  notes: >-
+    Canonical consolidated corpus (289 deduplicated PDFs; baseline leabharlann +
+    Oct-Dec 2026 Google Docs exports). Auto-resolved as DEFAULT_GEMINI_PATH by
+    dlt_sources/local/gemini_deep_research.py.
+
 - id: local.docs.antigravity-ecosystem
   kind: local_path
   domain: deep_research

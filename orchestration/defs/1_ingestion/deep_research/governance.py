@@ -20,7 +20,12 @@ from dlt_sources.local.gemini_deep_research import DEFAULT_DEEP_RESEARCH_DUCKDB
 from scripts.deep_research.dispatch_registry import (
     compute_budget_summary,
     open_registry_con,
+    record_dispatch,
     should_dispatch,
+)
+from scripts.deep_research.iac_queue import verify_prompt_file
+from scripts.deep_research.recursive_prompt_generator import (
+    generate_recursive_prompts,
 )
 
 try:
@@ -119,13 +124,105 @@ def deep_research_quality_check() -> dg.AssetCheckResult:
     )
 
 
+@dg.asset(
+    group_name=GROUP_GOVERNANCE,
+    description=(
+        "Scans public lakehouse drift/stale_refs and Códeolas upstream changes to "
+        "propose deduplicated, egress-verified IaC Deep Research prompts (dry-run by default)."
+    ),
+)
+def deep_research_recursive_prompts(context: AssetExecutionContext) -> dict[str, Any]:
+    import os
+
+    write_files = os.getenv("DEEP_RESEARCH_WRITE_PROMPTS", "false").lower() == "true"
+    proposals = generate_recursive_prompts(
+        duckdb_path=Path(DEFAULT_DEEP_RESEARCH_DUCKDB),
+        prompts_dir=IAC_PROMPTS_DIR,
+        write_files=write_files,
+    )
+    context.log.info(
+        "deep_research_recursive_prompts count=%s write_files=%s",
+        len(proposals),
+        write_files,
+    )
+    return {"count": len(proposals), "write_files": write_files, "proposals": proposals}
+
+
+@dg.op
+def dispatch_pending_iac_prompts_op(context: dg.OpExecutionContext) -> dict[str, Any]:
+    """Queue Tier-1 (`gemini.google.com` HITL) or execute opt-in Tier-2 (`Interactions API`) prompts."""
+    tier1_queue_path = REPO_ROOT / "stedding" / "deep_research" / "tier1_hitl_queue.json"
+    tier1_queue: list[dict[str, Any]] = []
+    if tier1_queue_path.is_file():
+        try:
+            loaded = json.loads(tier1_queue_path.read_text(encoding="utf-8"))
+            if isinstance(loaded, list):
+                tier1_queue = loaded
+        except json.JSONDecodeError:
+            tier1_queue = []
+
+    con = open_registry_con(DEFAULT_DEEP_RESEARCH_DUCKDB)
+    dispatched: list[dict[str, Any]] = []
+    try:
+        budget = compute_budget_summary(con)
+        for path in sorted(IAC_PROMPTS_DIR.glob("*.md")):
+            if path.name.lower() in {"readme.md", "runbook.md"}:
+                continue
+            info = verify_prompt_file(path)
+            if not should_dispatch(con, prompt_sha256=info["prompt_sha256"]):
+                continue
+            raw_text = path.read_text(encoding="utf-8")
+            is_tier2 = "execution_tier: tier2_interactions_api" in raw_text
+            tier = "tier2_interactions_api" if is_tier2 else "tier1_web_ultra"
+            if tier in budget.get("over_budget_tiers", []):
+                context.log.warning("Skipping %s: tier %s over monthly budget cap", info["prompt_id"], tier)
+                continue
+            record_dispatch(
+                con,
+                prompt_id=info["prompt_id"],
+                prompt_sha256=info["prompt_sha256"],
+                target_surface=info["target_surface"],
+                tier=tier,
+                status="queued",
+            )
+            entry = {
+                "prompt_id": info["prompt_id"],
+                "prompt_sha256": info["prompt_sha256"],
+                "tier": tier,
+                "file": info["file"],
+                "target_surface": info["target_surface"],
+            }
+            dispatched.append(entry)
+            if tier == "tier1_web_ultra" and all(q.get("prompt_sha256") != info["prompt_sha256"] for q in tier1_queue):
+                tier1_queue.append(entry)
+    finally:
+        con.close()
+
+    if tier1_queue:
+        tier1_queue_path.parent.mkdir(parents=True, exist_ok=True)
+        tier1_queue_path.write_text(json.dumps(tier1_queue, indent=2), encoding="utf-8")
+
+    context.log.info("dispatch_pending_iac_prompts_op dispatched=%s", len(dispatched))
+    return {"dispatched_count": len(dispatched), "dispatched": dispatched}
+
+
+@dg.job(
+    description=(
+        "Executes egress-verified, TTL-deduplicated IaC Deep Research prompt dispatch "
+        "(Tier-1 AI Ultra queue default; Tier-2 Interactions API opt-in)."
+    )
+)
+def deep_research_iac_dispatch_job() -> None:
+    dispatch_pending_iac_prompts_op()
+
+
 def _scan_iac_prompt_hashes(prompts_dir: Path) -> dict[str, str]:
-    """Return `{relative_path: sha256}` for public IaC prompt files (excluding README)."""
+    """Return `{relative_path: sha256}` for public IaC prompt files (excluding README/RUNBOOK)."""
     if not prompts_dir.is_dir():
         return {}
     hashes: dict[str, str] = {}
     for path in sorted(prompts_dir.glob("*.md")):
-        if path.name.lower() == "readme.md":
+        if path.name.lower() in {"readme.md", "runbook.md"}:
             continue
         if is_zone_b_private(path):
             continue
@@ -134,6 +231,7 @@ def _scan_iac_prompt_hashes(prompts_dir: Path) -> dict[str, str]:
 
 
 @dg.sensor(
+    job=deep_research_iac_dispatch_job,
     minimum_interval_seconds=300,
     default_status=dg.DefaultSensorStatus.STOPPED,
     description=(
@@ -182,6 +280,8 @@ def deep_research_trigger_sensor(context: SensorEvaluationContext) -> Any:
 
 __all__ = [
     "deep_research_budget_asset",
+    "deep_research_iac_dispatch_job",
     "deep_research_quality_check",
+    "deep_research_recursive_prompts",
     "deep_research_trigger_sensor",
 ]

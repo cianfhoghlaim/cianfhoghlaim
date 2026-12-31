@@ -189,6 +189,125 @@ def codeolas_context_brief(
     return "\n".join(lines)
 
 
+def deep_research_search(
+    query: str,
+    category: str | None = None,
+    quadrant: str | None = None,
+    zone: str = "PUBLIC",
+    limit: int = 8,
+) -> list[dict[str, Any]]:
+    """Search hydrated Deep Research chunks in LanceDB (fail-closed to zone='PUBLIC' by default)."""
+    import lancedb
+
+    from .paths import repo_root
+
+    lance_dir = repo_root() / "stedding" / "lakehouse" / "lancedb"
+    if not lance_dir.exists():
+        return []
+    db = lancedb.connect(str(lance_dir))
+    if "deep_research_chunks" not in db.list_tables().tables if hasattr(db, "list_tables") else False:
+        try:
+            tbl = db.open_table("deep_research_chunks")
+        except Exception:
+            return []
+    else:
+        tbl = db.open_table("deep_research_chunks")
+
+    hits = tbl.search(query, query_type="fts").limit(max(limit * 4, 24)).to_list()
+    out: list[dict[str, Any]] = []
+    for h in hits:
+        h_zone = str(h.get("clearance_zone") or "PRIVATE_VAULT")
+        if zone.upper() == "PUBLIC" and h_zone != "PUBLIC":
+            continue
+        if category and str(h.get("category") or "") != category:
+            continue
+        if quadrant and str(h.get("primary_quadrant") or "") != quadrant:
+            continue
+        out.append(
+            {
+                "file_name": h.get("file_name"),
+                "gdrive_doc_id": h.get("gdrive_doc_id", ""),
+                "category": h.get("category", ""),
+                "primary_quadrant": h.get("primary_quadrant", ""),
+                "clearance_zone": h_zone,
+                "heading_path": h.get("heading_path", ""),
+                "snippet": (h.get("text") or "")[:380],
+            }
+        )
+        if len(out) >= limit:
+            break
+    return out
+
+
+def deep_research_context_packet(
+    doc_id_or_slug: str,
+    task_prompt: str | None = None,
+    query: str | None = None,
+) -> dict[str, Any]:
+    """Return a citation-anchored DeepResearchContextPacket (work items, citations, compiled /plan) by Doc ID or slug."""
+    from agents.antigravity_sdk.deep_research_context import (
+        build_grounded_antigravity_prompt,
+        load_deep_research_context,
+    )
+
+    packet = load_deep_research_context(doc_id_or_slug, query=query)
+    payload: dict[str, Any] = packet.to_dict()
+    if task_prompt:
+        payload["grounded_prompt"] = build_grounded_antigravity_prompt(packet, task_prompt)
+    return payload
+
+
+def deep_research_queue_status(ttl_days: int = 14) -> dict[str, Any]:
+    """Return READY vs DEDUP_SKIP IaC Deep Research prompts and 24h/30d tier budget utilization."""
+    from scripts.deep_research.dispatch_registry import (
+        compute_budget_summary,
+        open_registry_con,
+        should_dispatch,
+    )
+    from scripts.deep_research.iac_queue import (
+        DEFAULT_PROMPTS_DIR,
+        iter_prompt_files,
+        verify_prompt_file,
+    )
+
+    queue: list[dict[str, Any]] = []
+    con = open_registry_con()
+    try:
+        for path in iter_prompt_files(DEFAULT_PROMPTS_DIR):
+            info = verify_prompt_file(path)
+            ready = should_dispatch(con, prompt_sha256=info["prompt_sha256"], ttl_days=ttl_days)
+            queue.append(
+                {
+                    "prompt_id": info["prompt_id"],
+                    "status": "READY" if ready else "DEDUP_SKIP",
+                    "gap_kind": info["gap_kind"],
+                    "target_surface": info["target_surface"],
+                    "file": info["file"],
+                }
+            )
+        budget = compute_budget_summary(con)
+    finally:
+        con.close()
+    return {"queue": queue, "budget": budget}
+
+
+def deep_research_propose_followup(
+    target_surface: str,
+    gap_summary: str,
+    title: str | None = None,
+    write_iac_file: bool = False,
+) -> dict[str, Any]:
+    """Generate an egress-verified, deduplicated PUBLIC_REPO_ONLY Deep Research follow-up prompt."""
+    from scripts.deep_research.recursive_prompt_generator import propose_followup_prompt
+
+    return propose_followup_prompt(
+        target_surface=target_surface,
+        gap_summary=gap_summary,
+        title=title,
+        write_file=write_iac_file,
+    )
+
+
 TOOLS = (
     codeolas_search,
     codeolas_whats_new,
@@ -198,6 +317,10 @@ TOOLS = (
     codeolas_sync,
     leabharlann_search,
     leabharlann_brief,
+    deep_research_search,
+    deep_research_context_packet,
+    deep_research_queue_status,
+    deep_research_propose_followup,
 )
 
 
@@ -230,6 +353,10 @@ __all__ = [
     "codeolas_search",
     "codeolas_sync",
     "codeolas_whats_new",
+    "deep_research_context_packet",
+    "deep_research_propose_followup",
+    "deep_research_queue_status",
+    "deep_research_search",
     "list_tool_names",
     "run_stdio",
 ]

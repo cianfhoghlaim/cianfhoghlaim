@@ -56,14 +56,22 @@ def load_deep_research_context(
     compiled_plans_dir: Path = DEFAULT_COMPILED_PLANS_DIR,
     dataset_name: str = "deep_research",
 ) -> DeepResearchContextPacket:
-    """Load hydrated DuckDB metadata, work items, citations, and LanceDB snippets for a Google Doc."""
+    """Load hydrated DuckDB metadata, work items, citations, and LanceDB snippets for a Google Doc URL/ID or local slug."""
     import duckdb
 
-    doc_id = extract_doc_id_from_url(doc_url_or_id)
-    short_id = doc_id[:10]
-    gdrive_url = f"https://docs.google.com/document/d/{doc_id}/edit"
+    raw_ref = doc_url_or_id.strip()
+    is_slug_lookup = False
+    try:
+        doc_id = extract_doc_id_from_url(raw_ref)
+        short_id = doc_id[:10]
+        gdrive_url = f"https://docs.google.com/document/d/{doc_id}/edit"
+    except ValueError:
+        doc_id = raw_ref
+        short_id = raw_ref
+        gdrive_url = ""
+        is_slug_lookup = True
 
-    slug = ""
+    slug = raw_ref if is_slug_lookup else ""
     title = doc_id
     file_name = ""
     primary_quadrant = "unknown"
@@ -91,11 +99,11 @@ def load_deep_research_context(
                            research_intent, reconciled_epic_id, requires_code_change,
                            gdrive_url
                     FROM {dataset_name}.deep_research_documents
-                    WHERE gdrive_doc_id = ? OR file_name LIKE ?
+                    WHERE gdrive_doc_id = ? OR slug = ? OR file_name LIKE ?
                     ORDER BY document_id DESC
                     LIMIT 1
                     """,
-                    [doc_id, f"%__{short_id}%"],
+                    [doc_id, raw_ref, f"%{short_id}%"],
                 ).fetchone()
             else:
                 row = con.execute(
@@ -104,11 +112,11 @@ def load_deep_research_context(
                            research_intent, reconciled_epic_id, requires_code_change,
                            '' AS gdrive_url
                     FROM {dataset_name}.deep_research_documents
-                    WHERE file_name LIKE ?
+                    WHERE slug = ? OR file_name LIKE ?
                     ORDER BY document_id DESC
                     LIMIT 1
                     """,
-                    [f"%__{short_id}%"],
+                    [raw_ref, f"%{short_id}%"],
                 ).fetchone()
 
             if row is not None:

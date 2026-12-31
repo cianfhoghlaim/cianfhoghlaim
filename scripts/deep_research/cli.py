@@ -276,6 +276,84 @@ def _cmd_sync_gdrive(args: argparse.Namespace) -> int:
     return 0 if res.failed_count == 0 else 1
 
 
+def _cmd_generate_prompts(args: argparse.Namespace) -> int:
+    from scripts.deep_research.recursive_prompt_generator import (
+        generate_recursive_prompts,
+    )
+
+    results = generate_recursive_prompts(
+        max_prompts=args.max_prompts,
+        execution_tier=args.tier,
+        write_files=args.write,
+    )
+    print(json.dumps({"generated_count": len(results), "proposals": results}, indent=2))
+    return 0
+
+
+def _cmd_dispatch_iac(args: argparse.Namespace) -> int:
+    from scripts.deep_research.dispatch_registry import (
+        compute_budget_summary,
+        open_registry_con,
+        record_dispatch,
+        should_dispatch,
+    )
+    from scripts.deep_research.iac_queue import (
+        DEFAULT_PROMPTS_DIR,
+        iter_prompt_files,
+        verify_prompt_file,
+    )
+
+    prompts_dir = Path(args.prompts_dir or DEFAULT_PROMPTS_DIR)
+    con = open_registry_con()
+    queued: list[dict[str, Any]] = []
+    skipped: list[str] = []
+    try:
+        budget = compute_budget_summary(con)
+        for path in iter_prompt_files(prompts_dir):
+            info = verify_prompt_file(path)
+            if not should_dispatch(con, prompt_sha256=info["prompt_sha256"], ttl_days=args.ttl_days):
+                skipped.append(info["prompt_id"])
+                continue
+            raw_text = path.read_text(encoding="utf-8")
+            tier = "tier2_interactions_api" if "execution_tier: tier2_interactions_api" in raw_text else "tier1_web_ultra"
+            if tier in budget.get("over_budget_tiers", []):
+                skipped.append(f"{info['prompt_id']}(over_budget:{tier})")
+                continue
+            if not args.dry_run:
+                record_dispatch(
+                    con,
+                    prompt_id=info["prompt_id"],
+                    prompt_sha256=info["prompt_sha256"],
+                    target_surface=info["target_surface"],
+                    tier=tier,
+                    status="queued",
+                    ttl_days=args.ttl_days,
+                )
+            queued.append(
+                {
+                    "prompt_id": info["prompt_id"],
+                    "tier": tier,
+                    "file": info["file"],
+                    "target_surface": info["target_surface"],
+                }
+            )
+    finally:
+        con.close()
+
+    if not args.dry_run and queued:
+        qpath = REPO_ROOT / "stedding" / "deep_research" / "tier1_hitl_queue.json"
+        qpath.parent.mkdir(parents=True, exist_ok=True)
+        qpath.write_text(json.dumps(queued, indent=2), encoding="utf-8")
+
+    print(
+        json.dumps(
+            {"dry_run": args.dry_run, "queued": queued, "skipped": skipped},
+            indent=2,
+        )
+    )
+    return 0
+
+
 def _cmd_run_api(args: argparse.Namespace) -> int:
     from cianfhoghlaim.model_registry.google_ai_primitives import (
         InteractionsDeepResearchClient,
@@ -364,6 +442,24 @@ def main(argv: list[str] | None = None) -> int:
     p_cs = sub.add_parser("hydrate-case-studies", help="Hydrate all 7 Deep Research case studies")
     p_cs.add_argument("--duckdb", default=None)
     p_cs.set_defaults(func=_cmd_hydrate_case_studies)
+
+    p_gen = sub.add_parser(
+        "generate-prompts",
+        help="Recursively mine public stale_refs/drift gaps and emit egress-safe IaC prompt specs",
+    )
+    p_gen.add_argument("--max-prompts", type=int, default=3)
+    p_gen.add_argument("--tier", choices=["tier1_web_ultra", "tier2_interactions_api"], default="tier1_web_ultra")
+    p_gen.add_argument("--write", action="store_true", help="Write verified .md files to docs/examples/antigravity/prompts/deep_research/")
+    p_gen.set_defaults(func=_cmd_generate_prompts)
+
+    p_disp = sub.add_parser(
+        "dispatch-iac",
+        help="Verify and queue READY public IaC prompts into dispatch_registry + Tier-1 HITL queue",
+    )
+    p_disp.add_argument("--prompts-dir", default=None)
+    p_disp.add_argument("--ttl-days", type=int, default=14)
+    p_disp.add_argument("--dry-run", action="store_true")
+    p_disp.set_defaults(func=_cmd_dispatch_iac)
 
     p_api = sub.add_parser("run-api", help="Run Gemini Interactions API Deep Research agent")
     p_api.add_argument("--prompt", required=True)
