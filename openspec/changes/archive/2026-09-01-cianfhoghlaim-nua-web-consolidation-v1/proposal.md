@@ -3,7 +3,7 @@
 > **Status:** AUTHORED, ready for execution.
 >
 > **Phase 3 of 10** in the
-> [`openspec/plans/2026-09-01-cianfhoghlaim-nua-v6-era-v1.md`](../../plans/2026-09-01-cianfhoghlaim-nua-v6-era-v1.md)
+> `openspec/plans/2026-09-01-cianfhoghlaim-nua-v6-era-v1.md`
 > 10-phase integration of `gemini_hackathon/` learnings back into
 > `cianfhoghlaim/`. The phase-by-phase authoring strategy (per
 > operator direction 2026-09-01) means Phases 1-2 are already
@@ -13,7 +13,7 @@
 > - `2026-09-01-cianfhoghlaim-nua-a2ui-catalog-v1/` (Phase 2)
 >
 > **Anchor:** the
-> [`openspec/specs/agentic-frontend-frameworks/spec.md`](../../specs/agentic-frontend-frameworks/spec.md)
+> `openspec/specs/agentic-frontend-frameworks/spec.md`
 > spec — the canonical home for the agent UI surface (CopilotKit +
 > AG-UI + TanStack Start streaming + the 11-component A2UI catalog).
 
@@ -180,7 +180,7 @@ cycle per the `retrospective-cleanup` spec, then deleted.)
 
 `Extends:`
 
-- [`openspec/specs/agentic-frontend-frameworks/spec.md`](../../specs/agentic-frontend-frameworks/spec.md)
+- `openspec/specs/agentic-frontend-frameworks/spec.md`
   — adds 4 Requirements to the canonical agent UI spec.
 
 `Affected repos:` `cianfhoghlaim` (this repo only).

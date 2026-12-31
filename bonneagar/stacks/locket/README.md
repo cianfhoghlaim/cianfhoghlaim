@@ -4,19 +4,17 @@
 
 ## Overview
 
-Locket is the canonical Python implementation of the **secret-injection
-sidecar pattern** used by every other stack in Bonneagar. It runs as a
-small (≤80 MB) container that:
+Locket (`v0.4.0`) is the canonical multi-provider implementation of the **secret-injection
+sidecar pattern** used across Bonneagar. Compatible with upstream `bpbradley/locket` (`>= v0.18.0`), it runs as a rootless (`65532:65532`, ≤80 MB) container that:
 
-1. Reads `infisical://dev-baile/<item>/<key>` references from a
-   read-only-mounted template file (`/templates/secrets.env`).
-2. Resolves each reference via the Infisical API using Universal Auth
-   (client id + client secret from a docker secret).
-3. Writes the resolved secrets to a tmpfs at
-   `/run/secrets/locket/secrets.env` (mounted into the parent container
-   via a shared tmpfs volume).
-4. Exposes a FastAPI HTTP API on port 9090 for parent containers that
-   prefer **pull-based** secret retrieval over the shared-tmpfs model.
+1. Reads secret URI references across **all 5 Locket providers** from `/templates/secrets.env`:
+   - `infisical://dev-baile/<folder>/<key>` — **Infisical** (`v0.167+` primary canonical vault)
+   - `openbao://secret/<folder>#<key>` or `vault://...` — **OpenBao / HashiCorp Vault** (`bonneagar/stacks/openbao/`, KV v2/v1, Token / AppRole / Pocket ID OIDC JWT auth)
+   - `bws://<project_or_uuid>/<key>` — **Bitwarden Secrets Manager** (`bws` CLI or HTTP bridge)
+   - `op://<vault>/<item>/<field>` — **1Password Connect** (`OP_CONNECT_HOST`) or **1Password Service Accounts** (`OP_SERVICE_ACCOUNT_TOKEN_FILE`)
+2. Supports **ordered provider failover** (`LOCKET_FAILOVER_PROVIDERS=infisical,openbao`) so mirrored keys automatically fail over to self-hosted OpenBao before touching any offline fallback file.
+3. Writes resolved secrets atomically (`0400`, SHA-256 diffed) into RAM-backed `tmpfs` at `/run/secrets/locket/secrets.env` (or launches a child process directly in memory via `--mode=exec -- <cmd>`).
+4. Exposes a loopback-bound (`127.0.0.1:9090`) FastAPI service (`/health`, `/ready`, `/providers`, `/secrets/resolve`, `/secrets/export`, `/metrics`) guarded by `X-Locket-Token` when `LOCKET_HTTP_TOKEN_FILE` is mounted.
 
 ## Why This Matters for Cianchosaint
 

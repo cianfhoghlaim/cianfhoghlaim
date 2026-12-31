@@ -234,7 +234,7 @@ The system SHALL provide per-source documentation at
 
 ## Cross-references
 
-- [`../../LICENSE.md`](../../LICENSE.md) — the load-bearing legal document (BUSL-1.1 v2)
+- `../../LICENSE.md` — the load-bearing legal document (BUSL-1.1 v2)
 - [`../../AGENTS.md`](../../AGENTS.md) — the canonical agent routing
 - [`./AGENTS.md`](./AGENTS.md) — the per-spec agent routing
 - [`../cianchosaint-pipeline/spec.md`](../cianchosaint-pipeline/spec.md) — the data pipeline umbrella

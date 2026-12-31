@@ -1,9 +1,9 @@
 # Spec Delta: cianchosaint-ag-ui-event-types
 
 This delta is applied by the openspec change
-[`cianchosaint-ag-ui-event-types-v1`](../proposal.md). It describes the
+cianchosaint-ag-ui-event-types-v1 (`../proposal.md`). It describes the
 ADDED Requirements to the canonical
-[`openspec/specs/cianchosaint-ag-ui-event-types/spec.md`](../../../../specs/cianchosaint-ag-ui-event-types/spec.md)
+`openspec/specs/cianchosaint-ag-ui-event-types/spec.md`
 that this change adds.
 
 ## ADDED Requirements

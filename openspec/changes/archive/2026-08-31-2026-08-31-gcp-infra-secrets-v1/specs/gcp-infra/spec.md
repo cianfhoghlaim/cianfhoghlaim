@@ -1,7 +1,7 @@
 # Spec Delta: gcp-infra (Phase 3 — GCP infrastructure completion)
 
 This delta is applied by the OpenSpec change
-[`2026-08-31-gcp-infra-secrets-v1`](../proposal.md). It describes
+2026-08-31-gcp-infra-secrets-v1 (`../proposal.md`). It describes
 the **ADDED** Requirements to the canonical `gcp-infra` capability
 that this change introduces.
 

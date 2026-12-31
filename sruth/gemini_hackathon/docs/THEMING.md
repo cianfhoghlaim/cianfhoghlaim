@@ -1,7 +1,7 @@
 # Theming — gemini_hackathon
 
 > **Status:** enforced project-wide (per
-> [`openspec/specs/theming/spec.md`](../../openspec/specs/theming/spec.md))
+> [`openspec/specs/theming/spec.md`](../../../openspec/changes/archive/2026-08-24-gemini-hackathon-public-v1/specs/theming/spec.md))
 > **Last updated:** 2026-08-24
 
 This document describes the **per-source theming** pattern that
@@ -43,14 +43,14 @@ at `themes/<source_key>_palette.json`:
 
 | # | Jurisdiction | Source key | File | Brand colour |
 |--:|--------------|-----------|------|--------------|
-| 1 | Ireland | `ncca.ie` | [`themes/ncca_palette.json`](../../themes/ncca_palette.json) | NCCA green (`#00733B`) |
-| 2 | England (AQA) | `aqa.org.uk` | [`themes/aqa_palette.json`](../../themes/aqa_palette.json) | AQA navy (`#00457C`) |
+| 1 | Ireland | `ncca.ie` | [`themes/ncca_palette.json`](../themes/ncca_palette.json) | NCCA green (`#00733B`) |
+| 2 | England (AQA) | `aqa.org.uk` | [`themes/aqa_palette.json`](../themes/aqa_palette.json) | AQA navy (`#00457C`) |
 | 3 | England (OCR) | `ocr.org.uk` | `themes/ocr_palette.json` | OCR red (`#ED1C24`) |
-| 4 | England (Pearson) | `qualifications.pearson.com` | [`themes/pearson_palette.json`](../../themes/pearson_palette.json) | Pearson blue (`#0067AD`) |
-| 5 | Scotland | `sqa.org.uk` | [`themes/sqa_palette.json`](../../themes/sqa_palette.json) | SQA blue (`#003D7D`) |
-| 6 | Wales | `wjec.co.uk` | [`themes/wjec_palette.json`](../../themes/wjec_palette.json) | WJEC red (`#751D2C`) |
+| 4 | England (Pearson) | `qualifications.pearson.com` | [`themes/pearson_palette.json`](../themes/pearson_palette.json) | Pearson blue (`#0067AD`) |
+| 5 | Scotland | `sqa.org.uk` | [`themes/sqa_palette.json`](../themes/sqa_palette.json) | SQA blue (`#003D7D`) |
+| 6 | Wales | `wjec.co.uk` | [`themes/wjec_palette.json`](../themes/wjec_palette.json) | WJEC red (`#751D2C`) |
 | 7 | Northern Ireland | `ccea.org.uk` | `themes/ccea_palette.json` | CCEA navy (`#003366`) |
-| 8 | Isle of Man | `gov.im/education` | [`themes/iom_palette.json`](../../themes/iom_palette.json) | IoM red (`#C8102E`) |
+| 8 | Isle of Man | `gov.im/education` | [`themes/iom_palette.json`](../themes/iom_palette.json) | IoM red (`#C8102E`) |
 
 Each palette has the same JSON shape:
 
@@ -114,11 +114,11 @@ palettes at `themes/safeguarding/<file_stem>_palette.json`:
 
 | # | Body | Source key | File | Brand colour |
 |--:|------|-----------|------|--------------|
-| 1 | Department of Education (Ireland) | `gov.ie/education` | [`themes/safeguarding/ie_dept_education_palette.json`](../../themes/safeguarding/ie_dept_education_palette.json) | Irish gov green (`#00563F`) |
+| 1 | Department of Education (Ireland) | `gov.ie/education` | [`themes/safeguarding/ie_dept_education_palette.json`](../themes/safeguarding/ie_dept_education_palette.json) | Irish gov green (`#00563F`) |
 | 2 | Department for Education (UK) | `gov.uk/dfe` | `themes/safeguarding/uk_dfe_palette.json` | UK gov blue (`#1D70B8`) |
-| 3 | Scottish Government Education | `education.gov.scot` | [`themes/safeguarding/scotland_gov_palette.json`](../../themes/safeguarding/scotland_gov_palette.json) | Scottish gov blue (`#002F6C`) |
-| 4 | Welsh Government Education | `gov.wales/education` | [`themes/safeguarding/wales_gov_palette.json`](../../themes/safeguarding/wales_gov_palette.json) | Welsh gov blue (`#1F3A93`) |
-| 5 | CCEA Safeguarding (NI) | `ccea.org.uk/safeguarding` | [`themes/safeguarding/ni_ccea_palette.json`](../../themes/safeguarding/ni_ccea_palette.json) | CCEA navy (`#003366`) |
+| 3 | Scottish Government Education | `education.gov.scot` | [`themes/safeguarding/scotland_gov_palette.json`](../themes/safeguarding/scotland_gov_palette.json) | Scottish gov blue (`#002F6C`) |
+| 4 | Welsh Government Education | `gov.wales/education` | [`themes/safeguarding/wales_gov_palette.json`](../themes/safeguarding/wales_gov_palette.json) | Welsh gov blue (`#1F3A93`) |
+| 5 | CCEA Safeguarding (NI) | `ccea.org.uk/safeguarding` | [`themes/safeguarding/ni_ccea_palette.json`](../themes/safeguarding/ni_ccea_palette.json) | CCEA navy (`#003366`) |
 
 The safeguarding palettes are stored separately from the
 jurisdiction palettes (under `themes/safeguarding/`) so that the
@@ -309,13 +309,13 @@ the lookup is O(1).
 
 ## References
 
-- [`openspec/specs/theming/spec.md`](../../openspec/specs/theming/spec.md) —
+- [`openspec/specs/theming/spec.md`](../../../openspec/changes/archive/2026-08-24-gemini-hackathon-public-v1/specs/theming/spec.md) —
   the canonical theming spec
-- [`openspec/changes/2026-08-24-gemini-hackathon-public-v1/specs/theming/spec.md`](../../openspec/changes/2026-08-24-gemini-hackathon-public-v1/specs/theming/spec.md) —
+- [`openspec/changes/2026-08-24-gemini-hackathon-public-v1/specs/theming/spec.md`](../../../openspec/changes/archive/2026-08-24-gemini-hackathon-public-v1/specs/theming/spec.md) —
   the theming spec delta
-- [`gemini_hackathon/theming.py`](../../gemini_hackathon/theming.py) —
+- [`gemini_hackathon/theming.py`](../gemini_hackathon/theming.py) —
   the Python palette loader (the `Palette` dataclass +
   `load_palette()` + `list_all_palettes()`)
-- [`themes/`](../../themes/) — the 8 jurisdiction palettes
-- [`themes/safeguarding/`](../../themes/safeguarding/) — the
+- [`themes/`](../themes/) — the 8 jurisdiction palettes
+- [`themes/safeguarding/`](../themes/safeguarding/) — the
   5 safeguarding body palettes

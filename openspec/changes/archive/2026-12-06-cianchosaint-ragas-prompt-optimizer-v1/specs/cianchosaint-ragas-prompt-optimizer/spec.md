@@ -94,11 +94,11 @@ The system SHALL preserve the OSINT allowlist gate on every optimization + harve
 
 ## Cross-references
 
-- [`../../scripts/politician_optimize.py`](../../scripts/politician_optimize.py) — the GEPA runner
-- [`../../scripts/politician_reward_hacking_study.py`](../../scripts/politician_reward_hacking_study.py) — the reward-hacking study
-- [`../../scripts/politician_send_traffic.py`](../../scripts/politician_send_traffic.py) — the production-traffic runner
-- [`../../scripts/politician_harvest.py`](../../scripts/politician_harvest.py) — the harvest runner
-- [`../../tests/evals/politician/world.py`](../../tests/evals/politician/world.py) — the deterministic world
+- `../../scripts/politician_optimize.py` — the GEPA runner
+- `../../scripts/politician_reward_hacking_study.py` — the reward-hacking study
+- `../../scripts/politician_send_traffic.py` — the production-traffic runner
+- `../../scripts/politician_harvest.py` — the harvest runner
+- `../../tests/evals/politician/world.py` — the deterministic world
 - cianfhoghlaim `loop-lab-table/03_optimize` — upstream reference
 - cianfhoghlaim `loop-lab-table/04_reward_hacking` — the reward-hacking study pattern
 - cianfhoghlaim `loop-lab-table/06_refuel` — the production-deployment pattern

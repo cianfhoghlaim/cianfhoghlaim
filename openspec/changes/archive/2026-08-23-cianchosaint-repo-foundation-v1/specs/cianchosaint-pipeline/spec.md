@@ -1,9 +1,9 @@
 # Spec Delta: cianchosaint-pipeline
 
 This delta is applied by the openspec change
-[`cianchosaint-repo-foundation-v1`](../proposal.md). It describes the
+cianchosaint-repo-foundation-v1 (`../proposal.md`). It describes the
 ADDED Requirements to the canonical
-[`openspec/specs/cianchosaint-pipeline/spec.md`](../../../../specs/cianchosaint-pipeline/spec.md)
+`openspec/specs/cianchosaint-pipeline/spec.md`
 that this change adds.
 
 ## ADDED Requirements

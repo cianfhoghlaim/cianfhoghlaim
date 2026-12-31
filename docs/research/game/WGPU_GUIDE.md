@@ -696,4 +696,4 @@ impl Renderer {
 
 - [Godot + Rust Guide](./GODOT_RUST_GUIDE.md) - Game engine integration
 - [SpacetimeDB Guide](./SPACETIMEDB_GUIDE.md) - Multiplayer
-- [Particle System](../../crates/wgpu/particle-system/) - Particle effects
+- [Particle System](../../../sruth/tuatha/rust_crates/wgpu/particle-system/) - Particle effects

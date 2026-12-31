@@ -1,7 +1,7 @@
 # Apple macOS — NCSC Device Security Guidance
 
 > **Wholesale source:**
-> [`hmgcc/Device-Security-Guidance-Configuration-Packs/Apple/macOS/`](../../../hmgcc/Device-Security-Guidance-Configuration-Packs/Apple/macOS/)
+> `hmgcc/Device-Security-Guidance-Configuration-Packs/Apple/macOS/`
 > — NCSC Apple macOS configuration pack (Apache 2.0, © Crown Copyright
 > 2021–2025).
 >

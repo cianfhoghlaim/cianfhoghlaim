@@ -202,9 +202,9 @@ Affected repos: cianfhoghlaim (single-repo change)
 
 ## Cross-references
 
-- [`meaisinfhoghlaim-ocr-htr`](../../specs/meaisinfhoghlaim-ocr-htr/spec.md) —
+- meaisinfhoghlaim-ocr-htr (`../../specs/meaisinfhoghlaim-ocr-htr/spec.md`) —
   the OCR/HTR capability that this change extends
-- [`british-isles-education-pipeline`](../../specs/british-isles-education-pipeline/spec.md) —
+- british-isles-education-pipeline (`../../specs/british-isles-education-pipeline/spec.md`) —
   the BIEP v1 flagship that the 4-path ensemble runs in the service of
 - `docs/research/biep_v2_ocr_ensemble_audit.md` *(authoritative per-stack
   doc-comparison audit)*

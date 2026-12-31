@@ -91,13 +91,13 @@ DLT sources + L1 defs to Wales / England / Northern Ireland.
 
 ## Cross-references
 
-- [`cross-region-pipeline`](../cross-region-pipeline/spec.md) —
+- cross-region-pipeline (`../cross-region-pipeline/spec.md`) —
   the umbrella contract
 - [`european-nations-ukraine-pipeline`](../european-nations-ukraine-pipeline/spec.md) —
   the EU nations scaffold (parent of Ukraine)
 - [`british-isles-education-pipeline`](../british-isles-education-pipeline/spec.md) —
   the BIEP parent spec (per-subject template)
-- [`cianfhoghlaim-pipeline`](../cianfhoghlaim-pipeline/spec.md) —
+- cianfhoghlaim-pipeline (`../cianfhoghlaim-pipeline/spec.md`) —
   the parent pipeline
 - `.agents/skills/dlt/SKILL.md` — DLT conventions
 - `.agents/skills/baml/SKILL.md` — BAML schema patterns

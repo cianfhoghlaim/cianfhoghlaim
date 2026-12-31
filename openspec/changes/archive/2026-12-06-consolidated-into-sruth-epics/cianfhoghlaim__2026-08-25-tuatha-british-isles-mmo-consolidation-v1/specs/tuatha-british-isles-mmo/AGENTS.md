@@ -70,14 +70,14 @@ cat BUILD_PLAN.md                            # the per-step execution plan
 
 | Skill | When to load |
 |:--|:--|
-| [`ccc`](../.agents/skills/ccc/SKILL.md) | for semantic code search across the new tuatha/ project |
-| [`centralized-registry`](../.agents/skills/centralized-registry/SKILL.md) | MODEL_REGISTRY + schema + codegen patterns |
-| [`british-isles-formative-assessment`](../.agents/skills/british-isles-formative-assessment/SKILL.md) | the 5 curriculum frameworks + the 4 feedback channels |
-| [`baml`](../.agents/skills/baml/SKILL.md) | Pydantic v2 + HF Transformers extraction patterns + the 8-stage Pydantic v2 + HF Transformers lifecycle |
-| [`dlt`](../.agents/skills/dlt/SKILL.md) | DLT source patterns + the `source.yaml` manifest |
-| [`dagster`](../.agents/skills/dagster/SKILL.md) | the 5-layer KCG Component Architecture |
-| [`agent-fleet-orchestration`](../.agents/skills/agent-fleet-orchestration/SKILL.md) | the 12-agent fleet wiring + the 5-framework runtime + the LiteLLM routing keyword map |
-| [`dignified-python`](../.agents/skills/dignified-python/SKILL.md) | production Python standards |
-| [`motherduck`](../.agents/skills/motherduck/SKILL.md) | the lakehouse / DuckDB / MotherDuck query surface |
+| ccc (`../.agents/skills/ccc/SKILL.md`) | for semantic code search across the new tuatha/ project |
+| centralized-registry (`../.agents/skills/centralized-registry/SKILL.md`) | MODEL_REGISTRY + schema + codegen patterns |
+| british-isles-formative-assessment (`../.agents/skills/british-isles-formative-assessment/SKILL.md`) | the 5 curriculum frameworks + the 4 feedback channels |
+| baml (`../.agents/skills/baml/SKILL.md`) | Pydantic v2 + HF Transformers extraction patterns + the 8-stage Pydantic v2 + HF Transformers lifecycle |
+| dlt (`../.agents/skills/dlt/SKILL.md`) | DLT source patterns + the `source.yaml` manifest |
+| dagster (`../.agents/skills/dagster/SKILL.md`) | the 5-layer KCG Component Architecture |
+| agent-fleet-orchestration (`../.agents/skills/agent-fleet-orchestration/SKILL.md`) | the 12-agent fleet wiring + the 5-framework runtime + the LiteLLM routing keyword map |
+| dignified-python (`../.agents/skills/dignified-python/SKILL.md`) | production Python standards |
+| motherduck (`../.agents/skills/motherduck/SKILL.md`) | the lakehouse / DuckDB / MotherDuck query surface |
 
 <!-- generated: 2026-08-25 by 2026-08-25-tuatha-british-isles-mmo-consolidation-v1; do not hand-edit -->

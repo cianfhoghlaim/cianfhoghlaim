@@ -1,7 +1,7 @@
 # `ciandlithe-architecture` — Per-Spec Agent Routing
 
-> **Spec location**: [`./spec.md`](./spec.md)
-> **Parent spec**: [`../cianfhoghlaim-dlt-sources-multi-repo/`](../../cianfhoghlaim-dlt-sources-multi-repo/) (cross-reference; lives in cianfhoghlaim)
+> **Spec location**: `./spec.md`
+> **Parent spec**: `../cianfhoghlaim-dlt-sources-multi-repo/` (cross-reference; lives in cianfhoghlaim)
 > **Convention**: per the repo-hygiene-agent-routing spec
 
 ## When to load
@@ -22,8 +22,8 @@ Load this AGENTS.md when:
 
 ## Cross-references
 
-- [`./spec.md`](./spec.md) — the per-sister canonical spec
+- `./spec.md` — the per-sister canonical spec
 - [`../ciandlithe-pipeline/spec.md`](../ciandlithe-pipeline/spec.md) — the existing umbrella BLIP v1 spec
-- [`../../../changes/2026-08-24-ciandlithe-init-v1/`](../../../changes/2026-08-24-ciandlithe-init-v1/) — the init change
+- `../../../changes/2026-08-24-ciandlithe-init-v1/` — the init change
 
 **Owner**: Build agent (ciandlithe sister repo). **Last updated**: 2026-08-25.

@@ -127,7 +127,7 @@ All 17 v1 Apps SHALL use the canonical v1 pattern
 
 ## Cross-references
 
-- [`openspec/changes/2026-06-30-agent-platform-cluster-hermes-cocoindex/proposal.md`](../proposal.md)
-- [`.agents/skills/oideachais-cocoindex-v1/SKILL.md`](../../.agents/skills/oideachais-cocoindex-v1/SKILL.md)
+- `openspec/changes/2026-06-30-agent-platform-cluster-hermes-cocoindex/proposal.md`
+- `.agents/skills/oideachais-cocoindex-v1/SKILL.md`
 - [`openspec/changes/oideachais-cocoindex-v1-migration/`](../oideachais-cocoindex-v1-migration/)
-- [`openspec/changes/oideachais-university-deep-extraction/`](../oideachais-university-deep-extraction/)
+- `openspec/changes/oideachais-university-deep-extraction/`

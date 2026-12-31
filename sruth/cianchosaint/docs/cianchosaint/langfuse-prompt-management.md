@@ -2,13 +2,13 @@
 
 > **For:** Cian Pierce Lyons (Licensor) + Garda analysts + cianchosaint platform operators
 >
-> **Companion docs:** [`docs/USAGE-GUIDELINES.md`](../../USAGE-GUIDELINES.md) (the platform guide) + [`docs/HOW-BRITISH-ISLES-INTELLIGENCE-DEFENCE-POLICING-ENTITIES-USE-CIANCHOSAINT.md`](../../HOW-BRITISH-ISLES-INTELLIGENCE-DEFENCE-POLICING-ENTITIES-USE-CIANCHOSAINT.md) (the BIPP / BIDP / BIIP per-entity playbook) + [`./prompt-catalogue.md`](./prompt-catalogue.md) (the canonical prompt list)
+> **Companion docs:** [`docs/USAGE-GUIDELINES.md`](../USAGE-GUIDELINES.md) (the platform guide) + [`docs/HOW-BRITISH-ISLES-INTELLIGENCE-DEFENCE-POLICING-ENTITIES-USE-CIANCHOSAINT.md`](../HOW-BRITISH-ISLES-INTELLIGENCE-DEFENCE-POLICING-ENTITIES-USE-CIANCHOSAINT.md) (the BIPP / BIDP / BIIP per-entity playbook) + [`./prompt-catalogue.md`](./prompt-catalogue.md) (the canonical prompt list)
 >
-> **Spec:** [`openspec/specs/cianchosaint-langfuse-prompt-management/spec.md`](../../../openspec/specs/cianchosaint-langfuse-prompt-management/spec.md)
+> **Spec:** [`openspec/specs/cianchosaint-langfuse-prompt-management/spec.md`](../../../../openspec/specs/cianchosaint-langfuse-prompt-management/spec.md)
 >
-> **Change:** [`openspec/changes/cianchosaint-langfuse-prompt-management-v1/`](../../../openspec/changes/cianchosaint-langfuse-prompt-management-v1/)
+> **Change:** [`openspec/changes/cianchosaint-langfuse-prompt-management-v1/`](../../../../openspec/changes/archive/2026-09-13-cianchosaint-langfuse-prompt-management-v1/)
 >
-> **Licence:** [BUSL-1.1 v2 — CIANCHOSAINT edition](../../../LICENSE.md)
+> **Licence:** [BUSL-1.1 v2 — CIANCHOSAINT edition](../../../../LICENSE.md)
 
 ---
 
@@ -100,7 +100,7 @@ The 13-entry `CANONICAL_PROMPTS` registry is the durable source of truth. Every 
 
 ## 3. The 4-tier graceful fallback (mirrors the provider router)
 
-The resolver implements the same graceful-fallback pattern as the [4-tier provider router](../../USAGE-GUIDELINES.md#2-the-4-tier-provider-chain--when-each-tier-is-used):
+The resolver implements the same graceful-fallback pattern as the [4-tier provider router](../USAGE-GUIDELINES.md#2-the-4-tier-provider-chain--when-each-tier-is-used):
 
 ```
 Tier 1 (PRIMARY)  Langfuse SDK (live fetch + compile + RAGAS score reporting)

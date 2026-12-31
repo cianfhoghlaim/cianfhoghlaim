@@ -15,7 +15,7 @@ When that spec is added, this work can be re-scoped under the British Isles / Am
 ## Why
 
 The Cianfhoghlaim data plane has grown organically since the
-[lateralise-british-isles-domains](../archive/lateralise-british-isles-domains/)
+`lateralise-british-isles-domains`
 change. Today the on-disk contract is inconsistent across regions and
 across source families:
 
@@ -28,7 +28,7 @@ across source families:
   (`dlt/british_isles/<nation>/education/<board>/syllabus_source.py`)
 
 The British Isles cross-nation audit
-([`docs/agents/cross-nation-content-audit.md`](../../../docs/agents/cross-nation-content-audit.md))
+(`docs/agents/cross-nation-content-audit.md`)
 already deferred the next phase (Scotland / Wales / England / NI /
 Crown Dependencies) to v2.
 
@@ -79,8 +79,8 @@ spec for the global expansion. It declares:
 - the canonical DuckLake namespace shape.
 
 The new spec is referenced from the existing
-[`cianfhoghlaim-pipeline`](../../specs/cianfhoghlaim-pipeline/spec.md) +
-[`british-isles-education-pipeline`](../../specs/british-isles-education-pipeline/spec.md)
+cianfhoghlaim-pipeline (`../../specs/cianfhoghlaim-pipeline/spec.md`) +
+british-isles-education-pipeline (`../../specs/british-isles-education-pipeline/spec.md`)
 specs (see §2 below).
 
 ### 2. Spec deltas

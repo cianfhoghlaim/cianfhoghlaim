@@ -1,7 +1,7 @@
 # Google ChromeOS — NCSC Device Security Guidance
 
 > **Wholesale source:**
-> [`hmgcc/Device-Security-Guidance-Configuration-Packs/Google/ChromeOS/`](../../../hmgcc/Device-Security-Guidance-Configuration-Packs/Google/ChromeOS/)
+> `hmgcc/Device-Security-Guidance-Configuration-Packs/Google/ChromeOS/`
 > — NCSC Google ChromeOS 2025 configuration pack (Apache 2.0, © Crown
 > Copyright 2025).
 >

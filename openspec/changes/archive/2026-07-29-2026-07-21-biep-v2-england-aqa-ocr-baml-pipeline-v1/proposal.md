@@ -174,15 +174,15 @@ Affected repos: cianfhoghlaim (single-repo change)
 
 ## Cross-references
 
-- [`british-isles-education-pipeline`](../../specs/british-isles-education-pipeline/spec.md) —
+- british-isles-education-pipeline (`../../specs/british-isles-education-pipeline/spec.md`) —
   the BIEP v1 flagship that this change extends with England parity
-- [`british-isles-parity-pipeline`](../../specs/british-isles-parity-pipeline/spec.md) —
+- british-isles-parity-pipeline (`../../specs/british-isles-parity-pipeline/spec.md`) —
   the earlier parity-v1 scaffold this change completes
-- [`cross-region-pipeline`](../../specs/cross-region-pipeline/spec.md) —
+- cross-region-pipeline (`../../specs/cross-region-pipeline/spec.md`) —
   the umbrella contract (DuckLake namespace, DLT path contract, partition contract)
-- [`cianfhoghlaim-baml-schemas`](../../specs/cianfhoghlaim-baml-schemas/spec.md) —
+- cianfhoghlaim-baml-schemas (`../../specs/cianfhoghlaim-baml-schemas/spec.md`) —
   the BAML extraction library this change writes 5 new files into
-- [`cianfhoghlaim-cocoindex-v1-migration`](../../specs/cianfhoghlaim-cocoindex-v1-migration/spec.md) —
+- cianfhoghlaim-cocoindex-v1-migration (`../../specs/cianfhoghlaim-cocoindex-v1-migration/spec.md`) —
   the R1–R4 v1 conformance contract the 3 new CocoIndex Apps must obey
 - `docs/research/aqa_ocr_edexcel_endpoints.md` *(authoritative endpoint inventory)*
 - `.agents/skills/dlt/SKILL.md` — DLT conventions

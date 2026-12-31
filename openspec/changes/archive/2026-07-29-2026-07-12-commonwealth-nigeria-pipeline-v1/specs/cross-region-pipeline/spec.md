@@ -4,7 +4,7 @@
 
 The system MUST route every Nigerian pipeline through the canonical
 cross-region path contract declared by the
-[`cross-region-pipeline`](../../../specs/cross-region-pipeline/spec.md)
+cross-region-pipeline (`../../../specs/cross-region-pipeline/spec.md`)
 umbrella spec. Nigerian federal files live at
 `dlt/commonwealth/nga/<domain>/<source>.py`; state files live at
 `dlt/commonwealth/nga/states/<state_slug>/<domain>/<source>.py`.

@@ -26,3 +26,11 @@ The system SHALL compute multi-year comparative disability-welfare refusal, inte
 #### Scenario: Deciding-officer audit flags high appeal-overturn risk when s. 210 criteria are met
 - **WHEN** `audit_departmental_discretion` evaluates an anonymised `CPTSD_F43_12_ICD11_6B41` submission satisfying 12-month duration and substantial occupational restriction with clinical corroboration
 - **THEN** it MUST set `remedial_welfare_canon_applies = True`, report jurisdiction-specific historical oral-hearing overturn benchmarks, and prohibit automated form submission (`automated_submission_allowed = False`).
+
+### Requirement: Separated Endometriosis CBD Vaporiser, Type 1 Diabetes and Anti-Retraumatisation Shield
+The system SHALL model standalone `ENDOMETRIOSIS_PELVIC_PAIN`, `TYPE_1_DIABETES_METABOLIC`, and `MINIMISED_INVISIBLE_FLUCTUATING_TRAUMA_ADJACENT` archetypes alongside a `FrontlineAntiRetraumatisationShield` countering ultra vires decline-first cost-gatekeeping and forced frontline trauma disclosure.
+
+#### Scenario: Frontline anti-retraumatisation shield emits zero-PII GDPR and ultra vires rebuttal
+- **WHEN** `build_frontline_antiretraumatisation_shield` is invoked for `ENDOMETRIOSIS_PELVIC_PAIN`, `TYPE_1_DIABETES_METABOLIC`, or `MINIMISED_INVISIBLE_FLUCTUATING_TRAUMA_ADJACENT`
+- **THEN** it MUST return a `FrontlineAntiRetraumatisationShield` citing statutory adjudicator independence (`SWCA 2005 s. 300` in ROI; `S.R. 2016 No. 217` & `DDA 1995 (NI)` in NI without citing GB `Equality Act 2010`) and `GDPR Art. 5(1)(c), 15, 16`
+- **AND** enforce `contains_unredacted_pii = False`, `osint_ceiling_enforced = True`, `analyst_review_required = True`, and `automated_submission_allowed = False`.

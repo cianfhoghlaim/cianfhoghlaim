@@ -73,14 +73,14 @@ propose_feature).
 
 ## Cross-references
 
-- [`agents/cianchosaint/_base.py`](../../../agents/cianchosaint/_base.py) —
+- `agents/cianchosaint/_base.py` —
   the `CianchosaintAgentBase` parent
-- [`openspec/specs/cianchosaint-per-constituency-agents/spec.md`](../../specs/cianchosaint-per-constituency-agents/spec.md) —
+- `openspec/specs/cianchosaint-per-constituency-agents/spec.md` —
   the 24-agent fleet registry
-- [`openspec/specs/cianchosaint-baml-schemas/spec.md`](../../specs/cianchosaint-baml-schemas/spec.md) —
+- `openspec/specs/cianchosaint-baml-schemas/spec.md` —
   the per-vertical BAML extractions that the self-improvement agent
   scans for gaps
-- [`openspec/specs/cianchosaint-source-catalogue/spec.md`](../../specs/cianchosaint-source-catalogue/spec.md) —
+- `openspec/specs/cianchosaint-source-catalogue/spec.md` —
   the 17-domain British Isles source catalogue (the gap baseline)
-- [`LICENSE.md`](../../../LICENSE.md) — the BUSL-1.1 v2 licence
+- `LICENSE.md` — the BUSL-1.1 v2 licence
   posture

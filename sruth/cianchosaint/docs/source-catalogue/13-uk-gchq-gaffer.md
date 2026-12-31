@@ -1,6 +1,6 @@
 # 13 — UK GCHQ Gaffer (Graph Database)
 
-> Per the [`openspec/changes/cianchosaint-gaffer-integration-v1/`](../../openspec/changes/cianchosaint-gaffer-integration-v1/specs/cianchosaint-gaffer/spec.md) spec.
+> Per the `openspec/changes/cianchosaint-gaffer-integration-v1/` spec.
 
 ## Overview
 
@@ -133,14 +133,14 @@ Related sources:
 ## References
 
 - The canonical openspec spec:
-  [`openspec/changes/cianchosaint-gaffer-integration-v1/specs/cianchosaint-gaffer/spec.md`](../../openspec/changes/cianchosaint-gaffer-integration-v1/specs/cianchosaint-gaffer/spec.md)
+  `openspec/changes/cianchosaint-gaffer-integration-v1/specs/cianchosaint-gaffer/spec.md`
 - The per-source policy aggregator (Q32):
   [`cocoindex_flows/cianchosaint/source_policy_aggregator.py`](../../cocoindex_flows/cianchosaint/source_policy_aggregator.py)
 - The Gaffer wholesale source:
-  [`hmgcc/Gaffer/`](../../hmgcc/Gaffer/)
+  `hmgcc/Gaffer/`
 - The GafferClient module:
-  [`schemas_src/_shared/gaffer_integration.py`](../../schemas_src/_shared/gaffer_integration.py)
+  `schemas_src/_shared/gaffer_integration.py`
 - The 15th compose stack:
-  [`bonneagar/stacks/gaffer/15/`](../../bonneagar/stacks/gaffer/15/)
+  [`bonneagar/stacks/gaffer/15/`](../../../../bonneagar/stacks/gaffer/)
 - The build script:
   [`scripts/build_gaffer_graph.py`](../../scripts/build_gaffer_graph.py)

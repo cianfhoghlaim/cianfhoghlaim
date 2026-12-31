@@ -27,7 +27,7 @@ prompts × 180 credits = 900 total credits:
 
 ## Replacement
 
-See: [`2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1`](../2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1/proposal.md)
+See: 2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1 (`../2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1/proposal.md`)
 
 For Cognee + Graphiti specifically, see:
 [`2026-08-21-bring-up-knowledge-and-design-mcps-v1`](../2026-08-21-bring-up-knowledge-and-design-mcps-v1/proposal.md)
@@ -43,7 +43,7 @@ code changes come from this stubbed change.
 
 ## Cross-references
 
-- Replacement: [`2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1`](../2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1/proposal.md)
+- Replacement: 2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1 (`../2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1/proposal.md`)
 - Companion knowledge work: [`2026-08-21-bring-up-knowledge-and-design-mcps-v1`](../2026-08-21-bring-up-knowledge-and-design-mcps-v1/proposal.md)
 - Original proposal: `proposal.md` in this directory
 - Phase 1B research output: `openspec/research/2026-06-28-browserbase-credit-program/phase-1b/`

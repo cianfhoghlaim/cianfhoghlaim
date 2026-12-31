@@ -518,28 +518,28 @@ quick-routing table and the cross-references. **Update to `web/apps/croilar-web/
 
 | Spec | Why it matters |
 |:--|:--|
-| [`agentic-frontend-frameworks`](../openspec/specs/agentic-frontend-frameworks/spec.md) | The canonical 4-surface + CopilotKit + AG-UI + Convex pattern |
-| [`web-monorepo-consolidation`](../openspec/specs/web-monorepo-consolidation/spec.md) | The Phase A-F consolidation that this plan supersedes |
-| [`central-cianfhoghlaim-homepage`](../openspec/specs/central-cianfhoghlaim-homepage/spec.md) | The Phase T homepage (the destination for cianfhoghlaim-web) |
-| [`per-subject-coverage`](../openspec/specs/per-subject-coverage/spec.md) | The 60-subject matrix (the destination for cianfhoghlaim-leaving-cert) |
-| [`per-subject-agents`](../openspec/specs/per-subject-agents/spec.md) | The 60 per-subject agents (already wired in cianfhoghlaim-leaving-cert) |
-| [`tanstack-ai-agui-integration`](../openspec/specs/tanstack-ai-agui-integration/spec.md) | The TanStack AI + AG-UI compliance |
-| [`schema-driven-codegen`](../openspec/specs/schema-driven-codegen/spec.md) | The Pydantic v2 Structured Output → Zod → Convex → CopilotKit pipeline |
-| [`deployment-control-panel`](../openspec/specs/deployment-control-panel/spec.md) | The deployment-choice.yaml web UI (consumer of this dashboard's data) |
-| [`british-isles-education-pipeline-v3`](../openspec/specs/british-isles-education-pipeline-v3/spec.md) | The BIEP v3 web UI consumer |
+| agentic-frontend-frameworks (`../openspec/specs/agentic-frontend-frameworks/spec.md`) | The canonical 4-surface + CopilotKit + AG-UI + Convex pattern |
+| web-monorepo-consolidation (`../openspec/specs/web-monorepo-consolidation/spec.md`) | The Phase A-F consolidation that this plan supersedes |
+| central-cianfhoghlaim-homepage (`../openspec/specs/central-cianfhoghlaim-homepage/spec.md`) | The Phase T homepage (the destination for cianfhoghlaim-web) |
+| per-subject-coverage (`../openspec/specs/per-subject-coverage/spec.md`) | The 60-subject matrix (the destination for cianfhoghlaim-leaving-cert) |
+| per-subject-agents (`../openspec/specs/per-subject-agents/spec.md`) | The 60 per-subject agents (already wired in cianfhoghlaim-leaving-cert) |
+| tanstack-ai-agui-integration (`../openspec/specs/tanstack-ai-agui-integration/spec.md`) | The TanStack AI + AG-UI compliance |
+| schema-driven-codegen (`../openspec/specs/schema-driven-codegen/spec.md`) | The Pydantic v2 Structured Output → Zod → Convex → CopilotKit pipeline |
+| deployment-control-panel (`../openspec/specs/deployment-control-panel/spec.md`) | The deployment-choice.yaml web UI (consumer of this dashboard's data) |
+| british-isles-education-pipeline-v3 (`../openspec/specs/british-isles-education-pipeline-v3/spec.md`) | The BIEP v3 web UI consumer |
 
 | Skill | Why it matters |
 |:--|:--|
-| [`.agents/skills/tanstack-start/SKILL.md`](../.agents/skills/tanstack-start/SKILL.md) | TanStack Start 1.0 patterns |
-| [`.agents/skills/copilotkit-develop/SKILL.md`](../.agents/skills/copilotkit-develop/SKILL.md) | CopilotKit v2 React components |
-| [`.agents/skills/ag-ui/SKILL.md`](../.agents/skills/ag-ui/SKILL.md) | AG-UI SSE protocol |
-| [`.agents/skills/hono/SKILL.md`](../.agents/skills/hono/SKILL.md) | Hono API gateway |
-| [`.agents/skills/convex/SKILL.md`](../.agents/skills/convex/SKILL.md) | Convex reactive backend |
-| [`.agents/skills/better-auth/SKILL.md`](../.agents/skills/better-auth/SKILL.md) | BetterAuth OIDC + SIWE + 2FA |
-| [`.agents/skills/cloudflare/SKILL.md`](../.agents/skills/cloudflare/SKILL.md) | Cloudflare Workers + Pages + R2 + D1 + Vectorize |
-| [`.agents/skills/centralized-registry/SKILL.md`](../.agents/skills/centralized-registry/SKILL.md) | The model + schema registry |
-| [`.agents/skills/schema-codegen/SKILL.md`](../.agents/skills/schema-codegen/SKILL.md) | The Pydantic v2 Structured Output → Zod → Convex → CopilotKit pipeline |
-| [`.agents/skills/agent-fleet-orchestration/SKILL.md`](../.agents/skills/agent-fleet-orchestration/SKILL.md) | The 12-agent fleet wiring |
+| `.agents/skills/tanstack-start/SKILL.md` | TanStack Start 1.0 patterns |
+| `.agents/skills/copilotkit-develop/SKILL.md` | CopilotKit v2 React components |
+| `.agents/skills/ag-ui/SKILL.md` | AG-UI SSE protocol |
+| `.agents/skills/hono/SKILL.md` | Hono API gateway |
+| `.agents/skills/convex/SKILL.md` | Convex reactive backend |
+| `.agents/skills/better-auth/SKILL.md` | BetterAuth OIDC + SIWE + 2FA |
+| `.agents/skills/cloudflare/SKILL.md` | Cloudflare Workers + Pages + R2 + D1 + Vectorize |
+| `.agents/skills/centralized-registry/SKILL.md` | The model + schema registry |
+| `.agents/skills/schema-codegen/SKILL.md` | The Pydantic v2 Structured Output → Zod → Convex → CopilotKit pipeline |
+| `.agents/skills/agent-fleet-orchestration/SKILL.md` | The 12-agent fleet wiring |
 
 ---
 

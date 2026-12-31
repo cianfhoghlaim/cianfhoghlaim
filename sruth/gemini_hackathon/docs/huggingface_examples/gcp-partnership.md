@@ -8,7 +8,7 @@ authors:
 
 # Hugging Face and Google partner for open AI collaboration
 
-![Hugging Face and Google partner for open AI collaboration](/blog/assets/173_gcp-partnership/thumbnail.jpg)
+_[Image omitted — upstream asset `/blog/assets/173_gcp-partnership/thumbnail.jpg` not vendored locally: Hugging Face and Google partner for open AI collaboration]_
 
 > [!TIP]
 > 11/13/2025 Update: we announced a [new and deeper partnership with Google Cloud](https://huggingface.co/blog/google-cloud) to enable companies to build their own AI with open models!

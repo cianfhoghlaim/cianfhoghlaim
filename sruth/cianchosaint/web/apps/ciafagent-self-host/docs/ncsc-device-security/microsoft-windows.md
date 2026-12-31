@@ -1,7 +1,7 @@
 # Microsoft Windows — NCSC Device Security Guidance
 
 > **Wholesale source:**
-> [`hmgcc/Device-Security-Guidance-Configuration-Packs/Microsoft/Windows/`](../../../hmgcc/Device-Security-Guidance-Configuration-Packs/Microsoft/Windows/)
+> `hmgcc/Device-Security-Guidance-Configuration-Packs/Microsoft/Windows/`
 > — NCSC Microsoft Windows configuration pack (Apache 2.0, © Crown
 > Copyright 2025).
 >

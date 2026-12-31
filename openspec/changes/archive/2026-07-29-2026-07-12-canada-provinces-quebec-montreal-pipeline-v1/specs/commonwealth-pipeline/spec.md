@@ -99,9 +99,9 @@ The system MUST provide:
   the umbrella contract
 - [`commonwealth-pipeline`](../commonwealth-pipeline/spec.md) —
   the parent pipeline
-- [`british-isles-education-pipeline`](../british-isles-education-pipeline/spec.md) —
+- british-isles-education-pipeline (`../british-isles-education-pipeline/spec.md`) —
   the bilingual reference (Ireland `en` + `ga`)
-- [`european-nations-ukraine-pipeline`](../european-nations-ukraine-pipeline/spec.md) —
+- european-nations-ukraine-pipeline (`../european-nations-ukraine-pipeline/spec.md`) —
   the multilingual sibling (UKR/FR/GA/DE/PL/ES/IT)
 - [`oideachais-pipeline`](../oideachais-pipeline/spec.md) —
   the parent pipeline

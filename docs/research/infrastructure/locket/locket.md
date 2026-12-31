@@ -123,6 +123,6 @@ const secrets = await client
 
 ## Related
 
-- [Pangolin](./pangolin) - VPN access
-- [Komodo](./komodo) - Deployment management
-- [Infrastructure Overview](./overview)
+- Pangolin (`./pangolin`) - VPN access
+- Komodo (`./komodo`) - Deployment management
+- Infrastructure Overview (`./overview`)

@@ -88,11 +88,11 @@ package layout.
 
 ## Cross-links
 
-- **New canonical spec**: [`openspec/specs/agent-registry/spec.md`](../../specs/agent-registry/spec.md)
+- **New canonical spec**: `openspec/specs/agent-registry/spec.md`
   defines the 5 ADDED Requirements that own this contract.
 - **Superseded spec section**: The "OpenCode agent + skill + MCP
   registry" subsection of
-  [`openspec/specs/indexing-and-cognition/spec.md`](../../specs/indexing-and-cognition/spec.md)
+  `openspec/specs/indexing-and-cognition/spec.md`
   is now a thin cross-reference into `agent-registry` (out of
   scope for this change; tracked as a separate refactor).
 - **Companion change**: `2026-06-28-consolidate-sruth-into-cianfhoghlaim-v4`

@@ -276,7 +276,7 @@ infisical://dev-baile/gemini_hackathon/motherduck-token
 - [`docs/THEMING.md`](THEMING.md) — the theming guide
 - [`Dockerfile`](../Dockerfile) — the multi-stage `uv`-based
   container image
-- [`docker-compose.yaml`](../docker-compose.yaml) — the
+- `docker-compose.yaml` — the
   Docker Compose stack
 - [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) —
   the GitHub Actions CI workflow

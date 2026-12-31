@@ -47,7 +47,7 @@ The system SHALL extend the `PoliticalGraphStore.RelationshipType` enum with 4 n
 
 ## Cross-references
 
-- [`../../agents/cianchosaint/tools/political_graph_store.py`](../../agents/cianchosaint/tools/political_graph_store.py) — the canonical store
-- [`../../agents/meaisinfhoghlaim/firecrawl_mcp/memory/cognee_store.py`](../../agents/meaisinfhoghlaim/firecrawl_mcp/memory/cognee_store.py) — the upstream Cognee store
-- [`../../agents/meaisinfhoghlaim/firecrawl_mcp/memory/graphiti_store.py`](../../agents/meaisinfhoghlaim/firecrawl_mcp/memory/graphiti_store.py) — the upstream Graphiti store
-- [`../../openspec/specs/cianchosaint-bipp-v2/spec.md`](../../openspec/specs/cianchosaint-bipp-v2/spec.md) — the BIPP v2 vertical
+- `../../agents/cianchosaint/tools/political_graph_store.py` — the canonical store
+- `../../agents/meaisinfhoghlaim/firecrawl_mcp/memory/cognee_store.py` — the upstream Cognee store
+- `../../agents/meaisinfhoghlaim/firecrawl_mcp/memory/graphiti_store.py` — the upstream Graphiti store
+- `../../openspec/specs/cianchosaint-bipp-v2/spec.md` — the BIPP v2 vertical

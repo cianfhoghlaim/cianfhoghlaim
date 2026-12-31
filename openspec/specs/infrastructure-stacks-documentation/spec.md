@@ -106,7 +106,7 @@ which of the 3 repos (cianfhoghlaim + bonneagar + leabharlann).
 ## Cross-references
 
 - [`infrastructure-stacks`](../infrastructure-stacks/spec.md) — the 94 stacks at `bonneagar/stacks/`
-- [.agents/skills/infrastructure-stacks-documentation](../../.agents/skills/infrastructure-stacks-documentation/SKILL.md) — the agent entry point
+- .agents/skills/infrastructure-stacks-documentation (`../../.agents/skills/infrastructure-stacks-documentation/SKILL.md`) — the agent entry point
 - [`data-engineering-pipeline-documentation`](../data-engineering-pipeline-documentation/spec.md) — the docs taxonomy this fits into
 
 ## Migrated from: *(none)*

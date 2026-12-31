@@ -643,7 +643,7 @@ import os
 # Set environment variables for DuckDB's S3 extension to use
 os.environ = 'YOUR_R2_ACCESS_KEY_ID'
 os.environ = 'YOUR_R2_SECRET_ACCESS_KEY'
-os.environ[span_61](start_span)[span_61](end_span) =
+os.environspan_61 (`start_span`)span_61 (`end_span`) =
 '<YOUR_ACCOUNT_ID>.r2.cloudflarestorage.com'
 
 # Connect to an in-memory DuckDB database

@@ -5,7 +5,7 @@
 **Package:** Pangolin Enterprise Edition + Gerbil + Newt + Pocket ID
 **Wall clock:** ~7 min
 **BrowserBase credits:** ~6 (1 navigation + 4 Firecrawl scrapes + 1 end)
-**Spec anchor:** [`P2-11-pangolin.md`](../../../2026-06-28-browserbase-credit-program/phase-2/P2-11-pangolin.md)
+**Spec anchor:** `P2-11-pangolin.md`
 
 ## TL;DR
 

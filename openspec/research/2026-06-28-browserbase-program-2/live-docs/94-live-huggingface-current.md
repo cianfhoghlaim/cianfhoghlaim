@@ -113,7 +113,7 @@ URL patterns observed live (real URL pattern requirement satisfied):
 
 ### 7. NEW — Trusted Publishers (oauth doc, verbatim — not in Wave 1)
 
-> Quoted verbatim from the TIP block: *"If you only need keyless authentication from a CI/CD workflow (GitHub Actions, GitLab CI, CircleCI, …) — without per-member token issuance — see [Trusted Publishers](./trusted-publishers), which also uses `/oauth/token` but takes an OIDC `id_token` minted by your CI provider as the subject token (no Enterprise plan required, no client credentials)."*
+> Quoted verbatim from the TIP block: *"If you only need keyless authentication from a CI/CD workflow (GitHub Actions, GitLab CI, CircleCI, …) — without per-member token issuance — see Trusted Publishers (`./trusted-publishers`), which also uses `/oauth/token` but takes an OIDC `id_token` minted by your CI provider as the subject token (no Enterprise plan required, no client credentials)."*
 
 ### 8. Token Exchange (RFC 8693) — issue by email (oauth doc, verbatim)
 

@@ -43,12 +43,12 @@ The gemini-hackathon submission is a British Isles education platform covering 5
 - **Hosted URL** (Cloud Run): <https://gemini-hackathon-<hash>.a.run.app>
 - **Source repo**: <https://github.com/cianfhoghlaim/gemini-hackathon>
 - **Architecture**: [`docs/ARCHITECTURE.md`](ARCHITECTURE.md)
-- **17-notebook collection**: [`notebooks/converted/`](notebooks/converted/)
-- **Cloud Run deploy**: [`cloud/scripts/deploy-cloud-run.sh`](cloud/scripts/deploy-cloud-run.sh)
-- **Per-subject Pydantic v2 + HF Transformers contracts**: [`schemas_src/extractors/subjects/`](schemas_src/extractors/subjects/)
-- **8 NCCA LC subjects + per-subject asset specialities**: [`gemini_hackathon/syllabus/per_topic_schema.py`](gemini_hackathon/syllabus/per_topic_schema.py)
-- **7 compositor backends**: [`gemini_hackathon/certificate/backends/`](gemini_hackathon/certificate/backends/)
-- **13 official-guidelines palette JSONs**: [`themes/_official_guidelines/`](themes/_official_guidelines/)
+- **17-notebook collection**: [`notebooks/converted/`](../notebooks/converted/)
+- **Cloud Run deploy**: [`cloud/scripts/deploy-cloud-run.sh`](../cloud/scripts/deploy-cloud-run.sh)
+- **Per-subject Pydantic v2 + HF Transformers contracts**: `schemas_src/extractors/subjects/`
+- **8 NCCA LC subjects + per-subject asset specialities**: [`gemini_hackathon/syllabus/per_topic_schema.py`](../gemini_hackathon/syllabus/per_topic_schema.py)
+- **7 compositor backends**: [`gemini_hackathon/certificate/backends/`](../gemini_hackathon/certificate/backends/)
+- **13 official-guidelines palette JSONs**: [`themes/_official_guidelines/`](../themes/_official_guidelines/)
 
 ## Bonus integrations
 

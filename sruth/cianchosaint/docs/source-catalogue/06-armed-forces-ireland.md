@@ -1,6 +1,6 @@
 # 06 — Defence Forces of Ireland (Army / Naval Service / Air Corps)
 
-> Per the [`openspec/changes/cianchosaint-british-isles-source-catalogue-v1/`](../../../openspec/changes/cianchosaint-british-isles-source-catalogue-v1/specs/cianchosaint-source-catalogue/spec.md) spec.
+> Per the [`openspec/changes/cianchosaint-british-isles-source-catalogue-v1/`](../../../../openspec/changes/archive/2026-08-23-cianchosaint-british-isles-source-catalogue-v1/specs/cianchosaint-source-catalogue/spec.md) spec.
 
 ## Overview
 
@@ -15,7 +15,7 @@ The parent body is the **Department of Defence** (An Roinn Cosanta).
 The cianchosaint platform covers the 3 branches + the parent Department
 + the periodic **White Paper on Defence** + the **Commission on the
 Defence Forces** reports, per the
-[`cianchosaint-per-constituency-dlt-sources`](../../../openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md)
+[`cianchosaint-per-constituency-dlt-sources`](../../../../openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md)
 spec (the BIDP v1 m2 milestone).
 
 ## Sources
@@ -113,12 +113,12 @@ spec (the BIDP v1 m2 milestone).
 ## References
 
 - The canonical openspec spec:
-  [`openspec/specs/cianchosaint-source-catalogue/spec.md`](../../../openspec/specs/cianchosaint-source-catalogue/spec.md)
+  [`openspec/specs/cianchosaint-source-catalogue/spec.md`](../../../../openspec/specs/cianchosaint-source-catalogue/spec.md)
 - The per-constituency DLT sources spec:
-  [`openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md`](../../../openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md)
+  [`openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md`](../../../../openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md)
 - The OSINT allowlist:
-  [`dlt_sources/cianchosaint/common/osint_allowlist.yaml`](../../../dlt_sources/cianchosaint/common/osint_allowlist.yaml)
+  [`dlt_sources/cianchosaint/common/osint_allowlist.yaml`](../../dlt_sources/cianchosaint/common/osint_allowlist.yaml)
 - The per-constituency cohort registry:
-  [`dlt_sources/cianchosaint/_cross/per_constituency_cohort_registry.py`](../../../dlt_sources/cianchosaint/_cross/per_constituency_cohort_registry.py)
+  [`dlt_sources/cianchosaint/_cross/per_constituency_cohort_registry.py`](../../dlt_sources/cianchosaint/_cross/per_constituency_cohort_registry.py)
 - The 4 UK Armed Forces branches:
   [`05-armed-forces-uk.md`](05-armed-forces-uk.md)

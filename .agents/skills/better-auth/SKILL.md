@@ -1,6 +1,6 @@
 ---
 name: better-auth
-description: "BetterAuth authentication framework for TypeScript + React. Use for OAuth (Google, GitHub, Apple), email/password, magic links, SIWE (Sign-In With Ethereum), passkeys, and 2FA. Integrates with Drizzle ORM, Convex, and Hono. Cianfhoghlaim: multi-layer auth architecture (BetterAuth customer-facing → PocketID admin → TinyAuth proxy → Infisical secrets)."
+description: "BetterAuth (^1.7.30) authentication framework for TypeScript + React. Enforces WebAuthn passkeys, TOTP 2FA, fail-closed ERC-4361 SIWE (viem), haveIBeenPwned compromised-password blocking, custom per-route rateLimit, organization RBAC, multiSession, oneTimeToken, lastLoginMethod, jwt/bearer, and PKCE S256 Pocket ID v3 + Apple federation across Hono + self-hosted Convex + TanStack Start. Layer 1 of Cianfhoghlaim's 4-layer security architecture (BetterAuth -> PocketID v3 -> TinyAuth v5.2 / Pangolin EE 1.29.1 -> Multi-Provider Locket v0.4.0)."
 ---
 
 # BetterAuth
@@ -342,12 +342,12 @@ and any Convex-powered surface.
 The 4-layer model from `references/clippings/` is unchanged,
 but the round-9 synthesised **layer-to-technology mapping**:
 
-| Layer | Cianfhoghlaim tech | Cianfhoghlaim URL pattern | Threat model |
+| Layer | Cianfhoghlaim tech | Cianfhoghlaim URL pattern | Mandatory Security Controls |
 |:--|:--|:--|:--|
-| 1. Customer-facing | BetterAuth + Convex | `*.cianfhoghlaim.ie` | OAuth / SIWE brute force |
-| 2. Admin (OIDC) | PocketID (WebAuthn passkeys) | `pocketid.cianfhoghlaim.ie` | No-password admin breach |
-| 3. Zero-trust proxy | TinyAuth / Pangolin | WireGuard mesh | mTLS / JWT forgery |
-| 4. Secret hydration | Infisical + mise + Locket | `dev-baile` env | Long-lived secret leak |
+| 1. Customer / Learner / Web3 | BetterAuth `^1.7.30` (`web/hono-api/src/auth.ts` + `@cianfhoghlaim/auth`) + Convex | `cianfhoghlaim.ie`, `api.cianfhoghlaim.ie` | `passkey`, `twoFactor`, fail-closed `siwe` (`viem`), `haveIBeenPwned`, per-route `rateLimit`, `organization`, `multiSession`, `oneTimeToken`, `lastLoginMethod`, Pocket ID PKCE `S256` + Apple OAuth, Convex dual-OIDC JWKS |
+| 2. Admin & Researcher OIDC | Pocket ID `v3.0.0` (100% WebAuthn passkeys) | `auth.cianfhoghlaim.ie` | Zero passwords, hardware/platform passkeys, per-client `allowed_groups` (`admin`, `ops-quorum`, `researchers`, `educators`), PKCE `S256`, 365d audit retention |
+| 3. Zero-trust proxy & ForwardAuth | Pangolin EE `1.29.1` (SQLite) + Badger + TinyAuth `v5.2.0` | `pangolin.cianfhoghlaim.ie`, `tinyauth.cianfhoghlaim.ie`, WireGuard mesh | Private resources default, Step-CA mTLS, AI Gateway PII/secret/budget guardrails, TinyAuth `trustedproxies` + per-app `oauth.groups` + `path.allow`/`path.block` + `Remote-*` headers |
+| 4. Multi-Provider Secret Hydration | Locket `v0.4.0` + Infisical `v0.167.32` (primary) + OpenBao + Bitwarden SM + 1Password Connect/SA | `infisical.cianfhoghlaim.ie`, `openbao.cianfhoghlaim.ie` | `0400` RAM `tmpfs`, scheme-routed `infisical://` · `openbao://` · `vault://` · `bws://` · `op://`, `LOCKET_FAILOVER_PROVIDERS=infisical,openbao`, zero plaintext in Git/chat |
 
 **Clipping references (canonical deep-dives):**
 

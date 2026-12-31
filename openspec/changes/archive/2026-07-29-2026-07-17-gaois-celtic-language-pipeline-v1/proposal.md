@@ -148,10 +148,10 @@ Push target:    origin/pick-4-biep-v1
 
 ## Cross-references
 
-- [`british-isles-education-pipeline`](../../specs/british-isles-education-pipeline/spec.md) — the seed instance of the 5-layer Dagster + CocoIndex + MotherDuck pattern
-- [`cianfhoghlaim-cocoindex-v1-migration`](../../specs/cianfhoghlaim-cocoindex-v1-migration/spec.md) — the R1-R4 conformance contract
-- [`cianfhoghlaim-baml-schemas`](../../specs/cianfhoghlaim-baml-schemas/spec.md) — the BAML cluster taxonomy
-- [`cianfhoghlaim-pipeline`](../../specs/cianfhoghlaim-pipeline/spec.md) — the parent pipeline
+- british-isles-education-pipeline (`../../specs/british-isles-education-pipeline/spec.md`) — the seed instance of the 5-layer Dagster + CocoIndex + MotherDuck pattern
+- cianfhoghlaim-cocoindex-v1-migration (`../../specs/cianfhoghlaim-cocoindex-v1-migration/spec.md`) — the R1-R4 conformance contract
+- cianfhoghlaim-baml-schemas (`../../specs/cianfhoghlaim-baml-schemas/spec.md`) — the BAML cluster taxonomy
+- cianfhoghlaim-pipeline (`../../specs/cianfhoghlaim-pipeline/spec.md`) — the parent pipeline
 - `.agents/skills/dlt/SKILL.md` — DLT conventions
 - `.agents/skills/baml/SKILL.md` — BAML schema patterns
 - `.agents/skills/cocoindex/SKILL.md` — R1-R4 conformance contract

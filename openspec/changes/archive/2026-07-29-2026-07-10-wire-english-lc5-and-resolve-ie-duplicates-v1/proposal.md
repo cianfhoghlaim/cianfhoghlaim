@@ -188,9 +188,9 @@ The single cross_subject_graphiti_stream asset completes the Graphiti fan-out.
 
 ## Cross-references
 
-- [`british-isles-education-pipeline`](../specs/british-isles-education-pipeline/spec.md) — the BIEP v1 flagship spec (already mentions English)
-- [`cianfhoghlaim-pipeline`](../specs/cianfhoghlaim-pipeline/spec.md) — the parent capability (gets a 1-REMOVED + 1-ADDED delta)
-- [`2026-07-10-fix-baml-codegen-v4-syntax-v1`](../2026-07-10-fix-baml-codegen-v4-syntax-v1/proposal.md) — sibling change that unlocked the baml_client codegen
-- [W1 ie→ireland cleanup commit `f554711a6`](../../../../../.git) — already removed the `dlt/british_isles/ie/` directory (this change's spec delta acknowledges the cleanup)
-- [T2 Phase 3+4 commit `9e97ba0ca`](../../../../../.git) — already wired NCCA/SEC/gov.ie/PDF download for the 6 subjects including English
-- [T6 commit `04d69a9f3`](../../../../../.git) — already built the 6 web surfaces including English
+- british-isles-education-pipeline (`../specs/british-isles-education-pipeline/spec.md`) — the BIEP v1 flagship spec (already mentions English)
+- cianfhoghlaim-pipeline (`../specs/cianfhoghlaim-pipeline/spec.md`) — the parent capability (gets a 1-REMOVED + 1-ADDED delta)
+- 2026-07-10-fix-baml-codegen-v4-syntax-v1 (`../2026-07-10-fix-baml-codegen-v4-syntax-v1/proposal.md`) — sibling change that unlocked the baml_client codegen
+- W1 ie→ireland cleanup commit `f554711a6 (`../../../../../.git`) — already removed the `dlt/british_isles/ie/` directory (this change's spec delta acknowledges the cleanup)
+- T2 Phase 3+4 commit `9e97ba0ca (`../../../../../.git`) — already wired NCCA/SEC/gov.ie/PDF download for the 6 subjects including English
+- T6 commit `04d69a9f3 (`../../../../../.git`) — already built the 6 web surfaces including English

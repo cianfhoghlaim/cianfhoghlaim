@@ -1,56 +1,46 @@
-# Agents (`agents/`)
+# `agents/` — Polyglot Multi-Agent Fleet (`Google ADK 2.16+` · `Agno` · `Pipecat` · `Antigravity`)
 
-> **The Cianfhoghlaim Polyglot Agent Platform** — 25 registered agents (`12` core fleet + `2` media/image expansion + `8` NCCA Leaving Certificate specialists + `3` educational agents) across Custom, Google ADK 2.16+, Agno, Pipecat, and CopilotKit/AG-UI 1.0.
+> **25+ registered specialist and orchestrator agents sharing `MODEL_REGISTRY` (3-tier Gemini 4 → Vertex AI → Local Unsloth Gemma 4 `:8888`), 5-backend graph/vector memory, `AG-UI 1.0` SSE streaming, and 5-layer observability.**
 
-## Architecture
+---
 
-```text
-                    User / CopilotKit / ADK Web (:8020)
-                                    │
-                                    ▼
-             agents.adk.orchestrators.root_agent (QueryRouter)
-                                    │
-     ┌──────────────────────────────┼──────────────────────────────┐
-     ▼                              ▼                              ▼
-agents/adk/{curriculum,       agents/agno/               agents/tuatha/ (8 NCCA) &
-domain,research,stages,       education_team +           agents/meaisinfhoghlaim/
-tuatha_mmo,media,operator}    stage_teams                educational/ (3 specialists)
-     │                              │                              │
-     └──────────────────────────────┴──────────────┬───────────────┘
-                                                   ▼
-                                   agents/core/wiring.py (WireAgent)
-                      ├─ MODEL_REGISTRY (Gemini 4 -> Vertex -> Gemma 4 :8888)
-                      ├─ schemas_src (typed structured extraction)
-                      ├─ agents/core/observability.py (Langfuse/Logfire/MLflow/RAGAS/structlog)
-                      └─ agents/core/memory.py (Cognee/Graphiti/LanceDB/FalkorDB/Memgraph)
+## 1. Why the Agent Software Stack Combination Works
+
+| Layer | Key Third-Party Packages Combined | Compounding Architectural Benefit |
+|:--|:--|:--|
+| **Orchestration & Routing** | **`google-adk>=2.16`** (`LlmAgent`, `SequentialAgent`, `ParallelAgent`, `LoopAgent`, `:8020` ADK Web) + **`google-genai` 3.x** + **`Agno v2`** (A2A) + **`LiteLLM`** (`:4000`) | Combines Google-native deterministic workflow graphs (`ADK`) and multi-agent A2A teams (`Agno`) behind one `AGENT_REGISTRY` and `enforce_zero_egress_llm_route()` air-gap guard (`Zone-B` tasks fail closed onto `:8888` Gemma 4). |
+| **Voice, Notebooks & Realtime Tools** | **`Pipecat`** + **`Chatterbox` / `mms-tts-gle`** + **Self-Hosted `Convex`** (`convex_tools.py`) + **`Jupyter`** (`jupyter_tools.py`) + **`Crawl4AI 0.9.6` MCP** | Gives agents direct typed tools over DuckLake/LanceDB (`agents/tools/`), 84 Jupyter notebooks, live Convex state, self-hosted web scraping, and dialect-aware Irish/British Isles oral assessment speech. |
+| **5-Backend Polyglot Memory** | **`Cognee`** (ontology KG) + **`Graphiti`** (bi-temporal episodes) + **`LanceDB`** (`EmbeddingGemma-2` `768-d` + BM25 RRF) + **`FalkorDB`** + **`Memgraph`** | Separates static curriculum/statutory ontologies (`Cognee`) from time-stamped learner/case episodes (`Graphiti`) and sub-10ms hybrid vector retrieval (`LanceDB`). |
+| **Dev Fleet & 5-Layer Observability** | **`Google Antigravity` (`agy`)** + **`Paseo` (`:6767` `agy acp` Git worktrees)** + **`Langfuse v4`** + **`MLflow 3.18`** + **`Pydantic Logfire`** + **`RAGAS`** + **`structlog`** | Parallel coding/research worktrees in `Paseo` and production runtime turns in `ADK` share unified OTLP cost, prompt, trace, and faithfulness scoring (with `filter/drop_private_vault` scrubbing Zone-B spans). |
+
+---
+
+## 2. Runtime Dispatch Flow
+
+```mermaid
+flowchart TD
+    REQ["CopilotKit v2 / AG-UI 1.0 SSE (:4010)\nADK Web Studio (:8020) · Paseo (:6767)"] --> ROOT["agents.adk.orchestrators.root_agent\nKeyword + Semantic QueryRouter"]
+    ROOT --> EDU["Curriculum & 8 NCCA Subject Agents\n+ Phase 1 Study Planner & Phase 6 Pipecat Orals"]
+    ROOT --> OPS["Infra, Jupyter & Convex Tool Agents\n(infra_orchestrator · jupyter_tools · convex_tools)"]
+    ROOT --> DOM["Domain & Neutral Analytics Agents\n(party_discourse_statistics · ciancheiltis · tuatha)"]
+    EDU & OPS & DOM --> WIRE["agents/core/wiring.py\nMODEL_REGISTRY + schemas_src + MemoryLayer + OTLP"]
 ```
 
-## Sub-Packages
+---
 
-| Path | Description |
+## 3. Sub-Packages & Verification
+
+| Directory | Responsibility |
 |:--|:--|
-| [`agents/core/`](core/__init__.py) | `AGENT_REGISTRY`, `AgentFleetWiring`, `MemoryLayer` cascade, 5-layer observability hooks, `ROUTING_KEYWORDS`, async workflow dispatchers, Letta archival client, Pydantic models, and exceptions. |
-| [`agents/services/`](services/__init__.py) | 3-tier LLM gateway, HITL validation, Celtic translation, vision/OCR, image generation (`ImageGenerationService`), and Pydantic v2 + HF Transformers extraction pipeline. |
-| [`agents/adk/`](adk/AGENTS.md) | Google ADK 2.16+ agents organized into `orchestrators/`, `curriculum/`, `domain/`, `research/`, `stages/`, `subjects/`, `tuatha_mmo/`, `media/`, `operator/`, and `apps/`. |
-| [`agents/tools/`](tools/AGENTS.md) | Deduplicated Lakehouse tools (`curriculum.py`, `corpus.py`, `geospatial.py`, `statistics.py`, `translation.py`). |
-| [`agents/tuatha/`](tuatha/AGENTS.md) | 8 NCCA Leaving Certificate subject specialists (`gael`, `math`, `appm`, `chem`, `comp`, `engl`, `geog`, `hist`). |
-| [`agents/meaisinfhoghlaim/`](meaisinfhoghlaim/AGENTS.md) | 3 educational agents, OSS-first Crawl4AI `0.9.6` MCP client (`oss_browser_mcp/`), and memory router. |
-| [`agents/api/`](api/AGENTS.md) | Unified FastAPI + AG-UI 1.0 SSE + DuckLake + LanceDB API (`agents/api/app.py`) and `agent_os/`. |
-| [`agents/workflows/`](workflows/__init__.py) | ADK 2 Pillar 1 & Pillar 3 deep-research workflows and 3-tier upstream upgrade triage. |
-
-## Quick Verification
+| `core/` & `services/` | `AGENT_REGISTRY`, `AgentFleetWiring`, 5-backend `MemoryLayer`, 3-tier LLM/VLM/TTS gateway, HITL confirmation hooks |
+| `adk/` | `Google ADK 2.16+` orchestrators, 8-nation curriculum & stage planners, `tools/{jupyter_tools,convex_tools,infra_and_document_tools}.py` |
+| `tuatha/` & `meaisinfhoghlaim/` | 8 NCCA subject specialists (`gael`, `math`, `appm`, `chem`, `comp`, `engl`, `geog`, `hist`), 3 linguistic/history agents, `Crawl4AI` MCP bridge |
+| `agno/`, `api/` & `workflows/` | `Agno` A2A teams, unified `FastAPI` + `AG-UI 1.0` SSE runtime (`api/app.py`), and deep-research / upgrade-triage workflows |
 
 ```bash
 uv run ruff check agents
 mise run agents:smoke
 mise run agents:audit
-PATH="$PWD/.venv/bin:$PATH" bash scripts/reproducers/agents-fleet-reproducer.sh
 ```
 
-## Cross-References
-
-- [`AGENTS.md`](AGENTS.md) — Fleet invariants and routing tables
-- [`DEVELOPMENT.md`](DEVELOPMENT.md) — Adding a new agent
-- [`REPRODUCER.md`](REPRODUCER.md) — Cold-to-green verification steps
-- [`STATUS.md`](STATUS.md) — Per-agent wiring status
-- [`WEB_INTEGRATION.md`](WEB_INTEGRATION.md) — Web app & CopilotKit/AG-UI bindings
+See [`AGENTS.md`](AGENTS.md), [`DEVELOPMENT.md`](DEVELOPMENT.md), and [`WEB_INTEGRATION.md`](WEB_INTEGRATION.md).

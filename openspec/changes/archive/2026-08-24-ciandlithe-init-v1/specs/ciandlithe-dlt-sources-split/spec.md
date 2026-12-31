@@ -1,6 +1,6 @@
 # Spec: `ciandlithe-dlt-sources-split` — the per-jurisdiction DLT source carve-out contract
 
-> **Parent change**: [`2026-08-24-dlt-sources-to-multi-repo-scaffold-v1`](../../../../../2026-08-24-dlt-sources-to-multi-repo-scaffold-v1/proposal.md)
+> **Parent change**: 2026-08-24-dlt-sources-to-multi-repo-scaffold-v1 (`../../../../../2026-08-24-dlt-sources-to-multi-repo-scaffold-v1/proposal.md`)
 > **Companion plan**: [`openspec/plans/2026-08-24-dlt-deep-analysis-v2.md`](../../../../../../openspec/plans/2026-08-24-dlt-deep-analysis-v2.md) §Phase 2.1
 > **Capability spec**: this is a **CAPABILITY** spec (per the openspec convention), describing the end state of the dlt source carve-out into ciandlithe.
 > **Status**: PLACEHOLDER (per the init change §13.3) — the actual end-state contract is documented in the per-sister canonical spec at `openspec/specs/ciandlithe-architecture/spec.md` (added by the init change).
@@ -68,7 +68,7 @@ None.
 
 ## Cross-references
 
-- [`../ciandlithe-architecture/spec.md`](../ciandlithe-architecture/spec.md) — the per-sister canonical spec (the end-state architecture)
-- [`../../../../cianfhoghlaim-dlt-sources-multi-repo/spec.md`](../../../../cianfhoghlaim-dlt-sources-multi-repo/spec.md) — the parent 8-repo topology spec
-- [`../../../../../tuatha-british-isles-mmo/spec.md`](../../../../../tuatha-british-isles-mmo/spec.md) — the tuatha precedent
+- `../ciandlithe-architecture/spec.md` — the per-sister canonical spec (the end-state architecture)
+- `../../../../cianfhoghlaim-dlt-sources-multi-repo/spec.md` — the parent 8-repo topology spec
+- `../../../../../tuatha-british-isles-mmo/spec.md` — the tuatha precedent
 - [`../../../../../../openspec/plans/2026-08-24-dlt-deep-analysis-v2.md`](../../../../../../openspec/plans/2026-08-24-dlt-deep-analysis-v2.md) — the v2 plan

@@ -4,7 +4,7 @@
 
 The oideachais-pipeline capability MUST cross-reference the new
 Nigeria pipeline
-([`commonwealth-pipeline`](../../../specs/commonwealth-pipeline/spec.md))
+(commonwealth-pipeline (`../../../specs/commonwealth-pipeline/spec.md`))
 in the `## Cross-references` section.
 
 #### Scenario: A new file in the Nigeria expansion obeys the contract

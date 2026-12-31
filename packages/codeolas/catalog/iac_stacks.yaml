@@ -14,3 +14,10 @@
 - {id: github.docusealco.docuseal, kind: github_repo, domain: software_stack, title: DocuSeal, locator: docusealco/docuseal, tags: [infra, docker, bonneagar, pdf]}
 - {id: github.stirling-tools.stirling-pdf, kind: github_repo, domain: software_stack, title: Stirling-PDF, locator: Stirling-Tools/Stirling-PDF, tags: [infra, docker, bonneagar, pdf]}
 - {id: github.9001.copyparty, kind: github_repo, domain: software_stack, title: Copyparty, locator: 9001/copyparty, tags: [infra, docker, bonneagar, webdav]}
+- {id: github.tinyauthapp.tinyauth, kind: github_repo, domain: software_stack, title: TinyAuth (OIDC-Certified ForwardAuth & Per-App ACLs), locator: tinyauthapp/tinyauth, tags: [infra, docker, bonneagar, auth, forwardauth]}
+- {id: github.better-auth.better-auth, kind: github_repo, domain: software_stack, title: "BetterAuth (Layer-1 Web, Passkey, 2FA, SIWE & OIDC Auth)", locator: better-auth/better-auth, tags: [web, auth, passkey, siwe, oidc]}
+- {id: github.openbao.openbao, kind: github_repo, domain: software_stack, title: OpenBao (MPL-2.0 Sovereign KMS & Locket Vault Provider), locator: openbao/openbao, tags: [infra, docker, bonneagar, secrets, kms]}
+- {id: github.bitwarden.sdk-sm, kind: github_repo, domain: software_stack, title: Bitwarden Secrets Manager SDK (Locket bws:// Provider), locator: bitwarden/sdk-sm, tags: [infra, secrets, locket]}
+- {id: github.1password.connect, kind: github_repo, domain: software_stack, title: 1Password Connect Server (Locket op:// Connect Provider), locator: 1Password/connect, tags: [infra, docker, secrets, locket]}
+- {id: github.fosrl.badger, kind: github_repo, domain: software_stack, title: Pangolin Badger Traefik Auth Bouncer, locator: fosrl/badger, tags: [infra, docker, bonneagar, pangolin, auth]}
+- {id: github.fosrl.gerbil, kind: github_repo, domain: software_stack, title: Pangolin Gerbil WireGuard Controller, locator: fosrl/gerbil, tags: [infra, docker, bonneagar, pangolin, wireguard]}

@@ -96,7 +96,7 @@ Affected repos: cianfhoghlaim (single-repo change)
 
 ## Cross-references
 
-- [`cross-region-pipeline`](../../specs/cross-region-pipeline/spec.md) —
+- cross-region-pipeline (`../../specs/cross-region-pipeline/spec.md`) —
   the umbrella contract that gains the registry requirement
 - `openspec/changes/2026-07-26-biep-v3-root-namespace-rename-v1/` — the
   prerequisite `oideachais` → `cianfhoghlaim` rename

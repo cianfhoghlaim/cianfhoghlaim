@@ -217,7 +217,7 @@ POSTGRES_PASSWORD={{ op://taisce-secrets/langfuse-postgres/password }}
 
 The Pangolin identity-aware proxy runs as the control plane at `pangolin/`.
 
-**Full documentation:** [PANGOLIN-SETUP.md](./PANGOLIN-SETUP.md)
+**Full documentation:** [PANGOLIN-SETUP.md](../../../../bonneagar/PANGOLIN-SETUP.md)
 
 ### Quick Reference
 

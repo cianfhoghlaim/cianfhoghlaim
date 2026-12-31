@@ -1,7 +1,7 @@
 # Spec Delta: observability (Phase 0 — Stackdriver AI Agent ADK integration)
 
 This delta is applied by the OpenSpec change
-[`2026-08-30-gcp-first-iac-refactor-v1`](../proposal.md). It describes the
+2026-08-30-gcp-first-iac-refactor-v1 (`../proposal.md`). It describes the
 **ADDED** Requirements to the canonical `observability` capability
 that this change adds.
 

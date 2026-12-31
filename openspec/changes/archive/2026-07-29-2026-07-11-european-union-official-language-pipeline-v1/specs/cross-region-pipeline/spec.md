@@ -4,7 +4,7 @@
 
 The system MUST route every new EU institutional pipeline through the
 canonical cross-region path contract declared by the
-[`cross-region-pipeline`](../../../specs/cross-region-pipeline/spec.md)
+cross-region-pipeline (`../../../specs/cross-region-pipeline/spec.md`)
 umbrella spec. EU institutional files live at
 `dlt/european_union/<institution>/<source>.py` and obey the canonical
 `source_id` + partition + DuckLake namespace contract.

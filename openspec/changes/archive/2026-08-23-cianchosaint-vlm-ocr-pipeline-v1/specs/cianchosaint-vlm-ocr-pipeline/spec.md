@@ -1,9 +1,9 @@
 # Spec Delta: cianchosaint-vlm-ocr-pipeline
 
 This delta is applied by the openspec change
-[`cianchosaint-vlm-ocr-pipeline-v1`](../proposal.md). It describes the
+cianchosaint-vlm-ocr-pipeline-v1 (`../proposal.md`). It describes the
 ADDED Requirements to the canonical
-[`openspec/specs/cianchosaint-vlm-ocr-pipeline/spec.md`](../../../../specs/cianchosaint-vlm-ocr-pipeline/spec.md)
+`openspec/specs/cianchosaint-vlm-ocr-pipeline/spec.md`
 that this change adds.
 
 ## ADDED Requirements

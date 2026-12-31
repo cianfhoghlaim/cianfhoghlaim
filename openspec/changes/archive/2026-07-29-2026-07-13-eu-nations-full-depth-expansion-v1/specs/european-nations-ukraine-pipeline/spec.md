@@ -59,9 +59,9 @@ appearing first.
   the umbrella contract
 - [`european-nations-ukraine-pipeline`](../european-nations-ukraine-pipeline/spec.md) —
   the existing EU nations scaffold
-- [`british-isles-education-pipeline`](../british-isles-education-pipeline/spec.md) —
+- british-isles-education-pipeline (`../british-isles-education-pipeline/spec.md`) —
   the Ireland-level template
-- [`cianfhoghlaim-pipeline`](../cianfhoghlaim-pipeline/spec.md) —
+- cianfhoghlaim-pipeline (`../cianfhoghlaim-pipeline/spec.md`) —
   the parent pipeline
 - `.agents/skills/dlt/SKILL.md` — DLT conventions
 - `.agents/skills/baml/SKILL.md` — BAML schema patterns

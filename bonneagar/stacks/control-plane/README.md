@@ -1,6 +1,6 @@
 # CONTROL-PLANE STACK — Bundled 5-control-plane setup for arm1-oci
 
-> **Companion**: [openspec/changes/2026-07-15-iac-ify-arm1-oci-control-plane-v1](../../../../openspec/changes/2026-07-15-iac-ify-arm1-oci-control-plane-v1/proposal.md)
+> **Companion**: [openspec/changes/2026-07-15-iac-ify-arm1-oci-control-plane-v1](../../../openspec/changes/archive/2026-07-29-2026-07-15-iac-ify-arm1-oci-control-plane-v1/proposal.md)
 
 The full control-plane stack (5 services: Komodo + Infisical + Pangolin + Pocket ID + Tinyauth) bundled into a single docker-compose stack with Locket sidecars for secrets management.
 

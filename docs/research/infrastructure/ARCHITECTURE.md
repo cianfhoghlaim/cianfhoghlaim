@@ -5,15 +5,15 @@
 This is the primary infrastructure architecture reference. Consolidated from root-level infrastructure research documents.
 
 **Tool-Specific Documentation:**
-- [dagger/](./dagger/) - Dagger CI/CD pipelines
+- `dagger/` - Dagger CI/CD pipelines
 - [komodo/](./komodo/) - Komodo deployment orchestration
 - [pangolin/](./pangolin/) - Pangolin zero-trust networking
-- [1password/](./1password/) - 1Password secrets management
-- [cloudflare/](./cloudflare/) - Cloudflare services (Workers, D1, R2, Tunnel)
-- [pulumi/](./pulumi/) - Infrastructure as Code
+- `1password/` - 1Password secrets management
+- `cloudflare/` - Cloudflare services (Workers, D1, R2, Tunnel)
+- `pulumi/` - Infrastructure as Code
 
 **External Research (Reference Only):**
-- [external-tools/github-spec-kit/](./external-tools/github-spec-kit/) - GitHub Spec Kit research (external tool, not used in project - we use OpenSpec)
+- `external-tools/github-spec-kit/` - GitHub Spec Kit research (external tool, not used in project - we use OpenSpec)
 
 ---
 

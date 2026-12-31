@@ -71,7 +71,7 @@ The system SHALL be the **mirror** of the cianchosaint `cianchosaint-langfuse-pr
 
 ## Cross-references
 
-- [`../../schemas_src/_shared/langfuse_prompt_resolver.py`](../../schemas_src/_shared/langfuse_prompt_resolver.py) — the canonical mirror resolver
-- [`../../../cianchosaint/schemas_src/_shared/langfuse_prompt_resolver.py`](../../../cianchosaint/schemas_src/_shared/langfuse_prompt_resolver.py) — the cianchosaint upstream
-- [`../../schemas_src/ciandlithe/case_studies/reform_civil_suit_dossier.py`](../../schemas_src/ciandlithe/case_studies/reform_civil_suit_dossier.py) — the ciandlithe composite pilot Pydantic v2 Structured Output
-- [`../../schemas_src/ciandlithe/ireland/law/`](../../schemas_src/ciandlithe/ireland/law/) — the wholesale-copied ROI/law Pydantic v2 Structured Output files
+- `../../schemas_src/_shared/langfuse_prompt_resolver.py` — the canonical mirror resolver
+- `../../../cianchosaint/schemas_src/_shared/langfuse_prompt_resolver.py` — the cianchosaint upstream
+- `../../schemas_src/ciandlithe/case_studies/reform_civil_suit_dossier.py` — the ciandlithe composite pilot Pydantic v2 Structured Output
+- `../../schemas_src/ciandlithe/ireland/law/` — the wholesale-copied ROI/law Pydantic v2 Structured Output files

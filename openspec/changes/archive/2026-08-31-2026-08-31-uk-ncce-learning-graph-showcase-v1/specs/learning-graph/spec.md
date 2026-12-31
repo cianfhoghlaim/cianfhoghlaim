@@ -1,7 +1,7 @@
 # Spec Delta: learning-graph (Phase 2 — BAML extraction contract)
 
 This delta is applied by the OpenSpec change
-[`2026-08-31-uk-ncce-learning-graph-showcase-v1`](../proposal.md). It describes the
+2026-08-31-uk-ncce-learning-graph-showcase-v1 (`../proposal.md`). It describes the
 **ADDED** Requirements to the canonical `learning-graph` capability
 that this change introduces.
 

@@ -8,12 +8,12 @@ This directory consolidates approximately 40 research documents into a structure
 
 | # | Category | Focus | Documents |
 |---|----------|-------|-----------|
-| 01 | [Irish EdTech Platform](./01-irish-edtech-platform/) | Leaving Certificate tutoring system | 4 |
-| 02 | [Multimodal Document Intelligence](./02-multimodal-document-intelligence/) | OCR, VLM, document processing | 4 |
-| 03 | [AI-Native Data Pipelines](./03-ai-native-data-pipelines/) | Dagster, dlt, Pydantic v2 + HF Transformers, lakehouse | 5 |
-| 04 | [Web Automation & Archival](./04-web-automation-archival/) | Scraping, anti-bot, Irish archives | 4 |
-| 05 | [Knowledge Graph Infrastructure](./05-knowledge-graph-infrastructure/) | Graphiti, Cognee, visualization | 4 |
-| 06 | [Platform Engineering](./06-platform-engineering/) | Docker, Komodo, deployment | 4 |
+| 01 | Irish EdTech Platform (`./01-irish-edtech-platform/`) | Leaving Certificate tutoring system | 4 |
+| 02 | Multimodal Document Intelligence (`./02-multimodal-document-intelligence/`) | OCR, VLM, document processing | 4 |
+| 03 | AI-Native Data Pipelines (`./03-ai-native-data-pipelines/`) | Dagster, dlt, Pydantic v2 + HF Transformers, lakehouse | 5 |
+| 04 | Web Automation & Archival (`./04-web-automation-archival/`) | Scraping, anti-bot, Irish archives | 4 |
+| 05 | Knowledge Graph Infrastructure (`./05-knowledge-graph-infrastructure/`) | Graphiti, Cognee, visualization | 4 |
+| 06 | Platform Engineering (`./06-platform-engineering/`) | Docker, Komodo, deployment | 4 |
 
 ---
 

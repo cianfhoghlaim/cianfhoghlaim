@@ -5,7 +5,7 @@
 > **Status:** AUTHORED (NOT YET ACTIVATED).
 >
 > **Phase 12 of 12** in the
-> [`openspec/plans/2026-09-01-cianfhoghlaim-nua-v6-era-v1.md`](../../plans/2026-09-01-cianfhoghlaim-nua-v6-era-v1.md)
+> `openspec/plans/2026-09-01-cianfhoghlaim-nua-v6-era-v1.md`
 > 10-phase integration of `gemini_hackathon/` learnings back into
 > `cianfhoghlaim/`. Phase 12 is the inverse-direction leg: lift the
 > cianfhoghlaim-side v6 era learnings OUT to the 6 sister repos.

@@ -1,9 +1,9 @@
 # Spec Delta: cianchosaint-pipeline-graph
 
 This delta is applied by the openspec change
-[`cianchosaint-pipeline-graph-v1`](../proposal.md). It describes the
+cianchosaint-pipeline-graph-v1 (`../proposal.md`). It describes the
 ADDED Requirements to the canonical
-[`openspec/specs/cianchosaint-pipeline-graph/spec.md`](../../../../specs/cianchosaint-pipeline-graph/spec.md)
+`openspec/specs/cianchosaint-pipeline-graph/spec.md`
 that this change adds.
 
 ## ADDED Requirements

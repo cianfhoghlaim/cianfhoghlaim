@@ -4,7 +4,7 @@
 
 The system MUST route every new Americas pipeline through the canonical
 cross-region path contract declared by the
-[`cross-region-pipeline`](../../../specs/cross-region-pipeline/spec.md)
+cross-region-pipeline (`../../../specs/cross-region-pipeline/spec.md`)
 umbrella spec. Americas files live at
 `dlt/americas/<jurisdiction>/<domain>/<source>.py` with the canonical
 `source_id` + partition + DuckLake namespace contract.

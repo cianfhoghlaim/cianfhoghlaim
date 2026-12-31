@@ -159,16 +159,16 @@ BAML + Dagster cron template).
 
 ## Cross-references
 
-- [`cianfhoghlaim-university-deep-extraction` spec](../specs/cianfhoghlaim-university-deep-extraction/spec.md)
+- cianfhoghlaim-university-deep-extraction` spec (`../specs/cianfhoghlaim-university-deep-extraction/spec.md`)
   — the capability spec this change implements (8 requirements,
   per-university deep-extraction template)
-- [`ireland-primary-jc-dlt-baml` spec](../specs/ireland-primary-jc-dlt-baml/spec.md)
+- ireland-primary-jc-dlt-baml` spec (`../specs/ireland-primary-jc-dlt-baml/spec.md`)
   — the upstream K-12 (Primary + JC) capability
-- [`british-isles-education-pipeline` spec](../specs/british-isles-education-pipeline/spec.md)
+- british-isles-education-pipeline` spec (`../specs/british-isles-education-pipeline/spec.md`)
   — the Senior Cycle / LC flagship BIEP v1
-- [`cianfhoghlaim-baml-schemas` spec](../specs/cianfhoghlaim-baml-schemas/spec.md)
+- cianfhoghlaim-baml-schemas` spec (`../specs/cianfhoghlaim-baml-schemas/spec.md`)
   — the canonical BAML client setup (the `ExtractEn` client → `minimax-m3`)
-- [`cianfhoghlaim-pipeline` spec](../specs/cianfhoghlaim-pipeline/spec.md)
+- cianfhoghlaim-pipeline` spec (`../specs/cianfhoghlaim-pipeline/spec.md`)
   — the parent 5-stage capability
 - Commit `9e97ca0ca` — `feat(dlt): ship the BIEP v1 canonical DLT pattern`
   (the canonical DLT source pattern used here)

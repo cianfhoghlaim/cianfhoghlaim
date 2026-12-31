@@ -2,7 +2,7 @@
 
 > **Status:** Canonical architecture & offload blueprint (2026-12-20, Phase 5)  
 > **Scope:** Unified DuckLake source metadata registry (`lake.source_registry.*` + affiliated `*_ref` schemas), 4-way cross-plane bridge (`arm1-oci` DuckLake ↔ PlanetScale `PS-5` ↔ Web/Edge ↔ Google ADK/Colab), complete per-`sruth` pre-hydrated vs. hydration-driven inventory, and the prioritized MacBook M4 Max → 20 TB Google Drive offload manifest (`~209–226 GB` reclamation).  
-> **Companion files:** [`THREE_TIER_STORAGE_AND_COMPUTE_ARCHITECTURE.md`](./THREE_TIER_STORAGE_AND_COMPUTE_ARCHITECTURE.md), [`../sql/planetscale_handoff_ledger.sql`](../sql/planetscale_handoff_ledger.sql), [`../config/archive_storage.example.yaml`](../config/archive_storage.example.yaml), [`../../notebooks/colab/_colab_bootstrap.py`](../../notebooks/colab/_colab_bootstrap.py), [`../../dlt_sources/destinations/ducklake.py`](../../dlt_sources/destinations/ducklake.py).
+> **Companion files:** [`THREE_TIER_STORAGE_AND_COMPUTE_ARCHITECTURE.md`](./THREE_TIER_STORAGE_AND_COMPUTE_ARCHITECTURE.md), [`../sql/planetscale_handoff_ledger.sql`](../sql/planetscale_handoff_ledger.sql), [`../config/archive_storage.example.yaml`](../config/archive_storage.example.yaml), [`../../notebooks/colab/_colab_bootstrap.py`](../../notebooks/colab/_colab_bootstrap.py), [`../../dlt_sources/destinations/ducklake.py`](../../dlt_sources/common/destinations/ducklake.py).
 
 ---
 

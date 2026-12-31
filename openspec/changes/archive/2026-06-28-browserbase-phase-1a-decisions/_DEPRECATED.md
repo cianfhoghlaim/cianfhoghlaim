@@ -16,7 +16,7 @@ Per user directive (2026-08-21):
 
 ## Replacement
 
-See: [`2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1`](../2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1/proposal.md)
+See: 2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1 (`../2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1/proposal.md`)
 
 The browserbase **stack** is retained at `bonneagar/stacks/browser/`
 as an **opt-in fallback** per the user directive — but the **MCP
@@ -32,8 +32,8 @@ entry** is removed from `opencode.json` + `.mcp.json`.
 
 ## Cross-references
 
-- Replacement: [`2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1`](../2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1/proposal.md)
+- Replacement: 2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1 (`../2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1/proposal.md`)
 - Original proposal: `proposal.md` in this directory
 - Phase 1A research output (5 prompts × 180 credits = 900 credits on
   data-plane foundations): `openspec/research/2026-06-28-browserbase-credit-program/phase-1a/`
-- v7-flatten context: [`2026-07-17-v7-flatten-cianfhoghlaim-merge-bonneagar-rewrite-readme-license-v1`](../2026-07-17-v7-flatten-cianfhoghlaim-merge-bonneagar-rewrite-readme-license-v1/)
+- v7-flatten context: `2026-07-17-v7-flatten-cianfhoghlaim-merge-bonneagar-rewrite-readme-license-v1`

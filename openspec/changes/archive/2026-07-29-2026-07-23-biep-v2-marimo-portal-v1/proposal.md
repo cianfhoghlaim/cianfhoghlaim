@@ -140,17 +140,17 @@ Affected repos: cianfhoghlaim (single-repo change)
 
 ## Cross-references
 
-- [`british-isles-education-pipeline`](../../specs/british-isles-education-pipeline/spec.md) —
+- british-isles-education-pipeline (`../../specs/british-isles-education-pipeline/spec.md`) —
   the BIEP v1 flagship that this change extends with the v2 portal surface
-- [`ireland-primary-jc-dlt-baml`](../../specs/ireland-primary-jc-dlt-baml/spec.md) —
+- ireland-primary-jc-dlt-baml (`../../specs/ireland-primary-jc-dlt-baml/spec.md`) —
   the JC capability whose LanceDB tables this change queries
-- [`british-isles-education-pipeline` Change 2](../2026-07-21-biep-v2-england-aqa-ocr-baml-pipeline-v1/) —
+- british-isles-education-pipeline` Change 2 (`../2026-07-21-biep-v2-england-aqa-ocr-baml-pipeline-v1/`) —
   the England pipeline whose LanceDB tables this change queries
-- [`british-isles-education-pipeline` Change 3](../2026-07-22-biep-v2-ocr-vlm-pipeline-convergence-v1/) —
+- british-isles-education-pipeline` Change 3 (`../2026-07-22-biep-v2-ocr-vlm-pipeline-convergence-v1/`) —
   the OCR ensemble whose 4-path per-path DuckLake tables the audit notebook reads
-- [`cianfhoghlaim-marimo-dashboards`](../../specs/cianfhoghlaim-marimo-dashboards/spec.md) —
+- cianfhoghlaim-marimo-dashboards (`../../specs/cianfhoghlaim-marimo-dashboards/spec.md`) —
   the marimo dashboard capability that this change extends
-- [`agentic-frontend-frameworks`](../../specs/agentic-frontend-frameworks/spec.md) —
+- agentic-frontend-frameworks (`../../specs/agentic-frontend-frameworks/spec.md`) —
   the umbrella spec for TanStack Start + CopilotKit + Hono + oRPC
 - `.agents/skills/marimo/SKILL.md` — marimo notebook patterns
 - `.agents/skills/ibis/SKILL.md` — the ibis-first contract

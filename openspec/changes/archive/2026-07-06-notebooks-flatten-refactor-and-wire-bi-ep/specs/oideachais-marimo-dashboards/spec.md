@@ -245,13 +245,13 @@ full-pipeline dashboard (parameterised)` above).
 
 - [`openspec/specs/oideachais-marimo-dashboards/spec.md`](../../specs/oideachais-marimo-dashboards/spec.md)
   (the capability spec this delta modifies)
-- [`.agents/skills/marimo/SKILL.md`](../../../.agents/skills/marimo/SKILL.md)
+- `.agents/skills/marimo/SKILL.md`
   (the canonical marimo skill — covers `marimo edit`, `marimo run`,
   PEP 723 inline deps, and the `@app.cell(column=N)` multi-column pattern)
-- [`.agents/skills/motherduck/SKILL.md`](../../../.agents/skills/motherduck/SKILL.md)
+- `.agents/skills/motherduck/SKILL.md`
   (the MotherDuck `md:oideachais` connection contract)
-- [`.agents/skills/build-notebook/SKILL.md`](../../../.agents/skills/build-notebook/SKILL.md)
+- `.agents/skills/build-notebook/SKILL.md`
   (the analysis_plan → marimo notebook assembly workflow)
-- [`openspec/changes/2026-07-06-british-isles-education-pipeline-v1/`](../../2026-07-06-british-isles-education-pipeline-v1/)
+- `openspec/changes/2026-07-06-british-isles-education-pipeline-v1/`
   (the BIEP v1 contract — the 6 subjects + the lakehouse schema
   that the new notebooks consume)

@@ -5,12 +5,12 @@ description: Expert assistance for Fossorial Pangolin network infrastructure. Us
 
 # Pangolin - Network Infrastructure Platform
 
-**Version:** EE `1.28.3` (`bonneagar/stacks/pangolin/compose.yaml`) | **Last Updated:** 2026-12-20
+**Version:** EE `1.29.1` (SQLite family, `bonneagar/stacks/pangolin/compose.yaml`) | **Last Updated:** 2026-12-31
 **Upstream docs:** https://docs.pangolin.net (Mintlify-hosted)
-**Repo:** https://github.com/fosrl/pangolin  (note: `fosrl`, not `fossoriale`)
-**Gerbil:** `fosrl/gerbil:1.6.1` | **Traefik:** `traefik:v3.7.16`
-**Newt / Pangolin Site connector:** https://github.com/fosrl/newt (`1.22.2` on `arm1-oci`)
-**Badger plugin:** v1.4.1+ (Traefik plugin required for browser SSH)
+**Repo:** https://github.com/fosrl/pangolin (`fosrl/pangolin:ee-1.29.1` — NEVER switch to `ee-postgresql-<ver>`)
+**Gerbil:** `fosrl/gerbil:1.6.1` | **Traefik:** `traefik:v3.7.16` | **Badger:** `v1.7.0`
+**Newt / Pangolin Site connector:** https://github.com/fosrl/newt (`1.23.0` on `arm1-oci` & `bunchloch`)
+**Companion Auth Services:** `ghcr.io/pocket-id/pocket-id:v3.0.0` (`auth.cianfhoghlaim.ie`) + `ghcr.io/tinyauthapp/tinyauth:v5.2.0` (`tinyauth.cianfhoghlaim.ie`)
 
 ## Overview
 
@@ -537,6 +537,20 @@ for the whole cluster). See
 `.agents/skills/bunchloch/SKILL.md` for the full
 service map and `.agents/skills/convergence/SKILL.md`
 for the 6 docker-compose categories that run on these hosts.
+
+### Mandatory Pangolin + Pocket ID + TinyAuth Security Feature Checklist
+
+Whenever deploying or auditing any Bonneagar service (`GEMINI.md` §3A & `GOLD_STANDARD.md` §0), enforce all applicable controls:
+
+1. **Private Resources by Default (`pangolin.private-resources.*`)**: Internal UIs, databases, and admin surfaces stay off the public internet and traverse WireGuard (`Gerbil` + `Newt 1.23.0`) only.
+2. **Pangolin Resource Access Rules (EE `1.29.1+` traversal-hardened)**:
+   - `Block Access`: block `/metrics`, `/debug/*`, and unauthenticated admin subpaths at the edge.
+   - `Pass to Auth`: enforce Pocket ID `v3.0.0` OIDC SSO (`eolas@cianfhoghlaim.ie`, WebAuthn passkey only).
+   - `Bypass Auth`: scope narrowly to explicit machine webhook or `/health` paths only.
+3. **Handshake-Level Step-CA mTLS (`bonneagar/stacks/step-ca/`)**: On high-sensitivity endpoints, require client X.509 certificates signed by our internal Step-CA (`X-Forwarded-Tls-Client-Cert-Info`) before TLS/OIDC completes.
+4. **Forwarded Identity Headers & Badger Bouncer**: Propagate verified `Remote-User`, `Remote-Email`, `Remote-Name`, and `Remote-Role` headers downstream; keep `badger` enabled on Pangolin & public Traefik routers.
+5. **TinyAuth `v5.2.0` Per-App ForwardAuth (`bonneagar/stacks/_shared/compose.tinyauth-guard.yaml`)**: For apps lacking native OIDC, attach `tinyauth-browser` ForwardAuth with explicit `TINYAUTH_SERVER_TRUSTEDPROXIES` CIDRs, per-app `tinyauth.apps.<stack>.oauth.groups`, `path.allow` / `path.block` regexes, and Locket-injected `response.basicauth` when upstream expects HTTP Basic Auth.
+6. **Pangolin AI Gateway (`ai.cianfhoghlaim.ie`)**: Issue per-user/role Virtual API Keys and enable real-time PII, secret-leak regex, and token/budget guardrails for coding agents and LLM workloads.
 
 ### Related skills
 

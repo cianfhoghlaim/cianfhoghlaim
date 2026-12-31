@@ -1,6 +1,6 @@
 # Tasks — `ciandlithe` Initial Carve-out v1
 
-> **Companion plan**: [`openspec/plans/2026-08-24-dlt-deep-analysis-v2.md`](../../plans/2026-08-24-dlt-deep-analysis-v2.md) §Phase 3
+> **Companion plan**: `openspec/plans/2026-08-24-dlt-deep-analysis-v2.md` §Phase 3
 > **Parent change**: `2026-08-24-dlt-sources-to-multi-repo-scaffold-v1` (the multi-repo scaffold; this is its §21.1 hand-off)
 > **Mirror change**: `2026-09-25-ciandlithe-initial-carveout-mirror` (in `cianfhoghlaim/openspec/changes/`)
 

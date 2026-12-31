@@ -69,9 +69,9 @@ The system SHALL preserve the OSINT allowlist gate on every codelab exercise.
 
 ## Cross-references
 
-- [`../../../openspec/changes/cianchosaint-codelab-v1/codelab/politician-pipeline.md`](../../../openspec/changes/cianchosaint-codelab-v1/codelab/politician-pipeline.md) — the canonical walkthrough
-- [`../../../openspec/changes/cianchosaint-codelab-v1/notebooks/build.py`](../../../openspec/changes/cianchosaint-codelab-v1/notebooks/build.py) — the Colab-style notebook builder
-- [`../../../openspec/changes/cianchosaint-codelab-v1/scripts/walk.py`](../../../openspec/changes/cianchosaint-codelab-v1/scripts/walk.py) — the assertion runner
+- `../../../openspec/changes/cianchosaint-codelab-v1/codelab/politician-pipeline.md` — the canonical walkthrough
+- `../../../openspec/changes/cianchosaint-codelab-v1/notebooks/build.py` — the Colab-style notebook builder
+- `../../../openspec/changes/cianchosaint-codelab-v1/scripts/walk.py` — the assertion runner
 - cianfhoghlaim `loop-lab-table/codelab/loop-lab-table.md` — upstream reference
 - cianfhoghlaim `loop-lab-table/notebooks/build.py` — upstream reference
 - cianfhoghlaim `loop-lab-table/scripts/walk.py` — upstream reference

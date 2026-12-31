@@ -162,6 +162,6 @@ export async function deployPulumi(
 
 ## Related
 
-- [Dagger](./dagger) - CI/CD integration
+- Dagger (`./dagger`) - CI/CD integration
 - [Komodo](./komodo) - Container deployment
-- [Infrastructure Overview](./overview)
+- Infrastructure Overview (`./overview`)

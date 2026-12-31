@@ -1,6 +1,6 @@
 # CIANCHOSAINT Deployment Runbook
 
-> Per the [`openspec/changes/cianchosaint-deployment-runbook-v1/`](openspec/changes/cianchosaint-deployment-runbook-v1/specs/cianchosaint-deployment/spec.md) spec.
+> Per the [`openspec/changes/cianchosaint-deployment-runbook-v1/`](../../../openspec/changes/archive/2026-08-23-cianchosaint-deployment-runbook-v1/specs/cianchosaint-deployment/spec.md) spec.
 >
 > **Audience:** operators bringing up the cianchosaint platform from cold
 > on `arm1-oci` (production), `bunchloch` (MacBook M4 local-dev), or a
@@ -669,6 +669,6 @@ mise run cianchosaint:osint:health-check
 ---
 
 **End of runbook.** For the canonical umbrella spec, see
-[`openspec/specs/cianchosaint-deployment/spec.md`](openspec/specs/cianchosaint-deployment/spec.md).
+[`openspec/specs/cianchosaint-deployment/spec.md`](../../../openspec/specs/cianchosaint-deployment/spec.md).
 For the openspec change that introduced this runbook, see
-[`openspec/changes/cianchosaint-deployment-runbook-v1/`](openspec/changes/cianchosaint-deployment-runbook-v1/).
+[`openspec/changes/cianchosaint-deployment-runbook-v1/`](../../../openspec/changes/archive/2026-08-23-cianchosaint-deployment-runbook-v1/).

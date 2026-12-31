@@ -36,7 +36,7 @@
 > > `"version": "0.29.11"`, `"requires_dist": ["dagster==1.13.11", ...]`.
 
 > **Verbatim quote** (live docs, `docs.dagster.io/integrations/libraries/dlt`):
-> > "The [dagster-dlt](/integrations/libraries/dlt/dagster-dlt) library provides a `DltLoadCollectionComponent` which can be used to easily represent a collection of dlt sources and pipelines as assets in Dagster."
+> > "The `dagster-dlt` library provides a `DltLoadCollectionComponent` which can be used to easily represent a collection of dlt sources and pipelines as assets in Dagster."
 
 > **Verbatim quote** (live docs, `docs.dagster.io/guides/build/partitions-and-backfills/partitioning-assets`):
 > > "There are several ways to partition your data in Dagster: Time-based partitioning ... Static partitioning ... Two-dimensional partitioning ... Dynamic partitioning" — and the recommendation: "We recommend limiting the number of partitions for each asset to 100,000 or fewer. Assets with partition counts exceeding this limit will likely have slower load times in the UI."

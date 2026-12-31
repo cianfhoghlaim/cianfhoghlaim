@@ -55,11 +55,11 @@ openspec list --specs | grep tuatha-platform
 
 ## Skill pointers
 
-- [`centralized-registry`](../.agents/skills/centralized-registry/SKILL.md) —
+- centralized-registry (`../.agents/skills/centralized-registry/SKILL.md`) —
   the canonical model registry (for the legacy 5 Pent-Elemental
   models + the deprecated Babylon.js / SpacetimeDB / Crypteolas
   references that are archived)
-- [`british-isles-formative-assessment`](../.agents/skills/british-isles-formative-assessment/SKILL.md) —
+- british-isles-formative-assessment (`../.agents/skills/british-isles-formative-assessment/SKILL.md`) —
   the canonical 5 curriculum frameworks + the 4 feedback channels
   that superseded the legacy Anam Cara + Brown Ajah theming
 

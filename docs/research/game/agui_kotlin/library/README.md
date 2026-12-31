@@ -223,18 +223,18 @@ library/
 
 ## Documentation
 
-- 📚 [API Documentation](../../docs/) - Generated KDoc documentation
+- 📚 API Documentation (`../../docs/`) - Generated KDoc documentation
 - 💡 [Examples](../examples/) - Sample applications for all platforms
 - 🌐 [AG-UI Protocol Specification](https://github.com/ag-ui-protocol/ag-ui)
-- 🔧 [Development Guide](../CLAUDE.md) - Build commands and architecture
+- 🔧 Development Guide (`../CLAUDE.md`) - Build commands and architecture
 
 ## License
 
-MIT License - See [LICENSE](../../../../LICENSE) for details
+MIT License - See `LICENSE` for details
 
 ## Contributing
 
-Contributions are welcome! Please see [CONTRIBUTING.md](../../../../CONTRIBUTING.md) for guidelines.
+Contributions are welcome! Please see `CONTRIBUTING.md` for guidelines.
 
 ## Support
 

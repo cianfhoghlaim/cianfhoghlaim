@@ -4,7 +4,7 @@
 
 The system MUST route every new per-nation pipeline through the
 canonical cross-region path contract declared by the
-[`cross-region-pipeline`](../../../specs/cross-region-pipeline/spec.md)
+cross-region-pipeline (`../../../specs/cross-region-pipeline/spec.md`)
 umbrella spec. Per-nation files live at
 `dlt/european_nations/<iso3>/<domain>/<source>.py` with the
 canonical `source_id` + partition + DuckLake namespace contract.

@@ -1,0 +1,18 @@
+# Pangolin Private HTTPS resource blueprint for iOS & iPadOS Backup Inspector
+# Zero-egress MobileSync & IPSW catalog inspector backed by Locket/Infisical tmpfs secrets.
+private-resources:
+  ios-backup:
+    name: "iOS & iPadOS Backup Inspector"
+    mode: "http"
+    scheme: "http"
+    ssl: true
+    destination: "ios-backup"
+    destination-port: 8096
+    full-domain: "ios-backup.cianfhoghlaim.ie"
+    enabled: true
+    users:
+      - "${ADMIN_EMAIL:-admin@example.com}"
+    roles: []
+    machines: []
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}

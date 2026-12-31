@@ -1,7 +1,7 @@
 # Spec Delta: orchestration-equivalency-graph (Phase 2 — Dagster cross-walk assets)
 
 This delta is applied by the OpenSpec change
-[`2026-08-31-learning-graph-equivalency-graph-v1`](../proposal.md). It describes the
+2026-08-31-learning-graph-equivalency-graph-v1 (`../proposal.md`). It describes the
 **ADDED** Requirements to the canonical `orchestration-equivalency-graph` capability
 that this change introduces.
 

@@ -1,8 +1,8 @@
 # Change: `2026-08-24-cianchosaint-init-v1` — cianchosaint sister-repo init
 
-> **Parent change**: [`2026-08-24-dlt-sources-to-multi-repo-scaffold-v1`](../../../2026-08-24-dlt-sources-to-multi-repo-scaffold-v1/proposal.md) (§14 of the parent tasks)
+> **Parent change**: 2026-08-24-dlt-sources-to-multi-repo-scaffold-v1 (`../../../2026-08-24-dlt-sources-to-multi-repo-scaffold-v1/proposal.md`) (§14 of the parent tasks)
 > **Companion plan**: [`openspec/plans/2026-08-24-dlt-deep-analysis-v2.md`](../../../../openspec/plans/2026-08-24-dlt-deep-analysis-v2.md) §Phase 2.2
-> **Precedent**: [`tuatha/`](../../../../tuatha/) (per the `2026-08-25-tuatha-british-isles-mmo-consolidation-v1` change)
+> **Precedent**: `tuatha/` (per the `2026-08-25-tuatha-british-isles-mmo-consolidation-v1` change)
 > **Sister repo**: this repo only (cianchosaint). Cross-repo reference: cianfhoghlaim + ciandlithe.
 > **NOT YET PUSHED** to `github.com/cianmacandeisigh/cianchosaint.git` (that's a separate human step).
 
@@ -117,7 +117,7 @@ Per the `2026-08-25-tuatha-british-isles-mmo-consolidation-v1` change:
 ## References
 
 - [`openspec/plans/2026-08-24-dlt-deep-analysis-v2.md`](../../../../openspec/plans/2026-08-24-dlt-deep-analysis-v2.md) — the v2 plan §Phase 2.2
-- [`openspec/changes/2026-08-24-dlt-sources-to-multi-repo-scaffold-v1/proposal.md`](../../../2026-08-24-dlt-sources-to-multi-repo-scaffold-v1/proposal.md) — the parent change §14
-- [`tuatha/CONSOLIDATION_PLAN.md`](../../../../tuatha/CONSOLIDATION_PLAN.md) — the tuatha precedent
-- [`openspec/changes/2026-08-25-tuatha-british-isles-mmo-consolidation-v1/`](../../../2026-08-25-tuatha-british-isles-mmo-consolidation-v1/) — the precedent openspec change
+- `openspec/changes/2026-08-24-dlt-sources-to-multi-repo-scaffold-v1/proposal.md` — the parent change §14
+- `tuatha/CONSOLIDATION_PLAN.md` — the tuatha precedent
+- `openspec/changes/2026-08-25-tuatha-british-isles-mmo-consolidation-v1/` — the precedent openspec change
 - [`openspec/specs/knowledge-sync-loop/spec.md`](../../../../openspec/specs/knowledge-sync-loop/spec.md) — the 6-layer sync loop that all 6 cascade contracts extend

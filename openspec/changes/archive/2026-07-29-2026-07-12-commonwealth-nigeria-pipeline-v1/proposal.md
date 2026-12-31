@@ -15,7 +15,7 @@ When that spec is added, this work can be re-scoped under the British Isles / Am
 ## Why
 
 The
-[`2026-07-11-commonwealth-pipeline-v1`](../2026-07-11-commonwealth-pipeline-v1/)
+`2026-07-11-commonwealth-pipeline-v1`
 change ships 5 pilot Commonwealth nations (AUS / CAN / NZL / IND /
 ZAF). The user explicitly asked to **add Nigeria** to the
 Commonwealth pipeline ("add nigeria").
@@ -126,13 +126,13 @@ Affected repos: cianfhoghlaim (single-repo change)
 
 ## Cross-references
 
-- [`cross-region-pipeline`](../../specs/cross-region-pipeline/spec.md) —
+- cross-region-pipeline (`../../specs/cross-region-pipeline/spec.md`) —
   the umbrella contract
-- [`commonwealth-pipeline`](../commonwealth-pipeline/spec.md) —
+- commonwealth-pipeline (`../commonwealth-pipeline/spec.md`) —
   the parent pipeline
-- [`british-isles-education-pipeline`](../british-isles-education-pipeline/spec.md) —
+- british-isles-education-pipeline (`../british-isles-education-pipeline/spec.md`) —
   the per-jurisdiction partition pattern reference
-- [`oideachais-pipeline`](../oideachais-pipeline/spec.md) —
+- oideachais-pipeline (`../oideachais-pipeline/spec.md`) —
   the parent pipeline
 - `docs/agents/british_isles_endpoint_health_audit.md` —
   the Phase 1 endpoint snapshot

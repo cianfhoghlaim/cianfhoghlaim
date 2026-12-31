@@ -290,21 +290,21 @@ git push
 ## 15. ⏳ v5.1 — Replace §7 "2060 geostrategic horizon" with a new §7 that better outlines the tuatha-mmo platform
 
 **Context.** The user requested that the content of the existing §7 "The 2060 geostrategic horizon — the 30-year runway, the macro-envelope, and the bifurcated royal philanthropy" (README lines 1919-2029, ~110 lines) be removed and replaced with content that better outlines the 13 tuatha-mmo reference files in
-[`.agents/skills_backup/tuatha-mmo/references/`](.agents/skills_backup/tuatha-mmo/references/):
+`.agents/skills_backup/tuatha-mmo/references/`:
 
-- [`tuatha-pipelines.md`](.agents/skills_backup/tuatha-mmo/references/tuatha-pipelines.md) — data ingestion pipeline (NCCA + SQA + WJEC + Dúchas + GeoJSON → DLT → DuckDB + LanceDB + FalkorDB → Dagster)
-- [`tuatha-tanstack-frontend.md`](.agents/skills_backup/tuatha-mmo/references/tuatha-tanstack-frontend.md) — TanStack Start frontend (routes, SIWE wallet auth, X402 paywall, TuathCopilot, A2UIComponents, Zustand stores, Tailwind)
-- [`tuatha-performance-tuning.md`](.agents/skills_backup/tuatha-mmo/references/tuatha-performance-tuning.md) — performance optimization (BGE-M3 batching, HNSW index management, DuckDB single-threading, async concurrency, Babylon.js WebGPU + LOD + instancing, Prometheus metrics)
-- [`tuath-api-reference.md`](.agents/skills_backup/tuatha-mmo/references/tuath-api-reference.md) — API reference (Authentication + Agent streaming + Curriculum + Mythology + Hybrid Search + Geospatial + Game State + Payments)
-- [`tuatha-deployment-guide.md`](.agents/skills_backup/tuatha-mmo/references/tuatha-deployment-guide.md) — production deployment (Cloudflare Workers + Python API :8000 + Rust API :8080 + SpacetimeDB + DuckDB + LanceDB + FalkorDB + Dagster + Traefik)
-- [`tuath-agent-architecture.md`](.agents/skills_backup/tuatha-mmo/references/tuath-agent-architecture.md) — multi-agent system (Google ADK + Root Agent orchestrator + 4 specialist sub-agents + 5 tools + AgUI protocol)
-- [`TUATH_MMO.md`](.agents/skills_backup/tuatha-mmo/references/TUATH_MMO.md) — architecture overview (FastAPI + Axum + Babylon.js + Crypteolas + x402)
-- [`spacetimedb-tuatha-guide.md`](.agents/skills_backup/tuatha-mmo/references/spacetimedb-tuatha-guide.md) — SpacetimeDB real-time multiplayer (tables + reducers + subscriptions + identity-based auth)
-- [`rust-fullstack-gaming.md`](.agents/skills_backup/tuatha-mmo/references/rust-fullstack-gaming.md) — Rust full-stack (SpacetimeDB Wasm + Godot 4 GDExtension + Cargo workspaces + `just` task runner + godot_tokio async bridge)
-- [`hades-bitcraft-pipeline.md`](.agents/skills_backup/tuatha-mmo/references/hades-bitcraft-pipeline.md) — Hades pre-rendered visual pipeline + BitCraft SpacetimeDB backend synthesis
-- [`british-isles-game-dev-pipeline.md`](.agents/skills_backup/tuatha-mmo/references/british-isles-game-dev-pipeline.md) — 2.5D geospatial synthesis (Ordnance Survey + Tailte Éireann + Met Office + Met Éireann + SpacetimeDB State Mirroring + glTF + OpenUSD)
-- [`agentic-education-platform.md`](.agents/skills_backup/tuatha-mmo/references/agentic-education-platform.md) — CopilotKit + AgUI + MCP + x402 + dual-token system (Pinginn + Screpall) + UMA Optimistic Oracle
-- [`anam-meteorological-particles.md`](.agents/skills_backup/tuatha-mmo/references/anam-meteorological-particles.md) — "Dust of Krypton" mapped to Irish "Anam Cara" + Sídhe Gaoithe + bicubic GRIB2 interpolation + SpacetimeDB chunked wind-field blobs + Fast Third-Order Texture Filtering (16→4 taps)
+- `tuatha-pipelines.md` — data ingestion pipeline (NCCA + SQA + WJEC + Dúchas + GeoJSON → DLT → DuckDB + LanceDB + FalkorDB → Dagster)
+- `tuatha-tanstack-frontend.md` — TanStack Start frontend (routes, SIWE wallet auth, X402 paywall, TuathCopilot, A2UIComponents, Zustand stores, Tailwind)
+- `tuatha-performance-tuning.md` — performance optimization (BGE-M3 batching, HNSW index management, DuckDB single-threading, async concurrency, Babylon.js WebGPU + LOD + instancing, Prometheus metrics)
+- `tuath-api-reference.md` — API reference (Authentication + Agent streaming + Curriculum + Mythology + Hybrid Search + Geospatial + Game State + Payments)
+- `tuatha-deployment-guide.md` — production deployment (Cloudflare Workers + Python API :8000 + Rust API :8080 + SpacetimeDB + DuckDB + LanceDB + FalkorDB + Dagster + Traefik)
+- `tuath-agent-architecture.md` — multi-agent system (Google ADK + Root Agent orchestrator + 4 specialist sub-agents + 5 tools + AgUI protocol)
+- `TUATH_MMO.md` — architecture overview (FastAPI + Axum + Babylon.js + Crypteolas + x402)
+- `spacetimedb-tuatha-guide.md` — SpacetimeDB real-time multiplayer (tables + reducers + subscriptions + identity-based auth)
+- `rust-fullstack-gaming.md` — Rust full-stack (SpacetimeDB Wasm + Godot 4 GDExtension + Cargo workspaces + `just` task runner + godot_tokio async bridge)
+- `hades-bitcraft-pipeline.md` — Hades pre-rendered visual pipeline + BitCraft SpacetimeDB backend synthesis
+- `british-isles-game-dev-pipeline.md` — 2.5D geospatial synthesis (Ordnance Survey + Tailte Éireann + Met Office + Met Éireann + SpacetimeDB State Mirroring + glTF + OpenUSD)
+- `agentic-education-platform.md` — CopilotKit + AgUI + MCP + x402 + dual-token system (Pinginn + Screpall) + UMA Optimistic Oracle
+- `anam-meteorological-particles.md` — "Dust of Krypton" mapped to Irish "Anam Cara" + Sídhe Gaoithe + bicubic GRIB2 interpolation + SpacetimeDB chunked wind-field blobs + Fast Third-Order Texture Filtering (16→4 taps)
 
 The new §7 is structured as 13 thematic sub-sections (A-M) that map each tuatha-mmo reference file to its role in the cultural-stewardship operational form. The section ends with a closing paragraph that ties the §20 British Isles plan to the Tuath platform: "The §20 is the vision; the Tuath platform is the implementation."
 

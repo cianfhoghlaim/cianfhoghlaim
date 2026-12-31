@@ -4,7 +4,7 @@
 > log (2026-06-12) — Komodo FerretDB swap, 76-stack
 > destination migration, schema correction, frontend CSS
 > fix, etc. — lives at
-> [`infrastructure/archive/HEALTH_REPORT-2026-06-12.md`](../archive/HEALTH_REPORT-2026-06-12.md).
+> `infrastructure/archive/HEALTH_REPORT-2026-06-12.md`.
 >
 > **Last refreshed:** 2026-07-08 (Session 12 — pick-6 bunchloch
 > stack bootstrap; 19 foundational stacks inventoried; 58
@@ -551,7 +551,7 @@ docker compose \
 ## Session 4 — 2026-06-15 (static audit + deferred deploy plan)
 
 This session's output is the openspec change
-[`audit-infrastructure-2026-06-15`](../../../openspec/changes/archive/2026-06-15-audit-infrastructure-2026-06-15/).
+[`audit-infrastructure-2026-06-15`](../../openspec/changes/archive/2026-06-15-audit-infrastructure-2026-06-15/).
 The change produces:
 
 - 4 live-state audit scripts under `infrastructure/audit/scripts/`
@@ -640,12 +640,12 @@ to a follow-up change that consumes the runbooks.
 
 ## Cross-references
 
-- Historical 3-session log: [`../archive/HEALTH_REPORT-2026-06-12.md`](../archive/HEALTH_REPORT-2026-06-12.md)
+- Historical 3-session log: `../archive/HEALTH_REPORT-2026-06-12.md`
 - Live audit scripts: [`../audit/scripts/`](../audit/scripts/)
 - Deployment playbook: [`../DEPLOYMENT-STRATEGY.md`](../DEPLOYMENT-STRATEGY.md)
-- 6-file standard: [`../GOLD_STANDARD.md`](../GOLD_STANDARD.md)
+- 6-file standard: [`../GOLD_STANDARD.md`](GOLD_STANDARD.md)
 - 9 runbooks: [`../deploy-runbooks/`](../deploy-runbooks/)
-- 4 quadrant READMEs: [`../../oideachais/README.md`](../../oideachais/README.md), [`../../tuatha/README.md`](../../tuatha/README.md), [`../../croilar/README.md`](../../croilar/README.md), [`../../meaisinfhoghlaim/README.md`](../../meaisinfhoghlaim/README.md)
+- 4 quadrant READMEs: ``../../oideachais/README.md`` (consolidated), [`../../tuatha/README.md`](../../sruth/tuatha/README.md), ``../../croilar/README.md`` (consolidated), [`../../meaisinfhoghlaim/README.md`](../../meaisinfhoghlaim/README.md)
 
 ## How to refresh this report
 

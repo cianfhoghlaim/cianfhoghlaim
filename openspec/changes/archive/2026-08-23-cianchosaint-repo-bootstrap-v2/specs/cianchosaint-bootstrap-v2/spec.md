@@ -1,9 +1,9 @@
 # Spec Delta: cianchosaint-bootstrap-v2
 
 This delta is applied by the openspec change
-[`cianchosaint-repo-bootstrap-v2`](../proposal.md). It describes the
+cianchosaint-repo-bootstrap-v2 (`../proposal.md`). It describes the
 ADDED Requirements to the canonical
-[`openspec/specs/cianchosaint-bootstrap-v2/spec.md`](../../../../specs/cianchosaint-bootstrap-v2/spec.md)
+`openspec/specs/cianchosaint-bootstrap-v2/spec.md`
 that this change adds.
 
 ## ADDED Requirements

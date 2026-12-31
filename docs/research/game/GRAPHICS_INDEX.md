@@ -10,10 +10,10 @@ This index catalogs all graphics, game development, rendering, and visual effect
 
 | File | Lines | Topics |
 |------|-------|--------|
-| [WGPU_GUIDE.md](docs/WGPU_GUIDE.md) | 700+ | WebGPU rendering, terrain/water shaders, particle systems, render pipelines |
-| [GODOT_RUST_GUIDE.md](docs/GODOT_RUST_GUIDE.md) | 760+ | gdext integration, GodotClass macros, signals, zones, SpacetimeDB network |
-| [SPACETIMEDB_GUIDE.md](docs/SPACETIMEDB_GUIDE.md) | 710+ | Multiplayer backend, reducers, subscriptions, position sync, zone management |
-| [CROSS_PLATFORM_GUIDE.md](docs/CROSS_PLATFORM_GUIDE.md) | 780+ | Kotlin Multiplatform, Swift, React Native + Godot, platform bridging |
+| [WGPU_GUIDE.md](WGPU_GUIDE.md) | 700+ | WebGPU rendering, terrain/water shaders, particle systems, render pipelines |
+| [GODOT_RUST_GUIDE.md](GODOT_RUST_GUIDE.md) | 760+ | gdext integration, GodotClass macros, signals, zones, SpacetimeDB network |
+| [SPACETIMEDB_GUIDE.md](SPACETIMEDB_GUIDE.md) | 710+ | Multiplayer backend, reducers, subscriptions, position sync, zone management |
+| [CROSS_PLATFORM_GUIDE.md](CROSS_PLATFORM_GUIDE.md) | 780+ | Kotlin Multiplatform, Swift, React Native + Godot, platform bridging |
 
 ---
 
@@ -40,7 +40,7 @@ This index catalogs all graphics, game development, rendering, and visual effect
 |------|-------------|
 | [Irish Handwriting App Development.md](Irish%20Handwriting%20App%20Development.md) | Strategy for Irish language handwriting recognition application |
 | [iOS App Development Ecosystem Strategy.md](iOS%20App%20Development%20Ecosystem%20Strategy.md) | Apple platform development strategy |
-| [Kotlin Multiplatform vs. React Native comparison.md](Kotlin%20Multiplatform%20vs.%20React%20Native%20comparison.md) | Cross-platform framework evaluation |
+| [Kotlin Multiplatform vs. React Native comparison.md](Kotlin%20Multiplatform%20vs.%20React%20Native_%20A%20cross-platform%20comparison%20_%20Kotlin%20Multiplatform.md) | Cross-platform framework evaluation |
 | [Web3 Classroom Response System Design.md](Web3%20Classroom%20Response%20System%20Design.md) | Interactive education with crypto payments |
 
 ---
@@ -231,16 +231,16 @@ learn_vocabulary(), review_vocabulary()
 ## Quick Links
 
 ### Guides
-- [WGPU Guide](docs/WGPU_GUIDE.md) - WebGPU rendering
-- [Godot Rust Guide](docs/GODOT_RUST_GUIDE.md) - GDExtension development
-- [SpacetimeDB Guide](docs/SPACETIMEDB_GUIDE.md) - Multiplayer backend
-- [Cross-Platform Guide](docs/CROSS_PLATFORM_GUIDE.md) - Multi-platform development
+- [WGPU Guide](WGPU_GUIDE.md) - WebGPU rendering
+- [Godot Rust Guide](GODOT_RUST_GUIDE.md) - GDExtension development
+- [SpacetimeDB Guide](SPACETIMEDB_GUIDE.md) - Multiplayer backend
+- [Cross-Platform Guide](CROSS_PLATFORM_GUIDE.md) - Multi-platform development
 
 ### Research
 - [Anam Particle System](Game%20Particle%20Effects%20Research(2).md) - Weather-driven particles
 - [Geospatial Workflow](Geospatial%20Workflow%20%26%20Particle%20Effects(1).md) - Cloud-native OLAP
 
 ### Code
-- [Celtic Shaders](../../crates/wgpu/celtic-shaders/) - WGSL shader library
-- [Godot Client](../../game/godot-client/) - Desktop game
-- [Web Client](../../sruth/tuath/game/client/) - Babylon.js browser client
+- [Celtic Shaders](../../../sruth/tuatha/rust_crates/wgpu/celtic-shaders/) - WGSL shader library
+- `game/godot-client/` - Desktop game
+- `sruth/tuatha/game/client/` - Babylon.js browser client

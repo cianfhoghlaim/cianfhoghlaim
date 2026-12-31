@@ -102,7 +102,7 @@ Affected repos: cianfhoghlaim (single-repo change)
 
 ## Cross-references
 
-- [`british-isles-education-pipeline`](../../specs/british-isles-education-pipeline/spec.md) —
+- british-isles-education-pipeline (`../../specs/british-isles-education-pipeline/spec.md`) —
   the BIEP v1/v2 LC spec; extended by Phase 2 (Ireland) + Phase 3 (England)
 - `openspec/changes/2026-07-28-biep-v3-ireland-full-coverage-v1/` — Phase 2
 - `openspec/changes/2026-07-30-biep-v3-sct-wls-ni-v1/` — Phase 4, the

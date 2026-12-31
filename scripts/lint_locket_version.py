@@ -29,34 +29,32 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 STACKS_DIR = REPO_ROOT / "bonneagar" / "stacks"
 
-# Match `image: [ghcr.io/]bpbradley/locket:infisical[:version][@digest]`.
-# The shim image and any other locket variant are exempt.
+# Match `image: [ghcr.io/]bpbradley/locket[:<provider>][-v<ver>][@digest]` across all 5 upstream variants.
 LOCKET_IMAGE_RE = re.compile(
-    r"image:\s*['\"]?(?:ghcr\.io/)?bpbradley/locket:infisical(?:-[^\s'\"@]*)?(?:@[\w:.]+)?['\"]?"
+    r"image:\s*['\"]?(?:ghcr\.io/)?bpbradley/locket:(?:infisical|openbao|vault|bitwarden|1password|v\d)(?:[^\s'\"@]*)?(?:@[\w:.]+)?['\"]?"
 )
 
 
 SHIM_IMAGE_RE = re.compile(
-    r"cianfhoghlaim/locket-shim:infisical-(\d+\.\d+\.\d+)"
+    r"cianfhoghlaim/locket-shim:(?:infisical|multi)-(\d+\.\d+\.\d+)"
 )
 MIN_SHIM_VERSION = (0, 2, 2)
 
 
 def parse_version_from_tag(tag: str) -> str | None:
-    """Extract the version string from a locket image tag.
+    """Extract the version string from an upstream bpbradley/locket image tag.
 
     Examples:
-        'ghcr.io/bpbradley/locket:infisical'          -> 'latest' (unknown)
+        'ghcr.io/bpbradley/locket:infisical'          -> None (unpinned)
         'bpbradley/locket:infisical-v0.17.3'          -> 'v0.17.3'
         'ghcr.io/bpbradley/locket:infisical-v0.18.0'  -> 'v0.18.0'
+        'ghcr.io/bpbradley/locket:openbao-v0.18.0'    -> 'v0.18.0'
+        'ghcr.io/bpbradley/locket:v0.18.0'            -> 'v0.18.0'
     """
-    # Strip any registry prefix + repo name, then strip the leading dash.
-    # What's left is the version suffix.
-    suffix = re.sub(r"^(?:ghcr\.io/)?bpbradley/locket:infisical", "", tag)
-    suffix = suffix.lstrip("-v")
-    if not suffix:
+    m = re.search(r"v?(\d+\.\d+\.\d+)", tag)
+    if not m:
         return None
-    return "v" + suffix
+    return "v" + m.group(1)
 
 
 def is_shim(image_ref: str) -> bool:

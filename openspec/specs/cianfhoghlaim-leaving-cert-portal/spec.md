@@ -1002,7 +1002,7 @@ The rollout for the central portal entry SHALL be gated by the
 
 ## See also
 
-- [cianfhoghlaim-educational-mmo](../cianfhoghlaim-educational-mmo/spec.md) — the 8 NCCA ADK specialists
-- [retro-game-asset-pipeline](../retro-game-asset-pipeline/spec.md) — the 2D + 3D asset generator
-- [ncca-leaving-cert-root-pdfs](../ncca-leaving-cert-root-pdfs/spec.md) — the 5 NCCA root-level PDFs
+- cianfhoghlaim-educational-mmo (`../cianfhoghlaim-educational-mmo/spec.md`) — the 8 NCCA ADK specialists
+- retro-game-asset-pipeline (`../retro-game-asset-pipeline/spec.md`) — the 2D + 3D asset generator
+- ncca-leaving-cert-root-pdfs (`../ncca-leaving-cert-root-pdfs/spec.md`) — the 5 NCCA root-level PDFs
 - [agentic-frontend-frameworks](../agentic-frontend-frameworks/spec.md) — the 5th canonical surface (R5 + R6 + R7)

@@ -5,7 +5,7 @@
 > ERC20-shaped soulbound credential.
 
 Per Layer 6 (P8) of
-[`2026-08-26-tuatha-multimodel-2d-graphics-and-earn-pipeline-v1`](../openspec/changes/2026-08-26-tuatha-multimodel-2d-graphics-and-earn-pipeline-v1/proposal.md).
+`2026-08-26-tuatha-multimodel-2d-graphics-and-earn-pipeline-v1`.
 
 ## The four-step revocation flow
 

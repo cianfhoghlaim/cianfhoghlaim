@@ -233,32 +233,20 @@ source .env
 | Shell profile sourcing | Always available | Security risk, slow startup |
 | Manual .env | Simple | Manual updates, insecure |
 
-## Provider parity: Infisical, 1Password, or plain .env
+## Multi-Provider Locket Parity (`v0.4.0`): Infisical, OpenBao/Vault, Bitwarden SM, 1Password Connect & Service Accounts
 
-Infisical is the default here, but it is not load-bearing. **Every stack reads
-the same variable names regardless of where the values come from**, so the
-provider is a swappable implementation detail. Anyone reproducing this
-infrastructure can pick whichever they already run.
+Self-hosted **Infisical** (`dev-baile`) is our canonical primary authority, while our Locket runtime (`bonneagar/locket-shim/cianfhoghlaim-locket-shim.py` `v0.4.0`, `bonneagar/stacks/locket/app.py`, and upstream Rust `ghcr.io/bpbradley/locket >= v0.18.0`) natively supports **all 5 upstream Locket providers** via per-URI scheme routing and `LOCKET_FAILOVER_PROVIDERS` failover:
 
-| | **Infisical** (default) | **1Password** | **Plain `.env`** |
-|---|---|---|---|
-| Container injection | Locket sidecar resolves `secrets.env` into a tmpfs volume | `op run --env-file` wrapping the entrypoint, or `op inject` at deploy | `env_file:` directly |
-| Shell/dev injection | mise hook → `.env` (see above) | `op signin` + `op inject -i .env.tpl -o .env` | `.env` on disk |
-| Auth | Machine identity (client id + secret) | Service account token (`OP_SERVICE_ACCOUNT_TOKEN`) | none |
-| Template syntax | `{{ infisical "/path" "KEY" }}` | `op://vault/item/field` | literal values |
-| Rotation | Central, immediate | Central, immediate | Manual, per host |
-| Audit trail | Yes | Yes | No |
-| Works offline | No | No | Yes |
-| Extra infrastructure | Infisical server | None (SaaS) | None |
-| Good for | Self-hosted, multi-host | Teams already on 1Password | Evaluation, single host, bootstrap |
+| Capability | **1. Infisical (Primary)** | **2. OpenBao / Vault** | **3. Bitwarden SM** | **4. 1Password Connect** | **5. 1Password Service Acct** |
+|:--|:--|:--|:--|:--|:--|
+| **URI Scheme** | `infisical://dev-baile/<dir>/<key>` | `openbao://secret/<dir>#<key>` or `vault://...` | `bws://<project_or_id>/<key>` | `op://<vault>/<item>/<field>` | `op://<vault>/<item>/<field>` |
+| **Container Injection** | Locket `0400` RAM `tmpfs` | Locket `0400` RAM `tmpfs` | Locket `0400` RAM `tmpfs` | Locket `0400` RAM `tmpfs` | Locket `0400` RAM `tmpfs` |
+| **Auth Mount (`/run/secrets/`)** | `infisical_secret` + `INFISICAL_CLIENT_ID` | `openbao_token` or AppRole `openbao_secret_id` / PocketID JWT | `bws_access_token` | `op_connect_token` + `OP_CONNECT_HOST` | `op_service_account_token` |
+| **Self-Hosted Stack** | `bonneagar/stacks/infisical/` | `bonneagar/stacks/openbao/` | External SM / bridge | Self-hosted Connect API | SaaS headless token |
+| **Best Use Case** | All Cianfhoghlaim & BIEP stacks | Sovereign KMS, Transit signing & DR failover | Partner org machine secrets | Shared 1Password org vaults | CI / headless edge bootstrap |
 
 The contract is the variable names. A stack's `secrets.env` template and its
-`.env.example` list exactly what it needs; satisfying that list is all any
-provider has to do. To switch providers you replace the hydration mechanism,
-not the stacks.
-
-`check_op_token.ts` is the minimal 1Password readiness probe (verifies
-`OP_SERVICE_ACCOUNT_TOKEN` is present before a deploy attempts injection).
+`.env.example` list what variables it needs; Locket resolves mixed or single-provider schemes into `/run/secrets/locket/secrets.env` (`0400` `tmpfs`) and can fail over automatically via `LOCKET_FAILOVER_PROVIDERS=infisical,openbao`.
 
 ### Do not put bootstrap credentials behind a secrets manager
 

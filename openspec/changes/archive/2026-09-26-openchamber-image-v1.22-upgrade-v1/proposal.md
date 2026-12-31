@@ -85,5 +85,5 @@ This change ships **Stage 2b.3** — the image-only OpenChamber bump. Stage 4 (t
 ## Cross-references
 
 - [`openspec/changes/2026-09-26-package-version-drift-audit-v1/proposal.md`](../2026-09-26-package-version-drift-audit-v1/proposal.md) — the saga foundation
-- [`bonnegar/stacks/PACKAGE-VERSIONS.md`](../../../../bonneagar/stacks/PACKAGE-VERSIONS.md) — the canonical version table
+- `bonnegar/stacks/PACKAGE-VERSIONS.md` — the canonical version table
 - [OpenChamber v1.22 release blog](https://openchamber.dev/changelog/) — the v1.22 features detail

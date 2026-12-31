@@ -81,11 +81,11 @@ The system SHALL provide an `ag_ui_registration_event(agent_name, metadata)` hel
 
 ## Cross-references
 
-- [`../../agents/cianchosaint/_base.py`](../../agents/cianchosaint/_base.py) — the canonical base class
-- [`../../agents/cianchosaint/_factory.py`](../../agents/cianchosaint/_factory.py) — the canonical factory
-- [`../../tests/agents/integrations/test_agent_registry_runtime.py`](../../tests/agents/integrations/test_agent_registry_runtime.py) — the smoke test
-- [`../../openspec/changes/cianchosaint-agent-factory/spec.md`](../../openspec/changes/cianchosaint-agent-factory/spec.md) — the umbrella spec
-- [`../../openspec/changes/cianchosaint-langfuse-prompt-management/spec.md`](../../openspec/changes/cianchosaint-langfuse-prompt-management/spec.md) — the Langfuse prompt resolver integration
+- `../../agents/cianchosaint/_base.py` — the canonical base class
+- `../../agents/cianchosaint/_factory.py` — the canonical factory
+- `../../tests/agents/integrations/test_agent_registry_runtime.py` — the smoke test
+- `../../openspec/changes/cianchosaint-agent-factory/spec.md` — the umbrella spec
+- `../../openspec/changes/cianchosaint-langfuse-prompt-management/spec.md` — the Langfuse prompt resolver integration
 - cianfhoghlaim `agents/integrations/agent_registry_runtime.py` — upstream reference
 - cianfhoghlaim `agents/integrations/agent_ui_bridge.py` — upstream reference
 - cianfhoghlaim `agents/integrations/baml_function_tool.py` — upstream reference

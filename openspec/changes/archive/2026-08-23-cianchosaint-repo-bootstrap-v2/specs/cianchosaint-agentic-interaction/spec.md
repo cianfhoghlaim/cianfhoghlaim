@@ -1,9 +1,9 @@
 # Spec Delta: cianchosaint-agentic-interaction
 
 This delta is applied by the openspec change
-[`cianchosaint-repo-bootstrap-v2`](../proposal.md). It describes the
+cianchosaint-repo-bootstrap-v2 (`../proposal.md`). It describes the
 ADDED Requirements to the canonical
-[`openspec/specs/cianchosaint-agentic-interaction/spec.md`](../../../../specs/cianchosaint-agentic-interaction/spec.md)
+`openspec/specs/cianchosaint-agentic-interaction/spec.md`
 that this change adds.
 
 ## ADDED Requirements

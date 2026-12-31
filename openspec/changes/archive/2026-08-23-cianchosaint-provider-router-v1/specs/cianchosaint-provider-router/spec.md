@@ -1,9 +1,9 @@
 # Spec Delta: cianchosaint-provider-router
 
 This delta is applied by the openspec change
-[`cianchosaint-provider-router-v1`](../proposal.md). It describes the
+cianchosaint-provider-router-v1 (`../proposal.md`). It describes the
 ADDED Requirements to the canonical
-[`openspec/specs/cianchosaint-provider-router/spec.md`](../../../../specs/cianchosaint-provider-router/spec.md)
+`openspec/specs/cianchosaint-provider-router/spec.md`
 that this change adds.
 
 ## ADDED Requirements
@@ -13,7 +13,7 @@ that this change adds.
 The system SHALL provide a `ModelProviderRouter` Python class at
 `baml_src/_shared/provider_router.py` that routes every LLM call
 through the 4-tier chain declared in
-[`baml_src/clients.baml`](../../../baml_src/clients.baml):
+`baml_src/clients.baml`:
 
 1. **Tier 1 (PRIMARY)** — Unsloth Studio (`minimax-m3`)
 2. **Tier 2** — LiteLLM Proxy (`minimax-m3`)

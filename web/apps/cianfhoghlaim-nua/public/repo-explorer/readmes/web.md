@@ -1,64 +1,63 @@
-# `web/` — Unified Agentic Frontend & Hono API Gateway (Dec 2026)
+# `web/` — Unified 14-Library TanStack Start 1.0, Self-Hosted Convex & Hono/oRPC Workspace
 
-The Cianfhoghlaim web monorepo — one unified TanStack Start 1.0+ application (`web/apps/cianfhoghlaim-nua/`), seven shared workspace packages (`web/packages/*`), and one canonical Hono API gateway (`web/hono-api/`).
+> **Single TypeScript/Bun web monorepo (`bun` + `turbo`) combining one unified `React 19` + `TanStack Start 1.0` frontend ([`apps/cianfhoghlaim-nua/`](apps/cianfhoghlaim-nua/README.md)), one `Hono 4.13` + `oRPC` + `BetterAuth ^1.7.30` gateway ([`hono-api/`](hono-api/README.md)), Self-Hosted `Convex` real-time state, and seven shared `@cianfhoghlaim/*` packages.**
 
-## Architecture
+| Structured Mastery UX Inspiration (`Khan Academy`) | Gamified Vernacular Streak UX (`Duolingo`) | Engineering & Cohort Analytics UX (`PostHog`) |
+| :---: | :---: | :---: |
+| ![Khan Academy Curriculum UX Reference](../docs/assets/ui-inspiration/khanacademy-homepage.png) | ![Duolingo Vernacular Practice UX Reference](../docs/assets/ui-inspiration/duolingo-homepage.png) | ![PostHog Product Analytics UX Reference](../docs/assets/ui-inspiration/posthog-homepage.png) |
 
-### App ([`web/apps/cianfhoghlaim-nua/`](apps/cianfhoghlaim-nua/README.md), port `3087`)
+---
 
-| Audience / Surface | Routes | Highlights |
+## 1. Why the Web Software Stack & Pipeline Combination Works
+
+| Stack Layer | Key Third-Party Packages Combined | Compounding Architectural Benefit |
 |:--|:--|:--|
-| **Student** (`(student)`) | `/`, `/lc/$subject/study-plan` | NI (CCEA) & ROI (NCCA/SEC) curriculum explorer, 12-week study plans, past papers |
-| **Educator** (`(educator)`) | `/educator`, `/educators` | Cross-border NI (CCEA) ↔ ROI (NCCA/SEC) equivalency graph |
-| **Researcher** (`(researcher)`) | `/researcher`, `/researchers`, `/ciandlithe`, `/cianchosaint` | DuckLake & LanceDB hybrid search, BLIG v1 Legal OSINT (`/ciandlithe`), Cianchosaint clearance-scoped OSINT (`/cianchosaint`) |
-| **Media & Tagging** | `/media` | Interactive photo/document tagging studio with zero-egress Local Gemma 4 (`:8888`) HITL proposals |
-| **Author** (`(author)`) | `/author` | Docling-Serve / PyMuPDF4LLM extraction review & Gradio studio fleet |
-| **MMO** (`(mmo)`) | `/mmo` | Túatha 2.5D Formative Assessment MMO portal (`sruth/tuatha`) |
-| **Admin** (`(admin)`) | `/admin` | Bonneagar v5 stack inventory, Paseo `:6767`, `MODEL_REGISTRY` status |
+| **Frontend Framework & State** | **`React 19`** + **`Vite 7`** + **`Tailwind CSS v4`** + **14-Library `TanStack` Ecosystem** (`Start 1.0`, `Router`, `Query`, `DB`, `AI`, `Table`, `Virtual`, `Form`, `Store`, `Pacer`, `Hotkeys`, `Ranger`, `Devtools`, `Intent`) | Replaces 15 fragmented vertical micro-frontends with **one** code-split router (`:3087`) that shares design tokens, virtualized syllabus tables (`Table` + `Virtual`), local-first reactive caches (`Query` + `DB`), and `< 75 KiB` **`Cloudflare Workers`** edge builds (`demo.cianfhoghlaim.ie`). |
+| **Realtime Backend & Typed RPC** | **Self-Hosted `Convex`** (`convex-backend :3210` on `arm1-oci`) + **`Hono 4.13`** (`:4010`) + **`oRPC 1.17`** (`@orpc/server`, `@orpc/openapi`, `@orpc/zod`) + **`Zod v4`** | `oRPC` turns every `Zod v4` contract generated from Python `schemas_src/` into simultaneous type-safe React RPC hooks, OpenAPI 3.1 docs (`/api/openapi.json`), and MCP agent tools (`/api/mcp/tools`), while self-hosted `Convex` streams reactive study plans, certificates, and Jupyter notebook outputs over WebSockets. |
+| **Layer-1 Auth & Identity Bridge** | **`BetterAuth ^1.7.30`** + **`@better-auth/passkey`** + **`viem`** + **`Drizzle ORM`** (`postgres`) + **`Pocket ID v3.0.0`** | Enforces WebAuthn `passkey()`, TOTP `twoFactor()`, fail-closed ERC-4361 `siwe()` (`viem.verifyMessage`), `haveIBeenPwned()` breached-password blocking, custom per-route `rateLimit`, `oneTimeToken()`, and PKCE `S256` federation to `Pocket ID` & Apple Sign-In — sharing JWKS directly with `Convex` (`convex/auth.config.ts`). |
+| **Generative Agent UI & QA** | **`CopilotKit v2`** + **`AG-UI 1.0`** (`@ag-ui/core`, `@ag-ui/encoder`) + **`@cianfhoghlaim/a2ui`** + **`@huggingface/transformers 4.4` (WebGPU)** + **`Antithesis Bombadil`** | Agents stream typed `AG-UI` SSE events into bounded `A2UI` components (`<JupyterWorkbench />`, `<OralStudyPlayer />`,curriculum graphs) rather than raw HTML, while **Bombadil** autonomously explores the Chromium DOM against Linear Temporal Logic (LTL) invariants (`0` uncaught errors / `0` dead routes). |
 
-### Canonical Hono API Gateway (`web/hono-api/`, port `4010`)
+---
 
-Single backend gateway for BetterAuth (`^1.7`), oRPC OpenAPI + MCP tool schemas, Deployment Control Panel, BIEP v1/v2/v3 + NI/ROI secondary endpoints, `/api/planner/*`, `/api/copilotkit/*`, and `/api/agui/*`.
+## 2. End-to-End Request, Auth & Realtime Streaming Flow
 
-### Shared Packages (`web/packages/*`)
+```mermaid
+flowchart LR
+    UI["TanStack Start 1.0 (:3087)\ncianfhoghlaim-nua + @cianfhoghlaim/a2ui"] -->|"/api/auth/* (Passkey / 2FA / SIWE / OIDC)"| BA["BetterAuth ^1.7.30\n(web/hono-api/src/auth.ts)"]
+    BA <-->|"PKCE S256 Federation"| PID["Pocket ID v3.0.0\nauth.cianfhoghlaim.ie"]
+    UI -->|"/api/orpc/* · /api/agui/* · /api/copilotkit/*"| HONO["Hono 4.13 + oRPC 1.17 (:4010)\nDuckLake / LanceDB / ADK Bridge"]
+    UI <-->|"WebSocket Reactive Queries\n(Dual-OIDC JWT Verified)"| CVX["Self-Hosted Convex (:3210)\nnotebooks.ts · studyPlans · certs"]
+```
 
-| Package | Workspace Name | Purpose |
+---
+
+## 3. Workspace Packages (`web/packages/*`)
+
+| Package | Path | Responsibility |
 |:--|:--|:--|
-| `packages/a2ui/` | `@cianfhoghlaim/a2ui` | Canonical A2UI v1.0 catalog & British Isles stage/curriculum components |
-| `packages/api-client/` | `@cianfhoghlaim/api-client` | Typed fetch/TanStack Query clients + AG-UI (`@ag-ui/client`) streaming helpers |
-| `packages/auth/` | `@cianfhoghlaim/auth` | BetterAuth `^1.7` client & OIDC / passkey / org session helpers |
-| `packages/contracts/` | `@cianfhoghlaim/contracts` | Contract-first Zod v4 schemas & TypeScript domain types |
-| `packages/db/` | `@cianfhoghlaim/db` | Canonical Convex schema & database helpers (`convex` `^1.40.0`) |
-| `packages/ui-kit/` | `@cianfhoghlaim/ui-kit` | Consolidated UI primitives, analytics, i18n (`@cianfhoghlaim/i18n`), config, hooks |
-| `packages/x402/` | `@cianfhoghlaim/x402` | x402 payment-challenge middleware (`x402Paywall`) & SIWE message helpers (no current runtime imports in `web/`) |
+| `@cianfhoghlaim/a2ui` | `packages/a2ui/` | Bounded A2UI generative component catalog (`<JupyterWorkbench />`, `<OralStudyPlayer />`, 8-nation curriculum cards) |
+| `@cianfhoghlaim/api-client` | `packages/api-client/` | Typed `oRPC` / `TanStack Query` clients + `AG-UI 1.0` SSE stream decoders |
+| `@cianfhoghlaim/auth` | `packages/auth/` | Full-feature `BetterAuth ^1.7.30` React client (`passkeyClient`, `twoFactorClient`, `siweClient`, `organizationClient`, `multiSessionClient`, `jwtClient`, `oneTimeTokenClient`, `lastLoginMethodClient`) |
+| `@cianfhoghlaim/contracts` | `packages/contracts/` | `Zod v4` & TypeScript domain contracts emitted from Python [`schemas_src/`](../schemas_src/README.md) |
+| `@cianfhoghlaim/db` | `packages/db/` | Shared `Convex` (`^1.40.0`) schema & query/mutation helpers |
+| `@cianfhoghlaim/ui-kit` | `packages/ui-kit/` | Atlantic-to-Gold design tokens, accessible primitives, and `@cianfhoghlaim/i18n` (`en`/`ga`/Celtic locales) |
+| `@cianfhoghlaim/x402` | `packages/x402/` | HTTP `402` `x402Paywall` challenge middleware & ERC-4361 SIWE message helpers for `crypteolas` |
 
-## Quick start
+---
+
+## 4. Development & Verification
 
 ```bash
-# From repo root (or /web/)
-bun install                                      # Install workspace dependencies
-bun run dev:web                                  # Start @cianfhoghlaim/cianfhoghlaim-nua (:3087)
-bun run dev:api                                  # Start @cianfhoghlaim/hono-api (:4010)
-bun --filter @cianfhoghlaim/cianfhoghlaim-nua run typecheck
-bun --filter @cianfhoghlaim/cianfhoghlaim-nua run lint
-bunx turbo run build --filter='@cianfhoghlaim/*'
+# Install workspace dependencies & run full-stack dev (:3087 UI + :4010 Hono API)
+mise run web:dev
 
-# Property-based UI verification (Antithesis Bombadil) & Cloudflare dry-run
+# Typecheck, lint, and build across workspace packages
+cd web && bunx turbo run build --filter='@cianfhoghlaim/*'
+cd web/packages/auth && bun run typecheck
+
+# Property-based LTL Chromium fuzzing (Antithesis Bombadil) & Cloudflare Workers dry-run
 mise run web:verify:bombadil
-mise run web:verify:pangolin
 mise run web:verify:cloudflare-dry-run
 ```
 
-## Guardrails
-
-- **Never** hardcode model strings in frontend code — resolve via `/api/control-panel/models` and `MODEL_REGISTRY`.
-- **Never** bypass `web/hono-api/` for CopilotKit, AG-UI, auth, or curriculum lakehouse requests.
-- **Never** create legacy per-app `apps/api/` or nested `packages/` trees inside `web/apps/`; use `web/hono-api/` and `web/packages/*`.
-
-## Adjacent specs & skills
-
-- [`web/AGENTS.md`](AGENTS.md)
-- [`openspec/specs/agentic-frontend-frameworks/spec.md`](../openspec/specs/agentic-frontend-frameworks/spec.md)
-- [`openspec/changes/epic-04-web-tanstack-start-1-agui-1-unification/proposal.md`](../openspec/changes/epic-04-web-tanstack-start-1-agui-1-unification/proposal.md)
-- [`openspec/specs/deployment-control-panel/spec.md`](../openspec/specs/deployment-control-panel/spec.md)
-- [`.agents/skills/cianfhoghlaim-nua-v6-era/SKILL.md`](../.agents/skills/cianfhoghlaim-nua-v6-era/SKILL.md)
+**Sub-READMEs:** [`apps/cianfhoghlaim-nua/README.md`](apps/cianfhoghlaim-nua/README.md) · [`hono-api/README.md`](hono-api/README.md) · [`../docs/TANSTACK-AND-WEB-ARCHITECTURE.md`](../docs/TANSTACK-AND-WEB-ARCHITECTURE.md)

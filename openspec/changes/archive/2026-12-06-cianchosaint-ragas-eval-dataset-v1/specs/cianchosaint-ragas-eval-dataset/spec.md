@@ -100,9 +100,9 @@ The system SHALL provide `metrics.py` at `tests/evals/politician/metrics.py` wit
 
 ## Cross-references
 
-- [`../../../tests/evals/politician/world.py`](../../../tests/evals/politician/world.py) — the deterministic world
-- [`../../../tests/evals/politician/metrics.py`](../../../tests/evals/politician/metrics.py) — the MetricEvaluatorRegistry helpers
-- [`../../../tests/evals/politician/walk.py`](../../../tests/evals/politician/walk.py) — runs every assertion
+- `../../../tests/evals/politician/world.py` — the deterministic world
+- `../../../tests/evals/politician/metrics.py` — the MetricEvaluatorRegistry helpers
+- `../../../tests/evals/politician/walk.py` — runs every assertion
 - cianfhoghlaim `loop-lab-table/03_optimize` — upstream reference
 - cianfhoghlaim `loop-lab-table/04_reward_hacking` — the reward-hacking study pattern
 - cianfhoghlaim `loop-lab-table/06_refuel` — the production-deployment pattern

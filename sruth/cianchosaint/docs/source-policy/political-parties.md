@@ -1,9 +1,9 @@
 # Political Parties — Per-Source Policy
 
 > Per the
-> [`openspec/changes/cianchosaint-source-policy-v1/`](../../openspec/changes/cianchosaint-source-policy-v1/specs/cianchosaint-source-policy/spec.md)
+> [`openspec/changes/cianchosaint-source-policy-v1/`](../../../../openspec/changes/archive/2026-08-23-cianchosaint-source-policy-v1/specs/cianchosaint-source-policy/spec.md)
 > spec. Covers the 24 political party DLT sources that ship under the
-> [`cianchosaint-political-party-pipeline`](../../openspec/specs/cianchosaint-political-party-pipeline/spec.md)
+> [`cianchosaint-political-party-pipeline`](../../../../openspec/specs/cianchosaint-political-party-pipeline/spec.md)
 > spec.
 
 ## Overview
@@ -16,7 +16,7 @@ function defined in `schemas_src/cianchosaint/processing/party.py`.
 
 The political party pipeline is the canonical input layer for the
 `reform-uk-pilot-workflow` (per the
-[`cianchosaint-reform-uk-pilot-workflow`](../../openspec/specs/cianchosaint-reform-uk-pilot-workflow/spec.md)
+[`cianchosaint-reform-uk-pilot-workflow`](../../../../openspec/specs/cianchosaint-reform-uk-pilot-workflow/spec.md)
 spec).
 
 ## Sources
@@ -523,15 +523,15 @@ spec).
 ## Cross-references
 
 - The political party pipeline spec:
-  [`openspec/specs/cianchosaint-political-party-pipeline/spec.md`](../../openspec/specs/cianchosaint-political-party-pipeline/spec.md)
+  [`openspec/specs/cianchosaint-political-party-pipeline/spec.md`](../../../../openspec/specs/cianchosaint-political-party-pipeline/spec.md)
 - The CocoIndex v1 App:
   [`cocoindex_flows/cianchosaint/source_policy_aggregator.py`](../../cocoindex_flows/cianchosaint/source_policy_aggregator.py)
 - The shared Pydantic v2 + HF Transformers extraction function:
-  [`schemas_src/cianchosaint/processing/party.py`](../../schemas_src/cianchosaint/processing/party.py)
+  `schemas_src/cianchosaint/processing/party.py`
 - The political parties cohort registry:
   [`dlt_sources/cianchosaint/political_parties/_registry.py`](../../dlt_sources/cianchosaint/political_parties/_registry.py)
 - The Reform UK pilot workflow spec:
-  [`openspec/specs/cianchosaint-reform-uk-pilot-workflow/spec.md`](../../openspec/specs/cianchosaint-reform-uk-pilot-workflow/spec.md)
+  [`openspec/specs/cianchosaint-reform-uk-pilot-workflow/spec.md`](../../../../openspec/specs/cianchosaint-reform-uk-pilot-workflow/spec.md)
 - The source-catalogue entry:
   [`docs/source-catalogue/09-political-parties.md`](../source-catalogue/09-political-parties.md)
 - The OSINT allowlist entries:

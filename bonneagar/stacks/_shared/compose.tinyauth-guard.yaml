@@ -1,16 +1,26 @@
 # =============================================================================
-# Reusable TinyAuth v5.2.0 ForwardAuth Guard Overlay
+# Reusable TinyAuth v5.2.0 Zero-Trust ForwardAuth & Per-App ACL Guard Overlay
 # =============================================================================
 # Usage:
 #   docker compose -f compose.yaml -f ../_shared/compose.tinyauth-guard.yaml up -d
-# Adds standard ForwardAuth labels/metadata so Pangolin/Traefik enforces
-# Pocket ID v3 passkey login via TinyAuth (:10000) and forwards Remote-User /
-# Remote-Email / Remote-Groups headers to the upstream web UI.
+#
+# Enforces TinyAuth v5.2.0's full security feature set behind Pangolin/Traefik:
+#   1. OIDC-certified passkey SSO via Pocket ID v3 (`https://auth.cianfhoghlaim.ie`)
+#   2. Per-app Pocket ID group enforcement (`TINYAUTH_ALLOWED_GROUPS`, default `admin`)
+#   3. Per-app email/domain whitelist (`TINYAUTH_OAUTH_WHITELIST`)
+#   4. Per-app path regex policies (`path.allow` for `/health` probes, `path.block`
+#      for `/metrics` & `/debug` scrape endpoints)
+#   5. Verified identity header propagation (`Remote-User`, `Remote-Email`,
+#      `Remote-Name`, `Remote-Groups`, `X-Forwarded-User`)
 # =============================================================================
 
 x-tinyauth-labels: &tinyauth-labels
   traefik.enable: "true"
   traefik.http.middlewares.tinyauth-browser.forwardauth.address: "http://tinyauth:10000/api/auth/traefik"
   traefik.http.middlewares.tinyauth-browser.forwardauth.trustForwardHeader: "true"
-  traefik.http.middlewares.tinyauth-browser.forwardauth.authResponseHeaders: "Remote-User,Remote-Email,Remote-Groups,X-Forwarded-User"
-  cianfhoghlaim.auth.mode: "tinyauth-pocketid"
+  traefik.http.middlewares.tinyauth-browser.forwardauth.authResponseHeaders: "Remote-User,Remote-Email,Remote-Name,Remote-Groups,X-Forwarded-User"
+  tinyauth.apps.default.oauth.groups: "${TINYAUTH_ALLOWED_GROUPS:-admin}"
+  tinyauth.apps.default.oauth.whitelist: "${TINYAUTH_OAUTH_WHITELIST:-}"
+  tinyauth.apps.default.path.allow: "^/(health|ready|healthz|api/health)$"
+  tinyauth.apps.default.path.block: "^/(metrics|debug/pprof)"
+  cianfhoghlaim.auth.mode: "tinyauth-pocketid-v5.2"

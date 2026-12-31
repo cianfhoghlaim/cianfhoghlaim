@@ -184,15 +184,15 @@ on the 3 agent surfaces:
 - [`infrastructure-stacks`](../infrastructure-stacks/spec.md) —
   the umbrella spec; 3-tier host convergence model;
   Image Pinning Policy; Locket Sidecar Contract
-- [`agent-observability`](../agent-observability/spec.md) —
+- agent-observability (`../agent-observability/spec.md`) —
   the LLM Observability Tri-Split (langfuse + mlflow +
   logfire) that the 3 agent surfaces feed into
-- [`agent-memory-systems`](../agent-memory-systems/spec.md) —
+- agent-memory-systems (`../agent-memory-systems/spec.md`) —
   the cognee + graphiti + falkordb + lancedb memory
   backends that the 3 agent surfaces can read from
 - [`agentic-frontend-frameworks`](../agentic-frontend-frameworks/spec.md) —
   the web/UI framework that openchamber fits into
-- [`openspec/changes/2026-06-30-agent-platform-cluster-hermes-cocoindex/`](../../changes/2026-06-30-agent-platform-cluster-hermes-cocoindex/proposal.md) —
+- openspec/changes/2026-06-30-agent-platform-cluster-hermes-cocoindex/ (`../../changes/2026-06-30-agent-platform-cluster-hermes-cocoindex/proposal.md`) —
   the original proposal that motivated this spec
   (LiteLLM chokepoint + Hermes as 3rd vertex + CocoIndex
   agent discovery v1 Apps)

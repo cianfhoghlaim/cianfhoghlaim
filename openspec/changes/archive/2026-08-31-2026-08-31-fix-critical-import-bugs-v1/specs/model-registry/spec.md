@@ -1,7 +1,7 @@
 # Spec Delta: model-registry (Phase 0 critical-fix)
 
 This delta is applied by the OpenSpec change
-[`2026-08-31-fix-critical-import-bugs-v1`](../proposal.md). It describes
+2026-08-31-fix-critical-import-bugs-v1 (`../proposal.md`). It describes
 the **ADDED** Requirements to the canonical `model-registry` capability
 that this change introduces.
 

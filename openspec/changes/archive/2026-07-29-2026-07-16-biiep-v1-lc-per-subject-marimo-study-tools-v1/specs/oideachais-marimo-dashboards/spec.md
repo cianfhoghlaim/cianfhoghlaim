@@ -119,27 +119,27 @@ The 5 study-tool cells in each Phase-3 notebook are:
 
 ## Cross-references
 
-- [`openspec/specs/cianfhoghlaim-marimo-dashboards/spec.md`](../../specs/cianfhoghlaim-marimo-dashboards/spec.md)
+- `openspec/specs/cianfhoghlaim-marimo-dashboards/spec.md`
   (the capability spec this delta modifies — the 11 prior
   requirements ship the 10 Phase-1 + 10 Phase-2 dashboards from
   commits `44cabc151` and `c536f7f79`)
-- [`openspec/changes/2026-07-14-cianfhoghlaim-marimo-dashboards-v1/`](../../2026-07-14-cianfhoghlaim-marimo-dashboards-v1/)
+- `openspec/changes/2026-07-14-cianfhoghlaim-marimo-dashboards-v1/`
   (the Phase-1 change that shipped the 10 prior dashboards)
-- [`openspec/changes/2026-07-15-cianfhoghlaim-marimo-dashboards-extension-v1/`](../../2026-07-15-cianfhoghlaim-marimo-dashboards-extension-v1/)
+- `openspec/changes/2026-07-15-cianfhoghlaim-marimo-dashboards-extension-v1/`
   (the Phase-2 change that shipped the 10 follow-up dashboards)
-- [`.agents/skills/marimo/SKILL.md`](../../../.agents/skills/marimo/SKILL.md)
+- `.agents/skills/marimo/SKILL.md`
   (the canonical marimo skill — PEP 723 inline deps,
   `@app.cell(column=N)`)
-- [`.agents/skills/motherduck/SKILL.md`](../../../.agents/skills/motherduck/SKILL.md)
+- `.agents/skills/motherduck/SKILL.md`
   (the MotherDuck `md:oideachais` connection contract)
-- [`.agents/skills/baml/SKILL.md`](../../../.agents/skills/baml/SKILL.md)
+- `.agents/skills/baml/SKILL.md`
   (the BAML extraction framework — covers `qpack_<subject>.baml`
   schema + `@function` patterns)
-- [`openspec/specs/cianfhoghlaim-pipeline/spec.md`](../../specs/cianfhoghlaim-pipeline/spec.md)
+- `openspec/specs/cianfhoghlaim-pipeline/spec.md`
   (the BIEP v1 flagship spec — defines the 6 BIEP v1 LC subjects,
   the 3 levels, the 2 working languages, and the 9-year window)
-- [`openspec/specs/british-isles-education-pipeline/spec.md`](../../specs/british-isles-education-pipeline/spec.md)
+- `openspec/specs/british-isles-education-pipeline/spec.md`
   (the upstream BIEP v1 spec)
-- [`openspec/specs/cianfhoghlaim-baml-schemas/spec.md`](../../specs/cianfhoghlaim-baml-schemas/spec.md)
+- `openspec/specs/cianfhoghlaim-baml-schemas/spec.md`
   (the per-subject `qpack_<subject>.baml` schemas consumed by each
   study tool)

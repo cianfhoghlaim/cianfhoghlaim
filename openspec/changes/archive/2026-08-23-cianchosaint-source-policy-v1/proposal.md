@@ -4,9 +4,9 @@
 
 The cianchosaint platform ingests public OSINT data from ~100 British
 Isles public-sector bodies (per the
-[`cianchosaint-per-constituency-dlt-sources`](../../specs/cianchosaint-per-constituency-dlt-sources/spec.md)
-+ [`cianchosaint-political-party-pipeline`](../../specs/cianchosaint-political-party-pipeline/spec.md)
-+ [`cianchosaint-intelligence-agency-pipeline`](../../specs/cianchosaint-intelligence-agency-pipeline/spec.md)
+cianchosaint-per-constituency-dlt-sources (`../../specs/cianchosaint-per-constituency-dlt-sources/spec.md`)
++ cianchosaint-political-party-pipeline (`../../specs/cianchosaint-political-party-pipeline/spec.md`)
++ cianchosaint-intelligence-agency-pipeline (`../../specs/cianchosaint-intelligence-agency-pipeline/spec.md`)
 specs). Each source has a unique policy context: jurisdiction (one
 of 8 British Isles sub-nations), category (intelligence / military /
 policing / emergency_service / agency / political_party), body (the

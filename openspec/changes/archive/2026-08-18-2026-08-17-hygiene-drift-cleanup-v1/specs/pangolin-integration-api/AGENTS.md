@@ -9,7 +9,7 @@ Load this AGENTS.md when you need to:
 - Diagnose `*.cianfhoghlaim.ie` cert errors (certResolver, HTTP-01 vs DNS-01)
 - Add a Pangolin `siteResources` row via the integration API
 
-For platform-wide context, load [`../../../AGENTS.md`](../../../AGENTS.md).
+For platform-wide context, load `../../../AGENTS.md`.
 
 ## Quick start
 
@@ -31,8 +31,8 @@ bun run scripts/wire-pocketid-resource-idp.sh --all  # bind PocketID to all Pang
 ## Adjacent specs
 
 - [`../infrastructure-stacks`](../infrastructure-stacks/spec.md) — the 94 Docker Compose stacks umbrella
-- [`../bonneagar-iac-merge`](../bonneagar-iac-merge/spec.md) — the unified TypeScript IaC at `bonneagar/iac/`
-- [`../agent-platform-cluster`](../agent-platform-cluster/spec.md) — the 8-stack cluster that uses Pangolin for SSO
+- ../bonneagar-iac-merge (`../bonneagar-iac-merge/spec.md`) — the unified TypeScript IaC at `bonneagar/iac/`
+- ../agent-platform-cluster (`../agent-platform-cluster/spec.md`) — the 8-stack cluster that uses Pangolin for SSO
 
 ## DO NOT
 
@@ -44,7 +44,7 @@ bun run scripts/wire-pocketid-resource-idp.sh --all  # bind PocketID to all Pang
 
 | Skill | When to load |
 |:--|:--|
-| [`infrastructure-stacks`](../../../.agents/skills/infrastructure-stacks/SKILL.md) | The 6-file GOLD_STANDARD pattern + stack-doctor CI gate |
-| [`pangolin`](../../../.agents/skills/pangolin/SKILL.md) | Fossorial Pangolin reverse-proxy operations |
-| [`komodo-gitops`](../../../.agents/skills/komodo-gitops/SKILL.md) | The 4 resource-syncs + 8-phase bootstrap state machine |
-| [`secrets-management`](../../../.agents/skills/secrets-management/SKILL.md) | Infisical + Locket + mise three-way secrets contract |
+| infrastructure-stacks (`../../../.agents/skills/infrastructure-stacks/SKILL.md`) | The 6-file GOLD_STANDARD pattern + stack-doctor CI gate |
+| pangolin (`../../../.agents/skills/pangolin/SKILL.md`) | Fossorial Pangolin reverse-proxy operations |
+| komodo-gitops (`../../../.agents/skills/komodo-gitops/SKILL.md`) | The 4 resource-syncs + 8-phase bootstrap state machine |
+| secrets-management (`../../../.agents/skills/secrets-management/SKILL.md`) | Infisical + Locket + mise three-way secrets contract |

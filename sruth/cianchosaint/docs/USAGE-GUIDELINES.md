@@ -41,7 +41,7 @@ Per the [LICENSE.md](../LICENSE.md) Additional Use Grant:
 
 ## 2. The 4-tier provider chain — when each tier is used
 
-Per the [cianchosaint-bootstrap-v2 spec](../openspec/specs/cianchosaint-bootstrap-v2/spec.md), every LLM call routes through this priority chain:
+Per the [cianchosaint-bootstrap-v2 spec](../../../openspec/specs/cianchosaint-bootstrap-v2/spec.md), every LLM call routes through this priority chain:
 
 ```
 Tier 1 (PRIMARY)  Unsloth Studio        (local API at unsloth-serve:8889/api/v1)

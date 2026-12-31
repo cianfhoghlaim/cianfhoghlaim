@@ -133,13 +133,13 @@ The system MUST provide:
 
 - [`cross-region-pipeline`](../cross-region-pipeline/spec.md) —
   the umbrella contract
-- [`european-union-official-language-pipeline`](../european-union-official-language-pipeline/spec.md) —
+- european-union-official-language-pipeline (`../european-union-official-language-pipeline/spec.md`) —
   the institutional counterpart
-- [`british-isles-education-pipeline`](../british-isles-education-pipeline/spec.md) —
+- british-isles-education-pipeline (`../british-isles-education-pipeline/spec.md`) —
   the seed instance of the per-nation pattern
-- [`cianfhoghlaim-pipeline`](../cianfhoghlaim-pipeline/spec.md) —
+- cianfhoghlaim-pipeline (`../cianfhoghlaim-pipeline/spec.md`) —
   the parent pipeline
-- [`cianfhoghlaim-baml-schemas`](../cianfhoghlaim-baml-schemas/spec.md) —
+- cianfhoghlaim-baml-schemas (`../cianfhoghlaim-baml-schemas/spec.md`) —
   the BAML cluster taxonomy
 - `.agents/skills/dlt/SKILL.md` — DLT conventions
 - `.agents/skills/baml/SKILL.md` — BAML schema patterns
@@ -281,13 +281,13 @@ The system MUST provide:
 
 - [`cross-region-pipeline`](../cross-region-pipeline/spec.md) —
   the umbrella contract
-- [`european-union-official-language-pipeline`](../european-union-official-language-pipeline/spec.md) —
+- european-union-official-language-pipeline (`../european-union-official-language-pipeline/spec.md`) —
   the institutional counterpart
-- [`british-isles-education-pipeline`](../british-isles-education-pipeline/spec.md) —
+- british-isles-education-pipeline (`../british-isles-education-pipeline/spec.md`) —
   the seed instance of the per-nation pattern
-- [`cianfhoghlaim-pipeline`](../cianfhoghlaim-pipeline/spec.md) —
+- cianfhoghlaim-pipeline (`../cianfhoghlaim-pipeline/spec.md`) —
   the parent pipeline
-- [`cianfhoghlaim-baml-schemas`](../cianfhoghlaim-baml-schemas/spec.md) —
+- cianfhoghlaim-baml-schemas (`../cianfhoghlaim-baml-schemas/spec.md`) —
   the BAML cluster taxonomy
 - `.agents/skills/dlt/SKILL.md` — DLT conventions
 - `.agents/skills/baml/SKILL.md` — BAML schema patterns

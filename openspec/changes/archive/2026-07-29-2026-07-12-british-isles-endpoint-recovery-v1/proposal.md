@@ -28,7 +28,7 @@ with plain HTTP + browser User-Agent:
 | `isle_of_man.py` | `https://www.gov.im/education` | 403 | Same |
 
 The cross-region expansion work in
-[`2026-07-12-british-isles-parity-pipeline-v1`](../2026-07-12-british-isles-parity-pipeline-v1/)
+`2026-07-12-british-isles-parity-pipeline-v1`
 + the Commonwealth + Canada + Nigeria work in the parallel
 follow-on changes MUST NOT propagate the broken pattern. This change
 fixes the 11 endpoints + adds the monitoring infrastructure that
@@ -134,13 +134,13 @@ Affected repos: cianfhoghlaim (single-repo change)
 
 ## Cross-references
 
-- [`british-isles-education-pipeline`](../../specs/british-isles-education-pipeline/spec.md) —
+- british-isles-education-pipeline (`../../specs/british-isles-education-pipeline/spec.md`) —
   the spec that owns the British Isles DLT + BAML + Dagster + MotherDuck stack
-- [`cianfhoghlaim-pipeline`](../../specs/cianfhoghlaim-pipeline/spec.md) —
+- cianfhoghlaim-pipeline (`../../specs/cianfhoghlaim-pipeline/spec.md`) —
   the parent pipeline
-- [`site-crawler`](../../specs/site-crawler/spec.md) —
+- site-crawler (`../../specs/site-crawler/spec.md`) —
   the canonical site-scraper primitive
-- [`upstream-package-monitoring`](../../specs/upstream-package-monitoring/spec.md) —
+- upstream-package-monitoring (`../../specs/upstream-package-monitoring/spec.md`) —
   the parallel monitor for the dlthub / firecrawl / motherduck / lancedb / cocoindex upstream packages
 - `.agents/skills/dlt/SKILL.md` — DLT conventions
 - `.agents/skills/firecrawl/SKILL.md` — Firecrawl MCP usage

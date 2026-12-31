@@ -42,10 +42,10 @@ were never filled in).
 
 ## Replacement
 
-See: [`2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1`](../changes/2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1/proposal.md)
+See: 2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1 (`../changes/2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1/proposal.md`)
 
 For Cognee + Graphiti specifically, see:
-[`2026-08-21-bring-up-knowledge-and-design-mcps-v1`](../changes/2026-08-21-bring-up-knowledge-and-design-mcps-v1/proposal.md)
+2026-08-21-bring-up-knowledge-and-design-mcps-v1 (`../changes/2026-08-21-bring-up-knowledge-and-design-mcps-v1/proposal.md`)
 
 ## DO NOT
 
@@ -55,6 +55,6 @@ For Cognee + Graphiti specifically, see:
 
 ## Cross-references
 
-- Replacement: [`2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1`](../changes/2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1/proposal.md)
-- Companion knowledge work: [`2026-08-21-bring-up-knowledge-and-design-mcps-v1`](../changes/2026-08-21-bring-up-knowledge-and-design-mcps-v1/proposal.md)
+- Replacement: 2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1 (`../changes/2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1/proposal.md`)
+- Companion knowledge work: 2026-08-21-bring-up-knowledge-and-design-mcps-v1 (`../changes/2026-08-21-bring-up-knowledge-and-design-mcps-v1/proposal.md`)
 - 4 deprecated stubbed decisions: `openspec/changes/archive/2026-06-28-browserbase-phase-{1a,1b,2,3}-decisions/_DEPRECATED.md`

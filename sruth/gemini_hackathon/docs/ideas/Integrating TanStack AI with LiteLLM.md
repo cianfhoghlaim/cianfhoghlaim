@@ -325,10 +325,10 @@ The integration of TanStack AI with the existing Pydantic v2 + HF Transformers a
 2. Server Functions | TanStack Start React Docs, accessed December 5, 2025, [https://tanstack.com/start/latest/docs/framework/react/guide/server-functions](https://tanstack.com/start/latest/docs/framework/react/guide/server-functions)  
 3. TanStack/ai: SDK that enhances your applications with AI capabilities \- GitHub, accessed December 5, 2025, [https://github.com/TanStack/ai](https://github.com/TanStack/ai)  
 4. ai/CHANGELOG.md at main · TanStack/ai \- GitHub, accessed December 5, 2025, [https://github.com/TanStack/ai/blob/main/CHANGELOG.md](https://github.com/TanStack/ai/blob/main/CHANGELOG.md)  
-5. Typescript | Boundary Documentation, accessed December 5, 2025, [schemas_src/guide/installation-language/typescript](schemas_src/guide/installation-language/typescript)  
+5. Typescript | Boundary Documentation, accessed December 5, 2025, `schemas_src/guide/installation-language/typescript`  
 6. OpenAI Adapter | TanStack AI Docs, accessed December 5, 2025, [https://tanstack.com/ai/latest/docs/adapters/openai](https://tanstack.com/ai/latest/docs/adapters/openai)  
 7. JSON schema support for dynamic types · Issue \#771 · Pydantic v2/structured \- GitHub, accessed December 5, 2025, [https://github.com/Pydantic v2/structured/issues/771](https://github.com/Pydantic v2/structured/issues/771)  
-8. ctx.output\_format | Boundary Documentation, accessed December 5, 2025, [schemas_src/ref/prompt-syntax/ctx-output-format](schemas_src/ref/prompt-syntax/ctx-output-format)  
+8. ctx.output\_format | Boundary Documentation, accessed December 5, 2025, `schemas_src/ref/prompt-syntax/ctx-output-format`  
 9. json-schema-to-zod \- NPM, accessed December 5, 2025, [https://www.npmjs.com/package/json-schema-to-zod](https://www.npmjs.com/package/json-schema-to-zod)  
 10. From OpenAI to Open LLMs with Messages API on Hugging Face, accessed December 5, 2025, [https://huggingface.co/blog/tgi-messages-api](https://huggingface.co/blog/tgi-messages-api)  
 11. Hugging Face \- LiteLLM Docs, accessed December 5, 2025, [https://docs.litellm.ai/docs/providers/huggingface](https://docs.litellm.ai/docs/providers/huggingface)

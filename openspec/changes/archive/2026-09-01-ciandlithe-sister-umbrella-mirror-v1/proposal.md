@@ -2,7 +2,7 @@
 
 > **Mirror of:** the 5 cianfhoghlaim-side umbrellas authored
 > 2026-08-26 that depend on ciandlíthe-side changes.
-> **Companion plan:** [`openspec/plans/2026-08-26-sprawl-and-changes-v3.md`](../../plans/2026-08-26-sprawl-and-changes-v3.md)
+> **Companion plan:** `openspec/plans/2026-08-26-sprawl-and-changes-v3.md`
 > **Umbrella contract:** the openspec bidirectional cascade
 > contract #1 (per the v2 plan §D + parent change §15-§19 + the
 > `knowledge-sync-loop` skill).
@@ -12,11 +12,11 @@
 This mirror change tracks the 5 cianfhoghlaim-side umbrellas that
 depend on `~/dev/ciandlithe/`-side changes:
 
-1. **[`2026-08-26-empower-cianfhoghlaim-platform-hub-v1/`](../../changes/2026-08-26-empower-cianfhoghlaim-platform-hub-v1/)** — the platform hub umbrella (depends on the 6 LC subject CocoIndex Apps + the 8 LC subject `live=True` adoption).
-2. **[`2026-08-26-cocoindex-live-mode-v1/`](../../changes/2026-08-26-cocoindex-live-mode-v1/)** — the Wave 3 follow-up (depends on the 8 LC subject CocoIndex flows).
-3. **[`2026-08-26-empower-gemini-hackathon-v1/`](../../changes/2026-08-26-empower-gemini-hackathon-v1/)** — the showcase umbrella (depends on the BIIP v2 cross-reference + the 6 per-subject surfaces).
-4. **[`2026-08-26-empower-sister-repos-via-cascade-v1/`](../../changes/2026-08-26-empower-sister-repos-via-cascade-v1/)** — the cascade contract (mirrors the per-ciandlíthe changes).
-5. **[`2026-08-26-clean-sister-repo-sprawl-v1/`](../../changes/2026-08-26-clean-sister-repo-sprawl-v1/)** — the sprawl cleanup (standardises per-repo `AGENTS.md`).
+1. **`2026-08-26-empower-cianfhoghlaim-platform-hub-v1/`** — the platform hub umbrella (depends on the 6 LC subject CocoIndex Apps + the 8 LC subject `live=True` adoption).
+2. **`2026-08-26-cocoindex-live-mode-v1/`** — the Wave 3 follow-up (depends on the 8 LC subject CocoIndex flows).
+3. **`2026-08-26-empower-gemini-hackathon-v1/`** — the showcase umbrella (depends on the BIIP v2 cross-reference + the 6 per-subject surfaces).
+4. **`2026-08-26-empower-sister-repos-via-cascade-v1/`** — the cascade contract (mirrors the per-ciandlíthe changes).
+5. **`2026-08-26-clean-sister-repo-sprawl-v1/`** — the sprawl cleanup (standardises per-repo `AGENTS.md`).
 
 ## Sister-side awareness
 

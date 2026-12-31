@@ -150,21 +150,21 @@ Affected repos: cianfhoghlaim (single-repo change)
 
 ## Cross-references
 
-- [`infrastructure-stacks`](../../specs/infrastructure-stacks/spec.md) —
+- infrastructure-stacks (`../../specs/infrastructure-stacks/spec.md`) —
   the umbrella spec for the 94 Docker Compose stacks that this change
   extends with the 3 awarding-body ChangeDetection monitors
-- [`upstream-package-monitoring`](../../specs/upstream-package-monitoring/spec.md) —
+- upstream-package-monitoring (`../../specs/upstream-package-monitoring/spec.md`) —
   the upstream-monitoring spec that this change extends with the BIEP v2
   England sibling sensor
-- [`british-isles-education-pipeline`](../2026-07-21-biep-v2-england-aqa-ocr-baml-pipeline-v1/) —
+- british-isles-education-pipeline (`../2026-07-21-biep-v2-england-aqa-ocr-baml-pipeline-v1/`) —
   the England pipeline that this sensor re-runs
-- [`british-isles-education-pipeline`](../2026-07-22-biep-v2-ocr-vlm-pipeline-convergence-v1/) —
+- british-isles-education-pipeline (`../2026-07-22-biep-v2-ocr-vlm-pipeline-convergence-v1/`) —
   the ensemble pipeline that this sensor wires through
-- [`change-detection`](../.agents/skills/change-detection/SKILL.md) —
+- change-detection (`../.agents/skills/change-detection/SKILL.md`) —
   the 4-layer change-detection pattern (DLT cursor + Dagster sitemap-hash
   sensor + ChangeDetection.io + Firecrawl monitor)
-- [`agent-observability`](../../specs/agent-observability/spec.md) —
+- agent-observability (`../../specs/agent-observability/spec.md`) —
   the observability stack (Langfuse + MLflow + RAGAS + Logfire) that the
   webhook alerts route through
-- [.agents/skills/change-detection/SKILL.md](../../.agents/skills/change-detection/SKILL.md) —
+- `.agents/skills/change-detection/SKILL.md` —
   the operational skill for wiring ChangeDetection.io

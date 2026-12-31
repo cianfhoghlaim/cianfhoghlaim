@@ -1,7 +1,7 @@
 # 14 — UK GCHQ CyberChef (the Cyber Swiss Army Knife)
 
 > Per the
-> [`openspec/changes/cianchosaint-hmgcc-gchq-tooling-v1/`](../../openspec/changes/cianchosaint-hmgcc-gchq-tooling-v1/specs/cianchosaint-hmgcc-gchq-tooling/spec.md)
+> `openspec/changes/cianchosaint-hmgcc-gchq-tooling-v1/`
 > spec (CyberChef track).
 
 ## Overview
@@ -62,10 +62,10 @@ the chat.
 ## References
 
 - The canonical openspec spec:
-  [`openspec/changes/cianchosaint-hmgcc-gchq-tooling-v1/specs/cianchosaint-hmgcc-gchq-tooling/spec.md`](../../openspec/changes/cianchosaint-hmgcc-gchq-tooling-v1/specs/cianchosaint-hmgcc-gchq-tooling/spec.md)
-- The wholesale Apache 2.0 source: [`hmgcc/CyberChef/`](../../hmgcc/CyberChef/)
+  `openspec/changes/cianchosaint-hmgcc-gchq-tooling-v1/specs/cianchosaint-hmgcc-gchq-tooling/spec.md`
+- The wholesale Apache 2.0 source: `hmgcc/CyberChef/`
 - The upstream repo: https://github.com/gchq/CyberChef
 - The OSINT allowlist:
   [`dlt_sources/cianchosaint/common/osint_allowlist.yaml`](../../dlt_sources/cianchosaint/common/osint_allowlist.yaml)
 - The 4-tier provider chain:
-  [`schemas_src/_shared/provider_router.py`](../../schemas_src/_shared/provider_router.py)
+  `schemas_src/_shared/provider_router.py`

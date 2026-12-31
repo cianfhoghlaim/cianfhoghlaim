@@ -36,7 +36,7 @@ This change brings the other 7 nations up to Ireland-level parity:
   `CelticIngestionComponent`.
 
 Blocked by
-[`2026-07-12-british-isles-endpoint-recovery-v1`](../2026-07-12-british-isles-endpoint-recovery-v1/)
+`2026-07-12-british-isles-endpoint-recovery-v1`
 (we cannot scaffold live crawls against the 11 broken endpoints).
 
 ## What changes
@@ -120,15 +120,15 @@ Affected repos: cianfhoghlaim (single-repo change)
 
 ## Cross-references
 
-- [`cross-region-pipeline`](../../specs/cross-region-pipeline/spec.md) —
+- cross-region-pipeline (`../../specs/cross-region-pipeline/spec.md`) —
   the umbrella contract
-- [`british-isles-education-pipeline`](../british-isles-education-pipeline/spec.md) —
+- british-isles-education-pipeline (`../british-isles-education-pipeline/spec.md`) —
   the flagship BIEP spec
-- [`cianfhoghlaim-pipeline`](../cianfhoghlaim-pipeline/spec.md) —
+- cianfhoghlaim-pipeline (`../cianfhoghlaim-pipeline/spec.md`) —
   the parent pipeline
-- [`cianfhoghlaim-baml-schemas`](../cianfhoghlaim-baml-schemas/spec.md) —
+- cianfhoghlaim-baml-schemas (`../cianfhoghlaim-baml-schemas/spec.md`) —
   the BAML cluster taxonomy
-- [`cianfhoghlaim-marimo-dashboards`](../cianfhoghlaim-marimo-dashboards/spec.md) —
+- cianfhoghlaim-marimo-dashboards (`../cianfhoghlaim-marimo-dashboards/spec.md`) —
   the downstream marimo surface
 - `docs/agents/british_isles_endpoint_health_audit.md` —
   the Phase 1 endpoint snapshot

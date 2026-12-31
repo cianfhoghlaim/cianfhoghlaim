@@ -24,7 +24,7 @@ Load this AGENTS.md when:
 - You activate a Celtic-history stub source (gated downstream)
 
 For platform-wide context, load
-[`../../../AGENTS.md`](../../../AGENTS.md).
+`../../../AGENTS.md`.
 
 ## Quick start
 
@@ -126,14 +126,14 @@ print(con.execute('SELECT medium, COUNT(*) FROM cianfhoghlaim.media.media_descri
 
 | Skill | When to load |
 |:--|:--|
-| [`centralized-registry`](../.agents/skills/centralized-registry/SKILL.md) | MODEL_REGISTRY + schema + codegen patterns |
-| [`dlt`](../.agents/skills/dlt/SKILL.md) | DLT source patterns + the `source.yaml` manifest |
-| [`baml`](../.agents/skills/baml/SKILL.md) | Pydantic v2 + HF Transformers extraction patterns + the 8-stage Pydantic v2 + HF Transformers lifecycle |
-| [`cocoindex`](../.agents/skills/cocoindex/SKILL.md) | CocoIndex v1 App patterns + the `mount_table_target` |
-| [`lancedb`](../.agents/skills/lancedb/SKILL.md) | LanceDB HNSW patterns + the shared `BAAI/bge-m3` embedder |
-| [`firecrawl`](../.agents/skills/firecrawl/SKILL.md) | Firecrawl tool patterns + the 3-plan ladder |
-| [`cognee`](../.agents/skills/cognee/SKILL.md) | Cognee cognify patterns for the cross-doc graph |
-| [`dignified-python`](../.agents/skills/dignified-python/SKILL.md) | Production Python standards |
-| [`motherduck`](../.agents/skills/motherduck/SKILL.md) | The lakehouse / DuckDB / MotherDuck query surface |
+| centralized-registry (`../.agents/skills/centralized-registry/SKILL.md`) | MODEL_REGISTRY + schema + codegen patterns |
+| dlt (`../.agents/skills/dlt/SKILL.md`) | DLT source patterns + the `source.yaml` manifest |
+| baml (`../.agents/skills/baml/SKILL.md`) | Pydantic v2 + HF Transformers extraction patterns + the 8-stage Pydantic v2 + HF Transformers lifecycle |
+| cocoindex (`../.agents/skills/cocoindex/SKILL.md`) | CocoIndex v1 App patterns + the `mount_table_target` |
+| lancedb (`../.agents/skills/lancedb/SKILL.md`) | LanceDB HNSW patterns + the shared `BAAI/bge-m3` embedder |
+| firecrawl (`../.agents/skills/firecrawl/SKILL.md`) | Firecrawl tool patterns + the 3-plan ladder |
+| cognee (`../.agents/skills/cognee/SKILL.md`) | Cognee cognify patterns for the cross-doc graph |
+| dignified-python (`../.agents/skills/dignified-python/SKILL.md`) | Production Python standards |
+| motherduck (`../.agents/skills/motherduck/SKILL.md`) | The lakehouse / DuckDB / MotherDuck query surface |
 
 <!-- generated: 2026-08-23 by 2026-08-23-tuatha-media-intel-gameplay-capture-research-v1; do not hand-edit -->

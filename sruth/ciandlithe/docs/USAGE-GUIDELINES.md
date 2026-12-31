@@ -113,7 +113,7 @@ For detailed step-by-step demos, see [`DEMO-PATHS.md`](DEMO-PATHS.md). Quick ori
 - [`README.md`](../README.md) — the project overview
 - [`LICENSE.md`](../LICENSE.md) — the load-bearing legal document
 - [`AGENTS.md`](../AGENTS.md) — the canonical agent routing
-- [`openspec/AGENTS.md`](../openspec/AGENTS.md) — the openspec workflow
+- [`openspec/AGENTS.md`](../../../openspec/AGENTS.md) — the openspec workflow
 - [`DEMO-PATHS.md`](DEMO-PATHS.md) — the 3 demo paths
 - [`HOW-BRITISH-ISLES-LITIGATION-ENTITIES-USE-CIANDLITHE.md`](HOW-BRITISH-ISLES-LITIGATION-ENTITIES-USE-CIANDLITHE.md) — the audience-targeted use guide
 - [`case-study/composite-pilot.md`](case-study/composite-pilot.md) — the canonical pilot narrative

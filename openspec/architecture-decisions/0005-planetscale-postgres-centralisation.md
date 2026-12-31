@@ -3,7 +3,7 @@
 > **Status:** Accepted
 > **Date:** 2026-07-19
 > **Deciders:** Operator + build agents
-> **Linked openspec change:** [`2026-07-19-planetscale-postgres-landscape-v1`](../changes/2026-07-19-planetscale-postgres-landscape-v1/proposal.md)
+> **Linked openspec change:** [`2026-07-19-planetscale-postgres-landscape-v1`](../changes/archive/2026-07-29-2026-07-19-planetscale-postgres-landscape-v1/proposal.md)
 > **Linked spec:** [`planetscale-postgres-data-strategy`](../specs/planetscale-postgres-data-strategy/spec.md)
 
 ## Context

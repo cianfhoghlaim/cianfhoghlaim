@@ -8,7 +8,7 @@ This directory serves as the centralized hub for all research related to the Iri
 - **Topics:** Qwen3-VL, Docling, STEM extraction, philological fine-tuning for Celtic scripts.
 - **Goal:** High-fidelity digitization of Irish/English exam papers and curricula.
 
-### 2. [Infrastructure & Knowledge Graph Platform](./infrastructure-knowledge-graph.md)
+### 2. [Infrastructure & Knowledge Graph Platform](../infrastructure/infrastructure-knowledge-graph.md)
 - **Topics:** DuckLake (DuckDB/Iceberg), Cognee (OWL), Graphiti (Temporal), Komodo/Pangolin.
 - **Goal:** A secure, unified backend for storing and querying educational knowledge.
 

@@ -7,4 +7,4 @@ Pydantic v2 + HF Transformers-typed DLT ingestion pipelines for the 8 Republic o
 - [`../../../AGENTS.md`](../../../AGENTS.md) — `british_isles/` architecture overview
 - [`../../../../AGENTS.md`](../../../../AGENTS.md) — `dlt_sources/` package guide
 - [`../../../../../.agents/skills/dlt/SKILL.md`](../../../../../.agents/skills/dlt/SKILL.md) — DLT master routing skill
-- [`../../../../../schemas_src/AGENTS.md`](../../../../../schemas_src/AGENTS.md) — Pydantic v2 + HF Transformers extraction schemas
+- [`../../../../../schemas_src/AGENTS.md`](../../../../../schemas_src/README.md) — Pydantic v2 + HF Transformers extraction schemas

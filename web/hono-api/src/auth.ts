@@ -3,7 +3,10 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import {
   bearer,
+  haveIBeenPwned,
   jwt,
+  lastLoginMethod,
+  oneTimeToken,
   openAPI as betterAuthOpenAPI,
 } from "better-auth/plugins";
 import { genericOAuth } from "better-auth/plugins/generic-oauth";
@@ -51,7 +54,19 @@ export const auth = betterAuth({
         ],
   emailAndPassword: {
     enabled: true,
-    requireEmailVerification: false,
+    requireEmailVerification: process.env.NODE_ENV === "production",
+  },
+  rateLimit: {
+    enabled: true,
+    window: 60,
+    max: 100,
+    customRules: {
+      "/sign-in/*": { window: 60, max: 10 },
+      "/sign-up/*": { window: 60, max: 10 },
+      "/two-factor/*": { window: 60, max: 8 },
+      "/passkey/*": { window: 60, max: 15 },
+      "/siwe/*": { window: 60, max: 15 },
+    },
   },
   socialProviders: {
     github: {
@@ -66,6 +81,12 @@ export const auth = betterAuth({
   plugins: [
     jwt(),
     bearer(),
+    oneTimeToken(),
+    lastLoginMethod(),
+    haveIBeenPwned({
+      customPasswordCompromisedMessage:
+        "This password appears in known credential-breach corpora. Please use a passkey or choose a unique passphrase.",
+    }),
     betterAuthOpenAPI(),
     twoFactor({
       issuer: "Cianfhoghlaim",
@@ -128,6 +149,8 @@ export const auth = betterAuth({
           discoveryUrl:
             process.env.POCKETID_DISCOVERY_URL ??
             "https://auth.cianfhoghlaim.ie/.well-known/openid-configuration",
+          pkce: true,
+          scopes: ["openid", "profile", "email", "groups"],
         },
         {
           providerId: "apple",

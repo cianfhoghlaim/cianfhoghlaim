@@ -1,0 +1,9 @@
+pangolin:
+  private-resources:
+    ios-backup:
+      name: iOS & iPadOS Backup Inspector
+      mode: http
+      full-domain: ios-backup.cianfhoghlaim.ie
+      destination-port: 8096
+      protocol: http
+      roles[0]: Member

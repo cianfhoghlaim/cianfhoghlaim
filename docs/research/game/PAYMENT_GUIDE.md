@@ -806,6 +806,6 @@ async fn test_payment_flow() {
 
 ## Related Documentation
 
-- [Architecture](../../sruth/tuath/docs/ARCHITECTURE.md) - System overview
-- [API Reference](../../sruth/tuath/docs/api/README.md) - Payment endpoints
-- [x402 Library](../x402/) - Full x402 implementation
+- [Architecture](../../../sruth/tuatha/README.md) - System overview
+- [API Reference](../../../sruth/tuatha/README.md) - Payment endpoints
+- [x402 Library`docs/research/x402/` - Full x402 implementation

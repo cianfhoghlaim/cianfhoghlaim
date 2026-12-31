@@ -354,7 +354,7 @@ This research confirms that the integration of these four technologies provides 
 
 #### **Works cited**
 
-1. Pydantic v2 + HF Transformers documentation, accessed December 5, 2025, [schemas_src/home](schemas_src/home)  
+1. Pydantic v2 + HF Transformers documentation, accessed December 5, 2025, `schemas_src/home`  
 2. The Prompting Language Every AI Engineer Should Know: A Pydantic v2 + HF Transformers Deep Dive | Towards AI, accessed December 5, 2025, [https://towardsai.net/p/machine-learning/the-prompting-language-every-ai-engineer-should-know-a-structured-deep-dive](https://towardsai.net/p/machine-learning/the-prompting-language-every-ai-engineer-should-know-a-structured-deep-dive)  
 3. CocoIndex Indexing Basics, accessed December 5, 2025, [https://cocoindex.io/docs/core/basics](https://cocoindex.io/docs/core/basics)  
 4. CocoIndex, accessed December 5, 2025, [https://cocoindex.io/](https://cocoindex.io/)  

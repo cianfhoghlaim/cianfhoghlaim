@@ -206,8 +206,8 @@ fails (exit 1) when the rolling average > 500 ms.
 
 ## Cross-references
 
-- [`.agents/skills/oideachais-cocoindex-v1/SKILL.md`](../../.agents/skills/oideachais-cocoindex-v1/SKILL.md)
-- [`.agents/skills/ccc/SKILL.md`](../../.agents/skills/ccc/SKILL.md)
-- [`cianfhoghlaim/cocoindex/agent_registry.py`](../../cianfhoghlaim/cocoindex/agent_registry.py)
-- [`cianfhoghlaim/cocoindex/agents_md.py`](../../cianfhoghlaim/cocoindex/agents_md.py)
-- [`openspec/changes/2026-06-30-agent-platform-cluster-hermes-cocoindex/proposal.md`](../proposal.md)
+- `.agents/skills/oideachais-cocoindex-v1/SKILL.md`
+- `.agents/skills/ccc/SKILL.md`
+- `cianfhoghlaim/cocoindex/agent_registry.py`
+- `cianfhoghlaim/cocoindex/agents_md.py`
+- `openspec/changes/2026-06-30-agent-platform-cluster-hermes-cocoindex/proposal.md`

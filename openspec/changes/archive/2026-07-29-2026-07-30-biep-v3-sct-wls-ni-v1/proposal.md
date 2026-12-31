@@ -121,7 +121,7 @@ Affected repos: cianfhoghlaim (single-repo change)
 
 ## Cross-references
 
-- [`british-isles-education-pipeline`](../../specs/british-isles-education-pipeline/spec.md) —
+- british-isles-education-pipeline (`../../specs/british-isles-education-pipeline/spec.md`) —
   the BIEP v1/v2 LC spec; extended by Phases 2 + 3 + 4
 - `openspec/changes/2026-07-29-biep-v3-england-full-coverage-v1/` — Phase 3
 - `openspec/changes/2026-07-31-biep-v3-crown-dependencies-v1/` — Phase 5

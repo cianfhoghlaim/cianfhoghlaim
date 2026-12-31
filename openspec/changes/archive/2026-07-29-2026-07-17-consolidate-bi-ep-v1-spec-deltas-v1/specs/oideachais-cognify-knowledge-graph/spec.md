@@ -186,13 +186,13 @@ the BIEP cross-archive edges.
 
 ## Cross-references *(unchanged — pre-existing)*
 
-- [`cianfhoghlaim/cognee_integration/`](../../cianfhoghlaim/cognee_integration/) (the 3 cognify adapters)
-- [`cianfhoghlaim/cognify_rules/`](../../cianfhoghlaim/cognify_rules/) (the cross-archive rules)
-- [`cianfhoghlaim/graph/`](../../cianfhoghlaim/graph/) (FalkorDB + Memgraph clients)
-- [`web/hono-api/src/routes/cross_archive_graph.py`](../../web/hono-api/src/routes/cross_archive_graph.py) (the API route)
-- [`.agents/skills/cognee/SKILL.md`](../../.agents/skills/cognee/SKILL.md)
-- [`.agents/skills/falkordb/SKILL.md`](../../.agents/skills/falkordb/SKILL.md)
-- [`openspec/specs/cianfhoghlaim-leabharlann/spec.md`](cianfhoghlaim-leabharlann/spec.md) (the upstream leabharlann pipeline — the source of truth for the 6 sub-corpora + 225 documents)
+- `cianfhoghlaim/cognee_integration/` (the 3 cognify adapters)
+- `cianfhoghlaim/cognify_rules/` (the cross-archive rules)
+- `cianfhoghlaim/graph/` (FalkorDB + Memgraph clients)
+- `web/hono-api/src/routes/cross_archive_graph.py` (the API route)
+- `.agents/skills/cognee/SKILL.md`
+- `.agents/skills/falkordb/SKILL.md`
+- `openspec/specs/cianfhoghlaim-leabharlann/spec.md` (the upstream leabharlann pipeline — the source of truth for the 6 sub-corpora + 225 documents)
 
 ## Migrated from (2026-07-06) *(unchanged)*
 

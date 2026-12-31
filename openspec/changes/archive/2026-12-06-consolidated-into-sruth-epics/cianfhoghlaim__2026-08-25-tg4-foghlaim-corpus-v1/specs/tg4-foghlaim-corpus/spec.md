@@ -299,11 +299,11 @@ section 1 (catalogue overview).
 - [`british-isles-education-pipeline-v3`](../british-isles-education-pipeline-v3/spec.md)
   — the destination spec for the 2 ADDED Requirements that join TG4 +
   Foghlaim into the BIEP v3 subject taxonomy
-- [`multimodal-code-and-media-intel`](../multimodal-code-and-media-intel/spec.md)
+- multimodal-code-and-media-intel (`../multimodal-code-and-media-intel/spec.md`)
   — the sibling capability (Phase 1 = YouTube KG, Phase 5 = local
   media); TG4 sits alongside these as a 3rd pillar
-- [`celtic-language-pipeline`](../celtic-language-pipeline/spec.md) —
+- celtic-language-pipeline (`../celtic-language-pipeline/spec.md`) —
   the downstream consumer (transcript segments feed dialect
   classifier + BAML grammar patterns)
-- [`official-media-pipeline`](../official-media-pipeline/spec.md) —
+- official-media-pipeline (`../official-media-pipeline/spec.md`) —
   the structural twin (Instagram-export → DLT → BAML → resolver)

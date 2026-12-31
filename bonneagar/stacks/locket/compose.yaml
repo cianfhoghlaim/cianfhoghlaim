@@ -36,7 +36,7 @@ services:
     container_name: locket
     restart: unless-stopped
     ports:
-      - "9090:9090"
+      - "127.0.0.1:9090:9090"
     # All env vars come from the `environment:` block below (with defaults
     # for non-secret knobs). Secrets come from the docker secret or the
     # INFISICAL_CLIENT_ID env var. For local dev, pass `--env-file .env.local`
@@ -46,12 +46,18 @@ services:
       - LOCKET_BIND_ADDR=0.0.0.0:9090
       - LOCKET_LOG_LEVEL=${LOCKET_LOG_LEVEL:-info}
       - LOCKET_MODE=${LOCKET_MODE:-watch}
-      # --- Infisical backend ---------------------------------------------------
+      # --- Infisical primary + Multi-Provider failover -----------------------
       - INFISICAL_URL=${INFISICAL_URL:-http://infisical-backend:8080}
-      - INFISICAL_ENVIRONMENT=${INFISICAL_ENVIRONMENT:-dev}
+      - INFISICAL_ENVIRONMENT=${INFISICAL_ENVIRONMENT:-dev-baile}
       - INFISICAL_PROJECT_ID=${INFISICAL_PROJECT_ID:-}
       - INFISICAL_CLIENT_ID=${INFISICAL_CLIENT_ID:-}
-      # Client secret comes from the docker-secret, never env
+      - OPENBAO_ADDR=${OPENBAO_ADDR:-}
+      - OPENBAO_MOUNT=${OPENBAO_MOUNT:-secret}
+      - OPENBAO_ROLE_ID=${OPENBAO_ROLE_ID:-}
+      - OP_CONNECT_HOST=${OP_CONNECT_HOST:-}
+      - BWS_API_URL=${BWS_API_URL:-}
+      - LOCKET_FAILOVER_PROVIDERS=${LOCKET_FAILOVER_PROVIDERS:-infisical,openbao}
+      # Client secrets come from docker-secrets (`file:/run/secrets/*`), never env
       - LOCKET_FALLBACK_FILE=/run/secrets/locket/env-fallback.env
     user: "65532:65532"
     security_opt:
@@ -65,10 +71,11 @@ services:
     tmpfs:
       - /tmp:size=16m,mode=1777
     command:
-      - "--provider=infisical"
+      - "--provider=auto"
+      - "--failover-providers=${LOCKET_FAILOVER_PROVIDERS:-infisical,openbao}"
       - "--infisical-client-id=${INFISICAL_CLIENT_ID:-}"
       - "--infisical-client-secret=file:/run/secrets/infisical_secret"
-      - "--infisical-default-environment=${INFISICAL_ENVIRONMENT:-dev}"
+      - "--infisical-default-environment=${INFISICAL_ENVIRONMENT:-dev-baile}"
       - "--infisical-default-project-id=${INFISICAL_PROJECT_ID:-}"
       - "--infisical-url=${INFISICAL_URL:-http://infisical-backend:8080}"
       - "--map=/templates:/run/secrets/locket"

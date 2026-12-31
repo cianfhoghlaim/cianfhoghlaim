@@ -304,7 +304,7 @@ Rationale:
 
 - [ARCHITECTURE.md](./ARCHITECTURE.md) - Infrastructure architecture overview
 - [IMPLEMENTATION_GUIDE.md](./IMPLEMENTATION_GUIDE.md) - Step-by-step setup guide
-- [/infrastructure/dagger/](./dagger/) - Dagger pipeline documentation
+- `/infrastructure/dagger/` - Dagger pipeline documentation
 - [/infrastructure/komodo/](./komodo/) - Komodo deployment documentation
 - [/infrastructure/pangolin/](./pangolin/) - Pangolin networking documentation
-- [/infrastructure/pulumi/](./pulumi/) - Pulumi IaC documentation
+- `/infrastructure/pulumi/` - Pulumi IaC documentation

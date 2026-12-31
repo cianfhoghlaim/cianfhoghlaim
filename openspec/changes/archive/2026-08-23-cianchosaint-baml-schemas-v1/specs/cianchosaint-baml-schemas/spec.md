@@ -1,9 +1,9 @@
 # Spec Delta: cianchosaint-baml-schemas
 
 This delta is applied by the openspec change
-[`cianchosaint-baml-schemas-v1`](../proposal.md). It describes the
+cianchosaint-baml-schemas-v1 (`../proposal.md`). It describes the
 ADDED Requirements to the canonical
-[`openspec/specs/cianchosaint-baml-schemas/spec.md`](../../../../specs/cianchosaint-baml-schemas/spec.md)
+`openspec/specs/cianchosaint-baml-schemas/spec.md`
 that this change adds.
 
 ## ADDED Requirements

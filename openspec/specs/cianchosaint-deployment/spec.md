@@ -198,10 +198,10 @@ plan in `docs/DEPLOYMENT.md` §11-§13.
 
 ## Cross-references
 
-- [`../../LICENSE.md`](../../LICENSE.md) — the load-bearing legal document
+- `../../LICENSE.md` — the load-bearing legal document
 - [`../../AGENTS.md`](../../AGENTS.md) — the canonical agent routing
 - [`./AGENTS.md`](./AGENTS.md) — the per-spec agent routing
-- [`../../docs/DEPLOYMENT.md`](../../docs/DEPLOYMENT.md) — the canonical runbook
+- `../../docs/DEPLOYMENT.md` — the canonical runbook
 - [`../cianchosaint-pipeline/spec.md`](../cianchosaint-pipeline/spec.md) — the data pipeline umbrella
 - [`../cianchosaint-bootstrap-v2/spec.md`](../cianchosaint-bootstrap-v2/spec.md) — the wholesale-copy umbrella (13 stacks + 7 apps + 24 agents)
 - [`../cianchosaint-per-constituency-agents/spec.md`](../cianchosaint-per-constituency-agents/spec.md) — the per-constituency agents

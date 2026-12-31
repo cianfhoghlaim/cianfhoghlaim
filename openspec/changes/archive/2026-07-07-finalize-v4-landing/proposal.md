@@ -145,7 +145,7 @@ change's tasks.md has the consolidated work list.
 - `2026-07-06-british-isles-education-pipeline-v1` — the new flagship
   is **NOT** absorbed; it stays a standalone change until it lands
   separately. Reference: the
-  [`british-isles-education-pipeline` spec](../specs/british-isles-education-pipeline/spec.md)
+  british-isles-education-pipeline` spec (`../specs/british-isles-education-pipeline/spec.md`)
 - No code behaviour.
 - No new dependencies in `pyproject.toml` or `package.json`.
 - No spec architecture changes (all 47 canonical specs already aligned
@@ -210,13 +210,13 @@ See `acceptance.md` for the 15-gate acceptance matrix.
 ## Cross-references
 
 - The completed drift cleanup:
-  [`openspec/changes/archive/2026-07-06-drift-cleanup-and-v4-alignment/`](../archive/2026-07-06-drift-cleanup-and-v4-alignment/)
+  `openspec/changes/archive/2026-07-06-drift-cleanup-and-v4-alignment/`
 - The v4 consolidation:
-  [`openspec/changes/archive/2026-06-28-2026-06-28-consolidate-sruth-into-cianfhoghlaim-v4/`](../archive/2026-06-28-2026-06-28-consolidate-sruth-into-cianfhoghlaim-v4/)
+  `openspec/changes/archive/2026-06-28-2026-06-28-consolidate-sruth-into-cianfhoghlaim-v4/`
 - The surviving flagship (NOT absorbed):
-  [`openspec/changes/2026-07-06-british-isles-education-pipeline-v1/`](../2026-07-06-british-isles-education-pipeline-v1/)
+  `openspec/changes/2026-07-06-british-isles-education-pipeline-v1/`
 - The 47 canonical specs:
-  [`openspec/specs/`](../../specs/)
+  `openspec/specs/`
 
 ## Migration sources
 

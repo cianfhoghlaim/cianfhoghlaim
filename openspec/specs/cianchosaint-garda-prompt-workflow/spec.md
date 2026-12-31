@@ -44,10 +44,10 @@ The system SHALL provide a `GardaPromptWorkflowResult` dataclass with the per-st
 
 ## Cross-references
 
-- [`../../agents/cianchosaint/tools/garda_prompt_workflow.py`](../../agents/cianchosaint/tools/garda_prompt_workflow.py) — the canonical workflow
-- [`../../schemas_src/_shared/langfuse_prompt_resolver.py`](../../schemas_src/_shared/langfuse_prompt_resolver.py) — the LangfusePromptResolver (Step 2)
-- [`../../schemas_src/_shared/ragas_evaluator.py`](../../schemas_src/_shared/ragas_evaluator.py) — the RAGASEvaluator (Step 3)
-- [`../../scripts/sync_langfuse_prompts.py`](../../scripts/sync_langfuse_prompts.py) — the sync script (Steps 2 + 5)
-- [`../../openspec/specs/cianchosaint-langfuse-prompt-management/spec.md`](../../openspec/specs/cianchosaint-langfuse-prompt-management/spec.md) — the Langfuse prompt management spec
-- [`../../openspec/specs/cianchosaint-ragas-eval-pipeline/spec.md`](../../openspec/specs/cianchosaint-ragas-eval-pipeline/spec.md) — the RAGAS eval pipeline spec
-- [`../../openspec/specs/cianchosaint-bipp-v2/spec.md`](../../openspec/specs/cianchosaint-bipp-v2/spec.md) — the BIPP v2 vertical (primary use case)
+- `../../agents/cianchosaint/tools/garda_prompt_workflow.py` — the canonical workflow
+- `../../schemas_src/_shared/langfuse_prompt_resolver.py` — the LangfusePromptResolver (Step 2)
+- `../../schemas_src/_shared/ragas_evaluator.py` — the RAGASEvaluator (Step 3)
+- `../../scripts/sync_langfuse_prompts.py` — the sync script (Steps 2 + 5)
+- `../../openspec/specs/cianchosaint-langfuse-prompt-management/spec.md` — the Langfuse prompt management spec
+- `../../openspec/specs/cianchosaint-ragas-eval-pipeline/spec.md` — the RAGAS eval pipeline spec
+- `../../openspec/specs/cianchosaint-bipp-v2/spec.md` — the BIPP v2 vertical (primary use case)

@@ -7,7 +7,7 @@
 | Sub-package | Canonical Doc | Responsibility |
 |:--|:--|:--|
 | `dlt_sources/` | [`AGENTS.md`](AGENTS.md) | DLT 1.30+ ingestion pipelines across the 8 British Isles subnations, 8 vernaculars, Celtic lexicographic/heritage/UD corpora, raw files & external drives, API/media-intel sources, and DuckLake / MotherDuck / LanceDB / Iceberg / rclone destinations |
-| `schemas_src/` | [`../schemas_src/AGENTS.md`](../schemas_src/AGENTS.md) | Typed Pydantic v2 schemas & 3-tier fallback clients (Gemini 4 Carbon / Neon / Hydrogen -> Vertex -> local Unsloth Gemma 4 on `:8888`) generating `structured_client/` (Python) & `@cianfhoghlaim/contracts/` (TypeScript) |
+| `schemas_src/` | [`../schemas_src/AGENTS.md`](../schemas_src/README.md) | Typed Pydantic v2 schemas & 3-tier fallback clients (Gemini 4 Carbon / Neon / Hydrogen -> Vertex -> local Unsloth Gemma 4 on `:8888`) generating `structured_client/` (Python) & `@cianfhoghlaim/contracts/` (TypeScript) |
 | `cocoindex_flows/` | [`../cocoindex_flows/AGENTS.md`](../cocoindex_flows/AGENTS.md) | CocoIndex v1.4 incremental embedding & hybrid vector/FTS flows (`R1-R4` conformance, shared `_lifespan.py`, LanceDB & DuckLake targets) |
 | `orchestration/` | [`../orchestration/AGENTS.md`](../orchestration/AGENTS.md) | Dagster 5-layer Component architecture (`1_ingestion`, `2_materials`, `3_model_lifecycle`, `4_asset_generation`, `5_agent_ops`), `JurisdictionAssetsBase`, schedules, and sensors |
 | `meaisinfhoghlaim/` | [`../meaisinfhoghlaim/README.md`](../meaisinfhoghlaim/README.md) | Centralized `MODEL_REGISTRY`, classical & VLM OCR backends, BIEP 4-path ensemble, PDF/document converters, and bilingual alignment |
@@ -56,20 +56,20 @@ All DLT pipelines route through `dlt_sources.destinations.named_destinations("du
 
 | Goal | Location |
 |:--|:--|
-| Add or modify a DLT source | [`dlt_sources/british_isles/`](british_isles/), [`dlt_sources/lexicographic/`](lexicographic/), [`dlt_sources/raw_files/`](raw_files/), or [`dlt_sources/api_sources/`](api_sources/) |
+| Add or modify a DLT source | [`dlt_sources/british_isles/`](british_isles/), [`dlt_sources/lexicographic/`](ciancheiltis/), [`dlt_sources/raw_files/`](local/), or [`dlt_sources/api_sources/`](bonneagar/) |
 | Subclass the BIEP v3 jurisdiction base | [`dlt_sources/british_isles/_cross/jurisdiction_pipeline_base.py`](british_isles/_cross/jurisdiction_pipeline_base.py) |
-| Add a Pydantic v2 extraction schema | [`../schemas_src/`](../schemas_src/AGENTS.md) (`uv run python -m schemas_src.cli lint`) |
+| Add a Pydantic v2 extraction schema | [`../schemas_src/`](../schemas_src/README.md) (`uv run python -m schemas_src.cli lint`) |
 | Add a CocoIndex v1.4 incremental embedding flow | [`../cocoindex_flows/`](../cocoindex_flows/AGENTS.md) |
 | Add or wire a Dagster 5-layer asset | [`../orchestration/`](../orchestration/AGENTS.md) |
 | Add or inspect an OCR/VLM model in `MODEL_REGISTRY` | [`../meaisinfhoghlaim/README.md`](../meaisinfhoghlaim/README.md) |
-| Configure DuckLake / MotherDuck / LanceDB / rclone destinations | [`dlt_sources/destinations/`](destinations/) |
+| Configure DuckLake / MotherDuck / LanceDB / rclone destinations | [`dlt_sources/destinations/`](common/destinations/) |
 
 ## Cross-References
 
 ### Canonical Docs & OpenSpec Contracts
 
 - [`dlt_sources/AGENTS.md`](AGENTS.md)
-- [`schemas_src/AGENTS.md`](../schemas_src/AGENTS.md)
+- [`schemas_src/AGENTS.md`](../schemas_src/README.md)
 - [`cocoindex_flows/AGENTS.md`](../cocoindex_flows/AGENTS.md)
 - [`orchestration/AGENTS.md`](../orchestration/AGENTS.md)
 - [`meaisinfhoghlaim/README.md`](../meaisinfhoghlaim/README.md)

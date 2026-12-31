@@ -1,9 +1,9 @@
 # UK Policing — Per-Source Policy
 
 > Per the
-> [`openspec/changes/cianchosaint-source-policy-v1/`](../../openspec/changes/cianchosaint-source-policy-v1/specs/cianchosaint-source-policy/spec.md)
+> [`openspec/changes/cianchosaint-source-policy-v1/`](../../../../openspec/changes/archive/2026-08-23-cianchosaint-source-policy-v1/specs/cianchosaint-source-policy/spec.md)
 > spec. Covers the 5 UK policing DLT sources that ship under the
-> [`cianchosaint-per-constituency-dlt-sources`](../../openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md)
+> [`cianchosaint-per-constituency-dlt-sources`](../../../../openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md)
 > spec, Scenario: UK Policing sources.
 
 ## Overview
@@ -117,11 +117,11 @@ Police) + the Metropolitan Police.
 ## Cross-references
 
 - The per-constituency DLT sources spec:
-  [`openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md`](../../openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md)
+  [`openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md`](../../../../openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md)
 - The CocoIndex v1 App:
   [`cocoindex_flows/cianchosaint/source_policy_aggregator.py`](../../cocoindex_flows/cianchosaint/source_policy_aggregator.py)
 - The Pydantic v2 + HF Transformers extraction function catalog:
-  [`schemas_src/cianchosaint/processing/met_police_extraction.py`](../../schemas_src/cianchosaint/processing/met_police_extraction.py)
+  `schemas_src/cianchosaint/processing/met_police_extraction.py`
 - The cohort registry:
   [`dlt_sources/cianchosaint/_cross/per_constituency_cohort_registry.py`](../../dlt_sources/cianchosaint/_cross/per_constituency_cohort_registry.py)
 - The source-catalogue entry:

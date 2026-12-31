@@ -1,6 +1,6 @@
 # 08 — Courts and Tribunals (UK + ROI + NI + Scotland + Crown Dependencies)
 
-> Per the [`openspec/changes/cianchosaint-british-isles-source-catalogue-v1/`](../../../openspec/changes/cianchosaint-british-isles-source-catalogue-v1/specs/cianchosaint-source-catalogue/spec.md) spec.
+> Per the [`openspec/changes/cianchosaint-british-isles-source-catalogue-v1/`](../../../../openspec/changes/archive/2026-08-23-cianchosaint-british-isles-source-catalogue-v1/specs/cianchosaint-source-catalogue/spec.md) spec.
 
 ## Overview
 
@@ -166,15 +166,15 @@ via the Employment Tribunal DLT source.
 ## References
 
 - The canonical openspec spec:
-  [`openspec/specs/cianchosaint-source-catalogue/spec.md`](../../../openspec/specs/cianchosaint-source-catalogue/spec.md)
+  [`openspec/specs/cianchosaint-source-catalogue/spec.md`](../../../../openspec/specs/cianchosaint-source-catalogue/spec.md)
 - The per-constituency DLT sources spec:
-  [`openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md`](../../../openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md)
+  [`openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md`](../../../../openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md)
 - The OSINT allowlist:
-  [`dlt_sources/cianchosaint/common/osint_allowlist.yaml`](../../../dlt_sources/cianchosaint/common/osint_allowlist.yaml)
+  [`dlt_sources/cianchosaint/common/osint_allowlist.yaml`](../../dlt_sources/cianchosaint/common/osint_allowlist.yaml)
 - The per-constituency cohort registry:
-  [`dlt_sources/cianchosaint/_cross/per_constituency_cohort_registry.py`](../../../dlt_sources/cianchosaint/_cross/per_constituency_cohort_registry.py)
+  [`dlt_sources/cianchosaint/_cross/per_constituency_cohort_registry.py`](../../dlt_sources/cianchosaint/_cross/per_constituency_cohort_registry.py)
 - The 5 GA specialist agents + the `courts_ie_agent`:
-  [`agents/cianchosaint/ga_specialists/courts_ie_agent.py`](../../../agents/cianchosaint/ga_specialists/courts_ie_agent.py)
+  [`agents/cianchosaint/ga_specialists/courts_ie_agent.py`](../../agents/cianchosaint/ga_specialists/courts_ie_agent.py)
 - BAILII (British and Irish Legal Information Institute):
   https://www.bailii.org/ — the canonical British + Irish case law
   archive (a wholesale-copied Cianfhoghlaim heritage)

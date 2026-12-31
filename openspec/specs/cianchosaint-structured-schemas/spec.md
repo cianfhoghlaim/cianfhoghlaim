@@ -157,7 +157,7 @@ The system SHALL provide a `Politician` Pydantic v2 Structured Output class plus
 
 ## Cross-references
 
-- [`../../LICENSE.md`](../../LICENSE.md) — the load-bearing legal document
+- `../../LICENSE.md` — the load-bearing legal document
 - [`../../AGENTS.md`](../../AGENTS.md) — the canonical agent routing
 - [`./AGENTS.md`](./AGENTS.md) — the per-spec agent routing
 - [`../cianchosaint-bootstrap-v2/spec.md`](../cianchosaint-bootstrap-v2/spec.md) —

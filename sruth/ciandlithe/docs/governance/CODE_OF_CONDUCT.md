@@ -48,4 +48,4 @@ This Code of Conduct is adapted from the [Contributor Covenant](https://www.cont
 
 - [`ROLES.md`](ROLES.md)
 - [`CONTRIBUTING.md`](CONTRIBUTING.md)
-- [`../LICENSE.md`](../LICENSE.md)
+- [`../LICENSE.md`](../../LICENSE.md)

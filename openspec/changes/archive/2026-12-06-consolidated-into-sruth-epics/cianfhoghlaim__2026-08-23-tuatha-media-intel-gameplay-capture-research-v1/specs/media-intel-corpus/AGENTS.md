@@ -17,7 +17,7 @@ Load this AGENTS.md when:
   game, official document) into the descriptor pipeline
 
 For platform-wide context, load
-[`../../../AGENTS.md`](../../../AGENTS.md).
+`../../../AGENTS.md`.
 
 ## Quick start
 
@@ -50,9 +50,9 @@ python -m media_intel.health_check
 
 ## Adjacent specs
 
-- [`../celtic-elemental-mmo-canon/spec.md`](../celtic-elemental-mmo-canon/spec.md)
+- `../celtic-elemental-mmo-canon/spec.md`
   — the 4+1 world canon that consumes the descriptors
-- [`../tuatha-anam-economy/spec.md`](../tuatha-anam-economy/spec.md)
+- `../tuatha-anam-economy/spec.md`
   — the anam economy that consumes the descriptor transferability
   field
 - [`../retro-game-design-catalogue/spec.md`](../retro-game-design-catalogue/spec.md)
@@ -81,14 +81,14 @@ python -m media_intel.health_check
 
 | Skill | When to load |
 |:--|:--|
-| [`centralized-registry`](../.agents/skills/centralized-registry/SKILL.md) | MODEL_REGISTRY + schema + codegen patterns |
-| [`baml`](../.agents/skills/baml/SKILL.md) | Pydantic v2 + HF Transformers extraction patterns + the 8-stage Pydantic v2 + HF Transformers lifecycle |
-| [`dlt`](../.agents/skills/dlt/SKILL.md) | DLT source patterns + the `source.yaml` manifest |
-| [`cocoindex`](../.agents/skills/cocoindex/SKILL.md) | CocoIndex v1 App patterns + the `mount_table_target` |
-| [`lancedb`](../.agents/skills/lancedb/SKILL.md) | LanceDB HNSW patterns + the shared `BAAI/bge-m3` embedder |
-| [`firecrawl`](../.agents/skills/firecrawl/SKILL.md) | Firecrawl tool patterns + the 3-plan ladder |
-| [`cognee`](../.agents/skills/cognee/SKILL.md) | Cognee cognify patterns for the cross-doc graph |
-| [`unsloth`](../.agents/skills/unsloth/SKILL.md) | Unsloth v5 + the model provider convergence |
-| [`agent-fleet-orchestration`](../.agents/skills/agent-fleet-orchestration/SKILL.md) | The 12-agent fleet + the ADK framework |
+| centralized-registry (`../.agents/skills/centralized-registry/SKILL.md`) | MODEL_REGISTRY + schema + codegen patterns |
+| baml (`../.agents/skills/baml/SKILL.md`) | Pydantic v2 + HF Transformers extraction patterns + the 8-stage Pydantic v2 + HF Transformers lifecycle |
+| dlt (`../.agents/skills/dlt/SKILL.md`) | DLT source patterns + the `source.yaml` manifest |
+| cocoindex (`../.agents/skills/cocoindex/SKILL.md`) | CocoIndex v1 App patterns + the `mount_table_target` |
+| lancedb (`../.agents/skills/lancedb/SKILL.md`) | LanceDB HNSW patterns + the shared `BAAI/bge-m3` embedder |
+| firecrawl (`../.agents/skills/firecrawl/SKILL.md`) | Firecrawl tool patterns + the 3-plan ladder |
+| cognee (`../.agents/skills/cognee/SKILL.md`) | Cognee cognify patterns for the cross-doc graph |
+| unsloth (`../.agents/skills/unsloth/SKILL.md`) | Unsloth v5 + the model provider convergence |
+| agent-fleet-orchestration (`../.agents/skills/agent-fleet-orchestration/SKILL.md`) | The 12-agent fleet + the ADK framework |
 
 <!-- generated: 2026-08-23 by 2026-08-23-tuatha-media-intel-and-celtic-elemental-mmo-foundation-v1; do not hand-edit -->

@@ -1,6 +1,6 @@
 # cianchosaint — Architecture Overview (1-page)
 
-> **Per the repo-hygiene-agent-routing spec**, this 1-page architecture overview is the entry point for the per-sister canonical spec at [`../openspec/specs/cianchosaint-architecture/spec.md`](../openspec/specs/cianchosaint-architecture/spec.md).
+> **Per the repo-hygiene-agent-routing spec**, this 1-page architecture overview is the entry point for the per-sister canonical spec at [`../openspec/specs/cianchosaint-architecture/spec.md`](../../../openspec/specs/cianchosaint-architecture/AGENTS.md).
 
 ## What is cianchosaint?
 
@@ -68,9 +68,9 @@ cianchosaint/
 
 ## Cross-references
 
-- [`../openspec/specs/cianchosaint-architecture/spec.md`](../openspec/specs/cianchosaint-architecture/spec.md) — the per-sister canonical spec
-- [`../openspec/specs/cianchosaint-bootstrap-v2/spec.md`](../openspec/specs/cianchosaint-bootstrap-v2/spec.md) — the bootstrap-v2 umbrella spec
-- [`../openspec/changes/2026-08-24-cianchosaint-init-v1/proposal.md`](../openspec/changes/2026-08-24-cianchosaint-init-v1/proposal.md) — the init change
-- [`../openspec/AGENTS.md`](../openspec/AGENTS.md) — the per-repo openspec conventions
+- [`../openspec/specs/cianchosaint-architecture/spec.md`](../../../openspec/specs/cianchosaint-architecture/AGENTS.md) — the per-sister canonical spec
+- [`../openspec/specs/cianchosaint-bootstrap-v2/spec.md`](../../../openspec/specs/cianchosaint-bootstrap-v2/spec.md) — the bootstrap-v2 umbrella spec
+- [`../openspec/changes/2026-08-24-cianchosaint-init-v1/proposal.md`](../../../openspec/changes/archive/2026-08-24-cianchosaint-init-v1/proposal.md) — the init change
+- [`../openspec/AGENTS.md`](../../../openspec/AGENTS.md) — the per-repo openspec conventions
 - [`../AGENTS.md`](../AGENTS.md) — the canonical agent routing
 - [`../LICENSE.md`](../LICENSE.md) — the load-bearing legal document

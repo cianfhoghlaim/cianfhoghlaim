@@ -104,9 +104,9 @@ Affected repos: cianfhoghlaim (single-repo change)
 
 ## Cross-references
 
-- [`oideachais-marimo-dashboards`](../../specs/oideachais-marimo-dashboards/spec.md) —
+- oideachais-marimo-dashboards (`../../specs/oideachais-marimo-dashboards/spec.md`) —
   the parent marimo dashboard spec that gets a new "notebooks/ is flat" requirement
-- [`british-isles-education-pipeline`](../../specs/british-isles-education-pipeline/spec.md) —
+- british-isles-education-pipeline (`../../specs/british-isles-education-pipeline/spec.md`) —
   the BIEP v1 LC spec (the 6 subjects now live in the grouped panel)
 - `openspec/changes/2026-07-25-nb-utils-ibis-first-v1/` — the prerequisite
   `nb_utils.connect_md()` helper

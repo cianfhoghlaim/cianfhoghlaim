@@ -5,7 +5,7 @@
 The British-Isles Education pipeline (BIEP) v1 ships as an **Ireland-only**
 capability covering the 6 priority Irish Leaving Certificate subjects +
 `gov.ie` education circulars. v1's
-[`british-isles-education-pipeline`](../specs/british-isles-education-pipeline/spec.md)
+british-isles-education-pipeline (`../specs/british-isles-education-pipeline/spec.md`)
 spec deliberately defers Scotland (SQA), Wales (WJEC), England (AQA / OCR
 / Pearson Edexcel), Northern Ireland (CCEA), and the Crown Dependencies
 (Isle of Man, Jersey, Guernsey) to a future v2 change (see the

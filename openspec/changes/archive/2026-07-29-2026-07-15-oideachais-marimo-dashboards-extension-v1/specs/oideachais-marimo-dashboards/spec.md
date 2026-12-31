@@ -128,25 +128,25 @@ The 10 Phase-2 dashboards are:
 
 ## Cross-references
 
-- [`openspec/specs/cianfhoghlaim-marimo-dashboards/spec.md`](../../specs/cianfhoghlaim-marimo-dashboards/spec.md)
+- `openspec/specs/cianfhoghlaim-marimo-dashboards/spec.md`
   (the capability spec this delta modifies — the 10 prior requirements
   ship the 10 Phase-1 dashboards from commit `44cabc151`)
-- [`openspec/changes/2026-07-14-cianfhoghlaim-marimo-dashboards-v1/`](../../2026-07-14-cianfhoghlaim-marimo-dashboards-v1/)
+- `openspec/changes/2026-07-14-cianfhoghlaim-marimo-dashboards-v1/`
   (the Phase-1 change that shipped the 10 prior dashboards — this
   Phase-2 change extends them)
-- [`.agents/skills/marimo/SKILL.md`](../../../.agents/skills/marimo/SKILL.md)
+- `.agents/skills/marimo/SKILL.md`
   (the canonical marimo skill — PEP 723 inline deps, `@app.cell(column=N)`)
-- [`.agents/skills/motherduck/SKILL.md`](../../../.agents/skills/motherduck/SKILL.md)
+- `.agents/skills/motherduck/SKILL.md`
   (the MotherDuck `md:oideachais` connection contract)
-- [`.agents/skills/cianfhoghlaim-cocoindex-v1/SKILL.md`](../../../.agents/skills/cianfhoghlaim-cocoindex-v1/SKILL.md)
+- `.agents/skills/cianfhoghlaim-cocoindex-v1/SKILL.md`
   (the BAAI/bge-m3 1024-d embedder contract for the embedding coverage dashboard)
-- [`openspec/specs/cianfhoghlaim-leabharlann/spec.md`](../../specs/cianfhoghlaim-leabharlann/spec.md)
+- `openspec/specs/cianfhoghlaim-leabharlann/spec.md`
   (the leabharlann corpus pipeline that the leabharlann dashboards consume)
-- [`openspec/specs/cianfhoghlaim-university-deep-extraction/spec.md`](../../specs/cianfhoghlaim-university-deep-extraction/spec.md)
+- `openspec/specs/cianfhoghlaim-university-deep-extraction/spec.md`
   (the university / QQI extraction that the university dashboards consume)
-- [`openspec/specs/cianfhoghlaim-cognify-knowledge-graph/spec.md`](../../specs/cianfhoghlaim-cognify-knowledge-graph/spec.md)
+- `openspec/specs/cianfhoghlaim-cognify-knowledge-graph/spec.md`
   (the cognify cross-archive pass that produces the edge tables consumed
   by the 06-08 cross-archive edge dashboards)
-- [`openspec/specs/cianfhoghlaim-pipeline/spec.md`](../../specs/cianfhoghlaim-pipeline/spec.md)
+- `openspec/specs/cianfhoghlaim-pipeline/spec.md`
   (the 5-stage Celtic education pipeline that the 09-10 dashboards
   visualise)

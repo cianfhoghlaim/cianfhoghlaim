@@ -89,9 +89,9 @@ Affected repos: cianfhoghlaim (single-repo change)
 
 ## Cross-references
 
-- [`british-isles-education-pipeline`](../../specs/british-isles-education-pipeline/spec.md) —
+- british-isles-education-pipeline (`../../specs/british-isles-education-pipeline/spec.md`) —
   the parent BIEP v1 LC spec that gets 3 new `## REMOVED Requirements`
-- [`oideachais-baml-schemas`](../../specs/oideachais-baml-schemas/spec.md) —
+- oideachais-baml-schemas (`../../specs/oideachais-baml-schemas/spec.md`) —
   the BAML extraction library this change cleans up
 - `openspec/changes/2026-07-12-baml-cli-test-ci-gate-v1/` — the CI gate
   we run for codegen validation

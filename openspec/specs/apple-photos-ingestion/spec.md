@@ -121,7 +121,7 @@ layer (before the GeoParquet write).
 
 - [`cianfhoghlaim-leabharlann`](../cianfhoghlaim-leabharlann/spec.md) — the parent capability (6-source leabharlann corpus)
 - [`cianfhoghlaim-cognify-knowledge-graph`](../cianfhoghlaim-cognify-knowledge-graph/spec.md) — the cognify cross-archive rules
-- [`cocoindex`](../../.agents/skills/cocoindex/SKILL.md) — the v1 CocoIndex pattern
-- [`apple-photos-ingestion`](../../.agents/skills/apple-photos-ingestion/SKILL.md) — the skill that this spec canonicalises
+- cocoindex (`../../.agents/skills/cocoindex/SKILL.md`) — the v1 CocoIndex pattern
+- apple-photos-ingestion (`../../.agents/skills/apple-photos-ingestion/SKILL.md`) — the skill that this spec canonicalises
 
 ## Migrated from: *(none)*

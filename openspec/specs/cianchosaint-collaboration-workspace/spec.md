@@ -33,7 +33,7 @@ The system SHALL provide a `CollaborationWorkspaceManager` class at `agents/cian
 
 ## Cross-references
 
-- [`../../agents/cianchosaint/tools/collaboration_workspace.py`](../../agents/cianchosaint/tools/collaboration_workspace.py) — the canonical manager
-- [`../../openspec/specs/cianchosaint-bipp-v2/spec.md`](../../openspec/specs/cianchosaint-bipp-v2/spec.md) — the BIPP v2 vertical (the shared dossiers)
-- [`../../openspec/specs/cianchosaint-political-graph/spec.md`](../../openspec/specs/cianchosaint-political-graph/spec.md) — the political graph
-- [`../../LICENSE.md`](../../LICENSE.md) — the warrant-to-enforce clause
+- `../../agents/cianchosaint/tools/collaboration_workspace.py` — the canonical manager
+- `../../openspec/specs/cianchosaint-bipp-v2/spec.md` — the BIPP v2 vertical (the shared dossiers)
+- `../../openspec/specs/cianchosaint-political-graph/spec.md` — the political graph
+- `../../LICENSE.md` — the warrant-to-enforce clause

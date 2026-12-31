@@ -41,7 +41,7 @@ flowchart LR
     Duckling --> DB
 ```
 
-> "**Ducklings** run your SQL. They're per-user (see [Hypertenancy](/concepts/hypertenancy)) and start in about a second. The **Python runtime** runs your scheduled Python. You provide the Flight's source code, and each run gets its own isolated runtime that executes the source as a plain script and exits, so end the script with `if __name__ == "__main__": main()`. A run starts from the Flight's schedule or an `MD_RUN_FLIGHT` call." — `/docs/concepts/flights/`
+> "**Ducklings** run your SQL. They're per-user (see Hypertenancy (`/concepts/hypertenancy`)) and start in about a second. The **Python runtime** runs your scheduled Python. You provide the Flight's source code, and each run gets its own isolated runtime that executes the source as a plain script and exits, so end the script with `if __name__ == "__main__": main()`. A run starts from the Flight's schedule or an `MD_RUN_FLIGHT` call." — `/docs/concepts/flights/`
 
 ### 2.3 NOT a compute tier — that's Pulse/Standard/Jumbo/Mega/Giga
 

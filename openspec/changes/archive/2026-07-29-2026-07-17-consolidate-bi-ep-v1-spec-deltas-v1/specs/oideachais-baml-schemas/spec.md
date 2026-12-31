@@ -255,10 +255,10 @@ same Pydantic output classes as before.
 
 ## Cross-references *(unchanged — pre-existing)*
 
-- [`baml_src/`](../../baml_src/) (the 8 BAML files)
-- [`baml_client/`](../../baml_client/) (the auto-generated client)
-- [`.agents/skills/baml/SKILL.md`](../../.agents/skills/baml/SKILL.md)
-- [`baml_src/README.md`](../../baml_src/README.md) (the BAML file map)
+- `baml_src/` (the 8 BAML files)
+- `baml_client/` (the auto-generated client)
+- `.agents/skills/baml/SKILL.md`
+- `baml_src/README.md` (the BAML file map)
 
 ## Logical-change history *(added by this consolidation change)*
 

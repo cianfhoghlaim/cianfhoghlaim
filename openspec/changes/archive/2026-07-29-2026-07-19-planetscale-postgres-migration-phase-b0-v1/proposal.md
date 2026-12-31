@@ -90,9 +90,9 @@ tests/iac/                                                   # NEW IaC tests
 
 ## Cross-references
 
-- [`openspec/specs/planetscale-postgres-data-strategy/spec.md`](../../specs/planetscale-postgres-data-strategy/spec.md) — the umbrella spec (R1–R8)
-- [`openspec/architecture-decisions/0005-planetscale-postgres-centralisation.md`](../../architecture-decisions/0005-planetscale-postgres-centralisation.md) — ADR
-- [`openspec/changes/2026-07-19-planetscale-postgres-landscape-v1/proposal.md`](../2026-07-19-planetscale-postgres-landscape-v1/proposal.md) — the parent change
+- `openspec/specs/planetscale-postgres-data-strategy/spec.md` — the umbrella spec (R1–R8)
+- `openspec/architecture-decisions/0005-planetscale-postgres-centralisation.md` — ADR
+- `openspec/changes/2026-07-19-planetscale-postgres-landscape-v1/proposal.md` — the parent change
 
 ## Dependencies
 

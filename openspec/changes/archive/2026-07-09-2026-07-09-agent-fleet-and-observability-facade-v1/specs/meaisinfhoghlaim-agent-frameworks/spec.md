@@ -124,10 +124,10 @@ class. `get_default_backend()` SHALL be the canonical factory.
 
 ## Cross-references
 
-- [`cianfhoghlaim/orchestration/defs/5_agent_ops/`](../../../cianfhoghlaim/orchestration/defs/5_agent_ops/) (the L5 mounts)
-- [`cianfhoghlaim/agents/routing_keywords.py`](../../../cianfhoghlaim/agents/routing_keywords.py) (the seed bucket)
-- [`cianfhoghlaim/meaisinfhoghlaim/backends/adapters.py`](../../../cianfhoghlaim/meaisinfhoghlaim/backends/adapters.py) (the 4 OCRAdapter concretes)
-- [`cianfhoghlaim/meaisinfhoghlaim/evaluation/compare.py`](../../../cianfhoghlaim/meaisinfhoghlaim/evaluation/compare.py) (the eval harness)
-- [`cianfhoghlaim/orchestration/components/layer3_model_lifecycle.py`](../../../cianfhoghlaim/orchestration/components/layer3_model_lifecycle.py) (the `CelticFederatedOcrComponent`)
-- [`cianfhoghlaim/storage/memf.py`](../../../cianfhoghlaim/storage/memf.py) (the `MemoryBackend` Protocol + factory)
-- [`openspec/specs/storage-memory-facade/spec.md`](../storage-memory-facade/spec.md) (the new capability)
+- `cianfhoghlaim/orchestration/defs/5_agent_ops/` (the L5 mounts)
+- `cianfhoghlaim/agents/routing_keywords.py` (the seed bucket)
+- `cianfhoghlaim/meaisinfhoghlaim/backends/adapters.py` (the 4 OCRAdapter concretes)
+- `cianfhoghlaim/meaisinfhoghlaim/evaluation/compare.py` (the eval harness)
+- `cianfhoghlaim/orchestration/components/layer3_model_lifecycle.py` (the `CelticFederatedOcrComponent`)
+- `cianfhoghlaim/storage/memf.py` (the `MemoryBackend` Protocol + factory)
+- `openspec/specs/storage-memory-facade/spec.md` (the new capability)

@@ -69,7 +69,7 @@ Features advertised on `https://unsloth.ai/docs/new/studio.md` (the canonical
 > "**Run GGUF** and safetensor models locally on **Mac**, Windows, Linux.\n* Train 500+ models 2x faster with 70% less VRAM (no accuracy loss)\n* Run and train text, vision, TTS audio, embedding models"
 > — `https://unsloth.ai/docs/new/studio.md`
 
-> "[Unsloth Studio Chat](/docs/new/studio/chat.md) lets you run AI models 100% offline on your computer. Run model formats like GGUF and safetensors from Hugging Face or from your local files."
+> "Unsloth Studio Chat (`/docs/new/studio/chat.md`) lets you run AI models 100% offline on your computer. Run model formats like GGUF and safetensors from Hugging Face or from your local files."
 > — `https://unsloth.ai/docs/new/studio/chat.md`
 
 > "**Unsloth Data Recipes**, powered by NVIDIA Nemo Data Designer, auto turns documents into your desired formats."

@@ -31,13 +31,13 @@
 ### Used by
 
  - [ic-checkbox-group](../ic-checkbox-group)
- - [ic-date-input](../../../../canary-web-components/src/components/ic-date-input)
+ - `ic-date-input`
  - [ic-radio-group](../ic-radio-group)
  - [ic-search-bar](../ic-search-bar)
  - [ic-select](../ic-select)
  - [ic-switch](../ic-switch)
  - [ic-text-field](../ic-text-field)
- - [ic-time-input](../../../../canary-web-components/src/components/ic-time-input)
+ - `ic-time-input`
 
 
 ### Depends on

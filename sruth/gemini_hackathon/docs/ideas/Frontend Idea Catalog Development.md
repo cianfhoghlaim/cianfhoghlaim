@@ -438,11 +438,11 @@ This report provides the technical blueprint for transforming ephemeral web inte
 7. Stagehand Docs, accessed December 15, 2025, [https://docs.stagehand.dev/](https://docs.stagehand.dev/)  
 8. browserbase/stagehand: The AI Browser Automation Framework \- GitHub, accessed December 15, 2025, [https://github.com/browserbase/stagehand](https://github.com/browserbase/stagehand)  
 9. Stagehand Review: Best AI Browser Automation Framework? \- Apidog, accessed December 15, 2025, [https://apidog.com/blog/stagehand/](https://apidog.com/blog/stagehand/)  
-10. Pydantic v2 + HF Transformers documentation, accessed December 15, 2025, [schemas_src/home](schemas_src/home)  
+10. Pydantic v2 + HF Transformers documentation, accessed December 15, 2025, `schemas_src/home`  
 11. Pydantic v2/structured: The AI framework that adds the engineering to prompt engineering (Python/TS/Ruby/Java/C\#/Rust/Go compatible) \- GitHub, accessed December 15, 2025, [https://github.com/Pydantic v2/structured](https://github.com/Pydantic v2/structured)  
 12. Every Way To Get Structured Output From LLMs | Pydantic v2 + HF Transformers Blog, accessed December 15, 2025, [https://structured_output.com/blog/structured-output-from-llms](https://structured_output.com/blog/structured-output-from-llms)  
-13. Video | Boundary Documentation \- Pydantic v2 + HF Transformers, accessed December 15, 2025, [schemas_src/ref/structured\_client/video](schemas_src/ref/schemas_src/video)  
-14. Types \- Boundary Documentation \- Pydantic v2 + HF Transformers, accessed December 15, 2025, [schemas_src/ref/structured/types](schemas_src/ref/structured/types)  
+13. Video | Boundary Documentation \- Pydantic v2 + HF Transformers, accessed December 15, 2025, `schemas_src/ref/structured\_client/video`  
+14. Types \- Boundary Documentation \- Pydantic v2 + HF Transformers, accessed December 15, 2025, `schemas_src/ref/structured/types`  
 15. PostHog.com site architecture \- Handbook, accessed December 15, 2025, [https://posthog.com/handbook/engineering/posthog-com/technical-architecture](https://posthog.com/handbook/engineering/posthog-com/technical-architecture)  
 16. Decoding Hidden Heritages, accessed December 15, 2025, [https://www.hiddenheritages.ai/](https://www.hiddenheritages.ai/)  
 17. wlamb – Gaelic Algorithmic Research Group \- Blogs, accessed December 15, 2025, [https://blogs.ed.ac.uk/garg/author/wlamb/](https://blogs.ed.ac.uk/garg/author/wlamb/)  

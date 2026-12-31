@@ -1,9 +1,9 @@
 # Spec Delta: cianchosaint-per-constituency-agents
 
 This delta is applied by the openspec change
-[`cianchosaint-agentic-interaction-v1`](../proposal.md). It describes the
+cianchosaint-agentic-interaction-v1 (`../proposal.md`). It describes the
 ADDED Requirements to the canonical
-[`openspec/specs/cianchosaint-per-constituency-agents/spec.md`](../../../../specs/cianchosaint-per-constituency-agents/spec.md)
+`openspec/specs/cianchosaint-per-constituency-agents/spec.md`
 that this change adds.
 
 ## ADDED Requirements

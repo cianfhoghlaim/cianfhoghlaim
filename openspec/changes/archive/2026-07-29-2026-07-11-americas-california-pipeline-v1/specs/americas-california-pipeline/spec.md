@@ -122,14 +122,14 @@ The system MUST provide:
 
 - [`cross-region-pipeline`](../cross-region-pipeline/spec.md) —
   the umbrella contract
-- [`european-union-official-language-pipeline`](../european-union-official-language-pipeline/spec.md) —
+- european-union-official-language-pipeline (`../european-union-official-language-pipeline/spec.md`) —
   the EU institutional counterpart
-- [`european-nations-ukraine-pipeline`](../european-nations-ukraine-pipeline/spec.md) —
+- european-nations-ukraine-pipeline (`../european-nations-ukraine-pipeline/spec.md`) —
   the EU nations counterpart
-- [`commonwealth-pipeline`](../commonwealth-pipeline/spec.md) —
+- commonwealth-pipeline (`../commonwealth-pipeline/spec.md`) —
   the Commonwealth counterpart
-- [`british-isles-education-pipeline`](../british-isles-education-pipeline/spec.md) —
+- british-isles-education-pipeline (`../british-isles-education-pipeline/spec.md`) —
   the seed instance
-- [`cianfhoghlaim-pipeline`](../cianfhoghlaim-pipeline/spec.md) —
+- cianfhoghlaim-pipeline (`../cianfhoghlaim-pipeline/spec.md`) —
   the parent pipeline
 - `.agents/skills/dlt/SKILL.md` — DLT conventions

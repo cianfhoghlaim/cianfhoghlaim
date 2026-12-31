@@ -18,7 +18,9 @@ HTTP 402 payment-challenge middleware.
 - **Web & API**: `web/packages/x402` (`@cianfhoghlaim/x402`),
   `web/hono-api/src/routes/crypteolas/index.ts`, and
   `web/apps/cianfhoghlaim-nua/routes/(researcher)/crypteolas.tsx`.
-- **Notebook**: `notebooks/01_crypteolas_defi_and_credentials.py` (Marimo PEP 723).
+- **Notebook**: `notebooks/01_crypteolas_defi_and_credentials.py` (Marimo PEP 723 with PCHIP slippage & 2D ODE stability).
+- **Analytics & Risk**: `analytics/financial_decision_and_risk.py` + `dlt_sources/crypteolas/analytics_aggregator.py` (offline-first multi-source aggregation, yield attribution, bootstrap CIs, and 3-primitive semantic proofs).
+- **Reference Handbook**: [`../../docs/MATHEMATICAL-SECURITY-CRYPTEOLAS-AND-TITANIUM.md`](../../docs/MATHEMATICAL-SECURITY-CRYPTEOLAS-AND-TITANIUM.md) (`CS402`, `ST311/ST312`/`ISLP`, `MA378`, `MP491`/`MP307`, `CS4423` + `Gemini Titanium` Fairwind Beacon governance).
 
 ## Verification
 

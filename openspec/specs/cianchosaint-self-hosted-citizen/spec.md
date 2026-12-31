@@ -115,7 +115,7 @@ token, mirroring the existing Cianfhoghlaim Infisical pattern.
 
 ## Cross-references
 
-- [`../../LICENSE.md`](../../LICENSE.md) — the load-bearing legal document
+- `../../LICENSE.md` — the load-bearing legal document
 - [`../../AGENTS.md`](../../AGENTS.md) — the canonical agent routing
 - [`./AGENTS.md`](./AGENTS.md) — the per-spec agent routing
 - [`../cianchosaint-agentic-interaction/spec.md`](../cianchosaint-agentic-interaction/spec.md) — the umbrella capability

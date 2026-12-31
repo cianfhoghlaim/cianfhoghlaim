@@ -1,7 +1,7 @@
 # Spec Delta: pdf-pipeline (Phase 2)
 
 This delta is applied by the OpenSpec change
-[`2026-08-30-cocoindex-pdf-pipeline-v1`](../proposal.md). It describes
+2026-08-30-cocoindex-pdf-pipeline-v1 (`../proposal.md`). It describes
 the **ADDED** Requirements to the canonical `pdf-pipeline` capability.
 
 ## ADDED Requirements

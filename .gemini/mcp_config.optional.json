@@ -1,0 +1,64 @@
+{
+  "mcpServers": {
+    "firecrawl-remote": {
+      "url": "https://mcp.firecrawl.dev/v2/mcp"
+    },
+    "dlt-workspace-mcp": {
+      "command": "${REPO_ROOT}/scripts/mcp/mcp_env_launcher.sh",
+      "args": [
+        "uv",
+        "run",
+        "--directory",
+        "${REPO_ROOT}",
+        "dlthub",
+        "ai",
+        "mcp",
+        "--stdio"
+      ]
+    },
+    "ducklake-central": {
+      "command": "uvx",
+      "args": [
+        "mcp-server-motherduck",
+        "--db-path",
+        "${REPO_ROOT}/stedding/lakehouse/british_isles_politics.duckdb",
+        "--read-only",
+        "--max-rows",
+        "512",
+        "--query-timeout",
+        "120"
+      ]
+    },
+    "graphiti": {
+      "command": "${REPO_ROOT}/scripts/mcp/mcp_env_launcher.sh",
+      "args": [
+        "uvx",
+        "--from",
+        "graphiti-core[falkordb]",
+        "python",
+        "-m",
+        "graphiti_core.mcp"
+      ],
+      "env": {
+        "FALKORDB_HOST": "127.0.0.1",
+        "FALKORDB_PORT": "6379",
+        "OPENAI_BASE_URL": "http://127.0.0.1:4000/v1",
+        "MODEL_NAME": "gemini-4-neon-aistudio"
+      }
+    },
+    "langfuse": {
+      "command": "${REPO_ROOT}/scripts/mcp/mcp_env_launcher.sh",
+      "args": [
+        "bunx",
+        "-y",
+        "@langfuse/mcp"
+      ],
+      "env": {
+        "LANGFUSE_HOST": "https://langfuse.cianfhoghlaim.ie"
+      }
+    },
+    "huggingface": {
+      "url": "https://huggingface.co/mcp?login"
+    }
+  }
+}

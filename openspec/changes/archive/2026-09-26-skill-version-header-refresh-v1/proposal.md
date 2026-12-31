@@ -84,6 +84,6 @@ Plus a "Version policy" section needs to be added to each skill documenting when
 ## Cross-references
 
 - [`openspec/changes/2026-09-26-package-version-drift-audit-v1/proposal.md`](../2026-09-26-package-version-drift-audit-v1/proposal.md) — the saga foundation
-- [`bonnegar/stacks/PACKAGE-VERSIONS.md`](../../../../bonnegar/stacks/PACKAGE-VERSIONS.md) — the canonical version table
+- `bonnegar/stacks/PACKAGE-VERSIONS.md` — the canonical version table
 - [`.agents/skills/_template/SKILL.md`](../../../../.agents/skills/_template/SKILL.md) — the canonical skill template
 - [`.agents/skills/litellm/SKILL.md`](../../../../.agents/skills/litellm/SKILL.md) — the model for a well-versioned skill (already updated in Stage 2b.1)

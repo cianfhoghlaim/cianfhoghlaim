@@ -1,7 +1,7 @@
 # Tasks — `2026-09-XX-cianchosaint-initial-carveout-v1`
 
-> **Parent change**: [`2026-08-24-dlt-sources-to-multi-repo-scaffold-v1`](../../../../../2026-08-24-dlt-sources-to-multi-repo-scaffold-v1/proposal.md) §21.2 (hand-off)
-> **Companion plan**: [`openspec/plans/2026-08-24-dlt-deep-analysis-v2.md`](../../../../../openspec/plans/2026-08-24-dlt-deep-analysis-v2.md) §Phase 4.1
+> **Parent change**: 2026-08-24-dlt-sources-to-multi-repo-scaffold-v1 (`../../../../../2026-08-24-dlt-sources-to-multi-repo-scaffold-v1/proposal.md`) §21.2 (hand-off)
+> **Companion plan**: `openspec/plans/2026-08-24-dlt-deep-analysis-v2.md` §Phase 4.1
 
 ---
 

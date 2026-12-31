@@ -15,10 +15,10 @@ contract + the per-quadrant DuckLake `metadata_schema`
 mapping (`gemini-hackathon-dev` + `gemini-hackathon-prod`).
 
 The mirror SHALL reference the
-[`2026-08-26-empower-gemini-hackathon-v1/`](../2026-08-26-empower-gemini-hackathon-v1/)
+`2026-08-26-empower-gemini-hackathon-v1/`
 umbrella which is the canonical showcase umbrella, and the
 new
-[`2026-09-01-cianfhoghlaim-nua-end-to-end-showcase-v1/`](../2026-09-01-cianfhoghlaim-nua-end-to-end-showcase-v1/)
+`2026-09-01-cianfhoghlaim-nua-end-to-end-showcase-v1/`
 Phase 1 umbrella which integrates the gemini_hackathon
 learnings back into cianfhoghlaim.
 

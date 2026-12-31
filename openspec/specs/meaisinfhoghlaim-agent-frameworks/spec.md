@@ -789,13 +789,13 @@ specialists are removed from the back-compat surface.
 
 ## Cross-references
 
-- [`cianfhoghlaim/agents/`](../../cianfhoghlaim/agents/) (the 12 specialised agents)
-- [`cianfhoghlaim/agents/adk/`](../../cianfhoghlaim/agents/adk/) (the Google ADK facade)
-- [`cianfhoghlaim/agents/agno/`](../../cianfhoghlaim/agents/agno/) (the Agno facade)
-- [`.agents/skills/agno/SKILL.md`](../../.agents/skills/agno/SKILL.md)
-- [`.agents/skills/google-adk/SKILL.md`](../../.agents/skills/google-adk/SKILL.md)
-- [`.agents/skills/ai-engineer/SKILL.md`](../../.agents/skills/ai-engineer/SKILL.md)
-- [`.agents/skills/celtic-language-ai/SKILL.md`](../../.agents/skills/celtic-language-ai/SKILL.md)
-- [`openspec/specs/meaisinfhoghlaim-platform/spec.md`](meaisinfhoghlaim-platform/spec.md) (the quadrant overview)
+- `cianfhoghlaim/agents/` (the 12 specialised agents)
+- `cianfhoghlaim/agents/adk/` (the Google ADK facade)
+- `cianfhoghlaim/agents/agno/` (the Agno facade)
+- `.agents/skills/agno/SKILL.md`
+- `.agents/skills/google-adk/SKILL.md`
+- `.agents/skills/ai-engineer/SKILL.md`
+- `.agents/skills/celtic-language-ai/SKILL.md`
+- `openspec/specs/meaisinfhoghlaim-platform/spec.md` (the quadrant overview)
 - [`openspec/specs/agent-observability/spec.md`](../agent-observability/spec.md) (the observability stack)
 - [`openspec/specs/agent-memory-systems/spec.md`](../agent-memory-systems/spec.md) (the memory systems)

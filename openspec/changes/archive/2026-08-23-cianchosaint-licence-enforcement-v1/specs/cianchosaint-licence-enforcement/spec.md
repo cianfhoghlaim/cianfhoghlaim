@@ -1,9 +1,9 @@
 # Spec Delta: cianchosaint-licence-enforcement
 
 This delta is applied by the openspec change
-[`cianchosaint-licence-enforcement-v1`](../proposal.md). It describes
+cianchosaint-licence-enforcement-v1 (`../proposal.md`). It describes
 the ADDED Requirements to the canonical
-[`openspec/specs/cianchosaint-licence-enforcement/spec.md`](../../../../specs/cianchosaint-licence-enforcement/spec.md)
+`openspec/specs/cianchosaint-licence-enforcement/spec.md`
 that this change adds.
 
 ## ADDED Requirements

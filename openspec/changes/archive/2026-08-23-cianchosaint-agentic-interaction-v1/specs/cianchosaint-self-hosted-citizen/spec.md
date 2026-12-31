@@ -1,9 +1,9 @@
 # Spec Delta: cianchosaint-self-hosted-citizen
 
 This delta is applied by the openspec change
-[`cianchosaint-agentic-interaction-v1`](../proposal.md). It describes the
+cianchosaint-agentic-interaction-v1 (`../proposal.md`). It describes the
 ADDED Requirements to the canonical
-[`openspec/specs/cianchosaint-self-hosted-citizen/spec.md`](../../../../specs/cianchosaint-self-hosted-citizen/spec.md)
+`openspec/specs/cianchosaint-self-hosted-citizen/spec.md`
 that this change adds.
 
 ## ADDED Requirements

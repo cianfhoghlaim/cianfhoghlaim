@@ -87,7 +87,7 @@ komodo env set education-pipeline DATABASE_URL "postgres://..."
 komodo env list education-pipeline
 ```
 
-For sensitive values, integrate with [Locket](./locket).
+For sensitive values, integrate with Locket (`./locket`).
 
 ## Build Configuration
 
@@ -115,6 +115,6 @@ builds:
 
 ## Related
 
-- [Dagger](./dagger) - CI/CD pipelines
-- [Locket](./locket) - Secret management
-- [Infrastructure Overview](./overview)
+- Dagger (`./dagger`) - CI/CD pipelines
+- Locket (`./locket`) - Secret management
+- Infrastructure Overview (`./overview`)

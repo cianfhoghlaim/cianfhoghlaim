@@ -98,7 +98,7 @@ for t in db.table_names():
 ## Cross-references
 
 - [`openspec/changes/2026-09-26-package-version-drift-audit-v1/proposal.md`](../2026-09-26-package-version-drift-audit-v1/proposal.md) — the saga foundation
-- [`bonnegar/stacks/PACKAGE-VERSIONS.md`](../../../../bonnegar/stacks/PACKAGE-VERSIONS.md) — the canonical version table
+- `bonnegar/stacks/PACKAGE-VERSIONS.md` — the canonical version table
 - [Lance File Format 2.2 blog](https://www.lancedb.com/blog/lance-file-format-2-2-taming-complex-data) — the v2 format design rationale
 - [LanceDB Python API reference](https://lancedb.github.io/lancedb/python/python/) — the canonical API surface (`create_table` with `data_storage_version='v2'`)
 - [lancedb v0.10.2 fix issue](https://github.com/lancedb/lancedb/issues/1457) — the v2 format introduction

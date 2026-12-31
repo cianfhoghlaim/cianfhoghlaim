@@ -164,11 +164,11 @@ Affected repos: cianfhoghlaim (single-repo change)
 
 ## Cross-references
 
-- [`cross-region-pipeline`](../../specs/cross-region-pipeline/spec.md) —
+- cross-region-pipeline (`../../specs/cross-region-pipeline/spec.md`) —
   the umbrella contract
-- [`british-isles-education-pipeline`](../british-isles-education-pipeline/spec.md) —
+- british-isles-education-pipeline (`../british-isles-education-pipeline/spec.md`) —
   the BIEP spec (light touch)
-- [`cianfhoghlaim-pipeline`](../cianfhoghlaim-pipeline/spec.md) —
+- cianfhoghlaim-pipeline (`../cianfhoghlaim-pipeline/spec.md`) —
   the parent pipeline
 - `openspec/changes/2026-07-13-eu-nations-full-depth-expansion-v1/` —
   the change this rename complements

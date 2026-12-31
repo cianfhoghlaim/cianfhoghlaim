@@ -115,8 +115,8 @@ The system SHALL declare PlanetScale PG as the canonical DB substrate for the 8 
 
 ## Cross-references
 
-- [`infrastructure/dagger/`](../../infrastructure/dagger/) (Python root)
-- [`infrastructure/dagger/typescript/`](../../infrastructure/dagger/typescript/) (TS submodule)
-- [`infrastructure/komodo/procedures/`](../../infrastructure/komodo/procedures/) (Komodo procedures)
-- [`.agents/skills/dagger/SKILL.md`](../../.agents/skills/dagger/SKILL.md)
-- [`.agents/skills/devops-architect/SKILL.md`](../../.agents/skills/devops-architect/SKILL.md)
+- `infrastructure/dagger/` (Python root)
+- `infrastructure/dagger/typescript/` (TS submodule)
+- `infrastructure/komodo/procedures/` (Komodo procedures)
+- `.agents/skills/dagger/SKILL.md`
+- `.agents/skills/devops-architect/SKILL.md`

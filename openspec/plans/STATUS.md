@@ -45,12 +45,12 @@ archive.
 | Saga plan | Stage | Umbrella change | Change status |
 |:--|:--|:--|:--|
 | `2026-12-28-duck-triad-and-cian-verticals-convergence-saga-v1.md` | **ACTIVE** — Unifies `cianfhoghlaim`, `cianchosaint` & `ciandlithe` on DuckDB 2.0 + DuckLake 1.0 + MotherDuck + Frozen WASM + self-healing checks | [`2026-12-28-duck-triad-self-healing-cian-convergence-v1`](../changes/2026-12-28-duck-triad-self-healing-cian-convergence-v1/) | Executing (anchors `epic-02`, `epic-03`, `epic-04`) |
-| `2026-10-10-tuatha-curriculum-media-saga-v1.md` | Plans 1–2.5 done; Plan 3.5 partial; Plan 5 (skills + docs tie-off) in progress | [`2026-10-10-media-intel-and-curriculum-hydration-v1`](../changes/2026-10-10-media-intel-and-curriculum-hydration-v1/) | 22/33 tasks checked. 7 unchecked: `A5` (Pydantic v2 Structured Output test cases), `E1`–`E4` (skills + docs tie-off — this round), `F4` (`mypy` clean on the new Python), `F5` (operator-gated commit) |
-| `2026-10-30-platform-reset-saga-v1.md` | ✓ **CLOSED (4 PRs merged: #209, #210, #211, #212 + this saga-closure change)** — Umbrella 0 (meta-plan) done; Umbrellas 1–4 shipped | [`2026-10-30-housekeeping-sprawl-cleanup-v1`](../changes/2026-10-30-housekeeping-sprawl-cleanup-v1/) | ✓ **MERGED (#209)** — Umbrella 1 of 4 |
-| | | [`2026-10-30-biep-tertiary-structured-repair-v1`](../changes/2026-10-30-biep-tertiary-structured-repair-v1/) | ✓ **MERGED (#210)** — Umbrella 2 of 4 |
-| | | [`2026-10-30-lakehouse-bridge-bring-up-v1`](../changes/2026-10-30-lakehouse-bridge-bring-up-v1/) | ✓ **MERGED (#212)** — Umbrella 3 of 4 (artifacts shipped; runtime bridge-verify deferred to operator) |
-| | | [`2026-10-30-openspec-backlog-triage-v1`](../changes/2026-10-30-openspec-backlog-triage-v1/) | ✓ **MERGED (#211)** — Umbrella 4 of 4 |
-| | | [`2026-10-30-saga-closure-and-structured-repair-v1`](../changes/2026-10-30-saga-closure-and-structured-repair-v1/) | **(this change)** — closes the saga: fixes the 4 follow-on issues (duplicate `core:lint:skills` in `mise.toml`, bash syntax error in `scripts/lint_skills.sh`, lakehouse Umbrella 3 task reconciliation, saga-deferred STATUS.md + AGENTS.md + CHEATSHEET.md updates) |
+| `2026-10-10-tuatha-curriculum-media-saga-v1.md` | Plans 1–2.5 done; Plan 3.5 partial; Plan 5 (skills + docs tie-off) in progress | `2026-10-10-media-intel-and-curriculum-hydration-v1` | 22/33 tasks checked. 7 unchecked: `A5` (Pydantic v2 Structured Output test cases), `E1`–`E4` (skills + docs tie-off — this round), `F4` (`mypy` clean on the new Python), `F5` (operator-gated commit) |
+| `2026-10-30-platform-reset-saga-v1.md` | ✓ **CLOSED (4 PRs merged: #209, #210, #211, #212 + this saga-closure change)** — Umbrella 0 (meta-plan) done; Umbrellas 1–4 shipped | `2026-10-30-housekeeping-sprawl-cleanup-v1` | ✓ **MERGED (#209)** — Umbrella 1 of 4 |
+| | | `2026-10-30-biep-tertiary-structured-repair-v1` | ✓ **MERGED (#210)** — Umbrella 2 of 4 |
+| | | `2026-10-30-lakehouse-bridge-bring-up-v1` | ✓ **MERGED (#212)** — Umbrella 3 of 4 (artifacts shipped; runtime bridge-verify deferred to operator) |
+| | | [`2026-10-30-openspec-backlog-triage-v1`](../changes/archive/2026-10-30-openspec-backlog-triage-v1) | ✓ **MERGED (#211)** — Umbrella 4 of 4 |
+| | | `2026-10-30-saga-closure-and-structured-repair-v1` | **(this change)** — closes the saga: fixes the 4 follow-on issues (duplicate `core:lint:skills` in `mise.toml`, bash syntax error in `scripts/lint_skills.sh`, lakehouse Umbrella 3 task reconciliation, saga-deferred STATUS.md + AGENTS.md + CHEATSHEET.md updates) |
 
 ## Status: completed sagas
 
@@ -80,7 +80,7 @@ by the `2026-07-06-drift-cleanup-and-v4-alignment` change.
 ## Status: deferred → moved to `docs/00-deploy-plans/`
 
 The 5 tangent roadmaps become concrete deploy plans in
-[`docs/00-deploy-plans/`](../../docs/00-deploy-plans/) (Phase 5 of the
+`docs/00-deploy-plans/` (Phase 5 of the
 docs-consolidation plan, completed 2026-06-13). The originals are
 archived at `openspec/plans/archive/` for traceability.
 
@@ -113,7 +113,7 @@ The plan-md files for the *complete* changes were archived already
 
 ## See also
 
-- [`docs/00-deploy-plans/STATUS.md`](../../docs/00-deploy-plans/STATUS.md) — the deploy-plans index
+- `docs/00-deploy-plans/STATUS.md` — the deploy-plans index
 - [`openspec/specs/`](../specs/) — the 32 canonical capability specs
 - [`openspec/changes/`](../changes/) — the 13 active change proposals
-- [`openspec/changes/2026-10-10-media-intel-and-curriculum-hydration-v1/`](../changes/2026-10-10-media-intel-and-curriculum-hydration-v1/) — the umbrella change for `2026-10-10-tuatha-curriculum-media-saga-v1.md` (media-intel + curriculum hydration)
+- `openspec/changes/2026-10-10-media-intel-and-curriculum-hydration-v1/` — the umbrella change for `2026-10-10-tuatha-curriculum-media-saga-v1.md` (media-intel + curriculum hydration)

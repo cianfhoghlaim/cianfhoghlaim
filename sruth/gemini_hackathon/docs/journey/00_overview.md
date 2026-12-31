@@ -13,7 +13,7 @@ fan-out → FIBO JSON-native asset generation) into a one-evening,
 workshoppable progression that a real workshop host can deploy to
 their own GCP project.
 
-It is the educational sibling of Google's [Way Back Home](../adk-examples/way-back-home/)
+It is the educational sibling of Google's `Way Back Home`
 workshop — same proven structural ideas (per-level README + `#REPLACE`
 markers + one Cloud Build per level + a central orchestrator), but
 re-anchored on the official syllabus pipeline rather than a

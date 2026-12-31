@@ -116,7 +116,7 @@ To preserve backwards compatibility for external callers and historical tests wh
 - [`README.md`](README.md) — Package quick-start & environment variables
 - [`DATA_PLATFORM_ROUTER.md`](DATA_PLATFORM_ROUTER.md) — Cross-package data platform router
 - [`LEGACY_ALIASES.md`](LEGACY_ALIASES.md) — Historical path & namespace migration map
-- [`../schemas_src/AGENTS.md`](../schemas_src/AGENTS.md) — Pydantic v2 + HF Transformers extraction schemas
+- [`../schemas_src/AGENTS.md`](../schemas_src/README.md) — Pydantic v2 + HF Transformers extraction schemas
 - [`../cocoindex_flows/AGENTS.md`](../cocoindex_flows/AGENTS.md) — CocoIndex v1.4 incremental embedding flows
 - [`../orchestration/AGENTS.md`](../orchestration/AGENTS.md) — Dagster 5-layer asset orchestration
 - [`../meaisinfhoghlaim/README.md`](../meaisinfhoghlaim/README.md) — OCR/HTR/VLM registry & document converters

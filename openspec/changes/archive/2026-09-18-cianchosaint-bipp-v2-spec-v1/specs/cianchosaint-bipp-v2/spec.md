@@ -1,9 +1,9 @@
 # Spec Delta: cianchosaint-bipp-v2
 
 This delta is applied by the openspec change
-[`cianchosaint-bipp-v2-spec-v1`](../proposal.md). It describes the
+cianchosaint-bipp-v2-spec-v1 (`../proposal.md`). It describes the
 ADDED Requirements to the canonical
-[`openspec/specs/cianchosaint-bipp-v2/spec.md`](../../../../specs/cianchosaint-bipp-v2/spec.md)
+`openspec/specs/cianchosaint-bipp-v2/spec.md`
 that this change adds.
 
 ## ADDED Requirements

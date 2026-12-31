@@ -1,9 +1,9 @@
 # Spec Delta: unsloth-studio-pangolin-ingress
 
 This delta is applied by the openspec change
-[`unsloth-studio-pangolin-ingress-v1`](../proposal.md). It describes
+unsloth-studio-pangolin-ingress-v1 (`../proposal.md`). It describes
 the ADDED Requirements to the canonical
-[`openspec/specs/unsloth-studio-pangolin-ingress/spec.md`](../../../../specs/unsloth-studio-pangolin-ingress/spec.md)
+`openspec/specs/unsloth-studio-pangolin-ingress/spec.md`
 that this change adds.
 
 ## ADDED Requirements

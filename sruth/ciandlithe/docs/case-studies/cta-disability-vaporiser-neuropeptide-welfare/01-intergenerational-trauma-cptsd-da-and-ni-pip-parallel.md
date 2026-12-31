@@ -56,9 +56,11 @@ Under **Section 210(1) of the *Social Welfare Consolidation Act 2005***, a claim
 | **Cross-Border Evidence** | Accepts UK NHS / CQC / RQIA specialist clinic reports | Zero GP fit note required to initiate; accepts ROI DA medical reports as corroborating clinical evidence (cf. `S.R. 2010 No. 55` & `S.R. 2019 No. 77` CTA Convention) |
 | **Appeal Forum & Win Rate** | `SWAO` (`~52%` overall; **`~62%` oral hearing**) | `The Appeals Service NI (TAS)` (**`~65–66%` in-person PIP**; **`~70–72%` with `Advice NI` / `Law Centre NI` representation**) |
 
-## 5. Generalising to Endometriosis, TBI, Anxiety & Depression
+## 5. Dedicated Companion Case Studies & Anti-Retraumatisation Shield
 
-The same structured functional-reliability rubric applies directly to:
-- **Endometriosis (`ICD-10 N80.9` / `ICD-11 GA10`)**: Document unpredictable multi-day visceral/neuropathic pain flares, syncope/emesis, and analgesic sedation rendering attendance unreliable under `SWCA 2005 s. 210` (and `Reg. 4(2A)`/"safely & repeatedly" across Activities 1, 2, 4, 5, 6 & 12 in `NI PIP`).
-- **Traumatic Brain Injury (`ICD-10 S06.9` / `F07.2`)**: Document rapid cognitive/working-memory depletion, screen/acoustic photophobia-phonophobia, and secondary seizure/migraine risk.
+Each minimised chronic condition now has its own dedicated standalone guide:
+- **Endometriosis (`ICD-10 N80` / `ICD-11 GA10`) + CBD Certified Vaporiser Pipeline**: See [Guide `06`](06-endometriosis-cbd-certified-vaporiser-and-disability-pathway.md).
+- **Type 1 Diabetes (`ICD-10 E10` / `ICD-11 5A10`) `HSE LTI` vs `DA` Autonomy**: See [Guide `07`](07-type-1-diabetes-lti-vs-da-autonomy-and-invisible-disability.md).
+- **Minimised Trauma-Adjacent Invisible Disabilities (`ME/CFS`, `Fibromyalgia`, `Dissociative`, `Iatrogenic G25.3` / *Outside-In Labeling Fallacy*, `Autism/ADHD Burnout`) & *Ultra Vires* *"Decline-First"* Shield**: See [Guide `08`](08-minimised-invisible-disabilities-anti-retraumatisation-and-decline-first-rebuttal.md).
+- **Traumatic Brain Injury (`ICD-10 S06.9` / `F07.2`) + `HMR 2012` Personal Import (`Cerebrolysin`)**: See [Guide `03`](03-hmr2012-cerebrolysin-cta-accompanied-travel-vs-hpra-postal-ban.md).
 - **Generalised Anxiety (`F41.1`) & Major Depression (`F33.2`)**: Document autonomic panic blocking, dorsal-vagal executive initiation collapse, and sleep-architecture disruption backed by longitudinal primary/secondary care history.

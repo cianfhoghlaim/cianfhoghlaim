@@ -76,6 +76,6 @@ http:
 
 ## Related
 
-- [Komodo](./komodo) - Container orchestration
-- [Locket](./locket) - Secret management
-- [Infrastructure Overview](./overview)
+- Komodo (`./komodo`) - Container orchestration
+- Locket (`./locket`) - Secret management
+- Infrastructure Overview (`./overview`)

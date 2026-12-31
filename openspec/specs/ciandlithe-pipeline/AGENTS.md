@@ -22,4 +22,4 @@
 
 ## Implementation order
 
-See [`../../openspec/changes/ciandlithe-repo-foundation-v1/tasks.md`](../../openspec/changes/ciandlithe-repo-foundation-v1/tasks.md) §17 for the follow-up changes in dependency order.
+See [`../../openspec/changes/ciandlithe-repo-foundation-v1/tasks.md`](../../changes/archive/2026-12-06-ciandlithe-repo-foundation-v1/tasks.md) §17 for the follow-up changes in dependency order.

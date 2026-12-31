@@ -180,13 +180,13 @@ surface is required for downstream telemetry.
 
 ## Cross-references
 
-- [`cianfhoghlaim/meaisinfhoghlaim/models/registry.py`](../../cianfhoghlaim/meaisinfhoghlaim/models/registry.py) (865 lines, source of truth)
-- [`bonneagar/ocr/models/llama_swap_config.yaml`](../../bonneagar/ocr/models/llama_swap_config.yaml) (13 GGUF entries)
-- [`bonneagar/stacks/dagster/Dockerfile.dagster`](../../bonneagar/stacks/dagster/Dockerfile.dagster) (12 Python packages)
-- [`openspec/specs/agent-memory-systems/spec.md`](./agent-memory-systems/spec.md) (the 3 memory backends: Cognee + Graphiti + Letta)
-- [`.agents/skills/meaisinfhoghlaim-agent-frameworks/`](../../.agents/skills/meaisinfhoghlaim-agent-frameworks/SKILL.md)
-- [`.agents/skills/document-intelligence/`](../../.agents/skills/document-intelligence/SKILL.md)
-- [`.agents/skills/data-engineer/`](../../.agents/skills/data-engineer/SKILL.md)
-- [`openspec/specs/meaisinfhoghlaim-platform/spec.md`](meaisinfhoghlaim-platform/spec.md) (the quadrant overview)
+- `cianfhoghlaim/meaisinfhoghlaim/models/registry.py` (865 lines, source of truth)
+- `bonneagar/ocr/models/llama_swap_config.yaml` (13 GGUF entries)
+- `bonneagar/stacks/dagster/Dockerfile.dagster` (12 Python packages)
+- `openspec/specs/agent-memory-systems/spec.md` (the 3 memory backends: Cognee + Graphiti + Letta)
+- .agents/skills/meaisinfhoghlaim-agent-frameworks/ (`../../.agents/skills/meaisinfhoghlaim-agent-frameworks/SKILL.md`)
+- .agents/skills/document-intelligence/ (`../../.agents/skills/document-intelligence/SKILL.md`)
+- .agents/skills/data-engineer/ (`../../.agents/skills/data-engineer/SKILL.md`)
+- `openspec/specs/meaisinfhoghlaim-platform/spec.md` (the quadrant overview)
 - [`openspec/specs/cianfhoghlaim-pipeline/spec.md`](../cianfhoghlaim-pipeline/spec.md) (LC5 + Gemini assets)
 - [`openspec/specs/cianfhoghlaim-leabharlann/spec.md`](../cianfhoghlaim-leabharlann/spec.md) (the upstream leabharlann pipeline)

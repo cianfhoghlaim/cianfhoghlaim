@@ -436,7 +436,7 @@ removed.
 
 ## Cross-references
 
-- [`schemas_src/`](../../schemas_src/) (the 8 Pydantic v2 Structured Output files)
-- [`schemas_src/`](../../schemas_src/) (the auto-generated client)
-- [`.agents/skills/structured-output/SKILL.md`](../../.agents/skills/structured-output/SKILL.md)
-- [`schemas_src/README.md`](../../schemas_src/README.md) (the Pydantic v2 Structured Output file map)
+- `schemas_src/` (the 8 Pydantic v2 Structured Output files)
+- `schemas_src/` (the auto-generated client)
+- `.agents/skills/structured-output/SKILL.md`
+- `schemas_src/README.md` (the Pydantic v2 Structured Output file map)

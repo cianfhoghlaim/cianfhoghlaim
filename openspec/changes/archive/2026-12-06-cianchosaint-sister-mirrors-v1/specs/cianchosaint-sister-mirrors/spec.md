@@ -63,7 +63,7 @@ The system SHALL preserve the OSINT allowlist gate on every sister-mirror operat
 
 ## Cross-references
 
-- [`../../../openspec/changes/cianchosaint-sister-mirrors-v1/mirror.py`](../../../openspec/changes/cianchosaint-sister-mirrors-v1/mirror.py) — the canonical mirror script
-- [`../../../openspec/changes/cianchosaint-sister-mirrors-v1/manifest.yaml`](../../../openspec/changes/cianchosaint-sister-mirrors-v1/manifest.yaml) — the canonical consolidation manifest
+- `../../../openspec/changes/cianchosaint-sister-mirrors-v1/mirror.py` — the canonical mirror script
+- `../../../openspec/changes/cianchosaint-sister-mirrors-v1/manifest.yaml` — the canonical consolidation manifest
 - cianfhoghlaim `openspec/changes/2026-09-01-bonneagar-sister-umbrella-mirror-v1/` — upstream reference
 - cianfhoghlaim `openspec/changes/2026-09-01-cianchosaint-nua-web-consolidation-v1/` — the upstream web consolidation change

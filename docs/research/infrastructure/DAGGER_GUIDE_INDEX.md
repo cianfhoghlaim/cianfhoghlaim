@@ -11,7 +11,7 @@
 | **Add agentic CI/CD** | [DAGGER_PATTERNS_ANALYSIS.md](./DAGGER_PATTERNS_ANALYSIS.md) Section 2 |
 | **Build hybrid Python + TypeScript** | [DAGGER_PATTERNS_ANALYSIS.md](./DAGGER_PATTERNS_ANALYSIS.md) Section 6 |
 | **Quick lookup while coding** | [DAGGER_QUICK_REFERENCE.md](./DAGGER_QUICK_REFERENCE.md) |
-| **Infrastructure orchestration** | [infrastructure/dagger/](./infrastructure/dagger/) |
+| **Infrastructure orchestration** | `infrastructure/dagger/` |
 | **Troubleshoot issues** | [DAGGER_QUICK_REFERENCE.md](./DAGGER_QUICK_REFERENCE.md) "Common Mistakes" |
 
 ---

@@ -69,11 +69,11 @@ change authorises the actual Python class that BAML funnels through.
 
 ## Cross-references
 
-- [`baml_src/clients.baml`](../../../baml_src/clients.baml) — the
+- `baml_src/clients.baml` — the
   4-tier client chain (wholesale-copied from Cianfhoghlaim)
-- [`openspec/specs/cianchosaint-bootstrap-v2/spec.md`](../../specs/cianchosaint-bootstrap-v2/spec.md) —
+- `openspec/specs/cianchosaint-bootstrap-v2/spec.md` —
   the wholesale-copy umbrella spec
-- [`openspec/specs/cianchosaint-deployment/spec.md`](../../specs/cianchosaint-deployment/spec.md) —
+- `openspec/specs/cianchosaint-deployment/spec.md` —
   the deployment spec (the per-deployment YAML pattern comes from here)
-- [`LICENSE.md`](../../../LICENSE.md) — the BUSL-1.1 v2 licence
+- `LICENSE.md` — the BUSL-1.1 v2 licence
   posture

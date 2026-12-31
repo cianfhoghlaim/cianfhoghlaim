@@ -2,7 +2,7 @@
 
 > **Mirror of:** the cianfhoghlaim-side umbrellas authored
 > 2026-08-30 → 2026-09-01 that depend on bonneagar-side changes.
-> **Companion plan:** [`openspec/plans/2026-08-26-sprawl-and-changes-v3.md`](../../plans/2026-08-26-sprawl-and-changes-v3.md)
+> **Companion plan:** `openspec/plans/2026-08-26-sprawl-and-changes-v3.md`
 > **Anchor change:** the
 > [`2026-08-31-sister-repo-gemini-lesson-transfer-v1/`](../2026-08-31-sister-repo-gemini-lesson-transfer-v1/)
 > §1 (`2026-08-31-bonneagar-gcp-mirror-iac-promotion-v1`) — the

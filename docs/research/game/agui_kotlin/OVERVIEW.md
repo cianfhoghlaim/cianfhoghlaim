@@ -4,14 +4,14 @@ AG-UI Kotlin SDK is a Kotlin Multiplatform client library for connecting to AI a
 
 ## 📚 Complete Documentation
 
-**[📖 Full SDK Documentation](../docs/sdk/kotlin/)**
+**📖 Full SDK Documentation (`../docs/sdk/kotlin/`)**
 
 The comprehensive documentation provides detailed coverage of:
 
-- **[Getting Started](../docs/sdk/kotlin/overview.mdx)** - Installation, architecture, and quick start guide
-- **[Client APIs](../docs/sdk/kotlin/client/)** - AgUiAgent, StatefulAgUiAgent, HttpAgent, and convenience builders  
-- **[Core Types](../docs/sdk/kotlin/core/)** - Protocol messages, events, state management, and serialization
-- **[Tools Framework](../docs/sdk/kotlin/tools/)** - Extensible tool execution system with registry and executors
+- **Getting Started (`../docs/sdk/kotlin/overview.mdx`)** - Installation, architecture, and quick start guide
+- **Client APIs (`../docs/sdk/kotlin/client/`)** - AgUiAgent, StatefulAgUiAgent, HttpAgent, and convenience builders  
+- **Core Types (`../docs/sdk/kotlin/core/`)** - Protocol messages, events, state management, and serialization
+- **Tools Framework (`../docs/sdk/kotlin/tools/`)** - Extensible tool execution system with registry and executors
 
 ## Architecture Summary
 

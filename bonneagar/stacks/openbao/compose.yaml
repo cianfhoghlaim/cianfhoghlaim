@@ -1,0 +1,65 @@
+# =============================================================================
+# OPENBAO — Self-Hosted MPL-2.0 Sovereign KMS, Transit Signer & Locket Failover
+# =============================================================================
+# Provides the canonical secondary Locket v0.4.0 secret backend (`openbao://`
+# and `vault://` schemes + `LOCKET_FAILOVER_PROVIDERS=infisical,openbao`),
+# Raft-backed KV v2 storage, Shamir seal / Transit HSM-style signing, and
+# Pocket ID v3.0.0 OIDC + JWT workload authentication.
+# =============================================================================
+
+name: openbao
+
+services:
+  openbao:
+    image: quay.io/openbao/openbao:2.4.1
+    container_name: ${COMPOSE_PROJECT_NAME:-openbao}
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - IPC_LOCK
+    ports:
+      - "127.0.0.1:${OPENBAO_PORT:-8200}:8200"
+    environment:
+      BAO_ADDR: http://127.0.0.1:8200
+      BAO_API_ADDR: ${OPENBAO_API_ADDR:-https://openbao.cianfhoghlaim.ie}
+      BAO_CLUSTER_ADDR: https://127.0.0.1:8201
+      BAO_LOCAL_CONFIG: >-
+        {
+          "ui": true,
+          "disable_mlock": false,
+          "storage": {"raft": {"path": "/openbao/file", "node_id": "openbao-arm1-oci"}},
+          "listener": [{"tcp": {"address": "0.0.0.0:8200", "tls_disable": true}}],
+          "default_lease_ttl": "168h",
+          "max_lease_ttl": "720h"
+        }
+    command: ["server"]
+    volumes:
+      - openbao_data:/openbao/file
+      - openbao_logs:/openbao/logs
+    healthcheck:
+      # Exit codes: 0 = unsealed, 2 = sealed (reachable & healthy daemon before Shamir unseal)
+      test: ["CMD-SHELL", "bao status -address=http://127.0.0.1:8200 >/dev/null 2>&1; rc=$$?; [ $$rc -eq 0 ] || [ $$rc -eq 2 ]"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.75"
+          memory: 384M
+    networks:
+      - openbao_net
+
+volumes:
+  openbao_data:
+    driver: local
+  openbao_logs:
+    driver: local
+
+networks:
+  openbao_net:
+    driver: bridge

@@ -1,7 +1,7 @@
 # Spec Delta: orchestration-ncce-learning-graphs (Phase 3 — Dagster assets + sensor)
 
 This delta is applied by the OpenSpec change
-[`2026-08-31-uk-ncce-learning-graph-showcase-v1`](../proposal.md). It describes the
+2026-08-31-uk-ncce-learning-graph-showcase-v1 (`../proposal.md`). It describes the
 **ADDED** Requirements to the canonical `orchestration` capability
 that this change introduces.
 

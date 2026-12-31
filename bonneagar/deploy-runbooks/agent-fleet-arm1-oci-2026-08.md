@@ -132,8 +132,8 @@ order. Stage 1 (preflight) is not rolled back.
 
 ## Cross-references
 
-- [`agents/AGENTS.md`](../../../agents/AGENTS.md) — the quadrant overview
-- [`agents/REPRODUCER.md`](../../../agents/REPRODUCER.md) — how to reproduce the fleet from cold
+- [`agents/AGENTS.md`](../../agents/AGENTS.md) — the quadrant overview
+- [`agents/REPRODUCER.md`](../../agents/REPRODUCER.md) — how to reproduce the fleet from cold
 - `bonneagar/komodo/procedures/deploy-agent-fleet-arm1-oci.toml` — the omnibus procedure
 - `bonneagar/komodo/procedures/server_id_legend.md` — the server_id convention
 - `bonneagar/deploy-runbooks/openclaw-hermes-bunchloch-local-2026-07.md` — the prior bunchloch runbook

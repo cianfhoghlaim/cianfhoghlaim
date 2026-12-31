@@ -220,10 +220,10 @@ The system SHALL require every openspec change touching >1 repo (ciandlithe + ci
 
 ## Cross-references
 
-- [`../../LICENSE.md`](../../LICENSE.md) — the load-bearing legal document
+- `../../LICENSE.md` — the load-bearing legal document
 - [`../../AGENTS.md`](../../AGENTS.md) — the canonical agent routing
-- [`../../openspec/AGENTS.md`](../../openspec/AGENTS.md) — the openspec workflow
-- [`../../docs/case-study/composite-pilot.md`](../../docs/case-study/composite-pilot.md) — the canonical pilot narrative
+- `../../openspec/AGENTS.md` — the openspec workflow
+- `../../docs/case-study/composite-pilot.md` — the canonical pilot narrative
 - [`./AGENTS.md`](./AGENTS.md) — the per-spec agent routing
 - [Sibling spec: cianchosaint-pipeline in cianchosaint](https://github.com/cianfhoghlaim/cianchosaint/blob/main/openspec/specs/cianchosaint-pipeline/spec.md) — the partial pipeline that ciandlithe extends (the 4-tier provider chain + the licence posture + the deployment runbook)
 - [Sibling spec: official-law-pipeline in cianfhoghlaim](https://github.com/cianfhoghlaim/cianfhoghlaim/blob/main/openspec/specs/) — the partial law + medicine pipeline that ciandlithe wholesale-migrates

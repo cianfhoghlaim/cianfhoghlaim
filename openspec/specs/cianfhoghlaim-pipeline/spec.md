@@ -1478,7 +1478,7 @@ The spec MAY keep bare `cianfhoghlaim.*` documentation shorthand for MotherDuck/
 
 The cianfhoghlaim-pipeline capability MUST adopt the global jurisdiction
 display-name convention declared by the
-[`cross-region-pipeline`](../../../specs/cross-region-pipeline/spec.md)
+cross-region-pipeline (`../../../specs/cross-region-pipeline/spec.md`)
 umbrella spec: full country / state names in every display string,
 short IDs in every identifier.
 
@@ -1639,12 +1639,12 @@ Firecrawl/LocalScrape → DLT Pipeline → DuckLake (Parquet + Postgres catalog)
 
 ## Related Specs
 
-- [curriculum-ingestion](../curriculum-ingestion/spec.md) — Document processing
-- [bilingual-content](../bilingual-content/spec.md) — English/Irish management
-- [knowledge-graph](../knowledge-graph/spec.md) — Prerequisite mapping
-- [semantic-search](../semantic-search/spec.md) — Vector search
-- [assessment-extraction](../assessment-extraction/spec.md) — Exam papers
-- [data-pipeline](../data-pipeline/spec.md) — Pipeline patterns
+- curriculum-ingestion (`../curriculum-ingestion/spec.md`) — Document processing
+- bilingual-content (`../bilingual-content/spec.md`) — English/Irish management
+- knowledge-graph (`../knowledge-graph/spec.md`) — Prerequisite mapping
+- semantic-search (`../semantic-search/spec.md`) — Vector search
+- assessment-extraction (`../assessment-extraction/spec.md`) — Exam papers
+- data-pipeline (`../data-pipeline/spec.md`) — Pipeline patterns
 
 ---
 

@@ -92,8 +92,8 @@ Logfire (5xx last-resort)**.
 
 ## Cross-references
 
-- [`cianfhoghlaim/observability/platform_tracer.py`](../../../cianfhoghlaim/observability/platform_tracer.py) (the facade)
-- [`cianfhoghlaim/observability/langfuse_config.py`](../../../cianfhoghlaim/observability/langfuse_config.py) (the primary)
-- [`cianfhoghlaim/observability/mlflow_config.py`](../../../cianfhoghlaim/observability/mlflow_config.py) (the fallback)
-- [`cianfhoghlaim/observability/logfire_config.py`](../../../cianfhoghlaim/observability/logfire_config.py) (the last-resort)
+- `cianfhoghlaim/observability/platform_tracer.py` (the facade)
+- `cianfhoghlaim/observability/langfuse_config.py` (the primary)
+- `cianfhoghlaim/observability/mlflow_config.py` (the fallback)
+- `cianfhoghlaim/observability/logfire_config.py` (the last-resort)
 - [`openspec/specs/meaisinfhoghlaim-agent-frameworks/spec.md`](../meaisinfhoghlaim-agent-frameworks/spec.md) (the consumers)

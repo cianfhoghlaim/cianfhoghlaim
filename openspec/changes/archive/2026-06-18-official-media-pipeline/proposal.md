@@ -161,25 +161,25 @@ Per `AGENTS.md` "Critical Agent Protocols":
 
 ## Cross-References
 
-- [`sruth/oideachais/AGENTS.md`](../../sruth/oideachais/AGENTS.md) — the quadrant
+- `sruth/oideachais/AGENTS.md` — the quadrant
   routing for adding a new domain
-- [`openspec/AGENTS.md`](../AGENTS.md) — the openspec workflow
-- [`sruth/oideachais/sources.yaml`](../../sruth/oideachais/sources.yaml) — the
+- `openspec/AGENTS.md` — the openspec workflow
+- `sruth/oideachais/sources.yaml` — the
   canonical source registry we are extending
-- [`sruth/oideachais/dlt_sources/domains/site_analysis.py`](../../sruth/oideachais/dlt_sources/domains/site_analysis.py)
+- `sruth/oideachais/dlt_sources/domains/site_analysis.py`
   — the closest-pattern existing source (iterates `sources.yaml` + emits
   DLT rows + groups as Dagster asset)
-- [`sruth/oideachais/site_analysis/extractor.py`](../../sruth/oideachais/site_analysis/extractor.py)
+- `sruth/oideachais/site_analysis/extractor.py`
   — the firecrawl/browserbase JSON-RPC pattern we mirror for the
   source-resolver
-- [`sruth/oideachais/agents/adk/callbacks/citation_callbacks.py:287-332`](../../sruth/oideachais/agents/adk/callbacks/citation_callbacks.py)
+- `sruth/oideachais/agents/adk/callbacks/citation_callbacks.py:287-332`
   — the existing gov-domain classification we extend with the
   `official_media` bucket
-- [`.agents/skills/dlt/SKILL.md`](../../../.agents/skills/dlt/SKILL.md) —
+- `.agents/skills/dlt/SKILL.md` —
   the master DLT router
-- [`.agents/skills/dagster/SKILL.md`](../../../.agents/skills/dagster/SKILL.md)
+- `.agents/skills/dagster/SKILL.md`
   — the Dagster asset patterns
-- [`.agents/skills/baml/SKILL.md`](../../../.agents/skills/baml/SKILL.md) —
+- `.agents/skills/baml/SKILL.md` —
   the BAML schema pattern for `ClassifyOfficialMedia`
 
 ## Related Historical Research

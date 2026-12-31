@@ -108,9 +108,9 @@ sources use to extract structured press-release data.
 
 ## Cross-references
 
-- [`../../LICENSE.md`](../../LICENSE.md) — the load-bearing legal document
+- `../../LICENSE.md` — the load-bearing legal document
 - [`../../AGENTS.md`](../../AGENTS.md) — the canonical agent routing
-- [`../../dlt_sources/official_media_cianchosaint/fixtures/allowlist_parties.yaml`](../../dlt_sources/official_media_cianchosaint/fixtures/allowlist_parties.yaml) — the 24-party OSINT allowlist
+- `../../dlt_sources/official_media_cianchosaint/fixtures/allowlist_parties.yaml` — the 24-party OSINT allowlist
 - [`./AGENTS.md`](./AGENTS.md) — the per-spec agent routing
 - [`../cianchosaint-pipeline/spec.md`](../cianchosaint-pipeline/spec.md) — the data pipeline umbrella
 - [`../cianchosaint-per-constituency-dlt-sources/spec.md`](../cianchosaint-per-constituency-dlt-sources/spec.md) — the per-constituency DLT sources (companion)

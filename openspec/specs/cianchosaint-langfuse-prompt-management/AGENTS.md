@@ -23,4 +23,4 @@
 
 ## Implementation order
 
-See [`../../openspec/changes/cianchosaint-langfuse-prompt-management-v1/tasks.md`](../../openspec/changes/cianchosaint-langfuse-prompt-management-v1/tasks.md) §8 for the follow-up changes in dependency order.
+See [`../../openspec/changes/cianchosaint-langfuse-prompt-management-v1/tasks.md`](../../changes/archive/2026-09-13-cianchosaint-langfuse-prompt-management-v1/tasks.md) §8 for the follow-up changes in dependency order.

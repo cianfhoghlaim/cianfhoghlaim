@@ -74,15 +74,15 @@ table from `endpoint_recovery.probe_all_39()`.
 
 ## Cross-references
 
-- [`cross-region-pipeline`](../cross-region-pipeline/spec.md) —
+- cross-region-pipeline (`../cross-region-pipeline/spec.md`) —
   the umbrella path + source_id contract
 - [`british-isles-education-pipeline`](../british-isles-education-pipeline/spec.md) —
   the flagship BIEP spec
-- [`cianfhoghlaim-pipeline`](../cianfhoghlaim-pipeline/spec.md) —
+- cianfhoghlaim-pipeline (`../cianfhoghlaim-pipeline/spec.md`) —
   the parent pipeline
-- [`site-crawler`](../site-crawler/spec.md) —
+- site-crawler (`../site-crawler/spec.md`) —
   the canonical site-scraper primitive
-- [`upstream-package-monitoring`](../upstream-package-monitoring/spec.md) —
+- upstream-package-monitoring (`../upstream-package-monitoring/spec.md`) —
   the parallel monitor for the dlthub / firecrawl / motherduck / lancedb / cocoindex upstream packages
 - `.agents/skills/dlt/SKILL.md` — DLT conventions
 - `.agents/skills/firecrawl/SKILL.md` — Firecrawl MCP usage

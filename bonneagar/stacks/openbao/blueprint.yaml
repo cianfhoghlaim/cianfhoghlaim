@@ -1,0 +1,16 @@
+private-resources:
+  openbao:
+    name: "OpenBao Sovereign KMS"
+    mode: http
+    scheme: http
+    ssl: true
+    destination: host.docker.internal
+    destination-port: 8200
+    full-domain: "openbao.cianfhoghlaim.ie"
+    enabled: true
+    users:
+      - "${ADMIN_EMAIL:-eolas@cianfhoghlaim.ie}"
+    roles: []
+    machines: []
+    sites:
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-arm1-oci}

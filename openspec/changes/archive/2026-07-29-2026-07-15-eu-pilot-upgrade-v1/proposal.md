@@ -9,13 +9,13 @@ When that spec is added, this work can be re-scoped under the British Isles / Am
 ## Why
 
 The
-[`2026-07-11-european-nations-ukraine-pipeline-v1`](../2026-07-11-european-nations-ukraine-pipeline-v1/)
+`2026-07-11-european-nations-ukraine-pipeline-v1`
 change ships a thin baseline scaffold for 6 EU pilot countries
 (UKR / FRA / DEU / POL / ESP / ITA) — 1 DLT source per domain = 5
 sources × 6 countries. That is NOT the BIEP per-subject depth.
 
 The
-[`2026-07-12-british-isles-parity-pipeline-v1`](../2026-07-12-british-isles-parity-pipeline-v1/)
+`2026-07-12-british-isles-parity-pipeline-v1`
 change established the BIEP per-subject template (6 subjects:
 mathematics / chemistry / biology / physics / language /
 computing_science, with bilingual language partition). Scotland
@@ -121,13 +121,13 @@ Affected repos: cianfhoghlaim (single-repo change)
 
 ## Cross-references
 
-- [`cross-region-pipeline`](../../specs/cross-region-pipeline/spec.md) —
+- cross-region-pipeline (`../../specs/cross-region-pipeline/spec.md`) —
   the umbrella contract
-- [`european-nations-ukraine-pipeline`](../european-nations-ukraine-pipeline/spec.md) —
+- european-nations-ukraine-pipeline (`../european-nations-ukraine-pipeline/spec.md`) —
   the EU nations scaffold (parent of Ukraine)
-- [`british-isles-education-pipeline`](../british-isles-education-pipeline/spec.md) —
+- british-isles-education-pipeline (`../british-isles-education-pipeline/spec.md`) —
   the BIEP parent spec (the per-subject template reference)
-- [`cianfhoghlaim-pipeline`](../cianfhoghlaim-pipeline/spec.md) —
+- cianfhoghlaim-pipeline (`../cianfhoghlaim-pipeline/spec.md`) —
   the parent pipeline
 - `.agents/skills/dlt/SKILL.md` — DLT conventions
 - `.agents/skills/baml/SKILL.md` — BAML schema patterns

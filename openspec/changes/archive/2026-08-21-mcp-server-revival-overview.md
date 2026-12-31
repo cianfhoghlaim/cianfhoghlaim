@@ -34,7 +34,7 @@ This overview documents the 6 changes that address all 7 gaps.
 
 | # | Change ID | Scope | Dependencies |
 |--:|:--|:--|:--|
-| 1 | [`2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1`](2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1/proposal.md) | Archive browserbase; wire native crawl4ai MCP v0.9.2; promote `crawl4ai` stack to GOLD_STANDARD; add browserbase-as-fallback comment to `browser` stack | none |
+| 1 | 2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1 (`2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1/proposal.md`) | Archive browserbase; wire native crawl4ai MCP v0.9.2; promote `crawl4ai` stack to GOLD_STANDARD; add browserbase-as-fallback comment to `browser` stack | none |
 | 2 | [`2026-08-21-archive-legacy-sruth-mcp-servers-v1`](2026-08-21-archive-legacy-sruth-mcp-servers-v1/proposal.md) | Add `_DEPRECATED.md` to 3 historic `sruth/*/mcp_server/` directories (no file deletions per user directive) | none |
 | 3 | [`2026-08-21-bring-up-knowledge-and-design-mcps-v1`](2026-08-21-bring-up-knowledge-and-design-mcps-v1/proposal.md) | Wire `cognee` + `graphiti` + `design-system` MCPs; promote both stacks to GOLD_STANDARD | none |
 | 4 | [`2026-08-21-flip-observability-mcps-v1`](2026-08-21-flip-observability-mcps-v1/proposal.md) | Wire `langfuse` + `infisical` MCPs (populate missing Infisical credentials) | none |
@@ -104,7 +104,7 @@ embedder search) so both tool names appear in the Langfuse trace.
 ## Cross-references
 
 - Prior plan this completes: [`2026-06-29-browser-stack-crawl4ai-refactor`](../archive/2026-06-29-2026-06-29-browser-stack-crawl4ai-refactor/proposal.md)
-- v7-flatten context: [`2026-07-17-v7-flatten-cianfhoghlaim-merge-bonneagar-rewrite-readme-license-v1`](../archive/2026-07-17-v7-flatten-cianfhoghlaim-merge-bonneagar-rewrite-readme-license-v1/)
+- v7-flatten context: `2026-07-17-v7-flatten-cianfhoghlaim-merge-bonneagar-rewrite-readme-license-v1`
 - Browserbase archive target: 4 stubbed changes + 1 research
   program, all with `_DEPRECATED.md` headers added by #1
 - Sruth historic reference: 3 directories with `_DEPRECATED.md`

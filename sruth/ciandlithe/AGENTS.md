@@ -77,8 +77,8 @@ The composite pilot validates the workflow end-to-end before any expansion. See 
 ## Cross-references
 
 - [`LICENSE.md`](LICENSE.md) — the load-bearing legal document (BUSL-1.1 v2 CIANDLITHE edition)
-- [`openspec/AGENTS.md`](openspec/AGENTS.md) — the openspec workflow
-- [`openspec/specs/ciandlithe-pipeline/spec.md`](openspec/specs/ciandlithe-pipeline/spec.md) — the umbrella capability spec
+- [`openspec/AGENTS.md`](../../openspec/AGENTS.md) — the openspec workflow
+- [`openspec/specs/ciandlithe-pipeline/spec.md`](../../openspec/specs/ciandlithe-pipeline/spec.md) — the umbrella capability spec
 - [`docs/case-study/composite-pilot.md`](docs/case-study/composite-pilot.md) — the canonical pilot narrative
 - [`docs/USAGE-GUIDELINES.md`](docs/USAGE-GUIDELINES.md) — the OSINT ceiling + the no-auto-submit constraint in operational terms
 - [`docs/HOW-BRITISH-ISLES-LITIGATION-ENTITIES-USE-CIANDLITHE.md`](docs/HOW-BRITISH-ISLES-LITIGATION-ENTITIES-USE-CIANDLITHE.md) — the audience-targeted use guide

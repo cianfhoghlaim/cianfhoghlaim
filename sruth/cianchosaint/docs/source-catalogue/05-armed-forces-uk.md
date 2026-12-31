@@ -1,6 +1,6 @@
 # 05 — UK Armed Forces (Ministry of Defence + RAF + Royal Navy + British Army)
 
-> Per the [`openspec/changes/cianchosaint-british-isles-source-catalogue-v1/`](../../../openspec/changes/cianchosaint-british-isles-source-catalogue-v1/specs/cianchosaint-source-catalogue/spec.md) spec.
+> Per the [`openspec/changes/cianchosaint-british-isles-source-catalogue-v1/`](../../../../openspec/changes/archive/2026-08-23-cianchosaint-british-isles-source-catalogue-v1/specs/cianchosaint-source-catalogue/spec.md) spec.
 
 ## Overview
 
@@ -18,7 +18,7 @@ an intelligence agency) and the **doctrine series** (JSP / JDP / AP
 
 The cianchosaint platform covers all 4 service branches + the MoD
 corporate + 4 doctrine series, per the
-[`cianchosaint-per-constituency-dlt-sources`](../../../openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md)
+[`cianchosaint-per-constituency-dlt-sources`](../../../../openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md)
 spec (the BIDP v1 m1 + m3 milestones).
 
 ## Sources
@@ -126,12 +126,12 @@ The UK MoD publishes **4 doctrine publication series**:
 ## References
 
 - The canonical openspec spec:
-  [`openspec/specs/cianchosaint-source-catalogue/spec.md`](../../../openspec/specs/cianchosaint-source-catalogue/spec.md)
+  [`openspec/specs/cianchosaint-source-catalogue/spec.md`](../../../../openspec/specs/cianchosaint-source-catalogue/spec.md)
 - The per-constituency DLT sources spec:
-  [`openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md`](../../../openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md)
+  [`openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md`](../../../../openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md)
 - The OSINT allowlist:
-  [`dlt_sources/cianchosaint/common/osint_allowlist.yaml`](../../../dlt_sources/cianchosaint/common/osint_allowlist.yaml)
+  [`dlt_sources/cianchosaint/common/osint_allowlist.yaml`](../../dlt_sources/cianchosaint/common/osint_allowlist.yaml)
 - The per-constituency cohort registry:
-  [`dlt_sources/cianchosaint/_cross/per_constituency_cohort_registry.py`](../../../dlt_sources/cianchosaint/_cross/per_constituency_cohort_registry.py)
+  [`dlt_sources/cianchosaint/_cross/per_constituency_cohort_registry.py`](../../dlt_sources/cianchosaint/_cross/per_constituency_cohort_registry.py)
 - The 4 Irish Defence Forces branches:
   [`06-armed-forces-ireland.md`](06-armed-forces-ireland.md)

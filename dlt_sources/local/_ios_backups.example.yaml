@@ -1,0 +1,59 @@
+# Generalized iOS / iPadOS Device Backups & IPSW Firmware Registry
+# Copy this file to `./stedding/ios_backups.yaml` (gitignored) or `./ios_backups.yaml`
+# to override local paths, privacy flags, or archive-crypt settings.
+#
+# By default, personal iPhone/iPad backups execute strictly in Zone-B zero-egress mode:
+#   - Structured catalogs load into local 0600 DuckDB (`stedding/lakehouse/ios_backups_catalog.duckdb`)
+#   - Raw encrypted backup blobs stream directly from `/Volumes/newvolume/...` to
+#     20 TB Google Drive via `archive-crypt:` (XSalsa20+Poly1305 + AES-EME filenames)
+#     with 0 bytes duplicated onto the MacBook internal NVMe SSD.
+
+remote_name: archive-crypt
+remote_root: personal_media/ios_backups
+passphrase_env_var: IOS_BACKUP_PASSPHRASE   # hydrated via infisical://dev-baile/ios-backup/passphrase
+
+privacy:
+  sensitivity_tier: personal                # public | personal | vault_local_only
+  include_gps: true                         # retains valid WGS84 coordinates (filters CoreData -180.0 sentinel)
+  include_message_bodies: false             # set true locally if full SMS/iMessage body indexing is desired
+  include_note_bodies: false                # set true locally if Apple Notes body decompression is desired
+  redact_hardware_serials: false            # set true to SHA-256 hash Serial/IMEI/UDID for sanitized exports
+
+# Optional parent volume/folder scanned automatically for `<UDID>` and `<UDID>-YYYYMMDD-HHMMSS` backups
+auto_discover_roots:
+  - /Volumes/newvolume
+
+# Explicit named backup sources (the 3 canonical external-volume sources)
+sources:
+  - source_slug: ios_backup_00008140
+    device_label: iphone_a18_primary
+    path: /Volumes/newvolume/00008140-001611CC0102801C
+    source_kind: mobilesync_backup          # mobilesync_backup | ipsw_firmware
+    expected_device_family: iPhone
+    sensitivity_tier: personal
+    notes: "Primary iPhone (CPID 0x8140 Apple A18 / A18 Pro) rolling MobileSync backup"
+
+  - source_slug: ios_backup_00008112
+    device_label: ipad_m2_primary
+    path: /Volumes/newvolume/00008112-000E28510CA3601E
+    source_kind: mobilesync_backup
+    expected_device_family: iPad
+    sensitivity_tier: personal
+    notes: "Primary iPad (CPID 0x8112 Apple M2) rolling MobileSync backup"
+
+  - source_slug: ios_backup_00008112_20261120_012207
+    device_label: ipad_m2_primary
+    path: /Volumes/newvolume/00008112-000E28510CA3601E-20261120-012207
+    source_kind: mobilesync_backup
+    expected_device_family: iPad
+    sensitivity_tier: personal
+    notes: "Archived point-in-time Apple M2 iPad MobileSync snapshot (2026-11-20T01:22:07Z)"
+
+# Cross-snapshot diff pairs (automatically supplemented by any >=2 snapshots sharing a device_udid)
+diff_pairs:
+  - base_source_slug: ios_backup_00008112_20261120_012207
+    target_source_slug: ios_backup_00008112
+
+# Optional .ipsw firmware restore archives for OS build & CVE posture verification
+ipsw_paths: []
+  # - /Volumes/newvolume/firmware/iPad_Pro_M2_27.3.1_Restore.ipsw

@@ -59,6 +59,6 @@ openspec archive <change-id> --yes  # after deploy
 
 - [`ROLES.md`](ROLES.md)
 - [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
-- [`../openspec/AGENTS.md`](../openspec/AGENTS.md)
-- [`../LICENSE.md`](../LICENSE.md)
+- [`../openspec/AGENTS.md`](../../../../openspec/AGENTS.md)
+- [`../LICENSE.md`](../../LICENSE.md)
 - [`../USAGE-GUIDELINES.md`](../USAGE-GUIDELINES.md)

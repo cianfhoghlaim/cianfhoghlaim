@@ -59,4 +59,4 @@ None.
 - `docs/SKILL-VERSION-HEADER-POLICY.md` (NEW, this change) — the canonical refresh policy
 - `scripts/audit/refresh_skill_versions.py` (NEW, this change) — the canonical audit script
 - `scripts/audit/PACKAGE_TO_SKILL_MAP.md` (NEW, this change) — the canonical mapping
-- [`.agents/skills/_template/SKILL.md`](../../../../.agents/skills/_template/SKILL.md) — the canonical skill template
+- `.agents/skills/_template/SKILL.md` — the canonical skill template

@@ -56,6 +56,6 @@ The system SHALL preserve the OSINT allowlist gate on every Dagster asset.
 
 ## Cross-references
 
-- [`../../../orchestration/defs/2_materials/_base/jurisdiction_assets_base.py`](../../../orchestration/defs/2_materials/_base/jurisdiction_assets_base.py) — the canonical base
-- [`../../../orchestration/defs/2_materials/_ga/ga_politician_pipeline_assets.py`](../../../orchestration/defs/2_materials/_ga/ga_politician_pipeline_assets.py) — the Garda subclass
+- `../../../orchestration/defs/2_materials/_base/jurisdiction_assets_base.py` — the canonical base
+- `../../../orchestration/defs/2_materials/_ga/ga_politician_pipeline_assets.py` — the Garda subclass
 - cianfhoghlaim `orchestration/defs/2_materials/_base/jurisdiction_assets_base.py` — upstream reference

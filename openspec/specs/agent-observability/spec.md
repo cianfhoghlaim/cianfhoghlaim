@@ -18,7 +18,7 @@ under `infrastructure-stacks`).
 LLM observability, tracing, prompt management, and evaluation frameworks
 for monitoring and optimizing AI systems. The full 441-line description
 that was here in the old `observability` spec is in the skills
-[`.agents/skills/{langfuse,mlflow,ragas,datadog}/SKILL.md`](../../.agents/skills/).
+`.agents/skills/{langfuse,mlflow,ragas,datadog}/SKILL.md`.
 ## Requirements
 ### Requirement: LLM call tracing
 
@@ -771,9 +771,9 @@ The system SHALL regenerate `bonneagar/stacks/litellm/config/config.yaml` from t
 
 ## Cross-references
 
-- [`.agents/skills/langfuse/SKILL.md`](../../.agents/skills/langfuse/SKILL.md)
-- [`.agents/skills/mlflow/SKILL.md`](../../.agents/skills/mlflow/SKILL.md)
-- [`.agents/skills/ragas/SKILL.md`](../../.agents/skills/ragas/SKILL.md)
-- [`.agents/skills/datadog/SKILL.md`](../../.agents/skills/datadog/SKILL.md)
-- [`cianfhoghlaim/observability/`](../../cianfhoghlaim/observability/) (the integration module)
-- [`cianfhoghlaim/evaluation/`](../../cianfhoghlaim/evaluation/) (RAGAS pipeline)
+- `.agents/skills/langfuse/SKILL.md`
+- `.agents/skills/mlflow/SKILL.md`
+- `.agents/skills/ragas/SKILL.md`
+- `.agents/skills/datadog/SKILL.md`
+- `cianfhoghlaim/observability/` (the integration module)
+- `cianfhoghlaim/evaluation/` (RAGAS pipeline)

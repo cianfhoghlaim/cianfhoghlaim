@@ -22,7 +22,7 @@ Full-stack React frameworks with AI agent UI components: TanStack Start
 streaming), CopilotKit (AI chat, multi-agent support), AG-UI (agent
 streaming protocol). The full 436-line description that was here in the
 old `frontend-frameworks` spec is in the skills
-[`.agents/skills/{tanstack-start,copilotkit,hono,convex,react}/SKILL.md`](../../.agents/skills/).
+`.agents/skills/{tanstack-start,copilotkit,hono,convex,react}/SKILL.md`.
 
 ## Requirements
 
@@ -715,10 +715,10 @@ The 5 old apps (`cianfhoghlaim` + `oideachais` + `oideachais-dashboard` +
 
 ## Cross-references
 
-- [`.agents/skills/tanstack-start/SKILL.md`](../../.agents/skills/tanstack-start/SKILL.md)
-- [`.agents/skills/copilotkit/SKILL.md`](../../.agents/skills/copilotkit/SKILL.md)
-- [`.agents/skills/hono/SKILL.md`](../../.agents/skills/hono/SKILL.md)
-- [`.agents/skills/convex/SKILL.md`](../../.agents/skills/convex/SKILL.md)
-- [`cianfhoghlaim/web/`](../../cianfhoghlaim/web/) (the oideachais web app)
-- [`cianfhoghlaim/apps/web/`](../../cianfhoghlaim/apps/web/) (the croilar public site)
-- [`cianfhoghlaim/apps/portal/`](../../cianfhoghlaim/apps/portal/) (the croilar dashboard)
+- `.agents/skills/tanstack-start/SKILL.md`
+- `.agents/skills/copilotkit/SKILL.md`
+- `.agents/skills/hono/SKILL.md`
+- `.agents/skills/convex/SKILL.md`
+- `cianfhoghlaim/web/` (the oideachais web app)
+- `cianfhoghlaim/apps/web/` (the croilar public site)
+- `cianfhoghlaim/apps/portal/` (the croilar dashboard)

@@ -1,9 +1,9 @@
 # Spec Delta: cianchosaint-self-improvement-agent
 
 This delta is applied by the openspec change
-[`cianchosaint-self-improvement-agent-v1`](../proposal.md). It
+cianchosaint-self-improvement-agent-v1 (`../proposal.md`). It
 describes the ADDED Requirements to the canonical
-[`openspec/specs/cianchosaint-self-improvement-agent/spec.md`](../../../../specs/cianchosaint-self-improvement-agent/spec.md)
+`openspec/specs/cianchosaint-self-improvement-agent/spec.md`
 that this change adds.
 
 ## ADDED Requirements

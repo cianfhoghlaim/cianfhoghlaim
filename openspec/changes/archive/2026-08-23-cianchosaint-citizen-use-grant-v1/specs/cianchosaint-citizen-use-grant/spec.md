@@ -1,9 +1,9 @@
 # Spec Delta: cianchosaint-citizen-use-grant
 
 This delta is applied by the openspec change
-[`cianchosaint-citizen-use-grant-v1`](../proposal.md). It describes
+cianchosaint-citizen-use-grant-v1 (`../proposal.md`). It describes
 the ADDED Requirements to the canonical
-[`openspec/specs/cianchosaint-citizen-use-grant/spec.md`](../../../../specs/cianchosaint-citizen-use-grant/spec.md)
+`openspec/specs/cianchosaint-citizen-use-grant/spec.md`
 that this change adds.
 
 ## ADDED Requirements

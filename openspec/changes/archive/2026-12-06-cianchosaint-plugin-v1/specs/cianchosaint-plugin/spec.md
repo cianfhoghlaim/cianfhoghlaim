@@ -65,8 +65,8 @@ The system SHALL preserve the OSINT allowlist gate on every plugin activity.
 
 ## Cross-references
 
-- [`../../../agents/cianchosaint/plugins/base_plugin.py`](../../../agents/cianchosaint/plugins/base_plugin.py) — the canonical base class
-- [`../../../agents/cianchosaint/plugins/panel_plugin.py`](../../../agents/cianchosaint/plugins/panel_plugin.py) — the canonical narrator
-- [`../../../agents/cianchosaint/plugins/control_panel.html`](../../../agents/cianchosaint/plugins/control_panel.html) — the control panel surface
+- `../../../agents/cianchosaint/plugins/base_plugin.py` — the canonical base class
+- `../../../agents/cianchosaint/plugins/panel_plugin.py` — the canonical narrator
+- `../../../agents/cianchosaint/plugins/control_panel.html` — the control panel surface
 - cianfhoghlaim `docs/google_examples/adk-examples/monstertix/agent/concert/panel.py` — upstream reference
 - cianfhoghlaim `docs/google_examples/adk-examples/monstertix/venue/control_panel.html` — upstream reference

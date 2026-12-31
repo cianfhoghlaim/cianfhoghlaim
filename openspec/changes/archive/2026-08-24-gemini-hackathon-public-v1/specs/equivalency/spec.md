@@ -1,9 +1,9 @@
 # Spec Delta: equivalency
 
 This delta is applied by the openspec change
-[`2026-08-24-gemini-hackathon-public-v1`](../proposal.md). It
+2026-08-24-gemini-hackathon-public-v1 (`../proposal.md`). It
 describes the ADDED Requirements to the canonical
-[`openspec/specs/equivalency/spec.md`](../../../../specs/equivalency/spec.md)
+`openspec/specs/equivalency/spec.md`
 that this change adds.
 
 ## ADDED Requirements

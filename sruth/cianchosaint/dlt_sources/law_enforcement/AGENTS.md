@@ -1,7 +1,7 @@
 # dlt_sources/law_enforcement/ — Routing
 
-> **Parent change**: [`openspec/changes/2026-09-XX-cianchosaint-initial-carveout-v1`](../../openspec/changes/2026-09-XX-cianchosaint-initial-carveout-v1/proposal.md)
-> **Companion plan**: [`openspec/plans/2026-08-24-dlt-deep-analysis-v2.md`](../../../openspec/plans/2026-08-24-dlt-deep-analysis-v2.md) §Phase 4.1
+> **Parent change**: `openspec/changes/2026-09-XX-cianchosaint-initial-carveout-v1`
+> **Companion plan**: [`openspec/plans/2026-08-24-dlt-deep-analysis-v2.md`](../../../../openspec/plans/2026-08-24-dlt-deep-analysis-v2.md) §Phase 4.1
 > **Vertical**: BI law-enforcement + civil protection (per the Q1 clarification)
 > **Date**: 2026-08-25
 > **Status**: SKELETON — 8 / 8 BI jurisdictions scaffolded; Phase 4 wire-up pending
@@ -71,8 +71,8 @@ truth.
 
 ## 6. References
 
-- [Parent openspec change](../../../openspec/changes/2026-09-XX-cianchosaint-initial-carveout-v1/proposal.md) (this change)
-- [v2 plan](../../../openspec/plans/2026-08-24-dlt-deep-analysis-v2.md) §Phase 4.1
-- [`JurisdictionPipelineBase`](../../british_isles/_cross/jurisdiction_pipeline_base.py) — the shared base class (wholesale-copied)
+- `Parent openspec change` (this change)
+- [v2 plan](../../../../openspec/plans/2026-08-24-dlt-deep-analysis-v2.md) §Phase 4.1
+- `JurisdictionPipelineBase` — the shared base class (wholesale-copied)
 - [`osint_allowlist.yaml`](../cianchosaint/common/osint_allowlist.yaml) — the per-source OSINT allowlist filter (canonical for `mise run lint:license`)
-- [OpenSpec architecture spec](../../../openspec/specs/cianchosaint-architecture.md)
+- [OpenSpec architecture spec](../../../../openspec/specs/cianchosaint-architecture/AGENTS.md)

@@ -708,6 +708,6 @@ pub fn update_position_minimal(
 
 ## Related Documentation
 
-- [Game Client](../../sruth/tuath/docs/GAME_CLIENT.md) - Babylon.js integration
-- [Architecture](../../sruth/tuath/docs/ARCHITECTURE.md) - System overview
-- [Cookbook Examples](../spacetimedb-cookbook/) - More examples
+- [Game Client](../../../sruth/tuatha/README.md) - Babylon.js integration
+- [Architecture](../../../sruth/tuatha/README.md) - System overview
+- Cookbook Examples (`../spacetimedb-cookbook/`) - More examples

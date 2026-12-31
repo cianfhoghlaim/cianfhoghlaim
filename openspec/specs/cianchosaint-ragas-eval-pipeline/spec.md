@@ -53,9 +53,9 @@ The system SHALL provide a `load_eval_datasets(cohort)` function at `schemas_src
 
 ## Cross-references
 
-- [`../../schemas_src/_shared/ragas_evaluator.py`](../../schemas_src/_shared/ragas_evaluator.py) — the canonical evaluator
-- [`../../schemas_src/_shared/langfuse_client.py`](../../schemas_src/_shared/langfuse_client.py) — the `report_ragas_scores()` helper
-- [`../../schemas_src/_shared/langfuse_prompt_resolver.py`](../../schemas_src/_shared/langfuse_prompt_resolver.py) — the LangfusePromptResolver
-- [`../../openspec/specs/cianchosaint-structured-schemas/spec.md`](../../openspec/specs/cianchosaint-structured-schemas/spec.md) — the Pydantic v2 Structured Output extraction contract
-- [`../../openspec/specs/cianchosaint-bipp-v2/spec.md`](../../openspec/specs/cianchosaint-bipp-v2/spec.md) — the BIPP v2 vertical
-- [`../../openspec/specs/cianchosaint-langfuse-prompt-management/spec.md`](../../openspec/specs/cianchosaint-langfuse-prompt-management/spec.md) — the Langfuse prompt management spec
+- `../../schemas_src/_shared/ragas_evaluator.py` — the canonical evaluator
+- `../../schemas_src/_shared/langfuse_client.py` — the `report_ragas_scores()` helper
+- `../../schemas_src/_shared/langfuse_prompt_resolver.py` — the LangfusePromptResolver
+- `../../openspec/specs/cianchosaint-structured-schemas/spec.md` — the Pydantic v2 Structured Output extraction contract
+- `../../openspec/specs/cianchosaint-bipp-v2/spec.md` — the BIPP v2 vertical
+- `../../openspec/specs/cianchosaint-langfuse-prompt-management/spec.md` — the Langfuse prompt management spec

@@ -145,8 +145,8 @@ The system SHALL cache the resolved backend in `_DEFAULT_BACKEND`.
 
 ## Cross-references
 
-- [`cianfhoghlaim/storage/memf.py`](../../cianfhoghlaim/storage/memf.py) (the facade)
-- [`cianfhoghlaim/storage/graphiti_client.py`](../../cianfhoghlaim/storage/graphiti_client.py) (primary backend)
-- [`cianfhoghlaim/storage/falkordb_client.py`](../../cianfhoghlaim/storage/falkordb_client.py) (cascade fallback)
+- `cianfhoghlaim/storage/memf.py` (the facade)
+- `cianfhoghlaim/storage/graphiti_client.py` (primary backend)
+- `cianfhoghlaim/storage/falkordb_client.py` (cascade fallback)
 - [`openspec/specs/agent-memory-systems/spec.md`](../agent-memory-systems/spec.md) (the parent capability — Cognee + Graphiti + Letta cross-cutting)
-- [`.agents/skills/agent-memory-systems/SKILL.md`](../../.agents/skills/agent-memory-systems/SKILL.md)
+- `.agents/skills/agent-memory-systems/SKILL.md`

@@ -166,19 +166,19 @@ construction time`, `Cognify emit step pushes to cianfhoghlaim_lc_<subject>`,
 
 ## Cross-references
 
-- [`agents/tuatha/_workflow_handlers.py`](../../../agents/tuatha/_workflow_handlers.py) —
+- `agents/tuatha/_workflow_handlers.py` —
   the 3 shared async dispatchers + the dataclass attacher.
-- [`agents/tuatha/wiring.py`](../../../agents/tuatha/wiring.py) —
+- `agents/tuatha/wiring.py` —
   the `WireSubjectAgent` dataclass (now extended with the 3
   `Callable | None` handler fields).
 - The 6 per-subject agent modules:
-  [`math_agent.py`](../../../agents/tuatha/math_agent.py),
-  [`chem_agent.py`](../../../agents/tuatha/chem_agent.py),
-  [`geog_agent.py`](../../../agents/tuatha/geog_agent.py),
-  [`gael_agent.py`](../../../agents/tuatha/gael_agent.py),
-  [`engl_agent.py`](../../../agents/tuatha/engl_agent.py),
-  [`comp_agent.py`](../../../agents/tuatha/comp_agent.py).
+  `math_agent.py`,
+  `chem_agent.py`,
+  `geog_agent.py`,
+  `gael_agent.py`,
+  `engl_agent.py`,
+  `comp_agent.py`.
 - The 6 LC-extraction BAML files at
   `baml/education/subjects/qpack_<subject>.baml`.
 - The BIEP v1 flagship spec:
-  [`british-isles-education-pipeline`](../british-isles-education-pipeline/spec.md).
+  british-isles-education-pipeline (`../british-isles-education-pipeline/spec.md`).

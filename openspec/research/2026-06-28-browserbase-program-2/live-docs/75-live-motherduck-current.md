@@ -257,7 +257,7 @@ Rationale: Wave 1 audit §8 refactor #1 explicitly says to move the 4 marimo not
 + | `share_dive_data` | Create org-scoped shares for a Dive's data | `id`
 ```
 
-Source: `/docs/key-tasks/ai-and-motherduck/dives/` — "You can also retrieve versions programmatically. Use [`list_dives`](/sql-reference/mcp/list-dives) to see the `current_version` for each Dive, and [`read_dive`](/sql-reference/mcp/read-dive) with the `version` parameter to inspect a specific version." Combined with the `read_dive_version` tool surfaced at `/sql-reference/mcp/`.
+Source: `/docs/key-tasks/ai-and-motherduck/dives/` — "You can also retrieve versions programmatically. Use list_dives (`/sql-reference/mcp/list-dives`) to see the `current_version` for each Dive, and read_dive (`/sql-reference/mcp/read-dive`) with the `version` parameter to inspect a specific version." Combined with the `read_dive_version` tool surfaced at `/sql-reference/mcp/`.
 
 ### 6.3 `infrastructure/firecrawl/monitors/upstream_packages/motherduck_blog.yml` — drop dead `/changelog/` target
 

@@ -1,7 +1,7 @@
 # 15 — UK GCHQ stroom (the data processing platform)
 
 > Per the
-> [`openspec/changes/cianchosaint-hmgcc-gchq-tooling-v1/`](../../openspec/changes/cianchosaint-hmgcc-gchq-tooling-v1/specs/cianchosaint-hmgcc-gchq-tooling/spec.md)
+> `openspec/changes/cianchosaint-hmgcc-gchq-tooling-v1/`
 > spec (stroom track).
 
 ## Overview
@@ -61,12 +61,12 @@ data through stroom BEFORE the DLT sources ingest it** — see
 ## References
 
 - The canonical openspec spec:
-  [`openspec/changes/cianchosaint-hmgcc-gchq-tooling-v1/specs/cianchosaint-hmgcc-gchq-tooling/spec.md`](../../openspec/changes/cianchosaint-hmgcc-gchq-tooling-v1/specs/cianchosaint-hmgcc-gchq-tooling/spec.md)
-- The wholesale Apache 2.0 source: [`hmgcc/stroom/`](../../hmgcc/stroom/)
+  `openspec/changes/cianchosaint-hmgcc-gchq-tooling-v1/specs/cianchosaint-hmgcc-gchq-tooling/spec.md`
+- The wholesale Apache 2.0 source: `hmgcc/stroom/`
 - The upstream repo: https://github.com/gchq/stroom
 - The British-Isles intelligence / defence / policing entities doc:
   [`HOW-BRITISH-ISLES-INTELLIGENCE-DEFENCE-POLICING-ENTITIES-USE-CIANCHOSAINT.md`](../HOW-BRITISH-ISLES-INTELLIGENCE-DEFENCE-POLICING-ENTITIES-USE-CIANCHOSAINT.md)
 - The OSINT allowlist:
   [`dlt_sources/cianchosaint/common/osint_allowlist.yaml`](../../dlt_sources/cianchosaint/common/osint_allowlist.yaml)
 - The 4-tier provider chain:
-  [`schemas_src/_shared/provider_router.py`](../../schemas_src/_shared/provider_router.py)
+  `schemas_src/_shared/provider_router.py`

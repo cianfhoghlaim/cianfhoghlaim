@@ -100,11 +100,11 @@ non-archived changes that have already shipped):
 
 ## Cross-references *(updated line 250)*
 
-- [`notebooks/`](../../notebooks/) (the on-disk count of Marimo notebooks — see the new "On-disk marimo notebook count is the canonical source of truth" requirement above; verified via `ls notebooks/**/*.py | wc -l` = 134 clean / 160 raw)
-- [`notebooks/dashboards/`](../../notebooks/dashboards/) (the dashboard subdir)
-- [`.agents/skills/marimo/SKILL.md`](../../.agents/skills/marimo/SKILL.md)
-- [`.agents/skills/build-notebook/SKILL.md`](../../.agents/skills/build-notebook/SKILL.md)
-- [`openspec/specs/cianfhoghlaim-leabharlann/spec.md`](cianfhoghlaim-leabharlann/spec.md) (the upstream pipeline — the source of truth for the 6 sub-corpora + 225 documents)
+- `notebooks/` (the on-disk count of Marimo notebooks — see the new "On-disk marimo notebook count is the canonical source of truth" requirement above; verified via `ls notebooks/**/*.py | wc -l` = 134 clean / 160 raw)
+- `notebooks/dashboards/` (the dashboard subdir)
+- `.agents/skills/marimo/SKILL.md`
+- `.agents/skills/build-notebook/SKILL.md`
+- `openspec/specs/cianfhoghlaim-leabharlann/spec.md` (the upstream pipeline — the source of truth for the 6 sub-corpora + 225 documents)
 
 ## Stale-claim history *(added by this consolidation change)*
 

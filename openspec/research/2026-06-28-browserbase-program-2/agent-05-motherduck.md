@@ -264,10 +264,10 @@ These are concrete refactors the build agent should consider, ordered by impact:
 
 ## Cross-references for downstream agents
 
-- Phase 1A research: [`openspec/research/2026-06-28-browserbase-credit-program/phase-1a/P1A-05-motherduck.md`](../../2026-06-28-browserbase-credit-program/phase-1a/P1A-05-motherduck.md)
-- Drift recheck spec: [`openspec/research/2026-06-28-browserbase-credit-program/phase-2/P2-29-motherduck-recheck.md`](../../2026-06-28-browserbase-credit-program/phase-2/P2-29-motherduck-recheck.md)
-- Canonical skill: [`.agents/skills/motherduck/SKILL.md`](../../../../.agents/skills/motherduck/SKILL.md)
-- Upstream monitor: [`infrastructure/firecrawl/monitors/upstream_packages/motherduck_blog.yml`](../../../../infrastructure/firecrawl/monitors/upstream_packages/motherduck_blog.yml)
-- OpenSpec spec: [`oideachais-pipeline/spec.md`](../../../../openspec/specs/oideachais-pipeline/spec.md) lines 141, 158, 1270 (the `md:oideachais` binding)
-- OpenSpec change: [`refactor-dlt-dagster-2026-stack-align/proposal.md`](../../../../openspec/changes/refactor-dlt-dagster-2026-stack-align/proposal.md) lines 111-124 (origin of `motherduck_options.py`)
+- Phase 1A research: `openspec/research/2026-06-28-browserbase-credit-program/phase-1a/P1A-05-motherduck.md`
+- Drift recheck spec: `openspec/research/2026-06-28-browserbase-credit-program/phase-2/P2-29-motherduck-recheck.md`
+- Canonical skill: `.agents/skills/motherduck/SKILL.md`
+- Upstream monitor: `infrastructure/firecrawl/monitors/upstream_packages/motherduck_blog.yml`
+- OpenSpec spec: `oideachais-pipeline/spec.md` lines 141, 158, 1270 (the `md:oideachais` binding)
+- OpenSpec change: `refactor-dlt-dagster-2026-stack-align/proposal.md` lines 111-124 (origin of `motherduck_options.py`)
 - KCG manifest: `openspec/project.md:56, 90` (the 16 sub-packages + 33 user-stacks)

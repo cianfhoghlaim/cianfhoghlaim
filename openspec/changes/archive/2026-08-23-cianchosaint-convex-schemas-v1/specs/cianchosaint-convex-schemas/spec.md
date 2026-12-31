@@ -1,9 +1,9 @@
 # Spec Delta: cianchosaint-convex-schemas
 
 This delta is applied by the openspec change
-[`cianchosaint-convex-schemas-v1`](../proposal.md). It describes the
+cianchosaint-convex-schemas-v1 (`../proposal.md`). It describes the
 ADDED Requirements to the canonical
-[`openspec/specs/cianchosaint-convex-schemas/spec.md`](../../../../specs/cianchosaint-convex-schemas/spec.md)
+`openspec/specs/cianchosaint-convex-schemas/spec.md`
 that this change adds.
 
 ## ADDED Requirements

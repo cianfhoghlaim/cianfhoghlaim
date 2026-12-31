@@ -64,7 +64,7 @@ flowchart LR
 
 ## 2. Multi-Provider Ingestion Workflows
 
-Template registry: [`sruth/ciandlithe/dlt_sources/ciandlithe/email/_vault_email_accounts.example.yaml`](../dlt_sources/ciandlithe/dlt_sources/ciandlithe/email/_vault_email_accounts.example.yaml)  
+Template registry: [`sruth/ciandlithe/dlt_sources/ciandlithe/email/_vault_email_accounts.example.yaml`](../dlt_sources/ciandlithe/email/_vault_email_accounts.example.yaml)  
 Copy locally to gitignored `stedding/dlithe_vault/email_accounts.yaml` and drop exports under `stedding/dlithe_vault/email_exports/<account_slug>/`.
 
 | Provider (`provider`) | Account Slugs (Template) | Supported Acquisition & Formats | Browser Export / Search Portal (Allowlisted) |
@@ -93,7 +93,7 @@ Copy locally to gitignored `stedding/dlithe_vault/email_accounts.yaml` and drop 
 
 ## 3. Infisical URI Contract (`sruth/ciandlithe/.infisical.env`)
 
-Only `infisical://dev-baile/ciandlithe/email/...` URI templates are committed to Git in [`sruth/ciandlithe/.infisical.env`](../.infisical.env). Runtime values are hydrated in-memory only via `mise run secrets:init` / Locket and are never persisted to DuckDB or YAML.
+Only `infisical://dev-baile/ciandlithe/email/...` URI templates are committed to Git in `sruth/ciandlithe/.infisical.env`. Runtime values are hydrated in-memory only via `mise run secrets:init` / Locket and are never persisted to DuckDB or YAML.
 
 | Env Variable | Infisical URI Reference |
 | :--- | :--- |

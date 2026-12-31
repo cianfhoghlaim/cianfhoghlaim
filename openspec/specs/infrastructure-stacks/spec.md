@@ -3285,8 +3285,8 @@ Development: `changedetection`, `enclosed`, `pastemax`, `perplexica`, `skyvern`,
 
 ## Related Specs
 
-- [infrastructure](../infrastructure/spec.md) — Pangolin convergence, secrets, Komodo GitOps
-- [data-pipeline](../data-pipeline/spec.md) — Pipeline orchestration
+- infrastructure (`../infrastructure/spec.md`) — Pangolin convergence, secrets, Komodo GitOps
+- data-pipeline (`../data-pipeline/spec.md`) — Pipeline orchestration
 
 ## Migrated from (2026-07-06)
 

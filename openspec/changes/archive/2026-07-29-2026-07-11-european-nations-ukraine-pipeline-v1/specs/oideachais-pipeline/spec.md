@@ -4,7 +4,7 @@
 
 The cianfhoghlaim-pipeline capability MUST cross-reference the new EU
 nations + Ukraine pipeline
-([`european-nations-ukraine-pipeline`](../../../specs/european-nations-ukraine-pipeline/spec.md))
+(european-nations-ukraine-pipeline (`../../../specs/european-nations-ukraine-pipeline/spec.md`))
 in the `## Cross-references` section.
 
 #### Scenario: A new file in the EU nations expansion obeys the contract

@@ -120,24 +120,24 @@ The composite pilot validates the workflow end-to-end before any expansion to mu
 
 ## §8 — Where to get help
 
-- **Documentation:** Start with [`README.md`](../../README.md) + [`AGENTS.md`](../../AGENTS.md) + [`USAGE-GUIDELINES.md`](../USAGE-GUIDELINES.md).
-- **Demo paths:** See [`DEMO-PATHS.md`](../DEMO-PATHS.md).
-- **Deployment:** See [`DEPLOYMENT.md`](../DEPLOYMENT.md).
-- **Configuration:** See [`configuration-surface.md`](../configuration-surface.md).
-- **Source catalogue:** See [`source-catalogue/blip-v1-sources.md`](../source-catalogue/blip-v1-sources.md).
-- **Composite pilot narrative:** See [`case-study/composite-pilot.md`](../case-study/composite-pilot.md).
-- **Tangent fork template:** See [`TANGENT-FORK-PROMPT-TEMPLATE.md`](../TANGENT-FORK-PROMPT-TEMPLATE.md).
+- **Documentation:** Start with [`README.md`](../../README.md) + [`AGENTS.md`](../../../AGENTS.md) + [`USAGE-GUIDELINES.md`](USAGE-GUIDELINES.md).
+- **Demo paths:** See [`DEMO-PATHS.md`](DEMO-PATHS.md).
+- **Deployment:** See [`DEPLOYMENT.md`](DEPLOYMENT.md).
+- **Configuration:** See [`configuration-surface.md`](configuration-surface.md).
+- **Source catalogue:** See [`source-catalogue/blip-v1-sources.md`](source-catalogue/blip-v1-sources.md).
+- **Composite pilot narrative:** See [`case-study/composite-pilot.md`](case-study/composite-pilot.md).
+- **Tangent fork template:** See [`TANGENT-FORK-PROMPT-TEMPLATE.md`](TANGENT-FORK-PROMPT-TEMPLATE.md).
 
 ## §9 — Cross-references
 
 - [`README.md`](../../README.md) — project overview
-- [`LICENSE.md`](../../LICENSE.md) — the load-bearing legal document (BUSL-1.1 v2 CIANDLITHE edition)
-- [`AGENTS.md`](../../AGENTS.md) — canonical agent routing
-- [`USAGE-GUIDELINES.md`](../USAGE-GUIDELINES.md) — operational guidelines
-- [`DEMO-PATHS.md`](../DEMO-PATHS.md) — 3 demo paths
-- [`DEPLOYMENT.md`](../DEPLOYMENT.md) — deployment procedure
-- [`LIVE-DEPLOYMENT-PLAN.md`](../LIVE-DEPLOYMENT-PLAN.md) — Cloudflare + arm1-oci + MotherDuck SaaS plan
-- [`case-study/composite-pilot.md`](../case-study/composite-pilot.md) — canonical pilot narrative
-- [`source-catalogue/blip-v1-sources.md`](../source-catalogue/blip-v1-sources.md) — DLT source URL catalogue
-- [`configuration-surface.md`](../configuration-surface.md) — per-deployment config surface
-- [`research/law-med-malpractice-research.md`](../research/law-med-malpractice-research.md) — 60+ leabharlann PDFs synthesis
+- [`LICENSE.md`](../../../LICENSE.md) — the load-bearing legal document (BUSL-1.1 v2 CIANDLITHE edition)
+- [`AGENTS.md`](../../../AGENTS.md) — canonical agent routing
+- [`USAGE-GUIDELINES.md`](USAGE-GUIDELINES.md) — operational guidelines
+- [`DEMO-PATHS.md`](DEMO-PATHS.md) — 3 demo paths
+- [`DEPLOYMENT.md`](DEPLOYMENT.md) — deployment procedure
+- [`LIVE-DEPLOYMENT-PLAN.md`](LIVE-DEPLOYMENT-PLAN.md) — Cloudflare + arm1-oci + MotherDuck SaaS plan
+- [`case-study/composite-pilot.md`](case-study/composite-pilot.md) — canonical pilot narrative
+- [`source-catalogue/blip-v1-sources.md`](source-catalogue/blip-v1-sources.md) — DLT source URL catalogue
+- [`configuration-surface.md`](configuration-surface.md) — per-deployment config surface
+- [`research/law-med-malpractice-research.md`](research/law-med-malpractice-research.md) — 60+ leabharlann PDFs synthesis

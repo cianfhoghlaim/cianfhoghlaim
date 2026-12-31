@@ -160,9 +160,9 @@ The system SHALL declare 4 new mise tasks at `mise.toml` for the Langfuse prompt
 
 ## Cross-references
 
-- [`../../schemas_src/_shared/langfuse_prompt_resolver.py`](../../schemas_src/_shared/langfuse_prompt_resolver.py) — the canonical resolver
-- [`../../schemas_src/_shared/langfuse_client.py`](../../schemas_src/_shared/langfuse_client.py) — the canonical client wrapper
-- [`../../scripts/sync_langfuse_prompts.py`](../../scripts/sync_langfuse_prompts.py) — the bulk sync script
-- [`../../docs/USAGE-GUIDELINES.md`](../../docs/USAGE-GUIDELINES.md) — usage guidelines (updated by this change)
-- [`../../docs/HOW-BRITISH-ISLES-INTELLIGENCE-DEFENCE-POLICING-ENTITIES-USE-CIANCHOSAINT.md`](../../docs/HOW-BRITISH-ISLES-INTELLIGENCE-DEFENCE-POLICING-ENTITIES-USE-CIANCHOSAINT.md) — audience-targeted use guide (updated by this change)
-- [`../../.agents/skills/langfuse/SKILL.md`](../../.agents/skills/langfuse/SKILL.md) — the Langfuse skill (wholesale-copied + deepened)
+- `../../schemas_src/_shared/langfuse_prompt_resolver.py` — the canonical resolver
+- `../../schemas_src/_shared/langfuse_client.py` — the canonical client wrapper
+- `../../scripts/sync_langfuse_prompts.py` — the bulk sync script
+- `../../docs/USAGE-GUIDELINES.md` — usage guidelines (updated by this change)
+- `../../docs/HOW-BRITISH-ISLES-INTELLIGENCE-DEFENCE-POLICING-ENTITIES-USE-CIANCHOSAINT.md` — audience-targeted use guide (updated by this change)
+- `../../.agents/skills/langfuse/SKILL.md` — the Langfuse skill (wholesale-copied + deepened)

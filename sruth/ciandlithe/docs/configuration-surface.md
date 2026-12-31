@@ -84,12 +84,12 @@ The 5 subagents per the cianfhoghlaim precedent:
 
 ## §9 — Cross-references
 
-- [`pyproject.toml`](../../pyproject.toml)
-- [`mise.toml`](../../mise.toml)
-- [`package.json`](../../package.json)
-- [`packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py`](../../packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py)
-- [`schemas_src/_shared/provider_router_config.yaml`](../../schemas_src/_shared/provider_router_config.yaml)
-- [`.infisical.env`](../../.infisical.env)
-- [`dlt_sources/ciandlithe/common/osint_allowlist.yaml`](../../dlt_sources/ciandlithe/common/osint_allowlist.yaml)
-- [`opencode.json`](../../opencode.json)
-- [`docs/USAGE-GUIDELINES.md`](../USAGE-GUIDELINES.md)
+- [`pyproject.toml`](../../../pyproject.toml)
+- [`mise.toml`](../../../mise.toml)
+- [`package.json`](../../../package.json)
+- [`packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py`](../../../packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py)
+- [`schemas_src/_shared/provider_router_config.yaml`](../../cianchosaint/schemas_src/_shared/provider_router_config.yaml)
+- `.infisical.env`
+- [`dlt_sources/ciandlithe/common/osint_allowlist.yaml`](../dlt_sources/ciandlithe/common/osint_allowlist.yaml)
+- `opencode.json`
+- [`docs/USAGE-GUIDELINES.md`](USAGE-GUIDELINES.md)

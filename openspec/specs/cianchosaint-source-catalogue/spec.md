@@ -154,13 +154,13 @@ body being a verified British Isles public-sector body.
 
 ## Cross-references
 
-- [`../../LICENSE.md`](../../LICENSE.md) — the load-bearing legal document
+- `../../LICENSE.md` — the load-bearing legal document
 - [`../../AGENTS.md`](../../AGENTS.md) — the canonical agent routing
 - [`./AGENTS.md`](./AGENTS.md) — the per-spec agent routing
-- [`../../docs/source-catalogue/README.md`](../../docs/source-catalogue/README.md) — the master catalogue
-- [`../../dlt_sources/cianchosaint/common/osint_allowlist.yaml`](../../dlt_sources/cianchosaint/common/osint_allowlist.yaml) — the OSINT allowlist
-- [`../../dlt_sources/cianchosaint/_cross/per_constituency_cohort_registry.py`](../../dlt_sources/cianchosaint/_cross/per_constituency_cohort_registry.py) — the per-constituency cohort registry
-- [`../../dlt_sources/cianchosaint/political_parties/_registry.py`](../../dlt_sources/cianchosaint/political_parties/_registry.py) — the per-political-party registry
+- `../../docs/source-catalogue/README.md` — the master catalogue
+- `../../dlt_sources/cianchosaint/common/osint_allowlist.yaml` — the OSINT allowlist
+- `../../dlt_sources/cianchosaint/_cross/per_constituency_cohort_registry.py` — the per-constituency cohort registry
+- `../../dlt_sources/cianchosaint/political_parties/_registry.py` — the per-political-party registry
 - [`../cianchosaint-pipeline/spec.md`](../cianchosaint-pipeline/spec.md) — the data pipeline umbrella
 - [`../cianchosaint-per-constituency-dlt-sources/spec.md`](../cianchosaint-per-constituency-dlt-sources/spec.md) — the per-constituency DLT sources
 - [`../cianchosaint-intelligence-agency-pipeline/spec.md`](../cianchosaint-intelligence-agency-pipeline/spec.md) — the intelligence agency pipeline

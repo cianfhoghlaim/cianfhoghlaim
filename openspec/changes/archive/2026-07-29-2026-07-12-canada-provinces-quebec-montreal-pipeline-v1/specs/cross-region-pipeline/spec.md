@@ -4,7 +4,7 @@
 
 The system MUST route every new Canadian provincial pipeline
 through the canonical cross-region path contract declared by the
-[`cross-region-pipeline`](../../../specs/cross-region-pipeline/spec.md)
+cross-region-pipeline (`../../../specs/cross-region-pipeline/spec.md`)
 umbrella spec. Provincial files live at
 `dlt/commonwealth/can/<prov>/<domain>/<source>.py` with the
 canonical `source_id` + partition + DuckLake namespace contract.

@@ -4,7 +4,7 @@
 
 The 2026-08-19 commit `9484e397f` rewrote the root `README.md` against verified reality and shrank it from **1020 → 210 lines**. The rewrite fixed real drift (5 wrong paths in the topology tables — `baml/`, `dlt/`, `libraries/codeolas/`, `spaces/`, plus a web app that never existed — the openspec count that said `~45` in prose and `8` in code, the CocoIndex → `cocoindex_flows/` rename, and the agent-fleet table that named 2 stale + 2 missing agents), but the side effect was to demote the **personal credential corpus** + the **family-history narrative** + the **leabharlann subdir breakdown** out of the root.
 
-The credential table now lives at [`cian_mac_an_déisigh_uí_liatháin/README.md`](../../cian_mac_an_déisigh_uí_liatháin/README.md) (25 lines) and the family-history narrative at [`cian_mac_an_déisigh_uí_liatháin/FAMILY_HISTORY.md`](../../cian_mac_an_déisigh_uí_liatháin/FAMILY_HISTORY.md) (619 lines). Neither is discoverable from the root without scrolling-and-clicking, and the user (the author) explicitly wants the root to walk a new visitor through the project as an integrated system — not just hand them a topology table and link out.
+The credential table now lives at `cian_mac_an_déisigh_uí_liatháin/README.md` (25 lines) and the family-history narrative at `cian_mac_an_déisigh_uí_liatháin/FAMILY_HISTORY.md` (619 lines). Neither is discoverable from the root without scrolling-and-clicking, and the user (the author) explicitly wants the root to walk a new visitor through the project as an integrated system — not just hand them a topology table and link out.
 
 The user confirmed the four preferences that anchor this change:
 
@@ -15,7 +15,7 @@ The user confirmed the four preferences that anchor this change:
 
 ## What changes
 
-Restore the root [`README.md`](../../README.md) to ~440 lines with the 19-row section table laid out in the plan:
+Restore the root `README.md` to ~440 lines with the 19-row section table laid out in the plan:
 
 | § | Section | Source | Action |
 |---|---|---|---|

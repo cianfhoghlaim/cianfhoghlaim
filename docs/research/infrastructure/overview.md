@@ -61,5 +61,5 @@ LOCKET_ENABLED=1 ./scripts/stack.sh langfuse up -d
 - [Pangolin](./pangolin) - VPN and routing
 - [Komodo](./komodo) - Container orchestration
 - [Locket](./locket) - Secret management
-- [Pulumi](./pulumi) - Infrastructure as Code
-- [Dagger](./dagger) - CI/CD pipelines
+- Pulumi (`./pulumi`) - Infrastructure as Code
+- Dagger (`./dagger`) - CI/CD pipelines

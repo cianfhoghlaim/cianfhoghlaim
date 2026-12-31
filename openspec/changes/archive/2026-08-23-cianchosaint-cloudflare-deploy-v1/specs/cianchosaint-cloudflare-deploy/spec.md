@@ -1,9 +1,9 @@
 # Spec Delta: cianchosaint-cloudflare-deploy
 
 This delta is applied by the openspec change
-[`cianchosaint-cloudflare-deploy-v1`](../proposal.md). It describes
+cianchosaint-cloudflare-deploy-v1 (`../proposal.md`). It describes
 the ADDED Requirements to the canonical
-[`openspec/specs/cianchosaint-cloudflare-deploy/spec.md`](../../../../specs/cianchosaint-cloudflare-deploy/spec.md)
+`openspec/specs/cianchosaint-cloudflare-deploy/spec.md`
 that this change adds.
 
 ## ADDED Requirements

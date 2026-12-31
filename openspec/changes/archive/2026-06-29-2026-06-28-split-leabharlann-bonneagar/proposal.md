@@ -101,7 +101,7 @@ cianfhoghlaim/leabharlann           <- digital library (BUSL-1.1, worktree at ./
   in the sibling repos (or the worktree at `./<sibling>`). The spec
   deltas below document the new layout.
 - **Skills affected** — many skills were retired, renamed, or
-  reorganised. See [`README.md`](../../README.md) → *Skills* for the
+  reorganised. See `README.md` → *Skills* for the
   canonical post-cleanup inventory.
 - **Agents** — `opencode.json` subagent definitions still reference the
   same agent names; their `cwd` paths inside the application code are

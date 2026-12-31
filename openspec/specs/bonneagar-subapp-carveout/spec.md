@@ -68,5 +68,5 @@ carry a `subapp_manifest.yaml`, and SHALL NOT be mounted under
 - [`infrastructure-stacks`](../infrastructure-stacks/spec.md) — the
   "Bonneagar is in-tree and canonical; the standalone repo is a mirror"
   Requirement, which is the live contract
-- [`sync-subapps`](../sync-subapps/spec.md) — the subapp model that
+- sync-subapps (`../sync-subapps/spec.md`) — the subapp model that
   bonneagar is explicitly outside of

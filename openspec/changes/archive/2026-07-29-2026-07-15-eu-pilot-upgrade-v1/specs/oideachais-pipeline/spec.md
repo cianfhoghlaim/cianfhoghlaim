@@ -3,7 +3,7 @@
 ### Requirement: EU pilot + Ukraine per-subject depth upgrade
 
 The cianfhoghlaim-pipeline capability MUST cross-reference the
-[`2026-07-15-eu-pilot-upgrade-v1`](../../../openspec/changes/2026-07-15-eu-pilot-upgrade-v1/)
+`2026-07-15-eu-pilot-upgrade-v1`
 change (the upgrade of the 6 EU pilot countries + Ukraine to
 BIEP per-subject depth + the fill-in of physics + biology for the
 3 BI nations).

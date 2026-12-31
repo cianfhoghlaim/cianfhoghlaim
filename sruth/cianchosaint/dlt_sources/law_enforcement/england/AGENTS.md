@@ -1,6 +1,6 @@
 # dlt_sources/law_enforcement/england/ — Routing
 
-> **Parent change**: [`2026-09-XX-cianchosaint-initial-carveout-v1`](../../../../openspec/changes/2026-09-XX-cianchosaint-initial-carveout-v1/proposal.md)
+> **Parent change**: `2026-09-XX-cianchosaint-initial-carveout-v1`
 > **Companion plan**: [`openspec/plans/2026-08-24-dlt-deep-analysis-v2.md`](../../../../../openspec/plans/2026-08-24-dlt-deep-analysis-v2.md) §Phase 4.1
 > **Jurisdiction**: England
 > **Date**: 2026-08-25
@@ -28,5 +28,5 @@ Criminal Procedure Rules) → ciandlíthe.
 
 ## 3. References
 
-- [Parent openspec change](../../../../openspec/changes/2026-09-XX-cianchosaint-initial-carveout-v1/proposal.md)
+- `Parent openspec change`
 - [v2 plan](../../../../../openspec/plans/2026-08-24-dlt-deep-analysis-v2.md) §Phase 4.1

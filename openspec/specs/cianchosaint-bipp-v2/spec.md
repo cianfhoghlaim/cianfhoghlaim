@@ -164,9 +164,9 @@ The system SHALL extend the BIPP v2 cohort registry with a 5th layer: **per-poli
 
 ## Cross-references
 
-- [`../../../openspec/changes/cianchosaint-bipp-v2-spec-v1/proposal.md`](../../../openspec/changes/cianchosaint-bipp-v2-spec-v1/proposal.md) — the change proposal
-- [`../../../openspec/changes/cianchosaint-bipp-v2-spec-v1/tasks.md`](../../../openspec/changes/cianchosaint-bipp-v2-spec-v1/tasks.md) — the change tasks
-- [`../../../openspec/changes/cianchosaint-bipp-v2-spec-v1/specs/cianchosaint-bipp-v2/spec.md`](../../../openspec/changes/cianchosaint-bipp-v2-spec-v1/specs/cianchosaint-bipp-v2/spec.md) — the spec delta
+- [`../../../openspec/changes/cianchosaint-bipp-v2-spec-v1/proposal.md`](../../changes/archive/2026-09-18-cianchosaint-bipp-v2-spec-v1/proposal.md) — the change proposal
+- [`../../../openspec/changes/cianchosaint-bipp-v2-spec-v1/tasks.md`](../../changes/archive/2026-09-18-cianchosaint-bipp-v2-spec-v1/tasks.md) — the change tasks
+- [`../../../openspec/changes/cianchosaint-bipp-v2-spec-v1/specs/cianchosaint-bipp-v2/spec.md`](../../changes/archive/2026-09-18-cianchosaint-bipp-v2-spec-v1/specs/cianchosaint-bipp-v2/spec.md) — the spec delta
 - [`../../../openspec/specs/cianchosaint-pipeline/spec.md`](../../../openspec/specs/cianchosaint-pipeline/spec.md) — the umbrella pipeline spec
 - [`../../../openspec/specs/cianchosaint-political-party-pipeline/spec.md`](../../../openspec/specs/cianchosaint-political-party-pipeline/spec.md) — the existing political-party pipeline spec
 - [`../../../openspec/specs/cianchosaint-langfuse-prompt-management/spec.md`](../../../openspec/specs/cianchosaint-langfuse-prompt-management/spec.md) — the Langfuse prompt management spec

@@ -160,7 +160,7 @@ ground-truth examples of this contract.
 ### Requirement: Cross-nation Pydantic v2 Structured Output classifier (carried forward)
 
 The system SHALL reuse the existing
-[`ExtractCrossNationSpec`](../../../../../cianfhoghlaim/schemas_src/british_isles/cross_nation/multi_nation_curriculum.py)
+ExtractCrossNationSpec (`../../../../../cianfhoghlaim/schemas_src/british_isles/cross_nation/multi_nation_curriculum.py`)
 + `AlignOutcomes` + `CompareCurricula` +
 `TranslateEducationalContent` + `IdentifyResourceSharing` Pydantic v2 Structured Output
 functions across the 6 regions. The new global-expansion regions MUST
@@ -184,7 +184,7 @@ change touches too many enums, define a parallel `GlobalJurisdiction`
 
 The system MUST route every new Americas pipeline through the canonical
 cross-region path contract declared by the
-[`cross-region-pipeline`](../../../specs/cross-region-pipeline/spec.md)
+cross-region-pipeline (`../../../specs/cross-region-pipeline/spec.md`)
 umbrella spec. Americas files live at
 `dlt/americas/<jurisdiction>/<domain>/<source>.py` with the canonical
 `source_id` + partition + DuckLake namespace contract.
@@ -203,7 +203,7 @@ umbrella spec. Americas files live at
 
 The system MUST route every new Commonwealth pipeline through the
 canonical cross-region path contract declared by the
-[`cross-region-pipeline`](../../../specs/cross-region-pipeline/spec.md)
+cross-region-pipeline (`../../../specs/cross-region-pipeline/spec.md`)
 umbrella spec. Commonwealth files live at
 `dlt/commonwealth/<iso3>/<domain>/<source>.py` (per-nation) or
 `dlt/commonwealth/official/<source>.py` (institutional).
@@ -220,7 +220,7 @@ umbrella spec. Commonwealth files live at
 
 The system MUST route every new per-nation pipeline through the
 canonical cross-region path contract declared by the
-[`cross-region-pipeline`](../../../specs/cross-region-pipeline/spec.md)
+cross-region-pipeline (`../../../specs/cross-region-pipeline/spec.md`)
 umbrella spec. Per-nation files live at
 `dlt/european_nations/<iso3>/<domain>/<source>.py` with the
 canonical `source_id` + partition + DuckLake namespace contract.
@@ -238,7 +238,7 @@ canonical `source_id` + partition + DuckLake namespace contract.
 
 The system MUST route every new EU institutional pipeline through the
 canonical cross-region path contract declared by the
-[`cross-region-pipeline`](../../../specs/cross-region-pipeline/spec.md)
+cross-region-pipeline (`../../../specs/cross-region-pipeline/spec.md`)
 umbrella spec. EU institutional files live at
 `dlt/european_union/<institution>/<source>.py` and obey the canonical
 `source_id` + partition + DuckLake namespace contract.
@@ -259,7 +259,7 @@ umbrella spec. EU institutional files live at
 
 The system MUST route every Nigerian pipeline through the canonical
 cross-region path contract declared by the
-[`cross-region-pipeline`](../../../specs/cross-region-pipeline/spec.md)
+cross-region-pipeline (`../../../specs/cross-region-pipeline/spec.md`)
 umbrella spec. Nigerian federal files live at
 `dlt/commonwealth/nga/<domain>/<source>.py`; state files live at
 `dlt/commonwealth/nga/states/<state_slug>/<domain>/<source>.py`.
@@ -278,7 +278,7 @@ umbrella spec. Nigerian federal files live at
 
 The system MUST route every new Canadian provincial pipeline
 through the canonical cross-region path contract declared by the
-[`cross-region-pipeline`](../../../specs/cross-region-pipeline/spec.md)
+cross-region-pipeline (`../../../specs/cross-region-pipeline/spec.md`)
 umbrella spec. Provincial files live at
 `dlt/commonwealth/can/<prov>/<domain>/<source>.py` with the
 canonical `source_id` + partition + DuckLake namespace contract.
@@ -297,7 +297,7 @@ canonical `source_id` + partition + DuckLake namespace contract.
 
 The system MUST route every British Isles per-nation + per-subject
 pipeline through the canonical cross-region path contract
-declared by the [`cross-region-pipeline`](../../../specs/cross-region-pipeline/spec.md)
+declared by the cross-region-pipeline (`../../../specs/cross-region-pipeline/spec.md`)
 umbrella spec. Per-nation + per-subject files live at
 `dlt/british_isles/<nation>/<domain>/<source>.py` (matching the
 existing British Isles contract).
@@ -317,7 +317,7 @@ existing British Isles contract).
 The system MUST route every per-subject DLT source for the EU
 nations full-depth expansion through the canonical cross-region
 path contract declared by the
-[`cross-region-pipeline`](../../../specs/cross-region-pipeline/spec.md)
+cross-region-pipeline (`../../../specs/cross-region-pipeline/spec.md`)
 umbrella spec. Per-subject files live at
 `dlt/european_nations/<iso3>/education/subjects/<subject>.py`.
 

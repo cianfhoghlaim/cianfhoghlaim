@@ -125,11 +125,11 @@ spec documenting Phase 1 completeness.
 
 ## Cross-references
 
-- [`british-isles-education-pipeline` spec](../specs/british-isles-education-pipeline/spec.md)
+- british-isles-education-pipeline` spec (`../specs/british-isles-education-pipeline/spec.md`)
   — the flagship BIEP v1 (covers the 6 LC subjects, Senior Cycle only)
-- [`ireland-primary-jc-dlt-baml` spec](../specs/ireland-primary-jc-dlt-baml/spec.md)
+- ireland-primary-jc-dlt-baml` spec (`../specs/ireland-primary-jc-dlt-baml/spec.md`)
   — the capability spec this change implements
-- [`cianfhoghlaim-pipeline` spec](../specs/cianfhoghlaim-pipeline/spec.md)
+- cianfhoghlaim-pipeline` spec (`../specs/cianfhoghlaim-pipeline/spec.md`)
   — the parent 5-stage capability (5 stages × EN + GA)
 - Commit `24f671f43` — `refactor(dlt): rename british_isles/en/ → england/`
   (shipped the existing primary.py + junior_cycle.py)

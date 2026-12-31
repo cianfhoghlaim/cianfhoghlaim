@@ -1,12 +1,12 @@
 # 09 — Political Parties (the 24 in the OSINT allowlist)
 
-> Per the [`openspec/changes/cianchosaint-british-isles-source-catalogue-v1/`](../../../openspec/changes/cianchosaint-british-isles-source-catalogue-v1/specs/cianchosaint-source-catalogue/spec.md) spec.
+> Per the [`openspec/changes/cianchosaint-british-isles-source-catalogue-v1/`](../../../../openspec/changes/archive/2026-08-23-cianchosaint-british-isles-source-catalogue-v1/specs/cianchosaint-source-catalogue/spec.md) spec.
 
 ## Overview
 
 The cianchosaint platform ingests from **24 active political parties**
 across the British Isles, per the
-[`cianchosaint-political-party-pipeline`](../../../openspec/specs/cianchosaint-political-party-pipeline/spec.md)
+[`cianchosaint-political-party-pipeline`](../../../../openspec/specs/cianchosaint-political-party-pipeline/spec.md)
 spec. The parties are organised into **6 jurisdictions**:
 
 - **7 UK House of Commons parties** (the 24 active parties minus the
@@ -20,7 +20,7 @@ spec. The parties are organised into **6 jurisdictions**:
 - **3 Crown Dependencies parties** (Jersey + Guernsey + Isle of Man)
 
 The full per-party cohort grid lives in
-[`dlt_sources/cianchosaint/political_parties/_registry.py`](../../../dlt_sources/cianchosaint/political_parties/_registry.py).
+[`dlt_sources/cianchosaint/political_parties/_registry.py`](../../dlt_sources/cianchosaint/political_parties/_registry.py).
 
 The 24 parties are enumerated below. Each party appears under its
 primary jurisdiction; parties with representation in multiple
@@ -419,12 +419,12 @@ Holyrood, Sinn Féin in ROI + NI) are listed once.
 ## References
 
 - The canonical openspec spec:
-  [`openspec/specs/cianchosaint-source-catalogue/spec.md`](../../../openspec/specs/cianchosaint-source-catalogue/spec.md)
+  [`openspec/specs/cianchosaint-source-catalogue/spec.md`](../../../../openspec/specs/cianchosaint-source-catalogue/spec.md)
 - The political-party pipeline spec:
-  [`openspec/specs/cianchosaint-political-party-pipeline/spec.md`](../../../openspec/specs/cianchosaint-political-party-pipeline/spec.md)
+  [`openspec/specs/cianchosaint-political-party-pipeline/spec.md`](../../../../openspec/specs/cianchosaint-political-party-pipeline/spec.md)
 - The OSINT allowlist:
-  [`dlt_sources/cianchosaint/common/osint_allowlist.yaml`](../../../dlt_sources/cianchosaint/common/osint_allowlist.yaml)
+  [`dlt_sources/cianchosaint/common/osint_allowlist.yaml`](../../dlt_sources/cianchosaint/common/osint_allowlist.yaml)
 - The per-political-party registry:
-  [`dlt_sources/cianchosaint/political_parties/_registry.py`](../../../dlt_sources/cianchosaint/political_parties/_registry.py)
+  [`dlt_sources/cianchosaint/political_parties/_registry.py`](../../dlt_sources/cianchosaint/political_parties/_registry.py)
 - The 4-tier provider chain:
-  [`schemas_src/_shared/provider_router.py`](../../../schemas_src/_shared/provider_router.py)
+  `schemas_src/_shared/provider_router.py`

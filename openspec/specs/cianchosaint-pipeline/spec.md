@@ -310,12 +310,12 @@ accountability, and cross-cutting intelligence / cybersecurity.
 
 ## Cross-references
 
-- [`../../LICENSE.md`](../../LICENSE.md) — the load-bearing legal document
+- `../../LICENSE.md` — the load-bearing legal document
 - [`../../AGENTS.md`](../../AGENTS.md) — the canonical agent routing
 - [`../../openspec/AGENTS.md`](../../AGENTS.md) — the openspec workflow
 - [`./AGENTS.md`](./AGENTS.md) — the per-spec agent routing
 - [Sibling spec: official-media-pipeline in cianfhoghlaim](https://github.com/cianfhoghlaim/cianfhoghlaim/blob/main/openspec/specs/official-media-pipeline/spec.md) — the partial pipeline that cianchosaint extends
-- [Sibling spec: BIPP v1 (British Isles Policing Pipeline)](./cianchosaint-bipp-v1) — the 1st flagship sub-pipeline (~371 cohorts across 53 forces × 7 domains)
-- [Sibling spec: BIDP v1 (British Isles Defence Pipeline)](./cianchosaint-bidp-v1) — the 2nd flagship sub-pipeline (64 cohorts across 4 UK services + Irish DF + doctrine series)
-- [Sibling spec: BIIP v1 (British Isles Intelligence Oversight Pipeline)](./cianchosaint-biip-v1) — the 3rd flagship sub-pipeline (48 cohorts across 6 oversight bodies)
-- [Sibling spec: BIPP v2 (British Isles Political Accountability Pipeline)](./cianchosaint-bipp-v2) — the 4th flagship sub-pipeline (~50 cohorts across 7 thematic cohorts × 6-8 jurisdictions)
+- Sibling spec: BIPP v1 (British Isles Policing Pipeline) (`./cianchosaint-bipp-v1`) — the 1st flagship sub-pipeline (~371 cohorts across 53 forces × 7 domains)
+- Sibling spec: BIDP v1 (British Isles Defence Pipeline) (`./cianchosaint-bidp-v1`) — the 2nd flagship sub-pipeline (64 cohorts across 4 UK services + Irish DF + doctrine series)
+- Sibling spec: BIIP v1 (British Isles Intelligence Oversight Pipeline) (`./cianchosaint-biip-v1`) — the 3rd flagship sub-pipeline (48 cohorts across 6 oversight bodies)
+- Sibling spec: BIPP v2 (British Isles Political Accountability Pipeline) (`./cianchosaint-bipp-v2`) — the 4th flagship sub-pipeline (~50 cohorts across 7 thematic cohorts × 6-8 jurisdictions)

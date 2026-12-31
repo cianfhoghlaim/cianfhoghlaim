@@ -103,7 +103,7 @@ This change ships **Stage 3** of the canonical package-version-drift saga — bu
 ## Cross-references
 
 - [`openspec/changes/2026-09-26-package-version-drift-audit-v1/proposal.md`](../2026-09-26-package-version-drift-audit-v1/proposal.md) — the saga foundation
-- [`bonneagar/stacks/PACKAGE-VERSIONS.md`](../../../../bonneagar/stacks/PACKAGE-VERSIONS.md) — the canonical version table
+- `bonneagar/stacks/PACKAGE-VERSIONS.md` — the canonical version table
 - [Dagster releases](https://github.com/dagster-io/dagster/releases) — the 1.13.x patch cadence
 - [Dagster 1.10+ upgrade guide](https://docs.dagster.io/migration/upgrading) — Python 3.10+ requirement
 - [CocoIndex releases](https://pypi.org/project/cocoindex/#history) — the v1.x cadence

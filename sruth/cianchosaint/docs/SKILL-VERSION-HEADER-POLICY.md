@@ -73,7 +73,7 @@ Per [`docs/SKILL-VERSION-HEADER-POLICY.md`](../../../../docs/SKILL-VERSION-HEADE
   (per openspec change)
 - The canonical command is `python3 scripts/audit/refresh_skill_versions.py`
 - The canonical package→skill mapping is at
-  [`scripts/audit/PACKAGE_TO_SKILL_MAP.md`](../../../../scripts/audit/PACKAGE_TO_SKILL_MAP.md)
+  [`scripts/audit/PACKAGE_TO_SKILL_MAP.md`](../scripts/audit/PACKAGE_TO_SKILL_MAP.md)
 ```
 
 ## The canonical package→skill mapping
@@ -110,7 +110,7 @@ Per `scripts/audit/PACKAGE_TO_SKILL_MAP.md`:
 
 ## Cross-references
 
-- [`docs/VERSION-DRIFT-POLICY.md`](./VERSION-DRIFT-POLICY.md) — the canonical package version policy (sister doc)
-- [`scripts/audit/refresh_skill_versions.py`](../../../../scripts/audit/refresh_skill_versions.py) — the canonical audit script
-- [`scripts/audit/PACKAGE_TO_SKILL_MAP.md`](../../../../scripts/audit/PACKAGE_TO_SKILL_MAP.md) — the canonical mapping
-- [`openspec/changes/2026-09-26-skill-version-header-refresh-v1/`](../openspec/changes/2026-09-26-skill-version-header-refresh-v1/) — the Stage 6 openspec change
+- `docs/VERSION-DRIFT-POLICY.md` — the canonical package version policy (sister doc)
+- [`scripts/audit/refresh_skill_versions.py`](../scripts/audit/refresh_skill_versions.py) — the canonical audit script
+- [`scripts/audit/PACKAGE_TO_SKILL_MAP.md`](../scripts/audit/PACKAGE_TO_SKILL_MAP.md) — the canonical mapping
+- [`openspec/changes/2026-09-26-skill-version-header-refresh-v1/`](../../../openspec/changes/archive/2026-09-26-skill-version-header-refresh-v1/) — the Stage 6 openspec change

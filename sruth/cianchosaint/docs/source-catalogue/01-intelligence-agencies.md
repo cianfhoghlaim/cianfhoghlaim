@@ -1,6 +1,6 @@
 # 01 — UK Intelligence Agencies + Oversight Bodies
 
-> Per the [`openspec/changes/cianchosaint-british-isles-source-catalogue-v1/`](../../../openspec/changes/cianchosaint-british-isles-source-catalogue-v1/specs/cianchosaint-source-catalogue/spec.md) spec.
+> Per the [`openspec/changes/cianchosaint-british-isles-source-catalogue-v1/`](../../../../openspec/changes/archive/2026-08-23-cianchosaint-british-isles-source-catalogue-v1/specs/cianchosaint-source-catalogue/spec.md) spec.
 
 ## Overview
 
@@ -15,7 +15,7 @@ The UK intelligence ecosystem has two sides:
 
 The cianchosaint platform covers both sides. The 12 bodies in this file
 are split into 5 agencies (per the
-[`cianchosaint-intelligence-agency-pipeline`](../../../openspec/specs/cianchosaint-intelligence-agency-pipeline/spec.md)
+[`cianchosaint-intelligence-agency-pipeline`](../../../../openspec/specs/cianchosaint-intelligence-agency-pipeline/spec.md)
 spec) + 7 oversight / adjacent bodies.
 
 ## Sources
@@ -163,10 +163,10 @@ spec) + 7 oversight / adjacent bodies.
 ## References
 
 - The canonical openspec spec:
-  [`openspec/specs/cianchosaint-source-catalogue/spec.md`](../../../openspec/specs/cianchosaint-source-catalogue/spec.md)
+  [`openspec/specs/cianchosaint-source-catalogue/spec.md`](../../../../openspec/specs/cianchosaint-source-catalogue/spec.md)
 - The intelligence-agency pipeline spec:
-  [`openspec/specs/cianchosaint-intelligence-agency-pipeline/spec.md`](../../../openspec/specs/cianchosaint-intelligence-agency-pipeline/spec.md)
+  [`openspec/specs/cianchosaint-intelligence-agency-pipeline/spec.md`](../../../../openspec/specs/cianchosaint-intelligence-agency-pipeline/spec.md)
 - The OSINT allowlist:
-  [`dlt_sources/cianchosaint/common/osint_allowlist.yaml`](../../../dlt_sources/cianchosaint/common/osint_allowlist.yaml)
+  [`dlt_sources/cianchosaint/common/osint_allowlist.yaml`](../../dlt_sources/cianchosaint/common/osint_allowlist.yaml)
 - The 4-tier provider chain:
-  [`schemas_src/_shared/provider_router.py`](../../../schemas_src/_shared/provider_router.py)
+  `schemas_src/_shared/provider_router.py`

@@ -1,9 +1,9 @@
 # Spec Delta: cianchosaint-political-party-pipeline
 
 This delta is applied by the openspec change
-[`cianchosaint-political-party-pipeline-v1`](../proposal.md). It describes the
+cianchosaint-political-party-pipeline-v1 (`../proposal.md`). It describes the
 ADDED Requirements to the canonical
-[`openspec/specs/cianchosaint-political-party-pipeline/spec.md`](../../../../specs/cianchosaint-political-party-pipeline/spec.md)
+`openspec/specs/cianchosaint-political-party-pipeline/spec.md`
 that this change adds.
 
 ## ADDED Requirements

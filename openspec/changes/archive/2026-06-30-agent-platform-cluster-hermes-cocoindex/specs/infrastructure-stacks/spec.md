@@ -205,9 +205,9 @@ that runs the Apple Photos bring-up in 4 stages:
 
 ## Cross-references
 
-- [`openspec/changes/add-openclaw-stack-and-channel-fanout/`](../add-openclaw-stack-and-channel-fanout/)
-- [`openspec/changes/add-openchamber-stack-and-opencode-ui/`](../add-openchamber-stack-and-opencode-ui/)
-- [`openspec/changes/2026-06-30-agent-platform-cluster-hermes-cocoindex/proposal.md`](../proposal.md)
-- [`bonneagar/stacks/hermes/`](../../../bonneagar/stacks/hermes/)
-- [`bonneagar/komodo/procedures/deploy-agent-platform-cluster-bunchloch.toml`](../../../bonneagar/komodo/procedures/deploy-agent-platform-cluster-bunchloch.toml)
-- [`bonneagar/komodo/procedures/deploy-apple-photos-ingest-bunchloch.toml`](../../../bonneagar/komodo/procedures/deploy-apple-photos-ingest-bunchloch.toml)
+- `openspec/changes/add-openclaw-stack-and-channel-fanout/`
+- `openspec/changes/add-openchamber-stack-and-opencode-ui/`
+- `openspec/changes/2026-06-30-agent-platform-cluster-hermes-cocoindex/proposal.md`
+- `bonneagar/stacks/hermes/`
+- `bonneagar/komodo/procedures/deploy-agent-platform-cluster-bunchloch.toml`
+- `bonneagar/komodo/procedures/deploy-apple-photos-ingest-bunchloch.toml`

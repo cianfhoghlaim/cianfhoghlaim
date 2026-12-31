@@ -43,7 +43,7 @@
 
 ### Used by
 
- - [ic-time-input](../../../../canary-web-components/src/components/ic-time-input)
+ - `ic-time-input`
 
 
 ### Depends on

@@ -125,8 +125,8 @@ The system SHALL implement the pending-state state machine per the monstertix pa
 
 ## Cross-references
 
-- [`../../agents/cianchosaint/tools/long_running.py`](../../agents/cianchosaint/tools/long_running.py) — the canonical wrapper
-- [`../../agents/cianchosaint/_base.py`](../../agents/cianchosaint/_base.py) — the canonical base class (`CianchosaintAgentBase`)
-- [`../../agents/cianchosaint/_factory.py`](../../agents/cianchosaint/_factory.py) — the canonical factory
-- [`../../tests/agents/cianchosaint/test_long_running_tools.py`](../../tests/agents/cianchosaint/test_long_running_tools.py) — the smoke test
+- `../../agents/cianchosaint/tools/long_running.py` — the canonical wrapper
+- `../../agents/cianchosaint/_base.py` — the canonical base class (`CianchosaintAgentBase`)
+- `../../agents/cianchosaint/_factory.py` — the canonical factory
+- `../../tests/agents/cianchosaint/test_long_running_tools.py` — the smoke test
 - cianfhoghlaim `docs/google_examples/adk-examples/monstertix/agent/concert/{fence,memory,budget}.py` — upstream reference

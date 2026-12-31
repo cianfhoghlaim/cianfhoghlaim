@@ -1,6 +1,6 @@
 # Spec: `cianchosaint-dlt-sources-carveout-v1` — the BI law-enforcement + civil-protection carve-out into cianchosaint
 
-> **Parent change**: [`2026-08-24-dlt-sources-to-multi-repo-scaffold-v1`](../../../../../../2026-08-24-dlt-sources-to-multi-repo-scaffold-v1/proposal.md) §21.2
+> **Parent change**: 2026-08-24-dlt-sources-to-multi-repo-scaffold-v1 (`../../../../../../2026-08-24-dlt-sources-to-multi-repo-scaffold-v1/proposal.md`) §21.2
 > **Companion plan**: [`openspec/plans/2026-08-24-dlt-deep-analysis-v2.md`](../../../../../../openspec/plans/2026-08-24-dlt-deep-analysis-v2.md) §Phase 4.1
 > **Capability spec**: this is a **CAPABILITY** spec (per the openspec convention), describing the end state of the `law_enforcement/` carve-out into cianchosaint.
 > **Status**: ACTIVE (the skeleton is wired; Phase 4 source wire-up is deferred to a follow-up openspec change).
@@ -105,7 +105,7 @@ None.
 
 ## Cross-references
 
-- [`openspec/changes/2026-08-24-dlt-sources-to-multi-repo-scaffold-v1/`](../../../../../../2026-08-24-dlt-sources-to-multi-repo-scaffold-v1/proposal.md) — the parent change §21.2
+- openspec/changes/2026-08-24-dlt-sources-to-multi-repo-scaffold-v1/ (`../../../../../../2026-08-24-dlt-sources-to-multi-repo-scaffold-v1/proposal.md`) — the parent change §21.2
 - [`openspec/plans/2026-08-24-dlt-deep-analysis-v2.md`](../../../../../../openspec/plans/2026-08-24-dlt-deep-analysis-v2.md) — the v2 plan §Phase 4.1
-- [`openspec/specs/cianfhoghlaim-dlt-sources-multi-repo/`](../../../../../../specs/cianfhoghlaim-dlt-sources-multi-repo/spec.md) — the parent capability spec (the 8-repo topology + bilingual carve rule)
-- [`cianfhoghlaim/openspec/changes/2026-09-XX-cianchosaint-initial-carveout-mirror/specs/cianchosaint-dlt-sources-carveout-mirror-v1/spec.md`](../../../../../../cianfhoghlaim/openspec/changes/2026-09-XX-cianchosaint-initial-carveout-mirror/specs/cianchosaint-dlt-sources-carveout-mirror-v1/spec.md) — the cianfhoghlaim-side mirror spec
+- openspec/specs/cianfhoghlaim-dlt-sources-multi-repo/ (`../../../../../../specs/cianfhoghlaim-dlt-sources-multi-repo/spec.md`) — the parent capability spec (the 8-repo topology + bilingual carve rule)
+- `cianfhoghlaim/openspec/changes/2026-09-XX-cianchosaint-initial-carveout-mirror/specs/cianchosaint-dlt-sources-carveout-mirror-v1/spec.md` — the cianfhoghlaim-side mirror spec

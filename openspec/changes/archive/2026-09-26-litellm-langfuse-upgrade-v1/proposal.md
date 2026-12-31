@@ -92,6 +92,6 @@ This change ships **Stage 2b.1** of the canonical package-version-drift saga —
 ## Cross-references
 
 - [`openspec/changes/2026-09-26-package-version-drift-audit-v1/proposal.md`](../2026-09-26-package-version-drift-audit-v1/proposal.md) — the saga foundation
-- [`bonnegar/stacks/PACKAGE-VERSIONS.md`](../../../../bonneagar/stacks/PACKAGE-VERSIONS.md) — the canonical version table
+- `bonnegar/stacks/PACKAGE-VERSIONS.md` — the canonical version table
 - [LiteLLM version-support policy](https://docs.litellm.ai/blog/version-support) — "only 4 most recent stable minor lines"
 - [Langfuse v4 docs](https://langfuse.com/docs/compatibility) — Python SDK ≥4.7.0 for real-time ingestion

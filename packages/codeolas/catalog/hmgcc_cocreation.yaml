@@ -1,0 +1,199 @@
+# Códeolas catalog — HMGCC Co-Creation & UKIC Open-Source Ecosystem.
+#
+# Tracks official public HMGCC / GCHQ / MI6 / NCSC open-source repositories,
+# Co-Creation programme & UKRI TRL reference documentation, the in-tree
+# sanitized research corpus (`sruth/cianchosaint/docs/hmgcc-cocreation/corpus/`),
+# and the strictly private local drop-zone (`stedding/hmgcc`, `private: true`).
+
+# --- Official UKIC / GCHQ / MI6 / NCSC Open-Source Repositories -------------
+- id: github.gchq.bailo
+  kind: github_repo
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: GCHQ Bailo (Compliant ML Lifecycle, Model Cards & Data Cards)
+  locator: gchq/Bailo
+  licence: Apache-2.0
+  track: [releases, commits]
+  tags: [hmgcc, gchq, ukic, bailo, ml-governance, model-cards, apache-2.0]
+  notes: >-
+    Official GCHQ machine-learning lifecycle compliance platform powering our
+    Bailo v2 Model Card and Data Card handover bundles and bonneagar/stacks/bailo.
+
+- id: github.gchq.gaffer
+  kind: github_repo
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: GCHQ Gaffer (Scalable Property-Graph Database Framework)
+  locator: gchq/Gaffer
+  licence: Apache-2.0
+  track: [releases, tags]
+  tags: [hmgcc, gchq, ukic, gaffer, graph-db, hardware-topology, apache-2.0]
+  notes: >-
+    GCHQ property-graph framework (uk.gov.gchq.gaffer:gaffer2; archived upstream).
+    Used as the interoperable Entity/Edge JSON graph handover target for PCB
+    component topology and supply-chain anomaly graphs (bonneagar/stacks/gaffer).
+
+- id: github.gchq.stroom
+  kind: github_repo
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: GCHQ Stroom (High-Volume Audit Log Ingest, Processing & Analytics)
+  locator: gchq/stroom
+  licence: Apache-2.0
+  track: [releases, commits]
+  tags: [hmgcc, gchq, ukic, stroom, siem, audit-logging, event-logging, apache-2.0]
+  notes: >-
+    GCHQ scalable event/audit ingestion and XSLT pipeline platform (v7.10/v7.11)
+    backing OFFICIAL structured audit JSONL and event-logging emissions.
+
+- id: github.gchq.cyberchef
+  kind: github_repo
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: GCHQ CyberChef (Deterministic Offline Data & Binary Recipe Inspector)
+  locator: gchq/CyberChef
+  licence: Apache-2.0
+  track: [releases, commits]
+  tags: [hmgcc, gchq, ukic, cyberchef, binary-analysis, hitl, apache-2.0]
+  notes: >-
+    GCHQ browser/Node data manipulation workbench (475 deterministic operations)
+    used for HITL-gated USB/EDID/TLV/serial descriptor inspection recipes.
+
+- id: github.mi6.ic-ui-kit
+  kind: github_repo
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: UKIC Intelligence Community UI Kit (@ukic/web-components & @ukic/react)
+  locator: mi6/ic-ui-kit
+  licence: MIT
+  track: [releases, commits]
+  tags: [hmgcc, mi6, gchq, mi5, ukic, ic-ui-kit, design-system, accessibility, mit]
+  notes: >-
+    Official UK Intelligence Community StencilJS & React component library
+    (70 accessible components including ic-classification-banner) co-created by
+    MI6, GCHQ, MI5, and HMGCC.
+
+- id: github.mi6.ic-design-system
+  kind: github_repo
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: UKIC Intelligence Community Design System Guidance (design.sis.gov.uk)
+  locator: mi6/ic-design-system
+  licence: OGL-UK-3.0
+  track: [commits]
+  tags: [hmgcc, mi6, ukic, design-system, accessibility, ogl-v3]
+  notes: >-
+    MDX guidance and accessibility specification accompanying mi6/ic-ui-kit
+    under Open Government Licence v3.0.
+
+- id: github.ukncsc.device-security-guidance-configuration-packs
+  kind: github_repo
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: NCSC Device Security Guidance Configuration Packs
+  locator: ukncsc/Device-Security-Guidance-Configuration-Packs
+  licence: Apache-2.0
+  track: [commits]
+  tags: [hmgcc, ncsc, device-security, airgap, applocker, mdm, apache-2.0]
+  notes: >-
+    Official UK NCSC 2025 MDM and AppLocker configuration packs (Windows,
+    Android, ChromeOS, iOS/macOS) driving our air-gap workstation compliance
+    evaluator.
+
+- id: github.jpfielding.dicos-rs
+  kind: github_repo
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: dicos.rs (Pure-Rust NEMA DICOS 3D Security CT Parser & roxel Viewer)
+  locator: jpfielding/dicos.rs
+  track: [releases, commits]
+  tags: [hmgcc, xray, ct, dicos, rust, customs-screening, hardware-forensics]
+  notes: >-
+    Open-source Rust parser and WebGPU viewer (roxel) for NEMA IIC 1 v04-2023
+    DICOS (.dcs) 3D security CT volumes alongside Smiths .HIF freight scans.
+
+# --- Official HMGCC Co-Creation, UKRI TRL & UKIC Documentation URLs ---------
+- id: docs.hmgcc.cocreation
+  kind: docs_site
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: HMGCC Co-Creation Official Portal & Challenge Overview
+  locator: "https://www.hmgcc.gov.uk/co-creation/"
+  tags: [hmgcc, co-creation, challenges, uk, national-security]
+  notes: >-
+    Official HMGCC + Dstl Co-Creation programme portal hosting active 12-week
+    funded national-security engineering challenges (contracted via Cranfield
+    University).
+
+- id: docs.ukri.stfc-trl
+  kind: docs_site
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: UKRI / STFC Eligibility of Technology Readiness Levels (TRL 1-9)
+  locator: "https://www.ukri.org/councils/stfc/guidance-for-applicants/check-if-youre-eligible-for-funding/eligibility-of-technology-readiness-levels-trl/"
+  tags: [hmgcc, ukri, stfc, trl, compliance, governance]
+  notes: >-
+    Canonical UKRI/STFC 9-level Technology Readiness Level scale cited across
+    all HMGCC Co-Creation challenge briefs (TRL 5 floor for Counterfeit phone
+    finder; TRL 6 floor for Smart Assistant and Wargaming Audio).
+
+- id: docs.gchq.bailo
+  kind: docs_site
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: GCHQ Bailo Documentation
+  locator: "https://gchq.github.io/Bailo/docs"
+  tags: [hmgcc, gchq, bailo, ml-governance, docs]
+
+- id: docs.gchq.stroom
+  kind: docs_site
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: GCHQ Stroom Documentation
+  locator: "https://gchq.github.io/stroom-docs/"
+  tags: [hmgcc, gchq, stroom, audit-logging, docs]
+
+- id: docs.mi6.ic-design-system
+  kind: docs_site
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: UK Intelligence Community Design System (design.sis.gov.uk)
+  locator: "https://design.sis.gov.uk/"
+  licence: OGL-UK-3.0
+  tags: [hmgcc, mi6, ukic, ic-ui-kit, design-system, docs]
+
+- id: docs.ncsc.device-security-guidance
+  kind: docs_site
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: UK NCSC Device Security Guidance Platform Guides
+  locator: "https://www.ncsc.gov.uk/collection/device-security-guidance/platform-guides"
+  licence: OGL-UK-3.0
+  tags: [hmgcc, ncsc, device-security, airgap, hardening, docs]
+
+# --- Local In-Tree Sanitized Corpus & Private Stedding Vault ----------------
+- id: local.cianchosaint.hmgcc-corpus
+  kind: local_path
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: HMGCC Co-Creation Synthesized Research & OSS Audit Corpus
+  locator: sruth/cianchosaint/docs/hmgcc-cocreation/corpus
+  private: false
+  tags: [hmgcc, co-creation, hardware-forensics, xray, corpus, primary-source]
+  notes: >-
+    Sanitized, Git-tracked Markdown reference syntheses (00..04) covering the
+    4 official HMGCC briefs, 7 deep-research studies, UKRI TRL 1-9 scale, and
+    6 UKIC/GCHQ/MI6/NCSC open-source repositories.
+
+- id: local.stedding.hmgcc
+  kind: local_path
+  domain: deep_research
+  sruth_vertical: sruth/cianchosaint
+  title: Local HMGCC Co-Creation Raw PDFs & Cloned UKIC Reference Repos
+  locator: ../stedding/hmgcc
+  private: true
+  tags: [hmgcc, stedding, local-vault, airgap]
+  notes: >-
+    Strictly private, gitignored local vault holding raw HMGCC challenge PDFs,
+    deep-research PDFs, and read-only UKIC repository clones; never uploaded
+    to cloud destinations.

@@ -91,7 +91,7 @@ Affected repos: cianfhoghlaim (single-repo change)
 
 ## Cross-references
 
-- [`cross-region-pipeline`](../../specs/cross-region-pipeline/spec.md) —
+- cross-region-pipeline (`../../specs/cross-region-pipeline/spec.md`) —
   the umbrella contract; will be updated in Phase 1 to require the
   `cianfhoghlaim.education.<jurisdiction>.<stage>[.<board>].<subject>` namespace
 - `baml_src/british_isles/_cross/` (NEW, Phase 1) — the canonical

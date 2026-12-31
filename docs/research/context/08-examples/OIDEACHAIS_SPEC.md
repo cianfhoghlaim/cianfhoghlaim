@@ -102,8 +102,8 @@ From `.claude/CONSTRAINTS.md`:
 
 ## Related Specs
 
-- [curriculum-ingestion](../curriculum-ingestion/spec.md) - Document processing
-- [bilingual-content](../bilingual-content/spec.md) - English/Irish management
-- [knowledge-graph](../knowledge-graph/spec.md) - Prerequisite mapping
-- [semantic-search](../semantic-search/spec.md) - Vector search
-- [assessment-extraction](../assessment-extraction/spec.md) - Exam papers
+- curriculum-ingestion (`../curriculum-ingestion/spec.md`) - Document processing
+- bilingual-content (`../bilingual-content/spec.md`) - English/Irish management
+- knowledge-graph (`../knowledge-graph/spec.md`) - Prerequisite mapping
+- semantic-search (`../semantic-search/spec.md`) - Vector search
+- assessment-extraction (`../assessment-extraction/spec.md`) - Exam papers

@@ -206,9 +206,9 @@ The system MUST provide 7 marimo notebooks (one per source group) under
 ## Cross-references
 
 - [`british-isles-education-pipeline`](../british-isles-education-pipeline/spec.md) — the seed instance of the 5-layer Dagster + CocoIndex + MotherDuck pattern
-- [`cianfhoghlaim-cocoindex-v1-migration`](../cianfhoghlaim-cocoindex-v1-migration/spec.md) — the R1-R4 conformance contract
-- [`cianfhoghlaim-baml-schemas`](../cianfhoghlaim-baml-schemas/spec.md) — the BAML cluster taxonomy
-- [`cianfhoghlaim-pipeline`](../cianfhoghlaim-pipeline/spec.md) — the parent pipeline
+- cianfhoghlaim-cocoindex-v1-migration (`../cianfhoghlaim-cocoindex-v1-migration/spec.md`) — the R1-R4 conformance contract
+- cianfhoghlaim-baml-schemas (`../cianfhoghlaim-baml-schemas/spec.md`) — the BAML cluster taxonomy
+- cianfhoghlaim-pipeline (`../cianfhoghlaim-pipeline/spec.md`) — the parent pipeline
 - `.agents/skills/dlt/SKILL.md` — DLT conventions
 - `.agents/skills/baml/SKILL.md` — BAML schema patterns
 - `.agents/skills/cocoindex/SKILL.md` — R1-R4 conformance contract

@@ -559,14 +559,14 @@ The existing `dlt_sources/AGENTS.md` has a "Quick routing — I want to add X, w
 
 ## Appendix B — Cross-references
 
-- [`dlt_sources/LEGACY_ALIASES.md`](../dlt_sources/LEGACY_ALIASES.md) — the 48-line v7 ISO-3 → snake_case rename map (historical)
-- [`dlt_sources/AGENTS.md`](../dlt_sources/AGENTS.md) — the 251-line canonical entry point (post the `2026-08-23-dlt-sources-ccc-audit-and-realignment-v1` change)
-- [`dlt_sources/README.md`](../dlt_sources/README.md) — the 83-line developer quick start
-- [`dlt_sources/DATA_PLATFORM_ROUTER.md`](../dlt_sources/DATA_PLATFORM_ROUTER.md) — the 260-line single router for the 5 per-area data-platform docs
-- [`openspec/specs/british-isles-education-pipeline/spec.md`](../openspec/specs/british-isles-education-pipeline/spec.md) — the flagship BIEP spec
-- [`openspec/changes/2026-08-23-dlt-sources-ccc-audit-and-realignment-v1/`](../openspec/changes/) — the just-archived change that added 14 of 15 per-subtree AGENTS.md files
-- [`pyproject.toml`](../pyproject.toml) — the `dlt[duckdb,motherduck,filesystem]>=1.30.0,<2.0.0` pin (post the `2026-08-21-dlt-1.28.1-to-1.30.0-v1` change)
-- [`.cocoindex_code/guides.yml#dlt-source-search`](../.cocoindex_code/guides.yml) — the CCC concept guide for finding any DLT source by name
+- `dlt_sources/LEGACY_ALIASES.md` — the 48-line v7 ISO-3 → snake_case rename map (historical)
+- `dlt_sources/AGENTS.md` — the 251-line canonical entry point (post the `2026-08-23-dlt-sources-ccc-audit-and-realignment-v1` change)
+- `dlt_sources/README.md` — the 83-line developer quick start
+- `dlt_sources/DATA_PLATFORM_ROUTER.md` — the 260-line single router for the 5 per-area data-platform docs
+- `openspec/specs/british-isles-education-pipeline/spec.md` — the flagship BIEP spec
+- `openspec/changes/2026-08-23-dlt-sources-ccc-audit-and-realignment-v1/` — the just-archived change that added 14 of 15 per-subtree AGENTS.md files
+- `pyproject.toml` — the `dlt[duckdb,motherduck,filesystem]>=1.30.0,<2.0.0` pin (post the `2026-08-21-dlt-1.28.1-to-1.30.0-v1` change)
+- `.cocoindex_code/guides.yml#dlt-source-search` — the CCC concept guide for finding any DLT source by name
 - Upstream docs: <https://dlthub.com/docs/release-notes/1.21.2>, <https://github.com/dlt-hub/dlt/releases>, <https://dlthub.com/docs/dlt-ecosystem/destinations/ducklake>, <https://ducklake.select/docs/stable/duckdb/introduction>
 
 ---

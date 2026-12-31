@@ -91,10 +91,10 @@ The system SHALL ensure the LanceDB connection + embedder are reusable across mu
 
 ## Cross-references
 
-- [`../../cocoindex_flows/cianchosaint/_shared/_lifespan.py`](../../cocoindex_flows/cianchosaint/_shared/_lifespan.py) — the canonical lifespan
-- [`../../cocoindex_flows/cianchosaint/_shared/_factory.py`](../../cocoindex_flows/cianchosaint/_shared/_factory.py) — the canonical factory
-- [`../../cocoindex_flows/cianchosaint/source_policy_aggregator.py`](../../cocoindex_flows/cianchosaint/source_policy_aggregator.py) — the first consumer
-- [`../../cocoindex_flows/cianchosaint/vlm_pipeline_aggregator.py`](../../cocoindex_flows/cianchosaint/vlm_pipeline_aggregator.py) — the second consumer
-- [`../../cocoindex_flows/cianchosaint/politician_dossier_aggregator.py`](../../cocoindex_flows/cianchosaint/politician_dossier_aggregator.py) — the new BIPP v2 flow
+- `../../cocoindex_flows/cianchosaint/_shared/_lifespan.py` — the canonical lifespan
+- `../../cocoindex_flows/cianchosaint/_shared/_factory.py` — the canonical factory
+- `../../cocoindex_flows/cianchosaint/source_policy_aggregator.py` — the first consumer
+- `../../cocoindex_flows/cianchosaint/vlm_pipeline_aggregator.py` — the second consumer
+- `../../cocoindex_flows/cianchosaint/politician_dossier_aggregator.py` — the new BIPP v2 flow
 - cianfhoghlaim `cocoindex_flows/_shared/_lifespan.py` — upstream reference
 - cianfhoghlaim `docs/google_examples/adk2-tutorial/shared/scenarios.py` — the schema pattern

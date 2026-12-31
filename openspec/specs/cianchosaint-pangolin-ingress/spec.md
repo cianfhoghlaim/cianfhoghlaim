@@ -105,7 +105,7 @@ pattern (the labels are required for per-resource metrics).
 
 ## Cross-references
 
-- [`../../LICENSE.md`](../../LICENSE.md) — the load-bearing legal document (BUSL-1.1 v2)
+- `../../LICENSE.md` — the load-bearing legal document (BUSL-1.1 v2)
 - [`../../AGENTS.md`](../../AGENTS.md) — the canonical agent routing
 - [`./AGENTS.md`](./AGENTS.md) — the per-spec agent routing
 - [`../cianchosaint-deployment/spec.md`](../cianchosaint-deployment/spec.md) — the deployment umbrella

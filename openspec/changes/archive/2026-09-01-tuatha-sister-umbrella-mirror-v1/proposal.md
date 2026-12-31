@@ -1,7 +1,7 @@
 # Mirror Change: `2026-09-XX-tuatha-sister-umbrella-mirror-v1` — Sister-side Awareness for tuatha
 
 > **Mirror of:** the 5 cianfhoghlaim-side umbrellas.
-> **Companion plan:** [`openspec/plans/2026-08-26-sprawl-and-changes-v3.md`](../../plans/2026-08-26-sprawl-and-changes-v3.md)
+> **Companion plan:** `openspec/plans/2026-08-26-sprawl-and-changes-v3.md`
 
 ## Sister-side awareness
 

@@ -24,12 +24,12 @@ This document summarizes the package analysis findings from the three sruth dire
 
 | Category | Packages | Versions | Skills |
 |----------|----------|----------|---------|
-| Agent Frameworks | google-adk, agno | >=0.1.0, >=2.0.0 | [`.skills/google-adk/SKILL.md`](.skills/google-adk/SKILL.md), [`.skills/agno/SKILL.md`](.skills/agno/SKILL.md) |
-| Data Pipelines | dagster, dlt, sqlmesh | >=1.9.0, >=1.4.0, >=0.228.1 | [`.skills/dagster/SKILL.md`](.skills/dagster/SKILL.md), [`.skills/dlt/SKILL.md`](.skills/dlt/SKILL.md), [`.skills/sqlmesh/SKILL.md`](.skills/sqlmesh/SKILL.md) |
-| Vector/ML | lancedb, sentence-transformers, unsloth | >=0.15.0, >=3.0.0, >=2024.12 | [`.skills/lancedb/SKILL.md`](.skills/lancedb/SKILL.md) |
-| Memory Systems | graphiti-core, cognee | >=0.5.0, >=0.1.0 | [`.skills/graphiti-core/SKILL.md`](.skills/graphiti-core/SKILL.md), [`.skills/cognee/SKILL.md`](.skills/cognee/SKILL.md) |
-| Observability | langfuse, ragas | >=2.0.0, >=0.1.10 | [`.skills/langfuse/SKILL.md`](.skills/langfuse/SKILL.md), [`.skills/ragas/SKILL.md`](.skills/ragas/SKILL.md) |
-| Frontend | tanstack-start, vinxi, copilotkit | ^1.94.0, ^0.5.1, >=0.1.0 | [`.skills/tanstack-start/SKILL.md`](.skills/tanstack-start/SKILL.md), [`.skills/vinxi/SKILL.md`](.skills/vinxi/SKILL.md), [`.skills/copilotkit/SKILL.md`](.skills/copilotkit/SKILL.md) |
+| Agent Frameworks | google-adk, agno | >=0.1.0, >=2.0.0 | `.skills/google-adk/SKILL.md`, `.skills/agno/SKILL.md` |
+| Data Pipelines | dagster, dlt, sqlmesh | >=1.9.0, >=1.4.0, >=0.228.1 | `.skills/dagster/SKILL.md`, `.skills/dlt/SKILL.md`, `.skills/sqlmesh/SKILL.md` |
+| Vector/ML | lancedb, sentence-transformers, unsloth | >=0.15.0, >=3.0.0, >=2024.12 | `.skills/lancedb/SKILL.md` |
+| Memory Systems | graphiti-core, cognee | >=0.5.0, >=0.1.0 | `.skills/graphiti-core/SKILL.md`, `.skills/cognee/SKILL.md` |
+| Observability | langfuse, ragas | >=2.0.0, >=0.1.10 | `.skills/langfuse/SKILL.md`, `.skills/ragas/SKILL.md` |
+| Frontend | tanstack-start, vinxi, copilotkit | ^1.94.0, ^0.5.1, >=0.1.0 | `.skills/tanstack-start/SKILL.md`, `.skills/vinxi/SKILL.md`, `.skills/copilotkit/SKILL.md` |
 | Browser Automation | @browserbasehq/stagehand | - | - |
 | Infrastructure | @pulumi/hcloud, @pulumi/oci | - | - |
 
@@ -37,7 +37,7 @@ This document summarizes the package analysis findings from the three sruth dire
 
 ### New Spec Files
 
-1. **[`openspec/specs/agent-frameworks/spec.md`](openspec/specs/agent-frameworks/spec.md)**
+1. **`openspec/specs/agent-frameworks/spec.md`**
    - Multi-agent coordination patterns
    - Tool integration for agents
    - Memory systems for agents
@@ -45,7 +45,7 @@ This document summarizes the package analysis findings from the three sruth dire
    - Google ADK and Agno framework details
    - Built-in tools and storage backends
 
-2. **[`openspec/specs/data-pipeline/spec.md`](openspec/specs/data-pipeline/spec.md)**
+2. **`openspec/specs/data-pipeline/spec.md`**
    - Asset-based pipeline design
    - Incremental loading with cursor-based extraction
    - Schema inference and evolution
@@ -53,7 +53,7 @@ This document summarizes the package analysis findings from the three sruth dire
    - Dagster, DLT, and SQLMesh framework details
    - Write dispositions and destination configurations
 
-3. **[`openspec/specs/observability/spec.md`](openspec/specs/observability/spec.md)**
+3. **`openspec/specs/observability/spec.md`**
    - LLM tracing with decorators and manual creation
    - Prompt management with versioning
    - A/B testing for prompt optimization
@@ -61,7 +61,7 @@ This document summarizes the package analysis findings from the three sruth dire
    - Langfuse and RAGAS framework details
    - Cost and latency tracking
 
-4. **[`openspec/specs/frontend-frameworks/spec.md`](openspec/specs/frontend-frameworks/spec.md)**
+4. **`openspec/specs/frontend-frameworks/spec.md`**
    - File-based routing patterns
    - Server functions with type safety
    - SSR/Streaming capabilities
@@ -69,7 +69,7 @@ This document summarizes the package analysis findings from the three sruth dire
    - TanStack Start, Vinxi, and CopilotKit framework details
    - Deployment platform support
 
-5. **[`openspec/specs/memory-systems/spec.md`](openspec/specs/memory-systems/spec.md)**
+5. **`openspec/specs/memory-systems/spec.md`**
    - Temporal knowledge graphs with Graphiti Core
    - Episodic memory for agents
    - Knowledge graph traversal and search
@@ -79,8 +79,8 @@ This document summarizes the package analysis findings from the three sruth dire
 
 ### Updated Documentation
 
-1. **[`AGENTS.md`](AGENTS.md)** - Updated with latest package information and best practices
-2. **[`README.md`](README.md)** - Updated with package analysis findings
+1. **`AGENTS.md`** - Updated with latest package information and best practices
+2. **`README.md`** - Updated with package analysis findings
 3. **Directory READMEs** - Updated for sruth/bonneagar, sruth/meaisínfhoghlaim, sruth/oideachais
 
 ## Key Features by Package
@@ -279,7 +279,7 @@ This document summarizes the package analysis findings from the three sruth dire
 
 ## Related Documentation
 
-- [`.skills/`](.skills/) - Complete skill documentation for all packages
-- [`AGENTS.md`](AGENTS.md) - Agent development guidelines
-- [`README.md`](README.md) - Project overview and setup
-- [`openspec/specs/`](openspec/specs/) - Detailed capability specifications
+- `.skills/` - Complete skill documentation for all packages
+- `AGENTS.md` - Agent development guidelines
+- `README.md` - Project overview and setup
+- `openspec/specs/` - Detailed capability specifications

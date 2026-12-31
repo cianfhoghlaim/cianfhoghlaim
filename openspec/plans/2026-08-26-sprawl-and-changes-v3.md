@@ -8,11 +8,11 @@
 >
 > **Companion plan:** [`STATUS.md`](./STATUS.md) — the audit trail.
 > **Derived openspec changes (6):**
-> - [`2026-08-26-empower-gemini-hackathon-v1/`](../changes/2026-08-26-empower-gemini-hackathon-v1/)
-> - [`2026-08-26-empower-cianfhoghlaim-platform-hub-v1/`](../changes/2026-08-26-empower-cianfhoghlaim-platform-hub-v1/)
-> - [`2026-08-26-cocoindex-live-mode-v1/`](../changes/2026-08-26-cocoindex-live-mode-v1/)
-> - [`2026-08-26-empower-sister-repos-via-cascade-v1/`](../changes/2026-08-26-empower-sister-repos-via-cascade-v1/)
-> - [`2026-08-26-clean-sister-repo-sprawl-v1/`](../changes/2026-08-26-clean-sister-repo-sprawl-v1/)
+> - `2026-08-26-empower-gemini-hackathon-v1/`
+> - `2026-08-26-empower-cianfhoghlaim-platform-hub-v1/`
+> - `2026-08-26-cocoindex-live-mode-v1/`
+> - `2026-08-26-empower-sister-repos-via-cascade-v1/`
+> - `2026-08-26-clean-sister-repo-sprawl-v1/`
 > - (future) per-sister-repo mirror changes (~20 directories)
 
 ---
@@ -330,11 +330,11 @@ of truth.
 
 ### The 5 NEW openspec changes authored 2026-08-26
 
-1. [`2026-08-26-empower-gemini-hackathon-v1/`](../changes/2026-08-26-empower-gemini-hackathon-v1/) — the Hackathon showcase umbrella (18 tasks).
-2. [`2026-08-26-empower-cianfhoghlaim-platform-hub-v1/`](../changes/2026-08-26-empower-cianfhoghlaim-platform-hub-v1/) — the platform hub umbrella (27 tasks).
-3. [`2026-08-26-cocoindex-live-mode-v1/`](../changes/2026-08-26-cocoindex-live-mode-v1/) — the Wave 3 follow-up (33 tasks).
-4. [`2026-08-26-empower-sister-repos-via-cascade-v1/`](../changes/2026-08-26-empower-sister-repos-via-cascade-v1/) — the cascade contract (20 tasks).
-5. [`2026-08-26-clean-sister-repo-sprawl-v1/`](../changes/2026-08-26-clean-sister-repo-sprawl-v1/) — the sprawl cleanup (16 tasks).
+1. `2026-08-26-empower-gemini-hackathon-v1/` — the Hackathon showcase umbrella (18 tasks).
+2. `2026-08-26-empower-cianfhoghlaim-platform-hub-v1/` — the platform hub umbrella (27 tasks).
+3. `2026-08-26-cocoindex-live-mode-v1/` — the Wave 3 follow-up (33 tasks).
+4. `2026-08-26-empower-sister-repos-via-cascade-v1/` — the cascade contract (20 tasks).
+5. `2026-08-26-clean-sister-repo-sprawl-v1/` — the sprawl cleanup (16 tasks).
 
 ---
 

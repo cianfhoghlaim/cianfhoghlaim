@@ -760,4 +760,4 @@ mod tests {
 
 - [SpacetimeDB Guide](./SPACETIMEDB_GUIDE.md) - Multiplayer backend
 - [WGPU Guide](./WGPU_GUIDE.md) - Graphics programming
-- [React Native Godot](../react-native-godot/) - Mobile integration
+- React Native Godot (`../react-native-godot/`) - Mobile integration

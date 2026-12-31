@@ -1,6 +1,6 @@
 # Spec delta — `ciandlithe` DLT Sources Carve-out v1
 
-> **Companion change**: [`../proposal.md`](../proposal.md)
+> **Companion change**: `../proposal.md`
 > **Parent change**: `2026-08-24-dlt-sources-to-multi-repo-scaffold-v1`
 
 ## ADDED Requirements

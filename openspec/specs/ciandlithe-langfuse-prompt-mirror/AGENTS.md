@@ -19,4 +19,4 @@
 
 ## Implementation order
 
-See [`../../openspec/changes/ciandlithe-langfuse-prompt-mirror-v1/tasks.md`](../../openspec/changes/ciandlithe-langfuse-prompt-mirror-v1/tasks.md) §5 for the follow-up changes.
+See `../../openspec/changes/ciandlithe-langfuse-prompt-mirror-v1/tasks.md` §5 for the follow-up changes.

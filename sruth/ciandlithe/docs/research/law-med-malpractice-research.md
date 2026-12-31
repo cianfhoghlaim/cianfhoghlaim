@@ -141,6 +141,6 @@ Per `docs/case-study/composite-pilot.md` + `agents/ciandlithe/tools/composite_pi
 - [`../../dlt_sources/ciandlithe/cross/case_study_loader.py`](../../dlt_sources/ciandlithe/cross/case_study_loader.py) — the case-study loader
 - [`../../dlt_sources/ciandlithe/cross/case_party_registry.py`](../../dlt_sources/ciandlithe/cross/case_party_registry.py) — the canonical pilot-party registry
 - [`../../agents/ciandlithe/tools/composite_pilot.py`](../../agents/ciandlithe/tools/composite_pilot.py) — the composite pilot FunctionTool
-- [`../../schemas_src/ciandlithe/case_studies/reform_civil_suit_dossier.py`](../../schemas_src/ciandlithe/case_studies/reform_civil_suit_dossier.py) — the Pydantic v2 + HF Transformers extraction schema
+- `../../schemas_src/ciandlithe/case_studies/reform_civil_suit_dossier.py` — the Pydantic v2 + HF Transformers extraction schema
 - [`/Users/cianmacandeisigh/dev/cianfhoghlaim/leabharlann/gemini_deep_research/law/`](https://github.com/cianfhoghlaim/leabharlann/tree/main/gemini_deep_research/law/) — the law PDFs
 - [`/Users/cianmacandeisigh/dev/cianfhoghlaim/leabharlann/gemini_deep_research/medical/`](https://github.com/cianfhoghlaim/leabharlann/tree/main/gemini_deep_research/medical/) — the medical PDFs

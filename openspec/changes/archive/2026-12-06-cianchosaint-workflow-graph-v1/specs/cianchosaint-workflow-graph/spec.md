@@ -100,8 +100,8 @@ The system SHALL preserve the OSINT allowlist gate on every workflow graph (per 
 
 ## Cross-references
 
-- [`../../agents/cianchosaint/workflows/politician_resolver_graph.py`](../../agents/cianchosaint/workflows/politician_resolver_graph.py) — the politician graph
-- [`../../agents/cianchosaint/workflows/funder_network_graph.py`](../../agents/cianchosaint/workflows/funder_network_graph.py) — the funder graph
-- [`../../agents/cianchosaint/workflows/wikipedia_bridge_graph.py`](../../agents/cianchosaint/workflows/wikipedia_bridge_graph.py) — the wikipedia graph
-- [`../../agents/cianchosaint/tools/politician_account_resolver.py`](../../agents/cianchosaint/tools/politician_account_resolver.py) — the underlying tool the politician graph wraps
+- `../../agents/cianchosaint/workflows/politician_resolver_graph.py` — the politician graph
+- `../../agents/cianchosaint/workflows/funder_network_graph.py` — the funder graph
+- `../../agents/cianchosaint/workflows/wikipedia_bridge_graph.py` — the wikipedia graph
+- `../../agents/cianchosaint/tools/politician_account_resolver.py` — the underlying tool the politician graph wraps
 - cianfhoghlaim `docs/google_examples/adk2-tutorial/{L2a_parallel_join, L2b_router, L4a_flat_research}` — upstream reference

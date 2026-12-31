@@ -17,14 +17,14 @@ Hugging Face has always worked to make models accessible and easy to use. The `t
 
 The **[Gradio library](https://gradio.app/)** lets machine learning developers create demos and GUIs from machine learning models very easily, and share them for free with your collaborators as easily as sharing a Google docs link. Now, we’re excited to share that the Gradio 2.0 library lets you **_load and use almost any Hugging Face model_ _with a GUI_** **_in just 1 line of code_**. Here’s an example:
 
-![GIF of Gradio 2.0](./assets/22_gradio/recording-20.gif)
+_[Image omitted — upstream asset `./assets/22_gradio/recording-20.gif` not vendored locally: GIF of Gradio 2.0]_
 
 By default, this uses HuggingFace’s hosted Inference API (you can supply your own API key or use the public access without an API key), or you can also run `pip install transformers` and run the model computations locally if you’d like.
 
 Do you want to customize the demo? You can override any of the default parameters of the [Interface class](https://gradio.app/docs) by passing in your own parameters:
 
 
-![GIF of Gradio 2.0](./assets/22_gradio/recording-21.gif)
+_[Image omitted — upstream asset `./assets/22_gradio/recording-21.gif` not vendored locally: GIF of Gradio 2.0]_
 
 
 
@@ -33,10 +33,10 @@ Do you want to customize the demo? You can override any of the default parameter
 
 For example, Gradio lets you load multiple models in _parallel_ (imagine you want to compare 4 different text generation models from Hugging Face to see which one is the best for your use case):
 
-![GIF of Gradio 2.0](./assets/22_gradio/recording-22.gif)
+_[Image omitted — upstream asset `./assets/22_gradio/recording-22.gif` not vendored locally: GIF of Gradio 2.0]_
 
 Or put your models in _series_. This makes it easy to build complex applications built from multiple machine learning models. For example, here we can build an application to translate and summarize Finnish news articles in 3 lines of code:
 
-![GIF of Gradio 2.0](./assets/22_gradio/recording-24.gif)
+_[Image omitted — upstream asset `./assets/22_gradio/recording-24.gif` not vendored locally: GIF of Gradio 2.0]_
 
 You can even mix multiple models in _series_ compared to each other in _parallel_ (we’ll let you try that yourself!). To try any of this out, just install Gradio (`pip install gradio`) and pick a Hugging Face model you want to try. Start building with Gradio and Hugging Face 🧱⛏️

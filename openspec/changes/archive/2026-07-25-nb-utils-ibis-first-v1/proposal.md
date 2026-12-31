@@ -80,7 +80,7 @@ Affected repos: cianfhoghlaim (single-repo change)
 
 ## Cross-references
 
-- [`oideachais-marimo-dashboards`](../../specs/oideachais-marimo-dashboards/spec.md) —
+- oideachais-marimo-dashboards (`../../specs/oideachais-marimo-dashboards/spec.md`) —
   the parent marimo dashboard spec that this change conforms to
 - `openspec/changes/2026-07-25-cocoindex-per-subject-dedup-v1/` — depends
   on the `_shared/db.py` helper for the per-area shims

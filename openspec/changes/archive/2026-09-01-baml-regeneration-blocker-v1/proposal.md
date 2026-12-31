@@ -5,7 +5,7 @@
 > **Status:** COMPLETE — baml_client regenerated, Phase 1 BAML functions reachable.
 >
 > **Originally deferred from Phase 1** of the
-> [`openspec/plans/2026-09-01-cianfhoghlaim-nua-v6-era-v1.md`](../../plans/2026-09-01-cianfhoghlaim-nua-v6-era-v1.md)
+> `openspec/plans/2026-09-01-cianfhoghlaim-nua-v6-era-v1.md`
 > 10-phase integration of `gemini_hackathon/` learnings back into
 > `cianfhoghlaim/`.
 

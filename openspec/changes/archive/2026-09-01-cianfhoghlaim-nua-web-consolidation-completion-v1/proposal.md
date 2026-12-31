@@ -3,7 +3,7 @@
 > **Status:** AUTHORED + IMPLEMENTED.
 >
 > **Phase 3 completion** of the
-> [`openspec/plans/2026-09-01-cianfhoghlaim-nua-v6-era-v1.md`](../../plans/2026-09-01-cianfhoghlaim-nua-v6-era-v1.md)
+> `openspec/plans/2026-09-01-cianfhoghlaim-nua-v6-era-v1.md`
 > 10-phase integration of `gemini_hackathon/` learnings back into
 > `cianfhoghlaim/`. The 2026-09-01-cianfhoghlaim-nua-web-consolidation-v1
 > change shipped the consolidated app skeleton + the 4 Phase 1

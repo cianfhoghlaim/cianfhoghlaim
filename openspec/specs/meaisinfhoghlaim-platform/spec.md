@@ -868,10 +868,10 @@ agno / pipecat / copilotkit) + 1 omnibus task. Per the
 
 ## Cross-references
 
-- [`cianfhoghlaim/`](../../cianfhoghlaim/) (the AI/ML quadrant)
-- [`cianfhoghlaim/README.md`](../../cianfhoghlaim/README.md) (the status table + known issues)
-- [`cianfhoghlaim/AGENTS.md`](../../cianfhoghlaim/AGENTS.md) (the developer-quick-reference)
-- [`cianfhoghlaim/pyproject.toml`](../../cianfhoghlaim/pyproject.toml) (the uv workspace member)
-- [`dg.toml`](../../dg.toml) (the root Dagster code-location config)
-- [`openspec/specs/meaisinfhoghlaim-agent-frameworks/spec.md`](meaisinfhoghlaim-agent-frameworks/spec.md) (the 12 agents)
-- [`openspec/specs/meaisinfhoghlaim-ocr-htr/spec.md`](meaisinfhoghlaim-ocr-htr/spec.md) (the 10 OCR models)
+- `cianfhoghlaim/` (the AI/ML quadrant)
+- `cianfhoghlaim/README.md` (the status table + known issues)
+- `cianfhoghlaim/AGENTS.md` (the developer-quick-reference)
+- `cianfhoghlaim/pyproject.toml` (the uv workspace member)
+- `dg.toml` (the root Dagster code-location config)
+- `openspec/specs/meaisinfhoghlaim-agent-frameworks/spec.md` (the 12 agents)
+- `openspec/specs/meaisinfhoghlaim-ocr-htr/spec.md` (the 10 OCR models)

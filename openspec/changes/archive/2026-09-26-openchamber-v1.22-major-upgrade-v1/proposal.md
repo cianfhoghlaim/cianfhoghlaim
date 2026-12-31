@@ -91,7 +91,7 @@ curl -fsSL https://openchamber.cianchosaint.ie/api/healthz
 
 - [`openspec/changes/2026-09-26-package-version-drift-audit-v1/proposal.md`](../2026-09-26-package-version-drift-audit-v1/proposal.md) — the saga foundation
 - [`openspec/changes/2026-09-26-openchamber-image-v1.22-upgrade-v1/proposal.md`](../2026-09-26-openchamber-image-v1.22-upgrade-v1/proposal.md) — the image-only bump (Stage 2b.3, SHIPPED)
-- [`bonnegar/stacks/PACKAGE-VERSIONS.md`](../../../../bonnegar/stacks/PACKAGE-VERSIONS.md) — the canonical version table
+- `bonnegar/stacks/PACKAGE-VERSIONS.md` — the canonical version table
 - [OpenChamber v1.22 changelog](https://openchamber.dev/changelog/) — the upstream release notes
 - [OpenChamber 2.0 blog post](https://openchamber.dev/blog/opencode-v2/) — the v2.0 hot reload prep
 - [OpenCode 2.x docs](https://opencode.ai/) — the underlying CLI

@@ -3,7 +3,7 @@
 > **Status:** AUTHORED, ready for execution.
 >
 > **Phase 1 of 10** in the
-> [`openspec/plans/2026-09-01-cianfhoghlaim-nua-v6-era-v1.md`](../../plans/2026-09-01-cianfhoghlaim-nua-v6-era-v1.md)
+> `openspec/plans/2026-09-01-cianfhoghlaim-nua-v6-era-v1.md`
 > 10-phase integration of `gemini_hackathon/` learnings back into
 > `cianfhoghlaim/`. The phase-by-phase authoring strategy (per
 > operator direction 2026-09-01) means subsequent phases
@@ -25,7 +25,7 @@
 > - [`2026-08-31-meaisinfhoghlaim-unsloth-priority-v1/`](../2026-08-31-meaisinfhoghlaim-unsloth-priority-v1/)
 >   — the meaisinfhoghlaim Unsloth-prioritised refactor
 >   (`gemma-4-26b-a4b-vision` for OCR ensemble path 3).
-> - [`openspec/specs/oideachais-pipeline/spec.md`](../../specs/oideachais-pipeline/spec.md)
+> - `openspec/specs/oideachais-pipeline/spec.md`
 >   — the canonical Celtic education curriculum pipeline spec.
 >   Phase 1 extends this spec with `chat-with-syllabus` and
 >   `study-plan → oral pipeline` Requirements.
@@ -241,7 +241,7 @@ the existing app as the bridge to that consolidation).
 
 `Extends:`
 
-- [`openspec/specs/oideachais-pipeline/spec.md`](../../specs/oideachais-pipeline/spec.md)
+- `openspec/specs/oideachais-pipeline/spec.md`
   — adds §A-D Requirements to the canonical pipeline spec.
 
 `Affected repos:` `cianfhoghlaim` (this repo only; no sister-side

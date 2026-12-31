@@ -98,11 +98,11 @@ Affected repos: cianfhoghlaim (single-repo change)
 
 ## Cross-references
 
-- [`meaisinfhoghlaim-platform`](../../specs/meaisinfhoghlaim-platform/spec.md) —
+- meaisinfhoghlaim-platform (`../../specs/meaisinfhoghlaim-platform/spec.md`) —
   the parent platform spec that this change conforms to
-- [`british-isles-education-pipeline`](../../specs/british-isles-education-pipeline/spec.md) —
+- british-isles-education-pipeline (`../../specs/british-isles-education-pipeline/spec.md`) —
   the BIEP v1 LC spec (the per-subject pipeline is the canonical consumer)
-- [`oideachais-cocoindex-v1-migration`](../../specs/oideachais-cocoindex-v1-migration/spec.md) —
+- oideachais-cocoindex-v1-migration (`../../specs/oideachais-cocoindex-v1-migration/spec.md`) —
   the R1–R4 v1 conformance contract the new flow must obey
 - `openspec/changes/2026-07-25-nb-utils-ibis-first-v1/` — the prerequisite
   `_shared/db.py` helper

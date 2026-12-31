@@ -9,7 +9,7 @@ Cognee (knowledge graph over documentation), and the OpenCode
 agent + skill + MCP registry that exposes those surfaces to the
 build/plan/sruth subagents. The canonical home for the
 operator-facing usage docs is
-[`.agents/skills/INDEXING_AND_COGNITION.md`](../../.agents/skills/INDEXING_AND_COGNITION.md).
+`.agents/skills/INDEXING_AND_COGNITION.md`.
 
 ## Background
 

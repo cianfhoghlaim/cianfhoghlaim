@@ -73,8 +73,8 @@ The system SHALL provide `tests/smoke/test_leabharlann_corpus.py` that asserts e
 
 ## Cross-references
 
-- [`../../../baml_src/ciandlithe/corpus/`](../../../baml_src/ciandlithe/corpus/) — the BAML extraction declarations
-- [`../../../cocoindex_flows/ciandlithe/corpus/`](../../../cocoindex_flows/ciandlithe/corpus/) — the corpus flows
-- [`../../../dlt_sources/ciandlithe/cross/case_study_loader.py`](../../../dlt_sources/ciandlithe/cross/case_study_loader.py) — the existing loader (extended)
-- [`../../../../leabharlann/gemini_deep_research/`](../../../../leabharlann/gemini_deep_research/) — read-only source material
-- [`../../../LICENSE.md`](../../../LICENSE.md) — §5.1 (OSINT ceiling) + §5.2 (PoI clause)
+- `../../../baml_src/ciandlithe/corpus/` — the BAML extraction declarations
+- `../../../cocoindex_flows/ciandlithe/corpus/` — the corpus flows
+- `../../../dlt_sources/ciandlithe/cross/case_study_loader.py` — the existing loader (extended)
+- `../../../../leabharlann/gemini_deep_research/` — read-only source material
+- `../../../LICENSE.md` — §5.1 (OSINT ceiling) + §5.2 (PoI clause)

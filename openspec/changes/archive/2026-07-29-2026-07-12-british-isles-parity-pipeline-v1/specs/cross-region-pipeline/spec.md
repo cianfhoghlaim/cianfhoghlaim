@@ -4,7 +4,7 @@
 
 The system MUST route every British Isles per-nation + per-subject
 pipeline through the canonical cross-region path contract
-declared by the [`cross-region-pipeline`](../../../specs/cross-region-pipeline/spec.md)
+declared by the cross-region-pipeline (`../../../specs/cross-region-pipeline/spec.md`)
 umbrella spec. Per-nation + per-subject files live at
 `dlt/british_isles/<nation>/<domain>/<source>.py` (matching the
 existing British Isles contract).

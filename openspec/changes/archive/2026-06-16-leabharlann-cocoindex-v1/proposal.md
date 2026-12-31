@@ -1,6 +1,6 @@
 # Leabharlann Lakehouse + CocoIndex v1 Migration
 
-> **Supersedes** [`author-archive-gemini-and-uos-ingestion`](../author-archive-gemini-and-uos-ingestion/proposal.md). The previous change is preserved as a historical record; its functionality is replaced by this change's `leabharlann-ingestion` + `cocoindex-v1-migration` specs.
+> **Supersedes** author-archive-gemini-and-uos-ingestion (`../author-archive-gemini-and-uos-ingestion/proposal.md`). The previous change is preserved as a historical record; its functionality is replaced by this change's `leabharlann-ingestion` + `cocoindex-v1-migration` specs.
 
 ## Why
 

@@ -40,6 +40,6 @@ ticks the deferred boxes, and ships the closure doc updates. No BAML
 files are touched (a separate subagent owns BAML repair).
 
 This is the **5th umbrella** of the
-[2026-10-30 platform-reset saga](../plans/2026-10-30-platform-reset-saga-v1.md)
+2026-10-30 platform-reset saga (`../plans/2026-10-30-platform-reset-saga-v1.md`)
 (not in the original saga plan; added post-merge to close the 4
 follow-on issues).

@@ -1,6 +1,6 @@
 # 12 — UK GCHQ Bailo (ML Model Registry)
 
-> Per the [`openspec/changes/cianchosaint-bailo-integration-v1/`](../../openspec/changes/cianchosaint-bailo-integration-v1/specs/cianchosaint-bailo/spec.md) spec.
+> Per the `openspec/changes/cianchosaint-bailo-integration-v1/` spec.
 
 ## Overview
 
@@ -103,12 +103,12 @@ without a live Bailo instance.
 ## References
 
 - The canonical openspec spec:
-  [`openspec/changes/cianchosaint-bailo-integration-v1/specs/cianchosaint-bailo/spec.md`](../../openspec/changes/cianchosaint-bailo-integration-v1/specs/cianchosaint-bailo/spec.md)
+  `openspec/changes/cianchosaint-bailo-integration-v1/specs/cianchosaint-bailo/spec.md`
 - The 4-tier provider chain:
-  [`schemas_src/_shared/provider_router.py`](../../schemas_src/_shared/provider_router.py)
+  `schemas_src/_shared/provider_router.py`
 - The Bailo wholesale source:
-  [`hmgcc/Bailo/`](../../hmgcc/Bailo/)
+  `hmgcc/Bailo/`
 - The BailoClient module:
-  [`schemas_src/_shared/bailo_integration.py`](../../schemas_src/_shared/bailo_integration.py)
+  `schemas_src/_shared/bailo_integration.py`
 - The 14th compose stack:
-  [`bonneagar/stacks/bailo/14/`](../../bonneagar/stacks/bailo/14/)
+  [`bonneagar/stacks/bailo/14/`](../../../../bonneagar/stacks/bailo/)

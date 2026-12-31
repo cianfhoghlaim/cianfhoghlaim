@@ -88,11 +88,11 @@ Type: `Promise<void>`
  - [ic-accordion-group](../ic-accordion-group)
  - [ic-alert](../ic-alert)
  - [ic-back-to-top](../ic-back-to-top)
- - [ic-calendar](../../../../canary-web-components/src/components/ic-calendar)
- - [ic-data-table](../../../../canary-web-components/src/components/ic-data-table)
- - [ic-date-input](../../../../canary-web-components/src/components/ic-date-input)
+ - `ic-calendar`
+ - `ic-data-table`
+ - `ic-date-input`
  - [ic-dialog](../ic-dialog)
- - [ic-drawer](../../../../canary-web-components/src/components/ic-drawer)
+ - `ic-drawer`
  - [ic-horizontal-scroll](../ic-horizontal-scroll)
  - [ic-menu](../ic-menu)
  - [ic-menu-item](../ic-menu-item)
@@ -103,8 +103,8 @@ Type: `Promise<void>`
  - [ic-search-bar](../ic-search-bar)
  - [ic-select](../ic-select)
  - [ic-side-navigation](../ic-side-navigation)
- - [ic-time-input](../../../../canary-web-components/src/components/ic-time-input)
- - [ic-time-selector](../../../../canary-web-components/src/components/ic-time-selector)
+ - `ic-time-input`
+ - `ic-time-selector`
  - [ic-toast](../ic-toast)
  - [ic-toggle-button](../ic-toggle-button)
  - [ic-top-navigation](../ic-top-navigation)

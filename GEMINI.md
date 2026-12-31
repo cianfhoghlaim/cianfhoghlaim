@@ -26,12 +26,26 @@ All `@structured_extractor` callables and `MODEL_REGISTRY` agents resolve throug
 2. **Tier 2 (Enterprise Cloud Fallback)**: **Vertex AI Gemini** (`GOOGLE_CLOUD_PROJECT` + ADC) or Pangolin AI Gateway (`https://ai.cianfhoghlaim.ie/v1`).
 3. **Tier 3 (Zero-Egress Air-Gap Primary & Local Fallback)**: **Unsloth Studio Local Gemma 4** (`http://localhost:8888/v1`: `unsloth/gemma-4-26B-A4B-it-GGUF` & `E4B`).
 
-## 3. Zero-Plaintext Infisical (`v0.167.32`) + Locket (`v0.3.0`) Secret Law
+## 3. Mandatory 4-Layer Auth & Multi-Provider Locket (`v0.4.0`) Security Law
 
-- **Single Vault Authority**: Self-hosted Infisical (`https://infisical.cianfhoghlaim.ie`, `dev-baile` environment).
-- **Zero Tracked Runtime Env/Secret Files**: Never commit or hand-edit `.env`, `.env.dev`, `.env.local*`, `infisical_secret`, or `rclone.conf` (enforced by `.githooks/pre-commit`, `.githooks/pre-push`, and `PreToolUse` `antigravity_guard.py`). Declare `infisical://dev-baile/<folder>/<key>` references only in `.infisical.env` and `bonneagar/stacks/*/secrets.env`.
-- **Zero-Plaintext Agentic Workflow**: Never dump crown-jewel secrets (`/pangolin`, `/infisical`, `/pocket-id`, `/komodo`, `/ciandlithe`) into chat transcripts via raw MCP `get-secret`. Use `mise run secrets:check`, `mise run secrets:mint` (mints random secrets server-side with zero stdout leakage), and `mise run secrets:audit-refs`.
-- **Locket `v0.3.0` RAM `tmpfs` Contract**: Containers consume secrets via `ghcr.io/cianfhoghlaim/locket-shim:infisical-0.3.0` writing `0400` files into RAM-backed `tmpfs` (`/run/secrets/locket`), scoped per stack with folder-restricted Universal Auth Machine Identities (`LOCKET_ALLOW_OFFLINE=false` in production).
+### 3A. Set-in-Stone 4-Layer Defense-in-Depth Identity & Edge Posture
+Where possible, **every** web app, API, AI gateway, and `bonneagar/stacks/*` service MUST leverage the full security feature set of our 4 non-collapsible auth layers (never use local static passwords when OIDC, passkeys, ForwardAuth, or mTLS apply):
+1. **Layer 1 — Customer, Learner & Web3 Auth (`BetterAuth ^1.7.30`, `web/hono-api/src/auth.ts` + `@cianfhoghlaim/auth`)**:
+   - Enforce WebAuthn `passkey()` (Apple Touch ID/Face ID/FIDO2), TOTP `twoFactor()`, ERC-4361 `siwe()` (`viem` fail-closed signature check), `organization()` RBAC, `multiSession()`, `apiKey()` scoped tokens, production `rateLimit` brute-force throttling, `requireEmailVerification: true` in prod, HttpOnly `crossSubDomainCookies`, and `genericOAuth` federation to Pocket ID (`auth.cianfhoghlaim.ie`) & Apple Sign-In, publishing JWKS trusted by self-hosted Convex (`convex/auth.config.ts`).
+2. **Layer 2 — Zero-Password Operator & Researcher OIDC (`Pocket ID v3.0.0`, `https://auth.cianfhoghlaim.ie`)**:
+   - 100% hardware/platform WebAuthn passkeys (`eolas@cianfhoghlaim.ie`; zero passwords). Enforce **User Groups & Per-Client Group Restrictions** (`admin`, `researchers`, `educators`, `ops-quorum`), mandatory **PKCE (`S256`)**, confidential clients (`bonneagar/pangolin/pocketid-clients.yaml`), fresh single-use `client_credentials` secret rotation (`auth-pocketid.ts`), and audit-log/new-device monitoring.
+3. **Layer 3 — Per-App Zero-Trust ForwardAuth & Edge Proxy (`Pangolin EE 1.29.1` + `Badger` + `TinyAuth v5.2.0`)**:
+   - **Pangolin EE (`1.29.1` SQLite + Gerbil `1.6.1` + Newt `1.23.0`)**: Private WireGuard resources by default; public/semi-public surfaces use Pangolin Resource Access Rules (`Block` admin/metrics paths, `Pass-to-Auth` SSO, tight `Bypass` only for health/webhooks), **Step-CA mTLS** client-cert handshake verification (`X-Forwarded-Tls-Client-Cert-Info`) for high-security APIs, forwarded identity headers (`Remote-User`, `Remote-Email`, `Remote-Name`, `Remote-Role`), and **Pangolin AI Gateway** virtual keys + PII/secret regex & token-budget guardrails (`ai.cianfhoghlaim.ie`).
+   - **TinyAuth (`v5.2.0`, `https://tinyauth.cianfhoghlaim.ie`)**: Mandatory Traefik `forwardAuth` guard (`compose.tinyauth-guard.yaml`) for every non-OIDC-native stack UI. Enforce explicit `SERVER_TRUSTEDPROXIES` Docker/WireGuard CIDRs (anti-header-spoofing), per-app `OAUTH_GROUPS` / `OAUTH_WHITELIST`, `IP_ALLOW`/`IP_BYPASS`, `PATH_ALLOW`/`PATH_BLOCK` regexes, `RESPONSE_HEADERS` identity propagation, Locket-injected `RESPONSE_BASICAUTH` upstream translation, and optional TOTP break-glass MFA.
+4. **Layer 4 — Zero-Plaintext Multi-Provider Secret Hydration (`Locket v0.4.0` + `Infisical v0.167.32` Primary + Secondary Providers)**:
+   - **Primary Canonical Vault**: Self-hosted **Infisical** (`https://infisical.cianfhoghlaim.ie`, `dev-baile` environment).
+   - **First-Class Multi-Provider Locket Support**: Both upstream Rust `ghcr.io/bpbradley/locket` (`>= v0.18.0`) and `ghcr.io/cianfhoghlaim/locket-shim:multi-0.4.0` (`bonneagar/locket-shim/cianfhoghlaim-locket-shim.py` + `bonneagar/stacks/locket/app.py`) natively support **all 5 Locket secret providers** via URI scheme routing and `LOCKET_FAILOVER_PROVIDERS` ordered failover:
+     1. **Infisical** (`infisical://dev-baile/<folder>/<key>` — primary canonical self-hosted authority)
+     2. **OpenBao / HashiCorp Vault** (`openbao://<mount>/<path>#<field>` or `vault://<mount>/<path>#<field>` — self-hosted MPL-2.0 secondary KMS/KV v2/Transit quorum provider at `bonneagar/stacks/openbao/`)
+     3. **Bitwarden Secrets Manager** (`bws://<project_or_id>/<key>` — machine-account secret federation)
+     4. **1Password Connect** (`op://<vault>/<item>/<field>` via self-hosted `OP_CONNECT_HOST` + `OP_CONNECT_TOKEN`)
+     5. **1Password Service Accounts** (`op://<vault>/<item>/<field>` via `OP_SERVICE_ACCOUNT_TOKEN`)
+   - **Zero Tracked Runtime Secrets & `0400` RAM `tmpfs`**: Never commit or hand-edit `.env`, `.env.dev`, `.env.local*`, `infisical_secret`, or `rclone.conf`. Declare provider URIs only in `.infisical.env` and `bonneagar/stacks/*/secrets.env`. Never dump crown-jewel values (`/pangolin`, `/infisical`, `/pocket-id`, `/komodo`, `/openbao`, `/ciandlithe`) into chat transcripts; use `mise run secrets:{check,mint,audit-refs}` and `0400` RAM `tmpfs` (`/run/secrets/locket`, `LOCKET_ALLOW_OFFLINE=false` in production).
 
 ## 4. Forgejo-First GitOps, 3-2-1 Backups, Pangolin 4-Gate Deploy & Pulumi State
 

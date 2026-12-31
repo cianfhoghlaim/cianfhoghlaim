@@ -1,5 +1,9 @@
 # tuatha — the British Isles Formative Assessment MMO
 
+| Hades-Style Boon & LO Choice (`@tuatha/realm-canvas`) | Chamber Encounter HUD | Skill-Tree Mastery Graph (`tuatha_player_progress`) |
+| :---: | :---: | :---: |
+| ![Hades Boon Selection UX Reference](../../docs/assets/ui-inspiration/hades-boons-ui.png) | ![Hades Chamber Combat UX Reference](../../docs/assets/ui-inspiration/hades-fight-ui.png) | ![Clair Obscur Skill Tree UX Reference](../../docs/assets/ui-inspiration/clair-obscur-skill-tree.png) |
+
 > A **provable, source-anchored** educational MMO for the
 > Republic of Ireland (NCCA) and the seven sister jurisdictions
 > (England, Scotland, Wales, Northern Ireland, Isle of Man,

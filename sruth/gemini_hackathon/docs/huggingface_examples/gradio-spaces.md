@@ -45,7 +45,7 @@ interface.launch()
 You can play with the Story Generation model [here](https://huggingface.co/spaces/merve/GPT-2-story-gen)
 
 
-![story-gen](assets/28_gradio-spaces/story-gen.png)
+_[Image omitted — upstream asset `assets/28_gradio-spaces/story-gen.png` not vendored locally: story-gen]_
 
 Under the hood, Gradio calls the Inference API which supports Transformers as well as other popular ML frameworks such as spaCy, SpeechBrain and Asteroid. This integration supports different types of models, `image-to-text`, `speech-to-text`, `text-to-speech` and more. You can check out this example BigGAN ImageNet `text-to-image` model [here](https://huggingface.co/spaces/merve/BigGAN-ImageNET). Implementation is below.
 
@@ -63,13 +63,13 @@ interface = gr.Interface.load(
 interface.launch()
 ```
 
-![big-gan](assets/28_gradio-spaces/big-gan.png)
+_[Image omitted — upstream asset `assets/28_gradio-spaces/big-gan.png` not vendored locally: big-gan]_
 
 
 ## Serving Custom Model Checkpoints with Gradio in Hugging Face Spaces
 
 You can serve your models in Spaces even if the Inference API does not support your model. Just wrap your model inference in a Gradio `Interface` as described below and put it in Spaces. 
-![imagenet-demo](assets/28_gradio-spaces/imagenet-demo.gif)
+_[Image omitted — upstream asset `assets/28_gradio-spaces/imagenet-demo.gif` not vendored locally: imagenet-demo]_
 
 ## Mix and Match Models!
 
@@ -98,12 +98,12 @@ Series(
 ```
 
 You can check out the French Story Generator [here](https://huggingface.co/spaces/merve/french-story-gen)
-![story-gen-fr](assets/28_gradio-spaces/story-gen-fr.png)
+_[Image omitted — upstream asset `assets/28_gradio-spaces/story-gen-fr.png` not vendored locally: story-gen-fr]_
 
 ## Uploading your Models to the Spaces
 
 You can serve your demos in Hugging Face thanks to Spaces! To do this, simply create a new Space, and then drag and drop your demos or use Git. 
 
-![spaces-demo](assets/28_gradio-spaces/spaces-demo-finalized.gif)
+_[Image omitted — upstream asset `assets/28_gradio-spaces/spaces-demo-finalized.gif` not vendored locally: spaces-demo]_
 
 Easily build your first demo with Spaces [here](https://huggingface.co/spaces)!

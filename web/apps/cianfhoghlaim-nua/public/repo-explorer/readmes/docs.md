@@ -1,9 +1,11 @@
 # Cianfhoghlaim Documentation Hub (`docs/`)
 
 > **Consolidated master index of `/docs/` (Dec 2026).**
-> Monorepo overview: [`../README.md`](../README.md) · Agent instructions: [`../AGENTS.md`](../AGENTS.md) · Workspace rules: [`../GEMINI.md`](../GEMINI.md) · Skills catalog (110 skills): [`.agents/skills/`](../.agents/skills/INDEXING_AND_COGNITION.md)
+> Monorepo overview: [`../README.md`](../README.md) · Agent instructions: [`../AGENTS.md`](../AGENTS.md) · Workspace rules: [`../GEMINI.md`](../GEMINI.md) · Skills catalog (111 skills): [`.agents/skills/`](../.agents/skills/INDEXING_AND_COGNITION.md)
 
-All authored prose guides in `docs/` are consolidated into **12 root handbooks**, backed by **4 specialized subdirectories** (`assets/`, `examples/`, `research/`, `stacks/`).
+![Cianfhoghlaim 5-Domain x 4-Axis Software Stack Matrix](assets/architecture/monorepo-5-domain-4-axis-matrix.svg)
+
+All authored prose guides in `docs/` are consolidated into **15 root handbooks**, backed by **6 generated digests**, a **7-pillar [`academic/`](academic/README.md) literature library**, and **4 specialized subdirectories** (`assets/`, `examples/`, `research/`, `stacks/`).
 
 ---
 
@@ -18,7 +20,7 @@ All authored prose guides in `docs/` are consolidated into **12 root handbooks**
 | 5 | [`DATA-LAKEHOUSE-AND-PIPELINES.md`](DATA-LAKEHOUSE-AND-PIPELINES.md) | Data & platform engineers | DuckLake + Lakekeeper + Garage S3 + LanceDB + MotherDuck storage map, Dagster `dg` asset graph & group naming, `dlthub run` vs `serve`, Deep Research → Códeolas pipeline, Crawl4AI `0.9.6` primary & upstream monitors, and OrbStack recovery |
 | 6 | [`CURRICULUM-AND-BIEP.md`](CURRICULUM-AND-BIEP.md) | Curriculum & DLT engineers | British Isles Education Platform (8 subnations, 7 vernaculars), 5-step per-subject Pydantic v2 + HF Transformers → DLT → Dagster → CocoIndex → ADK/Marimo pattern, 5-tile syllabus provenance pipeline, schedules, and cross-nation endpoint/content audits |
 | 7 | [`INFRASTRUCTURE-AND-DEPLOYMENT.md`](INFRASTRUCTURE-AND-DEPLOYMENT.md) | Infrastructure & SRE operators | Two-tier `arm1-oci` + `bunchloch` topology, 114-stack 6-file `GOLD_STANDARD` overview, Komodo Core `v2.4.0` GitOps bringup, self-hosted 4-tier Pulumi state backends, `bunchloch` M4 Max bootstrap, and `$0/month` OCI Always-Free + Cloudflare public stack |
-| 8 | [`SECURITY-SECRETS-AND-EDGE.md`](SECURITY-SECRETS-AND-EDGE.md) | Security & ingress admins | Pangolin EE `1.28.3` + Newt `1.22.2` + Pocket ID OIDC (`PKCE S256`), Infisical `v0.167.8` + `locket-shim:infisical-0.2.2` `tmpfs` contract, post-IaC namespace secrets mapping, Mailcow `imapsync` setup, and 4-gate zero-`502`/site-`404` troubleshooting |
+| 8 | [`SECURITY-SECRETS-AND-EDGE.md`](SECURITY-SECRETS-AND-EDGE.md) | Security & ingress admins | Pangolin EE `1.29.1` (SQLite) + Newt `1.23.0` + Pocket ID `v3.0.0` (`PKCE S256`, `allowed_groups`) + TinyAuth `v5.2.0` + BetterAuth `^1.7.30`, Multi-Provider Locket `v0.4.0` (`infisical://` `v0.167.32` primary + `openbao://` `2.4.1`, `bws://`, `op://` Connect & SA → `0400` RAM `tmpfs`), and 4-gate zero-`502`/`404` runbook |
 | 9 | [`OBSERVABILITY.md`](OBSERVABILITY.md) | Platform & ML observability devs | Langfuse v4 + MLflow `3.18.0` + Logfire OpenTelemetry fan-out, 62-variable runtime env-var contract, fail-closed Zone-B air-gap telemetry guard, and multimodal dataset provenance/RAGAS evaluation |
 | 10 | [`DESIGN-AND-THESES.md`](DESIGN-AND-THESES.md) | Product, UI/UX & game designers | Product & Tuatha MMO UI/game-design inspiration catalogue (referencing [`assets/ui-inspiration/`](assets/README.md)), AI-assisted UI/UX & IaC paper, and long-form architectural theses (`deplatforming_thesis`) |
 | 11 | [`HISTORY-AND-AUDITS.md`](HISTORY-AND-AUDITS.md) | Maintainers & auditors | Chronological infrastructure & lakehouse milestones (June–Dec 2026), completed consolidation plans (Pydantic v2 + HF Transformers, Dagster components, OCR audit, `cianfhoghlaim-nua`), and legacy path/archive mapping tables |

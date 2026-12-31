@@ -2,7 +2,7 @@
 
 > **Mirror of:** the 5 cianfhoghlaim-side umbrellas authored
 > 2026-08-26 that depend on cianchosaint-side changes.
-> **Companion plan:** [`openspec/plans/2026-08-26-sprawl-and-changes-v3.md`](../../plans/2026-08-26-sprawl-and-changes-v3.md)
+> **Companion plan:** `openspec/plans/2026-08-26-sprawl-and-changes-v3.md`
 
 ## Sister-side awareness
 

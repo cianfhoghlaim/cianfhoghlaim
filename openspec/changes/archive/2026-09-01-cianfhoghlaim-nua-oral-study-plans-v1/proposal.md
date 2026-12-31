@@ -3,7 +3,7 @@
 > **Status:** AUTHORED + IMPLEMENTED.
 >
 > **Phase 6 of 10** in the
-> [`openspec/plans/2026-09-01-cianfhoghlaim-nua-v6-era-v1.md`](../../plans/2026-09-01-cianfhoghlaim-nua-v6-era-v1.md)
+> `openspec/plans/2026-09-01-cianfhoghlaim-nua-v6-era-v1.md`
 > 10-phase integration of `gemini_hackathon/` learnings back into
 > `cianfhoghlaim/`. The phase-by-phase authoring strategy (per
 > operator direction 2026-09-01) means Phases 0-5 are already
@@ -125,7 +125,7 @@ Phase 6 wires the real TTS round-trip:
 
 `Extends:`
 
-- [`openspec/specs/agentic-frontend-frameworks/spec.md`](../../specs/agentic-frontend-frameworks/spec.md)
+- `openspec/specs/agentic-frontend-frameworks/spec.md`
   — adds 2 Requirements to the canonical agent UI spec.
 
 `Affected repos:` `cianfhoghlaim` (this repo only).

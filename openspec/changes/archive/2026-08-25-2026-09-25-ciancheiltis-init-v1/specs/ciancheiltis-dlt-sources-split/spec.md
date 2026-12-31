@@ -1,6 +1,6 @@
 # Spec delta — `ciancheiltis` DLT Sources Split v1
 
-> **Parent change**: [`2026-08-24-dlt-sources-to-multi-repo-scaffold-v1`](../../../../../2026-08-24-dlt-sources-to-multi-repo-scaffold-v1/proposal.md) §21.3
+> **Parent change**: 2026-08-24-dlt-sources-to-multi-repo-scaffold-v1 (`../../../../../2026-08-24-dlt-sources-to-multi-repo-scaffold-v1/proposal.md`) §21.3
 > **Companion plan**: [`openspec/plans/2026-08-24-dlt-deep-analysis-v2.md`](../../../../../plans/2026-08-24-dlt-deep-analysis-v2.md) §Phase 4 + §A (the bilingual educational carve rule)
 > **Capability spec**: this is a **CAPABILITY** spec (per the openspec convention), describing the end state of the `ciancheiltis-init-v1` carve-out.
 > **Status**: ACTIVE (the skeleton is wired; Phase 5+ source wire-up is deferred).

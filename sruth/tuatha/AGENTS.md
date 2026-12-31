@@ -2,7 +2,7 @@
 
 > **The British Isles Formative Assessment MMO** — the
 > canonical implementation of the
-> [`cianfhoghlaim-educational-mmo`](../../openspec/specs/cianfhoghlaim-educational-mmo/spec.md)
+> [`cianfhoghlaim-educational-mmo`](../../openspec/changes/archive/2026-07-07-finalize-v4-landing/absorbed/cianfhoghlaim-educational-mmo-v1/specs/cianfhoghlaim-educational-mmo/spec.md)
 > spec. A self-contained independent sub-project at
 > `/Users/cianmacandeisigh/dev/tuatha/`
 > (the new top-level `tuatha/` dir; will become the independent

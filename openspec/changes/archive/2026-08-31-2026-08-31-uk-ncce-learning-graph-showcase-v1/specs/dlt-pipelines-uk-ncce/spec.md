@@ -1,7 +1,7 @@
 # Spec Delta: dlt-pipelines-uk-ncce (Phase 1 — DLT substrate for NCCE PDFs)
 
 This delta is applied by the OpenSpec change
-[`2026-08-31-uk-ncce-learning-graph-showcase-v1`](../proposal.md). It describes the
+2026-08-31-uk-ncce-learning-graph-showcase-v1 (`../proposal.md`). It describes the
 **ADDED** Requirements to the canonical `dlt-pipelines` capability
 that this change introduces.
 

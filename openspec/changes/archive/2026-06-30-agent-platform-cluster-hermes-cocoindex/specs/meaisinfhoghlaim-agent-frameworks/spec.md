@@ -179,7 +179,7 @@ opt-in to overlap by enabling additional channels.
 
 ## Cross-references
 
-- [`.agents/skills/agent-fleet-orchestration/SKILL.md`](../../.agents/skills/agent-fleet-orchestration/SKILL.md)
-- [`bonneagar/stacks/hermes/`](../../../bonneagar/stacks/hermes/)
-- [`bonneagar/stacks/hermes/config/hermes.yaml`](../../../bonneagar/stacks/hermes/config/hermes.yaml)
-- [`openspec/changes/2026-06-30-agent-platform-cluster-hermes-cocoindex/proposal.md`](../proposal.md)
+- `.agents/skills/agent-fleet-orchestration/SKILL.md`
+- `bonneagar/stacks/hermes/`
+- `bonneagar/stacks/hermes/config/hermes.yaml`
+- `openspec/changes/2026-06-30-agent-platform-cluster-hermes-cocoindex/proposal.md`

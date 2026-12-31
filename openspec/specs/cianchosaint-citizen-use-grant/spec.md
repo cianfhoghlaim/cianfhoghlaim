@@ -106,8 +106,8 @@ Person Citizen Grant:
 
 ## Cross-references
 
-- [`../../LICENSE.md`](../../LICENSE.md) — the load-bearing legal document (BUSL-1.1 v2 + the citizen grant amendment)
+- `../../LICENSE.md` — the load-bearing legal document (BUSL-1.1 v2 + the citizen grant amendment)
 - [`../../AGENTS.md`](../../AGENTS.md) — the canonical agent routing
 - [`./AGENTS.md`](./AGENTS.md) — the per-spec agent routing
 - [`../cianchosaint-self-hosted-citizen/spec.md`](../cianchosaint-self-hosted-citizen/spec.md) — the technical counterpart
-- [`../cianchosaint-repo-foundation/spec.md`](../cianchosaint-repo-foundation/spec.md) — the upstream licence posture
+- `../cianchosaint-repo-foundation/spec.md` — the upstream licence posture

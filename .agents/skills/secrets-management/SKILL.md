@@ -1,6 +1,6 @@
 ---
 name: secrets-management
-description: "Secrets management for the Cianfhoghlaim platform — Infisical + Locket + mise three-way contract. Add/rotate secrets, Locket v0.3.0 sidecar pattern, zero-plaintext agent CLI (`infisical_agent_cli.py`), and security model (`0400` `tmpfs`, folder-scoped Universal Auth, no-root). Use when adding a new secret, rotating keys, debugging missing secrets, or wiring a Locket-enabled stack. **Infisical is the only canonical provider** (`arm1-oci` server pinned at `v0.167.32` at `https://infisical.cianfhoghlaim.ie`; reference material at https://infisical.com/docs/api-reference/endpoints/{provider}/{op}.md via https://infisical.com/docs/llms.txt). Powers the BIEP secret contract: `infisical://dev-baile/cianfhoghlaim/...`."
+description: "Secrets management for the Cianfhoghlaim platform — Multi-Provider Locket v0.4.0 + Infisical v0.167.32 (primary) + OpenBao/Vault + Bitwarden Secrets Manager + 1Password Connect & Service Accounts + mise contract. Add/rotate secrets, Locket v0.4.0 0400 RAM tmpfs sidecar & exec patterns, ordered failover (`LOCKET_FAILOVER_PROVIDERS=infisical,openbao`), and zero-plaintext agent CLI (`infisical_agent_cli.py`). Use when adding/rotating secrets, wiring any of the 5 Locket providers, or debugging stack secret hydration."
 ---
 
 # Secrets Management — Infisical + Locket + mise
@@ -140,30 +140,28 @@ services:
       ENV_FILE: /run/secrets/locket/secrets.env
 ```
 
-## Provider reference (Infisical-only)
+## Multi-Provider Locket Reference (`v0.4.0` — All 5 Providers Supported)
 
-**Infisical is the only canonical Cianfhoghlaim provider** (as of
-2026-06-23, the 1Password + 1Password Connect + Bitwarden
-options have been removed; Cianfhoghlaim has moved entirely to
-Infisical). The rationale:
+**Self-hosted Infisical (`v0.167.32` at `https://infisical.cianfhoghlaim.ie`, `dev-baile`) is our canonical primary authority**, while both our `cianfhoghlaim-locket-shim` (`v0.4.0` at `bonneagar/locket-shim/cianfhoghlaim-locket-shim.py` + `bonneagar/stacks/locket/app.py`) and upstream Rust `ghcr.io/bpbradley/locket >= v0.18.0` natively integrate **all 5 Locket secret providers** via URI scheme routing and ordered failover (`LOCKET_FAILOVER_PROVIDERS=infisical,openbao`):
 
-- **Infisical** = cloud + on-prem, OIDC SSO, free tier,
-  native Docker + Kubernetes + sidecar patterns
-- 1Password / Bitwarden = no native Locket sidecar
-  integration, no Infisical-style URI references, no OIDC
-  SSO across the cluster
+| Provider | URI Scheme (`secrets.env` bare or `{{ ... }}`) | Status & Role | Secret File Mount (`/run/secrets/...`) & Config |
+|:--|:--|:--|:--|
+| **1. Infisical** (Primary) | `infisical://dev-baile/<folder>/<key>` | ✅ Primary vault across all stacks | `infisical_secret` + `INFISICAL_CLIENT_ID`, `INFISICAL_DEFAULT_PROJECT_ID` |
+| **2. OpenBao / HashiCorp Vault** | `openbao://secret/<folder>#<key>` or `vault://secret/<folder>#<key>` | ✅ Self-hosted secondary KMS, Transit signer & failover (`bonneagar/stacks/openbao/`) | `openbao_token` OR AppRole (`OPENBAO_ROLE_ID` + `openbao_secret_id`) OR Pocket ID JWT (`OPENBAO_JWT_ROLE` + `openbao_jwt`) + `OPENBAO_ADDR` |
+| **3. Bitwarden Secrets Manager** | `bws://<project_or_uuid>/<key>` (or `bw://...`) | ✅ Partner org & machine-account federation | `bws_access_token` (`BWS_ACCESS_TOKEN_FILE`, `bws` CLI or `BWS_API_URL` bridge) |
+| **4. 1Password Connect** | `op://<vault>/<item>/<field>` | ✅ Self-hosted Connect REST server (`1password/connect-api`) | `op_connect_token` + `OP_CONNECT_HOST` (pure-HTTP `/v1/vaults` resolution) |
+| **5. 1Password Service Accounts** | `op://<vault>/<item>/<field>` | ✅ Headless CI / edge bootstrap without Connect server | `op_service_account_token` (`OP_SERVICE_ACCOUNT_TOKEN_FILE`, `op read` in scrubbed env) |
 
-| Provider | Status | Setup |
-|:--|:--|:--|
-| **Infisical** (canonical) | ✅ All Cianfhoghlaim projects | `bun run scripts/init-vault.ts` |
+### Ordered Failover & Zero-Plaintext Provider Diagnostics
 
-**Migration history (one-time)**: in June 2026 Cianfhoghlaim
-migrated from 1Password → Infisical. The
-`docs/06-infrastructure/integrating-1password-cli-*.md`
-and `where-to-install-1password-cli-op.md` files are
-archived; if you find a 1Password reference in any old doc
-or stack, treat it as stale and replace with
-`infisical://...` URI.
+- **Ordered Failover (`LOCKET_FAILOVER_PROVIDERS=infisical,openbao`)**: When enabled on crown-jewel stacks, if Infisical is temporarily unreachable during maintenance, Locket automatically translates `infisical://dev-baile/<folder>/<key>` to `openbao://secret/<folder>#<key>` against self-hosted OpenBao before ever consulting `LOCKET_FALLBACK_FILE`.
+- **In-Memory `exec` Orchestrator Mode**: `locket --mode=exec -- my-binary --flag` resolves multi-provider templates straight into child process memory without writing files.
+- **Zero-Plaintext Diagnostics**:
+  ```bash
+  uv run python scripts/secrets/infisical_agent_cli.py providers
+  docker exec <stack>-locket /locket providers
+  docker exec <stack>-locket /locket verify
+  ```
 
 ## Security model
 

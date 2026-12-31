@@ -1,0 +1,28 @@
+# =============================================================================
+# IOS-BACKUP-BUNCHLOCH — Bonneagar Komodo stack
+# =============================================================================
+# Mirrors the 6-file GOLD_STANDARD contract at bonneagar/stacks/ios-backup/
+# (compose.yaml + sidecar.yaml + secrets.env + pangolin.yaml + blueprint.yaml
+# + .env.example).
+#
+# Host: bunchloch (Apple Silicon M4 Max — local zero-egress backup & IPSW node)
+# Secrets: 3 infisical://dev-baile/... refs resolved at runtime via Locket tmpfs
+# =============================================================================
+
+[[stack]]
+name = "ios-backup-bunchloch"
+description = "Bonneagar iOS & iPadOS MobileSync backup & IPSW extractor appliance on bunchloch (6-file GOLD_STANDARD at bonneagar/stacks/ios-backup/)"
+tags = [
+  "host:bunchloch",
+  "tier:application",
+  "zone:zone-b-zero-egress",
+  "stack:ios-backup",
+]
+
+[stack.config]
+server_id = "bunchloch"
+run_directory = "/etc/komodo/ios-backup"
+file_paths = [
+  "bonneagar/stacks/ios-backup/compose.yaml",
+  "bonneagar/stacks/ios-backup/sidecar.yaml",
+]

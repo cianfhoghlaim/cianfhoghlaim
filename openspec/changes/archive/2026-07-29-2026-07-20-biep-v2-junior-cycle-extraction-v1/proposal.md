@@ -164,19 +164,19 @@ Affected repos: cianfhoghlaim (single-repo change)
 
 ## Cross-references
 
-- [`british-isles-education-pipeline`](../../specs/british-isles-education-pipeline/spec.md) —
+- british-isles-education-pipeline (`../../specs/british-isles-education-pipeline/spec.md`) —
   the BIEP v1 flagship that this change extends with JC parity
-- [`ireland-primary-jc-dlt-baml`](../../specs/ireland-primary-jc-dlt-baml/spec.md) —
+- ireland-primary-jc-dlt-baml (`../../specs/ireland-primary-jc-dlt-baml/spec.md`) —
   the JC capability being extended to full extraction depth
-- [`cross-region-pipeline`](../../specs/cross-region-pipeline/spec.md) —
+- cross-region-pipeline (`../../specs/cross-region-pipeline/spec.md`) —
   the umbrella contract (DuckLake namespace shape, DLT path contract, partition contract)
-- [`cianfhoghlaim-baml-schemas`](../../specs/cianfhoghlaim-baml-schemas/spec.md) —
+- cianfhoghlaim-baml-schemas (`../../specs/cianfhoghlaim-baml-schemas/spec.md`) —
   the BAML extraction library this change writes 4 new files into
-- [`cianfhoghlaim-cocoindex-v1-migration`](../../specs/cianfhoghlaim-cocoindex-v1-migration/spec.md) —
+- cianfhoghlaim-cocoindex-v1-migration (`../../specs/cianfhoghlaim-cocoindex-v1-migration/spec.md`) —
   the R1–R4 v1 conformance contract the new CocoIndex App must obey
-- [`cianfhoghlaim-marimo-dashboards`](../../specs/cianfhoghlaim-marimo-dashboards/spec.md) —
+- cianfhoghlaim-marimo-dashboards (`../../specs/cianfhoghlaim-marimo-dashboards/spec.md`) —
   the 6 BIEP marimo notebooks (this change extends the LC pattern to JC)
-- [`dagster-5-layer-component-architecture`](../../specs/dagster-5-layer-component-architecture/spec.md) —
+- dagster-5-layer-component-architecture (`../../specs/dagster-5-layer-component-architecture/spec.md`) —
   the 5-layer Dagster component architecture (Ingestion / Materials / Lifecycle / Asset Generation / Agent Ops)
 - `docs/research/junior_cycle_ncca_endpoints.md` *(authoritative endpoint inventory)*
 - `.agents/skills/dlt/SKILL.md` — DLT conventions

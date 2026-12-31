@@ -177,5 +177,5 @@ the resource but doesn't own the file).
   the IaC capability (slimmed to orchestration layer)
 - [`dagger-pipelines`](../dagger-pipelines/spec.md) —
   the Dagger module that wires `iac:bootstrap` into CI
-- [`secrets-management`](../../../.agents/skills/secrets-management/SKILL.md) —
+- secrets-management (`../../../.agents/skills/secrets-management/SKILL.md`) —
   the Infisical + Locket + mise 3-way contract

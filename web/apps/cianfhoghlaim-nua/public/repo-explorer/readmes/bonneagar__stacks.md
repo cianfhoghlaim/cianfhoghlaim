@@ -1,137 +1,54 @@
-# Infrastructure Stacks
+# `bonneagar/stacks/` — 113+ Zero-Trust `GOLD_STANDARD` Docker Compose Stacks
 
-Reorganised per Phase 1 (2026-06-23): stacks are now **flat** — one
-directory per stack under `infrastructure/stacks/<name>/`, with no
-category subdirectory. See `infrastructure/AGENTS.md` for the canonical
-stack inventory and `infrastructure/GOLD_STANDARD.md` for the
-6-file template that every stack SHALL follow.
+> **Flat catalogue of self-hosted infrastructure, lakehouse, AI/OCR, security, and document stacks audited by `scripts/stack-doctor.sh` (`0 CRITICAL`).**
 
-## At a Glance
+Back to Bonneagar overview: [`../README.md`](../README.md) · Contract specification: [`GOLD_STANDARD.md`](GOLD_STANDARD.md) · Generated matrix: [`INDEX.md`](INDEX.md).
 
-| Property | Value |
-|:--|:--|
-| Layout | Flat — every stack is a direct child of `infrastructure/stacks/` |
-| Total stacks | **93** (as of 2026-06-24; changes as new ones are added via the stack-ops skill) |
-| Standard file count | 6 (compose, sidecar, pangolin, secrets, blueprint, .env.example) |
-| Stack directory | `infrastructure/stacks/<name>/` |
+---
 
-The 93 stacks are listed in full in `infrastructure/AGENTS.md` § "Stack
-Inventory" (alphabetical, with purpose and key ports). The
-[`infrastructure/QUADRANT-TO-STACK-MAP.md`](../QUADRANT-TO-STACK-MAP.md)
-file groups them by which workspace-member quadrant consumes them.
+## 1. The 6-File `GOLD_STANDARD` + `README.md` Contract
 
-## Quick Navigation — "I need a..."
+Every active stack under `bonneagar/stacks/<stack_name>/` (excluding `_shared/` and `_archived/`) conforms to one auditable layout:
 
-| If you need to... | Look at... |
-|:--|:--|
-| S3-compatible object storage | `infrastructure/stacks/lakehouse/` (Garage v2.3.0 + Lance Namespace) — the standalone `garage/` stack was removed 2026-08-01 |
-| Iceberg / DuckLake catalog | `infrastructure/stacks/lakehouse/` (Lakekeeper + Lance Namespace + Postgres + Garage) |
-| Git hosting (self-hosted Forge) | `infrastructure/stacks/forgejo/` |
-| VPN / reverse proxy / OIDC | `infrastructure/stacks/pangolin/` |
-| Container orchestration | `infrastructure/stacks/komodo/` |
-| OIDC identity provider | `infrastructure/stacks/pocket-id/` |
-| Backup / disaster recovery | `infrastructure/stacks/backrest/`, `infrastructure/stacks/vaultwarden/` |
-| IaC for cloud | `infrastructure/stacks/pulumi/` (multi-cloud) |
-| LLM gateway | `infrastructure/stacks/litellm/` (Postgres) |
-| MLX OpenAI-compatible server | `infrastructure/stacks/mlx-omni/` (Apple Silicon) |
-| Image generation (SDXL) | `infrastructure/stacks/invokeai/` |
-| Data pipeline orchestration | `infrastructure/stacks/dagster/` |
-| Reactive Python notebooks | `infrastructure/stacks/marimo/` |
-| Database UI | `infrastructure/stacks/bytebase/` |
-| VPN tunnel (Gluetun) | `infrastructure/stacks/gluetun/` |
-| Real-time voice pipeline | `infrastructure/stacks/pipecat/` |
-| In-memory cache (Redis-compatible) | `infrastructure/stacks/dragonfly/` |
-| Web crawling API | `infrastructure/stacks/crawl4ai/` |
-| Cloud dev environment | `infrastructure/stacks/coder/` |
-| Workflow automation | `infrastructure/stacks/windmill/`, `infrastructure/stacks/n8n/` |
-| MCP server manager | `infrastructure/stacks/MCPJungle/` |
-| Dev documentation UI | `infrastructure/stacks/DevDocs/` |
-| Network diagnostic toolbox | `infrastructure/stacks/networking-toolbox/` |
-| Knowledge graph (Cognee) | `infrastructure/stacks/cognee/` |
-| Temporal knowledge graph (Graphiti) | `infrastructure/stacks/graphiti/` |
-| LLM observability (Langfuse) | `infrastructure/stacks/langfuse/` |
-| Vector search | `infrastructure/stacks/qdrant/`, `infrastructure/stacks/lancedb/` |
-| Graph database | `infrastructure/stacks/memgraph/`, `infrastructure/stacks/falkordb/` |
-| ML experiment tracking | `infrastructure/stacks/mlflow/` |
-| Pydantic Python tracing | `infrastructure/stacks/logfire/` |
-| Streaming SQL | `infrastructure/stacks/risingwave/` |
-| Document AI / OCR | `infrastructure/stacks/docling-serve/`, `infrastructure/stacks/olmocr/` |
-| Iceberg catalog UI | `infrastructure/stacks/nimtable/` |
-| MongoDB → Iceberg CDC | `infrastructure/stacks/olake/` |
-| LLM eval/observability | `infrastructure/stacks/lmnr/` |
-| Unstructured data extraction | `infrastructure/stacks/unstract/` |
-| Private search engine | `infrastructure/stacks/searxng/` |
-| Bookmark manager | `infrastructure/stacks/karakeep/` |
-| SSH/Terminal in browser | `infrastructure/stacks/Termix/` |
-| Document scanning | `infrastructure/stacks/paperless-ngx/` |
-| IT admin toolbox | `infrastructure/stacks/it-tools/` |
-| Self-hosted audiobooks | `infrastructure/stacks/audiobookshelf/` |
-| Kanban + Gantt | `infrastructure/stacks/vikunja/` |
-| Web analytics | `infrastructure/stacks/rybbit/` |
-| Comic library | `infrastructure/stacks/Kapowarr/` |
-| Email server | `infrastructure/stacks/mailcow-dockerized/` |
-| Budget tracker | `infrastructure/stacks/actual/` |
-| Slide presentations | `infrastructure/stacks/presenton/` |
-| Paste sharing | `infrastructure/stacks/pastemax/` |
-
-## Standard Stack Structure
-
-Every stack under `infrastructure/stacks/<name>/` SHALL follow
-the 6-file GOLD_STANDARD pattern. See `infrastructure/GOLD_STANDARD.md`
-for the full template and exemplars.
-
-```
-stacks/<name>/
-├── compose.yaml           # Docker service definitions (health checks, restart, volumes, network)
-├── pangolin.yaml          # Traefik routing + TinyAuth (if web-facing)
-├── sidecar.yaml           # Locket container for Infisical injection
-├── secrets.env            # Infisical URI references (committed, no plaintext)
-├── blueprint.yaml         # Komodo resource sync definition
-└── .env.example           # Local-dev placeholder env vars
+```text
+bonneagar/stacks/<stack_name>/
+├── compose.yaml       # Pinned image tags, healthchecks, non-root / cap_drop, 127.0.0.1 host ports
+├── sidecar.yaml       # Multi-Provider Locket v0.4.0 sidecar -> 0400 RAM tmpfs (/run/secrets/locket)
+├── secrets.env        # URI refs only (infisical:// primary + openbao://, vault://, bws://, op://)
+├── pangolin.yaml      # Private WireGuard labels or Tier-A/B Pocket ID + TinyAuth ForwardAuth labels
+├── blueprint.yaml     # Declarative Pangolin resource definition (flat ${VAR:-default} placeholders)
+├── .env.example       # Non-secret defaults passing `docker compose config --quiet` on fresh clones
+└── README.md          # Purpose, port bindings, auth tier, and secret contract
 ```
 
-## Operational Workflows
+Shared reusable overlays live in [`_shared/compose.tinyauth-guard.yaml`](_shared/compose.tinyauth-guard.yaml) (attaches TinyAuth `v5.2.0` ForwardAuth + Pocket ID `v3.0.0` group ACLs, `/health` allow regex, `/metrics` block regex, and `Remote-*` identity headers).
+
+---
+
+## 2. Capability Directory ("I Need A…")
+
+| Capability | Canonical Stack Path(s) | Key Third-Party Packages & Notes |
+|:--|:--|:--|
+| **Edge Proxy, WireGuard & SSO** | `pangolin/`, `newt/`, `pocket-id/` | `fosrl/pangolin:ee-1.29.1` (SQLite), `gerbil:1.6.1`, `newt:1.23.0`, `traefik:v3.7.16`, `pocket-id:v3.0.0`, `tinyauth:v5.2.0` |
+| **Multi-Provider Secrets & KMS** | `infisical/`, `openbao/`, `locket/`, `step-ca/` | `infisical:v0.167.32` (primary), `openbao:2.4.1` (`IPC_LOCK` KMS & failover), `locket-shim:multi-0.4.0`, `smallstep/step-ca:0.28.3` |
+| **Perimeter Defence & SBOM** | `crowdsec/`, `trivy-server/`, `socket-proxy/`, `agent-egress-guard/`, `technitium/` | CrowdSec LAPI/bouncer, Aqua Trivy CycloneDX/CVE server (`:4954`), read-only Docker socket proxy, DNS sinkhole |
+| **GitOps & Agent Orchestration** | `forgejo/`, `forgejo-runner/`, `komodo/`, `paseo/`, `adk-web/` | `forgejo` v11 central forge, `moghtech/komodo:2.4.0`, `paseo` (`:6767` `agy acp`), Google `adk-web` (`:8020`) |
+| **Unified Lakehouse & Realtime** | `lakehouse/`, `convex/`, `risingwave/`, `dagster/`, `qdrant/` | `Garage v2.3`, `Postgres 16 pgvector`, `Lakekeeper` Iceberg REST, `LanceDB`, `FalkorDB`, `Memgraph`, `Cognee`, `Graphiti`, `convex-backend` |
+| **Notebooks & Observability** | `jupyter/`, `marimo/`, `langfuse/`, `mlflow/`, `logfire/`, `dozzle/`, `beszel/` | Self-hosted `JupyterLab` (`:8889` behind TinyAuth), `Marimo`, `Langfuse v4`, `MLflow 3.18`, `Pydantic Logfire` |
+| **Local LLM, OCR/VLM & Voice** | `litellm/`, `mlx-omni/`, `llama-swap/`, `docling-serve/`, `paddleocr/`, `dots-ocr/`, `olmocr/`, `ocr-router/`, `pipecat/`, `crawl4ai/` | Bridges Apple Silicon `:8888` Unsloth Gemma 4, 4-path OCR ensemble backends, dialect TTS, and `Crawl4AI 0.9.6` |
+| **iPad, Courts & Personal Docs** | `webdav-ipad/`, `paperless-ngx/`, `stirling-pdf/`, `docuseal/`, `ios-backup/`, `codex/`, `komga/`, `mylar3/` | `copyparty` WebDAV for GoodNotes/Files.app, bilingual `eng+gle` OCR, zero-egress `docuseal` court forms, `MobileSync` decryption |
+
+---
+
+## 3. Validation & Operations
 
 ```bash
-# Bring up a single stack
-cd infrastructure/stacks/<name>
+# Start any stack locally with Locket v0.4.0 RAM tmpfs injection
+cd bonneagar/stacks/<stack_name>
 docker compose -f compose.yaml -f sidecar.yaml up -d
 
-# Tail logs
-docker compose logs -f
-
-# Tear down
-docker compose down
-
-# Validate all 88 stacks against the GOLD_STANDARD
-bun run validate-stacks
+# Audit all 113+ stacks for 6-file GOLD_STANDARD, multi-provider URI grammar & perimeter security
+cd [local-path]
+bash scripts/stack-doctor.sh --check-grammar --check-security
+uv run python scripts/lint_locket_version.py
 ```
-
-The `validate-stacks` turbo task is the `stack-doctor` audit that checks
-each stack has the 6 GOLD_STANDARD files and follows the
-`pangolin.private-resources.<name>.*` 6-label pattern (see
-`.agents/skills/stack-ops/SKILL.md`).
-
-## Critical Path
-
-Not all stacks are equal. The 6-stack critical path on the data
-platform side is:
-
-```
-Infisical -> Garage (garage) -> Lakehouse (lakehouse)
-  -> LiteLLM (litellm) -> Langfuse (langfuse)
-  -> Cognee (cognee)
-```
-
-These six must exist (in that order) before any data pipeline can run.
-See `infrastructure/README.md` § "Critical Path" for the full sequence.
-
-## Related Documentation
-
-- `infrastructure/README.md` — 10-step bring-up, 94-stack flat view, control plane pipeline
-- `infrastructure/AGENTS.md` — agent instructions for working with stacks (canonical inventory)
-- `infrastructure/GOLD_STANDARD.md` — 6-file template + exemplars
-- `infrastructure/QUADRANT-TO-STACK-MAP.md` — quadrant → stack routing
-- `.agents/skills/stack-ops/SKILL.md` — operational skill for adding/fixing stacks
-- `infrastructure/komodo/procedures/` — Komodo GitOps procedures (8 for croilar, 5+ for others)
-- `infrastructure/dagger/` — Dagger CI/CD modules

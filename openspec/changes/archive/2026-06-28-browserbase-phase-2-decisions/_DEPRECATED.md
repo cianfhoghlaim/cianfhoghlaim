@@ -22,7 +22,7 @@ proposal was never filled in.
 
 ## Replacement
 
-See: [`2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1`](../2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1/proposal.md)
+See: 2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1 (`../2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1/proposal.md`)
 
 ## DO NOT
 
@@ -31,6 +31,6 @@ See: [`2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1`](../2026-08-
 
 ## Cross-references
 
-- Replacement: [`2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1`](../2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1/proposal.md)
+- Replacement: 2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1 (`../2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1/proposal.md`)
 - Original proposal: `proposal.md` in this directory
 - Phase 2 research output: `openspec/research/2026-06-28-browserbase-credit-program/phase-2/`

@@ -494,11 +494,11 @@ This research report outlines a comprehensive strategy for building a bilingual,
 12. Ontologies \- Cognee Documentation, accessed December 3, 2025, [https://docs.cognee.ai/core-concepts/further-concepts/ontologies](https://docs.cognee.ai/core-concepts/further-concepts/ontologies)  
 13. Cognee \- Qdrant, accessed December 3, 2025, [https://qdrant.tech/documentation/frameworks/cognee/](https://qdrant.tech/documentation/frameworks/cognee/)  
 14. Graph Stores \- Cognee Documentation, accessed December 3, 2025, [https://docs.cognee.ai/setup-configuration/graph-stores](https://docs.cognee.ai/setup-configuration/graph-stores)  
-15. Pydantic v2 + HF Transformers documentation, accessed December 3, 2025, [schemas_src/home](schemas_src/home)  
+15. Pydantic v2 + HF Transformers documentation, accessed December 3, 2025, `schemas_src/home`  
 16. Your prompts are using 4x more tokens than you need | Pydantic v2 + HF Transformers Blog, accessed December 3, 2025, [https://structured_output.com/blog/type-definition-prompting-structured](https://structured_output.com/blog/type-definition-prompting-structured)  
 17. Mathematics: Leaving Certificate Examination 2024 | PDF | Circle \- Scribd, accessed December 3, 2025, [https://www.scribd.com/document/851778111/9a6cfe2d-5e44-4d1c-a695-f5cf45926afa](https://www.scribd.com/document/851778111/9a6cfe2d-5e44-4d1c-a695-f5cf45926afa)  
-18. generator \- Boundary Documentation \- Pydantic v2 + HF Transformers, accessed December 3, 2025, [schemas_src/ref/structured/generator](schemas_src/ref/structured/generator)  
-19. Python \- Boundary Documentation \- Pydantic v2 + HF Transformers, accessed December 3, 2025, [schemas_src/guide/installation-language/python](schemas_src/guide/installation-language/python)  
+18. generator \- Boundary Documentation \- Pydantic v2 + HF Transformers, accessed December 3, 2025, `schemas_src/ref/structured/generator`  
+19. Python \- Boundary Documentation \- Pydantic v2 + HF Transformers, accessed December 3, 2025, `schemas_src/guide/installation-language/python`  
 20. Overview | Zep Documentation, accessed December 3, 2025, [https://help.getzep.com/graphiti/getting-started/overview](https://help.getzep.com/graphiti/getting-started/overview)  
 21. Searching the Graph \- Zep Documentation, accessed December 3, 2025, [https://help.getzep.com/v2/searching-the-graph](https://help.getzep.com/v2/searching-the-graph)  
 22. Zep: A Temporal Knowledge Graph Architecture for Agent Memory \- arXiv, accessed December 3, 2025, [https://arxiv.org/html/2501.13956v1](https://arxiv.org/html/2501.13956v1)  

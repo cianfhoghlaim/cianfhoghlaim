@@ -116,7 +116,7 @@ The rollback procedure tears down Stages 4, 3, 2 in reverse order.
 
 ## Cross-references
 
-- [`agents/AGENTS.md`](../../../agents/AGENTS.md) — the quadrant overview
-- [`agents/REPRODUCER.md`](../../../agents/REPRODUCER.md) — how to reproduce the fleet from cold
+- [`agents/AGENTS.md`](../../agents/AGENTS.md) — the quadrant overview
+- [`agents/REPRODUCER.md`](../../agents/REPRODUCER.md) — how to reproduce the fleet from cold
 - `bonneagar/komodo/procedures/deploy-agent-fleet-bunchloch.toml` — the omnibus procedure
 - `bonneagar/komodo/procedures/server_id_legend.md` — the server_id convention

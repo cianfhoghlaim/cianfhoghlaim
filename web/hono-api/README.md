@@ -1,58 +1,33 @@
-# `@cianfhoghlaim/hono-api` — Canonical Hono API Gateway (Dec 2026)
+# `@cianfhoghlaim/hono-api` (`web/hono-api/`)
 
-Unified Hono + oRPC + BetterAuth + AG-UI + CopilotKit API gateway serving `web/apps/cianfhoghlaim-nua/` (`:3087`) and platform surfaces.
+> **Canonical `Hono 4.13` + `oRPC 1.17` + `BetterAuth ^1.7.30` + `AG-UI 1.0` + `CopilotKit` API Gateway (`:4010`) backing [`web/apps/cianfhoghlaim-nua/`](../apps/cianfhoghlaim-nua/README.md) and MCP tool consumers.**
 
-## Architecture
+Back to Web Monorepo: [`../README.md`](../README.md).
 
-```
-Browser (cianfhoghlaim-nua :3087)
-   │
-   ├── /api/auth/* & /api/me ──────▶ BetterAuth ^1.7 (Drizzle → Postgres)
-   ├── /api/agui/*           ──────▶ AG-UI 1.0 SSE & run bridge
-   ├── /api/copilotkit/*     ──────▶ Unified CopilotKit runtime routers
-   ├── /api/planner/*        ──────▶ Syllabus study-plan generator
-   ├── /api/curriculum/ni-roi/* ───▶ NI (CCEA) & ROI (NCCA/SEC) DuckLake gateway
-   ├── /api/control-panel/*  ──────▶ MODEL_REGISTRY & deployment control panel
-   ├── /api/admin/stacks     ──────▶ Bonneagar v5 stack inventory (org-guarded in prod)
-   └── /api/openapi.json, /api/mcp/tools, /api/orpc/* ──▶ oRPC Standard Schema
-```
+---
 
-## Mounted Endpoint Groups (`src/index.ts`)
+## 1. Security & Package Combination (`src/auth.ts` + `src/index.ts`)
 
-| Path Prefix | Module | Purpose |
+| Capability | Packages Combined | Security & DX Guarantee |
 |:--|:--|:--|
-| `/api/health` | `src/index.ts` | Health probe (`croilar-hono-api`) |
-| `/api/auth/*`, `/api/me` | `src/auth.ts`, `src/middleware.ts` | BetterAuth OIDC/session handler & profile |
-| `/api/admin/stacks` | `src/index.ts` | Bonneagar stack discovery (`ENFORCE_ADMIN_AUTH` / prod org guard) |
-| `/api/openapi.json`, `/api/mcp/tools`, `/api/orpc/*` | `src/routes/orpc/` | oRPC OpenAPI spec & MCP tool schemas |
-| `/api/control-panel/*` | `control-panel/` | `MODEL_REGISTRY` & control-panel endpoints |
-| `/api/curriculum/ni-roi/*` | `src/routes/ni-roi-secondary.ts` | NI & ROI secondary curriculum summary, subjects, equivalency, search |
-| `/api/planner/*` | `src/routes/planner/` | 12-week syllabus study planner |
-| `/api/copilotkit/*` | `src/routes/copilotkit/` | Unified CopilotKit action & subject routers |
-| `/api/agui/*` | `src/routes/agui/` | AG-UI 1.0 SSE streaming (`/sse`, `/run`, `/threads`, `/health`) |
-| BIEP v1/v2/v3, lineage, PDF | `src/routes/{lineage,pdf,biep-v2,biep-v3}/` | Lineage deep-links, R2 PDF signed URLs, BIEP v2/v3 routes |
+| **Layer-1 Auth & Federation** | **`better-auth ^1.7.30`** + **`@better-auth/passkey`** + **`viem`** + **`drizzle-orm`** (`postgres`) | Enforces WebAuthn `passkey()`, TOTP `twoFactor()`, fail-closed ERC-4361 `siwe()` (`viem.verifyMessage`), `haveIBeenPwned()` k-anonymity breached-password blocking, custom per-route `rateLimit` (`/sign-in/*`, `/two-factor/*`, `/passkey/*`, `/siwe/*`), `organization()`, `multiSession()`, `oneTimeToken()`, `lastLoginMethod()`, `jwt()`/`bearer()`, and PKCE `S256` `genericOAuth` to **Pocket ID `v3.0.0`** (`auth.cianfhoghlaim.ie`) & Apple Sign-In. |
+| **Contract-First RPC & MCP** | **`hono ^4.13.0`** + **`@orpc/server ^1.17.3`** + **`@orpc/openapi`** + **`@orpc/zod`** + **`zod ^4.0.0`** | Serves typed RPC (`/api/orpc/*`), OpenAPI 3.1 (`/api/openapi.json`), and agent-consumable MCP tool definitions (`/api/mcp/tools`) from one `@cianfhoghlaim/contracts` schema source. |
+| **Agent Streaming & Lakehouse** | **`@ag-ui/core ^1.0.5`** + **`@ag-ui/encoder`** + **DuckLake / LanceDB / Convex bridges** | Streams `AG-UI 1.0` SSE runs (`/api/agui/*`) and CopilotKit actions (`/api/copilotkit/*`) while resolving all model choices strictly through `MODEL_REGISTRY` (`/api/control-panel/*`). |
 
-## Database & Migrations
+---
 
-Uses Drizzle ORM (`drizzle-orm`) + `postgres` (`drizzle.config.ts`, `src/db/schema.ts`, `src/db/client.ts`) for BetterAuth tables (`user`, `session`, `account`, `verification`, `organization`, `member`, `invitation`, `jwks`) alongside `@cianfhoghlaim/db` Convex contracts.
+## 2. Endpoint Groups & Local Commands
 
-```bash
-bun run db:generate   # Generate Drizzle migrations
-bun run db:migrate    # Run migrations (src/migrate.ts)
-bun run db:push       # Push schema directly (dev)
-```
-
-## Local Development
-
-Default listen port is `4010` (overridable via `PORT`; Vite in `web/apps/cianfhoghlaim-nua` proxies `/api` to `http://127.0.0.1:4010` by default).
+| Route Prefix | Module | Responsibility |
+|:--|:--|:--|
+| `/api/health` | `src/index.ts` | Liveness probe (exempted in TinyAuth `path.allow`) |
+| `/api/auth/*`, `/api/me` | `src/auth.ts` | BetterAuth session, passkey, TOTP, SIWE, JWKS & Pocket ID OAuth handlers |
+| `/api/orpc/*`, `/api/openapi.json`, `/api/mcp/tools` | `src/routes/orpc/` | oRPC procedures, OpenAPI 3.1 spec & MCP tool catalog |
+| `/api/agui/*`, `/api/copilotkit/*` | `src/routes/{agui,copilotkit}/` | Real-time agent SSE streaming & subject/curriculum CopilotKit actions |
+| `/api/curriculum/*`, `/api/planner/*`, `/api/ipad-exams/*`, `/api/crypteolas/*` | `src/routes/*` | 8-nation BIEP queries, 12-week study planner, Zone-B iPad exam stroke separator, Web3/x402 routes |
 
 ```bash
-# From repo root
-bun run dev:api
-
-# Or from web/hono-api/
-bun run dev           # bun run --watch src/index.ts
-bun run typecheck     # tsc --noEmit
-bun run lint          # biome check --formatter-enabled=false --diagnostic-level=error .
-bun run build         # bun build src/index.ts --outdir dist --target bun
+bun run dev           # Watch server on :4010
+bun run build         # Bundle via `bun build src/index.ts --outdir dist --target bun`
+bun run db:generate && bun run db:migrate
 ```

@@ -152,8 +152,8 @@ docker exec cianfhoghlaim-cianfhoghlaim-locket \
 ## Cross-References
 
 - [`../../AGENTS.md`](../../AGENTS.md) — root agent instructions
-- [`../../../openspec/changes/cianfhoghlaim-stack-polish/`](../../../openspec/changes/cianfhoghlaim-stack-polish/) — this stack's polish change
+- ``../../../openspec/changes/cianfhoghlaim-stack-polish/`` (superseded) — this stack's polish change
 - [`../komodo/procedures/deploy-cianfhoghlaim-bunchloch.toml`](../../komodo/procedures/deploy-cianfhoghlaim-bunchloch.toml) — 5-stage deploy procedure
-- [`../pangolin.yaml`](../../pangolin.yaml) — Pangolin (Traefik) routing
+- ``../pangolin.yaml`` — Pangolin (Traefik) routing
 - [`.agents/skills/stacks-sync/SKILL.md`](../../../.agents/skills/stacks-sync/SKILL.md) — stack inventory + port allocation
-- [`../../../cianfhoghlaim/STATUS.md`](../../../cianfhoghlaim/STATUS.md) — pipeline state
+- ``../../../cianfhoghlaim/STATUS.md`` — pipeline state

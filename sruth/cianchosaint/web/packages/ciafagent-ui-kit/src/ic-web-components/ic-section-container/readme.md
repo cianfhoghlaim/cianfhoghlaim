@@ -21,7 +21,7 @@
  - [ic-footer-link-group](../ic-footer-link-group)
  - [ic-hero](../ic-hero)
  - [ic-page-header](../ic-page-header)
- - [ic-table-of-contents](../../../../canary-web-components/src/components/ic-table-of-contents)
+ - `ic-table-of-contents`
  - [ic-top-navigation](../ic-top-navigation)
 
 

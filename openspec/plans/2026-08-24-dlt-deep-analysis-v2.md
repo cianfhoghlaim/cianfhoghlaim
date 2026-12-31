@@ -3,8 +3,8 @@
 **Date**: 2026-08-24 (v2 supersedes v1)
 **Author**: Read-only research subagent → build subagent
 **Scope**: The 8-repo topology (cianfhoghlaim + 7 sister / core repos) and how `dlt_sources/` is reorganised to flow across them.
-**Companion openspec change**: [`2026-08-24-dlt-sources-to-multi-repo-scaffold-v1`](../changes/2026-08-24-dlt-sources-to-multi-repo-scaffold-v1/)
-**Companion spec**: [`cianfhoghlaim-dlt-sources-multi-repo`](../changes/2026-08-24-dlt-sources-to-multi-repo-scaffold-v1/specs/cianfhoghlaim-dlt-sources-multi-repo/spec.md)
+**Companion openspec change**: `2026-08-24-dlt-sources-to-multi-repo-scaffold-v1`
+**Companion spec**: cianfhoghlaim-dlt-sources-multi-repo (`../changes/2026-08-24-dlt-sources-to-multi-repo-scaffold-v1/specs/cianfhoghlaim-dlt-sources-multi-repo/spec.md`)
 
 ---
 
@@ -459,8 +459,8 @@ The rule from §B applied to each ambiguous file. Source per row: the user's Q3 
 
 ## Appendix B — Cross-references
 
-- **Companion openspec change**: [`2026-08-24-dlt-sources-to-multi-repo-scaffold-v1`](../changes/2026-08-24-dlt-sources-to-multi-repo-scaffold-v1/)
-- **Companion spec**: [`cianfhoghlaim-dlt-sources-multi-repo`](../changes/2026-08-24-dlt-sources-to-multi-repo-scaffold-v1/specs/cianfhoghlaim-dlt-sources-multi-repo/spec.md)
+- **Companion openspec change**: `2026-08-24-dlt-sources-to-multi-repo-scaffold-v1`
+- **Companion spec**: cianfhoghlaim-dlt-sources-multi-repo (`../changes/2026-08-24-dlt-sources-to-multi-repo-scaffold-v1/specs/cianfhoghlaim-dlt-sources-multi-repo/spec.md`)
 - **Tuatha precedent**: `openspec/changes/2026-08-25-tuatha-british-isles-mmo-consolidation-v1/`
 - **`tuatha/` repo** (the reference sub-project at `/Users/cianmacandeisigh/dev/cianfhoghlaim/tuatha/`): the shape every future sister repo copies
 - **Audit trail**: `openspec/plans/STATUS.md`

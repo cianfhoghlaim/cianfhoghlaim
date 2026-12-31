@@ -1,9 +1,9 @@
 # Spec Delta: cianchosaint-source-policy
 
 This delta is applied by the openspec change
-[`cianchosaint-source-policy-v1`](../proposal.md). It describes the
+cianchosaint-source-policy-v1 (`../proposal.md`). It describes the
 ADDED Requirements to the canonical
-[`openspec/specs/cianchosaint-source-policy/spec.md`](../../../../specs/cianchosaint-source-policy/spec.md)
+`openspec/specs/cianchosaint-source-policy/spec.md`
 that this change adds.
 
 ## ADDED Requirements

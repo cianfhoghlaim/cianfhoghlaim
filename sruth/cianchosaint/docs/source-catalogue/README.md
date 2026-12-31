@@ -1,6 +1,6 @@
 # CIANCHOSAINT British Isles Source Catalogue
 
-> Per the [`openspec/changes/cianchosaint-british-isles-source-catalogue-v1/`](../../openspec/changes/cianchosaint-british-isles-source-catalogue-v1/specs/cianchosaint-source-catalogue/spec.md) spec.
+> Per the [`openspec/changes/cianchosaint-british-isles-source-catalogue-v1/`](../../../../openspec/changes/archive/2026-08-23-cianchosaint-british-isles-source-catalogue-v1/specs/cianchosaint-source-catalogue/spec.md) spec.
 >
 > **Audience:** operators onboarding to cianchosaint, analysts
 > building per-constituency agents, the OSINT allowlist curator.
@@ -73,7 +73,7 @@ Every body in this catalogue uses the same 6-field schema:
 - **Per-persona agents**:
   [`../../agents/cianchosaint/`](../../agents/cianchosaint/) — the 24-agent Google ADK fleet.
 - **Canonical openspec spec**:
-  [`../../openspec/specs/cianchosaint-source-catalogue/spec.md`](../../openspec/specs/cianchosaint-source-catalogue/spec.md)
+  [`../../openspec/specs/cianchosaint-source-catalogue/spec.md`](../../../../openspec/specs/cianchosaint-source-catalogue/spec.md)
 
 ## Licence ceiling
 

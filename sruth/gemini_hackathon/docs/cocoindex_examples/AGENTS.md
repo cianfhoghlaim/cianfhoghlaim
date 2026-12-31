@@ -29,7 +29,7 @@ mkdir -p .agents/skills && cp -r /tmp/cocoindex-skill/skills/cocoindex .agents/s
 For Claude Code's native project path, use `.claude/skills/cocoindex` instead
 of `.agents/skills/cocoindex`; the skill format is the same.
 
-The skill itself lives at [`skills/cocoindex/`](../skills/cocoindex) (SKILL.md +
+The skill itself lives at [`skills/cocoindex/`](../../../../.agents/skills/cocoindex/) (SKILL.md +
 `references/`). For Cursor, copy `SKILL.md` into `.cursor/rules/`. Full machine-readable
 docs: <https://cocoindex.io/docs/llms.txt> (index) and
 <https://cocoindex.io/docs/llms-full.txt> (everything, including example

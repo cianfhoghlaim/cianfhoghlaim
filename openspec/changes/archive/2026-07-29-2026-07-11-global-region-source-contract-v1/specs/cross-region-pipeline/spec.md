@@ -141,7 +141,7 @@ ground-truth examples of this contract.
 ### Requirement: Cross-nation BAML classifier (carried forward)
 
 The system SHALL reuse the existing
-[`ExtractCrossNationSpec`](../../../../../baml/education/cross_nation/multi_nation_curriculum.baml)
+ExtractCrossNationSpec (`../../../../../baml/education/cross_nation/multi_nation_curriculum.baml`)
 + `AlignOutcomes` + `CompareCurricula` +
 `TranslateEducationalContent` + `IdentifyResourceSharing` BAML
 functions across the 6 regions. The new global-expansion regions MUST

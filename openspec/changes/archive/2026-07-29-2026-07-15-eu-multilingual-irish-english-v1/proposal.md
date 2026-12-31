@@ -15,7 +15,7 @@ When that spec is added, this work can be re-scoped under the British Isles / Am
 ## Why
 
 The EU institutional pipeline
-([`2026-07-11-european-union-official-language-pipeline-v1`](../../specs/european-union-official-language-pipeline/spec.md))
+(2026-07-11-european-union-official-language-pipeline-v1 (`../../specs/european-union-official-language-pipeline/spec.md`))
 publishes across all 24 EU official languages (including Irish `ga`
 which became the 24th on 2022-01-01). The British Isles parity work
 established that the British Isles Ireland + Northern Ireland data
@@ -182,13 +182,13 @@ Affected repos: cianfhoghlaim (single-repo change)
 
 ## Cross-references
 
-- [`cross-region-pipeline`](../cross-region-pipeline/spec.md) —
+- cross-region-pipeline (`../cross-region-pipeline/spec.md`) —
   the umbrella contract
-- [`european-union-official-language-pipeline`](../european-union-official-language-pipeline/spec.md) —
+- european-union-official-language-pipeline (`../european-union-official-language-pipeline/spec.md`) —
   the EU institutional scaffold (parent)
-- [`british-isles-education-pipeline`](../british-isles-education-pipeline/spec.md) —
+- british-isles-education-pipeline (`../british-isles-education-pipeline/spec.md`) —
   the bilingual reference (Irish + English)
-- [`cianfhoghlaim-pipeline`](../cianfhoghlaim-pipeline/spec.md) —
+- cianfhoghlaim-pipeline (`../cianfhoghlaim-pipeline/spec.md`) —
   the parent pipeline
 - `.agents/skills/dlt/SKILL.md` — DLT conventions
 - `.agents/skills/baml/SKILL.md` — BAML schema patterns

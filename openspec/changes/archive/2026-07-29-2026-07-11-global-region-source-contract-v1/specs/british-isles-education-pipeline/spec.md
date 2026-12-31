@@ -4,7 +4,7 @@
 
 The system MUST treat the BIEP v1 path contract (`dlt/british_isles/<nation>/<domain>/<source>.py`)
 as the seed instance of the canonical cross-region contract
-declared by the [`cross-region-pipeline`](../../../specs/cross-region-pipeline/spec.md)
+declared by the cross-region-pipeline (`../../../specs/cross-region-pipeline/spec.md`)
 umbrella spec. v2 cross-nation expansion (Scotland / Wales / England /
 NI / Crown Dependencies), the EU institutional expansion, and the EU
 nations + Ukraine expansion MUST all reuse this contract verbatim.

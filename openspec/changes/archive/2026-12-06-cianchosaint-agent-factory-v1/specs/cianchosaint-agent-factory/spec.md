@@ -127,10 +127,10 @@ The system SHALL run a post-load hydration pass (via `_post_load_hydration()`) t
 
 ## Cross-references
 
-- [`../../agents/cianchosaint/_base.py`](../../agents/cianchosaint/_base.py) — the canonical base class (`CianchosaintAgentBase`)
-- [`../../agents/cianchosaint/_factory.py`](../../agents/cianchosaint/_factory.py) — the factory itself
-- [`../../tests/agents/cianchosaint/test_agent_factory.py`](../../tests/agents/cianchosaint/test_agent_factory.py) — the smoke test
-- [`../../openspec/changes/cianchosaint-per-constituency-agents/spec.md`](../../openspec/changes/cianchosaint-per-constituency-agents/spec.md) — the umbrella spec
-- [`../../openspec/changes/cianchosaint-langfuse-prompt-management/spec.md`](../../openspec/changes/cianchosaint-langfuse-prompt-management/spec.md) — the Langfuse prompt resolver integration
+- `../../agents/cianchosaint/_base.py` — the canonical base class (`CianchosaintAgentBase`)
+- `../../agents/cianchosaint/_factory.py` — the factory itself
+- `../../tests/agents/cianchosaint/test_agent_factory.py` — the smoke test
+- `../../openspec/changes/cianchosaint-per-constituency-agents/spec.md` — the umbrella spec
+- `../../openspec/changes/cianchosaint-langfuse-prompt-management/spec.md` — the Langfuse prompt resolver integration
 - cianfhoghlaim `agents/adk/litellm_agent.py` + `agents/adk/agent_registry.py` — upstream reference
 - cianfhoghlaim `agents/integrations/baml_function_tool.py` — upstream reference for BAMLFunctionTool lazy loader

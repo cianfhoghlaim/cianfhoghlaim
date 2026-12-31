@@ -1,0 +1,10 @@
+services:
+  openbao:
+    labels:
+      - "pangolin.private-resources.openbao.name=OpenBao Sovereign KMS"
+      - "pangolin.private-resources.openbao.mode=http"
+      - "pangolin.private-resources.openbao.full-domain=openbao.cianfhoghlaim.ie"
+      - "pangolin.private-resources.openbao.destination-port=8200"
+      - "pangolin.private-resources.openbao.protocol=http"
+      - "pangolin.private-resources.openbao.roles[0]=Admin"
+      - "tinyauth.apps.openbao.oauth.groups=admin,ops-quorum"

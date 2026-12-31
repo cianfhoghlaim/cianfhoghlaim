@@ -129,18 +129,18 @@ The 8 new requirements cover:
 
 ## Cross-references
 
-- [`openspec/specs/cianfhoghlaim-leaving-cert-portal/spec.md`](../../specs/cianfhoghlaim-leaving-cert-portal/spec.md) — extends R1–R10 + (in-flight) R11–R25 with R26–R33
-- [`openspec/specs/british-isles-education-pipeline/spec.md`](../../specs/british-isles-education-pipeline/spec.md) — the 6 LC priority subjects + the canonical DuckLake tables
-- [`openspec/specs/cianfhoghlaim-baml-schemas/spec.md`](../../specs/cianfhoghlaim-baml-schemas/spec.md) — the 9 BAML files that the `LineageTrace` extends
-- [`openspec/specs/agentic-frontend-frameworks/spec.md`](../../specs/agentic-frontend-frameworks/spec.md) — the 5th canonical surface (TanStack Start + Convex + Hono + Cloudflare R2 + CopilotKit v2)
-- [`openspec/specs/cianfhoghlaim-cocoindex-v1-migration/spec.md`](../../specs/cianfhoghlaim-cocoindex-v1-migration/spec.md) — the R1–R4 CocoIndex v1 conformance contract
-- [`openspec/specs/dagster-5-layer-component-architecture/spec.md`](../../specs/dagster-5-layer-component-architecture/spec.md) — the 5-layer pipeline that emits the BIEP v1 assets
-- [`.agents/skills/cocoindex/SKILL.md`](../../../.agents/skills/cocoindex/SKILL.md) — the CocoIndex v1 App canonical pattern
-- [`.agents/skills/lancedb/SKILL.md`](../../../.agents/skills/lancedb/SKILL.md) — the LanceDB companion tables
-- [`.agents/skills/motherduck/SKILL.md`](../../../.agents/skills/motherduck/SKILL.md) — the 4 MotherDuck Dives + daily Flight (referenced by R29)
-- [`.agents/skills/marimo/SKILL.md`](../../../.agents/skills/marimo/SKILL.md) — the marimo embed pattern + WASM compatibility
-- [`.agents/skills/agentic-frontend-frameworks/SKILL.md`](../../../.agents/skills/agentic-frontend-frameworks/SKILL.md) — the 5th surface stack conventions
-- [`.agents/skills/tanstack-start/SKILL.md`](../../../.agents/skills/tanstack-start/SKILL.md) — TanStack Start file-based routing + server functions
+- `openspec/specs/cianfhoghlaim-leaving-cert-portal/spec.md` — extends R1–R10 + (in-flight) R11–R25 with R26–R33
+- `openspec/specs/british-isles-education-pipeline/spec.md` — the 6 LC priority subjects + the canonical DuckLake tables
+- `openspec/specs/cianfhoghlaim-baml-schemas/spec.md` — the 9 BAML files that the `LineageTrace` extends
+- `openspec/specs/agentic-frontend-frameworks/spec.md` — the 5th canonical surface (TanStack Start + Convex + Hono + Cloudflare R2 + CopilotKit v2)
+- `openspec/specs/cianfhoghlaim-cocoindex-v1-migration/spec.md` — the R1–R4 CocoIndex v1 conformance contract
+- `openspec/specs/dagster-5-layer-component-architecture/spec.md` — the 5-layer pipeline that emits the BIEP v1 assets
+- `.agents/skills/cocoindex/SKILL.md` — the CocoIndex v1 App canonical pattern
+- `.agents/skills/lancedb/SKILL.md` — the LanceDB companion tables
+- `.agents/skills/motherduck/SKILL.md` — the 4 MotherDuck Dives + daily Flight (referenced by R29)
+- `.agents/skills/marimo/SKILL.md` — the marimo embed pattern + WASM compatibility
+- `.agents/skills/agentic-frontend-frameworks/SKILL.md` — the 5th surface stack conventions
+- `.agents/skills/tanstack-start/SKILL.md` — TanStack Start file-based routing + server functions
 
 ## Dependencies
 

@@ -5,7 +5,7 @@
 The system MUST route every per-subject DLT source for the EU
 nations full-depth expansion through the canonical cross-region
 path contract declared by the
-[`cross-region-pipeline`](../../../specs/cross-region-pipeline/spec.md)
+cross-region-pipeline (`../../../specs/cross-region-pipeline/spec.md`)
 umbrella spec. Per-subject files live at
 `dlt/european_nations/<iso3>/education/subjects/<subject>.py`.
 

@@ -144,7 +144,7 @@ spec-driven schema). The workflow is:
 7. After deploy: `openspec archive <id> --yes`
 
 The current active change is
-[`2026-08-24-gemini-hackathon-public-v1`](openspec/changes/2026-08-24-gemini-hackathon-public-v1/proposal.md).
+[`2026-08-24-gemini-hackathon-public-v1`](../../openspec/changes/archive/2026-08-24-gemini-hackathon-public-v1/proposal.md).
 
 ---
 
@@ -173,7 +173,7 @@ The current active change is
 - [`docs/THEMING.md`](docs/THEMING.md) — the theming guide
 - [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — the Cloud Run deployment guide
 - [`docs/DEV_DEPLOY.md`](docs/DEV_DEPLOY.md) — the local-dev + dev-deploy playbook
-- [`.agents/skills/openspec/SKILL.md`](.agents/skills/openspec/SKILL.md) —
+- [`.agents/skills/openspec/SKILL.md`](../../.agents/skills/openspec/SKILL.md) —
   the OpenSpec skill (the canonical reference)
-- [`openspec/AGENTS.md`](openspec/AGENTS.md) — the OpenSpec workflow
+- [`openspec/AGENTS.md`](../../openspec/AGENTS.md) — the OpenSpec workflow
   + the 27 openspec changes

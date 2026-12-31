@@ -16,7 +16,7 @@ Load this AGENTS.md when:
   new ingestion
 
 For platform-wide context, load
-[`../../../AGENTS.md`](../../../AGENTS.md).
+`../../../AGENTS.md`.
 
 ## Quick start
 
@@ -49,7 +49,7 @@ openspec validate 2026-08-23-tuatha-media-intel-gameplay-capture-research-v1 --s
   — the 5-class source acquisition plan (Class E — Official
   exclusively; the 9 Celtic-history topics do NOT belong in
   Class E)
-- [`../../centralized-schema-registry/spec.md`](../../centralized-schema-registry/spec.md)
+- `../../centralized-schema-registry/spec.md`
   — the Pydantic v2 + HF Transformers-as-source-of-truth contract (the per-source
   `Pydantic v2 + HF Transformers function set` is empty for the 9 stubs)
 
@@ -68,9 +68,9 @@ openspec validate 2026-08-23-tuatha-media-intel-gameplay-capture-research-v1 --s
 
 | Skill | When to load |
 |:--|:--|
-| [`centralized-registry`](../.agents/skills/centralized-registry/SKILL.md) | MODEL_REGISTRY + schema + codegen patterns |
-| [`dlt`](../.agents/skills/dlt/SKILL.md) | DLT source patterns + the `source.yaml` manifest |
-| [`celtic-asset-generation`](../.agents/skills/celtic-asset-generation/SKILL.md) | The 4-pipeline Celtic asset generation (gated until the corpus is populated) |
-| [`british-isles-formative-assessment`](../.agents/skills/british-isles-formative-assessment/SKILL.md) | The 5 curriculum frameworks + the 4 feedback channels |
+| centralized-registry (`../.agents/skills/centralized-registry/SKILL.md`) | MODEL_REGISTRY + schema + codegen patterns |
+| dlt (`../.agents/skills/dlt/SKILL.md`) | DLT source patterns + the `source.yaml` manifest |
+| celtic-asset-generation (`../.agents/skills/celtic-asset-generation/SKILL.md`) | The 4-pipeline Celtic asset generation (gated until the corpus is populated) |
+| british-isles-formative-assessment (`../.agents/skills/british-isles-formative-assessment/SKILL.md`) | The 5 curriculum frameworks + the 4 feedback channels |
 
 <!-- generated: 2026-08-23 by 2026-08-23-tuatha-media-intel-gameplay-capture-research-v1; do not hand-edit -->

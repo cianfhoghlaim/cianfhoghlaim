@@ -23,7 +23,7 @@ Canonical config lives in [`.gemini/mcp_config.template.json`](.gemini/mcp_confi
 | Skill | When to load |
 |:--|:--|
 | [`centralized-registry`](.agents/skills/centralized-registry/SKILL.md) | `MODEL_REGISTRY`, `schemas_src/`, `deployment-choice.yaml`, `mise run lint:registry` |
-| [`secrets-management`](.agents/skills/secrets-management/SKILL.md) | Infisical `v0.167.32`, Locket `v0.3.0` `0400` `tmpfs`, `infisical_agent_cli.py`, key rotation |
+| [`secrets-management`](.agents/skills/secrets-management/SKILL.md) & [`better-auth`](.agents/skills/better-auth/SKILL.md) | Multi-provider Locket `v0.4.0` (`infisical://`, `openbao://`, `vault://`, `bws://`, `op://`), Infisical `v0.167.32`, OpenBao, Pocket ID `v3.0`, TinyAuth `v5.2`, BetterAuth `^1.7.30` |
 | [`paseo`](.agents/skills/paseo/SKILL.md) & [`antigravity-sdk`](.agents/skills/antigravity-sdk/SKILL.md) | Paseo (`:6767` `agy acp` worktrees), `google-antigravity` SDK, `google-genai` 3.x, `google-adk` 2.16+ |
 | [`pangolin`](.agents/skills/pangolin/SKILL.md), [`pangolin-cli`](.agents/skills/pangolin-cli/SKILL.md), [`pangolin-ai-gateway`](.agents/skills/pangolin-ai-gateway/SKILL.md) | Pangolin EE `1.29.1` (SQLite), Newt `1.23.0`, private SSH (`forgejo-ssh`, `arm1-oci-ssh`), `ai.cianfhoghlaim.ie` |
 | [`dagster`](.agents/skills/dagster/SKILL.md), [`dlt`](.agents/skills/dlt/SKILL.md), [`motherduck`](.agents/skills/motherduck/SKILL.md) | Dagster Components (`dg`), `dlt` DuckLake pipelines (`USE_LOCAL_SCRAPES=true`), Garage S3 + Lakekeeper |
@@ -65,6 +65,6 @@ mise run pulumi:state:status
 | `{dlt_sources,orchestration,schemas_src,cocoindex_flows,notebooks,motherduck}/` | Data engineering & BIEP v3 pipelines (use direct `from dlt_sources...` / `from orchestration...` imports) |
 | `packages/*` · `meaisinfhoghlaim/` · `agents/*` · `web/*` | Shared Python substrate · Gemma 4 OCR/HTR/QLoRA · ADK/Agno/Antigravity fleet · TanStack Start + Hono |
 | `sruth/{ciancheiltis,cianchosaint,ciandlithe,crypteolas,tuatha,gemini_hackathon}/` | Strictly isolated domain verticals |
-| `bonneagar/{iac,stacks,komodo,pangolin,locket-shim,scripts}/` | Self-hosted IaC, 112+ Compose stacks, Komodo v2.4.0 TOMLs, Pangolin blueprints, Locket `v0.3.0` |
+| `bonneagar/{iac,stacks,komodo,pangolin,locket-shim,scripts}/` | Self-hosted IaC, 113+ Compose stacks, Komodo v2.4.0 TOMLs, Pangolin/PocketID/TinyAuth blueprints, Multi-Provider Locket `v0.4.0` + OpenBao |
 | **`arm1-oci`** (`24/7` ARM64, `23 GiB` RAM + `8 GiB` zram/swap, `ufw` + `DOCKER-USER`) | Pangolin EE `1.29.1` (`:443`), Gerbil (`:21820/:51820`), Newt `1.23.0`, Pocket ID `v3`, TinyAuth `v5.2`, Infisical `v0.167.32` (`127.0.0.1:8081`), Forgejo `v11` (`127.0.0.1:3030/:2222`), Komodo Core/Periphery, Paseo (`:6767`), `cian-alt` (`agy --hub` `:4401`), Unified Lakehouse (`127.0.0.1` Postgres `:5432`, Garage `:3900`, Lakekeeper `:8181`, Lance `:8182`, FalkorDB `:6379`, Memgraph `:7687`, Cognee `:8100`, Graphiti `:8101`) |
 | **`bunchloch`** (MacBook M4 Max) | Native Metal Unsloth Gemma 4 (`:8888`), LiteLLM (`:4000`), Docling-Serve (`:5001`), Crawl4AI `0.9.6` (`:11235`), Marimo (`:2718`), air-gapped `./stedding/` vaults |

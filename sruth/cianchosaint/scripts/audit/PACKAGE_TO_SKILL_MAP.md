@@ -125,4 +125,4 @@ These skills are sub-topics or methodology skills that don't directly map to a s
 ## Cross-references
 
 - [`scripts/audit/refresh_skill_versions.py`](./refresh_skill_versions.py) — the canonical audit script that uses this mapping
-- [`docs/SKILL-VERSION-HEADER-POLICY.md`](../../../docs/SKILL-VERSION-HEADER-POLICY.md) — the canonical refresh policy
+- [`docs/SKILL-VERSION-HEADER-POLICY.md`](../../docs/SKILL-VERSION-HEADER-POLICY.md) — the canonical refresh policy

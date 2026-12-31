@@ -1,7 +1,7 @@
 # Spec Delta: gcp-data-plane (Phase 2 — GCP data plane destinations)
 
 This delta is applied by the OpenSpec change
-[`2026-08-31-gcp-data-plane-v1`](../proposal.md). It describes the
+2026-08-31-gcp-data-plane-v1 (`../proposal.md`). It describes the
 **ADDED** Requirements to the canonical `gcp-data-plane` capability
 that this change introduces.
 

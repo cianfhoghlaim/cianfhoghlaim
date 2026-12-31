@@ -3,7 +3,7 @@
 > **Status:** AUTHORED, ready for execution.
 >
 > **Phase 11 of 11** in the
-> [`openspec/plans/2026-09-01-cianfhoghlaim-nua-v6-era-v1.md`](../../plans/2026-09-01-cianfhoghlaim-nua-v6-era-v1.md)
+> `openspec/plans/2026-09-01-cianfhoghlaim-nua-v6-era-v1.md`
 > plan. Wires the 4 Phase-1 LC study-plan routes + the 5 jurisdiction
 > BAML extractors + the Convex persistence into a single end-to-end
 > pipeline.
@@ -21,7 +21,7 @@
 >   — the 5→1 web app consolidation. The 4 mounted LC routes at
 >   `web/hono-api/src/routes/copilotkit/lc/` belong to that
 >   consolidation's Hono gateway.
-> - [`openspec/specs/british-isles-education-pipeline/spec.md`](../../specs/british-isles-education-pipeline/spec.md)
+> - `openspec/specs/british-isles-education-pipeline/spec.md`
 >   — extended by §A below (1 new Requirement).
 
 ## Why
@@ -224,7 +224,7 @@ no jurisdiction row ever lands.
 `Blocked by (hard):` none.
 
 `Extends:`
-- [`openspec/specs/british-isles-education-pipeline/spec.md`](../../specs/british-isles-education-pipeline/spec.md)
+- `openspec/specs/british-isles-education-pipeline/spec.md`
   — adds 1 Requirement "5 jurisdiction orchestrators invoke canonical
   Extract<Jurisdiction>SubjectSpec + materialise to Convex".
 

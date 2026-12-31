@@ -1,7 +1,7 @@
 # Spec Delta: infrastructure (Phase 0 — IaC + container management)
 
 This delta is applied by the OpenSpec change
-[`2026-08-30-gcp-first-iac-refactor-v1`](../proposal.md). It describes the
+2026-08-30-gcp-first-iac-refactor-v1 (`../proposal.md`). It describes the
 **ADDED** Requirements to the canonical `infrastructure` capability
 that this change adds.
 

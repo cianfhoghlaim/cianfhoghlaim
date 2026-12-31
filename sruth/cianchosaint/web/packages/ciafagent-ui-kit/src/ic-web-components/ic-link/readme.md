@@ -44,7 +44,7 @@ Type: `Promise<void>`
 ### Used by
 
  - [ic-breadcrumb](../ic-breadcrumb)
- - [ic-data-table](../../../../canary-web-components/src/components/ic-data-table)
+ - `ic-data-table`
  - [ic-footer-link](../ic-footer-link)
  - [ic-skip-link](../ic-skip-link)
 

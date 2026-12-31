@@ -136,15 +136,15 @@ already in the repo. Each PDF claim links to its existing spec:
 
 ## Cross-references
 
-- [`openspec/specs/cianfhoghlaim-leaving-cert-portal/spec.md`](../specs/cianfhoghlaim-leaving-cert-portal/spec.md)
-- [`openspec/specs/agentic-frontend-frameworks/spec.md`](../specs/agentic-frontend-frameworks/spec.md)
-- [`openspec/specs/british-isles-education-pipeline/spec.md`](../specs/british-isles-education-pipeline/spec.md)
-- [`openspec/specs/ireland-primary-jc-dlt-baml/spec.md`](../specs/ireland-primary-jc-dlt-baml/spec.md)
-- [`openspec/specs/cianfhoghlaim-baml-schemas/spec.md`](../specs/cianfhoghlaim-baml-schemas/spec.md)
-- [`openspec/specs/cianfhoghlaim-marimo-dashboards/spec.md`](../specs/cianfhoghlaim-marimo-dashboards/spec.md)
-- [`openspec/specs/official-media-marimo/spec.md`](../specs/official-media-marimo/spec.md)
-- [`openspec/specs/meaisinfhoghlaim-agent-frameworks/spec.md`](../specs/meaisinfhoghlaim-agent-frameworks/spec.md)
-- [`openspec/specs/infrastructure-stacks/spec.md`](../specs/infrastructure-stacks/spec.md)
+- `openspec/specs/cianfhoghlaim-leaving-cert-portal/spec.md`
+- `openspec/specs/agentic-frontend-frameworks/spec.md`
+- `openspec/specs/british-isles-education-pipeline/spec.md`
+- `openspec/specs/ireland-primary-jc-dlt-baml/spec.md`
+- `openspec/specs/cianfhoghlaim-baml-schemas/spec.md`
+- `openspec/specs/cianfhoghlaim-marimo-dashboards/spec.md`
+- `openspec/specs/official-media-marimo/spec.md`
+- `openspec/specs/meaisinfhoghlaim-agent-frameworks/spec.md`
+- `openspec/specs/infrastructure-stacks/spec.md`
 
 ## Dependencies
 

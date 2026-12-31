@@ -1,7 +1,7 @@
 # Model Policy — gemini_hackathon
 
 > **Status:** enforced project-wide (per
-[`openspec/changes/2026-08-24-gemini-hackathon-public-v1/specs/model-policy/spec.md`](../../openspec/changes/2026-08-24-gemini-hackathon-public-v1/specs/model-policy/spec.md))
+[`openspec/changes/2026-08-24-gemini-hackathon-public-v1/specs/model-policy/spec.md`](../../../openspec/changes/archive/2026-08-24-gemini-hackathon-public-v1/specs/model-policy/spec.md))
 > **Last updated:** 2026-08-30 (Gemma + Gemini refocus — drop all Qwen, drop all third-party)
 
 ## TL;DR
@@ -111,7 +111,7 @@ in the live demo, not just in the docs.
 
 `VECTOR_BACKEND=vertex` swaps the default Firestore FindNearest backend
 for Vertex AI Vector Search (ScaNN ANN). The Phase 2
-[`2026-08-31-gcp-data-plane-v1`](../../openspec/changes/2026-08-31-gcp-data-plane-v1/specs/gcp-data-plane/spec.md)
+[`2026-08-31-gcp-data-plane-v1`](../../../openspec/specs/gcp-data-plane/spec.md)
 change wires both backends behind a `DualWriteTarget` composite —
 `VECTOR_TARGET_DUAL_WRITE=1` fans writes out to both, but **only the
 primary serves reads**. For the demo path Firestore stays the primary

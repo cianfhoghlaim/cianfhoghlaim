@@ -21,7 +21,7 @@ The project maintains a growing library of Irish-language audio resources: TG4 e
 ### Docker Compose (Local)
 
 ```bash
-cd infrastructure/stacks/audiobookshelf
+cd bonneagar/stacks/audiobookshelf
 docker compose up -d
 ```
 

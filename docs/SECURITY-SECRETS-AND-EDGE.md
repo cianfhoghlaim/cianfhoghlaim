@@ -291,9 +291,27 @@ async function upsertResource(opts: {
 
 ---
 
-## §4 — Infisical (`v0.167.8`) + Locket (`locket-shim:infisical-0.2.2`) + `mise` Secrets Contract
+## §4 — Multi-Provider Locket (`v0.4.0`) + Infisical (`v0.167.32` Primary) + OpenBao / Bitwarden SM / 1Password + `mise` Secrets Contract
 
-> **Single Canonical Provider:** Self-hosted **Infisical** (`v0.167.8` on `arm1-oci`, `https://infisical.cianfhoghlaim.ie`, local fallback `:8081`) is the sole secret store across the monorepo (1Password was retired in June 2026). Full policy details also live in [`../bonneagar/SECRETS-MANAGEMENT.md`](../bonneagar/SECRETS-MANAGEMENT.md).
+> **Primary Vault + Full Multi-Provider Locket Architecture:** Self-hosted **Infisical** (`v0.167.32` on `arm1-oci`, `https://infisical.cianfhoghlaim.ie`) is the primary canonical vault across the monorepo, while our Locket deployment (`ghcr.io/cianfhoghlaim/locket-shim:multi-0.4.0` + upstream Rust `ghcr.io/bpbradley/locket >= v0.18.0`) natively integrates **all 5 upstream Locket secret providers**:
+> 1. **Infisical (`infisical://`)** — Primary canonical self-hosted vault (`dev-baile`, Universal Auth Machine Identities).
+> 2. **OpenBao / HashiCorp Vault (`openbao://` / `vault://`)** — Self-hosted MPL-2.0 sovereign secondary vault (`bonneagar/stacks/openbao/`), supporting KV v2 secret failover (`LOCKET_FAILOVER_PROVIDERS=infisical,openbao`), AppRole + Pocket ID OIDC auth, and Transit HSM-style signing.
+> 3. **Bitwarden Secrets Manager (`bws://`)** — Machine-account secret federation via `BWS_ACCESS_TOKEN_FILE` (`bws` CLI / Bitwarden SM API).
+> 4. **1Password Connect (`op://` via `OP_CONNECT_HOST`)** — Self-hosted 1Password Connect REST API (`1password/connect-api` + `connect-sync`) for shared org vaults.
+> 5. **1Password Service Accounts (`op://` via `OP_SERVICE_ACCOUNT_TOKEN_FILE`)** — Headless 1Password Service Account resolution without Connect infrastructure.
+>
+> Full operator reference also lives in [`../bonneagar/SECRETS-MANAGEMENT.md`](../bonneagar/SECRETS-MANAGEMENT.md).
+
+### 4.0 Mandatory 4-Layer Security Feature Matrix (Pangolin · Pocket ID · TinyAuth · BetterAuth)
+
+Every stack and web surface MUST utilize these built-in security capabilities wherever applicable:
+
+| Pillar | Version & Host | Mandatory Security Features Enabled |
+|:--|:--|:--|
+| **Pangolin EE** | `ee-1.29.1` (SQLite) + Gerbil `1.6.1` + Newt `1.23.0` + Badger | Private WireGuard resources by default; Path-Traversal-Hardened Resource Rules (`Block` `/metrics` & `/admin`, `Pass-to-Auth` SSO, narrow `Bypass` for `/health`); **Step-CA mTLS** client-cert enforcement (`X-Forwarded-Tls-Client-Cert-Info`) on privileged endpoints; Forwarded Identity Headers (`Remote-User`, `Remote-Email`, `Remote-Name`, `Remote-Role`); **AI Gateway** virtual keys + PII/secret regex & budget guardrails (`ai.cianfhoghlaim.ie`). |
+| **Pocket ID** | `v3.0.0` (`https://auth.cianfhoghlaim.ie`, distroless `65532:65532`) | 100% phishing-resistant WebAuthn passkeys (Apple SEP Touch ID/Face ID + FIDO2 keys; zero passwords); **User Groups & Per-Client Group Restrictions** (`admin`, `researchers`, `educators`, `ops-quorum`); mandatory **PKCE (`S256`)** confidential clients; single-use rotated `client_credentials` (`auth-pocketid.ts`); audit-trail & unfamiliar-browser anomaly tracking. |
+| **TinyAuth** | `v5.2.0` (`https://tinyauth.cianfhoghlaim.ie`, OIDC-Certified) | Traefik `forwardAuth` bouncer (`compose.tinyauth-guard.yaml`) for all non-OIDC UIs; explicit CIDR `TINYAUTH_SERVER_TRUSTEDPROXIES` (blocks `X-Forwarded-*` spoofing); per-app `OAUTH_GROUPS` / `OAUTH_WHITELIST`, `IP_ALLOW`/`IP_BYPASS`, `PATH_ALLOW`/`PATH_BLOCK`; `RESPONSE_HEADERS` identity injection + Locket-backed `RESPONSE_BASICAUTH` translation; optional emergency TOTP MFA. |
+| **BetterAuth** | `^1.7.30` (`web/hono-api/src/auth.ts` + `@cianfhoghlaim/auth`) | Customer/student/Web3 auth: `passkey()`, `twoFactor()` TOTP, fail-closed `siwe()` (`viem`), `organization()` RBAC, `multiSession()`, `apiKey()`, production `rateLimit` brute-force protection, `requireEmailVerification`, HttpOnly `crossSubDomainCookies`, `genericOAuth` federation to Pocket ID & Apple, and dual-OIDC JWKS trust in self-hosted Convex (`convex/auth.config.ts`). |
 
 ### 4.1 Three-Way Contract & `locket-shim:infisical-0.2.2` `tmpfs` Invariant
 

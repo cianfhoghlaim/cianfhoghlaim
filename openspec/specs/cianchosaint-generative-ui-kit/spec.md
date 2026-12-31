@@ -46,7 +46,7 @@ The system SHALL provide 5 NEW React components at `web/packages/ui-kit/componen
 
 ## Cross-references
 
-- [`../../web/packages/ui-kit/components/CopilotKitGenUIKit.tsx`](../../web/packages/ui-kit/components/CopilotKitGenUIKit.tsx) — the canonical GenUI kit
-- [`../../openspec/specs/cianchosaint-bipp-v2/spec.md`](../../openspec/specs/cianchosaint-bipp-v2/spec.md) — the BIPP v2 vertical
-- [`../../openspec/specs/cianchosaint-langfuse-prompt-management/spec.md`](../../openspec/specs/cianchosaint-langfuse-prompt-management/spec.md) — the Langfuse prompt management spec
-- [`../../openspec/specs/cianchosaint-ragas-eval-pipeline/spec.md`](../../openspec/specs/cianchosaint-ragas-eval-pipeline/spec.md) — the RAGAS eval pipeline spec
+- `../../web/packages/ui-kit/components/CopilotKitGenUIKit.tsx` — the canonical GenUI kit
+- `../../openspec/specs/cianchosaint-bipp-v2/spec.md` — the BIPP v2 vertical
+- `../../openspec/specs/cianchosaint-langfuse-prompt-management/spec.md` — the Langfuse prompt management spec
+- `../../openspec/specs/cianchosaint-ragas-eval-pipeline/spec.md` — the RAGAS eval pipeline spec

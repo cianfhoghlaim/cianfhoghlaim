@@ -172,34 +172,34 @@ Affected code/config (executed in this change):
 
 ## Cross-references
 
-- [`../../specs/cianfhoghlaim-educational-mmo/spec.md`](../../specs/cianfhoghlaim-educational-mmo/spec.md)
+- `../../specs/cianfhoghlaim-educational-mmo/spec.md`
   — the canonical spec that the new tuatha implements
-- [`../../specs/tuatha-platform/spec.md`](../../specs/tuatha-platform/spec.md)
+- `../../specs/tuatha-platform/spec.md`
   — the deprecated spec (DEPRECATED in this change)
 - [`./specs/tuatha-british-isles-mmo/spec.md`](./specs/tuatha-british-isles-mmo/spec.md)
   — the new canonical spec for the new tuatha
-- [`../../../tuatha/CONSOLIDATION_PLAN.md`](../../../tuatha/CONSOLIDATION_PLAN.md)
+- `../../../tuatha/CONSOLIDATION_PLAN.md`
   — the high-level plan
-- [`../../../tuatha/BUILD_PLAN.md`](../../../tuatha/BUILD_PLAN.md)
+- `../../../tuatha/BUILD_PLAN.md`
   — the per-step execution plan
-- [`../2026-08-23-tuatha-media-intel-gameplay-capture-research-v1/`](./2026-08-23-tuatha-media-intel-gameplay-capture-research-v1/)
+- `../2026-08-23-tuatha-media-intel-gameplay-capture-research-v1/`
   — the sibling tangent (the new tuatha carries over the media_intel work)
-- [`../2026-08-21-biep-hackathon-agentic-educational-system-v1/`](./2026-08-21-biep-hackathon-agentic-educational-system-v1/)
+- `../2026-08-21-biep-hackathon-agentic-educational-system-v1/`
   — the sibling tangent (the new tuatha carries over the 4 hackathon features)
-- [`../2026-09-01-celtic-mythology-content-system-v1/`](./2026-09-01-celtic-mythology-content-system-v1/)
+- `../2026-09-01-celtic-mythology-content-system-v1/`
   — the parent change (must archive first)
-- [`../2026-09-08-ogham-celtic-stones-pipeline-v1/`](./2026-09-08-ogham-celtic-stones-pipeline-v1/)
+- `../2026-09-08-ogham-celtic-stones-pipeline-v1/`
   — the parent change (must archive first)
-- [`../2026-09-22-geospatial-british-isles-twin-v1/`](./2026-09-22-geospatial-british-isles-twin-v1/)
+- `../2026-09-22-geospatial-british-isles-twin-v1/`
   — the parent change (must archive first)
-- [`../2026-09-29-familiar-dynamic-nft-system-v1/`](./2026-09-29-familiar-dynamic-nft-system-v1/)
+- `../2026-09-29-familiar-dynamic-nft-system-v1/`
   — the parent change (must archive first)
-- [`../2026-10-06-spacetimedb-babylonjs-adr-clean-break-v1/`](./2026-10-06-spacetimedb-babylonjs-adr-clean-break-v1/)
+- `../2026-10-06-spacetimedb-babylonjs-adr-clean-break-v1/`
   — the parent change (must archive first)
-- [`../2026-08-15-centralized-model-schema-registry-and-deployment-control-panel-v1/`](../2026-08-15-centralized-model-schema-registry-and-deployment-control-panel-v1/)
+- `../2026-08-15-centralized-model-schema-registry-and-deployment-control-panel-v1/`
   — the soft-blocker (every model + schema must route through it)
-- [`../../AGENTS.md`](../../AGENTS.md) — the platform root
-- [`../../../AGENTS.md`](../../../AGENTS.md) — the monorepo root
+- `../../AGENTS.md` — the platform root
+- `../../../AGENTS.md` — the monorepo root
 
 ## The 6 quality gates
 

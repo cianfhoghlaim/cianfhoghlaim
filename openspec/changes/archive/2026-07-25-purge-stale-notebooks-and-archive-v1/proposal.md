@@ -92,7 +92,7 @@ Affected repos: cianfhoghlaim (single-repo change)
 
 ## Cross-references
 
-- [`oideachais-marimo-dashboards`](../../specs/oideachais-marimo-dashboards/spec.md) —
+- oideachais-marimo-dashboards (`../../specs/oideachais-marimo-dashboards/spec.md`) —
   the parent marimo dashboard spec that gets 2 new `## REMOVED Requirements`
 - `openspec/changes/2026-07-25-flatten-notebooks-v1/` — the prerequisite
   (the 23 stale files must be flat-renamed before they can be deleted)

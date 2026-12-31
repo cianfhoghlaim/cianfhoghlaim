@@ -393,7 +393,7 @@ op whoami
 
 - [ARCHITECTURE.md](./ARCHITECTURE.md) - Infrastructure architecture overview
 - [DECISION_MATRICES.md](./DECISION_MATRICES.md) - Technology decision guidance
-- [/infrastructure/dagger/](./dagger/) - Dagger pipeline details
+- `/infrastructure/dagger/` - Dagger pipeline details
 - [/infrastructure/komodo/](./komodo/) - Komodo deployment details
 - [/infrastructure/pangolin/](./pangolin/) - Pangolin networking details
-- [/infrastructure/1password/](./1password/) - Secrets management details
+- `/infrastructure/1password/` - Secrets management details

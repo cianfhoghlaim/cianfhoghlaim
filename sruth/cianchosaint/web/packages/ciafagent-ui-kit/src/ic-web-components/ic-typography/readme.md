@@ -29,7 +29,7 @@
  - [ic-alert](../ic-alert)
  - [ic-badge](../ic-badge)
  - [ic-button](../ic-button)
- - [ic-calendar](../../../../canary-web-components/src/components/ic-calendar)
+ - `ic-calendar`
  - [ic-card-horizontal](../ic-card-horizontal)
  - [ic-card-vertical](../ic-card-vertical)
  - [ic-checkbox](../ic-checkbox)
@@ -37,11 +37,11 @@
  - [ic-classification-banner](../ic-classification-banner)
  - [ic-data-list](../ic-data-list)
  - [ic-data-row](../ic-data-row)
- - [ic-data-table](../../../../canary-web-components/src/components/ic-data-table)
- - [ic-data-table-title-bar](../../../../canary-web-components/src/components/ic-data-table-title-bar)
+ - `ic-data-table`
+ - `ic-data-table-title-bar`
  - [ic-dialog](../ic-dialog)
  - [ic-divider](../ic-divider)
- - [ic-drawer](../../../../canary-web-components/src/components/ic-drawer)
+ - `ic-drawer`
  - [ic-empty-state](../ic-empty-state)
  - [ic-footer](../ic-footer)
  - [ic-footer-link-group](../ic-footer-link-group)
@@ -65,14 +65,14 @@
  - [ic-status-tag](../ic-status-tag)
  - [ic-step](../ic-step)
  - [ic-tab](../ic-tab)
- - [ic-table-of-contents](../../../../canary-web-components/src/components/ic-table-of-contents)
+ - `ic-table-of-contents`
  - [ic-text-field](../ic-text-field)
- - [ic-time-selector](../../../../canary-web-components/src/components/ic-time-selector)
+ - `ic-time-selector`
  - [ic-toast](../ic-toast)
  - [ic-tooltip](../ic-tooltip)
  - [ic-top-navigation](../ic-top-navigation)
- - [ic-tree-item](../../../../canary-web-components/src/components/ic-tree-item)
- - [ic-tree-view](../../../../canary-web-components/src/components/ic-tree-view)
+ - `ic-tree-item`
+ - `ic-tree-view`
 
 
 ### Graph

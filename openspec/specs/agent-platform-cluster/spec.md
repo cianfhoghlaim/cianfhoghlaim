@@ -1175,8 +1175,8 @@ redirects pointing to the canonical `dignified-python` skill.
 - [`agent-memory-systems`](../agent-memory-systems/spec.md) — the 5 memory backends (Cognee + Graphiti + LanceDB + FalkorDB + Memgraph)
 - [`agent-observability`](../agent-observability/spec.md) — the observability stack (Langfuse + MLflow + RAGAS + Logfire)
 - [`agent-registry`](../agent-registry/spec.md) — the 12-agent + 9-MCP registry
-- [`agent-fleet-orchestration`](../../.agents/skills/agent-fleet-orchestration/SKILL.md) — the orchestration skill
+- agent-fleet-orchestration (`../../.agents/skills/agent-fleet-orchestration/SKILL.md`) — the orchestration skill
 - [`infrastructure-stacks`](../infrastructure-stacks/spec.md) — the 88 stacks at `bonneagar/stacks/`
-- [`motherduck-architecture`](../../.agents/skills/motherduck/motherduck-architecture/SKILL.md) — the MotherDuck storage pattern (BYOB + DuckLake)
+- motherduck-architecture (`../../.agents/skills/motherduck/motherduck-architecture/SKILL.md`) — the MotherDuck storage pattern (BYOB + DuckLake)
 
 ## Migrated from: *(none)*

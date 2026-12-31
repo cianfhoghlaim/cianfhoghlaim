@@ -1,9 +1,9 @@
 # Spec Delta: cianchosaint-reform-uk-pilot-workflow
 
 This delta is applied by the openspec change
-[`cianchosaint-reform-uk-pilot-workflow-v1`](../proposal.md). It describes the
+cianchosaint-reform-uk-pilot-workflow-v1 (`../proposal.md`). It describes the
 ADDED Requirements to the canonical
-[`openspec/specs/cianchosaint-reform-uk-pilot-workflow/spec.md`](../../../../specs/cianchosaint-reform-uk-pilot-workflow/spec.md)
+`openspec/specs/cianchosaint-reform-uk-pilot-workflow/spec.md`
 that this change adds.
 
 ## ADDED Requirements

@@ -66,7 +66,7 @@ endpoints.
 ### Requirement: EU pilot + Ukraine per-subject depth upgrade
 
 The cianfhoghlaim-pipeline capability MUST cross-reference the
-[`2026-07-15-eu-pilot-upgrade-v1`](../../../openspec/changes/2026-07-15-eu-pilot-upgrade-v1/)
+[`2026-07-15-eu-pilot-upgrade-v1`](../../changes/archive/2026-07-29-2026-07-15-eu-pilot-upgrade-v1)
 change (the upgrade of the 6 EU pilot countries + Ukraine to
 BIEP per-subject depth + the fill-in of physics + biology for the
 3 BI nations).
@@ -81,7 +81,7 @@ BIEP per-subject depth + the fill-in of physics + biology for the
 
 The cianfhoghlaim-pipeline capability MUST cross-reference the new
 Americas pipeline
-([`americas-california-pipeline`](../../../specs/americas-california-pipeline/spec.md))
+(americas-california-pipeline (`../../../specs/americas-california-pipeline/spec.md`))
 in the `## Cross-references` section.
 
 #### Scenario: A new file in the Americas expansion obeys the contract
@@ -94,7 +94,7 @@ in the `## Cross-references` section.
 
 The oideachais-pipeline capability MUST cross-reference the new
 Commonwealth pipeline
-([`commonwealth-pipeline`](../../../specs/commonwealth-pipeline/spec.md))
+(commonwealth-pipeline (`../../../specs/commonwealth-pipeline/spec.md`))
 in the `## Cross-references` section.
 
 #### Scenario: A new file in the Commonwealth expansion obeys the contract
@@ -107,7 +107,7 @@ in the `## Cross-references` section.
 
 The cianfhoghlaim-pipeline capability MUST cross-reference the new EU
 nations + Ukraine pipeline
-([`european-nations-ukraine-pipeline`](../../../specs/european-nations-ukraine-pipeline/spec.md))
+(european-nations-ukraine-pipeline (`../../../specs/european-nations-ukraine-pipeline/spec.md`))
 in the `## Cross-references` section.
 
 #### Scenario: A new file in the EU nations expansion obeys the contract
@@ -120,9 +120,9 @@ in the `## Cross-references` section.
 
 The cianfhoghlaim-pipeline capability MUST cross-reference the new EU
 institutional pipeline
-([`european-union-official-language-pipeline`](../../../specs/european-union-official-language-pipeline/spec.md))
+(european-union-official-language-pipeline (`../../../specs/european-union-official-language-pipeline/spec.md`))
 and the EU nations + Ukraine pipeline
-([`european-nations-ukraine-pipeline`](../../../specs/european-nations-ukraine-pipeline/spec.md))
+(european-nations-ukraine-pipeline (`../../../specs/european-nations-ukraine-pipeline/spec.md`))
 in the `## Cross-references` section.
 
 #### Scenario: A new file in the EU expansion obeys the contract
@@ -136,7 +136,7 @@ in the `## Cross-references` section.
 
 The oideachais-pipeline capability MUST cross-reference the new
 Nigeria pipeline
-([`commonwealth-pipeline`](../../../specs/commonwealth-pipeline/spec.md))
+(commonwealth-pipeline (`../../../specs/commonwealth-pipeline/spec.md`))
 in the `## Cross-references` section.
 
 #### Scenario: A new file in the Nigeria expansion obeys the contract
@@ -149,7 +149,7 @@ in the `## Cross-references` section.
 
 The cianfhoghlaim-pipeline capability MUST cross-reference the new
 Canada-provinces change
-([`commonwealth-pipeline`](../../../specs/commonwealth-pipeline/spec.md))
+(commonwealth-pipeline (`../../../specs/commonwealth-pipeline/spec.md`))
 in the `## Cross-references` section.
 
 #### Scenario: A new file in the Canada expansion obeys the contract
@@ -162,7 +162,7 @@ in the `## Cross-references` section.
 
 The cianfhoghlaim-pipeline capability MUST cross-reference the new
 British Isles parity change
-([`british-isles-education-pipeline`](../../../specs/british-isles-education-pipeline/spec.md))
+(british-isles-education-pipeline (`../../../specs/british-isles-education-pipeline/spec.md`))
 in the `## Cross-references` section.
 
 #### Scenario: A new file in the BI parity expansion obeys the contract
@@ -175,7 +175,7 @@ in the `## Cross-references` section.
 
 The cianfhoghlaim-pipeline capability MUST cross-reference the EU
 full-depth expansion
-([`european-nations-ukraine-pipeline`](../../../specs/european-nations-ukraine-pipeline/spec.md))
+(european-nations-ukraine-pipeline (`../../../specs/european-nations-ukraine-pipeline/spec.md`))
 in the `## Cross-references` section.
 
 #### Scenario: A new file in the EU expansion obeys the contract

@@ -1,7 +1,7 @@
 # The NCCE Learning Graph Showcase
 
 > The canonical guide for the
-> [2026-08-31-uk-ncce-learning-graph-showcase-v1](../openspec/changes/2026-08-31-uk-ncce-learning-graph-showcase-v1/proposal.md)
+> [2026-08-31-uk-ncce-learning-graph-showcase-v1](../../../openspec/changes/archive/2026-08-31-2026-08-31-uk-ncce-learning-graph-showcase-v1/proposal.md)
 > change — the **headline change of the 2026-08-31 batch**.
 
 ## What this is
@@ -149,9 +149,9 @@ The headline surface — `gemini_hackathon_gradio.an_learning_graph`:
 | Tab | What it does |
 |---|---|
 | **Render** | Pick (jurisdiction, subject, year_level) → render the canonical LearningGraph as a Plotly SVG heatmap with prerequisite edges overlaid |
-| **Equivalencies** | STUB (shipped by [Change B](../openspec/changes/2026-08-31-learning-graph-equivalency-graph-v1/proposal.md)) — cell-level cross-jurisdiction equivalencies |
+| **Equivalencies** | STUB (shipped by [Change B](../../../openspec/changes/archive/2026-12-06-consolidated-into-sruth-epics/gemini_hackathon__2026-08-31-learning-graph-equivalency-graph-v1/proposal.md)) — cell-level cross-jurisdiction equivalencies |
 | **Generate from PDF** | Upload a syllabus PDF → run the per-subject Pydantic v2 + HF Transformers extractor → preview the generated row × column grid |
-| **Pedagogy overlay** | STUB (shipped by [Change C](../openspec/changes/2026-08-31-pedagogy-overlay-renderer-v1/proposal.md)) — the 12 NCCE pedagogy principles overlay |
+| **Pedagogy overlay** | STUB (shipped by [Change C](../../../openspec/changes/archive/2026-12-06-consolidated-into-sruth-epics/gemini_hackathon__2026-08-31-pedagogy-overlay-renderer-v1/proposal.md)) — the 12 NCCE pedagogy principles overlay |
 
 The theme integrates with the canonical British Isles 5-stage palette
 (`Aistear / Bunscoil / MeanScoil / ScoilSinsearach / Ollscoil`) from

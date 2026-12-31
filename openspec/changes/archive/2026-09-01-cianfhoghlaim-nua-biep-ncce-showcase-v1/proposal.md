@@ -5,7 +5,7 @@
 > **Status:** AUTHORED + IMPLEMENTED.
 >
 > **Phase 4 of 10** in the
-> [`openspec/plans/2026-09-01-cianfhoghlaim-nua-v6-era-v1.md`](../../plans/2026-09-01-cianfhoghlaim-nua-v6-era-v1.md)
+> `openspec/plans/2026-09-01-cianfhoghlaim-nua-v6-era-v1.md`
 > 10-phase integration of `gemini_hackathon/` learnings back into
 > `cianfhoghlaim/`. The phase-by-phase authoring strategy (per
 > operator direction 2026-09-01) means Phases 0-3 are already
@@ -118,7 +118,7 @@ implementation stays in the sister repo).
 
 `Extends:`
 
-- [`openspec/specs/oicelais-pipeline/spec.md`](../../specs/oicelais-pipeline/spec.md)
+- `openspec/specs/oicelais-pipeline/spec.md`
   — the British Isles Education Pipeline spec — adds 3
   Requirements to the canonical pipeline.
 

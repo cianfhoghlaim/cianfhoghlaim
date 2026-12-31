@@ -1,7 +1,7 @@
 # Spec Delta: pedagogy-overlay (Phase 1 — dynamic extraction + cached overlay)
 
 This delta is applied by the OpenSpec change
-[`2026-08-31-pedagogy-overlay-renderer-v1`](../proposal.md). It describes the
+2026-08-31-pedagogy-overlay-renderer-v1 (`../proposal.md`). It describes the
 **ADDED** Requirements to the canonical `pedagogy-overlay` capability
 that this change introduces.
 

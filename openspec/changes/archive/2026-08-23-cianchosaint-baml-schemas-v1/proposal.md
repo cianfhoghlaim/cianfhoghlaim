@@ -92,11 +92,11 @@ every extraction.
 
 ## Cross-references
 
-- [`baml_src/clients.baml`](../../../baml_src/clients.baml) — the
+- `baml_src/clients.baml` — the
   4-tier client chain (wholesale-copied from Cianfhoghlaim)
-- [`openspec/specs/cianchosaint-bootstrap-v2/spec.md`](../../specs/cianchosaint-bootstrap-v2/spec.md) —
+- `openspec/specs/cianchosaint-bootstrap-v2/spec.md` —
   the wholesale-copy umbrella spec
-- [`openspec/specs/cianchosaint-pipeline/spec.md`](../../specs/cianchosaint-pipeline/spec.md) —
+- `openspec/specs/cianchosaint-pipeline/spec.md` —
   the data pipeline umbrella
-- [`LICENSE.md`](../../../LICENSE.md) — the BUSL-1.1 v2 licence
+- `LICENSE.md` — the BUSL-1.1 v2 licence
   posture

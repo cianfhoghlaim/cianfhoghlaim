@@ -84,7 +84,7 @@ This change ships **Stage 2c** of the canonical package-version-drift saga — t
 ## Cross-references
 
 - [`openspec/changes/2026-09-26-package-version-drift-audit-v1/proposal.md`](../2026-09-26-package-version-drift-audit-v1/proposal.md) — the saga foundation
-- [`bonnegar/stacks/PACKAGE-VERSIONS.md`](../../../../bonnegar/stacks/PACKAGE-VERSIONS.md) — the canonical version table
+- `bonnegar/stacks/PACKAGE-VERSIONS.md` — the canonical version table
 - [Garage v2.4.1 release](https://git.deuxfleurs.fr/Deuxfleurs/garage/releases/tag/v2.4.1)
 - [Crawl4AI v0.9.4 release](https://github.com/unclecode/crawl4AI/releases/tag/v0.9.4)
 - [Infisical releases](https://github.com/Infisical/infisical/releases) — weekly cadence

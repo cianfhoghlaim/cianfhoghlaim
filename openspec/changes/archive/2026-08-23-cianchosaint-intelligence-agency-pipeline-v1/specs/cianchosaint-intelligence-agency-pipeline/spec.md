@@ -1,9 +1,9 @@
 # Spec Delta: cianchosaint-intelligence-agency-pipeline
 
 This delta is applied by the openspec change
-[`cianchosaint-intelligence-agency-pipeline-v1`](../proposal.md). It describes the
+cianchosaint-intelligence-agency-pipeline-v1 (`../proposal.md`). It describes the
 ADDED Requirements to the canonical
-[`openspec/specs/cianchosaint-intelligence-agency-pipeline/spec.md`](../../../../specs/cianchosaint-intelligence-agency-pipeline/spec.md)
+`openspec/specs/cianchosaint-intelligence-agency-pipeline/spec.md`
 that this change adds.
 
 ## ADDED Requirements

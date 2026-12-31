@@ -1,0 +1,70 @@
+# =============================================================================
+# Bonneagar iOS / iPadOS Backup & IPSW Appliance (`ios-backup`)
+# =============================================================================
+# Self-hosted zero-egress container bundling open-source Apple MobileSync & IPSW
+# tooling (`libimobiledevice` / `idevicebackup2`, `pymobiledevice3`, `plistutil`,
+# `iphone-backup-decrypt`, `sqlite3`, `rclone`) plus a read-only local manifest
+# inspection service on `127.0.0.1:8096` (`https://ios-backup.cianfhoghlaim.ie`).
+# =============================================================================
+
+name: ios-backup
+
+services:
+  ios-backup:
+    image: ${IOS_BACKUP_IMAGE:-ghcr.io/cianfhoghlaim/ios-backup-extractor:0.1.0}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ios-backup
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "127.0.0.1:${IOS_BACKUP_PORT:-8096}:8096"
+    environment:
+      IOS_BACKUP_ROOT: /backups
+      IOS_BACKUP_WRITE_ROOT: /backups-rw
+      USBMUXD_SOCKET_ADDRESS: ${USBMUXD_SOCKET_ADDRESS:-host.docker.internal:27015}
+      IOS_BACKUP_ZERO_EGRESS: "true"
+    volumes:
+      - ${IOS_BACKUP_VOLUME_ROOT:-/Volumes/newvolume}:/backups:ro
+      - ${STEDDING_DIR:-../../../stedding}/lakehouse:/lakehouse
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8096/healthz || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - cianfhoghlaim
+
+  # Opt-in write profile (`docker compose --profile create run --rm ios-backup-creator ...`)
+  # so normal catalog/extraction operation keeps `/Volumes/newvolume` strictly read-only (:ro).
+  ios-backup-creator:
+    image: ${IOS_BACKUP_IMAGE:-ghcr.io/cianfhoghlaim/ios-backup-extractor:0.1.0}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ios-backup-creator
+    profiles:
+      - create
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      USBMUXD_SOCKET_ADDRESS: ${USBMUXD_SOCKET_ADDRESS:-host.docker.internal:27015}
+      IOS_BACKUP_ZERO_EGRESS: "true"
+    volumes:
+      - ${IOS_BACKUP_VOLUME_ROOT:-/Volumes/newvolume}:/backups-rw:rw
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    entrypoint: ["/usr/local/bin/entrypoint.sh"]
+    command: ["idevicebackup2", "--help"]
+    networks:
+      - cianfhoghlaim
+
+networks:
+  cianfhoghlaim:
+    external: true
+    name: cianfhoghlaim

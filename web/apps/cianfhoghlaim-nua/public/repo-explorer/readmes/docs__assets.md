@@ -1,27 +1,34 @@
-# Documentation Assets (`docs/assets/`)
+# Documentation & Visual Assets (`docs/assets/`)
 
-Non-prose binary documents, UI inspiration screenshots, and upstream package monitor YAML configs moved out of prose subdirectories during the Dec 2026 `docs/` consolidation.
+Canonical home for architecture SVGs, live UI/electoral screenshots, binary research PDFs, and upstream monitor configs referenced across the repository's `README.md` and `docs/` handbooks.
 
-Back to master index: [`../README.md`](../README.md).
+Back to master documentation index: [`../README.md`](../README.md).
 
-## PDF Documents
+## 1. Reproducible Architecture & Stack-Synergy Diagrams (`architecture/`)
 
-| File | Referenced By |
+Generated deterministically via `uv run python scripts/docs/generate_architecture_svgs.py`:
+
+| SVG Diagram | Primary Consumer READMEs |
 |:--|:--|
-| [`AI-Assisted-UI-UX-and-IaC-Integration.pdf`](AI-Assisted-UI-UX-and-IaC-Integration.pdf) | [`../DESIGN-AND-THESES.md`](../DESIGN-AND-THESES.md) |
+| [`architecture/monorepo-5-domain-4-axis-matrix.svg`](architecture/monorepo-5-domain-4-axis-matrix.svg) | Root [`../../README.md`](../../README.md), [`../README.md`](../README.md) |
+| [`architecture/cianfhoghlaim-biep-8nation-pipeline.svg`](architecture/cianfhoghlaim-biep-8nation-pipeline.svg) | Root [`../../README.md`](../../README.md), [`../../dlt_sources/README.md`](../../dlt_sources/README.md), [`../../web/README.md`](../../web/README.md) |
+| [`architecture/bonneagar-4layer-auth-and-locket-v04.svg`](architecture/bonneagar-4layer-auth-and-locket-v04.svg) | [`../../bonneagar/README.md`](../../bonneagar/README.md), [`../../bonneagar/stacks/README.md`](../../bonneagar/stacks/README.md) |
+| [`architecture/meaisinfhoghlaim-4path-vlm-ocr-ensemble.svg`](architecture/meaisinfhoghlaim-4path-vlm-ocr-ensemble.svg) | [`../../meaisinfhoghlaim/README.md`](../../meaisinfhoghlaim/README.md), [`../../schemas_src/README.md`](../../schemas_src/README.md) |
+| [`architecture/cianchosaint-ciandlithe-airgap-split.svg`](architecture/cianchosaint-ciandlithe-airgap-split.svg) | [`../../sruth/cianchosaint/README.md`](../../sruth/cianchosaint/README.md), [`../../sruth/ciandlithe/README.md`](../../sruth/ciandlithe/README.md) |
+| [`architecture/ncce-y8-python-pedagogy-grid.svg`](architecture/ncce-y8-python-pedagogy-grid.svg) | [`../../sruth/gemini_hackathon/README.md`](../../sruth/gemini_hackathon/README.md) |
 
-## UI Inspiration Screenshots (`ui-inspiration/`)
+## 2. Live Showcase & Electoral Studio Screenshots (`elections-2027/`)
 
-Referenced by [`../DESIGN-AND-THESES.md`](../DESIGN-AND-THESES.md):
+- [`elections-2027/liverpool-2027-map.png`](elections-2027/liverpool-2027-map.png) — Liverpool May 2027 official 64-ward / 85-seat OGL v3.0 boundary choropleth & cartogram
+- [`elections-2027/ni-2027-assembly.png`](elections-2027/ni-2027-assembly.png) — Northern Ireland May 2027 18-constituency / 90-MLA PR-STV Droop simulator & sitting MLA roster
+- [`elections-2027/12-party-evidence.png`](elections-2027/12-party-evidence.png) — 12-party 4-channel verbatim evidence matrix & Shannon entropy diversity comparator
 
-- **Product UI:** [`motherduck-homepage.png`](ui-inspiration/motherduck-homepage.png), [`posthog-homepage.png`](ui-inspiration/posthog-homepage.png), [`duolingo-homepage.png`](ui-inspiration/duolingo-homepage.png), [`khanacademy-homepage.png`](ui-inspiration/khanacademy-homepage.png)
-- **Game UI:** [`hades-fight-ui.png`](ui-inspiration/hades-fight-ui.png), [`hades-boons-ui.png`](ui-inspiration/hades-boons-ui.png), [`clair-obscur-hud.png`](ui-inspiration/clair-obscur-hud.png), [`clair-obscur-skill-tree.png`](ui-inspiration/clair-obscur-skill-tree.png), [`wow-ui-gallery.png`](ui-inspiration/wow-ui-gallery.png)
+## 3. Product & Formative MMO UI Reference Captures (`ui-inspiration/`)
 
-## Upstream Package Monitor Configs (`monitors/`)
+- **Analytical & Educational Web UI:** [`ui-inspiration/motherduck-homepage.png`](ui-inspiration/motherduck-homepage.png), [`ui-inspiration/posthog-homepage.png`](ui-inspiration/posthog-homepage.png), [`ui-inspiration/khanacademy-homepage.png`](ui-inspiration/khanacademy-homepage.png), [`ui-inspiration/duolingo-homepage.png`](ui-inspiration/duolingo-homepage.png)
+- **Formative MMO (`sruth/tuatha`) HUD & Skill Trees:** [`ui-inspiration/hades-boons-ui.png`](ui-inspiration/hades-boons-ui.png), [`ui-inspiration/hades-fight-ui.png`](ui-inspiration/hades-fight-ui.png), [`ui-inspiration/clair-obscur-hud.png`](ui-inspiration/clair-obscur-hud.png), [`ui-inspiration/clair-obscur-skill-tree.png`](ui-inspiration/clair-obscur-skill-tree.png), [`ui-inspiration/wow-ui-gallery.png`](ui-inspiration/wow-ui-gallery.png)
 
-Legacy/optional Firecrawl monitor definitions (self-hosted Crawl4AI `0.9.6` is primary; see [`../DATA-LAKEHOUSE-AND-PIPELINES.md`](../DATA-LAKEHOUSE-AND-PIPELINES.md)):
+## 4. PDF Papers & Upstream Monitors
 
-- [`monitors/cocoindex_docs.yml`](monitors/cocoindex_docs.yml)
-- [`monitors/dlthub_blog.yml`](monitors/dlthub_blog.yml)
-- [`monitors/lancedb_blog.yml`](monitors/lancedb_blog.yml)
-- [`monitors/motherduck_blog.yml`](monitors/motherduck_blog.yml)
+- [`AI-Assisted-UI-UX-and-IaC-Integration.pdf`](AI-Assisted-UI-UX-and-IaC-Integration.pdf) — referenced by [`../DESIGN-AND-THESES.md`](../DESIGN-AND-THESES.md)
+- [`monitors/cocoindex_docs.yml`](monitors/cocoindex_docs.yml), [`monitors/dlthub_blog.yml`](monitors/dlthub_blog.yml), [`monitors/lancedb_blog.yml`](monitors/lancedb_blog.yml), [`monitors/motherduck_blog.yml`](monitors/motherduck_blog.yml)

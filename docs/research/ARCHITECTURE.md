@@ -5,9 +5,9 @@
 This is the primary architecture reference for the data-unified platform. Consolidated from 19 source documents.
 
 **Related Documents:**
-- [SCHEMAS_AND_TYPES.md](./SCHEMAS_AND_TYPES.md) - Pydantic v2 Structured Output, Pydantic, Zod type system
-- [AI_MEMORY.md](./AI_MEMORY.md) - Agno, Cognee, CocoIndex agent integrations
-- [IMPLEMENTATION_GUIDE.md](./IMPLEMENTATION_GUIDE.md) - Step-by-step implementation patterns
+- [SCHEMAS_AND_TYPES.md](machine_learning/SCHEMAS_AND_TYPES.md) - Pydantic v2 Structured Output, Pydantic, Zod type system
+- [AI_MEMORY.md](machine_learning/AI_MEMORY.md) - Agno, Cognee, CocoIndex agent integrations
+- [IMPLEMENTATION_GUIDE.md](context/08-examples/IMPLEMENTATION_GUIDE.md) - Step-by-step implementation patterns
 
 ---
 

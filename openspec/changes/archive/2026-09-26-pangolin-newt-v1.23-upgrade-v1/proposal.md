@@ -112,6 +112,6 @@ This change ships **Stage 2a** of the canonical package-version-drift saga — b
 ## Cross-references
 
 - [`openspec/changes/2026-09-26-package-version-drift-audit-v1/proposal.md`](../2026-09-26-package-version-drift-audit-v1/proposal.md) — the saga foundation
-- [`bonneagar/stacks/PACKAGE-VERSIONS.md`](../../../../bonneagar/stacks/PACKAGE-VERSIONS.md) — the canonical version table
+- `bonneagar/stacks/PACKAGE-VERSIONS.md` — the canonical version table
 - [Pangolin 1.23 release notes](https://github.com/fosrl/pangolin/releases/tag/1.23.0) — the upstream release
 - [Pangolin 1.23 blog post](https://pangolin.net/news/1-23-release) — the v1.23 features detail

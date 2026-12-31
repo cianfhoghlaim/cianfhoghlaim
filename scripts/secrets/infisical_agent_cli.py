@@ -33,6 +33,9 @@ REPO_ROOT = _RESOLVED_SELF.parents[2] if len(_RESOLVED_SELF.parents) > 2 else Pa
 REF_RE = re.compile(
     r"infisical://(?P<env>[A-Za-z0-9_\-]+)/(?P<rest>[A-Za-z0-9_.\-/]+)"
 )
+MULTI_SCHEME_RE = re.compile(
+    r"(?P<scheme>infisical|openbao|vault|bws|bw|op)://(?P<target>[^\s}\"']+)"
+)
 
 
 def _load_dotenv_map(path: Path) -> dict[str, str]:
@@ -238,10 +241,84 @@ def _collect_repo_refs() -> list[tuple[Path, str, str, str]]:
     return refs
 
 
+def _collect_multi_provider_counts() -> dict[str, int]:
+    """Count all Locket URI schemes (`infisical`, `openbao`, `vault`, `bws`, `bw`, `op`) across repo templates."""
+    candidates = [REPO_ROOT / ".infisical.env", *sorted((REPO_ROOT / "bonneagar" / "stacks").glob("*/secrets.env"))]
+    counts: dict[str, int] = {k: 0 for k in ("infisical", "openbao", "vault", "bws", "op")}
+    for fpath in candidates:
+        if not fpath.is_file():
+            continue
+        for line in fpath.read_text(encoding="utf-8", errors="ignore").splitlines():
+            s = line.strip()
+            if not s or s.startswith("#"):
+                continue
+            for m in MULTI_SCHEME_RE.finditer(s):
+                sch = m.group("scheme").lower()
+                if sch == "bw":
+                    sch = "bws"
+                counts[sch] = counts.get(sch, 0) + 1
+    return counts
+
+
+def cmd_providers(_args: argparse.Namespace) -> int:
+    dotenv = _load_dotenv_map(REPO_ROOT / ".env")
+    host, cid, csec, pid, env_slug = _resolve_config()
+    bao_url = os.environ.get("OPENBAO_ADDR") or dotenv.get("OPENBAO_ADDR") or os.environ.get("VAULT_ADDR") or ""
+    bws_tok = bool(os.environ.get("BWS_ACCESS_TOKEN") or dotenv.get("BWS_ACCESS_TOKEN") or os.environ.get("BWS_ACCESS_TOKEN_FILE"))
+    op_conn = os.environ.get("OP_CONNECT_HOST") or dotenv.get("OP_CONNECT_HOST") or ""
+    op_sa = bool(os.environ.get("OP_SERVICE_ACCOUNT_TOKEN") or dotenv.get("OP_SERVICE_ACCOUNT_TOKEN") or os.environ.get("OP_SERVICE_ACCOUNT_TOKEN_FILE"))
+    counts = _collect_multi_provider_counts()
+    report = {
+        "locket_contract": "v0.4.0-multi-provider",
+        "template_uri_counts": counts,
+        "providers": [
+            {
+                "name": "infisical",
+                "role": "primary",
+                "schemes": ["infisical://"],
+                "configured": bool(cid and csec and pid),
+                "endpoint": host,
+                "environment": env_slug,
+            },
+            {
+                "name": "openbao",
+                "role": "secondary-kms-failover",
+                "schemes": ["openbao://", "vault://"],
+                "configured": bool(bao_url),
+                "endpoint": bao_url or "http://127.0.0.1:8200 (bonneagar/stacks/openbao)",
+            },
+            {
+                "name": "bitwarden-sm",
+                "role": "machine-secrets-federation",
+                "schemes": ["bws://", "bw://"],
+                "configured": bws_tok,
+            },
+            {
+                "name": "1password-connect",
+                "role": "selfhosted-connect-vault",
+                "schemes": ["op://"],
+                "configured": bool(op_conn),
+                "endpoint": op_conn,
+            },
+            {
+                "name": "1password-service-account",
+                "role": "headless-service-account",
+                "schemes": ["op://"],
+                "configured": op_sa,
+            },
+        ],
+    }
+    print(json.dumps(report, indent=2))
+    return 0
+
+
 def cmd_audit_refs(args: argparse.Namespace) -> int:
     refs = _collect_repo_refs()
+    scheme_counts = _collect_multi_provider_counts()
     unique_targets = sorted({(env_s, spath, key) for _, env_s, spath, key in refs})
-    print(f"Scanned {len(refs)} infisical:// reference(s) ({len(unique_targets)} unique keys).")
+    non_inf = {k: v for k, v in scheme_counts.items() if k != "infisical" and v > 0}
+    extra_msg = f" + multi-provider refs {non_inf}" if non_inf else ""
+    print(f"Scanned {len(refs)} infisical:// reference(s) ({len(unique_targets)} unique keys){extra_msg}.")
     if args.offline_only:
         by_env: dict[str, int] = {}
         for env_s, _, _ in unique_targets:
@@ -304,12 +381,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_mint.add_argument("--project-id", default="", help="Override Infisical project ID")
     p_mint.set_defaults(func=cmd_mint)
 
-    p_aud = sub.add_parser("audit-refs", help="Audit all repo infisical:// references against vault")
+    p_aud = sub.add_parser("audit-refs", help="Audit all repo Locket secret references against vault")
     p_aud.add_argument("--offline-only", action="store_true", help="Parse and count refs without API calls")
     p_aud.add_argument("--normalize-dev-env", action="store_true", default=True)
     p_aud.add_argument("--strict", action="store_true", help="Exit 1 if any referenced key is missing")
     p_aud.add_argument("--project-id", default="", help="Override Infisical project ID")
     p_aud.set_defaults(func=cmd_audit_refs)
+
+    p_prv = sub.add_parser("providers", help="Inspect zero-plaintext status of all 5 Locket providers")
+    p_prv.set_defaults(func=cmd_providers)
     return p
 
 

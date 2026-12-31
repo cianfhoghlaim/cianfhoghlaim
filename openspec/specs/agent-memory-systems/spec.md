@@ -17,7 +17,7 @@ Knowledge graph memory systems, temporal tracking, episodic memory, and
 persistent agent memory with multi-backend support (Cognee, Graphiti,
 LanceDB, FalkorDB, Memgraph). The full 419-line description that was here
 in the old `memory-systems` spec is in the skill
-[`.agents/skills/{cognee,graphiti,graphiti-core,lancedb,falkordb,memgraph}/SKILL.md`](../../.agents/skills/).
+`.agents/skills/{cognee,graphiti,graphiti-core,lancedb,falkordb,memgraph}/SKILL.md`.
 
 ## Requirements
 
@@ -489,14 +489,14 @@ they're only loaded lazily when the canonical backend is requested).
 
 ## Cross-references
 
-- [`.agents/skills/cognee/SKILL.md`](../../.agents/skills/cognee/SKILL.md)
-- [`.agents/skills/graphiti/SKILL.md`](../../.agents/skills/graphiti/SKILL.md)
-- [`.agents/skills/graphiti-core/SKILL.md`](../../.agents/skills/graphiti-core/SKILL.md)
-- [`.agents/skills/lancedb/SKILL.md`](../../.agents/skills/lancedb/SKILL.md)
-- [`.agents/skills/falkordb/SKILL.md`](../../.agents/skills/falkordb/SKILL.md)
-- [`.agents/skills/memgraph/SKILL.md`](../../.agents/skills/memgraph/SKILL.md)
-- [`cianfhoghlaim/memory/`](../../cianfhoghlaim/memory/) (application-layer wrapper)
-- [`cianfhoghlaim/agents/`](../../cianfhoghlaim/agents/) (model-layer agents)
+- `.agents/skills/cognee/SKILL.md`
+- `.agents/skills/graphiti/SKILL.md`
+- `.agents/skills/graphiti-core/SKILL.md`
+- `.agents/skills/lancedb/SKILL.md`
+- `.agents/skills/falkordb/SKILL.md`
+- `.agents/skills/memgraph/SKILL.md`
+- `cianfhoghlaim/memory/` (application-layer wrapper)
+- `cianfhoghlaim/agents/` (model-layer agents)
 
 ## Migrated from (2026-07-06)
 

@@ -158,13 +158,13 @@ to be aware of.
 
 ## Cross-references
 
-- [`themes/ncca_palette.json`](../../../themes/ncca_palette.json) —
+- `themes/ncca_palette.json` —
   the NCCA palette (Ireland, Senior Cycle)
-- [`themes/aqa_palette.json`](../../../themes/aqa_palette.json) —
+- `themes/aqa_palette.json` —
   the AQA palette (England, A-Level + GCSE)
-- [`themes/safeguarding/ie_dept_education_palette.json`](../../../themes/safeguarding/ie_dept_education_palette.json) —
+- `themes/safeguarding/ie_dept_education_palette.json` —
   the Department of Education (Ireland) safeguarding palette
-- [`gemini_hackathon/theming.py`](../../../gemini_hackathon/theming.py) —
+- `gemini_hackathon/theming.py` —
   the Python palette loader + the `Palette` dataclass + the
   `extract_source_palette_from_pdf()` stub
 - [`openspec/changes/2026-08-24-gemini-hackathon-public-v1/tasks.md`](tasks.md) —

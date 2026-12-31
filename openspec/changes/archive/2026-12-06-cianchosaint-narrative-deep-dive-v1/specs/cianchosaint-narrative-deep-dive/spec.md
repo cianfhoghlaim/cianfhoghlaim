@@ -73,9 +73,9 @@ The system SHALL preserve the OSINT allowlist gate on every narrative operation.
 
 ## Cross-references
 
-- [`../../../agents/cianchosaint/narrative/context.py`](../../../agents/cianchosaint/narrative/context.py) — the canonical NarrativeContext
-- [`../../../agents/cianchosaint/narrative/season.py`](../../../agents/cianchosaint/narrative/season.py) — the canonical season_search
-- [`../../../agents/cianchosaint/narrative/dossier.py`](../../../agents/cianchosaint/narrative/dossier.py) — the canonical season_known_issue
+- `../../../agents/cianchosaint/narrative/context.py` — the canonical NarrativeContext
+- `../../../agents/cianchosaint/narrative/season.py` — the canonical season_search
+- `../../../agents/cianchosaint/narrative/dossier.py` — the canonical season_known_issue
 - cianfhoghlaim `docs/google_examples/adk-examples/agent-valley-archive/` — upstream reference
 - cianfhoghlaim `agent-valley-archive/archive/topics.py::LANTERN_CONTEXT` — upstream narrative context
 - cianfhoghlaim `agent-valley-archive/archive/season.py` — upstream season implementation

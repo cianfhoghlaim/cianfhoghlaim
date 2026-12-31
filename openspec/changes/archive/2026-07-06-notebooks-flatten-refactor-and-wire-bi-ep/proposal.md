@@ -447,19 +447,19 @@ For every refactored notebook under `notebooks/{01..10}_*/`:
 
 ## Cross-references
 
-- [`openspec/changes/2026-07-04-dev-env-setup-latest-packages-and-wire-25-notebooks/`](2026-07-04-dev-env-setup-latest-packages-and-wire-25-notebooks/)
+- `openspec/changes/2026-07-04-dev-env-setup-latest-packages-and-wire-25-notebooks/`
   (the 25-notebook wire-up this change inherits from)
-- [`openspec/changes/2026-07-06-british-isles-education-pipeline-v1/`](2026-07-06-british-isles-education-pipeline-v1/)
+- `openspec/changes/2026-07-06-british-isles-education-pipeline-v1/`
   (the BIEP v1 whose 6 LC subject notebooks this change reshapes)
-- [`openspec/specs/oideachais-marimo-dashboards/spec.md`](../specs/oideachais-marimo-dashboards/spec.md)
+- `openspec/specs/oideachais-marimo-dashboards/spec.md`
   (the capability spec this change updates — see `specs/` delta below)
-- [`.agents/skills/marimo/SKILL.md`](../../.agents/skills/marimo/SKILL.md)
+- `.agents/skills/marimo/SKILL.md`
   (the canonical marimo skill)
-- [`.agents/skills/motherduck/SKILL.md`](../../.agents/skills/motherduck/SKILL.md)
+- `.agents/skills/motherduck/SKILL.md`
   (the MotherDuck `md:oideachais` connection contract)
-- [`.agents/skills/dlt/SKILL.md`](../../.agents/skills/dlt/SKILL.md)
+- `.agents/skills/dlt/SKILL.md`
   (the dlt filesystem → DuckLake sink contract for the BIEP DLT sources)
-- [`.agents/skills/baml/SKILL.md`](../../.agents/skills/baml/SKILL.md)
+- `.agents/skills/baml/SKILL.md`
   (the canonical 5 BAML extraction functions for the 6 LC subjects)
-- [`.agents/skills/cocoindex/SKILL.md`](../../.agents/skills/cocoindex/SKILL.md)
+- `.agents/skills/cocoindex/SKILL.md`
   (the v1 App canonical pattern + the `_lifespan.py` shared home)

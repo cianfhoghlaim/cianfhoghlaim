@@ -99,8 +99,8 @@ The Unsloth Studio resource SHALL satisfy:
 
 ## Cross-references
 
-- [`../../LICENSE.md`](../../LICENSE.md) — the load-bearing legal document (BUSL-1.1 v2)
+- `../../LICENSE.md` — the load-bearing legal document (BUSL-1.1 v2)
 - [`../../AGENTS.md`](../../AGENTS.md) — the canonical agent routing
 - [`./AGENTS.md`](./AGENTS.md) — the per-spec agent routing
 - [`../cianchosaint-pangolin-ingress/spec.md`](../cianchosaint-pangolin-ingress/spec.md) — the upstream 8-web-app + Hono API gateway ingress pattern
-- [`../../bonneagar/stacks/unsloth-serve/`](../../bonneagar/stacks/unsloth-serve/) — the wholesale-copied Unsloth Studio container stack
+- `../../bonneagar/stacks/unsloth-serve/` — the wholesale-copied Unsloth Studio container stack

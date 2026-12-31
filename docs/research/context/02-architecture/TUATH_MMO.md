@@ -650,9 +650,9 @@ SpacetimeDB provides real-time synchronization without a separate game server:
 
 ## Related Documentation
 
-- [API Reference](./API.md) - Complete endpoint documentation
-- [Agent System](./AGENTS.md) - Multi-agent architecture details
-- [Game Client](./GAME_CLIENT.md) - Babylon.js implementation
-- [Frontend](./FRONTEND.md) - TanStack Start application
-- [Data Pipelines](./PIPELINES.md) - ETL and embedding flows
-- [Deployment](./DEPLOYMENT.md) - Production setup guide
+- API Reference (`./API.md`) - Complete endpoint documentation
+- Agent System (`./AGENTS.md`) - Multi-agent architecture details
+- Game Client (`./GAME_CLIENT.md`) - Babylon.js implementation
+- Frontend (`./FRONTEND.md`) - TanStack Start application
+- Data Pipelines (`./PIPELINES.md`) - ETL and embedding flows
+- Deployment (`./DEPLOYMENT.md`) - Production setup guide

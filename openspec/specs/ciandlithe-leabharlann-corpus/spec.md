@@ -86,7 +86,7 @@ asserts every leabharlann PDF yields non-empty text.
 
 ## Cross-references
 
-- [`../../cocoindex_flows/ciandlithe/corpus/`](../../cocoindex_flows/ciandlithe/corpus/) — the corpus flows
-- [`../../schemas_src/ciandlithe/corpus/`](../../schemas_src/ciandlithe/corpus/) — the Pydantic v2 Structured Output extraction declarations
-- [`../../dlt_sources/ciandlithe/cross/case_study_loader.py`](../../dlt_sources/ciandlithe/cross/case_study_loader.py) — the existing loader (extended)
-- [`../../LICENSE.md`](../../LICENSE.md) — §5.1 (OSINT ceiling) + §5.2 (PoI clause)
+- `../../cocoindex_flows/ciandlithe/corpus/` — the corpus flows
+- `../../schemas_src/ciandlithe/corpus/` — the Pydantic v2 Structured Output extraction declarations
+- `../../dlt_sources/ciandlithe/cross/case_study_loader.py` — the existing loader (extended)
+- `../../LICENSE.md` — §5.1 (OSINT ceiling) + §5.2 (PoI clause)

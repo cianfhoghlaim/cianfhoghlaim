@@ -33,7 +33,7 @@
 
 ### Used by
 
- - [ic-data-table](../../../../canary-web-components/src/components/ic-data-table)
+ - `ic-data-table`
 
 
 ### Depends on

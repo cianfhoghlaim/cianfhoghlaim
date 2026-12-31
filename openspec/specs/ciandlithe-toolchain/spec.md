@@ -93,7 +93,7 @@ the `[tools]` section of `mise.toml`.
 
 ## Cross-references
 
-- [`../../dlt_sources/ciandlithe/common/osint_allowlist.yaml`](../../dlt_sources/ciandlithe/common/osint_allowlist.yaml)
-- [`../../LICENSE.md`](../../LICENSE.md) — §5.1 (OSINT ceiling) + §5.2 (PoI clause)
+- `../../dlt_sources/ciandlithe/common/osint_allowlist.yaml`
+- `../../LICENSE.md` — §5.1 (OSINT ceiling) + §5.2 (PoI clause)
 - [`../../AGENTS.md`](../../AGENTS.md) — the routing table
-- [`../../pyproject.toml`](../../pyproject.toml) — the dep declarations
+- `../../pyproject.toml` — the dep declarations

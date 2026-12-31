@@ -78,9 +78,9 @@ The system SHALL preserve the OSINT allowlist gate on every budget operation.
 
 ## Cross-references
 
-- [`../../../agents/cianchosaint/budget/scope.py`](../../../agents/cianchosaint/budget/scope.py) — the canonical scope
-- [`../../../agents/cianchosaint/budget/budget.py`](../../../agents/cianchosaint/budget/budget.py) — the canonical Budget
-- [`../../../agents/cianchosaint/budget/handlers.py`](../../../agents/cianchosaint/budget/handlers.py) — the canonical handlers
+- `../../../agents/cianchosaint/budget/scope.py` — the canonical scope
+- `../../../agents/cianchosaint/budget/budget.py` — the canonical Budget
+- `../../../agents/cianchosaint/budget/handlers.py` — the canonical handlers
 - cianfhoghlaim `docs/google_examples/adk-examples/monstertix/agent/concert/budget.py` — upstream reference
 - cianfhoghlaim `docs/google_examples/adk-examples/monstertix/agent/concert/budget.py::_UNATTENDED_BY_DEFAULT` — upstream env var
 - cianfhoghlaim `cianchosaint-memory-bank-v1/state.py` — sibling scope prefixes

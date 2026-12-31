@@ -218,55 +218,55 @@ Affected code/config (planned, executed in this change):
 
 ## Cross-references
 
-- [`../../specs/media-intel-corpus/spec.md`](../../specs/media-intel-corpus/spec.md)
+- `../../specs/media-intel-corpus/spec.md`
   — the canonical 7-axis MediaDescriptor schema
-- [`../../specs/media-intel-acquisition-plan/spec.md`](../../specs/media-intel-acquisition-plan/spec.md)
+- `../../specs/media-intel-acquisition-plan/spec.md`
   — the 5-class source acquisition plan (with the post-refactor
   36 official records)
-- [`../../specs/celtic-history-research/spec.md`](../../specs/celtic-history-research/spec.md)
+- `../../specs/celtic-history-research/spec.md`
   — the 9 Celtic-history stub sources (gated for the downstream
   theming change)
-- [`../../specs/retro-game-design-catalogue/spec.md`](../../specs/retro-game-design-catalogue/spec.md)
+- `../../specs/retro-game-design-catalogue/spec.md`
   — the existing libretro + BAML `ExtractGameDesignPattern`
   surface (extended; the 4 NEW stacks land as part of the
   6-file GOLD_STANDARD pattern)
-- [`../../specs/celtic-asset-generation/spec.md`](../../specs/celtic-asset-generation/spec.md)
+- `../../specs/celtic-asset-generation/spec.md`
   — the 4-pipeline Celtic asset generation (extended with the
   `media_descriptors` input flowing from `media-intel-corpus`)
-- [`../../specs/multimodal-code-and-media-intel/spec.md`](../../specs/multimodal-code-and-media-intel/spec.md)
+- `../../specs/multimodal-code-and-media-intel/spec.md`
   — the 5 CocoIndex v1 Apps + `MediaLocalEmbedding` (extended
   to accept typed descriptors as the primary input)
-- [`../../specs/firecrawl-corpus-and-portals/spec.md`](../../specs/firecrawl-corpus-and-portals/spec.md)
+- `../../specs/firecrawl-corpus-and-portals/spec.md`
   — the 6 Firecrawl invariants (extended with the 3-plan
   ladder + the per-source `firecrawl_plan` declaration)
-- [`../../specs/infrastructure-stacks/spec.md`](../../specs/infrastructure-stacks/spec.md)
+- `../../specs/infrastructure-stacks/spec.md`
   — the 6-file GOLD_STANDARD pattern (extended with the 4
   NEW stacks)
-- [`../../specs/centralized-model-registry/spec.md`](../../specs/centralized-model-registry/spec.md)
+- `../../specs/centralized-model-registry/spec.md`
   — the 24-entry VISION_MODELS + the 7-family MODEL_REGISTRY
-- [`../../specs/centralized-schema-registry/spec.md`](../../specs/centralized-schema-registry/spec.md)
+- `../../specs/centralized-schema-registry/spec.md`
   — the BAML-as-source-of-truth contract
-- [`../../specs/dagster-5-layer-component-architecture/spec.md`](../../specs/dagster-5-layer-component-architecture/spec.md)
+- `../../specs/dagster-5-layer-component-architecture/spec.md`
   — the L1 Ingestion / L2 Materials / L3 Model Lifecycle / L4
   Asset Generation / L5 Agent Operations pattern
-- [`../../specs/agentic-frontend-frameworks/spec.md`](../../specs/agentic-frontend-frameworks/spec.md)
+- `../../specs/agentic-frontend-frameworks/spec.md`
   — the existing 4 canonical web surfaces (consumed as-is)
-- [`../2026-09-01-celtic-mythology-content-system-v1/`](./2026-09-01-celtic-mythology-content-system-v1/)
+- `../2026-09-01-celtic-mythology-content-system-v1/`
   — the parent change (must archive first)
-- [`../2026-09-08-ogham-celtic-stones-pipeline-v1/`](./2026-09-08-ogham-celtic-stones-pipeline-v1/)
+- `../2026-09-08-ogham-celtic-stones-pipeline-v1/`
   — the parent change (must archive first)
-- [`../2026-09-22-geospatial-british-isles-twin-v1/`](./2026-09-22-geospatial-british-isles-twin-v1/)
+- `../2026-09-22-geospatial-british-isles-twin-v1/`
   — the parent change (must archive first)
-- [`../2026-09-29-familiar-dynamic-nft-system-v1/`](./2026-09-29-familiar-dynamic-nft-system-v1/)
+- `../2026-09-29-familiar-dynamic-nft-system-v1/`
   — the parent change (must archive first)
-- [`../2026-10-06-spacetimedb-babylonjs-adr-clean-break-v1/`](./2026-10-06-spacetimedb-babylonjs-adr-clean-break-v1/)
+- `../2026-10-06-spacetimedb-babylonjs-adr-clean-break-v1/`
   — the parent change (must archive first)
-- [`../2026-08-21-biep-hackathon-agentic-educational-system-v1/`](./2026-08-21-biep-hackathon-agentic-educational-system-v1/)
+- `../2026-08-21-biep-hackathon-agentic-educational-system-v1/`
   — the sibling tangent (this change is the *next* layer)
-- [`../2026-08-15-centralized-model-schema-registry-and-deployment-control-panel-v1/`](../2026-08-15-centralized-model-schema-registry-and-deployment-control-panel-v1/)
+- `../2026-08-15-centralized-model-schema-registry-and-deployment-control-panel-v1/`
   — the soft-blocker (every model + schema must route through it)
-- [`../../AGENTS.md`](../../AGENTS.md) — the platform root
-- [`../../../AGENTS.md`](../../../AGENTS.md) — the monorepo root
+- `../../AGENTS.md` — the platform root
+- `../../../AGENTS.md` — the monorepo root
 
 ## The 2026-08-23 refactor (mid-flight)
 

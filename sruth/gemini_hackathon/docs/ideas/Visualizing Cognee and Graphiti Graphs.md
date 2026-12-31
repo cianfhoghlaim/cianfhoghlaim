@@ -349,7 +349,7 @@ The future of this domain lies in **Generative UI**, where the agent not only re
 4. Introduction \- Cognee Documentation, accessed December 5, 2025, [https://docs.cognee.ai/getting-started/introduction](https://docs.cognee.ai/getting-started/introduction)  
 5. getzep/graphiti: Build Real-Time Knowledge Graphs for AI Agents \- GitHub, accessed December 5, 2025, [https://github.com/getzep/graphiti](https://github.com/getzep/graphiti)  
 6. Graphiti: Knowledge Graph Memory for an Agentic World \- Neo4j, accessed December 5, 2025, [https://neo4j.com/blog/developer/graphiti-knowledge-graph-memory/](https://neo4j.com/blog/developer/graphiti-knowledge-graph-memory/)  
-7. Pydantic v2 + HF Transformers documentation, accessed December 5, 2025, [schemas_src/home](schemas_src/home)  
+7. Pydantic v2 + HF Transformers documentation, accessed December 5, 2025, `schemas_src/home`  
 8. Neo4j Live: Generating Graph Data from Unstructured Data with Pydantic v2 + HF Transformers, accessed December 5, 2025, [https://neo4j.com/videos/neo4j-live-generating-graph-data-from-unstructured-data-with-structured/](https://neo4j.com/videos/neo4j-live-generating-graph-data-from-unstructured-data-with-structured/)  
 9. Build a Knowledge Graph from a Python Repo: A Simple Guide \- Cognee, accessed December 5, 2025, [https://www.cognee.ai/blog/deep-dives/repo-to-knowledge-graph](https://www.cognee.ai/blog/deep-dives/repo-to-knowledge-graph)  
 10. Cognee vs RAG: graph-powered AI memory in Deepnote, accessed December 5, 2025, [https://deepnote.com/explore/cognee-vs-rag-graph-powered-ai-memory-in-deepnote](https://deepnote.com/explore/cognee-vs-rag-graph-powered-ai-memory-in-deepnote)  

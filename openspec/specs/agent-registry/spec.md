@@ -21,7 +21,7 @@ currently exposes:
   `frontend-apps=20`, `research=11` skills).
 
 The canonical operator-facing usage docs are at
-[`.agents/skills/INDEXING_AND_COGNITION.md`](../../.agents/skills/INDEXING_AND_COGNITION.md)
+`.agents/skills/INDEXING_AND_COGNITION.md`
 (see §8 of that file for the registry surface).
 ## Requirements
 ### Requirement: Functional subagent coverage of the v4 package

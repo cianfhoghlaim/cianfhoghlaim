@@ -68,8 +68,8 @@ The system SHALL preserve the OSINT allowlist gate on every 3am-workflow run.
 
 ## Cross-references
 
-- [`../../../agents/cianchosaint/workflows/nightly.py`](../../../agents/cianchosaint/workflows/nightly.py) — the canonical Workflow
-- [`../../../agents/cianchosaint/workflows/trigger_server.py`](../../../agents/cianchosaint/workflows/trigger_server.py) — the canonical FastAPI trigger
-- [`../../../agents/cianchosaint/workflows/deploy.sh`](../../../agents/cianchosaint/workflows/deploy.sh) — the canonical Cloud Run deploy
+- `../../../agents/cianchosaint/workflows/nightly.py` — the canonical Workflow
+- `../../../agents/cianchosaint/workflows/trigger_server.py` — the canonical FastAPI trigger
+- `../../../agents/cianchosaint/workflows/deploy.sh` — the canonical Cloud Run deploy
 - cianfhoghlaim `docs/google_examples/adk-examples/monstertix/agent/concert/nightly.py` — upstream reference
 - cianfhoghlaim `docs/google_examples/adk-examples/monstertix/agent/concert/monstertix/server.py` — upstream reference

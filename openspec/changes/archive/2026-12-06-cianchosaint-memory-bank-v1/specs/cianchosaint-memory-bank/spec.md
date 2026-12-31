@@ -101,8 +101,8 @@ The system SHALL enforce the OSINT allowlist gate on every memory write (per `ci
 
 ## Cross-references
 
-- [`../../agents/cianchosaint/memory_bank/service.py`](../../agents/cianchosaint/memory_bank/service.py) — the canonical service
-- [`../../agents/cianchosaint/memory_bank/state.py`](../../agents/cianchosaint/memory_bank/state.py) — the key prefixes
-- [`../../agents/cianchosaint/memory_bank/topics.py`](../../agents/cianchosaint/memory_bank/topics.py) — the `FILING["allowed_topics"]` governance
-- [`../../agents/cianchosaint/_base.py`](../../agents/cianchosaint/_base.py) — the canonical `CianchosaintAgentBase`
+- `../../agents/cianchosaint/memory_bank/service.py` — the canonical service
+- `../../agents/cianchosaint/memory_bank/state.py` — the key prefixes
+- `../../agents/cianchosaint/memory_bank/topics.py` — the `FILING["allowed_topics"]` governance
+- `../../agents/cianchosaint/_base.py` — the canonical `CianchosaintAgentBase`
 - cianfhoghlaim `docs/google_examples/adk-examples/agent-valley-archive/archive/` — upstream reference

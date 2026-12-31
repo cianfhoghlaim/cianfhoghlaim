@@ -79,7 +79,7 @@ The following Komodo v2 upgrade steps require **manual action** (per the v2 docs
 
 ## Cross-references
 
-- [`openspec/changes/2026-09-26-package-version-drift-audit-v1/proposal.md`](../2026-09-26-package-version-drift-audit-v1/proposal.md) — the saga foundation
-- [`bonnegar/stacks/PACKAGE-VERSIONS.md`](../../../../bonneagar/stacks/PACKAGE-VERSIONS.md) — the canonical version table
+- `openspec/changes/2026-09-26-package-version-drift-audit-v1/proposal.md` — the saga foundation
+- `bonnegar/stacks/PACKAGE-VERSIONS.md` — the canonical version table
 - [Komodo v2.0.0 upgrade docs](https://komo.do/docs/releases/v2.0.0) — the upstream upgrade guide
 - [Komodo Migration Guide (FerretDB v1 → v2)](https://github.com/community-scripts/ProxmoxVE/discussions/5689) — the FerretDB v2 migration context

@@ -103,7 +103,7 @@ posture at the Convex schema level (not just at runtime) for the
 
 ## Cross-references
 
-- [`../../LICENSE.md`](../../LICENSE.md) — the load-bearing legal document (BUSL-1.1 v2)
+- `../../LICENSE.md` — the load-bearing legal document (BUSL-1.1 v2)
 - [`../../AGENTS.md`](../../AGENTS.md) — the canonical agent routing
 - [`./AGENTS.md`](./AGENTS.md) — the per-spec agent routing
 - [`../cianchosaint-reform-uk-pilot-workflow/spec.md`](../cianchosaint-reform-uk-pilot-workflow/spec.md) — the upstream Reform UK pilot dossier capability

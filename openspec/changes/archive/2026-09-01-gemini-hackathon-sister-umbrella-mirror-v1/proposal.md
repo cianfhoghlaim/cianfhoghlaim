@@ -1,9 +1,9 @@
 # Mirror Change: `2026-09-XX-gemini-hackathon-sister-umbrella-mirror-v1` — Sister-side Awareness for gemini_hackathon
 
 > **Mirror of:** the 5 cianfhoghlaim-side umbrellas (specifically
-> the [`2026-08-26-empower-gemini-hackathon-v1/`](../../changes/2026-08-26-empower-gemini-hackathon-v1/)
+> the `2026-08-26-empower-gemini-hackathon-v1/`
 > umbrella which is the canonical showcase umbrella).
-> **Companion plan:** [`openspec/plans/2026-08-26-sprawl-and-changes-v3.md`](../../plans/2026-08-26-sprawl-and-changes-v3.md)
+> **Companion plan:** `openspec/plans/2026-08-26-sprawl-and-changes-v3.md`
 
 ## Sister-side awareness
 

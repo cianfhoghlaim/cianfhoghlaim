@@ -15,7 +15,7 @@ When that spec is added, this work can be re-scoped under the British Isles / Am
 ## Why
 
 The
-[`2026-07-11-european-union-official-language-pipeline-v1`](../2026-07-11-european-union-official-language-pipeline-v1/)
+`2026-07-11-european-union-official-language-pipeline-v1`
 change ships the EU institutional layer (EUR-Lex + EMA + ECDC +
 Eurydice + Eurostat + Publications Office + Council + Parliament +
 Commission + `europa.eu`). This change ships the complementary
@@ -37,7 +37,7 @@ coverage of continental European + Eastern European + Mediterranean
 data surfaces.
 
 The change obeys the canonical
-[`cross-region-pipeline`](../../specs/cross-region-pipeline/spec.md)
+cross-region-pipeline (`../../specs/cross-region-pipeline/spec.md`)
 contract (the Phase 0 lockdown).
 
 ## What changes
@@ -168,13 +168,13 @@ Affected repos: cianfhoghlaim (single-repo change)
 
 ## Cross-references
 
-- [`cross-region-pipeline`](../../specs/cross-region-pipeline/spec.md) —
+- cross-region-pipeline (`../../specs/cross-region-pipeline/spec.md`) —
   the umbrella contract
-- [`european-union-official-language-pipeline`](../../specs/european-union-official-language-pipeline/spec.md) —
+- european-union-official-language-pipeline (`../../specs/european-union-official-language-pipeline/spec.md`) —
   the institutional counterpart
-- [`british-isles-education-pipeline`](../../specs/british-isles-education-pipeline/spec.md) —
+- british-isles-education-pipeline (`../../specs/british-isles-education-pipeline/spec.md`) —
   the seed instance (per-nation pattern template)
-- [`cianfhoghlaim-pipeline`](../../specs/cianfhoghlaim-pipeline/spec.md) —
+- cianfhoghlaim-pipeline (`../../specs/cianfhoghlaim-pipeline/spec.md`) —
   the parent pipeline
 - `.agents/skills/dlt/SKILL.md` — DLT conventions
 - `.agents/skills/baml/SKILL.md` — BAML schema patterns

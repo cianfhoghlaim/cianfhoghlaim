@@ -17,7 +17,7 @@ When that spec is added, this work can be re-scoped under the British Isles / Am
 The Cianfhoghlaim data plane has so far focused on the British Isles
 (Ireland + Scotland + Wales + England + Northern Ireland + Isle of Man
 + Jersey + Guernsey). The
-[`2026-07-11-global-region-source-contract-v1`](../2026-07-11-global-region-source-contract-v1/)
+`2026-07-11-global-region-source-contract-v1`
 change locks the canonical path + source_id + partition contract that
 will be reused for the global expansion.
 
@@ -181,15 +181,15 @@ Affected repos: cianfhoghlaim (single-repo change)
 
 ## Cross-references
 
-- [`cross-region-pipeline`](../../specs/cross-region-pipeline/spec.md) —
+- cross-region-pipeline (`../../specs/cross-region-pipeline/spec.md`) —
   the umbrella contract that this change obeys
-- [`british-isles-education-pipeline`](../../specs/british-isles-education-pipeline/spec.md) —
+- british-isles-education-pipeline (`../../specs/british-isles-education-pipeline/spec.md`) —
   the seed instance of the contract
-- [`cianfhoghlaim-pipeline`](../../specs/cianfhoghlaim-pipeline/spec.md) —
+- cianfhoghlaim-pipeline (`../../specs/cianfhoghlaim-pipeline/spec.md`) —
   the parent pipeline
-- [`cianfhoghlaim-baml-schemas`](../../specs/cianfhoghlaim-baml-schemas/spec.md) —
+- cianfhoghlaim-baml-schemas (`../../specs/cianfhoghlaim-baml-schemas/spec.md`) —
   the BAML cluster taxonomy
-- [`cianfhoghlaim-marimo-dashboards`](../../specs/cianfhoghlaim-marimo-dashboards/spec.md) —
+- cianfhoghlaim-marimo-dashboards (`../../specs/cianfhoghlaim-marimo-dashboards/spec.md`) —
   the downstream marimo surface
 - [`motherduck`](../..) — the MotherDuck Dives + Flights surface
 - `.agents/skills/dlt/SKILL.md` — DLT conventions

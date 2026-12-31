@@ -245,11 +245,11 @@ The system SHALL provide 2 Dagster assets in
 
 ## Cross-references
 
-- [`openspec/changes/2026-06-30-agent-platform-cluster-hermes-cocoindex/proposal.md`](../proposal.md)
-- [`openspec/changes/archive/2026-06-16-leabharlann-cocoindex-v1/proposal.md`](../archive/2026-06-16-leabharlann-cocoindex-v1/proposal.md)
+- `openspec/changes/2026-06-30-agent-platform-cluster-hermes-cocoindex/proposal.md`
+- `openspec/changes/archive/2026-06-16-leabharlann-cocoindex-v1/proposal.md`
 - [`openspec/specs/oideachais-leabharlann/spec.md`](../../specs/oideachais-leabharlann/spec.md)
-- [`bonneagar/stacks/paperless-ngx/`](../../../bonneagar/stacks/paperless-ngx/)
-- [`bonneagar/stacks/docling-serve/`](../../../bonneagar/stacks/docling-serve/)
-- [`bonneagar/stacks/paddleocr/`](../../../bonneagar/stacks/paddleocr/)
-- [`bonneagar/stacks/dots-ocr/`](../../../bonneagar/stacks/dots-ocr/)
+- `bonneagar/stacks/paperless-ngx/`
+- `bonneagar/stacks/docling-serve/`
+- `bonneagar/stacks/paddleocr/`
+- `bonneagar/stacks/dots-ocr/`
 - [`osxphotos` library](https://github.com/RhetTbull/osxphotos)

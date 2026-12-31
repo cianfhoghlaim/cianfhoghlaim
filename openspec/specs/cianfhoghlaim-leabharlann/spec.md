@@ -429,11 +429,11 @@ the `cianfhoghlaim-university-deep-extraction` pipeline:
 
 ## Cross-references
 
-- [`cianfhoghlaim/dlt_sources/leabharlann/`](../../cianfhoghlaim/dlt_sources/leabharlann/) (the 4 dlt sources)
-- [`cianfhoghlaim/cocoindex_flows/leabharlann_embedding.py`](../../cianfhoghlaim/cocoindex_flows/leabharlann_embedding.py) (the 3 v1 Apps)
-- [`cianfhoghlaim/dagster_defs/assets/leabharlann_assets.py`](../../cianfhoghlaim/dagster_defs/assets/leabharlann_assets.py) (the 7 Dagster assets)
-- [`cianfhoghlaim/dagster_defs/assets/leabharlann_full_stack_demo.py`](../../cianfhoghlaim/dagster_defs/assets/leabharlann_full_stack_demo.py) (the demo asset)
-- [`cianfhoghlaim/dagster_defs/sensors/leabharlann_sensors.py`](../../cianfhoghlaim/dagster_defs/sensors/leabharlann_sensors.py) (the sensor)
-- [`openspec/specs/cianfhoghlaim-structured-schemas/spec.md`](cianfhoghlaim-structured-schemas/spec.md) (the upstream Pydantic v2 Structured Output extraction)
-- [`openspec/specs/cianfhoghlaim-cognify-knowledge-graph/spec.md`](cianfhoghlaim-cognify-knowledge-graph/spec.md) (the downstream cognify + edges)
-- [`openspec/specs/cianfhoghlaim-marimo-dashboards/spec.md`](cianfhoghlaim-marimo-dashboards/spec.md) (the full-stack demo dashboard)
+- `cianfhoghlaim/dlt_sources/leabharlann/` (the 4 dlt sources)
+- `cianfhoghlaim/cocoindex_flows/leabharlann_embedding.py` (the 3 v1 Apps)
+- `cianfhoghlaim/dagster_defs/assets/leabharlann_assets.py` (the 7 Dagster assets)
+- `cianfhoghlaim/dagster_defs/assets/leabharlann_full_stack_demo.py` (the demo asset)
+- `cianfhoghlaim/dagster_defs/sensors/leabharlann_sensors.py` (the sensor)
+- `openspec/specs/cianfhoghlaim-structured-schemas/spec.md` (the upstream Pydantic v2 Structured Output extraction)
+- `openspec/specs/cianfhoghlaim-cognify-knowledge-graph/spec.md` (the downstream cognify + edges)
+- `openspec/specs/cianfhoghlaim-marimo-dashboards/spec.md` (the full-stack demo dashboard)

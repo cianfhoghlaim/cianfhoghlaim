@@ -3,7 +3,7 @@
 - **Change ID:** `2026-12-26-ciandlithe-ni-roi-lakehouse-fullstack-v1`
 - **Realm / Flow:** `sruth/ciandlithe` + `bonneagar/stacks/` + `meaisinfhoghlaim/` + `web/apps/cianfhoghlaim-nua`
 - **Created:** `2026-12-26`
-- **Master Plan:** [`sruth/ciandlithe/docs/research/2026-12-26-ciandlithe-ni-roi-lakehouse-fullstack-master-plan.md`](../../../sruth/ciandlithe/docs/research/2026-12-26-ciandlithe-ni-roi-lakehouse-fullstack-master-plan.md)
+- **Master Plan:** `sruth/ciandlithe/docs/research/2026-12-26-ciandlithe-ni-roi-lakehouse-fullstack-master-plan.md`
 
 ## Why
 

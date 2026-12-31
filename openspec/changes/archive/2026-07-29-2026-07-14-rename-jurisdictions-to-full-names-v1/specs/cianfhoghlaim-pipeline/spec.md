@@ -4,7 +4,7 @@
 
 The cianfhoghlaim-pipeline capability MUST adopt the global jurisdiction
 display-name convention declared by the
-[`cross-region-pipeline`](../../../specs/cross-region-pipeline/spec.md)
+cross-region-pipeline (`../../../specs/cross-region-pipeline/spec.md`)
 umbrella spec: full country / state names in every display string,
 short IDs in every identifier.
 

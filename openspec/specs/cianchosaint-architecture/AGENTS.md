@@ -1,7 +1,7 @@
 # `cianchosaint-architecture` — Per-Spec Agent Routing
 
-> **Spec location**: [`./spec.md`](./spec.md)
-> **Parent spec**: [`../cianfhoghlaim-dlt-sources-multi-repo/`](../../cianfhoghlaim-dlt-sources-multi-repo/) (cross-reference; lives in cianfhoghlaim)
+> **Spec location**: `./spec.md`
+> **Parent spec**: `../cianfhoghlaim-dlt-sources-multi-repo/` (cross-reference; lives in cianfhoghlaim)
 > **Convention**: per the repo-hygiene-agent-routing spec
 
 ## When to load
@@ -22,9 +22,9 @@ Load this AGENTS.md when:
 
 ## Cross-references
 
-- [`./spec.md`](./spec.md) — the per-sister canonical spec
+- `./spec.md` — the per-sister canonical spec
 - [`../cianchosaint-bootstrap-v2/spec.md`](../cianchosaint-bootstrap-v2/spec.md) — the existing bootstrap-v2 umbrella spec
 - [`../cianchosaint-pipeline/spec.md`](../cianchosaint-pipeline/spec.md) — the BI policing + defence + intel-oversight pipeline spec
-- [`../../../changes/2026-08-24-cianchosaint-init-v1/`](../../../changes/2026-08-24-cianchosaint-init-v1/) — the init change
+- `../../../changes/2026-08-24-cianchosaint-init-v1/` — the init change
 
 **Owner**: Build agent (cianchosaint sister repo). **Last updated**: 2026-08-25.

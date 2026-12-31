@@ -32,5 +32,5 @@ Load this AGENTS.md when:
 ## See also
 
 - [`../AGENTS.md`](../AGENTS.md) — the canonical agent routing
-- [`../openspec/specs/cianchosaint-architecture/spec.md`](../openspec/specs/cianchosaint-architecture/spec.md) — the per-sister canonical spec
-- [`../openspec/AGENTS.md`](../openspec/AGENTS.md) — the per-repo openspec conventions
+- [`../openspec/specs/cianchosaint-architecture/spec.md`](../../../openspec/specs/cianchosaint-architecture/AGENTS.md) — the per-sister canonical spec
+- [`../openspec/AGENTS.md`](../../../openspec/AGENTS.md) — the per-repo openspec conventions

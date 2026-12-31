@@ -5,9 +5,9 @@
 This document provides step-by-step implementation patterns, tutorials, and best practices for the data-unified platform.
 
 **Related Documents:**
-- [ARCHITECTURE.md](./ARCHITECTURE.md) - Core architecture reference
-- [SCHEMAS_AND_TYPES.md](./SCHEMAS_AND_TYPES.md) - Type safety patterns
-- [AI_MEMORY.md](./AI_MEMORY.md) - Agent and knowledge systems
+- [ARCHITECTURE.md](../../ARCHITECTURE.md) - Core architecture reference
+- [SCHEMAS_AND_TYPES.md](../../machine_learning/SCHEMAS_AND_TYPES.md) - Type safety patterns
+- [AI_MEMORY.md](../../machine_learning/AI_MEMORY.md) - Agent and knowledge systems
 
 ---
 

@@ -4,7 +4,7 @@
 
 The cianfhoghlaim-pipeline capability MUST cross-reference the new
 British Isles parity change
-([`british-isles-education-pipeline`](../../../specs/british-isles-education-pipeline/spec.md))
+(british-isles-education-pipeline (`../../../specs/british-isles-education-pipeline/spec.md`))
 in the `## Cross-references` section.
 
 #### Scenario: A new file in the BI parity expansion obeys the contract

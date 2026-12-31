@@ -119,7 +119,7 @@ provider in the OpenChamber UI dropdown.)_
 
 ## Cross-references
 
-- [`openspec/changes/litellm-minimax-vendor-derisking/`](../litellm-minimax-vendor-derisking/)
-- [`openspec/changes/add-openclaw-stack-and-channel-fanout/`](../add-openclaw-stack-and-channel-fanout/)
-- [`openspec/changes/add-openchamber-stack-and-opencode-ui/`](../add-openchamber-stack-and-opencode-ui/)
-- [`openspec/changes/2026-06-30-agent-platform-cluster-hermes-cocoindex/proposal.md`](../proposal.md)
+- `openspec/changes/litellm-minimax-vendor-derisking/`
+- `openspec/changes/add-openclaw-stack-and-channel-fanout/`
+- `openspec/changes/add-openchamber-stack-and-opencode-ui/`
+- `openspec/changes/2026-06-30-agent-platform-cluster-hermes-cocoindex/proposal.md`

@@ -56,6 +56,6 @@ evals across 16 corpora) and any future corpus evaluation.
 
 ## Cross-references
 
-- [`cianfhoghlaim/meaisinfhoghlaim/backends/adapters.py`](../../../cianfhoghlaim/meaisinfhoghlaim/backends/adapters.py)
-- [`cianfhoghlaim/meaisinfhoghlaim/evaluation/compare.py`](../../../cianfhoghlaim/meaisinfhoghlaim/evaluation/compare.py)
+- `cianfhoghlaim/meaisinfhoghlaim/backends/adapters.py`
+- `cianfhoghlaim/meaisinfhoghlaim/evaluation/compare.py`
 - [`openspec/specs/meaisinfhoghlaim-agent-frameworks/spec.md`](../meaisinfhoghlaim-agent-frameworks/spec.md) (the eval harness consumer)

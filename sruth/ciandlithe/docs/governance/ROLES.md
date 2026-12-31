@@ -21,6 +21,6 @@
 
 - [`CONTRIBUTING.md`](CONTRIBUTING.md)
 - [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
-- [`../LICENSE.md`](../LICENSE.md)
+- [`../LICENSE.md`](../../LICENSE.md)
 - [`../AGENTS.md`](../AGENTS.md)
 - [`../USAGE-GUIDELINES.md`](../USAGE-GUIDELINES.md)

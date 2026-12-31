@@ -1,6 +1,6 @@
 # 04 — Police Forces of the Crown Dependencies
 
-> Per the [`openspec/changes/cianchosaint-british-isles-source-catalogue-v1/`](../../../openspec/changes/cianchosaint-british-isles-source-catalogue-v1/specs/cianchosaint-source-catalogue/spec.md) spec.
+> Per the [`openspec/changes/cianchosaint-british-isles-source-catalogue-v1/`](../../../../openspec/changes/archive/2026-08-23-cianchosaint-british-isles-source-catalogue-v1/specs/cianchosaint-source-catalogue/spec.md) spec.
 
 ## Overview
 
@@ -13,7 +13,7 @@ British Crown**. Each has its own police force:
 - **Isle of Man Constabulary** (Isle of Man)
 
 The cianchosaint platform covers all 3, per the
-[`cianchosaint-per-constituency-dlt-sources`](../../../openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md)
+[`cianchosaint-per-constituency-dlt-sources`](../../../../openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md)
 spec (the BIPP v1 m3 milestone).
 
 ## Sources
@@ -63,12 +63,12 @@ spec (the BIPP v1 m3 milestone).
 ## References
 
 - The canonical openspec spec:
-  [`openspec/specs/cianchosaint-source-catalogue/spec.md`](../../../openspec/specs/cianchosaint-source-catalogue/spec.md)
+  [`openspec/specs/cianchosaint-source-catalogue/spec.md`](../../../../openspec/specs/cianchosaint-source-catalogue/spec.md)
 - The per-constituency DLT sources spec:
-  [`openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md`](../../../openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md)
+  [`openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md`](../../../../openspec/specs/cianchosaint-per-constituency-dlt-sources/spec.md)
 - The OSINT allowlist:
-  [`dlt_sources/cianchosaint/common/osint_allowlist.yaml`](../../../dlt_sources/cianchosaint/common/osint_allowlist.yaml)
+  [`dlt_sources/cianchosaint/common/osint_allowlist.yaml`](../../dlt_sources/cianchosaint/common/osint_allowlist.yaml)
 - The Crown Dependencies political parties:
-  [`dlt_sources/cianchosaint/political_parties/crown_dependencies/`](../../../dlt_sources/cianchosaint/political_parties/crown_dependencies/)
+  [`dlt_sources/cianchosaint/political_parties/crown_dependencies/`](../../dlt_sources/cianchosaint/political_parties/crown_dependencies/)
 - The Crown Dependencies governments (also documented in
   [`07-key-government-departments.md`](07-key-government-departments.md))

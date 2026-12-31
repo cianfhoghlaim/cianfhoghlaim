@@ -3,11 +3,24 @@
 Every stack under `bonneagar/stacks/<stack_name>/` follows the **6-file GOLD_STANDARD contract** (plus a companion `README.md` verified by `scripts/stack-doctor.sh`):
 
 1. `compose.yaml` — Base application services
-2. `sidecar.yaml` — Locket Infisical-injection sidecar + service overrides
-3. `secrets.env` — Infisical URI template (`infisical://dev-baile/<stack>/<key>`)
-4. `pangolin.yaml` — Pangolin routing/access labels (private by default)
+2. `sidecar.yaml` — Multi-provider Locket (`v0.4.0`) secret-injection sidecar + service overrides
+3. `secrets.env` — Provider URI template (`infisical://dev-baile/<stack>/<key>` primary, plus `openbao://`, `vault://`, `bws://`, `op://`)
+4. `pangolin.yaml` — Pangolin routing, security rules & 4-layer auth labels (private by default)
 5. `blueprint.yaml` — Declarative Pangolin private/public resource blueprint
 6. `.env.example` — Non-secret local dev defaults (never commit `.env` or `.env.local`)
+
+---
+
+## 0. Mandatory 4-Layer Auth & Security Feature Placement
+
+Every stack in `bonneagar/stacks/<stack_name>/` MUST explicitly adopt the strongest applicable auth tier (never rely on local static passwords when OIDC, ForwardAuth, or mTLS is available):
+
+| Tier | Surface Class | Required Security Mechanism |
+|:--|:--|:--|
+| **Tier A (`pocketid-oidc`)** | Apps with native OIDC (Pangolin, Komodo, Infisical, Forgejo, Convex, Jupyter, Langfuse, Paperless, OpenBao) | Register confidential client in `bonneagar/pangolin/pocketid-clients.yaml` with `pkce_enabled: true` (`S256`), group restriction (`allowed_groups`), and local password auth disabled. |
+| **Tier B (`tinyauth-forwardauth`)** | Web UIs without native OIDC (Dozzle, Otterscan, Beszel, ChangeDetection, Stirling-PDF, IT-Tools) | Attach `bonneagar/stacks/_shared/compose.tinyauth-guard.yaml` (`tinyauth-browser` ForwardAuth → Pocket ID passkeys) + per-app `tinyauth.apps.<stack>.oauth.groups`, IP/path ACLs, and `Remote-User`/`Remote-Email`/`Remote-Groups` header or Locket-backed `response.basicauth` injection. |
+| **Tier C (`betterauth-app`)** | Customer, student, educator & Web3 product surfaces (`cianfhoghlaim-nua`, `hono-api`, `tuatha`) | `BetterAuth ^1.7.30` (`passkey`, `twoFactor`, `siwe`, `organization`, `apiKey`, `rateLimit`, Pocket ID + Apple federation, Convex dual-OIDC JWKS). |
+| **Tier D (`mtls-internal`)** | Daemon-to-daemon & control-plane RPC (`127.0.0.1` Lakehouse, Trivy, Step-CA, Sovereign EVM RPC, Periphery) | Bind `127.0.0.1` only (`ufw` + `DOCKER-USER` WAN shield), traverse `newt_default` WireGuard or Pangolin Step-CA mTLS (`X-Forwarded-Tls-Client-Cert-Info`). |
 
 ---
 
@@ -114,21 +127,36 @@ volumes:
 
 ---
 
-## 3. `secrets.env`
+## 3. `secrets.env` (Multi-Provider Locket `v0.4.0` URI Contract)
 
-Locket template file using Infisical URI references. Do NOT mix bare `infisical://dev-baile/...` and Jinja `{{ infisical:///... }}` forms in the same file (`scripts/stack-doctor.sh --check-grammar` flags mixed grammar).
+Locket template file using URI references. Do NOT mix bare `provider://...` and Jinja `{{ provider://... }}` forms in the same file (`scripts/stack-doctor.sh --check-grammar` flags mixed grammar).
 
-Preferred canonical bare form (resolved by `locket-shim:infisical-0.2.2`):
+**Infisical (`dev-baile`) is our primary canonical vault**, while Locket (`ghcr.io/cianfhoghlaim/locket-shim:multi-0.4.0` and upstream Rust `ghcr.io/bpbradley/locket >= v0.18.0`) natively supports **all 5 Locket providers** via per-URI scheme routing and `LOCKET_FAILOVER_PROVIDERS` (e.g. `infisical,openbao`):
+
+| Provider | Bare URI Scheme (`secrets.env`) | Jinja Form (upstream `bpbradley/locket` configs) | Auth Secret Mount (`/run/secrets/...`) |
+|:--|:--|:--|:--|
+| **1. Infisical (Primary)** | `infisical://dev-baile/<stack>/<key>` | `{{ infisical://dev-baile/<stack>/<key> }}` | `infisical_secret` (+ `INFISICAL_CLIENT_ID`) |
+| **2. OpenBao / Vault (Sovereign KMS/DR)** | `openbao://secret/<stack>#<key>` or `vault://secret/<stack>#<key>` | `{{ openbao://secret/<stack>#<key> }}` | `openbao_token` or `openbao_secret_id` (+ `OPENBAO_ADDR`, `OPENBAO_ROLE_ID`) |
+| **3. Bitwarden Secrets Manager** | `bws://<project_or_uuid>/<key>` | `{{ bws://<project_or_uuid>/<key> }}` | `bws_access_token` (`BWS_ACCESS_TOKEN_FILE`) |
+| **4. 1Password Connect** | `op://<vault>/<item>/<field>` | `{{ op://<vault>/<item>/<field> }}` | `op_connect_token` (+ `OP_CONNECT_HOST`) |
+| **5. 1Password Service Accounts** | `op://<vault>/<item>/<field>` | `{{ op://<vault>/<item>/<field> }}` | `op_service_account_token` (`OP_SERVICE_ACCOUNT_TOKEN_FILE`) |
+
+Preferred canonical bare form:
 
 ```env
 # =============================================================================
 # <STACK_NAME> - Locket Secrets Template
 # =============================================================================
-# Resolved at runtime by Locket from Infisical vault `dev-baile`.
+# Primary resolution via Infisical (`dev-baile`), with optional scheme-routed
+# or `LOCKET_FAILOVER_PROVIDERS=infisical,openbao` resolution.
 
 DATABASE_URL=infisical://dev-baile/<stack_name>/database_url
 POSTGRES_PASSWORD=infisical://dev-baile/<stack_name>/postgres_password
 API_KEY=infisical://dev-baile/<stack_name>/api_key
+# Optional sovereign KMS / partner vault examples:
+# TRANSIT_SIGNING_KEY=openbao://secret/<stack_name>#transit_signing_key
+# PARTNER_WEBHOOK_SECRET=bws://partner-project/webhook_secret
+# EXTERNAL_OP_KEY=op://SharedInfra/<stack_name>/api_key
 ```
 
 ---
