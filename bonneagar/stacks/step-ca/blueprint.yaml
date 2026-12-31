@@ -10,8 +10,7 @@ private-resources:
     enabled: true
     users:
       - "${ADMIN_EMAIL:-admin@example.com}"
-    roles:
-      - "Admin"
+    roles: []
     machines: []
     sites:
       - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}

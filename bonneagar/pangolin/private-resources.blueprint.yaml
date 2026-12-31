@@ -880,6 +880,89 @@ private-resources:
     machines: []
 
   # ---------------------------------------------------------------------------
+  # Hardened Perimeter & Zero-Trust Security Stacks (Dec 2026)
+  # ---------------------------------------------------------------------------
+  technitium:
+    name: Technitium DNS (Split-Horizon & DoH)
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
+    destination: host.docker.internal
+    destination-port: 5380
+    full-domain: dns.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-admin@example.com}
+    roles: []
+    machines: []
+
+  step-ca:
+    name: Step-CA PKI (Internal ACME, mTLS & SSH CA)
+    mode: http
+    scheme: https
+    ssl: true
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
+    destination: host.docker.internal
+    destination-port: 9000
+    full-domain: ca.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-admin@example.com}
+    roles: []
+    machines: []
+
+  vaultwarden:
+    name: Vaultwarden (Credential Vault)
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
+    destination: host.docker.internal
+    destination-port: 8085
+    full-domain: vault.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-admin@example.com}
+    roles: []
+    machines: []
+
+  headscale:
+    name: Headscale VPN Coordinator
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
+    destination: host.docker.internal
+    destination-port: 8443
+    full-domain: hs.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-admin@example.com}
+    roles: []
+    machines: []
+
+  crowdsec:
+    name: CrowdSec LAPI (AppSec WAF & IPS)
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
+    destination: host.docker.internal
+    destination-port: 8088
+    full-domain: crowdsec.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-admin@example.com}
+    roles: []
+    machines: []
+
+  # ---------------------------------------------------------------------------
   # TEMPLATE — copy, rename the key, and verify before applying.
   # ---------------------------------------------------------------------------
   # my-service:
