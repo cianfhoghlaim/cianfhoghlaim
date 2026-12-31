@@ -239,24 +239,42 @@ export async function syncPocketIdOidc() {
     }
   }
 
-  // 3. Reconcile Pangolin IdP 'pocketid' with `groups` scope & link strictly to target org
+  // 3. Reconcile Pangolin IdP 'pocketid' with `groups` scope & link strictly to allowed org(s)
+  const allowedOrgsArg =
+    process.argv.find((a) => a.startsWith("--allowed-orgs="))?.slice("--allowed-orgs=".length) ||
+    CONFIG.pangolinOrgId;
+  const allowedOrgs = allowedOrgsArg.split(",").map((s) => s.trim()).filter(Boolean);
   try {
     const pangolin = await ensurePangolinAuth();
     const { data: idpList } = await pangolin.listIdps();
     const idps = idpList?.idps ?? [];
     const existingIdp = idps.find((i) => i.name.toLowerCase() === "pocketid");
     if (existingIdp) {
-      await pangolin.updateOidcIdp(existingIdp.idpId, {
-        name: "pocketid",
-        authUrl: disc.authorization_endpoint,
-        tokenUrl: disc.token_endpoint,
-        identifierPath: "sub",
-        emailPath: "email",
-        namePath: "name",
-        scopes: "openid profile email groups",
-        autoProvision: true,
-      });
-      logOk(`updated Pangolin IdP 'pocketid' (idpId=${existingIdp.idpId}) scopes='openid profile email groups'`);
+      const pangolinClientId =
+        process.env.POCKETID_PANGOLIN_CLIENT_ID || envMap.POCKETID_PANGOLIN_CLIENT_ID || "";
+      if (pangolinClientId) {
+        await pangolin.updateOidcIdp(existingIdp.idpId, {
+          name: "pocketid",
+          clientId: pangolinClientId,
+          authUrl: disc.authorization_endpoint,
+          tokenUrl: disc.token_endpoint,
+          identifierPath: "sub",
+          emailPath: "email",
+          namePath: "name",
+          scopes: "openid profile email groups",
+          autoProvision: true,
+        });
+      }
+      for (const orgId of allowedOrgs) {
+        try {
+          await pangolin.linkIdpToOrg(existingIdp.idpId, orgId);
+        } catch {
+          // already linked
+        }
+      }
+      logOk(
+        `updated Pangolin IdP 'pocketid' (idpId=${existingIdp.idpId}) scopes='openid profile email groups' allowedOrgs=[${allowedOrgs.join(",")}]`,
+      );
     } else {
       logWarn("Pangolin IdP 'pocketid' not found — run `wire-pocketid-as-oidc` first to seed initial clientSecret");
     }

@@ -39,6 +39,7 @@ step() { printf '\n\033[1;36m=== %s ===\033[0m\n' "$*"; }
 NON_INTERACTIVE=false
 SKIP_WIRE=false
 WITH_INFISICAL=true
+DRY_RUN=false
 DOMAIN="cianfhoghlaim.ie"
 ENV_FILE="$(git rev-parse --show-toplevel)/.env"
 WIRE_SCRIPT="$(git rev-parse --show-toplevel)/scripts/wire-tuatha.sh"
@@ -62,6 +63,7 @@ for arg in "$@"; do
     --non-interactive) NON_INTERACTIVE=true ;;
     --skip-wire) SKIP_WIRE=true ;;
     --no-infisical) WITH_INFISICAL=false ;;
+    --dry-run) DRY_RUN=true ;;
     --domain=*) DOMAIN="${arg#*=}" ;;
     -h|--help) usage ;;
     *) err "unknown arg: $arg; use --help for usage"; exit 2 ;;
@@ -177,11 +179,11 @@ ok "Updated $ENV_FILE with 12 TUATH_* + control-plane keys"
 if [ "$SKIP_WIRE" != true ]; then
   step "Step 4: Run the wire script (dry-run first)"
   if [ -f "$WIRE_SCRIPT" ]; then
-    local ARGS="--dry-run --domain=$DOMAIN"
+    ARGS="--dry-run --domain=$DOMAIN"
     log "Running: $WIRE_SCRIPT $ARGS"
     bash "$WIRE_SCRIPT" $ARGS 2>&1 | tail -10
 
-    if [ "$NON_INTERACTIVE" != true ]; then
+    if [ "$NON_INTERACTIVE" != true ] && [ "$DRY_RUN" != true ]; then
       read -r -p "  Run for real (not dry-run)? [y/N]: " CONFIRM
       if [[ "$CONFIRM" =~ ^[Yy]$ ]]; then
         log "Running for real..."

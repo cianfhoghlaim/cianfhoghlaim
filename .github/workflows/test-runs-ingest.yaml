@@ -4,12 +4,15 @@ on:
     types: [completed]
     workflows: [".github/workflows/ci.yaml"]
 
+permissions:
+  contents: read
+
 jobs:
   ingest:
     runs-on: ubuntu-latest
     if: github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Calculate test counts
         id: counts

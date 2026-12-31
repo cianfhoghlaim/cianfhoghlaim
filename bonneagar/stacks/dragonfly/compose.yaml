@@ -1,7 +1,7 @@
 name: dragonfly
 services:
   dragonfly:
-    image: docker.dragonflydb.io/dragonflydb/dragonfly:latest
+    image: docker.dragonflydb.io/dragonflydb/dragonfly:v1.27.1
     container_name: dragonfly
     restart: unless-stopped
     ports: ["6379:6379"]

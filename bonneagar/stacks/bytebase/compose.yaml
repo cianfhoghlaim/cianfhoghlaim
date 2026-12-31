@@ -14,7 +14,7 @@ services:
     container_name: bytebase
     restart: unless-stopped
     ports:
-      - "5670:8080"
+      - "127.0.0.1:5670:8080"
     environment:
       # NOTE: single braces. `{{VAR}}` is NOT Compose interpolation - it is
       # passed through literally, and bytebase then fails with

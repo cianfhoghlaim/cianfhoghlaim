@@ -115,10 +115,12 @@ export function createSlidingWindowRateLimiter(
   windowMs: number,
 ) {
   const hits = new Map<string, number[]>();
+  const maxBuckets = 5000;
   return createMiddleware(async (c, next) => {
+    const trustProxy = process.env.TRUST_PROXY === "true";
     const ip =
       c.req.header("cf-connecting-ip") ??
-      c.req.header("x-forwarded-for")?.split(",")[0]?.trim() ??
+      (trustProxy ? c.req.header("x-forwarded-for")?.split(",")[0]?.trim() : undefined) ??
       "local";
     const now = Date.now();
     const cutoff = now - windowMs;
@@ -130,9 +132,15 @@ export function createSlidingWindowRateLimiter(
       );
     }
     recent.push(now);
+    // Refresh insertion order for bounded LRU eviction (never wipe all buckets)
+    hits.delete(ip);
     hits.set(ip, recent);
-    if (hits.size > 5000) {
-      hits.clear();
+    if (hits.size > maxBuckets) {
+      const oldestKey = hits.keys().next().value;
+      if (oldestKey !== undefined) {
+        hits.delete(oldestKey);
+      }
+    }
     }
     await next();
   });

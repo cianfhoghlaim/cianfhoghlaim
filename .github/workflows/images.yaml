@@ -25,7 +25,7 @@ jobs:
         run: |
           mkdir -p "$HOME/.local/bin"
           curl -fsSL https://mise.jdx.dev/install.sh | sh
-          curl -fsSL https://dl.dagger.io/dagger/install.sh | BIN_DIR="$HOME/.local/bin" sh
+          DAGGER_VERSION=0.21.1 curl -fsSL https://dl.dagger.io/dagger/install.sh | BIN_DIR="$HOME/.local/bin" sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - run: mise install
       - name: Build + push images to ghcr.io

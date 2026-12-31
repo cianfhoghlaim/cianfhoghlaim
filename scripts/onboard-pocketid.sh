@@ -14,6 +14,7 @@ NON_INTERACTIVE=false
 SKIP_KOMODO=false
 SKIP_WIRE=false
 WITH_INFISICAL=false
+DRY_RUN=false
 POCKETID_API_KEY=""
 PANGOLIN_API_KEY=""
 POCKETID_URL="https://auth.cianfhoghlaim.ie"
@@ -46,6 +47,7 @@ for arg in "$@"; do
     --skip-komodo) SKIP_KOMODO=true ;;
     --skip-wire) SKIP_WIRE=true ;;
     --with-infisical) WITH_INFISICAL=true ;;
+    --dry-run) DRY_RUN=true ;;
     --pocketid-api-key=*) POCKETID_API_KEY="${arg#*=}" ;;
     --pangolin-api-key=*) PANGOLIN_API_KEY="${arg#*=}" ;;
     --domain=*) DOMAIN="${arg#*=}" ;;
@@ -150,11 +152,11 @@ fi
 if [ "$SKIP_WIRE" != true ]; then
   step "Step 5: Run the wire script (dry-run first)"
   if [ -f "$WIRE_SCRIPT" ]; then
-    local ARGS="--skip-komodo --dry-run --domain=$DOMAIN"
+    ARGS="--skip-komodo --dry-run --domain=$DOMAIN"
     log "Running: $WIRE_SCRIPT $ARGS"
     bash "$WIRE_SCRIPT" $ARGS 2>&1 | tail -10
 
-    if [ "$NON_INTERACTIVE" != true ]; then
+    if [ "$NON_INTERACTIVE" != true ] && [ "$DRY_RUN" != true ]; then
       read -r -p "  Run for real (not dry-run)? [y/N]: " CONFIRM
       if [[ "$CONFIRM" =~ ^[Yy]$ ]]; then
         log "Running for real..."

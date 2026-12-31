@@ -15,24 +15,28 @@ services:
   #   - Dashboard at :5691, Meta at :5690, Compactor at :6660
   # ---------------------------------------------------------------------------
   risingwave:
-    image: risingwavelabs/risingwave:latest
+    image: risingwavelabs/risingwave:v2.6.2
     container_name: risingwave
     restart: unless-stopped
     ports:
-      - "4566:4566"   # PostgreSQL wire protocol
-      - "5690:5690"   # Meta service
-      - "5691:5691"   # Dashboard
+      - "127.0.0.1:4566:4566"   # PostgreSQL wire protocol
+      - "127.0.0.1:5690:5690"   # Meta service (dashboard owns :5691 to avoid port collision)
     environment:
-      # Local-disk state store (etcd-style)
-      RW_STATE_STORE_URL: "hummock+minio://minio:9201/hummock"
-      RW_OBJECT_STORE_URL: "minio://minio:9201/hummock"
+      # Garage S3-backed Hummock state store (replaces retired MinIO :9201)
+      RW_STATE_STORE_URL: "hummock+s3://risingwave-hummock"
+      RW_OBJECT_STORE_URL: "s3://risingwave-hummock"
+      AWS_ENDPOINT_URL_S3: "${GARAGE_S3_ENDPOINT:-http://lakehouse-garage:3900}"
+      AWS_DEFAULT_REGION: "${GARAGE_REGION:-garage}"
+      AWS_ACCESS_KEY_ID: "${GARAGE_ACCESS_KEY_ID:-}"
+      AWS_SECRET_ACCESS_KEY: "${GARAGE_SECRET_ACCESS_KEY:-}"
+      RW_S3_PATH_STYLE: "true"
       RW_DATA_DIR: /risingwave/data
       RW_META_ADDR: "0.0.0.0:5690"
       RW_COMPACTOR_ADDR: "0.0.0.0:6660"
       # Use the local RisingWave Postgres
-      RW_DATABASE_URL: ${RISINGWAVE_DATABASE_URL}
-      # Memory-only mode for our scale (saves disk + latency)
-      RW_MEMORY_MODE: "true"
+      RW_DATABASE_URL: ${RISINGWAVE_DATABASE_URL:-sqlite:///risingwave/data/meta.db}
+      # Disable memory-only mode when backed by Garage S3 Hummock
+      RW_MEMORY_MODE: "${RW_MEMORY_MODE:-false}"
       # Logging
       RUST_LOG: "info,risingwave_meta=info,risingwave_stream=info"
     volumes:
@@ -68,8 +72,8 @@ services:
     volumes:
       - risingwave_minio_data:/data
     ports:
-      - "9200:9000"   # S3 API
-      - "9201:9001"   # Web console
+      - "127.0.0.1:9200:9000"   # S3 API
+      - "127.0.0.1:9201:9001"   # Web console
     healthcheck:
       test: ["CMD", "curl", "-sf", "http://localhost:9000/minio/health/live"]
       interval: 10s
@@ -82,14 +86,14 @@ services:
   # RisingWave dashboard
   # ---------------------------------------------------------------------------
   dashboard:
-    image: risingwavelabs/risingwave-dashboard:latest
+    image: risingwavelabs/risingwave-dashboard:v2.6.2
     container_name: risingwave-dashboard
     restart: unless-stopped
     depends_on:
       risingwave:
         condition: service_healthy
     ports:
-      - "5691:5691"
+      - "127.0.0.1:5691:5691"
     environment:
       RW_API_ENDPOINT: "http://risingwave:4566"
     networks:

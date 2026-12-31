@@ -25,6 +25,9 @@ on:
       - "bonneagar/stacks/**"
       - "bonneagar/komodo/stacks/**"
 
+permissions:
+  contents: read
+
 jobs:
   stack-doctor:
     name: Validate the 88-stack GOLD_STANDARD fleet

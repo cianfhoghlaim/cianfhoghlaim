@@ -13,12 +13,12 @@ services:
     container_name: glance
     restart: unless-stopped
     ports:
-      - "8080:8080"
+      - "127.0.0.1:${GLANCE_PORT:-8086}:8080"
     environment:
       - GLANCE_CONFIG=/app/config/glance.yml
     volumes:
       - ./config/glance.yml:/app/config/glance.yml:ro
-      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # Migrated to socket-proxy: set DOCKER_HOST=tcp://socket-proxy:2375
     healthcheck:
       test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:8080/ || exit 1"]
       interval: 30s

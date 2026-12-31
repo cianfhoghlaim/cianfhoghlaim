@@ -962,6 +962,22 @@ private-resources:
     roles: []
     machines: []
 
+  lakehouse-s3:
+    name: Lakehouse Garage S3 API (Private)
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}
+    destination: lakehouse-garage
+    destination-port: 3900
+    full-domain: s3.lakehouse.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-admin@example.com}
+    roles: []
+    machines: []
+
   # ---------------------------------------------------------------------------
   # TEMPLATE — copy, rename the key, and verify before applying.
   # ---------------------------------------------------------------------------

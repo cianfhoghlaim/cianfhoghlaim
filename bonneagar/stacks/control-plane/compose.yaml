@@ -201,7 +201,7 @@ services:
       KOMODO_INIT_ADMIN_USERNAME: ${KOMODO_ADMIN_USERNAME}
       KOMODO_INIT_ADMIN_PASSWORD: ${KOMODO_ADMIN_PASSWORD}
     ports:
-      - "9120:9120"  # Komodo Core UI
+      - "127.0.0.1:9120:9120"  # Komodo Core UI
     networks:
       - control-plane-net
     labels:
@@ -232,7 +232,7 @@ services:
       PROVIDERS_POCKETID_REDIRECT_URL: ${TINYAUTH_URL}/api/oauth/callback/pocketid
       PROVIDERS_POCKETID_SCOPES: "openid email profile groups"
     ports:
-      - "3000:3000"  # Tinyauth UI
+      - "127.0.0.1:3000:3000"  # Tinyauth UI
     networks:
       - control-plane-net
     labels:
@@ -260,7 +260,7 @@ services:
       - "443:443"
       - "80:80"
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # Migrated to socket-proxy: set DOCKER_HOST=tcp://socket-proxy:2375
       - traefik-letsencrypt:/letsencrypt
     networks:
       - control-plane-net

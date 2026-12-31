@@ -1,76 +1,15 @@
 {
   "mcpServers": {
-    "dlt-workspace-mcp": {
-      "command": "uv",
-      "args": [
-        "run",
-        "--directory",
-        "${REPO_ROOT:-.}",
-        "dlthub",
-        "ai",
-        "mcp",
-        "--stdio"
-      ]
-    },
-    "firecrawl": {
-      "command": "bunx",
-      "args": [
-        "-y",
-        "firecrawl-mcp@latest"
-      ],
-      "env": {
-        "FIRECRAWL_API_KEY": "${FIRECRAWL_API_KEY}"
-      }
-    },
-    "firecrawl-remote": {
-      "url": "https://mcp.firecrawl.dev/v2/mcp"
-    },
-    "crawl4ai": {
-      "url": "http://127.0.0.1:11235/mcp",
-      "headers": {
-        "Authorization": "Bearer ${CRAWL4AI_API_TOKEN}"
-      }
-    },
     "infisical": {
-      "command": "bunx",
+      "command": "${REPO_ROOT}/scripts/mcp/mcp_env_launcher.sh",
       "args": [
+        "bunx",
         "-y",
         "@infisical/mcp"
       ],
       "env": {
-        "INFISICAL_UNIVERSAL_AUTH_CLIENT_ID": "${INFISICAL_CLIENT_ID}",
-        "INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET": "${INFISICAL_CLIENT_SECRET}",
-        "INFISICAL_HOST_URL": "http://localhost:8081",
-        "INFISICAL_PROJECT_ID": "${INFISICAL_PROJECT_ID}"
+        "INFISICAL_HOST_URL": "https://infisical.cianfhoghlaim.ie"
       }
-    },
-    "motherduck": {
-      "command": "uvx",
-      "args": [
-        "mcp-server-motherduck",
-        "--db-path",
-        ":memory:",
-        "--read-write",
-        "--allow-switch-databases"
-      ],
-      "env": {
-        "MOTHERDUCK_TOKEN": "${MOTHERDUCK_TOKEN}"
-      }
-    },
-    "chrome": {
-      "command": "bunx",
-      "args": [
-        "-y",
-        "chrome-devtools-mcp"
-      ]
-    },
-    "chrome-cdp": {
-      "command": "bunx",
-      "args": [
-        "-y",
-        "chrome-devtools-mcp",
-        "--browserUrl=http://127.0.0.1:9222"
-      ]
     },
     "cocoindex-code": {
       "command": "uv",
@@ -87,55 +26,49 @@
       "command": "uv",
       "args": [
         "run",
+        "--directory",
+        "${REPO_ROOT}",
         "codeolas",
         "mcp"
       ]
     },
     "cognee": {
-      "command": "uvx",
+      "command": "${REPO_ROOT}/scripts/mcp/mcp_env_launcher.sh",
       "args": [
+        "uvx",
         "cognee-mcp"
       ],
       "env": {
-        "COGNEE_API_URL": "http://localhost:8000",
+        "COGNEE_API_URL": "http://127.0.0.1:8100",
         "LLM_PROVIDER": "custom",
-        "LLM_ENDPOINT": "http://localhost:4000/v1",
-        "LLM_MODEL": "gemini-4-neon-aistudio",
-        "LLM_API_KEY": "${LITELLM_API_KEY}"
+        "LLM_ENDPOINT": "http://127.0.0.1:4000/v1",
+        "LLM_MODEL": "gemini-4-neon-aistudio"
       }
     },
-    "graphiti": {
-      "command": "uvx",
+    "crawl4ai": {
+      "url": "http://127.0.0.1:11235/mcp"
+    },
+    "motherduck": {
+      "command": "${REPO_ROOT}/scripts/mcp/mcp_env_launcher.sh",
       "args": [
-        "--from",
-        "graphiti-core[falkordb]",
-        "python",
-        "-m",
-        "graphiti_core.mcp"
-      ],
-      "env": {
-        "FALKORDB_HOST": "localhost",
-        "FALKORDB_PORT": "6380",
-        "FALKORDB_PASSWORD": "${FALKORDB_PASSWORD}",
-        "OPENAI_BASE_URL": "http://localhost:4000/v1",
-        "OPENAI_API_KEY": "${LITELLM_API_KEY}",
-        "MODEL_NAME": "gemini-4-neon-aistudio"
-      }
+        "uvx",
+        "mcp-server-motherduck",
+        "--db-path",
+        "md:cianfhoghlaim_public",
+        "--read-only",
+        "--saas-mode",
+        "--max-rows",
+        "512",
+        "--query-timeout",
+        "300"
+      ]
     },
-    "langfuse": {
+    "chrome": {
       "command": "bunx",
       "args": [
         "-y",
-        "@langfuse/mcp"
-      ],
-      "env": {
-        "LANGFUSE_PUBLIC_KEY": "${LANGFUSE_PUBLIC_KEY}",
-        "LANGFUSE_SECRET_KEY": "${LANGFUSE_SECRET_KEY}",
-        "LANGFUSE_HOST": "http://localhost:3000"
-      }
-    },
-    "huggingface": {
-      "url": "https://huggingface.co/mcp?login"
+        "chrome-devtools-mcp"
+      ]
     },
     "gemini-docs": {
       "url": "https://gemini-docs.dev/mcp"
@@ -145,7 +78,7 @@
       "args": [
         "run",
         "--directory",
-        "${REPO_ROOT:-.}",
+        "${REPO_ROOT}",
         "python",
         "scripts/mcp/design-system-server.py",
         "--stdio"

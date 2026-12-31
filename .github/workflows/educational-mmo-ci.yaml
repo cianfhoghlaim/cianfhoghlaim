@@ -20,12 +20,15 @@ on:
       - "cianfhoghlaim/tests/_badges/**"
       - "cianfhoghlaim/tests/_educational_mmo/**"
 
+permissions:
+  contents: read
+
 jobs:
   badges:
     name: Badges module tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: jdx/mise-action@v2
         with:
           version: 2026.5.6
@@ -40,7 +43,7 @@ jobs:
     name: Educational MMO 8-subject scaffold tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: jdx/mise-action@v2
         with:
           version: 2026.5.6
@@ -55,7 +58,7 @@ jobs:
     name: CredAnchor Solidity tests (Foundry)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Install Foundry
         run: |
           curl -L https://foundry.paradigm.xyz | bash
@@ -75,7 +78,7 @@ jobs:
     name: cianfhoghlaim-mmo 2D client typecheck
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: jdx/mise-action@v2
         with:
           version: 2026.5.6

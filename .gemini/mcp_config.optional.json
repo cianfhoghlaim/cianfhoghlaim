@@ -17,8 +17,9 @@
       ]
     },
     "ducklake-central": {
-      "command": "uvx",
+      "command": "${REPO_ROOT}/scripts/mcp/mcp_env_launcher.sh",
       "args": [
+        "uvx",
         "mcp-server-motherduck",
         "--db-path",
         "${REPO_ROOT}/stedding/lakehouse/british_isles_politics.duckdb",
@@ -54,7 +55,7 @@
         "@langfuse/mcp"
       ],
       "env": {
-        "LANGFUSE_HOST": "https://langfuse.cianfhoghlaim.ie"
+        "LANGFUSE_HOST": "http://127.0.0.1:3000"
       }
     },
     "huggingface": {

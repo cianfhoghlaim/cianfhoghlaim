@@ -23,8 +23,11 @@ Usage:
 """
 from __future__ import annotations
 
+import hashlib
+import hmac
 import logging
 import os
+import time
 from dataclasses import dataclass
 
 from fastapi import Depends, HTTPException, Request
@@ -36,6 +39,12 @@ logger = logging.getLogger(__name__)
 # Environment configuration
 DATABASE_URL = os.getenv("DATABASE_URL")
 AUTH_VALIDATION_ENABLED = os.getenv("AUTH_VALIDATION_ENABLED", "false").lower() == "true"
+PROXY_AUTH_SHARED_SECRET = os.getenv("PROXY_AUTH_SHARED_SECRET", "")
+ALLOW_UNSIGNED_DEV_HEADERS = (
+    os.getenv("ALLOW_UNSIGNED_DEV_HEADERS", "false").lower() == "true"
+    and os.getenv("ENVIRONMENT", "development").lower() in {"dev", "development", "test"}
+)
+_PROXY_SIG_MAX_SKEW_SECONDS = 300
 
 
 # =============================================================================
@@ -65,24 +74,42 @@ class User:
 # =============================================================================
 
 
+def _verify_proxy_header_signature(request: Request, user_id: str, user_email: str) -> bool:
+    """Verify HMAC-SHA256 signature from trusted Hono/Traefik proxy before trusting X-User-* headers."""
+    secret = PROXY_AUTH_SHARED_SECRET or os.getenv("PROXY_AUTH_SHARED_SECRET", "")
+    if not secret:
+        client_host = request.client.host if request.client else ""
+        return ALLOW_UNSIGNED_DEV_HEADERS and client_host in {"127.0.0.1", "::1", "testclient"}
+    sig = request.headers.get("X-Proxy-Auth-Signature", "")
+    ts_raw = request.headers.get("X-Proxy-Auth-Timestamp", "")
+    if not sig or not ts_raw:
+        return False
+    try:
+        ts_int = int(ts_raw)
+    except ValueError:
+        return False
+    if abs(int(time.time()) - ts_int) > _PROXY_SIG_MAX_SKEW_SECONDS:
+        return False
+    expected = hmac.new(
+        secret.encode("utf-8"),
+        f"{ts_raw}:{user_id}:{user_email}".encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+    return hmac.compare_digest(expected, sig)
+
+
 def extract_user_from_headers(request: Request) -> User | None:
     """
-    Extract user info from request headers.
-
-    The TanStack Start web app forwards these headers after validating
-    the session cookie via BetterAuth:
-        - X-User-ID: User's unique identifier
-        - X-User-Email: User's email address
-        - X-User-Name: User's display name (optional)
-        - X-User-Image: User's avatar URL (optional)
-
-    Returns:
-        User object if headers present, None otherwise
+    Extract user info from request headers after verifying proxy HMAC signature
+    (or explicit localhost-only dev override).
     """
     user_id = request.headers.get("X-User-ID")
     user_email = request.headers.get("X-User-Email")
 
     if not user_id or not user_email:
+        return None
+    if not _verify_proxy_header_signature(request, user_id, user_email):
+        logger.warning("Rejected unsigned or invalid X-User-* proxy headers")
         return None
 
     return User(

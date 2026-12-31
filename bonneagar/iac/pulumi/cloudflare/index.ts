@@ -579,7 +579,34 @@ const dynamicRedirectRulesets = Object.fromEntries(
   ]),
 );
 
+// ---------------------------------------------------------------------------
+// 7b. Proxied Tunnel CNAMEs (replaces raw origin A records when tunnel enabled)
+// ---------------------------------------------------------------------------
+const tunnelCnames =
+  publicOciTunnel
+    ? Object.fromEntries(
+        ["api", "docs", "notebooks"].map((sub) => [
+          sub,
+          new cloudflare.Record(
+            `cf-${sub}-tunnel-cname`,
+            {
+              zoneId,
+              name: sub,
+              type: "CNAME",
+              content: pulumi.interpolate`${publicOciTunnel.tunnelId}.cfargotunnel.com`,
+              ttl: 1,
+              proxied: true,
+            },
+            providerOpts,
+          ),
+        ]),
+      )
+    : undefined;
+
 export const wafRuleId = customWafRuleset.id;
+export const tunnelCnameIds = tunnelCnames
+  ? Object.fromEntries(Object.entries(tunnelCnames).map(([k, r]) => [k, r.id]))
+  : undefined;
 export const rateLimitRulesetId = apiRateLimitRuleset.id;
 export const cacheRulesetId = cacheRuleset.id;
 export const docsCorsRulesetId = docsCorsTransformRuleset.id;

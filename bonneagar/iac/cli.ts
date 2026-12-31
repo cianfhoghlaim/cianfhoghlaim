@@ -67,6 +67,7 @@ export async function dispatch(command: string) {
     case "bootstrap-control-plane": return (await import("./commands/bootstrap-control-plane.ts")).bootstrapControlPlane();
     case "wire-pocketid-as-oidc": return (await import("./commands/wire-pocketid-as-oidc.ts")).wirePocketIdAsOidc();
     case "sync-pocketid-oidc": return (await import("./commands/sync-pocketid-oidc.ts")).syncPocketIdOidc();
+    case "pangolin:lock-public-resources": return (await import("./commands/reconcile-public-resources.ts")).reconcilePublicResources();
     case "deploy-periphery": return (await import("./commands/deploy-periphery.ts")).deployPeriphery();
     case "deploy-newt": return (await import("./commands/deploy-newt.ts")).deployNewt();
     case "rotate-auth": return (await import("./commands/rotate-auth.ts")).rotateAuth();

@@ -1,0 +1,99 @@
+name: Lakehouse 3-2-1 Backup & SLA Watchdog
+
+on:
+  schedule:
+    - cron: "45 3 * * *"  # Daily 03:45 UTC (30m after arm1-oci 03:15 UTC backup)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  backup-sla-check:
+    name: Verify 3-2-1 Backup Heartbeat & Optional Komodo Nudge
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.0
+
+      - name: Verify Backup & Lakehouse GitOps Assets
+        working-directory: bonneagar
+        run: |
+          bun run iac/cli.ts backup:verify
+          bun run iac/cli.ts lakehouse:verify
+
+      - name: Optional Komodo RunProcedure('nightly-321-backup') Nudge
+        working-directory: bonneagar
+        env:
+          KOMODO_URL: ${{ vars.KOMODO_URL || 'https://komodo.cianfhoghlaim.ie' }}
+          KOMODO_API_KEY: ${{ secrets.KOMODO_API_KEY }}
+          KOMODO_API_SECRET: ${{ secrets.KOMODO_API_SECRET }}
+        run: |
+          if [ -z "${KOMODO_API_KEY:-}" ] || [ -z "${KOMODO_API_SECRET:-}" ]; then
+            echo "::notice::Komodo credentials unset; arm1-oci native schedule drives nightly-321-backup."
+            exit 0
+          fi
+          if ! curl -fsS --max-time 8 -o /dev/null "${KOMODO_URL}"; then
+            echo "::notice::Komodo is behind Pangolin SSO; skipping direct CI trigger."
+            exit 0
+          fi
+          bun run iac/cli.ts komodo:run-procedure --procedure=nightly-321-backup
+
+      - name: Check PlanetScale PS-5 Backup Heartbeat SLA (< 36h)
+        id: sla
+        env:
+          PLANETSCALE_POOLER_URL: ${{ secrets.PLANETSCALE_POOLER_URL }}
+        run: |
+          if [ -z "${PLANETSCALE_POOLER_URL:-}" ]; then
+            echo "::notice::PLANETSCALE_POOLER_URL unset in CI; skipping live DB SLA check."
+            echo "stale=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          python3 - <<'PY'
+          import os, subprocess, sys
+          url = os.environ["PLANETSCALE_POOLER_URL"]
+          if "sslmode=" not in url:
+              url += ("&" if "?" in url else "?") + "sslmode=verify-full"
+          res = subprocess.run(
+              ["psql", url, "-t", "-A", "-c", "SELECT COUNT(*) FROM tri_vertical_catalog.backup_heartbeats WHERE status='OK' AND recorded_at > now() - interval '36 hours';"],
+              text=True, capture_output=True,
+          )
+          count = int((res.stdout or "0").strip() or 0) if res.returncode == 0 else 0
+          with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+              fh.write(f"stale={'false' if count > 0 else 'true'}\n")
+          print(f"Recent OK backup heartbeats (<36h): {count}")
+          PY
+
+      - name: Open/Update ops-backup-sla Issue if Stale
+        if: steps.sla.outputs.stale == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = "[ops-backup-sla] arm1-oci 3-2-1 backup heartbeat > 36h old";
+            const { data: issues } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: "open",
+              labels: "ops-backup-sla",
+            });
+            const body = `Automated SLA watchdog detected no \`OK\` heartbeat in \`tri_vertical_catalog.backup_heartbeats\` within the last 36 hours.\n\nRun \`mise run ops:backup:321 --push-gdrive\` and inspect \`arm1-oci\` \`cianfhoghlaim-oci-backup.timer\`.`;
+            if (issues.length === 0) {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title,
+                body,
+                labels: ["ops-backup-sla"],
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issues[0].number,
+                body,
+              });
+            }

@@ -11,8 +11,10 @@ $0 self-hosted stack:
 from __future__ import annotations
 
 import hashlib
+import ipaddress
 import os
 import re
+import socket
 from collections import deque
 from pathlib import Path
 from typing import Any
@@ -80,6 +82,42 @@ def _html_to_markdown(html: str, base_url: str) -> tuple[str, str, list[str]]:
     return md.strip(), title, links
 
 
+_CGNAT_NET = ipaddress.ip_network("100.64.0.0/10")
+
+
+def _assert_safe_egress_url(url: str) -> None:
+    """Reject non-HTTP(S) schemes and SSRF targets (loopback, RFC1918, metadata, CGNAT)."""
+    parsed = urlparse(url)
+    if parsed.scheme not in {"http", "https"}:
+        raise PermissionError(f"Blocked non-HTTP(S) scheme: {parsed.scheme!r}")
+    host = (parsed.hostname or "").strip().lower()
+    if not host:
+        raise PermissionError(f"Blocked empty host in URL: {url!r}")
+    if os.getenv("ALLOW_INTERNAL_SCRAPE_TARGETS", "false").lower() == "true":
+        return
+    if host in {"localhost", "localhost.localdomain", "metadata.google.internal"}:
+        raise PermissionError(f"Blocked internal/metadata host: {host!r}")
+    try:
+        ip_objs = [ipaddress.ip_address(host)]
+    except ValueError:
+        try:
+            infos = socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
+            ip_objs = [ipaddress.ip_address(info[4][0]) for info in infos]
+        except OSError:
+            return
+    for ip_obj in ip_objs:
+        if (
+            ip_obj.is_private
+            or ip_obj.is_loopback
+            or ip_obj.is_link_local
+            or ip_obj.is_multicast
+            or ip_obj.is_reserved
+            or ip_obj.is_unspecified
+            or (isinstance(ip_obj, ipaddress.IPv4Address) and ip_obj in _CGNAT_NET)
+        ):
+            raise PermissionError(f"Blocked SSRF target IP {ip_obj} resolved from {host!r}")
+
+
 class OssBrowserRouter:
     """Zero-cost self-hosted browser/scraping router with allowlist & local cache."""
 
@@ -99,6 +137,7 @@ class OssBrowserRouter:
         self._client = client
 
     def _check_domain(self, url: str) -> None:
+        _assert_safe_egress_url(url)
         if not self.allow_domains:
             return
         host = (urlparse(url).hostname or "").lower()
@@ -114,8 +153,15 @@ class OssBrowserRouter:
     def _http(self) -> httpx.Client:
         if self._client is not None:
             return self._client
+
+        def _redirect_guard(request: httpx.Request) -> None:
+            _assert_safe_egress_url(str(request.url))
+
         return httpx.Client(
-            timeout=self.timeout, follow_redirects=True, headers={"User-Agent": USER_AGENT}
+            timeout=self.timeout,
+            follow_redirects=True,
+            headers={"User-Agent": USER_AGENT},
+            event_hooks={"request": [_redirect_guard]},
         )
 
     def _try_crawl4ai(self, url: str, *, css_selector: str | None = None) -> ScrapeResult | None:

@@ -19,10 +19,10 @@ services:
     container_name: mlx-omni
     restart: unless-stopped
     ports:
-      - "10240:10240"   # mlx-omni OpenAI-compatible API
+      - "127.0.0.1:10240:10240"   # mlx-omni OpenAI-compatible API
     volumes:
-      - ../../stedding/huggingface/mlx:/models:ro
-      - ../../stedding/huggingface:/stedding/huggingface:ro
+      - ../../../stedding/huggingface/mlx:/models:ro
+      - ../../../stedding/huggingface:/stedding/huggingface:ro
     environment:
       - HF_HOME=/stedding/huggingface
       - HF_HUB_CACHE=/stedding/huggingface/hub
@@ -33,7 +33,7 @@ services:
       # Auto-load these MLX models at startup
       - MLX_OMNI_DEFAULT_MODEL=mlx-community/granite-docling-258M-MLX
       # OpenTelemetry fan-out (per env-contract-and-observability-fanout-v1)
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://logfire-otel:4317
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
       - OTEL_EXPORTER_OTLP_PROTOCOL=grpc
       - OTEL_SERVICE_NAME=mlx-omni
     healthcheck:

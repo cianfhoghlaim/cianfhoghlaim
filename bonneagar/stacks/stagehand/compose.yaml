@@ -74,7 +74,7 @@ services:
       # overlay is applied. Keeping it out of the bare compose.yaml means
       # `docker compose up` works for local dev without the sidecar.
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     # Secrets come from the Locket-injected /run/secrets/locket/secrets.env
     # when running with sidecar.yaml (production). For local dev, set the
     # env vars directly in your shell (e.g. `OPENAI_API_KEY=sk-... docker

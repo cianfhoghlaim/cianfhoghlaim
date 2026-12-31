@@ -1,7 +1,7 @@
 name: searxng
 services:
   searxng:
-    image: searxng/searxng:latest
+    image: searxng/searxng:2025.3.1-b71d4e3f6
     container_name: searxng
     restart: unless-stopped
     ports: ["8888:8080"]

@@ -24,16 +24,18 @@ services:
       FORGEJO__server__DOMAIN: ${FORGEJO_DOMAIN:-git.cianfhoghlaim.ie}
       FORGEJO__server__ROOT_URL: ${FORGEJO_ROOT_URL:-https://git.cianfhoghlaim.ie/}
       FORGEJO__server__SSH_PORT: "2222"
+      FORGEJO__server__SSH_LISTEN_PORT: "2222"
       FORGEJO__database__DB_TYPE: sqlite3
       FORGEJO__security__INSTALL_LOCK: "true"
+      FORGEJO__actions__ENABLED: "true"
       FORGEJO__mirror__ENABLED: "true"
       FORGEJO__mirror__MIN_INTERVAL: "5m"
       FORGEJO__service__DISABLE_REGISTRATION: "true"
       FORGEJO__service__REQUIRE_SIGNIN_VIEW: "true"
       FORGEJO__openid__ENABLE_OPENID_SIGNIN: "false"
       FORGEJO__oauth2_client__ENABLE_AUTO_REGISTRATION: "true"
-      FORGEJO__security__SECRET_KEY: ${FORGEJO_SECRET_KEY:-changeme-hydrated-by-locket}
-      FORGEJO__security__INTERNAL_TOKEN: ${FORGEJO_INTERNAL_TOKEN:-changeme-hydrated-by-locket}
+      FORGEJO__security__SECRET_KEY: ${FORGEJO_SECRET_KEY:?FORGEJO_SECRET_KEY must be set via Locket/Infisical}
+      FORGEJO__security__INTERNAL_TOKEN: ${FORGEJO_INTERNAL_TOKEN:?FORGEJO_INTERNAL_TOKEN must be set via Locket/Infisical}
     volumes:
       - forgejo-data:/var/lib/gitea
       - forgejo-config:/etc/gitea

@@ -105,6 +105,9 @@ on:
         description: "The number of mirrored files in the reciprocal PR"
         value: ${{ jobs.reciprocal-pr.outputs.per-file-count }}
 
+permissions:
+  contents: read
+
 jobs:
   compute-paths:
     name: Compute reciprocal paths
@@ -113,7 +116,7 @@ jobs:
       paths-json: ${{ steps.compute.outputs.paths-json }}
       per-file-count: ${{ steps.compute.outputs.per-file-count }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - id: compute
         name: Compute dlt_sources/_sister_refs/<sister-repo>/... reciprocal paths
         env:
@@ -163,7 +166,7 @@ jobs:
       pr-url: ${{ steps.open-pr.outputs.pr-url }}
       per-file-count: ${{ needs.compute-paths.outputs.per-file-count }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Open reciprocal PR on cianfhoghlaim
         id: open-pr
         env:

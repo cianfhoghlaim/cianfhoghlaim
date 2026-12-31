@@ -364,7 +364,24 @@ class OssBrowserMCPClient:
         if file_path is None and upload_ref is None:
             raise ValueError("either file_path or upload_ref is required")
         if file_path:
-            p = Path(file_path)
+            p = Path(file_path).expanduser().resolve()
+            repo_root = Path(__file__).resolve().parents[3]
+            allowed_roots = (
+                repo_root,
+                repo_root.parent / "leabharlann",
+                Path("/tmp/agent-sandbox").resolve(),
+            )
+            if not any(p.is_relative_to(root) for root in allowed_roots):
+                raise PermissionError(f"parse(file_path) denied outside allowed roots: {p}")
+            lower_parts = {part.lower() for part in p.parts}
+            lower_name = p.name.lower()
+            if (
+                lower_name.startswith(".env")
+                or lower_name in {"infisical_secret", "rclone.conf", "id_rsa", "id_ed25519"}
+                or "secret" in lower_name
+                or bool(lower_parts & {".git", ".ssh", "identity", "dlithe_vault", "chosaint_vault"})
+            ):
+                raise PermissionError(f"parse(file_path) denied for sensitive path: {p.name}")
             if p.is_file():
                 suffix = p.suffix.lower()
                 if suffix in {".md", ".txt", ".rst", ".csv", ".json", ".yaml", ".yml"}:

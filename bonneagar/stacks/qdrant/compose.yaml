@@ -16,7 +16,7 @@ services:
   # QDRANT - Vector Database
   # ---------------------------------------------------------------------------
   qdrant:
-    image: qdrant/qdrant:latest
+    image: qdrant/qdrant:v1.13.4
     container_name: qdrant
     restart: unless-stopped
     ports:

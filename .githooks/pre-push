@@ -46,8 +46,20 @@ while read -r local_ref local_sha remote_ref remote_sha; do
     fi
   done < <(git rev-list "$range" 2>/dev/null)
 
-  # Fast CocoIndex 1.4 R6 API scan + Códeolas catalog gate when relevant files changed.
+  # Fast CocoIndex 1.4 R6 API scan + Códeolas catalog gate + Secret file gate when relevant files changed.
   changed_files=$(git diff --name-only "$range" 2>/dev/null || true)
+  while IFS= read -r cpath; do
+    [[ -z "$cpath" ]] && continue
+    [[ ! -e "$cpath" ]] && continue
+    cbase="$(basename "$cpath")"
+    if [[ "$cbase" == "infisical_secret" || "$cbase" == "rclone.conf" || "$cbase" == ".env" ]]; then
+      echo "❌ pre-push: refusing push containing tracked secret file '$cpath'" >&2
+      exit_code=1
+    elif [[ "$cbase" == .env.* && "$cbase" != *.example && "$cbase" != *.template && "$cbase" != ".env.locket-dev-placeholder" ]]; then
+      echo "❌ pre-push: refusing push containing runtime env file '$cpath'" >&2
+      exit_code=1
+    fi
+  done <<< "$changed_files"
   if printf '%s\n' "$changed_files" | grep -qE '^(cocoindex_flows/|sruth/[^/]+/cocoindex_flows/|sruth/tuatha/tuatha/cocoindex/|packages/codeolas/)'; then
     if [[ -x ".venv/bin/python" ]]; then
       if ! .venv/bin/python -W ignore scripts/lint/cocoindex_api_scan.py >/dev/null 2>&1; then
@@ -78,6 +90,22 @@ while read -r local_ref local_sha remote_ref remote_sha; do
     if [[ -f "scripts/lint_readmes.py" ]]; then
       if ! python3 scripts/lint_readmes.py >/dev/null 2>&1; then
         echo "❌ pre-push: README link/coverage lint failed (run: mise run core:lint:readmes)" >&2
+        exit_code=1
+      fi
+    fi
+  fi
+  if printf '%s\n' "$changed_files" | grep -qE '^sruth/.*\.py$'; then
+    if [[ -f "scripts/lint/sruth_isolation_and_airgap_audit.py" ]]; then
+      if ! python3 scripts/lint/sruth_isolation_and_airgap_audit.py >/dev/null 2>&1; then
+        echo "❌ pre-push: sruth isolation / Zone-B air-gap AST audit failed" >&2
+        exit_code=1
+      fi
+    fi
+  fi
+  if printf '%s\n' "$changed_files" | grep -qE '^(agents|schemas_src|orchestration|meaisinfhoghlaim)/.*\.py$'; then
+    if [[ -f "scripts/registry_audit.py" ]]; then
+      if ! python3 scripts/registry_audit.py --strict >/dev/null 2>&1; then
+        echo "❌ pre-push: MODEL_REGISTRY audit failed (run: mise run lint:registry)" >&2
         exit_code=1
       fi
     fi

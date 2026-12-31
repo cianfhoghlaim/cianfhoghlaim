@@ -8,6 +8,7 @@ coherent API factory (`create_app()`) with full 5-layer observability, DuckLake
 from __future__ import annotations
 
 import logging
+import os
 from contextlib import asynccontextmanager
 from typing import Any
 
@@ -72,12 +73,26 @@ def create_app() -> FastAPI:
 
     setup_datadog_apm(application)
 
+    cors_origins = [
+        o.strip()
+        for o in os.getenv(
+            "CORS_ALLOWED_ORIGINS",
+            "https://demo.cianfhoghlaim.ie,https://app.cianfhoghlaim.ie,https://cianfhoghlaim.ie,http://localhost:3087,http://localhost:3000,http://localhost:4010",
+        ).split(",")
+        if o.strip()
+    ]
     application.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origins=cors_origins,
         allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        allow_headers=[
+            "Content-Type",
+            "Authorization",
+            "Accept",
+            "X-Proxy-Auth-Signature",
+            "X-Proxy-Auth-Timestamp",
+        ],
     )
 
     from ._cianfhoghlaim_api.middleware import AuthMiddleware

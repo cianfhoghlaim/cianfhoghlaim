@@ -9,7 +9,7 @@ services:
   # would be expensive to rebuild from scratch.
   # ---------------------------------------------------------------------------
   backrest:
-    image: garethgeorge/backrest:latest
+    image: garethgeorge/backrest:v1.7.2
     container_name: backrest
     restart: unless-stopped
     ports:

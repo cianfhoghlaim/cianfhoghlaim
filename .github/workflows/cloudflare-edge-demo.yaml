@@ -35,9 +35,14 @@ jobs:
         run: bun install --frozen-lockfile || bun install
       - name: Generate & zero-vault verify Edge Showcase snapshot
         run: bun run scripts/generate-edge-showcase-snapshot.ts
+      - name: Type-check cianfhoghlaim-nua
+        working-directory: web/apps/cianfhoghlaim-nua
+        run: bun x tsc --noEmit
       - name: Build cianfhoghlaim-nua SPA
         working-directory: web/apps/cianfhoghlaim-nua
         run: bun run build
+      - name: Stitch DESIGN.md & <75 KiB Bundle Gate
+        run: node scripts/verify/stitch_design_and_route_audit.mjs --static --check-dist
       - name: Wrangler dry-run bundle check
         working-directory: web/apps/cianfhoghlaim-nua
         run: bun --no-env-file ../../node_modules/.bin/wrangler deploy --dry-run
@@ -83,6 +88,11 @@ jobs:
           for url in \
             "https://demo.cianfhoghlaim.ie/api/edge/health" \
             "https://demo.cianfhoghlaim.ie/api/edge/showcase" \
+            "https://demo.cianfhoghlaim.ie/tanstack" \
+            "https://demo.cianfhoghlaim.ie/elections" \
+            "https://demo.cianfhoghlaim.ie/education" \
+            "https://demo.cianfhoghlaim.ie/ciandlithe" \
+            "https://demo.cianfhoghlaim.ie/ops" \
             "https://cianfhoghlaim-nua.cianmacliathain.workers.dev/api/edge/health"; do
             code="$(curl -sS -o /dev/null -w '%{http_code}' "$url" || echo 000)"
             echo "Probe $url -> HTTP $code"

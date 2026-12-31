@@ -30,13 +30,16 @@ concurrency:
   group: codeolas-upstream-hydrate-${{ github.ref }}
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 jobs:
   validate-and-hydrate:
     name: Validate Catalog & Hydrate Upstream Intelligence
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install uv
         uses: astral-sh/setup-uv@v5

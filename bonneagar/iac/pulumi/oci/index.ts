@@ -189,8 +189,10 @@ const instance = new oci.core.Instance("arm-free-instance", {
 // Create DNS records pointing the domain to the instance public IP.
 // Requires CLOUDFLARE_API_TOKEN environment variable.
 
-// Only create DNS records if zone ID is provided
-const dnsRecords = cloudflareZoneId ? (() => {
+// Create DNS records only when explicitly opted into legacy OCI ownership.
+// Single DNS owner is bonneagar/iac/pulumi/cloudflare/index.ts.
+const manageLegacyDns = cfg.getBoolean("manageLegacyDns") ?? false;
+const dnsRecords = manageLegacyDns && cloudflareZoneId ? (() => {
     // Dedicated unproxied A record for WireGuard UDP (:51820 / :21820) & Gerbil/Newt/Olm tunnels
     const wireguardRecord = new cloudflare.Record("wireguard-dns", {
         zoneId: cloudflareZoneId,

@@ -183,10 +183,10 @@ http:
     # -------------------------------------------------------------------------
 
     # -------------------------------------------------------------------------
-    # Self-Hosted JupyterLab & Notebooks (replaces retired oci-marimo-public)
+    # Public Notebooks (`notebooks.cianfhoghlaim.ie` only; `jupyter.*` is private)
     # -------------------------------------------------------------------------
     jupyter-router-redirect:
-      rule: "Host(`jupyter.cianfhoghlaim.ie`) || Host(`notebooks.cianfhoghlaim.ie`)"
+      rule: "Host(`notebooks.cianfhoghlaim.ie`)"
       service: jupyter-service
       entryPoints:
         - web
@@ -194,7 +194,7 @@ http:
         - redirect-to-https
 
     jupyter-router:
-      rule: "Host(`jupyter.cianfhoghlaim.ie`) || Host(`notebooks.cianfhoghlaim.ie`)"
+      rule: "Host(`notebooks.cianfhoghlaim.ie`)"
       priority: 500
       service: jupyter-service
       entryPoints:

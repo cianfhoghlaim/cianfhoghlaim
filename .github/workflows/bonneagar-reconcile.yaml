@@ -29,6 +29,9 @@ on:
         required: false
         default: false
 
+permissions:
+  contents: read
+
 jobs:
   plan-and-preflight:
     name: Type-check IaC & Dry-Run Reconcile

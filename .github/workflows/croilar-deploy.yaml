@@ -8,6 +8,9 @@ on:
         required: false
         default: ""
 
+permissions:
+  contents: read
+
 jobs:
   deploy:
     name: deploy (croilar)
@@ -21,7 +24,7 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@v5
       - name: Install Dagger
-        run: curl -fsSL https://dl.dagger.io/dagger/install.sh | sh
+        run: DAGGER_VERSION=0.21.1 curl -fsSL https://dl.dagger.io/dagger/install.sh | sh
       - name: dagger deploy
         env:
           KOMODO_API_KEY: ${{ secrets.KOMODO_API_KEY }}
