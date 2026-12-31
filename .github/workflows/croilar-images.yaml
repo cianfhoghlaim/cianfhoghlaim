@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - "croilar/**"
-      - "infrastructure/dagger/**"
+      - "bonneagar/stacks/croilar/**"
+      - "bonneagar/dagger/**"
   workflow_dispatch:
     inputs:
       image:
@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.3.0"
@@ -31,9 +31,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          cd bonneagar/dagger
           dagger call \
-            --mod infrastructure/dagger \
             croilar build-images \
             --image "${{ inputs.image }}" \
-            --platform linux/amd64,linux/arm64 \
-            --source .
+            --platforms linux/amd64,linux/arm64 \
+            --source ../..

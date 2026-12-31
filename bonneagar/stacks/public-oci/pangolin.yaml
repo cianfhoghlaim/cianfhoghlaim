@@ -1,0 +1,4 @@
+pangolin:
+  private-resources: {}
+  noop: true
+  noop-reason: "outbound Cloudflare Zero-Trust Tunnel (cloudflared -> api.*, docs.*, notebooks.*)"

@@ -1,30 +1,32 @@
 name: vaultwarden
 
 services:
-  # ---------------------------------------------------------------------------
-  # vaultwarden — Bitwarden-compatible self-hosted password manager
-  # ---------------------------------------------------------------------------
-  # Team secret sharing (Infisical is for ops secrets, not team logins).
-  # SQLite by default; can be backed by Postgres for HA.
-  # ---------------------------------------------------------------------------
   vaultwarden:
-    image: vaultwarden/server:latest
-    container_name: vaultwarden
+    image: vaultwarden/server:1.33.2-alpine
+    container_name: ${COMPOSE_PROJECT_NAME:-vaultwarden}
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     ports:
-      - "8080:80"
-      - "3012:3012"   # WebSocket (for browser extensions + mobile apps)
+      - "127.0.0.1:${VAULTWARDEN_HTTP_PORT:-8085}:80"
+      - "127.0.0.1:${VAULTWARDEN_WS_PORT:-3012}:3012"
     environment:
+      DOMAIN: ${VAULTWARDEN_DOMAIN:-https://vault.cianfhoghlaim.ie}
       RUST_LOG: info
-      SIGNUPS_ALLOWED: "false"   # admin-controlled invites only
+      EXTENDED_LOGGING: "true"
+      IP_HEADER: ${VAULTWARDEN_IP_HEADER:-CF-Connecting-IP}
+      SIGNUPS_ALLOWED: "false"
       INVITATIONS_ALLOWED: "true"
       SHOW_PASSWORD_HINT: "false"
-      # PocketID SSO (OIDC) wired in via env below
+      DISABLE_ADMIN_TOKEN: ${VAULTWARDEN_DISABLE_ADMIN_TOKEN:-false}
       SSO_ENABLED: "true"
+      SSO_ONLY: ${VAULTWARDEN_SSO_ONLY:-false}
     volumes:
       - vaultwarden_data:/data
     healthcheck:
-      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:80/alive || exit 1"]
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:80/alive || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -32,8 +34,8 @@ services:
     deploy:
       resources:
         limits:
-          memory: 1G
-          cpus: '2'
+          memory: 512M
+          cpus: "1.0"
     networks:
       - cianfhoghlaim
 
@@ -43,4 +45,5 @@ volumes:
 
 networks:
   cianfhoghlaim:
-    driver: bridge
+    external: true
+    name: cianfhoghlaim

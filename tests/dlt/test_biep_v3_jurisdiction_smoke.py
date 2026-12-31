@@ -40,10 +40,10 @@ JURISDICTION_PIPELINE_MODULES: tuple[str, ...] = (
     # The 4 smaller crown dependencies + Isle of Man
     "dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.scotland.education.scotland_jurisdiction_pipeline",
     "dlt_sources.british_isles.sct_wls_ni.education.sct_wls_ni_jurisdiction_pipeline",
-    "dlt_sources.british_isles.crown_dependencies.education.crown_dependencies_jurisdiction_pipeline",
-    "dlt_sources.british_isles.jersey.education.jersey_jurisdiction_pipeline",
-    "dlt_sources.british_isles.guernsey.education.guernsey_jurisdiction_pipeline",
-    "dlt_sources.british_isles.isle_of_man.education.isle_of_man_jurisdiction_pipeline",
+    "dlt_sources.british_isles.crown_dependencies.crown_dependencies_jurisdiction_pipeline",
+    "dlt_sources.british_isles.crown_dependencies.jersey.education.jersey_jurisdiction_pipeline",
+    "dlt_sources.british_isles.crown_dependencies.guernsey.education.guernsey_jurisdiction_pipeline",
+    "dlt_sources.british_isles.crown_dependencies.isle_of_man.education.isle_of_man_jurisdiction_pipeline",
 )
 """All 10 BIEP v3 jurisdiction pipeline modules that get the §6.3
 `.add_limit(1)` smoke test."""

@@ -1,0 +1,16 @@
+[[stack]]
+name = "socket-proxy-bunchloch"
+description = "Least-privilege read-only Docker API firewall on bunchloch (bonneagar/stacks/socket-proxy/)"
+tags = [
+  "host:bunchloch",
+  "tier:security",
+  "stack:socket-proxy",
+]
+
+[stack.config]
+server_id = "bunchloch"
+run_directory = "/etc/komodo/socket-proxy"
+file_paths = [
+  "bonneagar/stacks/socket-proxy/compose.yaml",
+  "bonneagar/stacks/socket-proxy/sidecar.yaml",
+]

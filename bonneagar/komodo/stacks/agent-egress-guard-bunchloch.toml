@@ -1,0 +1,16 @@
+[[stack]]
+name = "agent-egress-guard-bunchloch"
+description = "Zero-Trust forward egress proxy & SSRF firewall paired with Technitium DNS (bonneagar/stacks/agent-egress-guard/)"
+tags = [
+  "host:bunchloch",
+  "tier:security",
+  "stack:agent-egress-guard",
+]
+
+[stack.config]
+server_id = "bunchloch"
+run_directory = "/etc/komodo/agent-egress-guard"
+file_paths = [
+  "bonneagar/stacks/agent-egress-guard/compose.yaml",
+  "bonneagar/stacks/agent-egress-guard/sidecar.yaml",
+]

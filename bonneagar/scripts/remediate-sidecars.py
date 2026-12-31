@@ -38,7 +38,11 @@ STACKS_DIR = BONNEAGAR_DIR / "stacks"
 
 DEFAULT_SECRET_PATH = "${LOCKET_SECRET_FILE:-~/.locket/infisical_secret}"
 DEFAULT_PROJECT_ID = "${INFISICAL_PROJECT_ID:-00000000-0000-0000-0000-000000000000}"
-TARGET_LOCKET_IMAGE = "${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2}"
+TARGET_LOCKET_IMAGE = "${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.3.0}"
+ALLOWED_LOCKET_IMAGES = {
+    "${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2}",
+    "${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.3.0}",
+}
 
 INFRA_AUX_SERVICES = {
     "locket",
@@ -118,9 +122,9 @@ def remediate_sidecar_file(sidecar_path: Path) -> tuple[bool, list[str], str]:
     locket = services.get("locket")
     if isinstance(locket, dict):
         img = str(locket.get("image", ""))
-        if ("locket-shim" in img or "bpbradley/locket" in img) and img != TARGET_LOCKET_IMAGE:
+        if ("locket-shim" in img or "bpbradley/locket" in img) and img not in ALLOWED_LOCKET_IMAGES:
             locket["image"] = TARGET_LOCKET_IMAGE
-            reasons.append("image->LOCKET_IMAGE(v0.2.2)")
+            reasons.append("image->LOCKET_IMAGE(v0.3.0)")
 
         env_map = normalize_env_dict(locket.get("environment"))
         desired_defaults = {

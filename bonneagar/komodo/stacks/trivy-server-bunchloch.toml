@@ -1,0 +1,16 @@
+[[stack]]
+name = "trivy-server-bunchloch"
+description = "Zero-egress repository IaC, secret, SBOM & container vulnerability scanner (bonneagar/stacks/trivy-server/)"
+tags = [
+  "host:bunchloch",
+  "tier:security",
+  "stack:trivy-server",
+]
+
+[stack.config]
+server_id = "bunchloch"
+run_directory = "/etc/komodo/trivy-server"
+file_paths = [
+  "bonneagar/stacks/trivy-server/compose.yaml",
+  "bonneagar/stacks/trivy-server/sidecar.yaml",
+]

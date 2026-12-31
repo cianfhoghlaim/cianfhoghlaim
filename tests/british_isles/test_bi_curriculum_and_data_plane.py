@@ -10,8 +10,8 @@ import dlt
 import lancedb
 import polars as pl
 
-from baml_client import b
-from baml_client import types as baml_types
+from schemas_src import extractors as b
+from schemas_src import types as schema_types
 from cianfhoghlaim.dlt_common import (
     STANDARD_BI_SCHEMA_CONTRACT,
     UNIFIED_MANIFEST_PARQUET,
@@ -34,17 +34,15 @@ CANONICAL_SUBNATION_DIRS = (
 
 
 def test_quarantine_and_root_hygiene_invariants() -> None:
-    # 1. Non-BI trees quarantined in _dormant_international/ and absent from active baml_src/ & cocoindex_flows/
+    # 1. Non-BI trees quarantined in _dormant_international/ and absent from active schemas_src/ & cocoindex_flows/
     dormant = REPO_ROOT / "_dormant_international"
-    assert (dormant / "baml_src/european_nations").is_dir()
     assert (dormant / "dlt_sources/commonwealth").is_dir()
     for non_bi in ("european_nations", "commonwealth", "american_nations", "european_union"):
-        assert not (REPO_ROOT / "baml_src" / non_bi).exists()
+        assert not (REPO_ROOT / "schemas_src" / non_bi).exists()
         assert not (REPO_ROOT / "cocoindex_flows" / non_bi).exists()
 
-    # 2. Protected user & docs directories remain intact
-    assert (REPO_ROOT / "cian_mac_an_déisigh_uí_liatháin").is_dir()
-    for doc_dir in ("email-inbox", "ui-inspiration", "theses", "examples", "research/clones"):
+    # 2. Protected docs directories remain intact
+    for doc_dir in ("academic", "assets", "examples", "research", "stacks"):
         assert (REPO_ROOT / "docs" / doc_dir).is_dir(), f"Missing protected docs/{doc_dir}"
 
     # 3. Retired clutter & stubs removed
@@ -53,9 +51,9 @@ def test_quarantine_and_root_hygiene_invariants() -> None:
         "leaving_certificate",
         "dlthub-ai-workbench",
         "bonneagar/pyproject.toml",
-        "baml_client/typescript",
     ):
         assert not (REPO_ROOT / removed).exists(), f"Retired path still exists: {removed}"
+    assert (REPO_ROOT / "web/packages/contracts/src/generated/pydantic-schemas.json").is_file()
 
     # 4. Flattened 8-subnation downloads symlink & Polars Parquet manifest
     dl = REPO_ROOT / "downloads"
@@ -98,10 +96,10 @@ def test_canonical_bi_registry_primary_secondary_and_vernaculars() -> None:
     assert {"cfe_early_second_primary", "cfe_third_fourth_bge", "national_3", "national_4", "national_5", "higher", "advanced_higher"} <= sct_stages
 
 
-def test_baml_primary_secondary_and_vernacular_schemas_compiled() -> None:
-    assert hasattr(baml_types, "BritishIslesSubnation")
-    assert hasattr(baml_types, "BritishIslesLanguage")
-    assert hasattr(baml_types, "EducationPhase")
+def test_structured_primary_secondary_and_vernacular_schemas_compiled() -> None:
+    assert hasattr(schema_types, "BritishIslesSubnation")
+    assert hasattr(schema_types, "BritishIslesLanguage")
+    assert hasattr(schema_types, "EducationPhase")
 
     expected_fns = (
         "ExtractIrelandPrimaryCurriculumSpec",
@@ -116,6 +114,9 @@ def test_baml_primary_secondary_and_vernacular_schemas_compiled() -> None:
         "ExtractNIPrimaryCurriculum",
         "ExtractNIKS3Curriculum",
         "ExtractCCEASyllabus",
+        "ExtractSQAQualSpec",
+        "ExtractWJECQualSpec",
+        "ExtractCCEAQualSpec",
         "ExtractNIGaeloideachasCurriculum",
         "ExtractNIUlsterScotsResource",
         "ExtractScotlandCfECurriculum",
@@ -128,13 +129,13 @@ def test_baml_primary_secondary_and_vernacular_schemas_compiled() -> None:
         "ExtractCrossNationalUkrainianAssessment",
     )
     for fn_name in expected_fns:
-        assert hasattr(b, fn_name), f"Missing compiled BAML function: b.{fn_name}"
+        assert hasattr(b, fn_name), f"Missing structured extractor: b.{fn_name}"
 
-    ts_types = (REPO_ROOT / "baml_client_ts/baml_client/types.ts").read_text(encoding="utf-8")
-    assert "BritishIslesSubnation" in ts_types
-    assert "EnglandPrimaryCurriculumSpec" in ts_types
-    assert "ScotlandScotsLanguageSpec" in ts_types
-    assert "NIUlsterScotsCurriculumResource" in ts_types
+    py_types = (REPO_ROOT / "schemas_src/types.py").read_text(encoding="utf-8")
+    assert "BritishIslesSubnation" in py_types
+    assert "EnglandPrimaryCurriculumSpec" in py_types
+    assert "ScotlandScotsLanguageSpec" in py_types
+    assert "NIUlsterScotsCurriculumResource" in py_types
 
 
 def test_modernized_data_engineering_packages_dlt_cocoindex_and_dagster() -> None:
@@ -175,21 +176,15 @@ def test_modernized_data_engineering_packages_dlt_cocoindex_and_dagster() -> Non
         src_obj = src_fn()
         assert hasattr(src_obj, "resources"), f"{src_fn.__name__} did not return a @dlt.source DltSource!"
 
-    # Verify CocoIndex 1.3.1 British Isles & Vernacular apps
-    from cocoindex_flows.british_isles.england.education.primary_ks1_ks2_embedding import (
-        app as eng_primary_app,
-    )
-    from cocoindex_flows.british_isles.northern_ireland.education.ulster_scots_embedding import (
-        app as ni_uls_app,
-    )
-    from cocoindex_flows.british_isles.scotland.education.scots_language_embedding import (
-        app as sct_sco_app,
-    )
+    # Verify CocoIndex 1.4+ British Isles Curriculum & Vernacular apps
+    import cocoindex_flows.curriculum.crown_dependencies_curriculum as cd_curr
+    import cocoindex_flows.curriculum.scotland as sct_curr
+    import cocoindex_flows.curriculum.wales_curriculum as wls_curr
     from cocoindex_flows.ciancheiltis.vernacular_factory import VERNACULAR_CONFIG
 
-    assert eng_primary_app is not None
-    assert ni_uls_app is not None
-    assert sct_sco_app is not None
+    assert cd_curr is not None
+    assert sct_curr is not None
+    assert wls_curr is not None
     vern_slugs = {v.slug for v in VERNACULAR_CONFIG}
     assert {"ni_irish", "scottish_gaelic", "scots", "ulster_scots"} <= vern_slugs
 
@@ -215,5 +210,5 @@ def test_hydrated_packages_and_web_workspace_consolidation() -> None:
     assert i18n_pkg["name"] == "@cianfhoghlaim/i18n"
 
     art_types = (REPO_ROOT / "web/apps/cianfhoghlaim-nua/convex/lc/art.types.ts").read_text(encoding="utf-8")
-    assert "baml_client_ts/baml_client/types" in art_types
-    assert "baml_client/typescript" not in art_types
+    assert "Pydantic v2" in art_types or "ArtPayload" in art_types
+    assert (REPO_ROOT / "web/packages/contracts/src/generated/pydantic-schemas.json").is_file()

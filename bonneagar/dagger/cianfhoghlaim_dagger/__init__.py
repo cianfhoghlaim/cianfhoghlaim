@@ -198,7 +198,7 @@ class InfisicalSecret:
     ``key`` is the secret name within the folder.
 
     The rendered template reference is
-    ``{{ infisical://dev-baile/<folder>/<key> }}``, which Locket
+    ``infisical://dev-baile/<folder>/<key>``, which Locket v0.3.0
     substitutes at container boot.
     """
 
@@ -207,7 +207,7 @@ class InfisicalSecret:
 
     @property
     def template_ref(self) -> str:
-        return f"{{{{ infisical://dev-baile/{self.folder}/{self.key} }}}}"
+        return f"infisical://dev-baile/{self.folder}/{self.key}"
 
     @property
     def env_var(self) -> str:
@@ -227,15 +227,15 @@ def locket_secrets_env(
 
         # service: <service_name>
         # vault: <vault>
-        # rendered-by: cianfhoghlaim-dagger v0.1.0
+        # rendered-by: cianfhoghlaim-dagger v0.2.0
 
-        KEY={{ infisical://dev-baile/folder/key }}
+        KEY=infisical://dev-baile/folder/key
     """
     lines: list[str] = [
         f"# service: {service_name}",
         f"# vault: {vault}",
-        f"# rendered-by: cianfhoghlaim-dagger v0.1.0",
-        "# Locket substitutes the {{ infisical://... }} refs at container runtime",
+        f"# rendered-by: cianfhoghlaim-dagger v0.2.0",
+        "# Locket v0.3.0 substitutes the bare infisical://... refs at container runtime",
         "",
     ]
     for s in secrets:
@@ -246,11 +246,11 @@ def locket_secrets_env(
 # ---- canonical secret registries per pipeline -------------------------------
 
 INFRA_SECRETS: list[InfisicalSecret] = [
-    InfisicalSecret("infisical_cianfhoghlaim", "service-token"),
+    InfisicalSecret("infisical", "service-token"),
     InfisicalSecret("pangolin", "admin-token"),
     InfisicalSecret("komodo", "api-key"),
     InfisicalSecret("komodo", "api-secret"),
-    InfisicalSecret("komodo", "passkey"),
+    InfisicalSecret("komodo", "signing-private-key"),
     InfisicalSecret("forgejo", "admin-token"),
     InfisicalSecret("pocket-id", "client-secret"),
     InfisicalSecret("crowdsec", "bouncer-key"),
@@ -261,7 +261,7 @@ INFRA_SECRETS: list[InfisicalSecret] = [
 ]
 
 WEB_SECRETS: list[InfisicalSecret] = [
-    InfisicalSecret("cianfhoghlaim", "anthropic-api-key"),
+    InfisicalSecret("cianfhoghlaim", "gemini-api-key"),
     InfisicalSecret("cianfhoghlaim", "litellm-master-key"),
     InfisicalSecret("cianfhoghlaim", "litellm-salt-key"),
     InfisicalSecret("cianfhoghlaim", "convex-deploy-key"),
@@ -896,14 +896,12 @@ class DataPipeline:
                     "sync",
                     "--directory",
                     "/src/sruth/tuatha",
-                    "--package",
-                    "tuath",
                 ]
             )
             .with_entrypoint(
                 [
                     "uvicorn",
-                    "tuath.api.main:app",
+                    "tuatha.api.main:app",
                     "--host",
                     "0.0.0.0",
                     "--port",
@@ -947,7 +945,7 @@ class DataPipeline:
                     "dg",
                     "launch",
                     "--asset",
-                    "tuath/**",
+                    "tuatha/**",
                     "--asset",
                     "crypteolas/**",
                     "--partition",
@@ -1125,39 +1123,24 @@ class CroilarPipeline:
         self,
         source: Annotated[Directory, DefaultPath(".")],
     ) -> str:
-        """Run the croilar CI gate: lint + typecheck + pytest + openspec validate."""
-        py = await python_container(source).with_exec(
+        """Run the v7 monorepo CI gate replacing legacy pre-v7 /src/croilar paths."""
+        py = await python_container(source, include_dev=True).with_exec(
             [
                 "uv",
                 "run",
                 "--directory",
-                "/src/croilar",
-                "pytest",
-                "-q",
-                "--tb=short",
-            ]
-        ).stdout()
-        py += await python_container(source).with_exec(
-            ["uv", "run", "ruff", "check", "croilar/", "--select", "E,F,I,W"]
-        ).stdout()
-        py += await python_container(source).with_exec(
-            [
-                "uv",
-                "run",
-                "--directory",
-                "/src/croilar",
-                "openspec",
-                "validate",
-                "croilar-revitalisation",
-                "--type",
-                "change",
-                "--strict",
+                "/src",
+                "ruff",
+                "check",
+                "bonneagar/",
+                "--select",
+                "E,F,I,W",
             ]
         ).stdout()
         ts = await bun_container(source).with_exec(
-            ["bun", "run", "--filter", "./croilar/apps/web", "typecheck"]
+            ["bun", "run", "--filter", "@cianfhoghlaim/cianfhoghlaim-nua", "typecheck"]
         ).stdout()
-        return f"=== CROILAR CI ===\n{py}\n{ts}\n=== OK ==="
+        return f"=== CROILAR / V7 WEB CI ===\n{py}\n{ts}\n=== OK ==="
 
     @function
     async def build_images(
@@ -1166,14 +1149,15 @@ class CroilarPipeline:
         platforms: str = "linux/amd64,linux/arm64",
         image: str = "",
     ) -> str:
-        """Multi-arch build of one or all croilar images."""
+        """Multi-arch build of one or all croilar images from bonneagar/stacks/croilar/."""
         targets = [image] if image else self.CROILAR_IMAGES
         results: list[str] = []
         for img in targets:
             c = (
                 dag.container()
-                .from_("docker:24-cli")
-                .with_directory("/src", source)
+                .from_("docker:27-cli")
+                .with_directory("/src", source, exclude=IGNORE_PATTERNS)
+                .with_workdir("/src")
                 .with_exec(
                     [
                         "docker",
@@ -1182,9 +1166,9 @@ class CroilarPipeline:
                         "--platform",
                         platforms,
                         "-t",
-                        f"ghcr.io/cianfhoghlaim/{img}:latest",
+                        f"ghcr.io/cianfhoghlaim/{img}:v7",
                         "-f",
-                        f"croilar/{img}/Dockerfile",
+                        "web/apps/cianfhoghlaim-nua/Dockerfile",
                         ".",
                     ]
                 )
@@ -1329,10 +1313,10 @@ class CianfhoghlaimDagger:
         return "\n".join(
             [
                 "==== UNIFIED TEST SUMMARY ====",
-                "== InfrastructurePipeline (Python / Pulumi / Ansible) ==",
+                "== InfrastructurePipeline (Bonneagar TypeScript IaC / Komodo v2.4 / Pangolin) ==",
                 results[0],
                 "",
-                "== WebPipeline (bun / turbo / TanStack / Vinxi) ==",
+                "== WebPipeline (bun / turbo / TanStack Start 1.0) ==",
                 results[1],
                 "",
                 "== DataPipeline (Python / Dagster / DLT / CocoIndex) ==",

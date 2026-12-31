@@ -1,0 +1,4 @@
+pangolin:
+  private-resources: {}
+  noop: true
+  noop-reason: "internal-only CI/supply-chain vulnerability & IaC scanner server"

@@ -1,0 +1,50 @@
+# =============================================================================
+# AGENT-EGRESS-GUARD — Zero-Trust Forward Egress Proxy & SSRF Firewall
+# =============================================================================
+# Pairs with Technitium DNS to enforce outbound L4/L7 domain allowlisting,
+# block raw-IP DNS bypasses, and deny SSRF to cloud metadata (169.254.169.254)
+# and RFC1918/ULA private networks from autonomous agents (paseo, adk-web,
+# agy --hub, forgejo-runner).
+# =============================================================================
+
+name: agent-egress-guard
+
+services:
+  envoy:
+    image: envoyproxy/envoy:v1.33.2
+    container_name: ${COMPOSE_PROJECT_NAME:-agent-egress-guard}
+    restart: unless-stopped
+    user: "65532:65532"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    ports:
+      - "127.0.0.1:${AGENT_EGRESS_PROXY_PORT:-3128}:3128"
+      - "127.0.0.1:${AGENT_EGRESS_ADMIN_PORT:-9901}:9901"
+    command:
+      - -c
+      - /etc/envoy/envoy.yaml
+      - --log-level
+      - ${ENVOY_LOG_LEVEL:-info}
+    volumes:
+      - ./config/envoy.yaml:/etc/envoy/envoy.yaml:ro
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/9901'"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 256M
+    networks:
+      - agent_egress_net
+
+networks:
+  agent_egress_net:
+    name: agent_egress_net
+    driver: bridge

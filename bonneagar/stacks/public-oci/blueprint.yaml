@@ -1,0 +1,10 @@
+# =============================================================================
+# public-oci — Pangolin / Cloudflare Zero-Trust Edge Blueprint
+# =============================================================================
+# Public endpoints (`api.*`, `docs.*`, `notebooks.*`) ingress exclusively via
+# outbound Cloudflare Zero-Trust Tunnel (`cloudflared` post-quantum HTTP/2);
+# zero direct Pangolin public-resource exposure is required.
+pangolin:
+  private-resources: {}
+  noop: true
+  noop-reason: "outbound Cloudflare Zero-Trust Tunnel (cloudflared -> api.*, docs.*, notebooks.*)"

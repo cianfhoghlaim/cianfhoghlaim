@@ -73,10 +73,10 @@ services:
       - pangolin
 
   # ---------------------------------------------------------------------------
-  # PANGOLIN EE — Identity-aware tunneled reverse proxy
+  # PANGOLIN EE — Identity-aware tunneled reverse proxy (SQLite family)
   # ---------------------------------------------------------------------------
   pangolin:
-    image: fosrl/pangolin:ee-1.28.3
+    image: fosrl/pangolin:ee-1.29.1
     container_name: pangolin
     restart: unless-stopped
     depends_on:
@@ -119,6 +119,7 @@ services:
       - "80:80"
     networks:
       - pangolin
+      - newt_default
 
   # ---------------------------------------------------------------------------
   # TRAEFIK — Reverse proxy (shares Gerbil's network stack)
@@ -209,57 +210,14 @@ services:
     networks:
       - pangolin
 
-  # ---------------------------------------------------------------------------
-  # LOCKET — Infisical secret injection sidecar
-  # ---------------------------------------------------------------------------
-  locket:
-    image: ${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2}
-    container_name: pangolin-locket
-    user: "65532:65532"
-    restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
-    cap_drop:
-      - ALL
-    command:
-      - "--mode=${LOCKET_MODE:-watch}"
-    secrets:
-      - infisical_secret
-    volumes:
-      - ./secrets.env:/templates/secrets.env:ro
-      - stack-secrets:/run/secrets/locket
-    extra_hosts:
-      - host.docker.internal:host-gateway
-    healthcheck:
-      # READ-ONLY probe on purpose. The shim's `--mode one-shot` does an
-      # atomic write (mkstemp + rename) into the secrets volume on every
-      # run; as a 10s healthcheck that churned ~290k temp files and left
-      # 13.2 GiB of reclaimable dentry/inode slab charged to this cgroup
-      # (56% of host RAM). Never make the healthcheck write.
-      test: ["CMD-SHELL", "test -s /run/secrets/locket/secrets.env"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
-      start_period: 5s
-    networks:
-      - pangolin
-
 volumes:
   postgres-data:
   pocket-id-data:
   pocket-id-cache:
   tinyauth-data:
-  stack-secrets:
-    driver: local
-    driver_opts:
-      type: tmpfs
-      device: tmpfs
-      o: uid=65532,gid=65532,mode=755
-
-secrets:
-  infisical_secret:
-    file: ${INFISICAL_SECRET_FILE:-../../../../infisical_secret}
 
 networks:
   pangolin:
     driver: bridge
+  newt_default:
+    external: true

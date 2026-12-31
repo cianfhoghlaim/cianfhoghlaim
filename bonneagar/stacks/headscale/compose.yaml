@@ -1,29 +1,50 @@
 name: headscale
+
 services:
   headscale:
-    image: headscale/headscale:latest
-    container_name: headscale
+    image: headscale/headscale:v0.25.1
+    container_name: ${COMPOSE_PROJECT_NAME:-headscale}
     restart: unless-stopped
-    ports: ["8443:8080","8080:9090"]
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /var/run/headscale:rw,noexec,nosuid,size=8m
+    ports:
+      - "127.0.0.1:${HEADSCALE_HTTP_PORT:-8443}:8080"
+      - "127.0.0.1:${HEADSCALE_METRICS_PORT:-9091}:9090"
     command: ["serve"]
     environment:
-      - HEADSCALE_SERVER_URL=https://hs.cianfhoghlaim.ie
-      - HEADSCALE_DATABASE_TYPE=sqlite3
-      - HEADSCALE_DATABASE_SQLITE_PATH=/data/headscale.db
+      HEADSCALE_SERVER_URL: ${HEADSCALE_SERVER_URL:-https://hs.cianfhoghlaim.ie}
+      HEADSCALE_DATABASE_TYPE: sqlite3
+      HEADSCALE_DATABASE_SQLITE_PATH: /data/headscale.db
+      HEADSCALE_OIDC_ISSUER: ${HEADSCALE_OIDC_ISSUER:-https://auth.cianfhoghlaim.ie}
+      HEADSCALE_OIDC_CLIENT_ID: ${HEADSCALE_OIDC_CLIENT_ID:-headscale-cianfhoghlaim}
+      HEADSCALE_OIDC_ONLY_START_IF_OIDC_IS_AVAILABLE: "true"
     volumes:
       - headscale_data:/data
       - ./config:/etc/headscale:ro
     healthcheck:
-      test: ["CMD-SHELL", "curl -sf http://localhost:9090/health || exit 1"]
+      test: ["CMD", "headscale", "version"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 20s
     deploy:
       resources:
-        limits: {memory: 1G, cpus: '2'}
-    networks: [cianfhoghlaim]
+        limits:
+          memory: 512M
+          cpus: "1.0"
+    networks:
+      - cianfhoghlaim
+
 volumes:
-  headscale_data: {driver: local}
+  headscale_data:
+    driver: local
+
 networks:
-  cianfhoghlaim: {driver: bridge}
+  cianfhoghlaim:
+    external: true
+    name: cianfhoghlaim

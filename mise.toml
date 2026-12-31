@@ -2,7 +2,7 @@
 # https://mise.jdx.dev/
 #
 # POST-2026-08-19 REFACTOR #2 (the 2026-08-19-domain-driven-mise-task-catalog-v1 change):
-# Reorganized from 11 namespaces (core/ts/schema/py/lint/opencode/baml/openspec/cic/sync/iac/biep/lakehouse)
+# Reorganized from 11 namespaces (core/ts/schema/py/lint/opencode/schemas/openspec/cic/sync/iac/biep/lakehouse)
 # to 6 domain-aligned namespaces (core, openspec, devops, data, ml, web). 119 → ~85 TOML tasks.
 # Dropped 37 dead tasks (audit: zero references in docs/CI/scripts); preserved 11 back-compat
 # aliases for tasks referenced in CI workflows. ~22 file tasks in mise-tasks/<domain>/ + 3
@@ -13,7 +13,7 @@
 #             CI gates (lint:*, sync:*) + the openspec surface
 #   openspec — change management (orthogonal to all 4 product domains)
 #   devops  — IaC + 89 Docker stacks + Komodo/Pangolin/Locket/Infisical + deploy
-#   data    — dlt_sources + orchestration (Dagster) + baml_src + CocoIndex + motherduck
+#   data    — dlt_sources + orchestration (Dagster) + schemas_src + CocoIndex + motherduck
 #             + notebooks + observability (the 5 Cianfhoghlaim Component layers)
 #   ml      — meaisinfhoghlaim (OCR/HTR/Alignment/Celtic) + 12-agent fleet +
 #             MODEL_REGISTRY + HF watchdog
@@ -148,7 +148,7 @@ depends = ["core:sync"]
 # they were always there but were masked by the earlier fatal error. Fixing
 # them is out of scope for Phase 1; tracked as Phase 2 work
 # (data-namespace-tooling-coverage).
-run = "uv run mypy --explicit-package-bases orchestration/ meaisinfhoghlaim/ dlt_sources/ baml_src/ cocoindex_flows/ agents/ 2>&1 | tail -50"
+run = "uv run mypy --explicit-package-bases orchestration/ meaisinfhoghlaim/ dlt_sources/ schemas_src/ cocoindex_flows/ agents/ 2>&1 | tail -50"
 
 [tasks."core:validate-env"]
 description = "CORE validate-env — smoke-test the 7-row CIANFHOGHLAIM_* env-var matrix"
@@ -297,7 +297,7 @@ description = "Print dirty-tree, untracked-`.DS_Store`, change-backlog counts (t
 depends = ["core:sync"]
 run = """
 echo "=== dirty-tree items ===" && git status --short | wc -l
-echo "=== untracked .DS_Store (top-level + baml + bonneagar) ===" && find . -maxdepth 5 -name '.DS_Store' -not -path '*/.venv/*' -not -path '*/node_modules/*' -not -path '*/.worktrees/*' -not -path '*/.claude/worktrees/*' 2>/dev/null | wc -l
+echo "=== untracked .DS_Store (top-level + schemas_src + bonneagar) ===" && find . -maxdepth 5 -name '.DS_Store' -not -path '*/.venv/*' -not -path '*/node_modules/*' -not -path '*/.worktrees/*' -not -path '*/.claude/worktrees/*' 2>/dev/null | wc -l
 echo "=== tracked .DS_Store (should be 0) ===" && git ls-files | grep -E 'DS_Store$' | wc -l
 echo "=== active openspec changes ===" && (command -v openspec >/dev/null 2>&1 && openspec list --changes 2>/dev/null | wc -l || echo 'n/a')
 echo "NOTE: __pycache__ scan skipped (gitignored; use git status --ignored to see)"
@@ -319,7 +319,7 @@ echo "=== baseline ===" && mise run core:housekeeping:status
 # frontmatter conformance (name matches dir, description ≥ 40 chars).
 # Promoted from the historical `_tmp_lint.sh` (now removed in this change).
 # NOTE: The Umbrella 1 version (PR #209) added an earlier block; that was
-# removed in openspec/2026-10-30-saga-closure-and-baml-repair-v1 (Issue 1).
+# removed in openspec/2026-10-30-saga-closure-and-schema-repair-v1 (Issue 1).
 # Keep only the canonical block above (this one).
 
 [tasks."core:clean"]
@@ -354,31 +354,19 @@ description = "CORE ccc version — print the installed cocoindex-code CLI versi
 alias = ["ccc:version"]
 run = "ccc version"
 
-# NEW 2026-10-30 (per the 2026-10-30-biep-tertiary-baml-repair-v1 umbrella
-# of openspec/plans/2026-10-30-platform-reset-saga-v1.md). BAML frontmatter
-# + class-field alignment lint. Catches the 4 known parser-breaking
-# patterns: top-level __all__, string-literal clients, multi-space
-# alignment, inline string-literal unions. Targets 0 violations per the
-# media-intel change; the BAML repair itself (the 4 pre-existing errors
-# in extract_syllabus_diagram + gameplay_descriptor + asset_generation +
-# extract_design_pattern) is deferred to a follow-on change.
-[tasks."core:lint:baml"]
-description = "CORE baml lint — 4 rules: no top-level __all__, no string-literal clients, no multi-space class-field alignment, no inline string-literal unions"
+# Canonical Pydantic v2 + google-genai + HF Transformers schema lint, status, and test gates.
+[tasks."core:lint:schemas"]
+description = "CORE schemas lint — verify zero legacy structured-DSL imports and valid Pydantic v2 JSON Schemas in schemas_src/"
 depends = ["core:sync"]
-run = "uv run python scripts/lint_baml_frontmatter.py"
+run = "uv run python -m schemas_src.cli lint"
 
-# NEW 2026-10-30: BAML build status. Shows the current baml-cli generate
-# state + the lint violation count + the schema-naming round-trip test.
-[tasks."core:baml:status"]
-description = "CORE baml status — baml-cli generate state, lint count, schema-naming round-trip test"
-depends = ["core:lint:baml"]
+[tasks."core:schemas:status"]
+description = "CORE schemas status — active Pydantic v2 models, enums, extractors, and schema-naming round-trip test"
+depends = ["core:lint:schemas"]
 run = """
-echo "=== baml-cli version ===" && ./.venv/bin/baml-cli --version
-echo "=== baml-cli generate state (errors = # of pre-existing parser issues) ===" && ./.venv/bin/baml-cli generate --from ./baml_src 2>&1 | grep -c '^    error:' || echo "0"
-echo "=== baml frontmatter lint ===" && ./.venv/bin/python scripts/lint_baml_frontmatter.py 2>&1 | tail -n 1
-echo "=== schema-naming round-trip test ===" && ./.venv/bin/python -c "
-import sys; sys.path.insert(0, 'baml_src')
-from _shared.dltq_naming import to_dlq_cognee_dataset, to_dlq_lance_table, DUCKLAKE_NAMESPACE
+uv run python -m schemas_src.cli status
+uv run python -c "
+from schemas_src import DUCKLAKE_NAMESPACE, to_dlq_cognee_dataset, to_dlq_lance_table
 assert to_dlq_cognee_dataset('root') == 'cianfhoghlaim.agents_root'
 assert to_dlq_lance_table('gaeilge', 'image_gen_chunks') == 'cianfhoghlaim.media_gaeilge_image_gen_chunks'
 assert DUCKLAKE_NAMESPACE == 'cianfhoghlaim'
@@ -386,13 +374,10 @@ print('schema-naming round-trip: OK')
 "
 """
 
-# NEW 2026-10-30: per-quadrant baml test (the 18 canonical domain templates,
-# per the 2026-12-XX-mega-3d-baml-quality-v1 change). Currently a thin
-# wrapper around baml:check; TODO: wire the per-template test blocks.
-[tasks."core:baml:test"]
-description = "CORE baml test — run the per-function BAML test blocks (the hard CI gate)"
+[tasks."core:schemas:test"]
+description = "CORE schemas test — run the structured-output and schemas_src pytest suite (the hard CI gate)"
 depends = ["core:sync"]
-run = "uv run baml-cli test --from ./baml_src || echo 'baml-cli test has no runnable tests in v0.226.1 (placeholder for the per-template CI gate)'"
+run = "uv run python -m schemas_src.cli test"
 
 # Per the 2026-08-23-dev-tooling-version-pinning-v1 change: tool version
 # observability tasks. `core:tool-versions:report` shows the resolved
@@ -763,7 +748,7 @@ depends = [
 # non-TBD Purpose fields now (Phase 2.3 + 5.1.2 + 5.1.3 + 5.1.4).
 # `lint:spec:purpose` is now promoted to a core:lint sub-gate.
 # Per the 2026-08-21 audit: ruff scope narrowed to canonical Python packages.
-run = "uv run ruff check orchestration meaisinfhoghlaim dlt_sources baml_src cocoindex_flows agents notebooks scripts 2>&1 | tail -100 || echo 'ruff completed with diagnostics'"
+run = "uv run ruff check orchestration meaisinfhoghlaim dlt_sources schemas_src cocoindex_flows agents notebooks scripts 2>&1 | tail -100 || echo 'ruff completed with diagnostics'"
 
 # UV 0.11+ audit + check preview gates (the new security + type-check layer)
 [tasks."core:uv:audit"]
@@ -788,7 +773,7 @@ depends = ["core:sync"]
 # Per the 2026-08-21 audit: uv check scans every Python file in the
 # workspace including web/ (TypeScript next to Python) — filter to the
 # canonical Python packages only.
-run = "uv check orchestration/ meaisinfhoghlaim/ dlt_sources/ baml_src/ cocoindex_flows/ agents/ notebooks/ 2>&1 | tail -100 || echo 'uv check completed with diagnostics (see tail above)'"
+run = "uv check orchestration/ meaisinfhoghlaim/ dlt_sources/ schemas_src/ cocoindex_flows/ agents/ notebooks/ 2>&1 | tail -100 || echo 'uv check completed with diagnostics (see tail above)'"
 
 [tasks."core:uv:audit-malware"]
 description = "CORE uv audit malware — opt-in malware scan via UV_MALWARE_CHECK=1 (uv 0.11.16+)"
@@ -836,15 +821,14 @@ alias = ["lint:skill-deprecated", "lint:deprecated"]
 run = "bash -c 'FAIL=0; for f in $(grep -rl \"DEPRECATED\" .agents/skills/*/SKILL.md 2>/dev/null); do lines=$(wc -l < \"$f\" 2>/dev/null); if [ \"$lines\" -gt 50 ]; then echo \"FAIL: $f has $lines lines (max 50 for redirect-only stubs)\"; FAIL=1; fi; done; if [ \"$FAIL\" -eq 1 ]; then exit 1; else echo \"OK: all DEPRECATED skill files are ≤ 50 lines\"; exit 0; fi'"
 
 [tasks."lint:registry"]
-description = "Audit agents/, baml_src/, notebooks/, web/, orchestration/, spaces/, meaisinfhoghlaim/ for hardcoded model strings not routed through MODEL_REGISTRY"
+description = "Audit agents/, schemas_src/, notebooks/, web/, orchestration/, spaces/, meaisinfhoghlaim/ for hardcoded model strings not routed through MODEL_REGISTRY"
 depends = ["sync"]
 run = ".venv/bin/python3 scripts/registry_audit.py --strict"
 
-# Per the 2026-08-31-baml-primary-alias-and-fallback-v1 change.
-# Audits BAML functions for missing fallback chains (per the v5 BAML switching strategy).
-[tasks."lint:baml-fallbacks"]
-description = "Audit BAML functions for missing fallback chains (per the 2026-08-31-baml-primary-alias-and-fallback-v1 change). Wired to scripts/baml_audit_fallbacks.py."
-run = ".venv/bin/python3 scripts/baml_audit_fallbacks.py --strict"
+# Audits structured extractors for missing fallback chains via StructuredClientRegistry.
+[tasks."lint:schema-fallbacks"]
+description = "Audit structured extractors in schemas_src/ for missing fallback chains via StructuredClientRegistry"
+run = "uv run python -c \"from cianfhoghlaim.structured_output import StructuredClientRegistry; from schemas_src.extractors import EXTRACTORS; reg = StructuredClientRegistry(); bad = [k for k, v in EXTRACTORS.items() if not reg.resolve_chain(v.client)]; assert not bad, f'Missing fallback chain: {bad[:5]}'; print(f'OK: {len(EXTRACTORS)} extractors resolve non-empty fallback chains')\""
 
 # Per the 2026-08-23-dev-tooling-tbd-purpose-refresh-batch-data-specs-v1 change:
 # fail CI if any spec under openspec/specs/*/spec.md still has a TBD Purpose field.
@@ -910,10 +894,10 @@ description = "Audit bonneagar/stacks/litellm/config/config.yaml for bare-list r
 depends = ["sync"]
 run = ".venv/bin/python3 scripts/lint_litellm_router_fallbacks.py"
 
-[tasks."lint:baml-stub-prompts"]
-description = "Audit baml_src/**/*.baml for the literal stub string 'Auto-generated extraction prompt.' (data domain)"
+[tasks."lint:schema-prompts"]
+description = "Audit schemas_src/extractors/ for the literal stub string 'Auto-generated extraction prompt.' (data domain)"
 depends = ["sync"]
-run = ".venv/bin/python3 scripts/lint_baml_stub_prompts.py"
+run = "uv run python -c \"from schemas_src.extractors import EXTRACTORS; bad = [k for k, v in EXTRACTORS.items() if 'Auto-generated extraction prompt.' in (v.prompt_template or '')]; assert not bad, f'Stub prompts found: {bad[:5]}'; print(f'OK: 0 stub prompts across {len(EXTRACTORS)} extractors')\""
 
 [tasks."lint:mcp-runtime"]
 description = "Verify every enabled MCP entry in .gemini/mcp_config.template.json has a corresponding mcp:smoke:<name> task (data domain)"
@@ -1030,7 +1014,7 @@ depends = [
   "sync:dagster",
   "sync:drift-docs",
   "sync:spec-agents",
-  "sync:baml",
+  "sync:schemas",
   "sync:stacks",
   "sync:dlt",
   "sync:agents",
@@ -1054,15 +1038,15 @@ run = "bash scripts/sync/ccc.sh"
 [tasks."sync:cognee"]
 # Per the 2026-08-24-dlt-sources-to-multi-repo-scaffold-v1 change Phase 0.8:
 # Layer 3 + 6 + 7 + 8 + 9 + 10 + 11 orchestrator -- ingests the 8
-# cianfhoghlaim-scope Cognee clusters (openspec_changes + baml_schemas +
+# cianfhoghlaim-scope Cognee clusters (openspec_changes + structured_schemas +
 # dagster_assets + agents + dlt_sources + notebooks + stacks +
 # firecrawl_concepts) + the 12 sister-scope twin clusters (per Phase 2.4:
 # ciandlithe_* + cianchosaint_* x 6 surfaces) + the legacy
 # docs/openspec/skills clusters.
-description = "Layer 3: ingest 8 cianfhoghlaim-scope Cognee clusters + 12 sister-scope twins + docs/openspec/skills/baml/stacks/agents/notebooks/dlt/dagster/firecrawl_clusters"
+description = "Layer 3: ingest 8 cianfhoghlaim-scope Cognee clusters + 12 sister-scope twins + docs/openspec/skills/schemas/stacks/agents/notebooks/dlt/dagster/firecrawl_clusters"
 depends = [
   "sync:cognee:openspec_changes",
-  "sync:cognee:baml_schemas",
+  "sync:cognee:structured_schemas",
   "sync:cognee:dagster_assets",
   "sync:cognee:agents",
   "sync:cognee:dlt_sources",
@@ -1093,9 +1077,9 @@ run = "python3 orchestration/sister_repo_cognee_intent.py 2>&1 | tail -20 || pyt
 description = "Cluster 1/8: ingest 78 cianfhoghlaim + 4 cwd openspec/changes/*/proposal.md into the openspec_changes Cognee cluster"
 run = "uv run --with cognee python scripts/cognee_ingest_openspec.py"
 
-[tasks."sync:cognee:baml_schemas"]
-description = "Cluster 2/8: ingest 334 baml_src/**/*.baml into the baml_schemas Cognee cluster"
-run = "uv run --with cognee python scripts/cognee_ingest_baml_schemas.py"
+[tasks."sync:cognee:structured_schemas"]
+description = "Cluster 2/8: ingest schemas_src/**/*.py into the structured_schemas Cognee cluster"
+run = "uv run --with cognee python scripts/cognee_ingest_structured_schemas.py"
 
 [tasks."sync:cognee:dagster_assets"]
 description = "Cluster 3/8: ingest 89 orchestration/defs/**/*.py (the 5-layer defs/ tree) into the dagster_assets Cognee cluster"
@@ -1141,9 +1125,9 @@ run = "bash scripts/sync/drift_docs.sh"
 description = "Layer 8: regenerate the per-spec AGENTS.md files (97 siblings of openspec/specs/<name>/spec.md)"
 run = "bash scripts/sync/spec_agents.sh ${@:-}"
 
-[tasks."sync:baml"]
-description = "Layer 9: BAML schema sync orchestrator (drift + ccc + cognee + test + lint)"
-run = "bash scripts/sync/baml.sh"
+[tasks."sync:schemas"]
+description = "Layer 9: structured schema sync orchestrator (drift + ccc + cognee + test + lint)"
+run = "bash scripts/sync/schemas.sh"
 
 [tasks."sync:stacks"]
 description = "Layer 10: stacks sync orchestrator (drift + ccc + cognee + validate + health)"
@@ -1209,7 +1193,7 @@ run = "bash scripts/sync/tg4_all.sh"
 
 # Phase C additions (the data-plane functional subagent task).
 #  - data:tg4_foghlaim:m1   : run the BIEP v3 M1 milestone (the TG4 ingestion leg)
-#  - data:tg4_foghlaim:lint : aggregate lint sweep (drift-docs + BAML + cocoindex conformance)
+#  - data:tg4_foghlaim:lint : aggregate lint sweep (drift-docs + schema prompts + cocoindex conformance)
 [tasks."data:tg4_foghlaim:m1"]
 description = "Phase C M1 milestone — run the BIEP v3 milestone script gated through the TG4 + Foghlaim corpus (m1.py + DLT ingestions on stedding cache)"
 alias = ["tg4:foghlaim:m1"]
@@ -1226,15 +1210,15 @@ fi
 '''
 
 [tasks."data:tg4_foghlaim:lint"]
-description = "Phase C aggregate lint — drift-docs + BAML stub-prompt + cocoindex v1 conformance + dlt-nested-hints (the 4 linters that touch the TG4 + Foghlaim surface)"
+description = "Phase C aggregate lint — drift-docs + schema prompt lint + cocoindex v1 conformance + dlt-nested-hints (the 4 linters that touch the TG4 + Foghlaim surface)"
 alias = ["tg4:foghlaim:lint"]
 depends = ["core:install"]
 run = '''
 set -e
 echo "[data:tg4_foghlaim:lint] drift-docs …"
 mise run lint:drift-docs
-echo "[data:tg4_foghlaim:lint] BAML stub-prompt lint …"
-mise run lint:baml-stub-prompts
+echo "[data:tg4_foghlaim:lint] schema prompt lint …"
+mise run lint:schema-prompts
 echo "[data:tg4_foghlaim:lint] CocoIndex v1 conformance (covers tg4_foghlaim_embedding) …"
 mise run data:cocoindex:conformance
 echo "[data:tg4_foghlaim:lint] dlt nested-hints lint …"
@@ -1379,6 +1363,16 @@ description = "CI gate: stack-doctor --strict + --check-grammar (fails on missin
 alias = ["stack-doctor:strict"]
 depends = ["sync"]
 run = "bash scripts/stack-doctor.sh --strict --check-grammar"
+
+[tasks."security:scan:repo"]
+description = "Zero-egress repository security & Bonneagar IaC audit (stack-doctor --check-grammar --check-security + Locket v0.3.0 lint + optional Trivy client/server scan)"
+run = '''
+bash scripts/stack-doctor.sh --check-grammar --check-security
+uv run python scripts/lint_locket_version.py
+if command -v trivy >/dev/null 2>&1; then
+  trivy config --severity HIGH,CRITICAL bonneagar/stacks/
+fi
+'''
 
 [tasks."devops:teardown-stack:from-root"]
 description = "DEVOPS teardown-stack (root alias) — per-host selective teardown of the 14-stack core 24/7 (per the 2026-08-21 openspec change)"
@@ -1590,24 +1584,24 @@ depends = ["core:lakehouse:health"]
 run = "bash scripts/lakehouse/up_lakehouse_bridge.sh"
 
 [tasks."data:setup"]
-description = "BIEP v3 full setup — Docker + lakehouse + BAML codegen + registry seed + lance namespace + openspec + lint:skills"
+description = "BIEP v3 full setup — Docker + lakehouse + schema codegen + registry seed + lance namespace + openspec + lint:skills"
 alias = ["biep:v3:setup"]
 depends = ["sync"]
 run = ".venv/bin/python3 scripts/biep_v3_setup.py"
 
 [tasks."data:status"]
-description = "BIEP v3 full status — lakehouse health + registry count + BAML codegen + asset count + MotherDuck Dive + Flight status"
+description = "BIEP v3 full status — lakehouse health + registry count + schema codegen + asset count + MotherDuck Dive + Flight status"
 alias = ["biep:v3:status"]
 depends = ["sync"]
 run = ".venv/bin/python3 scripts/biep_v3_status.py"
 
-# 2026-08-31: BAML switching strategy (per the v5 model priority change).
-# One-liner model switches via the `Primary` alias in baml_src/clients.baml.
-[tasks."baml:switch-primary"]
-description = "Switch BAML primary model — updates MODEL_BASE_URL + MODEL_API_KEY + MODEL_PRIMARY in .infisical.env via mise env set. Choices: gemini-3.5-flash-aistudio | gemini-4-carbon-aistudio | gemma-4-26b-a4b. Restart any running BAML daemons after."
+# 2026-08-31: Structured output model switching strategy (per the v5 model priority change).
+# One-liner model switches via the `Primary` alias in StructuredClientRegistry.
+[tasks."schemas:switch-primary"]
+description = "Switch structured-output primary model — updates MODEL_BASE_URL + MODEL_API_KEY + MODEL_PRIMARY in .infisical.env via mise env set. Choices: gemini-3.5-flash-aistudio | gemini-4-carbon-aistudio | gemma-4-26b-a4b."
 depends = ["sync"]
 usage = '''
-arg "<model>" help="Primary BAML model" {
+arg "<model>" help="Primary structured-output model" {
   choices "gemini-3.5-flash-aistudio" "gemini-4-carbon-aistudio" "gemma-4-26b-a4b"
 }
 '''
@@ -1629,34 +1623,24 @@ case "${usage_model}" in
     mise env set MODEL_PRIMARY unsloth/gemma-4-26B-A4B-it-GGUF
     ;;
 esac
-echo "Switched BAML primary to ${usage_model}. Restart any running BAML daemons."
+echo "Switched structured-output primary to ${usage_model}."
 """
 
-[tasks."baml:list-models"]
-description = "List the BAML concrete clients + their resolved base_url + model."
+[tasks."schemas:list-models"]
+description = "List the StructuredClientRegistry concrete clients + their resolved backend + model."
 depends = ["sync"]
 run = '''
-.venv/bin/python3 -c "
-from baml_client import b
-clients = [
-    ('AIStudioGemini35Flash', 'gemini-3.5-flash', 'https://generativelanguage.googleapis.com/v1beta/openai'),
-    ('AIStudioGemini4Carbon', 'gemini-4-carbon', 'https://generativelanguage.googleapis.com/v1beta/openai'),
-    ('VertexGemini35Flash', 'gemini-3.5-flash', 'vertex-ai'),
-    ('UnslothGemma4', 'unsloth/gemma-4-26B-A4B-it-GGUF', 'http://host.docker.internal:8888/v1/'),
-    ('UnslothGemma4Light', 'unsloth/gemma-4-E4B-it-GGUF', 'http://host.docker.internal:8888/v1/'),
-    ('LlamaSwapGemma4Vision', 'local/ocr/gemma-4-26B-A4B-vision', 'http://litellm:4000/v1'),
-]
-print('BAML concrete clients:')
+uv run python -c "
+from cianfhoghlaim.structured_output import StructuredClientRegistry
+reg = StructuredClientRegistry()
+print('StructuredClientRegistry Primary chain:')
 print()
-print(f'  {\"name\":30s}  {\"model\":40s}  base_url')
-for name, model, base in clients:
-    print(f'  {name:30s}  {model:40s}  {base}')
+print(f'  {\"backend\":24s}  {\"model_id\":40s}  base_url')
+for ep in reg.resolve_chain('Primary'):
+    print(f'  {ep.backend:24s}  {ep.model_id:40s}  {ep.base_url or \"native\"}')
 print()
-print('Primary (env-driven, default = Gemini 3.5 Flash):')
-print(f'  {\"Primary\":30s}  {\"<MODEL_PRIMARY>\":40s}  <MODEL_BASE_URL>')
-print()
-print('Switch via: mise run baml:switch-primary gemini-3.5-flash-aistudio|gemini-4-carbon-aistudio|gemma-4-26b-a4b')
-" 2>/dev/null || echo "baml_client not generated yet — run mise run baml:generate first"
+print('Switch via: mise run schemas:switch-primary gemini-3.5-flash-aistudio|gemini-4-carbon-aistudio|gemma-4-26b-a4b')
+"
 '''
 
 [tasks."data:dagster:up"]
@@ -1719,11 +1703,11 @@ alias = ["schema:generate"]
 depends = ["ts:install"]
 run = "bun run schema:generate"
 
-[tasks."baml:generate"]
-description = "Generate BAML clients (Python + TS) and regenerate TypeScript/Zod collection schemas"
-alias = ["data:baml:generate"]
+[tasks."schemas:generate"]
+description = "Generate JSON Schema + Zod v4 + Convex + CopilotKit contracts from schemas_src/ and regenerate TypeScript/Zod collection schemas"
+alias = ["data:schemas:generate"]
 depends = ["core:sync", "web:install"]
-run = "uv run baml-cli generate && bun run schema:generate"
+run = "uv run python -m schemas_src.cli codegen && bun run schema:generate"
 
 # Per the 2026-08-23-data-dlt-1-30-features-v1 change: 3 new tasks
 # wrapping the DLT 1.30+ `refresh` + `dlt[hub]` features.
@@ -1783,7 +1767,7 @@ run = "uv run pytest tests/dlt/test_imports.py -v --no-header"
 
 [tasks."data:schema:validate"]
 description = "CI drift gate for the generated Zod schemas (regenerate in-memory + byte-diff against committed bi-ep.gen.ts)"
-alias = ["schema:validate", "baml:test"]
+alias = ["schema:validate", "schemas:test"]
 depends = ["ts:install"]
 run = "bun run schema:validate"
 
@@ -1851,37 +1835,37 @@ run = ".venv/bin/python3 -c 'import asyncio; from cocoindex_flows.local.cocoinde
 # =============================================================================
 
 [tasks."data:media-intel:comics-hickman"]
-description = "Class A — Ingest the Jonathan Hickman Marvel run (FF 570-611 → Krakoa crossovers) via the marvel_hickman_panel_descriptors DLT resource. Crawl4AI 0.9.6 / oss-browser (Wikipedia + Marvel wiki transcripts; Firecrawl optional fallback). Routes through ExtractComicDescriptor BAML (qwen3-vl-8b default via MODEL_REGISTRY)."
+description = "Class A — Ingest the Jonathan Hickman Marvel run (FF 570-611 → Krakoa crossovers) via the marvel_hickman_panel_descriptors DLT resource. Crawl4AI 0.9.6 / oss-browser (Wikipedia + Marvel wiki transcripts; Firecrawl optional fallback). Routes through ExtractComicDescriptor structured extractor (qwen3-vl-8b default via MODEL_REGISTRY)."
 depends = ["sync"]
 run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.tuatha.comic.hickman_marvel.scrape import marvel_hickman_panel_descriptors; rows = list(marvel_hickman_panel_descriptors()); print(f\"marvel_hickman_panel_descriptors: {len(rows)} rows\")'"
 
 [tasks."data:media-intel:prose-wot"]
-description = "Class B — Ingest The Wheel of Time passages (the 0-pixel control group) via the wheel_of_time_passage_descriptors DLT resource. Crawl4AI 0.9.6 / oss-browser (Wikisource + Wikipedia; Firecrawl optional fallback). Routes through ExtractProseDescriptor BAML (qwen3.6-27b-mtp default via MODEL_REGISTRY). vfx_vocabulary.particle_class defaults to 'ink' for prose-as-medium."
+description = "Class B — Ingest The Wheel of Time passages (the 0-pixel control group) via the wheel_of_time_passage_descriptors DLT resource. Crawl4AI 0.9.6 / oss-browser (Wikisource + Wikipedia; Firecrawl optional fallback). Routes through ExtractProseDescriptor structured extractor (qwen3.6-27b-mtp default via MODEL_REGISTRY). vfx_vocabulary.particle_class defaults to 'ink' for prose-as-medium."
 depends = ["sync"]
 run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media_text.prose.wheel_of_time.scrape import wheel_of_time_passage_descriptors; rows = list(wheel_of_time_passage_descriptors()); print(f\"wheel_of_time_passage_descriptors: {len(rows)} rows\")'"
 
 [tasks."data:media-intel:animation-atla"]
-description = "Class C — Ingest Avatar: The Last Airbender + The Legend of Korra + the Aang-film continuity frames via the avatar_frame_descriptors DLT resource. Crawl4AI 0.9.6 / oss-browser (Wikipedia + Avatar wiki concept-art thumbs; Firecrawl optional fallback). Routes through ExtractAnimationDescriptor BAML (molmo2-8b default via MODEL_REGISTRY). The 4+1 element vocabulary (air / water / fire / earth / spirit) is captured via the power_event.element field."
+description = "Class C — Ingest Avatar: The Last Airbender + The Legend of Korra + the Aang-film continuity frames via the avatar_frame_descriptors DLT resource. Crawl4AI 0.9.6 / oss-browser (Wikipedia + Avatar wiki concept-art thumbs; Firecrawl optional fallback). Routes through ExtractAnimationDescriptor structured extractor (molmo2-8b default via MODEL_REGISTRY). The 4+1 element vocabulary (air / water / fire / earth / spirit) is captured via the power_event.element field."
 depends = ["sync"]
 run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media_text.animation.atla_korra_aang_film.scrape import avatar_frame_descriptors; rows = list(avatar_frame_descriptors()); print(f\"avatar_frame_descriptors: {len(rows)} rows\")'"
 
 [tasks."data:media-intel:games-capture"]
-description = "Class D — Local-capture only (no Firecrawl). Ingests the deterministic libretro headless capture for Golden Sun + the sunshine stream capture for Hades 1/2 + WoW + the libretro gambatte capture for Pokémon. Stored in stedding/ingest_queue/retro/ per the retro-game-design-catalogue spec. Routes through ExtractGameplayDescriptor BAML (qwen3-vl-8b default via MODEL_REGISTRY). The descriptor is description-only — no copyrighted game screenshots in the shippable asset output."
+description = "Class D — Local-capture only (no Firecrawl). Ingests the deterministic libretro headless capture for Golden Sun + the sunshine stream capture for Hades 1/2 + WoW + the libretro gambatte capture for Pokémon. Stored in stedding/ingest_queue/retro/ per the retro-game-design-catalogue spec. Routes through ExtractGameplayDescriptor structured extractor (qwen3-vl-8b default via MODEL_REGISTRY). The descriptor is description-only — no copyrighted game screenshots in the shippable asset output."
 depends = ["sync"]
 run = ".venv/bin/python3 -c 'from dlt_sources.media_games.games.hades_wow_golden_sun_pokemon.capture import gameplay_capture_descriptors; rows = list(gameplay_capture_descriptors()); print(f\"gameplay_capture_descriptors: {len(rows)} rows\")'"
 
 [tasks."data:media-intel:educational-bodies"]
-description = "Class E (educational body sub-bucket) — Ingest the 2 NCCA research PDFs (leaving_certificate/the-potential-of-online-learning-environments_en.pdf + leaving_certificate/key-competencies-in-senior-cycle_en.pdf) + the 12 NCCA Leaving Certificate syllabus PDFs (en + ga parity) via the ncca_sec_dfe_sqa_wjec_desc_source DLT resource. Crawl4AI 0.9.6 / oss-browser (Firecrawl optional fallback). Routes through ExtractOfficialDocumentDescriptor BAML (olmocr-2-7b default via MODEL_REGISTRY). The 2 user-named NCCA research PDFs at the root of leaving_certificate/ are the canonical sources for what NCCA says about certificates and online learning. The 12 Wikipedia entries were MOVED to dlt_sources/media_text/celtic_history_research/ (gated for the downstream theming change)."
+description = "Class E (educational body sub-bucket) — Ingest the 2 NCCA research PDFs (leaving_certificate/the-potential-of-online-learning-environments_en.pdf + leaving_certificate/key-competencies-in-senior-cycle_en.pdf) + the 12 NCCA Leaving Certificate syllabus PDFs (en + ga parity) via the ncca_sec_dfe_sqa_wjec_desc_source DLT resource. Crawl4AI 0.9.6 / oss-browser (Firecrawl optional fallback). Routes through ExtractOfficialDocumentDescriptor structured extractor (olmocr-2-7b default via MODEL_REGISTRY). The 2 user-named NCCA research PDFs at the root of leaving_certificate/ are the canonical sources for what NCCA says about certificates and online learning. The 12 Wikipedia entries were MOVED to dlt_sources/media_text/celtic_history_research/ (gated for the downstream theming change)."
 depends = ["sync"]
 run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media_text.official.ncca_sec_celt_duchas_wikipedia.scrape import ncca_sec_dfe_sqa_wjec_desc_source; src = ncca_sec_dfe_sqa_wjec_desc_source(); rows = [r for s in src for r in s]; print(f\"ncca_sec_dfe_sqa_wjec_desc: {len(rows)} rows\")'"
 
 [tasks."data:media-intel:uk-government"]
-description = "Class E (UK government sub-bucket) — Ingest the UK police (Met + BTP + PSNI) + UK defence (MoD + British Army + Royal Navy + RAF) + UK Home Office + FCDO + MoJ + DoH + 7 UK Acts + Treaties via the uk_government_source DLT resource. Crawl4AI 0.9.6 / oss-browser (Firecrawl optional fallback). OGL v3.0. Routes through ExtractOfficialDocumentDescriptor BAML (olmocr-2-7b default via MODEL_REGISTRY). The 18 records emit across 3 @dlt.resource (uk_police_defence_army_pages + uk_departments_pages + uk_acts_treaties_pages)."
+description = "Class E (UK government sub-bucket) — Ingest the UK police (Met + BTP + PSNI) + UK defence (MoD + British Army + Royal Navy + RAF) + UK Home Office + FCDO + MoJ + DoH + 7 UK Acts + Treaties via the uk_government_source DLT resource. Crawl4AI 0.9.6 / oss-browser (Firecrawl optional fallback). OGL v3.0. Routes through ExtractOfficialDocumentDescriptor structured extractor (olmocr-2-7b default via MODEL_REGISTRY). The 18 records emit across 3 @dlt.resource (uk_police_defence_army_pages + uk_departments_pages + uk_acts_treaties_pages)."
 depends = ["sync"]
 run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media_text.official.government.uk.scrape import uk_government_source; src = uk_government_source(); rows = [r for s in src for r in s]; print(f\"uk_government: {len(rows)} rows\")'"
 
 [tasks."data:media-intel:ie-government"]
-description = "Class E (Éire government sub-bucket) — Ingest An Garda Síochána + Irish Defence Forces + Naval + Air Corps + DoD + DoJ + DFA + Oireachtas + Office of the President + 6 Acts + Treaties via the ie_government_source DLT resource. Crawl4AI 0.9.6 / oss-browser (Firecrawl optional fallback). PSI (or OGL-3.0 for the Acts). Routes through ExtractOfficialDocumentDescriptor BAML (olmocr-2-7b default via MODEL_REGISTRY). The 15 records emit across 3 @dlt.resource (ie_police_defence_pages + ie_departments_pages + ie_acts_treaties_pages)."
+description = "Class E (Éire government sub-bucket) — Ingest An Garda Síochána + Irish Defence Forces + Naval + Air Corps + DoD + DoJ + DFA + Oireachtas + Office of the President + 6 Acts + Treaties via the ie_government_source DLT resource. Crawl4AI 0.9.6 / oss-browser (Firecrawl optional fallback). PSI (or OGL-3.0 for the Acts). Routes through ExtractOfficialDocumentDescriptor structured extractor (olmocr-2-7b default via MODEL_REGISTRY). The 15 records emit across 3 @dlt.resource (ie_police_defence_pages + ie_departments_pages + ie_acts_treaties_pages)."
 depends = ["sync"]
 run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media_text.official.government.ie.scrape import ie_government_source; src = ie_government_source(); rows = [r for s in src for r in s]; print(f\"ie_government: {len(rows)} rows\")'"
 
@@ -2085,10 +2069,10 @@ description = "Reproducible bunchloch local developer bootstrap (uv + bun + MCP 
 run = "bash scripts/verify/dev_bootstrap.sh"
 
 [tasks."data:verify"]
-description = "DATA domain reproducible verification (BAML + DLT + Dagster, offline-first USE_LOCAL_SCRAPES=true)"
+description = "DATA domain reproducible verification (Schemas + DLT + Dagster, offline-first USE_LOCAL_SCRAPES=true)"
 env = { USE_LOCAL_SCRAPES = "true" }
 depends = [
-  "core:lint:baml",
+  "core:lint:schemas",
   "lint:dlt:nested-hints",
   "lint:dlt-paths",
   "sync:dagster",
@@ -2255,36 +2239,36 @@ uv run python "scripts/meaisin_ocr_htr_tests/agent_${usage_agent}_extract.py" "$
 # tuatha-media-intel — capture → VLM → ANAM pipeline
 # =============================================================================
 
-[tasks."tuatha-media-intel:baml:codegen"]
-description = "Generate BAML clients (Python + TS) from baml_src/media/tuatha_media_intel.baml"
+[tasks."tuatha-media-intel:schemas:codegen"]
+description = "Generate JSON Schema + Zod v4 contracts from schemas_src/ for tuatha-media-intel"
 run = '''
-uv run baml-cli generate
+bun run scripts/schema-codegen/index.ts --step 1
 '''
 
-[tasks."tuatha-media-intel:baml:test"]
-description = "Run the BAML tests for the baml_src/media/tuatha_media_intel.baml schema"
-depends = ["tuatha-media-intel:baml:codegen"]
+[tasks."tuatha-media-intel:schemas:test"]
+description = "Run the structured-output tests for schemas_src/ tuatha-media-intel contracts"
+depends = ["tuatha-media-intel:schemas:codegen"]
 run = '''
-uv run baml-cli test baml_src/media/tuatha_media_intel.baml
+uv run python -m schemas_src.cli test
 '''
 
 [tasks."tuatha-media-intel:cocoindex:update:hades"]
 description = "Run the tuatha_hades_boons CocoIndex v1 App (Lance fat table ciánfhoghlaim.tuatha.hades.boons)"
-depends = ["tuatha-media-intel:baml:codegen"]
+depends = ["tuatha-media-intel:schemas:codegen"]
 run = '''
 cd cocoindex_flows/tuatha_media_intel/ingestors && uv run python hades_boons.py
 '''
 
 [tasks."tuatha-media-intel:cocoindex:update:comic"]
 description = "Run the tuatha_comic_particles CocoIndex v1 App"
-depends = ["tuatha-media-intel:baml:codegen"]
+depends = ["tuatha-media-intel:schemas:codegen"]
 run = '''
 cd cocoindex_flows/tuatha_media_intel/ingestors && uv run python comic_particles.py
 '''
 
 [tasks."tuatha-media-intel:cocoindex:update:gba"]
 description = "Run the tuatha_gba_magic CocoIndex v1 App"
-depends = ["tuatha-media-intel:baml:codegen"]
+depends = ["tuatha-media-intel:schemas:codegen"]
 run = '''
 cd cocoindex_flows/tuatha_media_intel/ingestors && uv run python gba_magic.py
 '''
@@ -2353,10 +2337,10 @@ docker compose down -v
 '''
 
 [tasks."tuatha-media-intel:smoke"]
-description = "End-to-end smoke test: BAML codegen + CocoIndex flows + Dagster definitions check"
+description = "End-to-end smoke test: schema codegen + CocoIndex flows + Dagster definitions check"
 depends = [
-  "tuatha-media-intel:baml:codegen",
-  "tuatha-media-intel:baml:test",
+  "tuatha-media-intel:schemas:codegen",
+  "tuatha-media-intel:schemas:test",
   "tuatha-media-intel:cocoindex:update:hades",
   "tuatha-media-intel:cocoindex:update:comic",
   "tuatha-media-intel:cocoindex:update:gba",
@@ -2755,6 +2739,26 @@ run = 'uv run python3 -m dlt_sources.local.external_drives sync "${@:-}"'
 description = "RAW DRIVE verify — Checksum parity verification (rclone check --one-way) between mounted drive and Google Drive"
 run = 'uv run python3 -m dlt_sources.local.external_drives verify "${@:-}"'
 
+[tasks."ios:backup:create"]
+description = "IOS BACKUP create — Create (and optionally archive-rotate) a full iPhone/iPad MobileSync backup onto /Volumes/newvolume via idevicebackup2/pymobiledevice3"
+run = 'uv run python3 -m dlt_sources.local.ios_backups create "${@:-}"'
+
+[tasks."ios:backup:scan"]
+description = "IOS BACKUP scan — Zero-copy catalog of iPhone/iPad MobileSync backups & IPSW bundles into local 0600 DuckDB (retaining WGS84 GPS by default)"
+run = 'uv run python3 -m dlt_sources.local.ios_backups scan "${@:-}"'
+
+[tasks."ios:backup:diff"]
+description = "IOS BACKUP diff — Longitudinal file delta across two MobileSync snapshots of the same iPhone/iPad UDID"
+run = 'uv run python3 -m dlt_sources.local.ios_backups diff "${@:-}"'
+
+[tasks."ios:backup:sync"]
+description = "IOS BACKUP sync — Stream iPhone/iPad backups directly from /Volumes/newvolume to 20 TB Google Drive via archive-crypt: (0 bytes local SSD)"
+run = 'uv run python3 -m dlt_sources.local.ios_backups sync "${@:-}"'
+
+[tasks."ios:backup:verify"]
+description = "IOS BACKUP verify — Encrypted parity verification against archive-crypt: via rclone"
+run = 'uv run python3 -m dlt_sources.local.ios_backups verify "${@:-}"'
+
 # =============================================================================
 # TWO-NODE CONSOLIDATION (ARM1-OCI 24/7 DATA PLANE <-> MACBOOK APPLE SILICON)
 # =============================================================================
@@ -2805,3 +2809,84 @@ run = "curl -sf http://127.0.0.1:8091/capabilities | python3 -m json.tool"
 [tasks."data:hydrate:track1-education"]
 description = "DATA hydrate:track1-education — Stratified 8-subnation British Isles + Leabharlann pilot via local ocr-router (:8091) + 768-d EmbeddingGemma-2 -> arm1-oci DuckLake/LanceDB/Cognee/MLflow"
 run = 'uv run python3 scripts/hydrate_track1_education.py "$@"'
+
+[tasks."archive:bootstrap"]
+description = "ARCHIVE bootstrap — Create/verify Google Drive dual-remote (archive-raw + archive-crypt) and optional safe Mac cache relief"
+run = 'uv run --no-sync python scripts/archive/bootstrap_gdrive_rclone.py --setup-remotes --verify --sync-frozen "$@"'
+
+[tasks."archive:verify"]
+description = "ARCHIVE verify — Canary check archive-raw: and archive-crypt: rclone remotes"
+run = 'uv run --no-sync python scripts/archive/bootstrap_gdrive_rclone.py --verify'
+
+[tasks."data:promote:oci"]
+description = "DATA promote:oci — Promote Zone-A tri-vertical datasets to arm1-oci DuckLake & local Tier-C hot-swap mirror"
+run = 'uv run --no-sync python scripts/promote_tri_vertical_to_oci_ducklake.py --vertical all --verify "$@"'
+
+[tasks."data:olake:sync"]
+description = "DATA olake:sync — Ephemeral OLake operational Postgres CDC -> Lakekeeper Iceberg (ops_cdc)"
+run = 'bash bonneagar/scripts/run_olake_cdc_sync.sh "$@"'
+
+[tasks."data:sync:planetscale"]
+description = "DATA sync:planetscale — Sync Zone-A registry & BIEP GPU shards to PlanetScale PS-5 (TLS verify-full)"
+run = 'uv run --no-sync python scripts/sync_ducklake_to_planetscale.py --verify "$@"'
+
+[tasks."ops:backup:321"]
+description = "OPS backup:321 — Unattended 3-2-1 backup (arm1-oci + PlanetScale PS-5 -> bunchloch + archive-crypt:)"
+run = 'bash bonneagar/scripts/backup-321-all.sh "$@"'
+
+[tasks."data:audit:tri-vertical"]
+description = "DATA audit:tri-vertical — 6-plane & 4-engine parity + HotSwapLakehouseRouter failover audit"
+run = 'uv run --no-sync python scripts/audit_tri_vertical_hydration.py --strict "$@"'
+
+[tasks."data:lakekeeper:init"]
+description = "DATA lakekeeper:init — Idempotently bootstrap Lakekeeper warehouse & 5 canonical namespaces"
+run = 'uv run --no-sync python bonneagar/stacks/lakehouse/lakekeeper_init.py "$@"'
+
+[tasks."ops:backup:restore-drill"]
+description = "OPS backup:restore-drill — Weekly ephemeral backup integrity & zero-Zone-B restore canary"
+run = 'uv run --no-sync python scripts/verify_backup_restore_drill.py --verify "$@"'
+
+[tasks."devops:forgejo:centralize"]
+description = "DEVOPS forgejo centralize — Convert Forgejo to writable primary + GitHub push-mirrors + shared /srv/git cache"
+run = 'bash bonneagar/scripts/centralize-forgejo-hub-oci.sh "$@"'
+
+[tasks."devops:forgejo:local-remotes"]
+description = "DEVOPS forgejo local-remotes — Configure bunchloch origin to Forgejo with GitHub dual-push (leaves leabharlann untouched)"
+run = 'bash scripts/git/configure-local-forgejo-remotes.sh "$@"'
+
+[tasks."devops:backup:oci-gdrive"]
+description = "DEVOPS backup oci-gdrive — Run/install unattended encrypted arm1-oci Lakehouse + Forgejo -> Google Drive backup"
+run = 'bash bonneagar/scripts/oci-unattended-gdrive-backup.sh "$@"'
+
+[tasks."devops:oci:multiaccount-setup"]
+description = "DEVOPS oci multiaccount-setup — Provision secondary Linux user + agy --hub + /srv/git alternates on arm1-oci"
+run = 'bash bonneagar/scripts/bootstrap-oci-multiaccount-dev.sh "$@"'
+
+[tasks."core:dev:hybrid"]
+description = "CORE dev hybrid — Connect bunchloch to 24/7 arm1-oci Lakehouse & verify Forgejo/Pangolin readiness"
+run = '''
+mise run data:lakehouse:connect start
+curl -sk -o /dev/null -w "Forgejo (git.cianfhoghlaim.ie): HTTP %{http_code}\n" --max-time 6 https://git.cianfhoghlaim.ie || true
+curl -sk -o /dev/null -w "Paseo (paseo.cianfhoghlaim.ie): HTTP %{http_code}\n" --max-time 6 https://paseo.cianfhoghlaim.ie || true
+curl -sf http://127.0.0.1:8888/v1/models >/dev/null 2>&1 && echo "Local Unsloth Gemma 4 (:8888): UP" || echo "Local Unsloth Gemma 4 (:8888): offline (optional)"
+'''
+
+[tasks."secrets:check"]
+description = "SECRETS check — Zero-plaintext Infisical key existence & version check"
+run = 'python3 scripts/secrets/infisical_agent_cli.py check "$@"'
+
+[tasks."secrets:mint"]
+description = "SECRETS mint — Server-side cryptographic secret generation directly into Infisical (zero stdout exposure)"
+run = 'python3 scripts/secrets/infisical_agent_cli.py mint "$@"'
+
+[tasks."secrets:audit-refs"]
+description = "SECRETS audit-refs — Verify all repo infisical:// references resolve against live Infisical vault"
+run = 'python3 scripts/secrets/infisical_agent_cli.py audit-refs "$@"'
+
+[tasks."devops:oci:harden"]
+description = "DEVOPS oci harden — Apply ufw + DOCKER-USER WAN shield + swap/zram + fail2ban + auditd + live-restore on arm1-oci"
+run = 'bash bonneagar/scripts/harden-arm1-oci-vps.sh "$@"'
+
+[tasks."devops:infisical:rotate"]
+description = "DEVOPS infisical rotate — Upgrade Infisical to v0.167.32 and rotate KMS/DB/Redis/Machine Identity keys"
+run = 'bash bonneagar/scripts/rotate-infisical-keys-oci.sh "$@"'

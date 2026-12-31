@@ -1,0 +1,4 @@
+pangolin:
+  private-resources: {}
+  noop: true
+  noop-reason: "internal-only agentic forward egress proxy & SSRF firewall"

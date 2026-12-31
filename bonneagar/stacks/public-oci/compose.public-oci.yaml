@@ -1,28 +1,27 @@
 # =============================================================================
 # Oracle Cloud Always-Free ARM64 Public Stack (~220 MB RAM / 0 Open HTTP Ports)
 # =============================================================================
-# Services (Tier A Core — default ~220 MB RAM / 0 Open HTTP Ports):
-#   1. hono-api      (oven/bun:1.4-slim, PUBLIC_READONLY_MODE=true, native TS snapshot + PR-STV/FPTP simulator)
-#   2. garage-public (dxflrs/garage:v2.4.1, [s3_web] :3903 hosting ALL 5,195+ full PDFs + GeoParquet)
-#   3. cloudflared   (outbound-only Cloudflare Tunnel -> api.*, docs.*, notebooks.*)
-#
-# Optional GPU-Free ARM64 Profiles (enable with `docker compose --profile <name> up -d`):
-#   --profile notebooks : marimo-public (~450 MB RAM, read-only Notebooks 43 & 44)
-#   --profile ops       : komodo-periphery (~80 MB RAM, GitOps agent over WireGuard)
-#   --profile mmo       : spacetimedb (~300 MB RAM, CPU-only Rust state for /mmo)
-#
-# Full step-by-step guide: docs/INFRASTRUCTURE-AND-DEPLOYMENT.md
+# Hardened Cloudflare Zero-Trust Edge Tunnel Stack:
+#   1. hono-api      (pinned, PUBLIC_READONLY_MODE=true, read-only rootfs, cap_drop ALL)
+#   2. garage-public (dxflrs/garage:v2.4.1, loopback S3 :3900 + internal web :3903)
+#   3. cloudflared   (cloudflare/cloudflared:2026.5.0, post-quantum HTTP/2 tunnel,
+#                     TUNNEL_TOKEN_FILE via Locket v0.3.0 tmpfs — zero CLI argv leak)
 # =============================================================================
 
 services:
   hono-api:
-    image: ${HONO_API_IMAGE:-ghcr.io/cianfhoghlaim/hono-api:latest}
+    image: ${HONO_API_IMAGE:-ghcr.io/cianfhoghlaim/hono-api:v1.0.0}
     build:
       context: ../../..
       dockerfile: web/hono-api/Dockerfile
     container_name: oci-hono-api-public
     restart: unless-stopped
+    user: "65532:65532"
     read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     tmpfs:
       - /tmp:size=32m,noexec,nosuid
     environment:
@@ -50,39 +49,71 @@ services:
     image: dxflrs/garage:v2.4.1
     container_name: oci-garage-public
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     environment:
-      GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:?Set 64-char hex GARAGE_RPC_SECRET in .env}
-      GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN:?Set GARAGE_ADMIN_TOKEN in .env}
+      GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:-}
+      GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN:-}
     volumes:
       - ./garage.public.toml:/etc/garage.toml:ro
       - ./garage-meta:/var/lib/garage/meta
       - ./garage-data:/var/lib/garage/data
     ports:
-      # S3 API bound strictly to loopback — sync PDFs over SSH tunnel or WireGuard only!
       - "127.0.0.1:3900:3900"
     mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "/garage", "status"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
     networks:
       - public-oci-net
 
   cloudflared:
-    image: cloudflare/cloudflared:latest
+    image: cloudflare/cloudflared:2026.5.0
     container_name: oci-cloudflared
     restart: unless-stopped
-    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN:?Set CLOUDFLARE_TUNNEL_TOKEN in .env}
+    user: "65532:65532"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    command:
+      - tunnel
+      - --no-autoupdate
+      - --protocol
+      - http2
+      - --post-quantum
+      - --metrics
+      - 127.0.0.1:20241
+      - run
     mem_limit: 128m
     depends_on:
       - hono-api
       - garage-public
+    healthcheck:
+      test: ["CMD", "cloudflared", "tunnel", "--metrics", "127.0.0.1:20241", "ready"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
     networks:
       - public-oci-net
 
-  # Optional Tier-B Profile (LEGACY — use `compose.marimo-public.yaml` as canonical):
-  # Route via Cloudflare Tunnel: notebooks.cianfhoghlaim.ie -> http://127.0.0.1:2718
   marimo-public:
     profiles: ["notebooks"]
     image: ghcr.io/astral-sh/uv:python3.13-bookworm-slim
     container_name: oci-marimo-public-legacy
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     working_dir: /notebooks
     command:
       - sh
@@ -99,15 +130,17 @@ services:
     networks:
       - public-oci-net
 
-  # Optional Tier-B Profile: Lightweight Komodo Periphery Agent (~80 MB RAM)
   komodo-periphery:
     profiles: ["ops"]
-    image: ghcr.io/moghtech/komodo-periphery:latest
+    image: ghcr.io/moghtech/komodo-periphery:2.4.0
     container_name: oci-komodo-periphery
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     environment:
       PERIPHERY_PORT: "8120"
-      PERIPHERY_PASSKEYS: ${KOMODO_PASSKEY:-change-me-in-env}
+      PERIPHERY_CORE_PUBLIC_KEYS: ${KOMODO_CORE_PUBLIC_KEY:-}
+      PERIPHERY_SSL_ENABLED: "true"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./:/opt/cianfhoghlaim
@@ -117,12 +150,15 @@ services:
     networks:
       - public-oci-net
 
-  # Optional Tier-B Profile: CPU-Only Rust SpacetimeDB for Túatha /mmo (~300 MB RAM)
   spacetimedb:
     profiles: ["mmo"]
-    image: clockworklabs/spacetime:latest
+    image: clockworklabs/spacetime:1.1.0
     container_name: oci-spacetimedb-tuatha
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     command: start --listen-addr 0.0.0.0:3000
     volumes:
       - ./spacetimedb-data:/root/.local/share/spacetime/data

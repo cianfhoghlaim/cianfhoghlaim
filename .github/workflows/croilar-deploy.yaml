@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.3.0"
@@ -27,17 +27,16 @@ jobs:
           KOMODO_API_KEY: ${{ secrets.KOMODO_API_KEY }}
           PANGOLIN_API_KEY: ${{ secrets.PANGOLIN_API_KEY }}
         run: |
+          cd bonneagar/dagger
           if [ -n "${{ inputs.stack }}" ]; then
             dagger call \
-              --mod infrastructure/dagger \
               croilar deploy-komodo \
               --stack "${{ inputs.stack }}" \
               --approved true \
-              --source .
+              --source ../..
           else
             dagger call \
-              --mod infrastructure/dagger \
               croilar gitops-fullstack \
               --approved true \
-              --source .
+              --source ../..
           fi

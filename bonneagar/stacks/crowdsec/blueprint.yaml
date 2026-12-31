@@ -1,0 +1,17 @@
+private-resources:
+  crowdsec:
+    name: "CrowdSec LAPI"
+    mode: http
+    scheme: http
+    ssl: true
+    destination: host.docker.internal
+    destination-port: 8088
+    full-domain: "crowdsec.cianfhoghlaim.ie"
+    enabled: true
+    users:
+      - "${ADMIN_EMAIL:-admin@example.com}"
+    roles:
+      - "Admin"
+    machines: []
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}

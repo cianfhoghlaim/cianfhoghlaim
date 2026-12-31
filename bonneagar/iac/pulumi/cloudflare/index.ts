@@ -125,6 +125,8 @@ const allowedCountries = [
   "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR",
   "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE",
   "US", "CN", "JP", "KR", "TW", "NP",
+  // Common mobile iCloud Private Relay / WARP / roaming exit jurisdictions
+  "CH", "NO", "IS", "CA", "AU", "NZ",
 ];
 
 // Private-only subdomains served exclusively via Pangolin/Olm WireGuard (100.96.x.x)
@@ -148,6 +150,11 @@ export const PANGOLIN_PRIVATE_SUBDOMAINS = [
   `mylar3.${domain}`,
   `codex.${domain}`,
   `komga.${domain}`,
+  `dns.${domain}`,
+  `ca.${domain}`,
+  `vault.${domain}`,
+  `hs.${domain}`,
+  `crowdsec.${domain}`,
 ] as const;
 
 // Mutation & local-vault API prefixes blocked at Cloudflare Edge (public internet)
@@ -240,14 +247,14 @@ const aiScraperExpr = AI_SCRAPER_TOKENS.map((bot) => `http.user_agent contains "
 const customWafRules = [
   {
     action: "block",
-    description: "Slot 1/5: Geo-allowlist across Cianfhoghlaim & Crypteolas zones",
-    expression: `(http.host eq "${domain}" or ends_with(http.host, ".${domain}") or http.host eq "crypteolas.ie" or ends_with(http.host, ".crypteolas.ie") or http.host in {"cianlyons.co.uk" "ciandeacy.co.uk"}) and not (ip.geoip.country in {${allowedCountries.map((c) => `"${c}"`).join(" ")}})`,
+    description: "Slot 1/5: Geo-allowlist across Cianfhoghlaim & Crypteolas zones (read-only demo.* globally reachable for mobile Private Relay/VPN)",
+    expression: `(http.host eq "${domain}" or ends_with(http.host, ".${domain}") or http.host eq "crypteolas.ie" or ends_with(http.host, ".crypteolas.ie") or http.host in {"cianlyons.co.uk" "ciandeacy.co.uk"}) and not (http.host eq "demo.${domain}" and http.request.method in {"GET" "HEAD" "OPTIONS"}) and not (ip.geoip.country in {${allowedCountries.map((c) => `"${c}"`).join(" ")}})`,
     enabled: true,
   },
   {
     action: "block",
     description: "Slot 2/5: Pangolin Private-Surface Edge Shield (block public hits to private hosts & mutation APIs)",
-    expression: `((http.host in {${privateSubdomainList}}) or (${privateApiExpr})) and not (len(http.request.headers["cf-access-client-id"][0]) > 0) and not (http.host eq "demo.${domain}" and http.request.method eq "GET" and http.request.uri.path in {"/api/ops/stacks" "/api/ops/architecture" "/api/control-panel/datasets"})`,
+    expression: `((http.host in {${privateSubdomainList}}) or (${privateApiExpr})) and not (len(http.request.headers["cf-access-client-id"][0]) > 0) and not (http.host eq "demo.${domain}" and http.request.method eq "GET" and http.request.uri.path in {"/api/ops/stacks" "/api/ops/architecture" "/api/ops/storage-map" "/api/ops/observability" "/api/control-panel/datasets"})`,
     enabled: true,
   },
   {
@@ -348,18 +355,18 @@ const cacheRuleset = new cloudflare.Ruleset("cianfhoghlaim-cache-rules", {
 }, providerOpts);
 
 // ---------------------------------------------------------------------------
-// 5. Free-Tier Response Header Transform Rule (1/10 Free Slots) — PDF.js CORS
+// 5. Free-Tier Response Header Transform Rules (2/10 Free Slots) — PDF.js CORS + Security Headers
 // ---------------------------------------------------------------------------
 const docsCorsTransformRuleset = new cloudflare.Ruleset("cianfhoghlaim-docs-cors-headers", {
   kind: "zone",
-  name: "PDF.js Byte-Range CORS & Security Headers on docs.*",
-  description: "Enables zero-egress Mozilla PDF.js Range: bytes= fetching from app.* and apex",
+  name: "PDF.js Byte-Range CORS & Hardened Response Security Headers",
+  description: "Enables zero-egress Mozilla PDF.js Range: bytes= fetching and enforces defensive browser security headers across proxied hosts",
   phase: "http_response_headers_transform",
   zoneId,
   rules: [
     {
       action: "rewrite",
-      description: "Inject CORS + Accept-Ranges expose headers for public blank PDFs on docs.*",
+      description: "Slot 1/10: Inject CORS + Accept-Ranges expose headers for public blank PDFs on docs.*",
       expression: `http.host eq "docs.${domain}"`,
       actionParameters: {
         headers: {
@@ -383,11 +390,37 @@ const docsCorsTransformRuleset = new cloudflare.Ruleset("cianfhoghlaim-docs-cors
       },
       enabled: true,
     },
+    {
+      action: "rewrite",
+      description: "Slot 2/10: Baseline clickjacking, referrer, and permissions hardening headers across proxied zone traffic",
+      expression: `(http.host eq "${domain}" or ends_with(http.host, ".${domain}"))`,
+      actionParameters: {
+        headers: {
+          "X-Content-Type-Options": {
+            operation: "set",
+            value: "nosniff",
+          },
+          "Referrer-Policy": {
+            operation: "set",
+            value: "strict-origin-when-cross-origin",
+          },
+          "Permissions-Policy": {
+            operation: "set",
+            value: "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), payment=(), usb=()",
+          },
+          "X-Frame-Options": {
+            operation: "set",
+            value: "SAMEORIGIN",
+          },
+        },
+      },
+      enabled: true,
+    },
   ],
 }, providerOpts);
 
 // ---------------------------------------------------------------------------
-// 6. Free-Tier Zone TLS, HTTP/3, Brotli & Speed Brain Hardening
+// 6. Free-Tier Zone TLS, Authenticated Origin Pulls, HTTP/3, Brotli & HSTS Hardening
 //    (@pulumi/cloudflare v6 replaced ZoneSettingsOverride with ZoneSetting)
 // ---------------------------------------------------------------------------
 const zoneSettingSpecs: Record<string, unknown> = {
@@ -395,6 +428,7 @@ const zoneSettingSpecs: Record<string, unknown> = {
   always_use_https: "on",
   min_tls_version: "1.2",
   tls_1_3: "zrt",
+  tls_client_auth: "on",
   http3: "on",
   brotli: "on",
   automatic_https_rewrites: "on",

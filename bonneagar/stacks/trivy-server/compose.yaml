@@ -1,0 +1,58 @@
+# =============================================================================
+# TRIVY-SERVER — Continuous Zero-Egress Repo, IaC, Secret, SBOM & Image Scanner
+# =============================================================================
+# Runs Aqua Trivy in authenticated server mode (127.0.0.1:4954) with cached
+# vulnerability/Java DBs so Forgejo CI, Dagger, Komodo procedures, and local
+# `mise run security:scan:repo` execute offline/zero-egress IaC, secret,
+# lockfile, CycloneDX SBOM, and container image audits.
+# =============================================================================
+
+name: trivy-server
+
+services:
+  trivy-server:
+    image: aquasec/trivy:0.61.0
+    container_name: ${COMPOSE_PROJECT_NAME:-trivy-server}
+    restart: unless-stopped
+    user: "65532:65532"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=256m
+    ports:
+      - "127.0.0.1:${TRIVY_SERVER_PORT:-4954}:4954"
+    command:
+      - server
+      - --listen
+      - 0.0.0.0:4954
+      - --cache-dir
+      - /root/.cache/trivy
+    environment:
+      TRIVY_TOKEN: ${TRIVY_SERVER_TOKEN:-}
+      TRIVY_TELEMETRY: "false"
+    volumes:
+      - trivy_cache:/root/.cache/trivy
+    healthcheck:
+      test: ["CMD", "trivy", "--version"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 1G
+    networks:
+      - trivy_net
+
+volumes:
+  trivy_cache:
+    driver: local
+
+networks:
+  trivy_net:
+    driver: bridge

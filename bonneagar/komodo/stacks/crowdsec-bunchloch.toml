@@ -1,0 +1,16 @@
+[[stack]]
+name = "crowdsec-bunchloch"
+description = "Collaborative L7 IPS, AppSec WAF & Cloudflare Edge Bouncer (bonneagar/stacks/crowdsec/)"
+tags = [
+  "host:bunchloch",
+  "tier:security",
+  "stack:crowdsec",
+]
+
+[stack.config]
+server_id = "bunchloch"
+run_directory = "/etc/komodo/crowdsec"
+file_paths = [
+  "bonneagar/stacks/crowdsec/compose.yaml",
+  "bonneagar/stacks/crowdsec/sidecar.yaml",
+]

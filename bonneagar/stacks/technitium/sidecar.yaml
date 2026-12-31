@@ -1,56 +1,73 @@
 # =============================================================================
-# technitium — Locket Infisical-injection sidecar (v0.2.2 / v0.18.0-rc.1)
+# technitium — Locket Infisical-injection sidecar (v0.3.0)
 # =============================================================================
 services:
   locket:
-    image: ${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2}
+    image: ${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.3.0}
+    container_name: ${COMPOSE_PROJECT_NAME:-technitium}-locket
+    restart: unless-stopped
+    user: "65532:65532"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    secrets:
+      - infisical_secret
     environment:
       LOCKET_FALLBACK_FILE: /run/secrets/locket/env-fallback.env
-      INFISICAL_URL: ${INFISICAL_URL:-http://host.docker.internal:8081}
+      INFISICAL_URL: ${INFISICAL_URL:-https://infisical.cianfhoghlaim.ie}
       INFISICAL_CLIENT_ID: ${INFISICAL_CLIENT_ID:-}
-      INFISICAL_DEFAULT_PROJECT_ID: ${INFISICAL_PROJECT_ID:-d900f50a-acbf-446b-b4f6-e439710253e4}
-      INFISICAL_DEFAULT_ENVIRONMENT: ${INFISICAL_ENV:-dev}
+      INFISICAL_DEFAULT_PROJECT_ID: ${INFISICAL_PROJECT_ID:-00000000-0000-0000-0000-000000000000}
+      INFISICAL_DEFAULT_ENVIRONMENT: ${INFISICAL_ENV:-dev-baile}
       INFISICAL_DEFAULT_PATH: /technitium
+      LOCKET_CLIENT_SECRET_FILE: /run/secrets/infisical_secret
       LOCKET_MODE: ${LOCKET_MODE:-watch}
-      LOCKET_ALLOW_OFFLINE: ${LOCKET_ALLOW_OFFLINE:-true}
-    container_name: DnsServer-locket
-    restart: unless-stopped
-    user: 65532:65532
-    security_opt:
-    - no-new-privileges:true
-    cap_drop:
-    - ALL
+      LOCKET_FILE_MODE: ${LOCKET_FILE_MODE:-0400}
+      LOCKET_ALLOW_OFFLINE: ${LOCKET_ALLOW_OFFLINE:-false}
     command:
-    - --mode=${LOCKET_MODE:-watch}
-    secrets:
-    - infisical_secret
+      - "--mode=${LOCKET_MODE:-watch}"
     volumes:
-    - ./secrets.env:/templates/secrets.env:ro
-    - ${INFISICAL_FALLBACK_FILE:-/dev/null}:/run/secrets/locket/env-fallback.env:ro
-    - stack-secrets:/run/secrets/locket
+      - ./secrets.env:/templates/secrets.env:ro
+      - ${INFISICAL_FALLBACK_FILE:-/dev/null}:/run/secrets/locket/env-fallback.env:ro
+      - stack-secrets:/run/secrets/locket
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     healthcheck:
-      test:
-      - CMD-SHELL
-      - test -s /run/secrets/locket/secrets.env
+      test: ["CMD-SHELL", "test -s /run/secrets/locket/secrets.env"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 5s
-    extra_hosts:
-    - host.docker.internal:host-gateway
+    networks:
+      - stack
+
   dns-server:
     depends_on:
       locket:
         condition: service_healthy
+    entrypoint:
+      - /bin/sh
+      - -c
+    command:
+      - |
+        set -a
+        . /run/secrets/locket/secrets.env
+        set +a
+        export DNS_SERVER_ADMIN_PASSWORD
+        unset DNS_SERVER_ADMIN_PASSWORD_FILE
+        exec dotnet /opt/technitium/dns/DnsServerApp.dll /etc/dns
     volumes:
-    - stack-secrets:/run/secrets/locket:ro
+      - stack-secrets:/run/secrets/locket:ro
+
 secrets:
   infisical_secret:
     file: ${INFISICAL_SECRET_FILE:-${LOCKET_SECRET_FILE:-~/.locket/infisical_secret}}
+
 volumes:
   stack-secrets:
     driver: local
     driver_opts:
       type: tmpfs
       device: tmpfs
-      o: uid=65532,gid=65532,mode=755
+      o: rw,noexec,nosuid,size=1m,uid=65532,gid=65532,mode=755

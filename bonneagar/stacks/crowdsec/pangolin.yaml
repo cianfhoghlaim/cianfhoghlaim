@@ -1,0 +1,9 @@
+services:
+  crowdsec:
+    labels:
+      - "pangolin.private-resources.crowdsec.name=CrowdSec LAPI"
+      - "pangolin.private-resources.crowdsec.mode=http"
+      - "pangolin.private-resources.crowdsec.full-domain=crowdsec.cianfhoghlaim.ie"
+      - "pangolin.private-resources.crowdsec.destination-port=8088"
+      - "pangolin.private-resources.crowdsec.protocol=http"
+      - "pangolin.private-resources.crowdsec.roles[0]=Admin"

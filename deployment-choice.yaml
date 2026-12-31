@@ -148,6 +148,12 @@ enabled_stacks:
   dozzle: true                    # Real-time Docker container log viewer
   newt: true                      # MacBook WireGuard tunnel to Pangolin (arm1-oci)
   komodo: true                    # Local Komodo v2 Core + Periphery
+  technitium: true                # Hardened split-horizon & Cloudflare 1.1.1.2 DoH DNS resolver
+  socket_proxy: true              # Read-only Docker daemon API firewall (socket_proxy_net)
+  crowdsec: true                  # Collaborative L7 IPS, AppSec WAF & Cloudflare Edge Bouncer
+  agent_egress_guard: true        # Envoy L4/L7 forward egress proxy & SSRF/raw-IP firewall
+  step_ca: true                   # Internal ACME, Cloudflare Origin Pull mTLS & 24h SSH CA
+  trivy_server: true              # Zero-egress repository IaC, secret, SBOM & image scanner
   comfyui: false                  # 2026-08-23-tuatha-media-intel-gameplay-capture-research-v1
   libretro_retroarch: false       # 2026-08-23-tuatha-media-intel-gameplay-capture-research-v1
   sam3_server: false              # 2026-08-23-tuatha-media-intel-gameplay-capture-research-v1
@@ -162,7 +168,7 @@ enabled_stacks:
   gcp-cloud-run: false
 monitoring:
   registry_audit: true
-  baml_ts_codegen: true
+  structured_ts_codegen: true
   media_intel_coverage: false     # 2026-08-23-tuatha-media-intel-gameplay-capture-research-v1
                                     # The L6 asset_check that fails the run if any
                                     # of the 5 source classes has 0 rows.
@@ -172,7 +178,7 @@ codeolas:
     - github.cocoindex-io.cocoindex
     - github.dlt-hub.dlt
     - github.dagster-io.dagster
-    - github.boundaryml.baml
+    - github.pydantic.pydantic
   motherduck_mirror: false        # Opt-in: Dagster mirrors non-private rows to md:cianfhoghlaim.codeolas
   live_debounce_ms: 250           # CocoIndex 1.4 per-file debounce default
   cognee_heritage_sync: false     # Opt-in: ingest lineage + tuatha_history mirror into Cognee

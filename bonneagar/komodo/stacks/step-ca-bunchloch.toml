@@ -1,0 +1,16 @@
+[[stack]]
+name = "step-ca-bunchloch"
+description = "Internal ACME, Cloudflare Origin Pull mTLS & ephemeral SSH CA (bonneagar/stacks/step-ca/)"
+tags = [
+  "host:bunchloch",
+  "tier:security",
+  "stack:step-ca",
+]
+
+[stack.config]
+server_id = "bunchloch"
+run_directory = "/etc/komodo/step-ca"
+file_paths = [
+  "bonneagar/stacks/step-ca/compose.yaml",
+  "bonneagar/stacks/step-ca/sidecar.yaml",
+]

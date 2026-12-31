@@ -1,0 +1,9 @@
+services:
+  step-ca:
+    labels:
+      - "pangolin.private-resources.step-ca.name=Step-CA PKI"
+      - "pangolin.private-resources.step-ca.mode=http"
+      - "pangolin.private-resources.step-ca.full-domain=ca.cianfhoghlaim.ie"
+      - "pangolin.private-resources.step-ca.destination-port=9000"
+      - "pangolin.private-resources.step-ca.protocol=https"
+      - "pangolin.private-resources.step-ca.roles[0]=Admin"

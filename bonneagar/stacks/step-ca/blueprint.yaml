@@ -1,0 +1,17 @@
+private-resources:
+  step-ca:
+    name: "Step-CA PKI"
+    mode: http
+    scheme: https
+    ssl: true
+    destination: host.docker.internal
+    destination-port: 9000
+    full-domain: "ca.cianfhoghlaim.ie"
+    enabled: true
+    users:
+      - "${ADMIN_EMAIL:-admin@example.com}"
+    roles:
+      - "Admin"
+    machines: []
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}

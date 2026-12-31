@@ -18,6 +18,8 @@ services:
     image: ghcr.io/berriai/litellm-database:v1.109.1
     container_name: litellm
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     command:
       - "--config=/app/config/config.yaml"
       - "--host=0.0.0.0"
@@ -27,7 +29,7 @@ services:
       - "--max_requests_before_restart=10000"
       - "--max_requests_before_restart_jitter=1000"
     ports:
-      - "4000:4000"
+      - "127.0.0.1:${LITELLM_PORT:-4000}:4000"
     volumes:
       - ./config:/app/config:ro
       - ../../../stedding/huggingface:/stedding/huggingface:ro

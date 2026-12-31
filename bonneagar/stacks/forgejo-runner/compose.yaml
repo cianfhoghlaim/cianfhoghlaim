@@ -1,44 +1,49 @@
-# Forgejo Actions Runner
-#
-# Self-hosted CI/CD runner for Forgejo Actions
-# Connects to Forgejo instance to execute workflows
-#
-# Requirements:
-# - FORGEJO_RUNNER_REGISTRATION_TOKEN from Forgejo admin panel
-# - Network access to Forgejo instance
+name: forgejo-runner
 
 services:
   forgejo-runner:
-    image: code.forgejo.org/forgejo/runner:5.0
-    container_name: forgejo-runner
+    image: code.forgejo.org/forgejo/runner:5.0.3
+    container_name: ${COMPOSE_PROJECT_NAME:-forgejo-runner}
     restart: unless-stopped
+    user: "1000:1000"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     environment:
-      # Runner configuration
       FORGEJO_RUNNER_NAME: ${FORGEJO_RUNNER_NAME:-forgejo-runner}
       FORGEJO_RUNNER_LABELS: ${FORGEJO_RUNNER_LABELS:-ubuntu-latest:docker://ghcr.io/catthehacker/ubuntu:runner-latest}
-
-      # Connection settings
       FORGEJO_URL: ${FORGEJO_URL:-https://git.cianfhoghlaim.ie}
-      FORGEJO_TOKEN: ${FORGEJO_RUNNER_TOKEN}
-
-      # Docker-in-Docker for container jobs
-      DOCKER_HOST: unix:///var/run/docker.sock
+      FORGEJO_TOKEN: ${FORGEJO_RUNNER_TOKEN:-}
+      # Never mount raw /var/run/docker.sock: route through read-only/filtered socket-proxy
+      DOCKER_HOST: ${DOCKER_SOCKET_PROXY_URL:-tcp://socket-proxy:2375}
+      HTTP_PROXY: ${AGENT_EGRESS_PROXY_URL:-}
+      HTTPS_PROXY: ${AGENT_EGRESS_PROXY_URL:-}
+      NO_PROXY: "localhost,127.0.0.1,socket-proxy,forgejo,git.cianfhoghlaim.ie"
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
       - forgejo_runner_data:/data
+    healthcheck:
+      test: ["CMD", "forgejo-runner", "--version"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
     networks:
       - pangolin
+      - socket_proxy_net
     deploy:
       resources:
         limits:
-          cpus: '2'
+          cpus: "2"
           memory: 4G
         reservations:
-          cpus: '0.5'
+          cpus: "0.5"
           memory: 512M
 
 networks:
   pangolin:
+    external: true
+  socket_proxy_net:
     external: true
 
 volumes:

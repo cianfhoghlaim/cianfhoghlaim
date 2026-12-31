@@ -39,12 +39,14 @@ STRICT=0
 EMIT_MD=""
 JSON_MODE=0
 CHECK_GRAMMAR=0
+CHECK_SECURITY=0
 shift_next=0
 for arg in "$@"; do
   case "$arg" in
     --strict) STRICT=1 ;;
     --json)   JSON_MODE=1 ;;
     --check-grammar) CHECK_GRAMMAR=1 ;;
+    --check-security) CHECK_SECURITY=1 ;;
     --emit-md)
       shift_next=1
       ;;
@@ -157,6 +159,40 @@ audit_stack() {
     hc_count=${hc_count:-0}
     if [ "$svc_count" -gt 1 ] && [ "$hc_count" = "0" ]; then
       issues+="no-healthchecks "
+    fi
+  fi
+
+  if [ "$CHECK_SECURITY" = "1" ] && [ "$has_compose" -eq 1 ]; then
+    local sec_targets=" technitium gluetun headscale vaultwarden forgejo-runner public-oci socket-proxy crowdsec agent-egress-guard step-ca trivy-server "
+    local compose_scan="$stack_path/compose.yaml"
+    [ -f "$stack_path/compose.public-oci.yaml" ] && compose_scan="$stack_path/compose.public-oci.yaml"
+
+    # 1. Raw docker.sock mount outside socket-proxy (and legacy ops profile exceptions)
+    if [ "$name" != "socket-proxy" ] && [ "$name" != "public-oci" ]; then
+      if grep -v '^[[:space:]]*#' "$compose_scan" 2>/dev/null | grep -qE '/var/run/docker\.sock'; then
+        case "$sec_targets" in
+          *" $name "*) echo "$name: raw-docker-sock-mount (use socket-proxy)" >> "$CRITICALS_FILE"; return ;;
+          *) issues+="raw-docker-sock " ;;
+        esac
+      fi
+    fi
+
+    # 2. Inline CLI --token argv leak
+    if grep -v '^[[:space:]]*#' "$compose_scan" 2>/dev/null | grep -qE -- '--token[[:space:]=]+\$\{'; then
+      case "$sec_targets" in
+        *" $name "*) echo "$name: cli-argv-token-leak" >> "$CRITICALS_FILE"; return ;;
+        *) issues+="cli-argv-token " ;;
+      esac
+    fi
+
+    # 3. Unbound 0.0.0.0 host port mappings on hardened perimeter stacks
+    if [ "$name" != "pangolin" ]; then
+      if grep -v '^[[:space:]]*#' "$compose_scan" 2>/dev/null | grep -E '^[[:space:]]*-[[:space:]]*"?[0-9]+:[0-9]+' >/dev/null 2>&1; then
+        case "$sec_targets" in
+          *" $name "*) echo "$name: unbound-0.0.0.0-port-mapping" >> "$CRITICALS_FILE"; return ;;
+          *) issues+="unbound-port " ;;
+        esac
+      fi
     fi
   fi
 
