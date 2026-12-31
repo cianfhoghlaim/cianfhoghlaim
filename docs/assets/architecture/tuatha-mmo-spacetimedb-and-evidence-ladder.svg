@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 500" width="1140" height="500" role="img" aria-label="Tuatha Formative Assessment MMO, Celtic Vernacular Speech &amp; Soulbound Credential Architecture">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071921"/>
+      <stop offset="55%" stop-color="#0b2530"/>
+      <stop offset="100%" stop-color="#112f3b"/>
+    </linearGradient>
+    <linearGradient id="goldBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="50%" stop-color="#14b8a6"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4bf"/>
+    </marker>
+  </defs>
+  <rect width="1140" height="500" rx="16" fill="url(#bgGrad)" stroke="#1e4e5f" stroke-width="2"/>
+  <rect x="24" y="18" width="1092" height="4" rx="2" fill="url(#goldBar)"/>
+
+  <text x="32" y="48" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="800">Tuatha Formative MMO, Celtic Vernacular Multiplier &amp; Soulbound Credential Pipeline</text>
+  <text x="32" y="68" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">Dual 2.5D/3D client + authoritative SpacetimeDB Rust module + 7-language neuro-symbolic speech + non-financial ANAM &amp; Foundry proofs</text>
+  <rect x="28" y="94" width="344" height="182" rx="10" fill="#0d2b36" stroke="#14b8a6" stroke-width="1.6"/>
+  <rect x="28" y="94" width="344" height="28" rx="10" fill="#14b8a6" fill-opacity="0.18"/>
+  <text x="40" y="113" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">1. Dual-Renderer Client &amp; wgpu Rust Shaders</text>
+  <text x="40" y="139" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• @tuatha/realm-canvas: PixiJS v8 2.5D isometric</text>
+  <text x="40" y="156" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  default (60 FPS school Chromebooks &amp; 375px mobile)</text>
+  <text x="40" y="173" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• @tuatha/realm-3d: Babylon.js 3D chambers with FIBO</text>
+  <text x="40" y="190" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  PBR textures &amp; interactive syllabus apparatus pedestals</text>
+  <text x="40" y="207" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Rust wgpu workspace: celtic-particle-system &amp;</text>
+  <text x="40" y="224" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  celtic-shaders (turquoise/gold ANAM companion swarm)</text>
+  <text x="40" y="241" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Zero copyrighted pixels (description-only media_intel)</text>
+  <rect x="398" y="94" width="344" height="182" rx="10" fill="#0d2b36" stroke="#f59e0b" stroke-width="1.6"/>
+  <rect x="398" y="94" width="344" height="28" rx="10" fill="#f59e0b" fill-opacity="0.18"/>
+  <text x="410" y="113" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">2. SpacetimeDB &amp; 1.5x Celtic Vernacular Engine</text>
+  <text x="410" y="139" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Authoritative SpacetimeDB tuath-game Rust/WASM</text>
+  <text x="410" y="156" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  tables &amp; transactional reducers (zero client trust)</text>
+  <text x="410" y="173" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• 8 NCCA / British Isles Subject Realms hydrated from</text>
+  <text x="410" y="190" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  DuckLake learning outcomes &amp; marking-scheme rubrics</text>
+  <text x="410" y="207" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• 1.5x Native Vernacular Multiplier (ga/gd/cy/gv/kw/br/uls)</text>
+  <text x="410" y="224" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Validated by Apertium/UD VSO &amp; initial-mutation gate</text>
+  <text x="410" y="241" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Pipecat WebRTC + MMS-TTS-gle / Chatterbox dialect TTS</text>
+  <rect x="768" y="94" width="344" height="182" rx="10" fill="#0d2b36" stroke="#a78bfa" stroke-width="1.6"/>
+  <rect x="768" y="94" width="344" height="28" rx="10" fill="#a78bfa" fill-opacity="0.18"/>
+  <text x="780" y="113" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">3. 5-Rung Evidence Ladder &amp; Cryptographic Proofs</text>
+  <text x="780" y="139" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• R1 Recall -&gt; R2 Worked Trace -&gt; R3 Cross-Topic Transfer</text>
+  <text x="780" y="156" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  -&gt; R4 Vernacular/Oral Synthesis -&gt; R5 Examiner Rubric</text>
+  <text x="780" y="173" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Non-financial ANAM mastery (zero microtransactions,</text>
+  <text x="780" y="190" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  zero dark-pattern streak traps; Statutory Safeguarding</text>
+  <text x="780" y="207" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  Drawer compliant with Children First / KCSIE / CCEA)</text>
+  <text x="780" y="224" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• 7-stage QR/PDF certificates + Foundry (512 fuzz runs)</text>
+  <text x="780" y="241" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  CredAnchor.sol Soulbound &amp; Ed25519+ML-DSA-65 proofs</text>
+  <line x1="372" y1="185" x2="394" y2="185" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrowTeal)"/>
+  <line x1="742" y1="185" x2="764" y2="185" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrowGold)"/>
+  <rect x="28" y="304" width="1084" height="164" rx="10" fill="#0d2b36" stroke="#2dd4bf" stroke-width="1.6"/>
+  <rect x="28" y="304" width="1084" height="28" rx="10" fill="#2dd4bf" fill-opacity="0.18"/>
+  <text x="40" y="323" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">4. Closed-Loop Pedagogical Feedback Into Cianfhoghlaim-Nua &amp; Classroom Dashboards</text>
+  <text x="40" y="349" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Every encounter maps 1:1 to an official NCCA / Ofqual / WJEC / CCEA / SQA Learning Outcome ID and Chief Examiner marking-scheme commentary anchor</text>
+  <text x="40" y="366" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• SpacetimeDB reducer commits stream via Hono/oRPC (:4010) -&gt; Self-Hosted Convex (:3210) -&gt; Teacher &amp; Student A2UI Mastery Surfaces in real time</text>
+  <text x="40" y="383" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Adaptive spaced-repetition planner (agents/adk/subjects/lc/planner.py) schedules weak-outcome realm quests &amp; oral Irish/Welsh/Gaelic practice drills</text>
+  <text x="40" y="400" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Strictly privacy-preserving: pseudonymous classroom tokens inside school tenant; zero third-party ad SDKs or commercial student profiling</text>
+</svg>

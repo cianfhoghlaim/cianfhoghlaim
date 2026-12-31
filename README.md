@@ -5,20 +5,36 @@
 [![Live Edge Demo](https://img.shields.io/badge/Live_Demo-demo.cianfhoghlaim.ie-0c5d56?style=flat&logo=cloudflare)](https://demo.cianfhoghlaim.ie)
 [![Central Forge](https://img.shields.io/badge/Forgejo-git.cianfhoghlaim.ie-d97706?style=flat&logo=forgejo)](https://git.cianfhoghlaim.ie)
 [![License: BUSL-1.1](https://img.shields.io/badge/License-BUSL_1.1-16a34a)](LICENSE.md)
-[![Docs Hub](https://img.shields.io/badge/Docs-15_Handbooks-2563eb)](docs/README.md)
+[![Docs Hub](https://img.shields.io/badge/Docs-16_Handbooks-2563eb)](docs/README.md)
+[![Repo History](https://img.shields.io/badge/History-7_Sagas_%26_UI_Evolution-0c5d56)](docs/REPOSITORY-HISTORY-RETROSPECTIVE.md)
 [![Academic Library](https://img.shields.io/badge/Library-7_Academic_Pillars-9a6b16)](docs/academic/README.md)
 [![Jupyter & Colab](https://img.shields.io/badge/Notebooks-84_Jupyter_%2B_9_Colab_%2B_107_Marimo-7c3aed)](notebooks/README.md)
 
 ![Cianfhoghlaim 5-Domain x 4-Axis Software Stack and Pipeline Matrix](docs/assets/architecture/monorepo-5-domain-4-axis-matrix.svg)
 
-**Quick Navigation:** [`docs/README.md`](docs/README.md) · [`bonneagar/README.md`](bonneagar/README.md) · [`meaisinfhoghlaim/README.md`](meaisinfhoghlaim/README.md) · [`sruth/cianchosaint/README.md`](sruth/cianchosaint/README.md) · [`sruth/ciandlithe/README.md`](sruth/ciandlithe/README.md) · [`web/README.md`](web/README.md) · [`notebooks/README.md`](notebooks/README.md) · [`GEMINI.md`](GEMINI.md) · [`AGENTS.md`](AGENTS.md)
+**Quick Navigation:** [`docs/README.md`](docs/README.md) · [`docs/REPOSITORY-HISTORY-RETROSPECTIVE.md`](docs/REPOSITORY-HISTORY-RETROSPECTIVE.md) · [`docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md`](docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md) · [`bonneagar/README.md`](bonneagar/README.md) · [`meaisinfhoghlaim/README.md`](meaisinfhoghlaim/README.md) · [`sruth/cianchosaint/README.md`](sruth/cianchosaint/README.md) · [`sruth/ciandlithe/README.md`](sruth/ciandlithe/README.md) · [`web/README.md`](web/README.md) · [`notebooks/README.md`](notebooks/README.md) · [`GEMINI.md`](GEMINI.md) · [`AGENTS.md`](AGENTS.md)
+
+> [!IMPORTANT]
+> **Hardware & Model Portability Disclaimer — Open & Vendor-Agnostic by Design, Apple Silicon + Google Gemini by Deliberate Choice:**
+>
+> **You do NOT need Apple hardware or Google Gemini models to run, fork, or self-host this project.** Every data pipeline (`dlt`, `DuckDB`/`DuckLake`, `LanceDB`, `CocoIndex`, `Dagster`), web application (`TanStack Start`, `Convex`, `Hono/oRPC`, `Cloudflare Workers`), zero-trust stack (`113+` standard Linux `x86_64`/`ARM64` Docker Compose stacks), and typed extraction contract (`Pydantic v2` + `HF Transformers` + `LiteLLM` / local GGUF open weights) runs on commodity Linux/Windows hardware and alternative open or commercial models with **zero vendor lock-in**.
+>
+> **However, our primary pairing of Apple Silicon (`M4 Max` Unified Memory + Secure Enclave) and Google DeepMind (`Gemini 4` + `Gemma 4` + `Antigravity` + `TPU v7 Ironwood`) is not an accident.** It is an explicit architectural decision grounded in **environmental efficiency, hardware-rooted security, multimodal quality, air-gapped privacy, and child/civic safety**:
+> - **Environmental Efficiency:** Apple Silicon unified memory (`up to 128 GB @ 546 GB/s` inside a laptop thermal envelope rather than `400W–600W+` discrete GPU towers) paired with carbon-matched Google Cloud TPU v7 Ironwood pods and lightweight `< 2 GB` ARM64 `DuckLake`/`Garage` services drastically cuts watt-hours per million tokens and 24/7 idle power.
+> - **Security, Quality, Privacy & Safety:** Hardware-enforced **Apple Secure Enclave (`SEP` L4 microkernel)** passkeys/FileVault, EMTE memory integrity, multi-generation out-of-band CVE backports (`27.3.1`), and native iOS/macOS 27 on-device child/communication safety combine with DeepMind's **1M-token Gemini 4 Carbon/Neon**, **FACTS Grounding**, **`CodeMender`** formal verification, and seamless open-weight parity down to air-gapped local **Gemma 4 (`:8888`)** and **`EmbeddingGemma-2` (`768-d`)**.
+> - **Why They Anchor Each Core Pillar:**
+>   - **`cianfhoghlaim` (Education & Celtic Vernaculars):** 1M-context Gemini 4 VLM/OCR + Deep Research cross-walks `5,000+` bilingual curriculum PDFs across 8 British Isles jurisdictions and 7 low-resource Celtic/insular languages, while quantized local Gemma 4 + Apple classroom/family safety defaults let teachers, *Gaelscoileanna*, and households run outputs privately at `$0` recurring cost.
+>   - **`cianchosaint` (`sruth/cianchosaint` — Cyber, Policing & Civic Defence):** Pairs DeepMind UK DSIT/AISI provenance with strictly air-gapped local Gemma 4 (`:8888`, `INTRANET_AIRGAP_MODE=1`) for Garda/PSNI `H3` incident cascades, NIS2 CNI mapping, and automated Apple field-device CVE/AirDrop/BoringSSL (`CVE-2026-114015`, `CVE-2026-145459`) posture verification with zero operational data egress.
+>   - **`ciandlithe` (`sruth/ciandlithe` — Legal Equalisation):** Applies FACTS-grounded 1M-token Gemini 4 strictly to **public** statutes and judgments (`Irish Statute Book`, `Courts.ie`, `NICTS`, `BAILII`) to equalize `£30k+/yr` legal research, while keeping private litigant/clinical case files strictly inside FileVault + SEP L4 protected `stedding/dlithe_vault/` on local Tier-3 Gemma 4.
+>   - **`bonneagar` (Zero-Trust Infrastructure):** Uses Apple SEP hardware-bound WebAuthn passkeys (`Pocket ID v3`, `BetterAuth`, `Step-CA`) on `bunchloch` (`M4 Max` Metal GPU foundry) bridged over outbound-only `Pangolin EE` / `Newt` WireGuard tunnels to `arm1-oci` (`24/7` ARM64 control plane with `Multi-Provider Locket v0.4.0` `0400` RAM `tmpfs` and `Infisical → OpenBao` failover).
+> - **Strategic Centralisation in the Republic of Ireland & the UK — and Why the British Isles Are Critical to All-EU Security:** Unlike pure-play US labs without deep European operational roots, Google DeepMind and Apple concentrate their foundational European R&D, safety engineering, and statutory footprints across **the UK and Ireland** — **Google DeepMind Global HQ in London** (`~5,173` staff, UK DSIT & AISI MoUs, UK G-Cloud), **Google EMEA HQ & Safety Engineering Center (`GSEC`) in Dublin** (`6,000+` staff, `€1.04B` 2025 ROI corporate tax), **Apple EMEA HQ in Cork** (`5,575` staff, `$17.1B` FY25 ROI tax), and **Apple UK engineering hubs in Cambridge & Battersea** (`7,700+` staff). Physically, legally, and digitally, **Ireland and the UK form one shared North-East Atlantic security perimeter for the entire European Union**: the bulk of Europe's transatlantic subsea fibre cables and hyperscale interconnects land across Irish and British waters; the Common Travel Area (`CTA`) and Northern Ireland / Windsor Framework bridge UK and EU jurisdictions; and Ireland's **Data Protection Commission (`DPC`)** and **`Coimisiún na Meán`** act as lead **EU GDPR, DSA, NIS2, and EU AI Act** statutory supervisors alongside **UK AISI, NCSC, and Ofcom**. Sovereign, auditable resilience across the British Isles is therefore a direct prerequisite for the cyber, regulatory, and infrastructure security of **all 27 EU member states**. Full economic & geopolitical dossier: [`docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md`](docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md).
 
 > [!NOTE]
 > **Single-Source Documentation Policy:** This root `README.md` is the **cross-domain architectural hub**. Deep operational runbooks, statutory matrices, and persona playbooks live once in their owning subdirectory READMEs so nothing is duplicated across directories.
 
 ---
 
-## 1. Visual Showcase — Live Edge Surfaces & Reference Interfaces
+## 1. Visual Showcase — Live Edge Surfaces & End-to-End Technical Architecture
 
 **Live Read-Only Edge Preview (`$0` Cloudflare Workers V8 Isolates):** [**`demo.cianfhoghlaim.ie/`**](https://demo.cianfhoghlaim.ie/) (Architecture Treemap) · [**`/repo`**](https://demo.cianfhoghlaim.ie/repo) (309+ Embedded READMEs) · [**`/demo`**](https://demo.cianfhoghlaim.ie/demo) (8-Vertical Walkthrough) · [**`/elections`**](https://demo.cianfhoghlaim.ie/elections) (May 2027 Electoral & 12-Party Evidence Studio)
 
@@ -26,9 +42,19 @@
 | :---: | :---: | :---: |
 | ![Liverpool 2027 Choropleth & Cartogram](docs/assets/elections-2027/liverpool-2027-map.png) | ![Northern Ireland 2027 PR-STV Simulator](docs/assets/elections-2027/ni-2027-assembly.png) | ![12-Party 4-Channel Evidence Comparator](docs/assets/elections-2027/12-party-evidence.png) |
 
-| DuckLake Analytical UX Inspiration (`MotherDuck`) | Lakehouse & Geospatial Vector RAG (`LanceDB`) | Formative MMO Boon & Mastery UX (`sruth/tuatha`) |
+### Full Monorepo End-to-End Interlinking Blueprint (5 Planes × Dual-Zone Air-Gap × Zero-Trust Edge)
+
+![Full Monorepo End-to-End Interlinking Architecture](docs/assets/architecture/full-monorepo-end-to-end-interlinking.svg)
+
+### Subsystem Deep-Dive Technical Diagrams
+
+| Federated DuckLake, LanceDB Geo/Vector RAG & Bi-Temporal Graph | 4-Path VLM/OCR Ensemble & Typed Extraction (`meaisinfhoghlaim`) | Tuatha MMO, 1.5× Celtic Speech & Soulbound Proofs (`sruth/tuatha`) |
 | :---: | :---: | :---: |
-| ![MotherDuck Analytical UI Reference](docs/assets/ui-inspiration/motherduck-homepage.png) | ![Geospatial Recommendation Vector Pipeline](docs/research/lance/Geospatial-Recommendation-System/Geospatial%20Recommendation%20System.png) | ![Hades Boon Selection Reference for Tuatha LOs](docs/assets/ui-inspiration/hades-boons-ui.png) |
+| ![Federated DuckLake, LanceDB & Bi-Temporal Graph](docs/assets/architecture/ducklake-lancedb-bitemporal-rag-federation.svg) | ![4-Path VLM/OCR Ensemble & Pydantic v2 Extraction](docs/assets/architecture/meaisinfhoghlaim-4path-vlm-ocr-ensemble.svg) | ![Tuatha Formative MMO, SpacetimeDB & Evidence Ladder](docs/assets/architecture/tuatha-mmo-spacetimedb-and-evidence-ladder.svg) |
+
+| Schema Codegen, AG-UI/Convex & `$0` Workers Edge (`cianfhoghlaim-nua`) | 4-Layer Zero-Trust Auth, Locket v0.4.0 & GitOps (`bonneagar`) | Fail-Closed OSINT Ceiling & Zone-B Air-Gap Split (`cianchosaint` · `ciandlithe`) |
+| :---: | :---: | :---: |
+| ![Cianfhoghlaim-Nua TanStack Start, AG-UI, Convex & Cloudflare Edge](docs/assets/architecture/tanstack-agui-convex-cloudflare-edge.svg) | ![Bonneagar 4-Layer Auth & Multi-Provider Locket v0.4.0](docs/assets/architecture/bonneagar-4layer-auth-and-locket-v04.svg) | ![Cianchosaint & Ciandlithe Dual-Zone OSINT Ceiling & Air-Gap Split](docs/assets/architecture/cianchosaint-ciandlithe-airgap-split.svg) |
 
 ---
 
@@ -126,7 +152,11 @@ flowchart LR
 | **`sruth/tuatha` (Formative MMO)** | [`sruth/tuatha/README.md`](sruth/tuatha/README.md) | Source-anchored rogue-lite MMO (`PixiJS v8` 2.5D + `Babylon.js` 3D + `SpacetimeDB` / `wgpu` Rust workspace) enforcing the 5-Rung Evidence Ladder and Soulbound `CredAnchor.sol` / `FormativeAttestationVault.sol` Merkle proofs. |
 | **`sruth/crypteolas` & `gemini_hackathon`** | [`sruth/crypteolas/README.md`](sruth/crypteolas/README.md) · [`sruth/gemini_hackathon/README.md`](sruth/gemini_hackathon/README.md) | Tier-1 `packages/web3-credentials` (`Keccak-256`, Shamir, Hybrid `Ed25519+ML-DSA-65`, Foundry) + `x402`/SIWE protocol analytics (`crypteolas`), and public Cloud Run / HuggingFace Spaces NCCE learning-graph showcases (`gemini_hackathon`). |
 
-> **Strategic Economics & Sovereign Hardware Dossier:** For GBP/EUR Google AI Ultra + Apple Silicon M4 Max ROI modelling across NI/ROI/England teachers, families, and public agencies, see [`docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md`](docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md).
+> **Strategic Economics, Sovereign Hardware & Full 2026 Repository History:**
+> - **GBP/EUR Google AI Ultra + Apple Silicon M4 Max & UK–ROI–EU Security Dossier:** [`docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md`](docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md)
+> - **2,000-Commit Evolution Atlas (7 Sagas, Renames, Coding Models, `sruth/*` Split → Re-Convergence & UI Screenshots):** [`docs/REPOSITORY-HISTORY-RETROSPECTIVE.md`](docs/REPOSITORY-HISTORY-RETROSPECTIVE.md)
+>
+> ![Cianfhoghlaim 2026 Repository Evolution Atlas](docs/assets/history/01-repo-saga-timeline-2026.svg)
 
 ---
 
@@ -168,7 +198,7 @@ mise run core:ci                         # Full lint + test + OpenSpec v2.3 + st
 | [`bonneagar/`](bonneagar/README.md) | TypeScript IaC (`iac/`), **113+** `GOLD_STANDARD` Docker stacks (`stacks/`), `Komodo v2.4` (`komodo/`), `Pangolin EE 1.29.1`, `Locket v0.4.0`, `OpenBao 2.4.1` |
 | [`cocoindex_flows/`](cocoindex_flows/README.md) | **89** R1–R6 conforming `CocoIndex 1.4` flows (`google/embeddinggemma-2` `768-d` → `LanceDB` hybrid RRF) |
 | [`dlt_sources/`](dlt_sources/README.md) | **66** cache-first `dlt 1.33+` pipelines (`british_isles/`, `lexicographic/`, `cultural_heritage/`, `geospatial/`, `bonneagar/`) |
-| [`docs/`](docs/README.md) | **15** authored root handbooks, **6** consolidated digests, [`docs/assets/`](docs/assets/README.md) visual diagrams, and 7-pillar [`docs/academic/`](docs/academic/README.md) |
+| [`docs/`](docs/README.md) | **16** authored root handbooks (incl. [`REPOSITORY-HISTORY-RETROSPECTIVE.md`](docs/REPOSITORY-HISTORY-RETROSPECTIVE.md) & [`GEMINI-APPLE-SOVEREIGN-FOUNDATION.md`](docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md)), **6** consolidated digests, [`docs/assets/`](docs/assets/README.md) diagrams, and 7-pillar [`docs/academic/`](docs/academic/README.md) |
 | [`meaisinfhoghlaim/`](meaisinfhoghlaim/README.md) | `LazyPDFFactory`, 4-path OCR/VLM ensemble, `99`-entry `MODEL_REGISTRY`, `IrishEnglishAligner`, 7-stage certificates, `Unsloth` / `Modal` / `Flower` training |
 | [`motherduck/`](motherduck/README.md) | **53** `MotherDuck` analytical SQL Dives & **27** scheduled Flights |
 | [`notebooks/`](notebooks/README.md) | **84** `Jupyter` `.ipynb` (`notebooks/jupyter/`), **9** `Colab` AI Ultra GPU labs (`notebooks/colab/`), and **107** dual-mode `Marimo` `.py` dashboards |

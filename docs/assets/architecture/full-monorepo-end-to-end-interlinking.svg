@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 820" width="1240" height="820" role="img" aria-label="Cianfhoghlaim Full End-to-End Monorepo Interlinking Architecture">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071921"/>
+      <stop offset="55%" stop-color="#0b2530"/>
+      <stop offset="100%" stop-color="#112f3b"/>
+    </linearGradient>
+    <linearGradient id="goldBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="50%" stop-color="#14b8a6"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4bf"/>
+    </marker>
+  </defs>
+  <rect width="1240" height="820" rx="16" fill="url(#bgGrad)" stroke="#1e4e5f" stroke-width="2"/>
+  <rect x="24" y="18" width="1192" height="4" rx="2" fill="url(#goldBar)"/>
+
+  <text x="32" y="48" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="20" font-weight="800">Full Monorepo End-to-End Interlinking — Sources, VLM/Schemas, Federated Lakehouse, Sruth Verticals &amp; Zero-Trust Edge</text>
+  <text x="32" y="68" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">Complete data, schema-codegen, memory, agentic SSE &amp; cryptographic secret/tunnel wiring across bunchloch (M4 Max) · arm1-oci (ARM64) · Cloudflare Edge</text>
+  <rect x="28" y="86" width="378" height="122" rx="10" fill="#0d2b36" stroke="#14b8a6" stroke-width="1.6"/>
+  <rect x="28" y="86" width="378" height="28" rx="10" fill="#14b8a6" fill-opacity="0.18"/>
+  <text x="40" y="105" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">1A. Zone-A Public Sources (Allowlist-Bounded)</text>
+  <text x="40" y="131" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• 8-Nation Ministries: NCCA/SEC (5,003 PDFs), Ofqual/NCCE, WJEC, CCEA, SQA</text>
+  <text x="40" y="148" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Statutes &amp; Courts: Irish Statute Book, legislation.gov.uk, Courts.ie, BAILII</text>
+  <text x="40" y="165" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Electoral &amp; Civic: ONS/OSNI/LGBCE OGL v3.0 · 12-Party 4-Channel · SEC 10-K</text>
+  <text x="40" y="182" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Celtic Corpora: Gaois, Dúchas, CLARIN, UD · Códeolas drift catalog</text>
+  <rect x="426" y="86" width="382" height="122" rx="10" fill="#0d2b36" stroke="#f59e0b" stroke-width="1.6"/>
+  <rect x="426" y="86" width="382" height="28" rx="10" fill="#f59e0b" fill-opacity="0.18"/>
+  <text x="438" y="105" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">1B. Zone-B Air-Gapped Local Vaults (bunchloch SEP L4)</text>
+  <text x="438" y="131" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• ./stedding/{dlithe_vault,chosaint_vault,identity}/ + leabharlann/ (RO)</text>
+  <text x="438" y="148" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Apple MobileSync BackupKeyBag AES-256 &amp; osxphotos WGS84 ingest</text>
+  <text x="438" y="165" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Hard ZeroEgressViolationError blocks ALL cloud APIs &amp; public OTEL</text>
+  <text x="438" y="182" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Processed 100% locally on Unsloth Gemma 4 (:8888 Metal) + Docling (:5001)</text>
+  <rect x="828" y="86" width="384" height="122" rx="10" fill="#0d2b36" stroke="#38bdf8" stroke-width="1.6"/>
+  <rect x="828" y="86" width="384" height="28" rx="10" fill="#38bdf8" fill-opacity="0.18"/>
+  <text x="840" y="105" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">2. Multimodal VLM/OCR &amp; Schema Codegen Spine</text>
+  <text x="840" y="131" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Crawl4AI 0.9.6 (USE_LOCAL_SCRAPES=true) -&gt; LazyPDFFactory (16 types)</text>
+  <text x="840" y="148" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• 4-Path OCR: Docling + PaddleOCR/Unstract + Gemini 4 Neon + Gemma 4 :8888</text>
+  <text x="840" y="165" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• schemas_src/: 900 Pydantic v2 StructuredModel + 556 @structured_extractor</text>
+  <text x="840" y="182" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Auto-emits JSON Schema 2020-12 -&gt; TS Zod v4 + Convex + AG-UI contracts</text>
+  <line x1="406" y1="147" x2="824" y2="147" stroke="#2dd4bf" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arrowTeal)"/>
+  <line x1="808" y1="168" x2="824" y2="168" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrowGold)"/>
+  <line x1="1020" y1="208" x2="1020" y2="232" stroke="#2dd4bf" stroke-width="2.2" marker-end="url(#arrowTeal)"/>
+  <line x1="217" y1="208" x2="217" y2="232" stroke="#2dd4bf" stroke-width="2.2" marker-end="url(#arrowTeal)"/>
+  <rect x="28" y="236" width="378" height="156" rx="10" fill="#0d2b36" stroke="#14b8a6" stroke-width="1.6"/>
+  <rect x="28" y="236" width="378" height="28" rx="10" fill="#14b8a6" fill-opacity="0.18"/>
+  <text x="40" y="255" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">3A. Orchestration &amp; Ingestion (dlt + Dagster dg)</text>
+  <text x="40" y="281" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• 66 dlt 1.33+ merge pipelines (content_hash PK, offline replay)</text>
+  <text x="40" y="298" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Dagster dg 1.13+: 1,159 asset specs · 145 defs.yaml · 11 Components</text>
+  <text x="40" y="315" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• 18 foundation sensors (sitemap hash, ChangeDetection, Garage S3)</text>
+  <text x="40" y="332" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• @dg.asset_check RAGAS faithfulness/recall &amp; R1-R6 conformance gates</text>
+  <text x="40" y="349" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• RisingWave streaming SQL + Olake (:3901) CDC replication</text>
+  <rect x="426" y="236" width="382" height="156" rx="10" fill="#0d2b36" stroke="#2dd4bf" stroke-width="1.6"/>
+  <rect x="426" y="236" width="382" height="28" rx="10" fill="#2dd4bf" fill-opacity="0.18"/>
+  <text x="438" y="255" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">3B. Unified ACID Lakehouse (arm1-oci Shared Plane)</text>
+  <text x="438" y="281" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Garage S3 v2.3 (:3900, 7 buckets) + Postgres 16 (12 shared DBs)</text>
+  <text x="438" y="298" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Lakekeeper Iceberg REST (:8181, 10 namespaces) + Nimtable (:3018)</text>
+  <text x="438" y="315" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• DuckDB 1.5.5 + DuckLake snapshot time-travel + Ibis portable exprs</text>
+  <text x="438" y="332" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• MotherDuck md:cianfhoghlaim (53 SQL Dives + 27 scheduled Flights)</text>
+  <text x="438" y="349" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Shared ClickHouse + Redis backing Langfuse v4 &amp; MLflow 3.18</text>
+  <rect x="828" y="236" width="384" height="156" rx="10" fill="#0d2b36" stroke="#a78bfa" stroke-width="1.6"/>
+  <rect x="828" y="236" width="384" height="28" rx="10" fill="#a78bfa" fill-opacity="0.18"/>
+  <text x="840" y="255" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">3C. Hybrid Vector RAG &amp; Bi-Temporal Graph Memory</text>
+  <text x="840" y="281" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• CocoIndex 1.4 (89 incremental @coco.fn flows, live debounce)</text>
+  <text x="840" y="298" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• google/embeddinggemma-2 (768-d) -&gt; LanceDB (:8182 REST + FTS)</text>
+  <text x="840" y="315" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Federated SQL join: DuckDB lance_scan() dense + BM25 RRF fusion</text>
+  <text x="840" y="332" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Cognee ontological KGs + Memgraph Cypher curriculum graphs</text>
+  <text x="840" y="349" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Graphiti 0.32 on FalkorDB ([valid_from,valid_until) x recorded_at)</text>
+  <line x1="406" y1="314" x2="422" y2="314" stroke="#2dd4bf" stroke-width="2.2" marker-end="url(#arrowTeal)"/>
+  <line x1="808" y1="314" x2="824" y2="314" stroke="#2dd4bf" stroke-width="2.2" marker-end="url(#arrowTeal)"/>
+  <line x1="617" y1="392" x2="617" y2="418" stroke="#f59e0b" stroke-width="2.2" marker-end="url(#arrowGold)"/>
+  <rect x="28" y="422" width="1184" height="142" rx="11" fill="#092029" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="44" y="444" fill="#fbbf24" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="800">4. STRICTLY ISOLATED DOMAIN VERTICALS (shared packages/* &amp; schemas_src/ ONLY — zero cross-sruth imports enforced by CI)</text>
+  <rect x="42" y="456" width="218" height="96" rx="10" fill="#0d2b36" stroke="#2dd4bf" stroke-width="1.6"/>
+  <rect x="42" y="456" width="218" height="28" rx="10" fill="#2dd4bf" fill-opacity="0.18"/>
+  <text x="54" y="475" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Root: cianfhoghlaim</text>
+  <text x="54" y="501" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">8-Nation BIEP v3 (1,990 cohorts)</text>
+  <text x="54" y="518" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">7-Stage QR/PDF Certificates</text>
+  <text x="54" y="535" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">Equivalency Sankey &amp; Study Plans</text>
+  <rect x="274" y="456" width="222" height="96" rx="10" fill="#0d2b36" stroke="#f59e0b" stroke-width="1.6"/>
+  <rect x="274" y="456" width="222" height="28" rx="10" fill="#f59e0b" fill-opacity="0.18"/>
+  <text x="286" y="475" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">sruth/cianchosaint</text>
+  <text x="286" y="501" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">May 2027 PR-STV/FPTP &amp; 12-Party</text>
+  <text x="286" y="518" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">Air-Gap Garda/PSNI H3 &amp; CNI NIS2</text>
+  <text x="286" y="535" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">Apple 27.3.1 CVE &amp; 5G RF Gates</text>
+  <rect x="510" y="456" width="222" height="96" rx="10" fill="#0d2b36" stroke="#38bdf8" stroke-width="1.6"/>
+  <rect x="510" y="456" width="222" height="28" rx="10" fill="#38bdf8" fill-opacity="0.18"/>
+  <text x="522" y="475" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">sruth/ciandlithe</text>
+  <text x="522" y="501" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">BLIG v1: 7 Cohorts x 8 Nations</text>
+  <text x="522" y="518" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">FACTS Statute/Case Grounding</text>
+  <text x="522" y="535" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">SEP L4 Litigant Dossier Review</text>
+  <rect x="746" y="456" width="222" height="96" rx="10" fill="#0d2b36" stroke="#14b8a6" stroke-width="1.6"/>
+  <rect x="746" y="456" width="222" height="28" rx="10" fill="#14b8a6" fill-opacity="0.18"/>
+  <text x="758" y="475" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">sruth/ciancheiltis</text>
+  <text x="758" y="501" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">7 Celtic/Insular Vernaculars</text>
+  <text x="758" y="518" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">Seanchlo HTR + Apertium/UD Gate</text>
+  <text x="758" y="535" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">Pipecat + MMS-TTS / Chatterbox</text>
+  <rect x="982" y="456" width="216" height="96" rx="10" fill="#0d2b36" stroke="#a78bfa" stroke-width="1.6"/>
+  <rect x="982" y="456" width="216" height="28" rx="10" fill="#a78bfa" fill-opacity="0.18"/>
+  <text x="994" y="475" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">sruth/tuatha + crypteolas</text>
+  <text x="994" y="501" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">PixiJS/Babylon + SpacetimeDB MMO</text>
+  <text x="994" y="518" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">1.5x Celtic Bonus &amp; 5-Rung Ladder</text>
+  <text x="994" y="535" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">Soulbound CredAnchor &amp; ML-DSA-65</text>
+  <line x1="217" y1="564" x2="217" y2="590" stroke="#2dd4bf" stroke-width="2.2" marker-end="url(#arrowTeal)"/>
+  <line x1="617" y1="564" x2="617" y2="590" stroke="#2dd4bf" stroke-width="2.2" marker-end="url(#arrowTeal)"/>
+  <line x1="1020" y1="564" x2="1020" y2="590" stroke="#f59e0b" stroke-width="2.2" marker-end="url(#arrowGold)"/>
+  <rect x="28" y="594" width="378" height="162" rx="10" fill="#0d2b36" stroke="#a78bfa" stroke-width="1.6"/>
+  <rect x="28" y="594" width="378" height="28" rx="10" fill="#a78bfa" fill-opacity="0.18"/>
+  <text x="40" y="613" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">5A. 25-Agent Fleet &amp; Literate Lab Surfaces</text>
+  <text x="40" y="639" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Google ADK 2.16+ (:8020) · Paseo (:6767 agy acp) · Pipecat</text>
+  <text x="40" y="656" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• 99-Entry MODEL_REGISTRY via LiteLLM / Pangolin AI Gateway</text>
+  <text x="40" y="673" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  Tier 1 Gemini 4 -&gt; Tier 2 Vertex -&gt; Tier 3 Local Gemma 4 (:8888)</text>
+  <text x="40" y="690" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• 84 Jupyter (.ipynb :8889) + 9 Colab Ultra + 107 Marimo (.py)</text>
+  <text x="40" y="707" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Langfuse v4 + MLflow 3.18 + Logfire (Zone-B fail-closed OTLP)</text>
+  <rect x="426" y="594" width="382" height="162" rx="10" fill="#0d2b36" stroke="#38bdf8" stroke-width="1.6"/>
+  <rect x="426" y="594" width="382" height="28" rx="10" fill="#38bdf8" fill-opacity="0.18"/>
+  <text x="438" y="613" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">5B. Unified Reactive Web &amp; $0 Edge (cianfhoghlaim-nua)</text>
+  <text x="438" y="639" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Hono 4.13 + oRPC 1.17 (:4010 OpenAPI 3.1 &amp; /api/mcp/tools)</text>
+  <text x="438" y="656" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Self-Hosted Convex (:3210) dual-OIDC WebSocket live sync</text>
+  <text x="438" y="673" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• CopilotKit v2 + AG-UI 1.0 SSE -&gt; @cianfhoghlaim/a2ui catalogs</text>
+  <text x="438" y="690" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• 14-lib TanStack Start 1.0 + React 19 + Tailwind v4 (&lt;75 KiB)</text>
+  <text x="438" y="707" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Cloudflare Workers V8 Isolates (demo.cianfhoghlaim.ie) + Bombadil</text>
+  <rect x="828" y="594" width="384" height="162" rx="10" fill="#0d2b36" stroke="#f59e0b" stroke-width="1.6"/>
+  <rect x="828" y="594" width="384" height="28" rx="10" fill="#f59e0b" fill-opacity="0.18"/>
+  <text x="840" y="613" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">5C. Bonneagar 4-Layer Auth, Locket v0.4 &amp; GitOps</text>
+  <text x="840" y="639" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• L1 BetterAuth ^1.7.30 (Passkey, TOTP, SIWE, HIBP) -&gt; L2 Pocket ID v3</text>
+  <text x="840" y="656" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• L3 Pangolin EE 1.29 + Newt 1.23 WireGuard + TinyAuth v5.2 -&gt; L4 Step-CA</text>
+  <text x="840" y="673" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Multi-Provider Locket v0.4.0 -&gt; 0400 RAM tmpfs (Infisical -&gt; OpenBao)</text>
+  <text x="840" y="690" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Forgejo v11 (git.cianfhoghlaim.ie) -&gt; Komodo v2.4 (116 GOLD stacks)</text>
+  <text x="840" y="707" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Pulumi 4-tier IaC + nightly rclone XSalsa20+Poly1305 3-2-1 backups</text>
+  <line x1="406" y1="675" x2="422" y2="675" stroke="#2dd4bf" stroke-width="2.2" marker-end="url(#arrowTeal)"/>
+  <line x1="828" y1="675" x2="812" y2="675" stroke="#f59e0b" stroke-width="2.2" marker-end="url(#arrowGold)"/>
+  <text x="32" y="792" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11">Verified Gates: mise run core:ci · schemas_src.cli check (900) · dg check defs (1,159) · stack-doctor.sh (0 CRITICAL) · Bombadil LTL</text>
+</svg>

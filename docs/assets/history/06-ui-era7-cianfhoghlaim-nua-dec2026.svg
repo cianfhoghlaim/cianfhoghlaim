@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <radialGradient id="goldGlow" cx="82%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#eab308" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#0b1117" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="tealGlow" cx="20%" cy="80%" r="55%">
+      <stop offset="0%" stop-color="#0c5d56" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#0b1117" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="960" height="540" rx="12" fill="#faf8f3" stroke="#e2ddd1" stroke-width="2"/>
+  <rect width="960" height="36" rx="12" fill="#f3efe6"/>
+  <rect y="22" width="960" height="14" fill="#f3efe6"/>
+  <circle cx="20" cy="18" r="5" fill="#9e3a2d"/>
+  <circle cx="36" cy="18" r="5" fill="#eab308"/>
+  <circle cx="52" cy="18" r="5" fill="#0c5d56"/>
+  <rect x="78" y="8" width="480" height="20" rx="5" fill="#ffffff" stroke="#e2ddd1"/>
+  <text x="90" y="22" fill="#4e6066" font-size="11">https://demo.cianfhoghlaim.ie/ — web/apps/cianfhoghlaim-nua (HEAD · 2026-12-31)</text>
+  <rect x="752" y="8" width="192" height="20" rx="5" fill="#0c5d56"/>
+  <text x="848" y="22" text-anchor="middle" fill="#faf8f3" font-size="10" font-weight="700">1 CANONICAL APP · ATLANTIC-GOLD</text>
+
+  <!-- Hero banner (.cf-hero-motif) -->
+  <rect x="28" y="54" width="904" height="204" rx="12" fill="#0b1117"/>
+  <rect x="28" y="54" width="904" height="204" rx="12" fill="url(#goldGlow)"/>
+  <rect x="28" y="54" width="904" height="204" rx="12" fill="url(#tealGlow)"/>
+  <!-- Subtle concentric astrolabe rings -->
+  <g fill="none" stroke="#eab308" stroke-opacity="0.18">
+    <circle cx="785" cy="156" r="54"/>
+    <circle cx="785" cy="156" r="88"/>
+    <circle cx="785" cy="156" r="122"/>
+  </g>
+  <text x="58" y="96" fill="#eab308" font-size="11" font-weight="700" letter-spacing="2">SOVEREIGN POLYGLOT MONOREPO · DESIGN.MD CONTRACT</text>
+  <text x="58" y="138" fill="#edf1f2" font-size="34" font-weight="800">Cianfhoghlaim-Nua</text>
+  <text x="58" y="168" fill="#90a4ab" font-size="14">Warm manuscript parchment (#faf8f3) · Sea-ink obsidian (#0b1117) · Atlantic slate-teal (#0c5d56) · Gold (#9a6b16)</text>
+  <g transform="translate(58, 190)" font-size="12" font-weight="600">
+    <rect width="128" height="36" rx="7" fill="#0c5d56"/>
+    <text x="64" y="23" text-anchor="middle" fill="#edf1f2">/ Architecture</text>
+    <rect x="140" width="144" height="36" rx="7" fill="#16212e" stroke="#233344"/>
+    <text x="212" y="23" text-anchor="middle" fill="#2dd4bf">/repo (309+ docs)</text>
+    <rect x="296" width="142" height="36" rx="7" fill="#16212e" stroke="#233344"/>
+    <text x="367" y="23" text-anchor="middle" fill="#eab308">/demo (8 verticals)</text>
+    <rect x="450" width="136" height="36" rx="7" fill="#16212e" stroke="#233344"/>
+    <text x="518" y="23" text-anchor="middle" fill="#edf1f2">/elections 2027</text>
+  </g>
+
+  <!-- 4 Surface Cards on warm parchment -->
+  <g transform="translate(28, 280)">
+    <rect width="214" height="190" rx="10" fill="#ffffff" stroke="#e2ddd1"/>
+    <rect x="16" y="16" width="66" height="22" rx="11" fill="#e6f2f0"/>
+    <text x="49" y="31" text-anchor="middle" fill="#0c5d56" font-size="10" font-weight="700">BIEP v3</text>
+    <text x="16" y="64" fill="#142026" font-size="15" font-weight="700">8 Jurisdictions</text>
+    <text x="16" y="86" fill="#4e6066" font-size="11.5">IE · EN · WL · NI · SC</text>
+    <text x="16" y="104" fill="#4e6066" font-size="11.5">IM · JE · GG</text>
+    <text x="16" y="136" fill="#9a6b16" font-size="11" font-weight="700">DuckLake + LanceDB</text>
+    <text x="16" y="156" fill="#4e6066" font-size="10.5">EmbeddingGemma-2 (768-d)</text>
+  </g>
+  <g transform="translate(258, 280)">
+    <rect width="214" height="190" rx="10" fill="#ffffff" stroke="#e2ddd1"/>
+    <rect x="16" y="16" width="90" height="22" rx="11" fill="#fbf4e1" stroke="#e6d09c"/>
+    <text x="61" y="31" text-anchor="middle" fill="#9a6b16" font-size="10" font-weight="700">MEAISIN</text>
+    <text x="16" y="64" fill="#142026" font-size="15" font-weight="700">Typed Extraction</text>
+    <text x="16" y="86" fill="#4e6066" font-size="11.5">Pydantic v2 + google-genai</text>
+    <text x="16" y="104" fill="#4e6066" font-size="11.5">HF Transformers · Zod v4</text>
+    <text x="16" y="136" fill="#0c5d56" font-size="11" font-weight="700">Google ADK 2.16+</text>
+    <text x="16" y="156" fill="#4e6066" font-size="10.5">BAML &amp; Agno retired Dec 31</text>
+  </g>
+  <g transform="translate(488, 280)">
+    <rect width="214" height="190" rx="10" fill="#ffffff" stroke="#e2ddd1"/>
+    <rect x="16" y="16" width="84" height="22" rx="11" fill="#faece9"/>
+    <text x="58" y="31" text-anchor="middle" fill="#9e3a2d" font-size="10" font-weight="700">BONNEAGAR</text>
+    <text x="16" y="64" fill="#142026" font-size="15" font-weight="700">Zero-Trust Edge</text>
+    <text x="16" y="86" fill="#4e6066" font-size="11.5">Pangolin EE · Pocket ID v3</text>
+    <text x="16" y="104" fill="#4e6066" font-size="11.5">TinyAuth · Locket v0.4.0</text>
+    <text x="16" y="136" fill="#9e3a2d" font-size="11" font-weight="700">116 Modular Stacks</text>
+    <text x="16" y="156" fill="#4e6066" font-size="10.5">arm1-oci + bunchloch M4 Max</text>
+  </g>
+  <g transform="translate(718, 280)">
+    <rect width="214" height="190" rx="10" fill="#ffffff" stroke="#e2ddd1"/>
+    <rect x="16" y="16" width="76" height="22" rx="11" fill="#e6f2f0"/>
+    <text x="54" y="31" text-anchor="middle" fill="#0c5d56" font-size="10" font-weight="700">SRUTH/*</text>
+    <text x="16" y="64" fill="#142026" font-size="15" font-weight="700">Isolated Verticals</text>
+    <text x="16" y="86" fill="#4e6066" font-size="11.5">tuatha · cianchosaint</text>
+    <text x="16" y="104" fill="#4e6066" font-size="11.5">ciandlithe · crypteolas</text>
+    <text x="16" y="136" fill="#0c5d56" font-size="11" font-weight="700">Re-United Monorepo</text>
+    <text x="16" y="156" fill="#4e6066" font-size="10.5">Zero-egress Zone-B vaults</text>
+  </g>
+
+  <rect x="0" y="492" width="960" height="48" rx="12" fill="#0b1117"/>
+  <rect x="0" y="492" width="960" height="12" fill="#0b1117"/>
+  <text x="28" y="520" fill="#edf1f2" font-size="11.5"><tspan fill="#eab308" font-weight="700">ERA 7 · CONVERGED EDITORIAL UI</tspan> — TanStack Start 1.0 · React 19 · Tailwind v4 · Cloudflare Workers V8 Isolates ($0 edge) · Bombadil PBT</text>
+</svg>

@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#faf8f3"/>
+      <stop offset="100%" stop-color="#f2ede2"/>
+    </linearGradient>
+    <linearGradient id="hero" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0b1117"/>
+      <stop offset="100%" stop-color="#13252a"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="540" rx="14" fill="url(#bg)" stroke="#e2ddd1" stroke-width="2"/>
+
+  <!-- Header -->
+  <rect x="0" y="0" width="1200" height="84" rx="14" fill="url(#hero)"/>
+  <rect x="0" y="70" width="1200" height="14" fill="url(#hero)"/>
+  <text x="36" y="37" fill="#eab308" font-size="11" font-weight="700" letter-spacing="2">CIANFHOGHLAIM · 2026 REPOSITORY EVOLUTION ATLAS</text>
+  <text x="36" y="65" fill="#edf1f2" font-size="22" font-weight="700">2,000 Commits · 7 Sagas · Subproject Extraction → Monorepo Re-Convergence</text>
+  <text x="1164" y="62" text-anchor="end" fill="#90a4ab" font-size="12">2026-03-14 → 2026-12-31</text>
+
+  <!-- Monthly commit bar chart -->
+  <text x="36" y="114" fill="#4e6066" font-size="11" font-weight="700" letter-spacing="1">MONTHLY COMMIT VELOCITY (ALL BRANCHES, TOTAL COMMITS PER MONTH)</text>
+  <line x1="60" y1="250" x2="1140" y2="250" stroke="#d5cec0" stroke-width="1.5"/>
+
+  <!-- Bars: max=776 -> height=115px -->
+  <!-- Mar:34 (5), Apr:40 (6), May:136 (20), Jun:776 (115), Jul:490 (73), Aug:465 (69), Sep:255 (38), Oct:36 (5), Nov:2 (2), Dec:242 (36) -->
+  <g font-size="11" text-anchor="middle">
+    <!-- Mar -->
+    <rect x="85" y="244" width="66" height="6" rx="3" fill="#64748b"/>
+    <text x="118" y="238" fill="#142026" font-weight="600">34</text>
+    <text x="118" y="268" fill="#4e6066">Mar</text>
+    <!-- Apr -->
+    <rect x="190" y="243" width="66" height="7" rx="3" fill="#64748b"/>
+    <text x="223" y="237" fill="#142026" font-weight="600">40</text>
+    <text x="223" y="268" fill="#4e6066">Apr</text>
+    <!-- May -->
+    <rect x="295" y="229" width="66" height="21" rx="3" fill="#3b82f6"/>
+    <text x="328" y="223" fill="#142026" font-weight="600">136</text>
+    <text x="328" y="268" fill="#4e6066">May</text>
+    <!-- Jun (Peak) -->
+    <rect x="400" y="135" width="66" height="115" rx="3" fill="#9a6b16"/>
+    <text x="433" y="128" fill="#9a6b16" font-weight="700">776 ★</text>
+    <text x="433" y="268" fill="#142026" font-weight="700">Jun</text>
+    <!-- Jul -->
+    <rect x="505" y="177" width="66" height="73" rx="3" fill="#0c5d56"/>
+    <text x="538" y="171" fill="#142026" font-weight="600">490</text>
+    <text x="538" y="268" fill="#4e6066">Jul</text>
+    <!-- Aug -->
+    <rect x="610" y="181" width="66" height="69" rx="3" fill="#0c5d56"/>
+    <text x="643" y="175" fill="#142026" font-weight="600">465</text>
+    <text x="643" y="268" fill="#4e6066">Aug</text>
+    <!-- Sep -->
+    <rect x="715" y="212" width="66" height="38" rx="3" fill="#15803d"/>
+    <text x="748" y="206" fill="#142026" font-weight="600">255</text>
+    <text x="748" y="268" fill="#4e6066">Sep</text>
+    <!-- Oct -->
+    <rect x="820" y="244" width="66" height="6" rx="3" fill="#9e3a2d"/>
+    <text x="853" y="238" fill="#142026" font-weight="600">36</text>
+    <text x="853" y="268" fill="#4e6066">Oct</text>
+    <!-- Nov -->
+    <rect x="925" y="247" width="66" height="3" rx="1.5" fill="#9e3a2d"/>
+    <text x="958" y="241" fill="#142026" font-weight="600">2</text>
+    <text x="958" y="268" fill="#4e6066">Nov</text>
+    <!-- Dec -->
+    <rect x="1030" y="214" width="66" height="36" rx="3" fill="#0c5d56"/>
+    <text x="1063" y="208" fill="#0c5d56" font-weight="700">242</text>
+    <text x="1063" y="268" fill="#142026" font-weight="700">Dec</text>
+  </g>
+
+  <!-- 7 Saga Cards -->
+  <text x="36" y="302" fill="#4e6066" font-size="11" font-weight="700" letter-spacing="1">SEVEN ARCHITECTURAL SAGAS &amp; LONG-TERM CONTINUITY</text>
+
+  <!-- Row 1: Sagas 1-4 -->
+  <g transform="translate(36, 316)">
+    <rect width="268" height="92" rx="8" fill="#ffffff" stroke="#d5cec0"/>
+    <rect width="268" height="5" rx="2.5" fill="#64748b"/>
+    <text x="12" y="23" fill="#64748b" font-size="10" font-weight="700">SAGA 1 · MAR 14–31</text>
+    <text x="12" y="41" fill="#142026" font-size="13" font-weight="700">Genesis &amp; Phoenix Protocol</text>
+    <text x="12" y="59" fill="#4e6066" font-size="11">First commit · Anam MMO · HMGCC</text>
+    <text x="12" y="76" fill="#4e6066" font-size="10.5">UI: web/dashboard/ (OCR Compare)</text>
+  </g>
+
+  <g transform="translate(322, 316)">
+    <rect width="268" height="92" rx="8" fill="#ffffff" stroke="#d5cec0"/>
+    <rect width="268" height="5" rx="2.5" fill="#3b82f6"/>
+    <text x="12" y="23" fill="#2563eb" font-size="10" font-weight="700">SAGA 2 · APR–MAY</text>
+    <text x="12" y="41" fill="#142026" font-size="13" font-weight="700">sruth/oideachais &amp; Bonneagar</text>
+    <text x="12" y="59" fill="#4e6066" font-size="11">Zero-trust Komodo/Pangolin/Infisical</text>
+    <text x="12" y="76" fill="#4e6066" font-size="10.5">UI: web/src/ pruned Apr 19 (d92bd9aef)</text>
+  </g>
+
+  <g transform="translate(608, 316)">
+    <rect width="268" height="92" rx="8" fill="#ffffff" stroke="#d5cec0"/>
+    <rect width="268" height="5" rx="2.5" fill="#9a6b16"/>
+    <text x="12" y="23" fill="#9a6b16" font-size="10" font-weight="700">SAGA 3 · JUN (PEAK)</text>
+    <text x="12" y="41" fill="#142026" font-size="13" font-weight="700">Research &amp; Tier 1/2 Bring-Up</text>
+    <text x="12" y="59" fill="#4e6066" font-size="11">45-file research closure · clíneap^2</text>
+    <text x="12" y="76" fill="#4e6066" font-size="10.5">Models: opencode + minimax 7-tier</text>
+  </g>
+
+  <g transform="translate(894, 316)">
+    <rect width="270" height="92" rx="8" fill="#ffffff" stroke="#d5cec0"/>
+    <rect width="270" height="5" rx="2.5" fill="#0c5d56"/>
+    <text x="12" y="23" fill="#0c5d56" font-size="10" font-weight="700">SAGA 4 · JUL</text>
+    <text x="12" y="41" fill="#142026" font-size="13" font-weight="700">Data Plane &amp; Sync Loops</text>
+    <text x="12" y="59" fill="#4e6066" font-size="11">1,990 cohorts · dlt/ → dlt_sources/</text>
+    <text x="12" y="76" fill="#4e6066" font-size="10.5">UI: /control-panel (5 tabs, #143)</text>
+  </g>
+
+  <!-- Row 2: Sagas 5-7 + Continuity badge -->
+  <g transform="translate(36, 422)">
+    <rect width="356" height="94" rx="8" fill="#ffffff" stroke="#d5cec0"/>
+    <rect width="356" height="5" rx="2.5" fill="#15803d"/>
+    <text x="12" y="23" fill="#15803d" font-size="10" font-weight="700">SAGA 5 · AUG–SEP · SPLIT &amp; HACKATHON ERA</text>
+    <text x="12" y="41" fill="#142026" font-size="13" font-weight="700">sruth/* Extraction &amp; Peak 14-App Sprawl</text>
+    <text x="12" y="59" fill="#4e6066" font-size="11">tuatha (24) · gemini_hackathon (103) · cianchosaint (41)</text>
+    <text x="12" y="76" fill="#4e6066" font-size="10.5">UI: Stage-F 15 dashboards · AgenticCanvas · /actions</text>
+  </g>
+
+  <g transform="translate(410, 422)">
+    <rect width="300" height="94" rx="8" fill="#ffffff" stroke="#d5cec0"/>
+    <rect width="300" height="5" rx="2.5" fill="#9e3a2d"/>
+    <text x="12" y="23" fill="#9e3a2d" font-size="10" font-weight="700">SAGA 6 · OCT–NOV · RESET &amp; TRIAGE</text>
+    <text x="12" y="41" fill="#142026" font-size="13" font-weight="700">OpenSpec Triage &amp; Stabilisation</text>
+    <text x="12" y="59" fill="#4e6066" font-size="11">PRs #209–#215 · 52 changes archived</text>
+    <text x="12" y="76" fill="#4e6066" font-size="10.5">dltq_naming · OrbStack recovery runbook</text>
+  </g>
+
+  <g transform="translate(728, 422)">
+    <rect width="436" height="94" rx="8" fill="#0b1117" stroke="#eab308" stroke-width="1.5"/>
+    <rect width="436" height="5" rx="2.5" fill="#eab308"/>
+    <text x="14" y="23" fill="#eab308" font-size="10" font-weight="700">SAGA 7 · DEC · MONOREPO RE-CONVERGENCE</text>
+    <text x="14" y="41" fill="#edf1f2" font-size="13.5" font-weight="700">Cianfhoghlaim-Nua &amp; Sovereign Google Substrate</text>
+    <text x="14" y="59" fill="#90a4ab" font-size="11">BAML → Pydantic v2/genai · Agno → ADK 2.16+ · Locket v0.4.0</text>
+    <text x="14" y="76" fill="#2dd4bf" font-size="10.5" font-weight="600">UI: 14 apps → 1 canonical app (demo.cianfhoghlaim.ie)</text>
+  </g>
+</svg>

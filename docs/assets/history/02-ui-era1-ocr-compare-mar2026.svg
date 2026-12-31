@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <!-- Browser frame -->
+  <rect width="960" height="540" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <rect width="960" height="36" rx="12" fill="#e2e8f0"/>
+  <rect y="22" width="960" height="14" fill="#e2e8f0"/>
+  <circle cx="20" cy="18" r="5" fill="#ef4444"/>
+  <circle cx="36" cy="18" r="5" fill="#f59e0b"/>
+  <circle cx="52" cy="18" r="5" fill="#22c55e"/>
+  <rect x="78" y="8" width="460" height="20" rx="5" fill="#ffffff"/>
+  <text x="90" y="22" fill="#475569" font-size="11">localhost:3000/ — web/dashboard/ (commit 12dbcb0ea · 2026-03-30)</text>
+  <rect x="758" y="8" width="186" height="20" rx="5" fill="#1e293b"/>
+  <text x="851" y="22" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="700">SOURCE-FAITHFUL MOCKUP</text>
+
+  <!-- Sticky Header from Header.tsx -->
+  <rect x="0" y="36" width="960" height="56" fill="#ffffff" stroke="#e2e8f0"/>
+  <rect x="28" y="54" width="20" height="20" rx="4" fill="#dbeafe"/>
+  <text x="58" y="69" fill="#0f172a" font-size="15" font-weight="700">OCR Compare</text>
+  <g font-size="13" fill="#475569">
+    <text x="200" y="69" fill="#0f172a" font-weight="600">Dashboard</text>
+    <text x="295" y="69">Compare</text>
+    <text x="380" y="69">History</text>
+    <text x="452" y="69">Models</text>
+  </g>
+  <text x="932" y="68" text-anchor="end" fill="#64748b" font-size="11.5">14 models available</text>
+
+  <!-- Main Content from routes/index.tsx -->
+  <text x="40" y="138" fill="#0f172a" font-size="28" font-weight="700">OCR Comparison Dashboard</text>
+  <text x="40" y="162" fill="#475569" font-size="14">Compare 14 OCR and vision models side-by-side</text>
+
+  <rect x="760" y="116" width="160" height="40" rx="8" fill="#2563eb"/>
+  <text x="840" y="141" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="600">New Comparison  →</text>
+
+  <!-- 4-Card Stats Grid -->
+  <g transform="translate(40, 192)">
+    <rect width="205" height="106" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+    <text x="18" y="28" fill="#64748b" font-size="12" font-weight="500">Available Models</text>
+    <text x="18" y="66" fill="#0f172a" font-size="30" font-weight="700">14/14</text>
+    <text x="18" y="88" fill="#64748b" font-size="11.5">Models ready to use</text>
+  </g>
+  <g transform="translate(265, 192)">
+    <rect width="205" height="106" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+    <text x="18" y="28" fill="#64748b" font-size="12" font-weight="500">Recent Comparisons</text>
+    <text x="18" y="66" fill="#0f172a" font-size="30" font-weight="700">5</text>
+    <text x="18" y="88" fill="#64748b" font-size="11.5">In the last 24 hours</text>
+  </g>
+  <g transform="translate(490, 192)">
+    <rect width="205" height="106" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+    <text x="18" y="28" fill="#64748b" font-size="12" font-weight="500">Avg Processing Time</text>
+    <text x="18" y="66" fill="#0f172a" font-size="30" font-weight="700">12.4s</text>
+    <text x="18" y="88" fill="#64748b" font-size="11.5">Per model</text>
+  </g>
+  <g transform="translate(715, 192)">
+    <rect width="205" height="106" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+    <text x="18" y="28" fill="#64748b" font-size="12" font-weight="500">Success Rate</text>
+    <text x="18" y="66" fill="#0f172a" font-size="30" font-weight="700">98.2%</text>
+    <text x="18" y="88" fill="#64748b" font-size="11.5">Overall accuracy</text>
+  </g>
+
+  <!-- Nested sibling prototype callout -->
+  <rect x="40" y="324" width="880" height="148" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-dasharray="6,4"/>
+  <text x="60" y="352" fill="#0f172a" font-size="14" font-weight="700">Sibling Prototype Inside web/dashboard/ui/ (Early Generative Classroom)</text>
+  <text x="60" y="374" fill="#64748b" font-size="12">Already hinting at the long-term Cianfhoghlaim vision — even inside the very first rough OCR dashboard:</text>
+  <g transform="translate(60, 392)" font-size="11.5">
+    <rect width="160" height="58" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="12" y="23" fill="#0f172a" font-weight="600">TeacherDashboard</text>
+    <text x="12" y="42" fill="#64748b">classroom/</text>
+
+    <rect x="176" width="160" height="58" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="188" y="23" fill="#0f172a" font-weight="600">StudentProgress</text>
+    <text x="188" y="42" fill="#64748b">classroom/</text>
+
+    <rect x="352" width="160" height="58" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="364" y="23" fill="#1e3a8a" font-weight="600">StreakCounter</text>
+    <text x="364" y="42" fill="#3b82f6">learning/</text>
+
+    <rect x="528" width="160" height="58" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="540" y="23" fill="#1e3a8a" font-weight="600">MasteryPill</text>
+    <text x="540" y="42" fill="#3b82f6">learning/</text>
+
+    <rect x="704" width="136" height="58" rx="6" fill="#f0fdf4" stroke="#86efac"/>
+    <text x="716" y="23" fill="#14532d" font-weight="600">CurriculumCard</text>
+    <text x="716" y="42" fill="#15803d">generative/</text>
+  </g>
+
+  <!-- Footer annotation -->
+  <rect x="0" y="492" width="960" height="48" rx="12" fill="#0f172a"/>
+  <rect x="0" y="492" width="960" height="12" fill="#0f172a"/>
+  <text x="28" y="520" fill="#e2e8f0" font-size="11.5"><tspan fill="#60a5fa" font-weight="700">ERA 1 · GENESIS UI</tspan> — Default Tailwind v3 slate/blue tokens · TanStack Start + Convex + CopilotKit · Later renamed _oideachais_dashboard</text>
+</svg>

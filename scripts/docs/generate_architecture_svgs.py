@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """Generate crisp, GitHub-compatible Atlantic-to-Gold SVG architecture & stack-synergy diagrams.
 
-Outputs 6 zero-external-dependency SVG visual assets under `docs/assets/architecture/`:
+Outputs 10 zero-external-dependency SVG visual assets under `docs/assets/architecture/`:
   1. `monorepo-5-domain-4-axis-matrix.svg`
   2. `bonneagar-4layer-auth-and-locket-v04.svg`
   3. `meaisinfhoghlaim-4path-vlm-ocr-ensemble.svg`
   4. `cianfhoghlaim-biep-8nation-pipeline.svg`
   5. `cianchosaint-ciandlithe-airgap-split.svg`
   6. `ncce-y8-python-pedagogy-grid.svg`
+  7. `full-monorepo-end-to-end-interlinking.svg`
+  8. `ducklake-lancedb-bitemporal-rag-federation.svg`
+  9. `tuatha-mmo-spacetimedb-and-evidence-ladder.svg`
+ 10. `tanstack-agui-convex-cloudflare-edge.svg`
 """
 
 from __future__ import annotations
@@ -528,6 +532,408 @@ def build_ncce_grid_svg() -> str:
     return "\n".join(out)
 
 
+def build_full_interlinking_svg() -> str:
+    w, h = 1240, 820
+    out = [
+        _svg_header(w, h, "Cianfhoghlaim Full End-to-End Monorepo Interlinking Architecture"),
+        f'  <text x="32" y="48" fill="#f8fafc" font-family="{FONT}" font-size="20" font-weight="800">Full Monorepo End-to-End Interlinking — Sources, VLM/Schemas, Federated Lakehouse, Sruth Verticals &amp; Zero-Trust Edge</text>',
+        f'  <text x="32" y="68" fill="#94a3b8" font-family="{FONT}" font-size="12.5">Complete data, schema-codegen, memory, agentic SSE &amp; cryptographic secret/tunnel wiring across bunchloch (M4 Max) · arm1-oci (ARM64) · Cloudflare Edge</text>',
+        # Plane 1: Sources & Two-Zone Boundary (y=86..206)
+        _card(
+            28,
+            86,
+            378,
+            122,
+            "1A. Zone-A Public Sources (Allowlist-Bounded)",
+            [
+                "• 8-Nation Ministries: NCCA/SEC (5,003 PDFs), Ofqual/NCCE, WJEC, CCEA, SQA",
+                "• Statutes & Courts: Irish Statute Book, legislation.gov.uk, Courts.ie, BAILII",
+                "• Electoral & Civic: ONS/OSNI/LGBCE OGL v3.0 · 12-Party 4-Channel · SEC 10-K",
+                "• Celtic Corpora: Gaois, Dúchas, CLARIN, UD · Códeolas drift catalog",
+            ],
+            accent="#14b8a6",
+        ),
+        _card(
+            426,
+            86,
+            382,
+            122,
+            "1B. Zone-B Air-Gapped Local Vaults (bunchloch SEP L4)",
+            [
+                "• ./stedding/{dlithe_vault,chosaint_vault,identity}/ + leabharlann/ (RO)",
+                "• Apple MobileSync BackupKeyBag AES-256 & osxphotos WGS84 ingest",
+                "• Hard ZeroEgressViolationError blocks ALL cloud APIs & public OTEL",
+                "• Processed 100% locally on Unsloth Gemma 4 (:8888 Metal) + Docling (:5001)",
+            ],
+            accent="#f59e0b",
+        ),
+        _card(
+            828,
+            86,
+            384,
+            122,
+            "2. Multimodal VLM/OCR & Schema Codegen Spine",
+            [
+                "• Crawl4AI 0.9.6 (USE_LOCAL_SCRAPES=true) -> LazyPDFFactory (16 types)",
+                "• 4-Path OCR: Docling + PaddleOCR/Unstract + Gemini 4 Neon + Gemma 4 :8888",
+                "• schemas_src/: 900 Pydantic v2 StructuredModel + 556 @structured_extractor",
+                "• Auto-emits JSON Schema 2020-12 -> TS Zod v4 + Convex + AG-UI contracts",
+            ],
+            accent="#38bdf8",
+        ),
+        # Connectors Row 1 -> Row 2
+        '  <line x1="406" y1="147" x2="824" y2="147" stroke="#2dd4bf" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arrowTeal)"/>',
+        '  <line x1="808" y1="168" x2="824" y2="168" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrowGold)"/>',
+        '  <line x1="1020" y1="208" x2="1020" y2="232" stroke="#2dd4bf" stroke-width="2.2" marker-end="url(#arrowTeal)"/>',
+        '  <line x1="217" y1="208" x2="217" y2="232" stroke="#2dd4bf" stroke-width="2.2" marker-end="url(#arrowTeal)"/>',
+        # Plane 3: Data Plane, Orchestration & Memory (y=236..396)
+        _card(
+            28,
+            236,
+            378,
+            156,
+            "3A. Orchestration & Ingestion (dlt + Dagster dg)",
+            [
+                "• 66 dlt 1.33+ merge pipelines (content_hash PK, offline replay)",
+                "• Dagster dg 1.13+: 1,159 asset specs · 145 defs.yaml · 11 Components",
+                "• 18 foundation sensors (sitemap hash, ChangeDetection, Garage S3)",
+                "• @dg.asset_check RAGAS faithfulness/recall & R1-R6 conformance gates",
+                "• RisingWave streaming SQL + Olake (:3901) CDC replication",
+            ],
+            accent="#14b8a6",
+        ),
+        _card(
+            426,
+            236,
+            382,
+            156,
+            "3B. Unified ACID Lakehouse (arm1-oci Shared Plane)",
+            [
+                "• Garage S3 v2.3 (:3900, 7 buckets) + Postgres 16 (12 shared DBs)",
+                "• Lakekeeper Iceberg REST (:8181, 10 namespaces) + Nimtable (:3018)",
+                "• DuckDB 1.5.5 + DuckLake snapshot time-travel + Ibis portable exprs",
+                "• MotherDuck md:cianfhoghlaim (53 SQL Dives + 27 scheduled Flights)",
+                "• Shared ClickHouse + Redis backing Langfuse v4 & MLflow 3.18",
+            ],
+            accent="#2dd4bf",
+        ),
+        _card(
+            828,
+            236,
+            384,
+            156,
+            "3C. Hybrid Vector RAG & Bi-Temporal Graph Memory",
+            [
+                "• CocoIndex 1.4 (89 incremental @coco.fn flows, live debounce)",
+                "• google/embeddinggemma-2 (768-d) -> LanceDB (:8182 REST + FTS)",
+                "• Federated SQL join: DuckDB lance_scan() dense + BM25 RRF fusion",
+                "• Cognee ontological KGs + Memgraph Cypher curriculum graphs",
+                "• Graphiti 0.32 on FalkorDB ([valid_from,valid_until) x recorded_at)",
+            ],
+            accent="#a78bfa",
+        ),
+        '  <line x1="406" y1="314" x2="422" y2="314" stroke="#2dd4bf" stroke-width="2.2" marker-end="url(#arrowTeal)"/>',
+        '  <line x1="808" y1="314" x2="824" y2="314" stroke="#2dd4bf" stroke-width="2.2" marker-end="url(#arrowTeal)"/>',
+        # Vertical fan-out to Plane 4 (Bounded Domain Verticals)
+        '  <line x1="617" y1="392" x2="617" y2="418" stroke="#f59e0b" stroke-width="2.2" marker-end="url(#arrowGold)"/>',
+        # Plane 4: Strictly Isolated Domain Band (y=422..562)
+        '  <rect x="28" y="422" width="1184" height="142" rx="11" fill="#092029" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="6,4"/>',
+        f'  <text x="44" y="444" fill="#fbbf24" font-family="{FONT}" font-size="12.5" font-weight="800">4. STRICTLY ISOLATED DOMAIN VERTICALS (shared packages/* &amp; schemas_src/ ONLY — zero cross-sruth imports enforced by CI)</text>',
+        _card(42, 456, 218, 96, "Root: cianfhoghlaim", ["8-Nation BIEP v3 (1,990 cohorts)", "7-Stage QR/PDF Certificates", "Equivalency Sankey & Study Plans"], accent="#2dd4bf"),
+        _card(274, 456, 222, 96, "sruth/cianchosaint", ["May 2027 PR-STV/FPTP & 12-Party", "Air-Gap Garda/PSNI H3 & CNI NIS2", "Apple 27.3.1 CVE & 5G RF Gates"], accent="#f59e0b"),
+        _card(510, 456, 222, 96, "sruth/ciandlithe", ["BLIG v1: 7 Cohorts x 8 Nations", "FACTS Statute/Case Grounding", "SEP L4 Litigant Dossier Review"], accent="#38bdf8"),
+        _card(746, 456, 222, 96, "sruth/ciancheiltis", ["7 Celtic/Insular Vernaculars", "Seanchlo HTR + Apertium/UD Gate", "Pipecat + MMS-TTS / Chatterbox"], accent="#14b8a6"),
+        _card(982, 456, 216, 96, "sruth/tuatha + crypteolas", ["PixiJS/Babylon + SpacetimeDB MMO", "1.5x Celtic Bonus & 5-Rung Ladder", "Soulbound CredAnchor & ML-DSA-65"], accent="#a78bfa"),
+        # Connectors Plane 4 -> Plane 5
+        '  <line x1="217" y1="564" x2="217" y2="590" stroke="#2dd4bf" stroke-width="2.2" marker-end="url(#arrowTeal)"/>',
+        '  <line x1="617" y1="564" x2="617" y2="590" stroke="#2dd4bf" stroke-width="2.2" marker-end="url(#arrowTeal)"/>',
+        '  <line x1="1020" y1="564" x2="1020" y2="590" stroke="#f59e0b" stroke-width="2.2" marker-end="url(#arrowGold)"/>',
+        # Plane 5: Agents, Unified Web/Notebooks & Zero-Trust Edge (y=594..762)
+        _card(
+            28,
+            594,
+            378,
+            162,
+            "5A. 25-Agent Fleet & Literate Lab Surfaces",
+            [
+                "• Google ADK 2.16+ (:8020) · Paseo (:6767 agy acp) · Pipecat",
+                "• 99-Entry MODEL_REGISTRY via LiteLLM / Pangolin AI Gateway",
+                "  Tier 1 Gemini 4 -> Tier 2 Vertex -> Tier 3 Local Gemma 4 (:8888)",
+                "• 84 Jupyter (.ipynb :8889) + 9 Colab Ultra + 107 Marimo (.py)",
+                "• Langfuse v4 + MLflow 3.18 + Logfire (Zone-B fail-closed OTLP)",
+            ],
+            accent="#a78bfa",
+        ),
+        _card(
+            426,
+            594,
+            382,
+            162,
+            "5B. Unified Reactive Web & $0 Edge (cianfhoghlaim-nua)",
+            [
+                "• Hono 4.13 + oRPC 1.17 (:4010 OpenAPI 3.1 & /api/mcp/tools)",
+                "• Self-Hosted Convex (:3210) dual-OIDC WebSocket live sync",
+                "• CopilotKit v2 + AG-UI 1.0 SSE -> @cianfhoghlaim/a2ui catalogs",
+                "• 14-lib TanStack Start 1.0 + React 19 + Tailwind v4 (<75 KiB)",
+                "• Cloudflare Workers V8 Isolates (demo.cianfhoghlaim.ie) + Bombadil",
+            ],
+            accent="#38bdf8",
+        ),
+        _card(
+            828,
+            594,
+            384,
+            162,
+            "5C. Bonneagar 4-Layer Auth, Locket v0.4 & GitOps",
+            [
+                "• L1 BetterAuth ^1.7.30 (Passkey, TOTP, SIWE, HIBP) -> L2 Pocket ID v3",
+                "• L3 Pangolin EE 1.29 + Newt 1.23 WireGuard + TinyAuth v5.2 -> L4 Step-CA",
+                "• Multi-Provider Locket v0.4.0 -> 0400 RAM tmpfs (Infisical -> OpenBao)",
+                "• Forgejo v11 (git.cianfhoghlaim.ie) -> Komodo v2.4 (116 GOLD stacks)",
+                "• Pulumi 4-tier IaC + nightly rclone XSalsa20+Poly1305 3-2-1 backups",
+            ],
+            accent="#f59e0b",
+        ),
+        '  <line x1="406" y1="675" x2="422" y2="675" stroke="#2dd4bf" stroke-width="2.2" marker-end="url(#arrowTeal)"/>',
+        '  <line x1="828" y1="675" x2="812" y2="675" stroke="#f59e0b" stroke-width="2.2" marker-end="url(#arrowGold)"/>',
+        f'  <text x="32" y="792" fill="#94a3b8" font-family="{MONO}" font-size="11">Verified Gates: mise run core:ci · schemas_src.cli check (900) · dg check defs (1,159) · stack-doctor.sh (0 CRITICAL) · Bombadil LTL</text>',
+        "</svg>\n",
+    ]
+    return "\n".join(out)
+
+
+def build_ducklake_lancedb_bitemporal_svg() -> str:
+    w, h = 1140, 500
+    out = [
+        _svg_header(w, h, "Federated DuckLake, LanceDB Hybrid Vector/Geo RAG & Bi-Temporal Knowledge Graph"),
+        f'  <text x="32" y="48" fill="#f8fafc" font-family="{FONT}" font-size="19" font-weight="800">Federated Analytical Lakehouse, Geospatial Vector RAG &amp; Bi-Temporal Graph Plane</text>',
+        f'  <text x="32" y="68" fill="#94a3b8" font-family="{FONT}" font-size="12.5">Single-process DuckDB 1.5.5 SQL joining ACID DuckLake/Iceberg tables, LanceDB 768-d RRF vectors, H3 hexes &amp; 4-coordinate Graphiti episodes</text>',
+        _card(
+            28,
+            94,
+            344,
+            174,
+            "1. ACID Relational & Time-Travel (DuckLake)",
+            [
+                "• 66 dlt 1.33+ merge sources (content_hash PK)",
+                "• Garage S3 (:3900) + Postgres 16 catalog metadata",
+                "• Lakekeeper Iceberg REST (:8181, 10 namespaces)",
+                "• DuckDB 1.5.5 + Ibis expressions (< 2 GB ARM64)",
+                "• MotherDuck md:cianfhoghlaim: 53 Dives + 27 Flights",
+                "• Point-in-time AT (VERSION => n / TIMESTAMP => t)",
+            ],
+            accent="#14b8a6",
+        ),
+        _card(
+            398,
+            94,
+            344,
+            174,
+            "2. Incremental Vector & Geo RAG (LanceDB)",
+            [
+                "• 89 CocoIndex 1.4 @coco.fn AST/chunk memo flows",
+                "• google/embeddinggemma-2 (768-d, zero-egress ready)",
+                "• LanceDB (:8182 REST) dense ANN + declare_fts_index()",
+                "• Reciprocal Rank Fusion (RRF k=60) + metadata pushdown",
+                "• H3 Geospatial Hexes: ONS/OSNI/LGBCE/CSO Small Areas,",
+                "  school catchments, CNI assets & TII/PSNI road corridors",
+            ],
+            accent="#38bdf8",
+        ),
+        _card(
+            768,
+            94,
+            344,
+            174,
+            "3. Ontological & Bi-Temporal Graphs",
+            [
+                "• Cognee: syllabus, statute & repo knowledge clusters",
+                "• Memgraph Cypher: prerequisite & LO equivalency DAGs",
+                "• Graphiti 0.32 on FalkorDB (4 temporal coordinates):",
+                "  [valid_from, valid_until) x recorded_at x ingested_at",
+                "• Tracks statute amendments, curriculum revisions &",
+                "  SEC 10-K drawdown -> software changelog -> UX drift",
+            ],
+            accent="#a78bfa",
+        ),
+        '  <line x1="372" y1="181" x2="394" y2="181" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrowTeal)"/>',
+        '  <line x1="742" y1="181" x2="764" y2="181" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrowTeal)"/>',
+        '  <line x1="570" y1="268" x2="570" y2="296" stroke="#f59e0b" stroke-width="2.2" marker-end="url(#arrowGold)"/>',
+        _card(
+            28,
+            300,
+            1084,
+            168,
+            "4. Unified Zero-Copy Federated Query & Quality Execution Layer",
+            [
+                "• Federated In-Process SQL: SELECT s.jurisdiction, s.subject, v._distance, h.h3_res8 FROM ducklake.subjects s JOIN lance_scan('lancedb://lc_chunks') v USING (doc_id) JOIN geo.h3_catchments h ...",
+                "• Apache Arrow Zero-Copy Handoff -> 107 Marimo reactive dashboards (mo.sql), 84 Jupyter (.ipynb), 9 Colab GPU labs & static Cloudflare Workers edge Parquet/JSON snapshots",
+                "• Dagster @dg.asset_check RAGAS Gates: enforces context_precision, faithfulness & citation anchor thresholds before promoting snapshots to Convex (:3210) or edge R2/Workers",
+                "• Provenance Guarantee: every extracted row links back to SHA-256 PDF page bbox, Códeolas upstream snapshot hash, and bi-temporal validity window",
+            ],
+            accent="#f59e0b",
+        ),
+        "</svg>\n",
+    ]
+    return "\n".join(out)
+
+
+def build_tuatha_mmo_architecture_svg() -> str:
+    w, h = 1140, 500
+    out = [
+        _svg_header(w, h, "Tuatha Formative Assessment MMO, Celtic Vernacular Speech & Soulbound Credential Architecture"),
+        f'  <text x="32" y="48" fill="#f8fafc" font-family="{FONT}" font-size="19" font-weight="800">Tuatha Formative MMO, Celtic Vernacular Multiplier &amp; Soulbound Credential Pipeline</text>',
+        f'  <text x="32" y="68" fill="#94a3b8" font-family="{FONT}" font-size="12.5">Dual 2.5D/3D client + authoritative SpacetimeDB Rust module + 7-language neuro-symbolic speech + non-financial ANAM &amp; Foundry proofs</text>',
+        _card(
+            28,
+            94,
+            344,
+            182,
+            "1. Dual-Renderer Client & wgpu Rust Shaders",
+            [
+                "• @tuatha/realm-canvas: PixiJS v8 2.5D isometric",
+                "  default (60 FPS school Chromebooks & 375px mobile)",
+                "• @tuatha/realm-3d: Babylon.js 3D chambers with FIBO",
+                "  PBR textures & interactive syllabus apparatus pedestals",
+                "• Rust wgpu workspace: celtic-particle-system &",
+                "  celtic-shaders (turquoise/gold ANAM companion swarm)",
+                "• Zero copyrighted pixels (description-only media_intel)",
+            ],
+            accent="#14b8a6",
+        ),
+        _card(
+            398,
+            94,
+            344,
+            182,
+            "2. SpacetimeDB & 1.5x Celtic Vernacular Engine",
+            [
+                "• Authoritative SpacetimeDB tuath-game Rust/WASM",
+                "  tables & transactional reducers (zero client trust)",
+                "• 8 NCCA / British Isles Subject Realms hydrated from",
+                "  DuckLake learning outcomes & marking-scheme rubrics",
+                "• 1.5x Native Vernacular Multiplier (ga/gd/cy/gv/kw/br/uls)",
+                "• Validated by Apertium/UD VSO & initial-mutation gate",
+                "• Pipecat WebRTC + MMS-TTS-gle / Chatterbox dialect TTS",
+            ],
+            accent="#f59e0b",
+        ),
+        _card(
+            768,
+            94,
+            344,
+            182,
+            "3. 5-Rung Evidence Ladder & Cryptographic Proofs",
+            [
+                "• R1 Recall -> R2 Worked Trace -> R3 Cross-Topic Transfer",
+                "  -> R4 Vernacular/Oral Synthesis -> R5 Examiner Rubric",
+                "• Non-financial ANAM mastery (zero microtransactions,",
+                "  zero dark-pattern streak traps; Statutory Safeguarding",
+                "  Drawer compliant with Children First / KCSIE / CCEA)",
+                "• 7-stage QR/PDF certificates + Foundry (512 fuzz runs)",
+                "  CredAnchor.sol Soulbound & Ed25519+ML-DSA-65 proofs",
+            ],
+            accent="#a78bfa",
+        ),
+        '  <line x1="372" y1="185" x2="394" y2="185" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrowTeal)"/>',
+        '  <line x1="742" y1="185" x2="764" y2="185" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrowGold)"/>',
+        _card(
+            28,
+            304,
+            1084,
+            164,
+            "4. Closed-Loop Pedagogical Feedback Into Cianfhoghlaim-Nua & Classroom Dashboards",
+            [
+                "• Every encounter maps 1:1 to an official NCCA / Ofqual / WJEC / CCEA / SQA Learning Outcome ID and Chief Examiner marking-scheme commentary anchor",
+                "• SpacetimeDB reducer commits stream via Hono/oRPC (:4010) -> Self-Hosted Convex (:3210) -> Teacher & Student A2UI Mastery Surfaces in real time",
+                "• Adaptive spaced-repetition planner (agents/adk/subjects/lc/planner.py) schedules weak-outcome realm quests & oral Irish/Welsh/Gaelic practice drills",
+                "• Strictly privacy-preserving: pseudonymous classroom tokens inside school tenant; zero third-party ad SDKs or commercial student profiling",
+            ],
+            accent="#2dd4bf",
+        ),
+        "</svg>\n",
+    ]
+    return "\n".join(out)
+
+
+def build_tanstack_agui_edge_svg() -> str:
+    w, h = 1140, 500
+    out = [
+        _svg_header(w, h, "Cianfhoghlaim-Nua Agentic Web, Schema Codegen & Cloudflare Edge Architecture"),
+        f'  <text x="32" y="48" fill="#f8fafc" font-family="{FONT}" font-size="19" font-weight="800">Unified Agentic Web, Schema-Driven Codegen &amp; Zero-Trust Edge (cianfhoghlaim-nua)</text>',
+        f'  <text x="32" y="68" fill="#94a3b8" font-family="{FONT}" font-size="12.5">Consolidating 14 historical web apps into one &lt;75 KiB Cloudflare Workers V8 Isolate + Self-Hosted Convex + Google ADK 2.16 SSE surface</text>',
+        _card(
+            28,
+            94,
+            344,
+            180,
+            "1. Single-Source Schema Codegen Pipeline",
+            [
+                "• Source of truth: schemas_src/ (900 Pydantic v2 models",
+                "  & 556 @structured_extractor functions)",
+                "• Emits JSON Schema 2020-12 -> @cianfhoghlaim/contracts:",
+                "  - TypeScript Zod v4 runtime validators",
+                "  - Self-Hosted Convex reactive table definitions",
+                "  - CopilotKit v2 typed tool/action descriptors",
+                "  - 60-subject x 4-stage lazy route manifests",
+            ],
+            accent="#14b8a6",
+        ),
+        _card(
+            398,
+            94,
+            344,
+            180,
+            "2. Hono/oRPC Gateway, Convex & ADK 2.16 SSE",
+            [
+                "• web/hono-api (:4010): Hono 4.13 + oRPC 1.17 typed RPC,",
+                "  OpenAPI 3.1 & /api/mcp/tools server surface",
+                "• BetterAuth ^1.7.30 (WebAuthn Passkey, TOTP, SIWE,",
+                "  HIBP, PKCE S256 Pocket ID v3 & Apple federation)",
+                "• Self-Hosted Convex (:3210): dual-OIDC JWT live queries",
+                "• 25 Google ADK 2.16+ agents stream AG-UI 1.0 SSE deltas",
+                "  & bounded state patches across Pangolin AI Gateway",
+            ],
+            accent="#38bdf8",
+        ),
+        _card(
+            768,
+            94,
+            344,
+            180,
+            "3. 14-Lib TanStack Start 1.0, A2UI & $0 Edge",
+            [
+                "• Atlantic-to-Gold DESIGN.md (#faf8f3 / #0b1117 / #0c5d56)",
+                "• TanStack Start, Router, Query, DB, AI, Table, Virtual,",
+                "  Form, Store, Pacer, Hotkeys, Ranger, Devtools, Intent",
+                "• @cianfhoghlaim/a2ui bounded generative widgets:",
+                "  OralStudyPlayer · JupyterWorkbench · EquivalencySankey",
+                "• <75 KiB Cloudflare Workers V8 Isolate (demo.cianfhoghlaim.ie)",
+                "  serving /, /repo (309+ docs), /demo & /elections",
+            ],
+            accent="#f59e0b",
+        ),
+        '  <line x1="372" y1="184" x2="394" y2="184" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrowTeal)"/>',
+        '  <line x1="742" y1="184" x2="764" y2="184" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrowTeal)"/>',
+        _card(
+            28,
+            302,
+            1084,
+            166,
+            "4. Continuous Autonomous Verification Loop (Google Stitch + Chrome DevTools MCP + Antithesis Bombadil LTL)",
+            [
+                "• Design-to-Token Fidelity: Google Stitch specs validated against web/apps/cianfhoghlaim-nua/DESIGN.md WCAG AA light/dark & 375px mobile viewports",
+                "• Browser & CWV Audit: Chrome DevTools MCP verifies zero console/network 404/502 errors, LCP/INP/CLS budgets, and Marimo WASM / Jupyter iframe sandboxes",
+                "• Property-Based Fuzzing: @antithesishq/bombadil explores live Chromium routes autonomously against Linear Temporal Logic (LTL) safety invariants",
+                "• Pull-Based Edge Deploy: scripts/deploy-web-edge.sh runs Biome lint, tsc --noEmit, snapshot generation (/repo-explorer/tree.v1.json) & post-deploy smoke checks",
+            ],
+            accent="#a78bfa",
+        ),
+        "</svg>\n",
+    ]
+    return "\n".join(out)
+
+
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     targets = {
@@ -537,6 +943,10 @@ def main() -> None:
         "cianfhoghlaim-biep-8nation-pipeline.svg": build_biep_pipeline_svg(),
         "cianchosaint-ciandlithe-airgap-split.svg": build_airgap_split_svg(),
         "ncce-y8-python-pedagogy-grid.svg": build_ncce_grid_svg(),
+        "full-monorepo-end-to-end-interlinking.svg": build_full_interlinking_svg(),
+        "ducklake-lancedb-bitemporal-rag-federation.svg": build_ducklake_lancedb_bitemporal_svg(),
+        "tuatha-mmo-spacetimedb-and-evidence-ladder.svg": build_tuatha_mmo_architecture_svg(),
+        "tanstack-agui-convex-cloudflare-edge.svg": build_tanstack_agui_edge_svg(),
     }
     for fname, svg in targets.items():
         path = OUT_DIR / fname

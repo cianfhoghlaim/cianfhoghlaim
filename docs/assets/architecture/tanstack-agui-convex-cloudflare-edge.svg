@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 500" width="1140" height="500" role="img" aria-label="Cianfhoghlaim-Nua Agentic Web, Schema Codegen &amp; Cloudflare Edge Architecture">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071921"/>
+      <stop offset="55%" stop-color="#0b2530"/>
+      <stop offset="100%" stop-color="#112f3b"/>
+    </linearGradient>
+    <linearGradient id="goldBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="50%" stop-color="#14b8a6"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4bf"/>
+    </marker>
+  </defs>
+  <rect width="1140" height="500" rx="16" fill="url(#bgGrad)" stroke="#1e4e5f" stroke-width="2"/>
+  <rect x="24" y="18" width="1092" height="4" rx="2" fill="url(#goldBar)"/>
+
+  <text x="32" y="48" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="800">Unified Agentic Web, Schema-Driven Codegen &amp; Zero-Trust Edge (cianfhoghlaim-nua)</text>
+  <text x="32" y="68" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">Consolidating 14 historical web apps into one &lt;75 KiB Cloudflare Workers V8 Isolate + Self-Hosted Convex + Google ADK 2.16 SSE surface</text>
+  <rect x="28" y="94" width="344" height="180" rx="10" fill="#0d2b36" stroke="#14b8a6" stroke-width="1.6"/>
+  <rect x="28" y="94" width="344" height="28" rx="10" fill="#14b8a6" fill-opacity="0.18"/>
+  <text x="40" y="113" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">1. Single-Source Schema Codegen Pipeline</text>
+  <text x="40" y="139" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Source of truth: schemas_src/ (900 Pydantic v2 models</text>
+  <text x="40" y="156" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  &amp; 556 @structured_extractor functions)</text>
+  <text x="40" y="173" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Emits JSON Schema 2020-12 -&gt; @cianfhoghlaim/contracts:</text>
+  <text x="40" y="190" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  - TypeScript Zod v4 runtime validators</text>
+  <text x="40" y="207" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  - Self-Hosted Convex reactive table definitions</text>
+  <text x="40" y="224" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  - CopilotKit v2 typed tool/action descriptors</text>
+  <text x="40" y="241" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  - 60-subject x 4-stage lazy route manifests</text>
+  <rect x="398" y="94" width="344" height="180" rx="10" fill="#0d2b36" stroke="#38bdf8" stroke-width="1.6"/>
+  <rect x="398" y="94" width="344" height="28" rx="10" fill="#38bdf8" fill-opacity="0.18"/>
+  <text x="410" y="113" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">2. Hono/oRPC Gateway, Convex &amp; ADK 2.16 SSE</text>
+  <text x="410" y="139" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• web/hono-api (:4010): Hono 4.13 + oRPC 1.17 typed RPC,</text>
+  <text x="410" y="156" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  OpenAPI 3.1 &amp; /api/mcp/tools server surface</text>
+  <text x="410" y="173" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• BetterAuth ^1.7.30 (WebAuthn Passkey, TOTP, SIWE,</text>
+  <text x="410" y="190" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  HIBP, PKCE S256 Pocket ID v3 &amp; Apple federation)</text>
+  <text x="410" y="207" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Self-Hosted Convex (:3210): dual-OIDC JWT live queries</text>
+  <text x="410" y="224" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• 25 Google ADK 2.16+ agents stream AG-UI 1.0 SSE deltas</text>
+  <text x="410" y="241" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  &amp; bounded state patches across Pangolin AI Gateway</text>
+  <rect x="768" y="94" width="344" height="180" rx="10" fill="#0d2b36" stroke="#f59e0b" stroke-width="1.6"/>
+  <rect x="768" y="94" width="344" height="28" rx="10" fill="#f59e0b" fill-opacity="0.18"/>
+  <text x="780" y="113" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">3. 14-Lib TanStack Start 1.0, A2UI &amp; $0 Edge</text>
+  <text x="780" y="139" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Atlantic-to-Gold DESIGN.md (#faf8f3 / #0b1117 / #0c5d56)</text>
+  <text x="780" y="156" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• TanStack Start, Router, Query, DB, AI, Table, Virtual,</text>
+  <text x="780" y="173" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  Form, Store, Pacer, Hotkeys, Ranger, Devtools, Intent</text>
+  <text x="780" y="190" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• @cianfhoghlaim/a2ui bounded generative widgets:</text>
+  <text x="780" y="207" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  OralStudyPlayer · JupyterWorkbench · EquivalencySankey</text>
+  <text x="780" y="224" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• &lt;75 KiB Cloudflare Workers V8 Isolate (demo.cianfhoghlaim.ie)</text>
+  <text x="780" y="241" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  serving /, /repo (309+ docs), /demo &amp; /elections</text>
+  <line x1="372" y1="184" x2="394" y2="184" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrowTeal)"/>
+  <line x1="742" y1="184" x2="764" y2="184" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrowTeal)"/>
+  <rect x="28" y="302" width="1084" height="166" rx="10" fill="#0d2b36" stroke="#a78bfa" stroke-width="1.6"/>
+  <rect x="28" y="302" width="1084" height="28" rx="10" fill="#a78bfa" fill-opacity="0.18"/>
+  <text x="40" y="321" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">4. Continuous Autonomous Verification Loop (Google Stitch + Chrome DevTools MCP + Antithesis Bombadil LTL)</text>
+  <text x="40" y="347" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Design-to-Token Fidelity: Google Stitch specs validated against web/apps/cianfhoghlaim-nua/DESIGN.md WCAG AA light/dark &amp; 375px mobile viewports</text>
+  <text x="40" y="364" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Browser &amp; CWV Audit: Chrome DevTools MCP verifies zero console/network 404/502 errors, LCP/INP/CLS budgets, and Marimo WASM / Jupyter iframe sandboxes</text>
+  <text x="40" y="381" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Property-Based Fuzzing: @antithesishq/bombadil explores live Chromium routes autonomously against Linear Temporal Logic (LTL) safety invariants</text>
+  <text x="40" y="398" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Pull-Based Edge Deploy: scripts/deploy-web-edge.sh runs Biome lint, tsc --noEmit, snapshot generation (/repo-explorer/tree.v1.json) &amp; post-deploy smoke checks</text>
+</svg>

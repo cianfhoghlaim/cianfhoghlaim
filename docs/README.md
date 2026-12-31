@@ -5,11 +5,11 @@
 
 ![Cianfhoghlaim 5-Domain x 4-Axis Software Stack Matrix](assets/architecture/monorepo-5-domain-4-axis-matrix.svg)
 
-All authored prose guides in `docs/` are consolidated into **15 root handbooks**, backed by **6 generated digests**, a **7-pillar [`academic/`](academic/README.md) literature library**, and **4 specialized subdirectories** (`assets/`, `examples/`, `research/`, `stacks/`).
+All authored prose guides in `docs/` are consolidated into **16 root handbooks**, backed by **6 generated digests**, a **7-pillar [`academic/`](academic/README.md) literature library**, and **4 specialized subdirectories** (`assets/`, `examples/`, `research/`, `stacks/`).
 
 ---
 
-## The 12 Canonical Root Handbooks
+## The Canonical Root Handbooks
 
 | # | Handbook | Audience | Scope & Consolidated Topics |
 |:-:|:--|:--|:--|
@@ -28,6 +28,7 @@ All authored prose guides in `docs/` are consolidated into **15 root handbooks**
 | 13 | [`GEMINI-APPLE-SOVEREIGN-FOUNDATION.md`](GEMINI-APPLE-SOVEREIGN-FOUNDATION.md) | Policy, educators, researchers & devs | GBP/EUR AI Ultra economics, TPU v7 + M4 Max `128 GB` synergy, 7-language ELE pipeline, UK DSIT/AISI & Irish DPC/tax provenance, Dec 2026 Apple CVEs (`27.3.1`), and IE/NI/EN ROI profiles |
 | 14 | [`TANSTACK-AND-WEB-ARCHITECTURE.md`](TANSTACK-AND-WEB-ARCHITECTURE.md) | Frontend, edge & QA engineers | 14-library TanStack stack centralization vs. alternatives, `< 75 KiB` Workers entry budget, modular lazy routes, and automated Stitch + Chrome CDP + Bombadil + GitOps QA loop |
 | 15 | [`IOS-IPADOS-BACKUP-AND-IPSW-INGESTION.md`](IOS-IPADOS-BACKUP-AND-IPSW-INGESTION.md) | Data, mobile forensics & infra engineers | Apple `MobileSync` (`<UDID>` & `<UDID>-YYYYMMDD-HHMMSS`) vs `.ipsw` layout, `Manifest.db` & `00/..ff/` SHA-1 sharding, `BackupKeyBag` AES-256 decryption, inner SQLite domains (Photos+GPS, Notes, SMS, Safari), Bonneagar `ios-backup` stack, and `archive-crypt:` offload |
+| 16 | [`REPOSITORY-HISTORY-RETROSPECTIVE.md`](REPOSITORY-HISTORY-RETROSPECTIVE.md) | All contributors, educators & auditors | Educational 2,000-commit chronicle across 7 sagas (`2026-03` → `2026-12`), path/domain renames, coding-agent & LLM shifts, `sruth/*` split → monorepo re-convergence, source-faithful UI evolution SVGs (`assets/history/`), and Apple/Gemini UK–ROI–EU sovereignty rationale |
 
 ---
 

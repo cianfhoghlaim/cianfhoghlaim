@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 500" width="1140" height="500" role="img" aria-label="Federated DuckLake, LanceDB Hybrid Vector/Geo RAG &amp; Bi-Temporal Knowledge Graph">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071921"/>
+      <stop offset="55%" stop-color="#0b2530"/>
+      <stop offset="100%" stop-color="#112f3b"/>
+    </linearGradient>
+    <linearGradient id="goldBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="50%" stop-color="#14b8a6"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4bf"/>
+    </marker>
+  </defs>
+  <rect width="1140" height="500" rx="16" fill="url(#bgGrad)" stroke="#1e4e5f" stroke-width="2"/>
+  <rect x="24" y="18" width="1092" height="4" rx="2" fill="url(#goldBar)"/>
+
+  <text x="32" y="48" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="800">Federated Analytical Lakehouse, Geospatial Vector RAG &amp; Bi-Temporal Graph Plane</text>
+  <text x="32" y="68" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">Single-process DuckDB 1.5.5 SQL joining ACID DuckLake/Iceberg tables, LanceDB 768-d RRF vectors, H3 hexes &amp; 4-coordinate Graphiti episodes</text>
+  <rect x="28" y="94" width="344" height="174" rx="10" fill="#0d2b36" stroke="#14b8a6" stroke-width="1.6"/>
+  <rect x="28" y="94" width="344" height="28" rx="10" fill="#14b8a6" fill-opacity="0.18"/>
+  <text x="40" y="113" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">1. ACID Relational &amp; Time-Travel (DuckLake)</text>
+  <text x="40" y="139" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• 66 dlt 1.33+ merge sources (content_hash PK)</text>
+  <text x="40" y="156" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Garage S3 (:3900) + Postgres 16 catalog metadata</text>
+  <text x="40" y="173" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Lakekeeper Iceberg REST (:8181, 10 namespaces)</text>
+  <text x="40" y="190" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• DuckDB 1.5.5 + Ibis expressions (&lt; 2 GB ARM64)</text>
+  <text x="40" y="207" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• MotherDuck md:cianfhoghlaim: 53 Dives + 27 Flights</text>
+  <text x="40" y="224" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Point-in-time AT (VERSION =&gt; n / TIMESTAMP =&gt; t)</text>
+  <rect x="398" y="94" width="344" height="174" rx="10" fill="#0d2b36" stroke="#38bdf8" stroke-width="1.6"/>
+  <rect x="398" y="94" width="344" height="28" rx="10" fill="#38bdf8" fill-opacity="0.18"/>
+  <text x="410" y="113" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">2. Incremental Vector &amp; Geo RAG (LanceDB)</text>
+  <text x="410" y="139" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• 89 CocoIndex 1.4 @coco.fn AST/chunk memo flows</text>
+  <text x="410" y="156" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• google/embeddinggemma-2 (768-d, zero-egress ready)</text>
+  <text x="410" y="173" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• LanceDB (:8182 REST) dense ANN + declare_fts_index()</text>
+  <text x="410" y="190" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Reciprocal Rank Fusion (RRF k=60) + metadata pushdown</text>
+  <text x="410" y="207" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• H3 Geospatial Hexes: ONS/OSNI/LGBCE/CSO Small Areas,</text>
+  <text x="410" y="224" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  school catchments, CNI assets &amp; TII/PSNI road corridors</text>
+  <rect x="768" y="94" width="344" height="174" rx="10" fill="#0d2b36" stroke="#a78bfa" stroke-width="1.6"/>
+  <rect x="768" y="94" width="344" height="28" rx="10" fill="#a78bfa" fill-opacity="0.18"/>
+  <text x="780" y="113" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">3. Ontological &amp; Bi-Temporal Graphs</text>
+  <text x="780" y="139" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Cognee: syllabus, statute &amp; repo knowledge clusters</text>
+  <text x="780" y="156" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Memgraph Cypher: prerequisite &amp; LO equivalency DAGs</text>
+  <text x="780" y="173" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Graphiti 0.32 on FalkorDB (4 temporal coordinates):</text>
+  <text x="780" y="190" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  [valid_from, valid_until) x recorded_at x ingested_at</text>
+  <text x="780" y="207" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Tracks statute amendments, curriculum revisions &amp;</text>
+  <text x="780" y="224" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  SEC 10-K drawdown -&gt; software changelog -&gt; UX drift</text>
+  <line x1="372" y1="181" x2="394" y2="181" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrowTeal)"/>
+  <line x1="742" y1="181" x2="764" y2="181" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrowTeal)"/>
+  <line x1="570" y1="268" x2="570" y2="296" stroke="#f59e0b" stroke-width="2.2" marker-end="url(#arrowGold)"/>
+  <rect x="28" y="300" width="1084" height="168" rx="10" fill="#0d2b36" stroke="#f59e0b" stroke-width="1.6"/>
+  <rect x="28" y="300" width="1084" height="28" rx="10" fill="#f59e0b" fill-opacity="0.18"/>
+  <text x="40" y="319" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">4. Unified Zero-Copy Federated Query &amp; Quality Execution Layer</text>
+  <text x="40" y="345" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Federated In-Process SQL: SELECT s.jurisdiction, s.subject, v._distance, h.h3_res8 FROM ducklake.subjects s JOIN lance_scan(&#x27;lancedb://lc_chunks&#x27;) v USING (doc_id) JOIN geo.h3_catchments h ...</text>
+  <text x="40" y="362" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Apache Arrow Zero-Copy Handoff -&gt; 107 Marimo reactive dashboards (mo.sql), 84 Jupyter (.ipynb), 9 Colab GPU labs &amp; static Cloudflare Workers edge Parquet/JSON snapshots</text>
+  <text x="40" y="379" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Dagster @dg.asset_check RAGAS Gates: enforces context_precision, faithfulness &amp; citation anchor thresholds before promoting snapshots to Convex (:3210) or edge R2/Workers</text>
+  <text x="40" y="396" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Provenance Guarantee: every extracted row links back to SHA-256 PDF page bbox, Códeolas upstream snapshot hash, and bi-temporal validity window</text>
+</svg>
