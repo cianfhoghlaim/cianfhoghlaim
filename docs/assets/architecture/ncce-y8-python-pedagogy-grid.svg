@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 340" width="980" height="340" role="img" aria-label="UK NCCE Year 8 Python Learning Graph with 12-Principle Pedagogy Overlay">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071921"/>
+      <stop offset="55%" stop-color="#0b2530"/>
+      <stop offset="100%" stop-color="#112f3b"/>
+    </linearGradient>
+    <linearGradient id="goldBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="50%" stop-color="#14b8a6"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4bf"/>
+    </marker>
+  </defs>
+  <rect width="980" height="340" rx="16" fill="url(#bgGrad)" stroke="#1e4e5f" stroke-width="2"/>
+  <rect x="24" y="18" width="932" height="4" rx="2" fill="url(#goldBar)"/>
+
+  <text x="32" y="50" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="800">UK NCCE Year 8 Python Learning Graph — Dynamic Pedagogy &amp; 8-Nation Equivalency Overlay</text>
+  <text x="32" y="70" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">Docling Grid Segmenter -&gt; Pydantic v2 LearningGraphExtractor -&gt; Cognee Cache -&gt; Sankey Cross-Jurisdiction Crosswalk</text>
+  <rect x="36" y="100" width="214" height="94" rx="10" fill="#0d2b36" stroke="#14b8a6" stroke-width="1.6"/>
+  <rect x="36" y="100" width="214" height="28" rx="10" fill="#14b8a6" fill-opacity="0.18"/>
+  <text x="48" y="119" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Col 1: Sequence &amp; I/O</text>
+  <text x="48" y="145" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">input() / print() trace</text>
+  <text x="48" y="162" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">Pedagogy: PRIMM · Live Coding</text>
+  <rect x="268" y="100" width="214" height="94" rx="10" fill="#0d2b36" stroke="#38bdf8" stroke-width="1.6"/>
+  <rect x="268" y="100" width="214" height="28" rx="10" fill="#38bdf8" fill-opacity="0.18"/>
+  <text x="280" y="119" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Col 2: Variables &amp; Types</text>
+  <text x="280" y="145" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">int / str state mutation</text>
+  <text x="280" y="162" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">Pedagogy: Semantic Waves</text>
+  <rect x="500" y="100" width="214" height="94" rx="10" fill="#0d2b36" stroke="#f59e0b" stroke-width="1.6"/>
+  <rect x="500" y="100" width="214" height="28" rx="10" fill="#f59e0b" fill-opacity="0.18"/>
+  <text x="512" y="119" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Col 3: Selection (if/elif)</text>
+  <text x="512" y="145" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">Boolean guard expressions</text>
+  <text x="512" y="162" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">Pedagogy: Parsons Problems</text>
+  <rect x="732" y="100" width="214" height="94" rx="10" fill="#0d2b36" stroke="#a78bfa" stroke-width="1.6"/>
+  <rect x="732" y="100" width="214" height="28" rx="10" fill="#a78bfa" fill-opacity="0.18"/>
+  <text x="744" y="119" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Col 4: Iteration (while/for)</text>
+  <text x="744" y="145" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">Counter vs condition loops</text>
+  <text x="744" y="162" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">Pedagogy: Pair Programming</text>
+  <rect x="152" y="218" width="214" height="94" rx="10" fill="#0d2b36" stroke="#2dd4bf" stroke-width="1.6"/>
+  <rect x="152" y="218" width="214" height="28" rx="10" fill="#2dd4bf" fill-opacity="0.18"/>
+  <text x="164" y="237" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Equivalency: IE JC Coding</text>
+  <text x="164" y="263" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">LO 2.4 / 2.7 (94% match)</text>
+  <text x="164" y="280" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">Pedagogy: Gaeilge / EN Bilingual</text>
+  <rect x="420" y="218" width="214" height="94" rx="10" fill="#0d2b36" stroke="#38bdf8" stroke-width="1.6"/>
+  <rect x="420" y="218" width="214" height="28" rx="10" fill="#38bdf8" fill-opacity="0.18"/>
+  <text x="432" y="237" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Equivalency: SC SQA Nat 5</text>
+  <text x="432" y="263" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">SDD Design &amp; Impl (91%)</text>
+  <text x="432" y="280" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">Pedagogy: Sub-program decomposition</text>
+  <rect x="688" y="218" width="214" height="94" rx="10" fill="#0d2b36" stroke="#f59e0b" stroke-width="1.6"/>
+  <rect x="688" y="218" width="214" height="28" rx="10" fill="#f59e0b" fill-opacity="0.18"/>
+  <text x="700" y="237" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Equivalency: NI CCEA / WJEC</text>
+  <text x="700" y="263" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">KS3 Digital Tech (93%)</text>
+  <text x="700" y="280" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">Pedagogy: Trace table verification</text>
+  <line x1="250" y1="147" x2="265" y2="147" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrowTeal)"/>
+  <line x1="482" y1="147" x2="497" y2="147" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrowGold)"/>
+  <line x1="714" y1="147" x2="729" y2="147" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrowGold)"/>
+</svg>

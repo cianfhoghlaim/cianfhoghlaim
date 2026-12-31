@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 620" width="1160" height="620" role="img" aria-label="Cianfhoghlaim 5-Domain x 4-Axis Software Stack &amp; Pipeline Matrix">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071921"/>
+      <stop offset="55%" stop-color="#0b2530"/>
+      <stop offset="100%" stop-color="#112f3b"/>
+    </linearGradient>
+    <linearGradient id="goldBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="50%" stop-color="#14b8a6"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4bf"/>
+    </marker>
+  </defs>
+  <rect width="1160" height="620" rx="16" fill="url(#bgGrad)" stroke="#1e4e5f" stroke-width="2"/>
+  <rect x="24" y="18" width="1112" height="4" rx="2" fill="url(#goldBar)"/>
+
+  <text x="32" y="50" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="20" font-weight="800">Cianfhoghlaim Monorepo — 5 Flagship Domains × 4 Composable Stack Axes</text>
+  <text x="32" y="71" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">Shared zero-trust substrate (packages/* · schemas_src/ · web/packages/* · bonneagar/) with strict zero cross-sruth imports</text>
+  <rect x="210" y="88" width="222" height="30" rx="7" fill="#14b8a6" fill-opacity="0.22" stroke="#14b8a6" stroke-width="1.3"/>
+  <text x="321" y="108" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">1. Data Engineering</text>
+  <rect x="445" y="88" width="222" height="30" rx="7" fill="#38bdf8" fill-opacity="0.22" stroke="#38bdf8" stroke-width="1.3"/>
+  <text x="556" y="108" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">2. Web &amp; Reactive UI</text>
+  <rect x="680" y="88" width="222" height="30" rx="7" fill="#f59e0b" fill-opacity="0.22" stroke="#f59e0b" stroke-width="1.3"/>
+  <text x="791" y="108" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">3. Zero-Trust Infra</text>
+  <rect x="915" y="88" width="222" height="30" rx="7" fill="#a78bfa" fill-opacity="0.22" stroke="#a78bfa" stroke-width="1.3"/>
+  <text x="1026" y="108" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">4. Agentic Dev Stack</text>
+  <rect x="28" y="128" width="172" height="86" rx="9" fill="#0f2936" stroke="#2dd4bf" stroke-width="1.6"/>
+  <text x="40" y="164" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700">cianfhoghlaim</text>
+  <text x="40" y="184" fill="#2dd4bf" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">(8-Nation BIEP)</text>
+  <rect x="210" y="128" width="222" height="86" rx="9" fill="#0b222d" stroke="#14b8a6" stroke-opacity="0.55" stroke-width="1.2"/>
+  <text x="220" y="153" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">dlt 1.33+ · Dagster dg 1.13+</text>
+  <text x="220" y="174" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">DuckLake 1.5.5 · LanceDB RRF</text>
+  <text x="220" y="195" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">CocoIndex 1.4 · MotherDuck</text>
+  <rect x="445" y="128" width="222" height="86" rx="9" fill="#0b222d" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.2"/>
+  <text x="455" y="153" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">TanStack Start 1.0 (14 libs)</text>
+  <text x="455" y="174" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">Self-Hosted Convex · Hono/oRPC</text>
+  <text x="455" y="195" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">CopilotKit v2 · AG-UI · A2UI</text>
+  <rect x="680" y="128" width="222" height="86" rx="9" fill="#0b222d" stroke="#f59e0b" stroke-opacity="0.55" stroke-width="1.2"/>
+  <text x="690" y="153" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">arm1-oci Lakehouse + Garage S3</text>
+  <text x="690" y="174" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">Cloudflare Workers $0 Edge</text>
+  <text x="690" y="195" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">Jupyter (:8889) + TinyAuth</text>
+  <rect x="915" y="128" width="222" height="86" rx="9" fill="#0b222d" stroke="#a78bfa" stroke-opacity="0.55" stroke-width="1.2"/>
+  <text x="925" y="153" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">mise · uv · bun · OpenSpec 2.3</text>
+  <text x="925" y="174" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">84 Jupyter + 9 Colab + Marimo</text>
+  <text x="925" y="195" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">Google ADK 2.16 · Bombadil LTL</text>
+  <rect x="28" y="224" width="172" height="86" rx="9" fill="#0f2936" stroke="#f59e0b" stroke-width="1.6"/>
+  <text x="40" y="260" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700">cianchosaint</text>
+  <text x="40" y="280" fill="#f59e0b" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">(Cyber &amp; Policing)</text>
+  <rect x="210" y="224" width="222" height="86" rx="9" fill="#0b222d" stroke="#14b8a6" stroke-opacity="0.55" stroke-width="1.2"/>
+  <text x="220" y="249" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">Allowlist dlt OSINT + H3 Hex</text>
+  <text x="220" y="270" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">PR-STV/FPTP DuckDB Simulators</text>
+  <text x="220" y="291" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">5x5x5 NIM SQLite WAL + Stroom</text>
+  <rect x="445" y="224" width="222" height="86" rx="9" fill="#0b222d" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.2"/>
+  <text x="455" y="249" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">/elections V8 Isolate Studio</text>
+  <text x="455" y="270" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">/cianchosaint Clearance Views</text>
+  <text x="455" y="291" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">12-Party 4-Channel Comparator</text>
+  <rect x="680" y="224" width="222" height="86" rx="9" fill="#0b222d" stroke="#f59e0b" stroke-opacity="0.55" stroke-width="1.2"/>
+  <text x="690" y="249" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">INTRANET_AIRGAP_MODE=1 Diode</text>
+  <text x="690" y="270" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">Shamir GF(2^521-1) + ML-KEM</text>
+  <text x="690" y="291" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">Apple SEP 27.3.1 CVE Gates</text>
+  <rect x="915" y="224" width="222" height="86" rx="9" fill="#0b222d" stroke="#a78bfa" stroke-opacity="0.55" stroke-width="1.2"/>
+  <text x="925" y="249" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">Gemma 4 (:8888) Zero-Egress</text>
+  <text x="925" y="270" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">CaMeL + CodeMender + Bailo v2</text>
+  <text x="925" y="291" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">intranet_airgap_bootstrap.py</text>
+  <rect x="28" y="320" width="172" height="86" rx="9" fill="#0f2936" stroke="#38bdf8" stroke-width="1.6"/>
+  <text x="40" y="356" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700">ciandlithe</text>
+  <text x="40" y="376" fill="#38bdf8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">(BLIG v1 Legal)</text>
+  <rect x="210" y="320" width="222" height="86" rx="9" fill="#0b222d" stroke="#14b8a6" stroke-opacity="0.55" stroke-width="1.2"/>
+  <text x="220" y="345" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">7-Cohort x 8-Nation BLIP dlt</text>
+  <text x="220" y="366" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">Statutes, BAILII, WRC, PIAB</text>
+  <text x="220" y="387" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">Cognee + Graphiti Case Graphs</text>
+  <rect x="445" y="320" width="222" height="86" rx="9" fill="#0b222d" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.2"/>
+  <text x="455" y="345" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">7 Claimant/Counsel Routes</text>
+  <text x="455" y="366" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">No-Auto-Submit Dossier UI</text>
+  <text x="455" y="387" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">DocuSeal + Stirling-PDF Forms</text>
+  <rect x="680" y="320" width="222" height="86" rx="9" fill="#0b222d" stroke="#f59e0b" stroke-opacity="0.55" stroke-width="1.2"/>
+  <text x="690" y="345" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">stedding/dlithe_vault Air-Gap</text>
+  <text x="690" y="366" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">Apple FileVault + SEP Enclave</text>
+  <text x="690" y="387" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">rclone XSalsa20 archive-crypt</text>
+  <rect x="915" y="320" width="222" height="86" rx="9" fill="#0b222d" stroke="#a78bfa" stroke-opacity="0.55" stroke-width="1.2"/>
+  <text x="925" y="345" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">FACTS Grounding + RAGAS Legal</text>
+  <text x="925" y="366" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">Pydantic v2 osint_ceiling=True</text>
+  <text x="925" y="387" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">Local Gemma 4 26B-A4B Review</text>
+  <rect x="28" y="416" width="172" height="86" rx="9" fill="#0f2936" stroke="#f97316" stroke-width="1.6"/>
+  <text x="40" y="452" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700">bonneagar</text>
+  <text x="40" y="472" fill="#f97316" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">(Zero-Trust IaC)</text>
+  <rect x="210" y="416" width="222" height="86" rx="9" fill="#0b222d" stroke="#14b8a6" stroke-opacity="0.55" stroke-width="1.2"/>
+  <text x="220" y="441" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">infra_catalog.py -&gt; DuckLake</text>
+  <text x="220" y="462" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">Códeolas Drift -&gt; DuckDB</text>
+  <text x="220" y="483" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">3-2-1 Postgres/Garage Streams</text>
+  <rect x="445" y="416" width="222" height="86" rx="9" fill="#0b222d" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.2"/>
+  <text x="455" y="441" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">Pangolin EE 1.29.1 + Otterscan</text>
+  <text x="455" y="462" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">Pocket ID v3 Passkey Portal</text>
+  <text x="455" y="483" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">ADK Web (:8020) &amp; Paseo (:6767)</text>
+  <rect x="680" y="416" width="222" height="86" rx="9" fill="#0b222d" stroke="#f59e0b" stroke-opacity="0.55" stroke-width="1.2"/>
+  <text x="690" y="441" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">4-Layer Auth + Step-CA mTLS</text>
+  <text x="690" y="462" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">Locket v0.4 (5 Vault Providers)</text>
+  <text x="690" y="483" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">Komodo v2.4 + OpenBao 2.4.1</text>
+  <rect x="915" y="416" width="222" height="86" rx="9" fill="#0b222d" stroke="#a78bfa" stroke-opacity="0.55" stroke-width="1.2"/>
+  <text x="925" y="441" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">TypeScript IaC + 4-Tier Pulumi</text>
+  <text x="925" y="462" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">stack-doctor.sh (113+ Stacks)</text>
+  <text x="925" y="483" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">Forgejo v11 + CrowdSec + Trivy</text>
+  <rect x="28" y="512" width="172" height="86" rx="9" fill="#0f2936" stroke="#a78bfa" stroke-width="1.6"/>
+  <text x="40" y="548" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700">meaisinfhoghlaim</text>
+  <text x="40" y="568" fill="#a78bfa" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">(OCR/VLM &amp; ML)</text>
+  <rect x="210" y="512" width="222" height="86" rx="9" fill="#0b222d" stroke="#14b8a6" stroke-opacity="0.55" stroke-width="1.2"/>
+  <text x="220" y="537" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">LazyPDFFactory (16 DocTypes)</text>
+  <text x="220" y="558" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">4-Path VLM/OCR Consensus</text>
+  <text x="220" y="579" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">900 Pydantic v2 + 556 Extractors</text>
+  <rect x="445" y="512" width="222" height="86" rx="9" fill="#0b222d" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.2"/>
+  <text x="455" y="537" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">Transformers.js 4.4 WebGPU</text>
+  <text x="455" y="558" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">7-Stage QR/PDF Certificates</text>
+  <text x="455" y="579" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">iPad Pencil WebDAV/Stroke Root</text>
+  <rect x="680" y="512" width="222" height="86" rx="9" fill="#0b222d" stroke="#f59e0b" stroke-opacity="0.55" stroke-width="1.2"/>
+  <text x="690" y="537" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">M4 Max Metal :8888 + Modal GPU</text>
+  <text x="690" y="558" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">PlanetScale PS-5 Shard Leases</text>
+  <text x="690" y="579" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">20 TB Google Drive archive-raw</text>
+  <rect x="915" y="512" width="222" height="86" rx="9" fill="#0b222d" stroke="#a78bfa" stroke-opacity="0.55" stroke-width="1.2"/>
+  <text x="925" y="537" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">99-Model MODEL_REGISTRY</text>
+  <text x="925" y="558" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">Unsloth 4-bit Vision QLoRA</text>
+  <text x="925" y="579" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">Flower FedAvg + MLflow 3.18</text>
+</svg>

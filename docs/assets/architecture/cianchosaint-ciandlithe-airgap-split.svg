@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 410" width="1120" height="410" role="img" aria-label="Cianchosaint &amp; Ciandlithe Dual-Zone OSINT Ceiling &amp; Air-Gap Architecture">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071921"/>
+      <stop offset="55%" stop-color="#0b2530"/>
+      <stop offset="100%" stop-color="#112f3b"/>
+    </linearGradient>
+    <linearGradient id="goldBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="50%" stop-color="#14b8a6"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4bf"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="410" rx="16" fill="url(#bgGrad)" stroke="#1e4e5f" stroke-width="2"/>
+  <rect x="24" y="18" width="1072" height="4" rx="2" fill="url(#goldBar)"/>
+
+  <text x="32" y="50" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="800">Cianchosaint &amp; Ciandlithe — Fail-Closed OSINT Ceiling &amp; Zone-B Air-Gap Split</text>
+  <text x="32" y="70" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">Zero Cross-Sruth Imports · Allowlist-Bounded Public OSINT · Zero-Egress Local Gemma 4 (:8888) for Agency &amp; Claimant Vaults</text>
+  <rect x="32" y="95" width="515" height="280" rx="10" fill="#0d2b36" stroke="#14b8a6" stroke-width="1.6"/>
+  <rect x="32" y="95" width="515" height="28" rx="10" fill="#14b8a6" fill-opacity="0.18"/>
+  <text x="44" y="114" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Zone-A: Allowlisted Public OSINT (Tier-1 Gemini 4 -&gt; DuckLake)</text>
+  <text x="44" y="140" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Enforced by osint_allowlist.yaml (CI gate: mise run lint:license)</text>
+  <text x="44" y="157" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Cianchosaint Public Surfaces:</text>
+  <text x="44" y="174" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  - Official ONS/OSNI/LGBCE OGL v3.0 May 2027 Electoral Boundaries</text>
+  <text x="44" y="191" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  - 12-Party 4-Channel Verbatim Evidence + Shannon Entropy Balance</text>
+  <text x="44" y="208" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  - NAO, C&amp;AG, ISC, Policing Board, TII &amp; TrafficWatch NI statistics</text>
+  <text x="44" y="225" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Ciandlithe Public Surfaces (BLIG v1 — 7 Cohorts x 8 Jurisdictions):</text>
+  <text x="44" y="242" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  - Irish Statute Book, legislation.gov.uk, Courts.ie, NICTS, BAILII,</text>
+  <text x="44" y="259" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">    WRC, Employment Tribunals, PIAB &amp; Legal Aid eligibility matrices</text>
+  <text x="44" y="276" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Output Flags: osint_ceiling_enforced=True, auto_submitted=False</text>
+  <rect x="573" y="95" width="515" height="280" rx="10" fill="#0d2b36" stroke="#f59e0b" stroke-width="1.6"/>
+  <rect x="573" y="95" width="515" height="28" rx="10" fill="#f59e0b" fill-opacity="0.18"/>
+  <text x="585" y="114" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Zone-B: Air-Gapped Intranet &amp; Case Vaults (100% Local Gemma 4 :8888)</text>
+  <text x="585" y="140" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Hard ZeroEgressViolationError blocks ALL external cloud/OTEL calls</text>
+  <text x="585" y="157" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Cianchosaint Agency Intranet (INTRANET_AIRGAP_MODE=1):</text>
+  <text x="585" y="174" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  - Garda/PSNI H3 Epicentre Cascade &amp; 5-Question Mast/ADP-TCN Wizard</text>
+  <text x="585" y="191" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  - Zero-code 5-column CSV CNI NIS2 Atlas &amp; 5G SMS-Blaster Forensics</text>
+  <text x="585" y="208" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  - Holiday Shamir GF(2^521-1) + X25519+ML-KEM-768 Bastion &amp; Bailo v2</text>
+  <text x="585" y="225" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Ciandlithe Litigant Vault (stedding/dlithe_vault/ on Apple SEP):</text>
+  <text x="585" y="242" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  - Private medical/employment bundles, DocuSeal/Stirling-PDF forms,</text>
+  <text x="585" y="259" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">    chronology extraction &amp; FACTS citation verification for human review</text>
+  <text x="585" y="276" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Encrypted Offload Only: rclone XSalsa20+Poly1305 -&gt; archive-crypt:</text>
+</svg>

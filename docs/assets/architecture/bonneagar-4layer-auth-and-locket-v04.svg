@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 470" width="1120" height="470" role="img" aria-label="Bonneagar 4-Layer Auth &amp; Multi-Provider Locket v0.4.0 Architecture">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071921"/>
+      <stop offset="55%" stop-color="#0b2530"/>
+      <stop offset="100%" stop-color="#112f3b"/>
+    </linearGradient>
+    <linearGradient id="goldBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="50%" stop-color="#14b8a6"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4bf"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="470" rx="16" fill="url(#bgGrad)" stroke="#1e4e5f" stroke-width="2"/>
+  <rect x="24" y="18" width="1072" height="4" rx="2" fill="url(#goldBar)"/>
+
+  <text x="32" y="50" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="800">Bonneagar Zero-Trust Edge, 4-Layer Identity &amp; Multi-Provider Locket v0.4.0</text>
+  <text x="32" y="70" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">Two-Host Convergence (arm1-oci 24/7 ARM64 + bunchloch M4 Max) · Zero Open Workload Ports · 0400 RAM tmpfs Secrets</text>
+  <rect x="32" y="92" width="245" height="165" rx="10" fill="#0d2b36" stroke="#38bdf8" stroke-width="1.6"/>
+  <rect x="32" y="92" width="245" height="28" rx="10" fill="#38bdf8" fill-opacity="0.18"/>
+  <text x="44" y="111" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Layer 1 &amp; 2: Passkey &amp; Web3 Auth</text>
+  <text x="44" y="137" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• BetterAuth ^1.7.30 (Customer/Web3)</text>
+  <text x="44" y="154" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  Passkeys, TOTP, SIWE (viem), HIBP,</text>
+  <text x="44" y="171" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  per-route rateLimit, oneTimeToken</text>
+  <text x="44" y="188" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Pocket ID v3.0.0 (Operator OIDC)</text>
+  <text x="44" y="205" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  100% WebAuthn SEP/FIDO2 passkeys,</text>
+  <text x="44" y="222" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  PKCE S256, allowed_groups, 365d log</text>
+  <rect x="305" y="92" width="255" height="165" rx="10" fill="#0d2b36" stroke="#14b8a6" stroke-width="1.6"/>
+  <rect x="305" y="92" width="255" height="28" rx="10" fill="#14b8a6" fill-opacity="0.18"/>
+  <text x="317" y="111" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Layer 3: Pangolin EE + TinyAuth</text>
+  <text x="317" y="137" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Pangolin EE 1.29.1 (SQLite) + Badger</text>
+  <text x="317" y="154" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  Block/Pass/Bypass rules, AI Gateway</text>
+  <text x="317" y="171" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Gerbil 1.6.1 + Newt 1.23.0 WireGuard</text>
+  <text x="317" y="188" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• TinyAuth v5.2.0 ForwardAuth Bouncer</text>
+  <text x="317" y="205" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  CIDR trustedproxies, oauth.groups,</text>
+  <text x="317" y="222" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  path regexes &amp; Remote-* headers</text>
+  <rect x="588" y="92" width="250" height="165" rx="10" fill="#0d2b36" stroke="#f59e0b" stroke-width="1.6"/>
+  <rect x="588" y="92" width="250" height="28" rx="10" fill="#f59e0b" fill-opacity="0.18"/>
+  <text x="600" y="111" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Layer 4: Locket v0.4.0 (5 Vaults)</text>
+  <text x="600" y="137" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">1. infisical:// (v0.167.32 Primary)</text>
+  <text x="600" y="154" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">2. openbao:// &amp; vault:// (OpenBao 2.4)</text>
+  <text x="600" y="171" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">3. bws:// (Bitwarden Secrets Mgr)</text>
+  <text x="600" y="188" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">4. op:// (1Password Connect REST)</text>
+  <text x="600" y="205" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">5. op:// (1Password Service Accts)</text>
+  <text x="600" y="222" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">→ SHA-256 diffed 0400 RAM tmpfs</text>
+  <rect x="866" y="92" width="222" height="165" rx="10" fill="#0d2b36" stroke="#a78bfa" stroke-width="1.6"/>
+  <rect x="866" y="92" width="222" height="28" rx="10" fill="#a78bfa" fill-opacity="0.18"/>
+  <text x="878" y="111" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">GitOps, PKI &amp; 3-2-1 Backups</text>
+  <text x="878" y="137" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Forgejo v11 Central Git + Mirrors</text>
+  <text x="878" y="154" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Komodo v2.4.0 Ed25519 Pull Sync</text>
+  <text x="878" y="171" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Step-CA 24h X.509 mTLS &amp; SSH CA</text>
+  <text x="878" y="188" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• CrowdSec L7 + Trivy SBOM Server</text>
+  <text x="878" y="205" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• 4-Tier Self-Hosted Pulumi State</text>
+  <text x="878" y="222" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• 03:15 UTC XSalsa20 GDrive 3-2-1</text>
+  <rect x="32" y="285" width="528" height="152" rx="10" fill="#0d2b36" stroke="#2dd4bf" stroke-width="1.6"/>
+  <rect x="32" y="285" width="528" height="28" rx="10" fill="#2dd4bf" fill-opacity="0.18"/>
+  <text x="44" y="304" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">arm1-oci (24/7 Control Plane &amp; ClickHouse-Free Unified Lakehouse)</text>
+  <text x="44" y="330" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Firewall: ufw + DOCKER-USER exposes ONLY 22/80/443 TCP &amp; 21820/51820 UDP</text>
+  <text x="44" y="347" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• All internal services bind 127.0.0.1 and route over newt_default DNS</text>
+  <text x="44" y="364" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Unified Lakehouse: Postgres 16 pgvector (:5432), Garage S3 (:3900),</text>
+  <text x="44" y="381" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  Lakekeeper Iceberg (:8181), LanceDB (:8182), FalkorDB, Memgraph, Cognee</text>
+  <text x="44" y="398" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Agent Ops: Paseo (:6767 agy acp), JupyterLab (:8889), Self-Hosted Convex</text>
+  <rect x="588" y="285" width="500" height="152" rx="10" fill="#0d2b36" stroke="#f97316" stroke-width="1.6"/>
+  <rect x="588" y="285" width="500" height="28" rx="10" fill="#f97316" fill-opacity="0.18"/>
+  <text x="600" y="304" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">bunchloch (MacBook M4 Max — Metal GPU &amp; Air-Gapped Zone-B Vaults)</text>
+  <text x="600" y="330" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Outbound-only Newt 1.23.0 WireGuard tunnel (zero inbound open ports)</text>
+  <text x="600" y="347" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Tier-3 Local Unsloth Gemma 4 (:8888: 26B-A4B MoE &amp; E4B Vision)</text>
+  <text x="600" y="364" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• LiteLLM (:4000), Docling-Serve (:5001), Crawl4AI 0.9.6 (:11235)</text>
+  <text x="600" y="381" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Zone-B stedding/ vaults (dlithe_vault, chosaint_vault, identity) locked</text>
+  <text x="600" y="398" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  to local Apple Silicon SEP + FileVault (zero cloud egress enforced)</text>
+  <line x1="277" y1="175" x2="301" y2="175" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrowTeal)"/>
+  <line x1="560" y1="175" x2="584" y2="175" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrowGold)"/>
+  <line x1="838" y1="175" x2="862" y2="175" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrowGold)"/>
+  <line x1="560" y1="360" x2="584" y2="360" stroke="#2dd4bf" stroke-width="2.2" marker-start="url(#arrowTeal)" marker-end="url(#arrowTeal)"/>
+</svg>

@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 430" width="1120" height="430" role="img" aria-label="Meaisinfhoghlaim 4-Path VLM/OCR Ensemble, Pydantic v2 Extraction &amp; Federated QLoRA">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071921"/>
+      <stop offset="55%" stop-color="#0b2530"/>
+      <stop offset="100%" stop-color="#112f3b"/>
+    </linearGradient>
+    <linearGradient id="goldBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="50%" stop-color="#14b8a6"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4bf"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="430" rx="16" fill="url(#bgGrad)" stroke="#1e4e5f" stroke-width="2"/>
+  <rect x="24" y="18" width="1072" height="4" rx="2" fill="url(#goldBar)"/>
+
+  <text x="32" y="50" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="800">Meaisinfhoghlaim — 4-Path VLM/OCR Ensemble, Typed Schemas &amp; Unsloth QLoRA</text>
+  <text x="32" y="70" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">99-Entry MODEL_REGISTRY · 16 Domain DocumentSource Types · 900 Pydantic v2 Models · 556 @structured_extractor Callables</text>
+  <rect x="32" y="95" width="200" height="295" rx="10" fill="#0d2b36" stroke="#38bdf8" stroke-width="1.6"/>
+  <rect x="32" y="95" width="200" height="28" rx="10" fill="#38bdf8" fill-opacity="0.18"/>
+  <text x="44" y="114" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">1. DocumentSource Intake</text>
+  <text x="44" y="140" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">LazyPDFFactory routes:</text>
+  <text x="44" y="157" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• NCCA / SEC / CCEA</text>
+  <text x="44" y="174" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• STATUTE / JUDGMENT</text>
+  <text x="44" y="191" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• POLICE_OSINT / CYBER</text>
+  <text x="44" y="208" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Seanchló Manuscripts</text>
+  <text x="44" y="225" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• iPad Apple Pencil PDF</text>
+  <text x="44" y="242" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• PyMuPDF BBox + SHA256</text>
+  <rect x="258" y="95" width="250" height="295" rx="10" fill="#0d2b36" stroke="#14b8a6" stroke-width="1.6"/>
+  <rect x="258" y="95" width="250" height="28" rx="10" fill="#14b8a6" fill-opacity="0.18"/>
+  <text x="270" y="114" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">2. 4-Path OCR/VLM Ensemble</text>
+  <text x="270" y="140" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">Path A: Docling-Serve (:5001)</text>
+  <text x="270" y="157" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  Table/grid layout markdown</text>
+  <text x="270" y="174" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">Path B: PaddleOCR / Dots-OCR</text>
+  <text x="270" y="191" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  + Unstract (:8000) bbox lines</text>
+  <text x="270" y="208" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">Path C: Tier-1 Gemini 4 Neon</text>
+  <text x="270" y="225" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  (Zone-A public documents)</text>
+  <text x="270" y="242" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">Path D: Tier-3 Gemma 4 :8888</text>
+  <text x="270" y="259" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  (26B-A4B &amp; E4B zero-egress)</text>
+  <text x="270" y="276" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  + olmOCR-2 / Gaelic fada CER</text>
+  <rect x="534" y="95" width="265" height="295" rx="10" fill="#0d2b36" stroke="#f59e0b" stroke-width="1.6"/>
+  <rect x="534" y="95" width="265" height="28" rx="10" fill="#f59e0b" fill-opacity="0.18"/>
+  <text x="546" y="114" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">3. Pydantic v2 + Consensus</text>
+  <text x="546" y="140" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• schemas_src/ (900 models)</text>
+  <text x="546" y="157" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• google-genai json_schema</text>
+  <text x="546" y="174" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• HF transformers llguidance</text>
+  <text x="546" y="191" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Transformers.js 4.4 WebGPU</text>
+  <text x="546" y="208" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• IrishEnglishAligner (4 modes:</text>
+  <text x="546" y="225" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  VecAlign, HunAlign, Gaois,</text>
+  <text x="546" y="242" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  ColPali visual patches)</text>
+  <text x="546" y="259" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• RAGAS biep_consensus gate</text>
+  <text x="546" y="276" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">→ Zod v4 + Convex codegen</text>
+  <rect x="825" y="95" width="263" height="295" rx="10" fill="#0d2b36" stroke="#a78bfa" stroke-width="1.6"/>
+  <rect x="825" y="95" width="263" height="28" rx="10" fill="#a78bfa" fill-opacity="0.18"/>
+  <text x="837" y="114" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">4. Indexing &amp; Training Loop</text>
+  <text x="837" y="140" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• CocoIndex 1.4 EmbeddingGemma-2</text>
+  <text x="837" y="157" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  (768-d bfloat16 -&gt; LanceDB)</text>
+  <text x="837" y="174" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• DuckLake 1.5.5 ACID Parquet</text>
+  <text x="837" y="191" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Unsloth 4-bit Vision QLoRA</text>
+  <text x="837" y="208" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  (Colab L4/A100 + Modal H100</text>
+  <text x="837" y="225" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">  for Zone-A; M4 Max for Zone-B)</text>
+  <text x="837" y="242" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• Flower FedAvg LoRA deltas</text>
+  <text x="837" y="259" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">• MLflow 3.18 + Langfuse v4</text>
+  <line x1="232" y1="240" x2="254" y2="240" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrowTeal)"/>
+  <line x1="508" y1="240" x2="530" y2="240" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrowGold)"/>
+  <line x1="799" y1="240" x2="821" y2="240" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrowGold)"/>
+</svg>
