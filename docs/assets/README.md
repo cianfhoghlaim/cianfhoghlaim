@@ -43,7 +43,20 @@ Referenced by [`../REPOSITORY-HISTORY-RETROSPECTIVE.md`](../REPOSITORY-HISTORY-R
 - [`history/05-ui-era5-stage-f-sprawl-sep2026.svg`](history/05-ui-era5-stage-f-sprawl-sep2026.svg) — Era 5 Peak 14-app sprawl & Stage-F `AgenticCanvas` / `/actions` (`57d5e1bf4`, `2026-09-24`)
 - [`history/06-ui-era7-cianfhoghlaim-nua-dec2026.svg`](history/06-ui-era7-cianfhoghlaim-nua-dec2026.svg) — Era 7 Converged `web/apps/cianfhoghlaim-nua` (`HEAD`, Atlantic-to-Gold Parchment & Sea-Ink Obsidian)
 
-## 5. PDF Papers & Upstream Monitors
+## 5. Formal SE, Database & CAOS Schematics (`schematics/`)
+
+Generated deterministically via `uv run python scripts/docs/generate_se_schematics_svgs.py` and referenced by [`../ACADEMIC-FOUNDATIONS-AND-SCHEMATICS.md`](../ACADEMIC-FOUNDATIONS-AND-SCHEMATICS.md):
+
+- [`schematics/01-se-sdlc-and-project-organisation-models.svg`](schematics/01-se-sdlc-and-project-organisation-models.svg) — `CT537` 4-Phase SDLC, 7 Process Methodologies, PMBOK 5×10, PRINCE2, CMMI 1–5 & McCall Quality Factors
+- [`schematics/02-uml-class-diagram-core-domain.svg`](schematics/02-uml-class-diagram-core-domain.svg) — `CT537` Formal UML 2.5 Class Diagram (`StructuredModel` & domain hierarchy)
+- [`schematics/03-chen-crowsfoot-eerd-lakehouse.svg`](schematics/03-chen-crowsfoot-eerd-lakehouse.svg) — `CT511` Chen / Crow's-Foot EERD (`MOM&POP` disjoint `d` / overlapping `o` lattice pattern)
+- [`schematics/04-uml-use-case-diagram-actors-boundaries.svg`](schematics/04-uml-use-case-diagram-actors-boundaries.svg) — `CT537` UML Use Case Diagram + Page-7 Textual Specification Template
+- [`schematics/05-uml-activity-swimlane-pipeline.svg`](schematics/05-uml-activity-swimlane-pipeline.svg) — `CT537` 5-Swimlane UML Activity Diagram with Guards & Fork/Join Bars
+- [`schematics/06-uml-sequence-interaction-agui-auth.svg`](schematics/06-uml-sequence-interaction-agui-auth.svg) — `CT537` UML Sequence / Interaction Diagram (`4-Layer Auth → ADK 2.16 → AG-UI SSE`)
+- [`schematics/07-uml-state-machine-airgap-and-tuatha.svg`](schematics/07-uml-state-machine-airgap-and-tuatha.svg) — `CT537` Orthogonal UML Behavioral State Machine (Dual-Zone Security × 5-Rung Evidence)
+- [`schematics/08-dfd-component-deployment-caos-hierarchy.svg`](schematics/08-dfd-component-deployment-caos-hierarchy.svg) — `CT537` + `CT861` DFD L0/L1, Component Isolation, 3-Node RISC Deployment & 6-Tier CAOS Memory Hierarchy
+
+## 6. PDF Papers & Upstream Monitors
 
 - [`AI-Assisted-UI-UX-and-IaC-Integration.pdf`](AI-Assisted-UI-UX-and-IaC-Integration.pdf) — referenced by [`../DESIGN-AND-THESES.md`](../DESIGN-AND-THESES.md)
 - [`monitors/cocoindex_docs.yml`](monitors/cocoindex_docs.yml), [`monitors/dlthub_blog.yml`](monitors/dlthub_blog.yml), [`monitors/lancedb_blog.yml`](monitors/lancedb_blog.yml), [`monitors/motherduck_blog.yml`](monitors/motherduck_blog.yml)

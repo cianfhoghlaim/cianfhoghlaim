@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 720" width="1240" height="720" role="img" aria-label="8. Data Flow Diagram (DFD L0/L1), UML Component Isolation, Deployment &amp; CT861 CAOS Memory Hierarchy">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071921"/>
+      <stop offset="55%" stop-color="#0b2530"/>
+      <stop offset="100%" stop-color="#112f3b"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="50%" stop-color="#14b8a6"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <marker id="arrT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4bf"/>
+    </marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="triOpen" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M 1 1 L 11 6 L 1 11 z" fill="#071921" stroke="#2dd4bf" stroke-width="1.6"/>
+    </marker>
+    <marker id="diamFill" viewBox="0 0 14 10" refX="12" refY="5" markerWidth="10" markerHeight="8" orient="auto">
+      <path d="M 1 5 L 7 1 L 13 5 L 7 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="diamOpen" viewBox="0 0 14 10" refX="12" refY="5" markerWidth="10" markerHeight="8" orient="auto">
+      <path d="M 1 5 L 7 1 L 13 5 L 7 9 z" fill="#071921" stroke="#38bdf8" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <rect width="1240" height="720" rx="16" fill="url(#bg)" stroke="#1e4e5f" stroke-width="2"/>
+  <rect x="24" y="16" width="1192" height="4" rx="2" fill="url(#bar)"/>
+  <text x="32" y="46" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="800">8. Data Flow Diagram (DFD L0/L1), UML Component Isolation, Deployment &amp; CT861 CAOS Memory Hierarchy</text>
+  <text x="32" y="66" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">Combines CT537 Component/Deployment/DFD schematics with Cian&#x27;s CT861 handwritten Athbhreithniú CAOS (RISC energy + 6-tier memory hierarchy)</text>
+  <rect x="988" y="28" width="224" height="24" rx="6" fill="#162e39" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="1100" y="44" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="700">CT537 + CT861 · DFD / DEPLOY / CAOS</text>
+
+  <rect x="28" y="92" width="586" height="282" rx="9" fill="#0d2b36" stroke="#14b8a6" stroke-width="1.5"/>
+  <rect x="28" y="92" width="586" height="26" rx="9" fill="#14b8a6" fill-opacity="0.20"/>
+  <text x="38" y="110" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">A. Data Flow Diagram (DFD Level 1 — External Entities, Processes, Data Flows &amp; Stores)</text>
+  <text x="38" y="135" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">[E1: 8 Ministries / Statutes] --(PDFs / HTML)--&gt; (P1: Crawl4AI + 4-Path VLM OCR)</text>
+  <text x="38" y="151" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">[E2: Local Vaults / MobileSync] --(Zone-B AirGap)--&gt; (P1: Docling + Gemma 4 :8888)</text>
+  <text x="38" y="167" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">(P1) --(Typed Pydantic v2 JSON)--&gt; (P2: dlt Merge + Dagster RAGAS Gate)</text>
+  <text x="38" y="183" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">(P2) --(Parquet / Arrow)--&gt; [D1: DuckLake + Garage S3 + Lakekeeper Iceberg]</text>
+  <text x="38" y="199" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">(P2) --(768-d Embeddings)--&gt; [D2: LanceDB RRF + Cognee + Graphiti FalkorDB]</text>
+  <text x="38" y="215" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">[D1 + D2] --(Federated lance_scan SQL)--&gt; (P3: ADK 2.16 Agents &amp; Edge Builder)</text>
+  <text x="38" y="231" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">(P3) --(AG-UI SSE / &lt;75 KiB JSON)--&gt; [E3: Learners, Teachers, Litigants, Analysts]</text>
+  <text x="38" y="247" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11"></text>
+  <text x="38" y="263" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">DFD Conservation Law: Zero unvalidated flows bypass P2; Zero Zone-B flows reach E3-public.</text>
+  <rect x="634" y="92" width="578" height="282" rx="9" fill="#0d2b36" stroke="#38bdf8" stroke-width="1.5"/>
+  <rect x="634" y="92" width="578" height="26" rx="9" fill="#38bdf8" fill-opacity="0.20"/>
+  <text x="644" y="110" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">B. UML Component Diagram («component» Lollipop/Socket Isolation Law)</text>
+  <text x="644" y="135" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">«component» packages/* + schemas_src/ (900 Pydantic v2 + Zod v4)</text>
+  <text x="644" y="151" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   └── provides lollipop ○── IModelRegistry, IDltCommon, IStructuredOutput</text>
+  <text x="644" y="167" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11"></text>
+  <text x="644" y="183" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Bounded Vertical Components (consume ○ via socket ⊂ — NEVER import each other):</text>
+  <text x="644" y="199" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   • «component» cianfhoghlaim-biep   ⊂── schemas_src, dlt_common</text>
+  <text x="644" y="215" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   • «component» sruth/cianchosaint   ⊂── schemas_src, civic_resolver</text>
+  <text x="644" y="231" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   • «component» sruth/ciandlithe     ⊂── schemas_src, dlt_common</text>
+  <text x="644" y="247" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   • «component» sruth/ciancheiltis   ⊂── schemas_src, model_registry</text>
+  <text x="644" y="263" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   • «component» sruth/tuatha         ⊂── schemas_src, web3_credentials</text>
+  <text x="644" y="279" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   • «component» sruth/crypteolas     ⊂── web3_credentials (Shamir/PQC)</text>
+  <text x="644" y="295" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Static CI Enforcement: zero cross-sruth import graph violations.</text>
+  <rect x="28" y="396" width="586" height="290" rx="9" fill="#0d2b36" stroke="#f59e0b" stroke-width="1.5"/>
+  <rect x="28" y="396" width="586" height="26" rx="9" fill="#f59e0b" fill-opacity="0.20"/>
+  <text x="38" y="414" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">C. UML Deployment Diagram (3 RISC/ARM64 Nodes — CT861 RISC Energy Rationale)</text>
+  <text x="38" y="439" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">«device · Apple Silicon RISC» bunchloch (MacBook Pro M4 Max · 128 GB @ 546 GB/s)</text>
+  <text x="38" y="455" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   ├── Apple SEP L4 Microkernel (Passkeys + FileVault) &amp; ./stedding/ Zone-B</text>
+  <text x="38" y="471" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   └── Unsloth Gemma 4 (:8888 Metal) · Docling (:5001) · Crawl4AI (:11235)</text>
+  <text x="38" y="487" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">          ║ Outbound-Only Newt 1.23 WireGuard (Zero Open Laptop Ports)</text>
+  <text x="38" y="503" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">«executionEnv · Linux ARM64» arm1-oci (Oracle Cloud 24/7 · ufw + DOCKER-USER)</text>
+  <text x="38" y="519" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   ├── Pangolin EE 1.29 + Pocket ID v3 + TinyAuth v5.2 + Step-CA mTLS</text>
+  <text x="38" y="535" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   ├── Multi-Provider Locket v0.4.0 (0400 RAM tmpfs) + Infisical -&gt; OpenBao</text>
+  <text x="38" y="551" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   └── Forgejo v11 · Komodo v2.4 (116 stacks) · Shared Lakehouse · Convex :3210</text>
+  <text x="38" y="567" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">          ║ Pull-Based Edge Deploy (Zone-A Public Snapshots Only)</text>
+  <text x="38" y="583" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">«edge · V8 Isolates» Cloudflare Workers (demo.cianfhoghlaim.ie · $0/mo)</text>
+  <rect x="634" y="396" width="578" height="290" rx="9" fill="#0d2b36" stroke="#a78bfa" stroke-width="1.5"/>
+  <rect x="634" y="396" width="578" height="26" rx="9" fill="#a78bfa" fill-opacity="0.20"/>
+  <text x="644" y="414" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">D. CT861 Athbhreithniú CAOS — 6-Tier Memory Hierarchy Mapped to Platform Storage</text>
+  <text x="644" y="439" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Tier 1 · Registers / SEP L4  | Sub-ns  | Hardware passkeys, FileVault SKP, EMTE</text>
+  <text x="644" y="455" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Tier 2 · L1/L2/L3 &amp; RAM tmpfs| ns      | Locket v0.4.0 0400 /run/secrets (volatile)</text>
+  <text x="644" y="471" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Tier 3 · Unified DRAM (128GB)| 546GB/s | DuckDB 1.5.5 Arrow zero-copy &amp; Gemma 4 KV</text>
+  <text x="644" y="487" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Tier 4 · Local NVMe SSD      | us      | LanceDB 768-d FTS/ANN &amp; SQLite FTS5 hook</text>
+  <text x="644" y="503" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Tier 5 · Object Store (S3)   | ms      | Garage S3 v2.3 (7 buckets) + Lakekeeper</text>
+  <text x="644" y="519" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Tier 6 · Cold Archive / Tape | s-min   | Nightly rclone XSalsa20+Poly1305 -&gt; 20TB</text>
+  <text x="644" y="535" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11"></text>
+  <text x="644" y="551" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Direct Lineage from Cian&#x27;s CT861 Handwritten Notes (athbhreithni_caos.pdf):</text>
+  <text x="644" y="567" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • &#x27;Energy-sensitive devices use RISC&#x27; -&gt; Apple M4 Max + ARM64 arm1-oci</text>
+  <text x="644" y="583" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • &#x27;Locality of reference + write-back cache&#x27; -&gt; CocoIndex memo + local scrapes</text>
+  <text x="644" y="599" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • &#x27;Interrupt-driven DMA vs polling&#x27; -&gt; Dagster sensors + reactive Convex WS</text>
+</svg>

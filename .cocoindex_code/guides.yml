@@ -57,11 +57,11 @@
   tags: [architecture, infrastructure, pangolin, komodo, deployment, locket, infisical]
   domain: "01-platform-architecture"
 
-- title: "Data platform: lakehouse, Dagster, DLT, BAML, CocoIndex"
+- title: "Data platform: lakehouse, Dagster, DLT, Pydantic v2 + HF Transformers, CocoIndex"
   description: |
     The data-platform stack: DuckDB, DuckLake, Iceberg, Lakekeeper,
     S3 (Garage + Cloudflare R2), MotherDuck, LanceDB, Dagster
-    orchestration, DLT pipelines, BAML extraction, CocoIndex v1
+    orchestration, DLT pipelines, Pydantic v2 + HF Transformers extraction, CocoIndex v1
     embeddings. Post-v7, the 3 legacy docs/02-data-platform/*.md
     files were absorbed into dlt_sources/DATA_PLATFORM_ROUTER.md +
     the 5 per-area AGENTS.md files (added by the
@@ -69,14 +69,14 @@
   files:
     - dlt_sources/DATA_PLATFORM_ROUTER.md
     - dlt_sources/AGENTS.md
-    - baml_src/AGENTS.md
-    - cocoindex/AGENTS.md
+    - schemas_src/README.md
+    - cocoindex_flows/AGENTS.md
     - orchestration/AGENTS.md
     - meaisinfhoghlaim/README.md
     - motherduck/README.md
     - openspec/specs/british-isles-education-pipeline/spec.md
     - openspec/specs/dagster-5-layer-component-architecture/spec.md
-  tags: [data, dagster, dlt, lakehouse, iceberg, sqlmesh, lance, baml, cocoindex, motherduck]
+  tags: [data, dagster, dlt, lakehouse, iceberg, sqlmesh, lance, structured-output, cocoindex, motherduck]
   domain: "01-data-platform"
 
 - title: "AI/ML: models, training, OCR/VLM, RAG, Celtic AI"
@@ -103,11 +103,11 @@
   tags: [ai, ml, training, ocr, vlm, vision, rag, celtic, irish, welsh, embeddings, fine-tuning]
   domain: "02-ai-ml"
 
-- title: "Agent frameworks: ADK, Agno, Pydantic AI, LangGraph"
+- title: "Agent frameworks: ADK, Agno, Google ADK + google-genai, LangGraph"
   description: |
     Agent framework patterns and implementations: Google ADK
     (root agent + specialist routing), Agno (team-based research),
-    Pydantic AI (type-safe agents), LangGraph, and the AG-UI
+    Google ADK + google-genai (type-safe agents), LangGraph, and the AG-UI
     protocol. Post-v7, the 4 legacy docs/03-agents/*.md files were
     absorbed into agent-fleet-orchestration + the google-adk +
     pydantic skills.
@@ -115,7 +115,7 @@
     - .agents/skills/agent-fleet-orchestration/SKILL.md
     - .agents/skills/google-adk/SKILL.md
     - .agents/skills/agno/SKILL.md
-    - .agents/skills/pydantic/building-pydantic-ai-agents/SKILL.md
+    - .agents/skills/pydantic/pydantic-structured-extraction/SKILL.md
     - .agents/skills/ag-ui/SKILL.md
     - .agents/skills/agents-sync/SKILL.md
     - agents/AGENTS.md
@@ -147,7 +147,7 @@
 - title: "Educational platform: oideachais, Leaving Cert, Irish curriculum"
   description: |
     The educational platform: oideachais monorepo, Dagster pipelines
-    for NCCA/SEC exam data, BAML extraction of curriculum documents,
+    for NCCA/SEC exam data, Pydantic v2 + HF Transformers extraction of curriculum documents,
     the British Isles Education Pipeline (BIEP v3), and the assessment
     generation flow. Post-v7, the legacy docs/06-product/*.md +
     docs/02-architecture/*.md files were absorbed into
@@ -157,10 +157,7 @@
     - openspec/specs/british-isles-education-pipeline-v3/spec.md
     - agents/meaisinfhoghlaim/AGENTS.md
     - agents/meaisinfhoghlaim/educational/
-    - dlt_sources/british_isles/ireland/education/ireland_jurisdiction_pipeline.py
-    - dlt_sources/british_isles/england/education/england_jurisdiction_pipeline.py
-    - baml_src/british_isles/ireland/education/lc_extraction/
-    - cocoindex_flows/biep_parity/ireland_lc_mathematics_embedding.py
+    - schemas_src/extractors/
   tags: [oideachais, education, irish, curriculum, leaving-cert, ncca, sec, biep]
   domain: "04-product"
 
@@ -174,32 +171,24 @@
     agents/tuatha/AGENTS.md.
   files:
     - agents/tuatha/AGENTS.md
-    - .agents/skills/babylonjs/SKILL.md
-    - tuatha/dlt/
-    - web/apps/tuatha-ui/
-    - web/apps/tuatha-demo/
-    - openspec/specs/cianfhoghlaim-educational-mmo/spec.md
   tags: [tuatha, mmo, celtic, game, babylonjs, crypteolas, anam]
   domain: "04-product"
 
-- title: "BAML: type-safe LLM extraction"
+- title: "Structured Output: Pure Pydantic v2, google-genai & Transformers.js 4.4"
   description: |
-    BAML (Basically A Made-up Language) for type-safe LLM extraction.
-    Schema design, prompt engineering, multi-model orchestration,
-    automatic retries, and validation patterns. The 320 .baml files +
-    558 functions + 33 LLM clients live at baml_src/. Post-v7, the
-    legacy docs/03-agents/baml-extraction.md was absorbed into
-    baml_src/AGENTS.md.
+    Pure Pydantic v2 + google-genai native response_json_schema + Hugging Face
+    Transformers (Python llguidance & browser Transformers.js 4.4) for type-safe
+    LLM structured extraction. Schema design, prompt templates, 3-tier fallback
+    orchestration, automatic retries, and validation patterns. Canonical models
+    and @structured_extractor callables live at schemas_src/.
   files:
-    - baml_src/AGENTS.md
-    - baml_src/clients.baml
-    - baml_src/clients_biep_v3.py
-    - .agents/skills/baml/SKILL.md
-    - .agents/skills/baml-schema-sync/SKILL.md
-    - openspec/specs/cianfhoghlaim-baml-schemas/spec.md
+    - schemas_src/README.md
+    - packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py
+    - .agents/skills/structured-output/SKILL.md
+    - .agents/skills/structured-schema-sync/SKILL.md
     - openspec/specs/centralized-schema-registry/spec.md
-  tags: [baml, llm, extraction, schema, type-safe, prompt]
-  domain: "08-baml"
+  tags: [structured-output, pydantic, llm, extraction, schema, type-safe, prompt]
+  domain: "08-structured-output"
 
 - title: "Celtic language AI: Irish, Welsh, Scottish, Manx, Cornish, Breton"
   description: |
@@ -217,7 +206,6 @@
     - meaisinfhoghlaim/alignment/irish_g2p.py
     - meaisinfhoghlaim/alignment/bilingual_concept_registry.py
     - meaisinfhoghlaim/datasets/irish_htr_dataset.py
-    - dlt_sources/language/
     - .agents/skills/centralized-registry/SKILL.md
   tags: [celtic, irish, welsh, scottish, manx, cornish, breton, translation, asr, alignment]
   domain: "03-celtic"
@@ -234,15 +222,15 @@
   tags: [audit, consolidation, retrospective, readiness, drift]
   domain: "05-audit"
 
-- title: "Patterns: BAML, data pipeline, embeddings, observability, storage, web"
+- title: "Patterns: Pydantic v2 + HF Transformers, data pipeline, embeddings, observability, storage, web"
   description: |
-    Domain-specific patterns: BAML extraction, data pipeline
+    Domain-specific patterns: Pydantic v2 + HF Transformers extraction, data pipeline
     composition, embedding strategies, observability (Langfuse,
     Pydantic Logfire, MLflow), storage backends, and web frontend
     patterns. Post-v7, the legacy docs/01-patterns/*.md files were
     absorbed into the per-area .agents/skills/<skill>/SKILL.md files.
   files:
-    - .agents/skills/baml/SKILL.md
+    - .agents/skills/structured-output/SKILL.md
     - .agents/skills/dlt/SKILL.md
     - .agents/skills/cocoindex/SKILL.md
     - .agents/skills/lancedb/SKILL.md
@@ -251,13 +239,13 @@
     - .agents/skills/pydantic/logfire-instrumentation/SKILL.md
     - .agents/skills/agent-observability/SKILL.md
     - .agents/skills/dignified-python/SKILL.md
-  tags: [patterns, baml, pipeline, embeddings, observability, storage, web]
+  tags: [patterns, structured-output, pipeline, embeddings, observability, storage, web]
   domain: "05-patterns"
 
-- title: "Pipelines: Dagster, DLT, CocoIndex, BAML, marimo"
+- title: "Pipelines: Dagster, DLT, CocoIndex, Pydantic v2 + HF Transformers, marimo"
   description: |
     Concrete pipeline code: Dagster asset definitions (the 5-layer
-    KCG component architecture), DLT sources, BAML extraction,
+    KCG component architecture), DLT sources, Pydantic v2 + HF Transformers extraction,
     CocoIndex v1 Apps, and marimo notebooks. Post-v7, the legacy
     docs/03-pipelines/*.py files were absorbed into
     orchestration/AGENTS.md + dlt_sources/DATA_PLATFORM_ROUTER.md.
@@ -291,22 +279,20 @@
   tags: [standards, conventions, constraints, observability, dignified-python]
   domain: "06-standards"
 
-- title: "Examples: openspec changes, BIEP v3, BAML extraction, agents"
+- title: "Examples: openspec changes, BIEP v3, Pydantic v2 + HF Transformers extraction, agents"
   description: |
     Worked examples for common workflows: openspec changes (the
     canonical recipe), the BIEP v3 Ireland pipeline (the reference
-    implementation), the BAML extraction pattern, the agent fleet
+    implementation), the Pydantic v2 + HF Transformers extraction pattern, the agent fleet
     registry. Post-v7, the legacy docs/08-examples/*.md files were
     absorbed into openspec/changes/ + .agents/skills/.
   files:
     - openspec/AGENTS.md
     - openspec/project.md
-    - openspec/changes/2026-08-13-skill-consolidation-and-extension-v1/
-    - openspec/changes/2026-08-13-guides-yml-repair-and-docs-integrations-index-v1/
     - openspec/changes/archive/2026-08-15-centralized-model-schema-registry-and-deployment-control-panel-v1/
     - .agents/skills/agent-fleet-orchestration/SKILL.md
     - .agents/skills/dlt/SKILL.md
-  tags: [examples, openspec, biep, baml, agents]
+  tags: [examples, openspec, biep, structured-output, agents]
   domain: "07-examples"
 
 - title: "Skills: the 61 .agents/skills/<skill>/SKILL.md files"
@@ -320,7 +306,7 @@
   files:
     - .agents/skills/centralized-registry/SKILL.md
     - .agents/skills/dlt/SKILL.md
-    - .agents/skills/baml/SKILL.md
+    - .agents/skills/structured-output/SKILL.md
     - .agents/skills/cocoindex/SKILL.md
     - .agents/skills/dagster/SKILL.md
     - .agents/skills/cognee/SKILL.md
@@ -328,7 +314,7 @@
     - .agents/skills/lancedb/SKILL.md
     - .agents/skills/duckdb/SKILL.md
     - .agents/skills/INDEXING_AND_COGNITION.md
-  tags: [skills, agno, baml, cocoindex, dagster, dlt, duckdb, graphiti, lancedb, registry]
+  tags: [skills, agno, structured-output, cocoindex, dagster, dlt, duckdb, graphiti, lancedb, registry]
   domain: "05-skills"
 
 - title: "Hackathons: Build Small 2026 + others"
@@ -340,7 +326,6 @@
     doc/hackathons/*.md files were absorbed into docs/research/.
   files:
     - docs/research/
-    - docs/legacy/cianfhoghlaim-pkg-readme.md
     - .agents/skills/huggingface/huggingface-spaces/SKILL.md
   tags: [hackathon, build-small-2026, huggingface, gradio]
   domain: "09-hackathons"
@@ -413,33 +398,26 @@
     - orchestration/components/layer3_model_lifecycle.py
     - orchestration/components/layer4_asset_generation.py
     - orchestration/components/layer5_agent_ops.py
-    - orchestration/defs/sync_assets.py
     - scripts/sync_dagster_assets_to_cognee.py
     - notebooks/sync_health.py
     - .agents/skills/dagster-asset-sync/SKILL.md
   tags: [dagster, asset, sync, defs, 5-layer, cianfhoghlaim-component, layer6]
   domain: "06-pipelines"
 
-- title: "baml-function-search"
+- title: "structured-extractor-search"
   description: |
-    How to find any BAML extraction function by name, output type, or client
-    model. Use when the user asks 'what BAML functions extract X', 'which
-    function uses the minimax-m3 client', or 'how do I call the
-    ExtractCurriculumSyllabus function'. 320 .baml files + 558 functions + 33
-    LLM clients. Per the 2026-08-15-baml-sync-loop-v1 change (Layer 7).
+    How to find any Pydantic v2 + HF Transformers extraction function by name, output type, or client
+    model. Use when the user asks 'what structured extractors extract X', 'which
+    extractor uses the Primary client', or 'how do I call the
+    ExtractCurriculumSyllabus extractor'. Registered in schemas_src/extractors/
+    with Pydantic v2 models in schemas_src/types.py (Layer 7).
   files:
-    - baml_src/AGENTS.md
-    - baml_src/british_isles/ireland/education/lc_extraction/curriculum_syllabus.baml
-    - baml_src/british_isles/ireland/education/lc_extraction/exam_paper_layout.baml
-    - baml_src/british_isles/ireland/education/lc_extraction/marking_scheme.baml
-    - baml_src/british_isles/ireland/education/lc_extraction/cross_linguistic.baml
-    - baml_src/british_isles/ireland/education/lc_extraction/syllabus_diagram.baml
-    - baml_src/clients.baml
-    - baml_src/clients_biep_v3.py
-    - .agents/skills/baml/SKILL.md
-    - .agents/skills/baml-schema-sync/SKILL.md
-  tags: [baml, extraction, functions, clients, schema]
-  domain: "08-baml"
+    - schemas_src/README.md
+    - packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py
+    - .agents/skills/structured-output/SKILL.md
+    - .agents/skills/structured-schema-sync/SKILL.md
+  tags: [structured-output, extraction, functions, clients, schema]
+  domain: "08-structured-output"
 
 - title: "stack-catalog-search"
   description: |
@@ -454,14 +432,12 @@
     - bonneagar/stacks/litellm/compose.yaml
     - bonneagar/stacks/litellm/sidecar.yaml
     - bonneagar/stacks/litellm/secrets.env
-    - bonneagar/stacks/litellm/pangolin.yaml
     - bonneagar/stacks/litellm/blueprint.yaml
     - bonneagar/stacks/langfuse/compose.yaml
     - bonneagar/stacks/langfuse/sidecar.yaml
     - bonneagar/stacks/lakehouse/compose.yaml
     - bonneagar/stacks/komodo/compose.yaml
     - bonneagar/stacks/pangolin/compose.yaml
-    - bonneagar/stacks/openclaw/compose.yaml
     - scripts/stack-doctor.sh
     - .agents/skills/stacks-sync/SKILL.md
   tags: [stacks, iac, gold-standard, pangolin, locket, sidecar, layer8, bonneagar]
@@ -478,11 +454,6 @@
   files:
     - dlt_sources/DATA_PLATFORM_ROUTER.md
     - dlt_sources/AGENTS.md
-    - dlt_sources/british_isles/ireland/education/
-    - dlt_sources/commonwealth/australia/
-    - dlt_sources/commonwealth/new_zealand/education/nzqa.py
-    - dlt_sources/commonwealth/nigeria/
-    - dlt_sources/european_nations/france/education/
     - dlt_sources/common/__init__.py
     - .agents/skills/dlt/SKILL.md
     - .agents/skills/dlt-sync/SKILL.md
@@ -574,7 +545,7 @@
   description: |
     The 43M-paper Firecrawl Research Index (PubMed + bioRxiv + medRxiv + arXiv).
     Use when the agent needs to find papers, read passages, or follow citations
-    for BAML schema design rationale, OCR model choice, curriculum comparison,
+    for Pydantic v2 + HF Transformers schema design rationale, OCR model choice, curriculum comparison,
     or RAGAS rubric citations. Per the 2026-08-14-firecrawl-mcp-ccc-dual-search-v1
     change + the upstream-package-monitoring spec.
   files:
@@ -603,7 +574,7 @@
     The agent reference corpus built by the
     2026-08-14-firecrawl-corpus-and-examinations-ie-v1 change (Phase 4a).
     The corpus has 2 layers: the 17-package software stack docs (CocoIndex,
-    Dagster, DLT, BAML, MotherDuck, DuckDB, LanceDB, Pydantic AI, FastAPI,
+    Dagster, DLT, Pydantic v2 + HF Transformers, MotherDuck, DuckDB, LanceDB, Google ADK + google-genai, FastAPI,
     Hono, TanStack Start, CopilotKit, OpenCode, Infisical, LiteLLM, Langfuse,
     Firecrawl) + the 17-domain education corpus (NCCA, examinations.ie,
     SQA, Pearson, WJEC, gov.ie, etc.). Stored in
@@ -627,10 +598,7 @@
     - notebooks/_shared/firecrawl_meta_schema.sql
     - orchestration/defs/4_memory/docs_index_memory_job.py
     - orchestration/defs/4_budget/firecrawl_budget_asset.py
-    - orchestration/defs/sensors/examinations_paper_sensor.py
     - scripts/lint_firecrawl_budget.py
-    - dlt_sources/british_isles/ireland/education/examinations_papers.py
-    - dlt_sources/british_isles/ireland/education/examinations_marking_schemes.py
     - bonneagar/stacks/state-exams-ie/compose.yaml
     - bonneagar/stacks/state-exams-ie/sidecar.yaml
     - bonneagar/stacks/state-exams-ie/secrets.env
@@ -649,29 +617,14 @@
     or 'which MCP server should I use for Y'. Per the
     2026-08-19-dev-tooling-refactor-mise-opencode-openspec-v1 change.
   files:
-    - opencode.json
-    - .opencode/agents/data-platform.md
-    - .opencode/agents/infrastructure.md
-    - .opencode/agents/agent-platform.md
-    - .opencode/agents/frontend-apps.md
-    - .opencode/agents/notebooks.md
-    - .opencode/agents/baml.md
-    - .opencode/agents/dagster.md
-    - .opencode/agents/mise.md
-    - .opencode/agents/proposal-author.md
-    - .agents/skills/opencode/SKILL.md
-    - .opencode/agents/build.md
-    - .opencode/agents/plan.md
-    - .opencode/agents/research.md
-    - .opencode/agents/orchestrator.md
     - openspec/specs/dev-tooling-surfaces/spec.md
   tags: [opencode, agent, permission, mode, prompt, subagent, mcp, provider]
   domain: "00-tooling"
 
 - title: "mise-task-search"
   description: |
-    The 8 mise.toml task namespaces (core, ts, schema, py, lint, opencode,
-    baml, openspec, cic) + ~60 file tasks in mise-tasks/ + the
+    The 6 mise.toml domain task namespaces (core, openspec, devops, data, ml,
+    web) + file tasks in mise-tasks/ + the
     [task_templates] block for repeating patterns. Use when the user asks
     'how do I run X', 'what's the canonical task name', 'which tasks depend
     on lint', 'how do I add a new sync layer', or 'how do I migrate a legacy
@@ -680,7 +633,6 @@
   files:
     - mise.toml
     - .agents/skills/mise/SKILL.md
-    - .opencode/agents/mise.md
     - openspec/specs/dev-tooling-surfaces/spec.md
   tags: [mise, task, alias, depends, task_template, sync, lint, cic, file_task]
   domain: "00-tooling"
@@ -705,7 +657,6 @@
     - openspec/changes/archive/2026-08-19-2026-08-19-dev-tooling-refactor-mise-opencode-openspec-v1/tasks.md
     - openspec/specs/dev-tooling-surfaces/spec.md
     - .agents/skills/openspec/SKILL.md
-    - .opencode/agents/proposal-author.md
   tags: [openspec, spec-driven, opsx, proposal, scenario, add, modified, removed, archive, validate]
   domain: "00-tooling"
 
@@ -732,13 +683,6 @@
     - bonneagar/stacks/unsloth-serve/pangolin.yaml
     - bonneagar/stacks/unsloth-serve/blueprint.yaml
     - bonneagar/stacks/unsloth-serve/README.md
-    - bonneagar/komodo/procedures/deploy-unsloth-serve-bunchloch.toml
-    - bonneagar/komodo/procedures/deploy-unsloth-serve-arm1-oci.toml
-    - bonneagar/komodo/stacks/unsloth-serve-bunchloch.toml
-    - bonneagar/komodo/stacks/unsloth-serve-arm1-oci.toml
-    - bonneagar/stacks/hermes/config/hermes.yaml
-    - bonneagar/stacks/openclaw/config/openclaw.json
-    - opencode.json
     - bonneagar/stacks/litellm/config/config.yaml
     - bonneagar/stacks/ocr-router/compose.yaml
     - meaisinfhoghlaim/models/registry.py
@@ -746,7 +690,6 @@
     - meaisinfhoghlaim/training/modal_finetune/finetune_irish.py
     - meaisinfhoghlaim/training/modal_finetune/finetune_unsloth_local.py
     - notebooks/30_unsloth_vision_compare.py
-    - openspec/changes/2026-08-21-unsloth-v5-vision-llm-hermes-openclaw-opencode-marimo-integration-v1/
   tags: [unsloth, hermes, openclaw, opencode, qwen3.8, deepseek-v4, kimi-k2.7, vision-fine-tuning, dynamic-3.0, m3-fallback, marimo, 10-way-comparison]
   domain: "00-tooling"
 
@@ -764,32 +707,26 @@
     Tier 2 LIGHT = Unsloth Studio Gemma 4 E4B.
     qwen token-plan removed entirely. Qwen entries tombstoned.
   files:
-    - opencode.json
-    - ~/.config/opencode/opencode.jsonc
-    - baml_src/clients.baml
+    - packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py
     - meaisinfhoghlaim/models/model_registry.py
     - meaisinfhoghlaim/models/registry.py
-    - .agents/skills/opencode/SKILL.md
     - .agents/skills/centralized-registry/SKILL.md
-    - openspec/changes/2026-08-31-cianfhoghlaim-v5-opencode-model-priority-v1/
     - openspec/specs/centralized-model-registry/spec.md
     - deployment-choice.yaml
   tags: [v5, model-priority, gemma-4, gemini-3.5, minimax-m3, unsloth-studio, vertex-ai, ai-studio, profile-gate, qwen-tombstone, build-v2-key, plan-v2-key]
   domain: "00-tooling"
 
-- title: "BAML Primary alias + per-function fallback chain"
+- title: "StructuredClientRegistry 3-tier fallback chain"
   description: |
-    The BAML switching strategy (per the 2026-08-31-baml-primary-alias-and-fallback-v1 change).
-    3 layers stacked: env-driven `Primary` alias + per-function `client "X"` override +
-    per-function `fallback` chain. Switching the primary model = changing
+    The structured-output model switching strategy.
+    3 layers stacked: env-driven `Primary` alias + per-extractor `client` override +
+    per-client fallback chain. Switching the primary model = changing
     `MODEL_BASE_URL` + `MODEL_API_KEY` + `MODEL_PRIMARY` via
-    `mise run baml:switch-primary --model minimax-m3|gemma-4-26b-a4b|gemini-3.5-flash`.
+    `mise run schemas:switch-primary gemini-3.5-flash-aistudio|gemini-4-carbon-aistudio|gemma-4-26b-a4b`.
   files:
-    - baml_src/clients.baml
-    - scripts/baml_audit_fallbacks.py
+    - packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py
     - mise.toml
-    - openspec/changes/2026-08-31-baml-primary-alias-and-fallback-v1/
-  tags: [baml, primary-alias, fallback-chain, env-driven, model-switching, minimax, gemma, gemini]
+  tags: [structured-output, primary-alias, fallback-chain, env-driven, model-switching, gemma, gemini]
   domain: "00-tooling"
 
 - title: "GCP mirror stacks (opt-in)"
@@ -810,7 +747,6 @@
     - bonneagar/stacks/gcp-cloud-run/
     - deployment-choice.yaml
     - mise.toml
-    - openspec/changes/2026-08-31-gcp-mirror-stacks-v1/
   tags: [gcp, cloud-run, vertex-ai, bigquery, cloud-storage, secret-manager, workloard-identity-federation, stackdriver-ai-agent-adk, otlp-exporter, opt-in, gcp-mirror]
   domain: "00-tooling"
 
@@ -822,12 +758,6 @@
     each get a per-sister-repo customisation of the gemini_hackathon
     Gemma + Gemini + GCP + ADK 2 + AG-UI/A2UI/CopilotKit lessons.
   files:
-    - openspec/changes/2026-08-31-sister-repo-gemini-lesson-transfer-v1/
-    - ~/dev/tuatha/tuatha/baml/
-    - ~/dev/ciancheiltis/
-    - ~/dev/ciandlithe/
-    - ~/dev/cianchosaint/
-    - ~/dev/bonneagar/
   tags: [sister-repo, gemini_hackathon-lessons, gemma-priority, per-sister-customisation, tuatha, ciancheiltis, ciandlithe, cianchosaint, bonneagar, google-adk, ag-ui, copilotkit]
   domain: "00-tooling"
 
@@ -847,6 +777,46 @@
     - meaisinfhoghlaim/federated/
     - meaisinfhoghlaim/evaluation/
     - meaisinfhoghlaim/document_factory/
-    - openspec/changes/2026-08-31-meaisinfhoghlaim-unsloth-priority-v1/
   tags: [meaisinfhoghlaim, unsloth-priority, gemma-4-vision, irish-gemma-4, gemma4-opus-mt, document-ai, docling-serve, training-finetuning]
   domain: "05-agent-platform"
+
+# ============================================================================
+# UoG Academic Foundations & Formal SE Schematics concept guides (2026-12-31)
+# ============================================================================
+
+- title: "Software Engineering Schematics & Project Organisation Models (CT537 · CT511 · CT861)"
+  description: |
+    Canonical software engineering schematics and project organisation models
+    grounded in Cian's University of Galway Higher Diploma in Software Design
+    and Development (se_exam_prep_cian.pdf, MOM&POP EERD eerd_ca2_3.pdf,
+    athbhreithni_caos.pdf). Covers all 8 formal schematics (SDLC & 7 process
+    methodologies, PMBOK 5x10, PRINCE2, CMMI 1-5, McCall quality, UML Class,
+    Chen/Crow's-Foot EERD, UML Use Case + Page-7 spec, UML Activity Swimlanes,
+    UML Sequence, Orthogonal UML State Machine, DFD + Component/Deployment +
+    CAOS 6-tier memory hierarchy). Always load when creating architecture
+    diagrams, specs, or project plans.
+  files:
+    - docs/ACADEMIC-FOUNDATIONS-AND-SCHEMATICS.md
+    - schemas_src/academic_foundations/uog_handwritten_and_assignment_catalog.py
+    - scripts/docs/generate_se_schematics_svgs.py
+    - scripts/mcp/design-system-server.py
+    - openspec/specs/academic-foundations-and-agentic-recall/spec.md
+  tags: [diagram, schematic, uml, class-diagram, sequence-diagram, activity-diagram, state-machine, use-case, eerd, erd, dfd, sdlc, waterfall, parallel-development, scrum, agile, pmbok, prince2, cmmi, mccall, ct537, ct511, ct861, caos]
+  domain: "06-academic-foundations"
+
+- title: "UoG Honours Mathematics & Computer Science Foundations (ST311/312 · CS402 · CS4423 · MP491/307 · MA378)"
+  description: |
+    Cross-repository mathematical and computer science abstractions extracted
+    from all 14 UoG modules (handwritten study plans, solved assignments,
+    RMarkdown reports, MATLAB/Python labs, and Irish-medium Anailis Uimhriuil)
+    mapped onto DuckLake, LanceDB, Cognee/Graphiti, Shamir/PQC cryptography,
+    statistical discourse analytics, queueing/dynamical control, and bilingual
+    EN/GA STEM pipelines. Queryable via design-system MCP #9 and Turn-0 hook.
+  files:
+    - docs/ACADEMIC-FOUNDATIONS-AND-SCHEMATICS.md
+    - schemas_src/academic_foundations/uog_handwritten_and_assignment_catalog.py
+    - dlt_sources/local/academic_context_source.py
+    - scripts/leabharlann/context_engine.py
+    - scripts/hooks/antigravity_context_inject.py
+  tags: [mathematics, statistics, cryptography, cs402, cs4423, networks, graph-theory, nonlinear-dynamics, mp491, mp307, queueing, numerical-analysis, ma378, anailis-uimhriuil, uog, ollscoil-na-gaillimhe, leabharlann, academic-foundations]
+  domain: "06-academic-foundations"

@@ -18,6 +18,7 @@
 2. **Zero external DSL schema compilers and zero `pydantic-ai` harnesses** — use **Google ADK (`google-adk>=2.16`) + `google-genai`** for agents, **pure Pydantic v2 (`schemas_src/`) + `google-genai` `response_json_schema` + HF `transformers` / `Transformers.js 4.4`** for `@structured_extractor` extraction, and **Pydantic Logfire** (`logfire_config.py`, Zone-B fail-closed air-gap) for tracing.
 3. **Never mutate `/Users/cianmacandeisigh/dev/leabharlann/`** (read-only corpus) and **never commit or egress `./stedding/`** (air-gapped vaults `dlithe_vault/`, `chosaint_vault/`, `identity/`).
 4. Never reintroduce retired `opencode.json`, `.opencode/`, `CLAUDE.md`, `openchamber`, `openclaw`, `hermes`, DashScope, or `minimax*`/`deepseek*`/`kimi*`/`glm*` defaults.
+5. **Academic & Formal Schematic Grounding Law**: When creating architecture diagrams, data models, or mathematical/cryptographic/statistical/graph pipelines, agents MUST consult the canonical `CT537`/`CT511`/`CT861` schematic & SDLC taxonomy (`docs/ACADEMIC-FOUNDATIONS-AND-SCHEMATICS.md`, `docs/assets/schematics/`) and UoG Mathematics/CS abstraction bridges (`schemas_src/academic_foundations/`, `design-system` MCP #9 `list_se_schematics_and_org_models` / `search_academic_foundations`, and Turn-0 `antigravity_context_inject.py` FTS5 recall).
 
 ## 2. Canonical 3-Tier Model Routing Chain
 

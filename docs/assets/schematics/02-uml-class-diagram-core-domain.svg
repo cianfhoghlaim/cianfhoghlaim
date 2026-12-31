@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 680" width="1220" height="680" role="img" aria-label="2. Formal UML 2.5 Class Diagram — Cianfhoghlaim Core Domain &amp; Extraction Hierarchy">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071921"/>
+      <stop offset="55%" stop-color="#0b2530"/>
+      <stop offset="100%" stop-color="#112f3b"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="50%" stop-color="#14b8a6"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <marker id="arrT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4bf"/>
+    </marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="triOpen" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M 1 1 L 11 6 L 1 11 z" fill="#071921" stroke="#2dd4bf" stroke-width="1.6"/>
+    </marker>
+    <marker id="diamFill" viewBox="0 0 14 10" refX="12" refY="5" markerWidth="10" markerHeight="8" orient="auto">
+      <path d="M 1 5 L 7 1 L 13 5 L 7 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="diamOpen" viewBox="0 0 14 10" refX="12" refY="5" markerWidth="10" markerHeight="8" orient="auto">
+      <path d="M 1 5 L 7 1 L 13 5 L 7 9 z" fill="#071921" stroke="#38bdf8" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <rect width="1220" height="680" rx="16" fill="url(#bg)" stroke="#1e4e5f" stroke-width="2"/>
+  <rect x="24" y="16" width="1172" height="4" rx="2" fill="url(#bar)"/>
+  <text x="32" y="46" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="800">2. Formal UML 2.5 Class Diagram — Cianfhoghlaim Core Domain &amp; Extraction Hierarchy</text>
+  <text x="32" y="66" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">Mirrors CT537 handwritten Library Class Diagram (se_exam_prep_cian.pdf p. 8): visibility (+/-/#), multiplicities, generalization, composition &amp; low coupling</text>
+  <rect x="968" y="28" width="224" height="24" rx="6" fill="#162e39" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="1080" y="44" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="700">CT537 · P. 6 &amp; P. 8 · UML CLASS</text>
+
+  <rect x="420" y="92" width="340" height="148" rx="6" fill="#0d2b36" stroke="#2dd4bf" stroke-width="1.6"/>
+  <rect x="420" y="92" width="340" height="38" rx="6" fill="#2dd4bf" fill-opacity="0.22"/>
+  <text x="590" y="106" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5">«abstract · Pydantic v2»</text>
+  <text x="590" y="122" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700">StructuredModel</text>
+  <line x1="420" y1="130" x2="760" y2="130" stroke="#2dd4bf" stroke-width="1.1"/>
+  <text x="428" y="145" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">+ schema_version: str</text>
+  <text x="428" y="160" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">+ content_hash: str {id}</text>
+  <text x="428" y="175" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10"># provenance_uri: str</text>
+  <line x1="420" y1="185" x2="760" y2="185" stroke="#2dd4bf" stroke-width="1.1"/>
+  <text x="428" y="200" fill="#93c5fd" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">+ to_json_schema() : dict</text>
+  <text x="428" y="215" fill="#93c5fd" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">+ emit_zod_v4() : str</text>
+  <text x="428" y="230" fill="#93c5fd" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">+ validate_strict() : bool</text>
+  <rect x="36" y="274" width="270" height="136" rx="6" fill="#0d2b36" stroke="#14b8a6" stroke-width="1.6"/>
+  <rect x="36" y="274" width="270" height="26" rx="6" fill="#14b8a6" fill-opacity="0.22"/>
+  <text x="171" y="292" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700">CurriculumCohort</text>
+  <line x1="36" y1="300" x2="306" y2="300" stroke="#14b8a6" stroke-width="1.1"/>
+  <text x="44" y="315" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">- jurisdiction: JurisdictionCode</text>
+  <text x="44" y="330" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">- subject_slug: str</text>
+  <text x="44" y="345" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">- vernacular_bonus: float = 1.5</text>
+  <text x="44" y="360" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">- level: Literal[&#x27;HL&#x27;,&#x27;OL&#x27;]</text>
+  <line x1="36" y1="370" x2="306" y2="370" stroke="#14b8a6" stroke-width="1.1"/>
+  <text x="44" y="385" fill="#93c5fd" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">+ crosswalk_lo(target) : list</text>
+  <text x="44" y="400" fill="#93c5fd" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">+ to_ducklake_row() : dict</text>
+  <rect x="334" y="274" width="266" height="136" rx="6" fill="#0d2b36" stroke="#38bdf8" stroke-width="1.6"/>
+  <rect x="334" y="274" width="266" height="26" rx="6" fill="#38bdf8" fill-opacity="0.22"/>
+  <text x="467" y="292" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700">TemporalGraphNode</text>
+  <line x1="334" y1="300" x2="600" y2="300" stroke="#38bdf8" stroke-width="1.1"/>
+  <text x="342" y="315" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">- node_id: str {id}</text>
+  <text x="342" y="330" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">- valid_from: datetime</text>
+  <text x="342" y="345" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">- valid_until: datetime?</text>
+  <text x="342" y="360" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">- recorded_at: datetime</text>
+  <line x1="334" y1="370" x2="600" y2="370" stroke="#38bdf8" stroke-width="1.1"/>
+  <text x="342" y="385" fill="#93c5fd" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">+ is_active_at(t) : bool</text>
+  <text x="342" y="400" fill="#93c5fd" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">+ diff_window(t1, t2) : dict</text>
+  <rect x="628" y="274" width="264" height="136" rx="6" fill="#0d2b36" stroke="#f59e0b" stroke-width="1.6"/>
+  <rect x="628" y="274" width="264" height="26" rx="6" fill="#f59e0b" fill-opacity="0.22"/>
+  <text x="760" y="292" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700">AcademicFoundationBridge</text>
+  <line x1="628" y1="300" x2="892" y2="300" stroke="#f59e0b" stroke-width="1.1"/>
+  <text x="636" y="315" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">- module_code: str</text>
+  <text x="636" y="330" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">- artefact_role: ArtefactRole</text>
+  <text x="636" y="345" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">- year: int</text>
+  <text x="636" y="360" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">- target_paths: list[str]</text>
+  <line x1="628" y1="370" x2="892" y2="370" stroke="#f59e0b" stroke-width="1.1"/>
+  <text x="636" y="385" fill="#93c5fd" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">+ to_fts_lesson() : dict</text>
+  <text x="636" y="400" fill="#93c5fd" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">+ resolve_leabharlann_ro() : Path</text>
+  <rect x="920" y="274" width="266" height="133" rx="6" fill="#0d2b36" stroke="#a78bfa" stroke-width="1.6"/>
+  <rect x="920" y="274" width="266" height="38" rx="6" fill="#a78bfa" fill-opacity="0.22"/>
+  <text x="1053" y="288" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5">«air-gapped»</text>
+  <text x="1053" y="304" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700">SecVaultRecord</text>
+  <line x1="920" y1="312" x2="1186" y2="312" stroke="#a78bfa" stroke-width="1.1"/>
+  <text x="928" y="327" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">- zone: Literal[&#x27;ZoneA&#x27;,&#x27;ZoneB&#x27;]</text>
+  <text x="928" y="342" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">- zero_egress: bool = True</text>
+  <text x="928" y="357" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">- cipher_suite: str</text>
+  <line x1="920" y1="367" x2="1186" y2="367" stroke="#a78bfa" stroke-width="1.1"/>
+  <text x="928" y="382" fill="#93c5fd" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">+ assert_no_egress() : None</text>
+  <text x="928" y="397" fill="#93c5fd" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">+ seal_shamir_pqc() : bytes</text>
+  <rect x="36" y="492" width="270" height="121" rx="6" fill="#0d2b36" stroke="#14b8a6" stroke-width="1.6"/>
+  <rect x="36" y="492" width="270" height="26" rx="6" fill="#14b8a6" fill-opacity="0.22"/>
+  <text x="171" y="510" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700">LearningOutcome</text>
+  <line x1="36" y1="518" x2="306" y2="518" stroke="#14b8a6" stroke-width="1.1"/>
+  <text x="44" y="533" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">+ lo_code: str {id}</text>
+  <text x="44" y="548" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">+ text_en: str</text>
+  <text x="44" y="563" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">+ text_ga: str?</text>
+  <text x="44" y="578" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">+ evidence_rung: int (1..5)</text>
+  <line x1="36" y1="588" x2="306" y2="588" stroke="#14b8a6" stroke-width="1.1"/>
+  <text x="44" y="603" fill="#93c5fd" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">+ score_mastery(anam) : float</text>
+  <rect x="334" y="492" width="266" height="118" rx="6" fill="#0d2b36" stroke="#38bdf8" stroke-width="1.6"/>
+  <rect x="334" y="492" width="266" height="38" rx="6" fill="#38bdf8" fill-opacity="0.22"/>
+  <text x="467" y="506" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5">«control · google-genai»</text>
+  <text x="467" y="522" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700">StructuredExtractor</text>
+  <line x1="334" y1="530" x2="600" y2="530" stroke="#38bdf8" stroke-width="1.1"/>
+  <text x="342" y="545" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">- tier_chain: list[ModelTier]</text>
+  <text x="342" y="560" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">- local_endpoint: str = &#x27;:8888&#x27;</text>
+  <line x1="334" y1="570" x2="600" y2="570" stroke="#38bdf8" stroke-width="1.1"/>
+  <text x="342" y="585" fill="#93c5fd" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">+ extract(doc, cls) : T</text>
+  <text x="342" y="600" fill="#93c5fd" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">+ fallback_local_gemma4() : T</text>
+  <rect x="628" y="492" width="264" height="118" rx="6" fill="#0d2b36" stroke="#f59e0b" stroke-width="1.6"/>
+  <rect x="628" y="492" width="264" height="38" rx="6" fill="#f59e0b" fill-opacity="0.22"/>
+  <text x="760" y="506" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5">«interface · v0.4.0»</text>
+  <text x="760" y="522" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700">LocketSecretProvider</text>
+  <line x1="628" y1="530" x2="892" y2="530" stroke="#f59e0b" stroke-width="1.1"/>
+  <text x="636" y="545" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">- scheme: infisical|openbao|bws|op</text>
+  <text x="636" y="560" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">- tmpfs_mode: int = 0o400</text>
+  <line x1="628" y1="570" x2="892" y2="570" stroke="#f59e0b" stroke-width="1.1"/>
+  <text x="636" y="585" fill="#93c5fd" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">+ hydrate_ram_tmpfs() : Path</text>
+  <text x="636" y="600" fill="#93c5fd" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">+ failover_ordered() : dict</text>
+  <rect x="920" y="492" width="266" height="133" rx="6" fill="#0d2b36" stroke="#a78bfa" stroke-width="1.6"/>
+  <rect x="920" y="492" width="266" height="38" rx="6" fill="#a78bfa" fill-opacity="0.22"/>
+  <text x="1053" y="506" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5">«boundary · AG-UI»</text>
+  <text x="1053" y="522" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700">ADKAgentRunner</text>
+  <line x1="920" y1="530" x2="1186" y2="530" stroke="#a78bfa" stroke-width="1.1"/>
+  <text x="928" y="545" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">- agent_id: str {id}</text>
+  <text x="928" y="560" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">- allowed_tools: list[Tool]</text>
+  <text x="928" y="575" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">- adk_version: str = &#x27;2.16+&#x27;</text>
+  <line x1="920" y1="585" x2="1186" y2="585" stroke="#a78bfa" stroke-width="1.1"/>
+  <text x="928" y="600" fill="#93c5fd" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">+ stream_agui_sse() : AsyncIter</text>
+  <text x="928" y="615" fill="#93c5fd" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">+ emit_a2ui_patch() : dict</text>
+  <polyline points="171,274 171,246 590,246 590,224" fill="none" stroke="#2dd4bf" stroke-width="1.6" marker-end="url(#triOpen)"/>
+  <polyline points="467,274 467,246" fill="none" stroke="#2dd4bf" stroke-width="1.6"/>
+  <polyline points="760,274 760,246" fill="none" stroke="#2dd4bf" stroke-width="1.6"/>
+  <polyline points="1053,274 1053,246 590,246" fill="none" stroke="#2dd4bf" stroke-width="1.6"/>
+  <line x1="171" y1="492" x2="171" y2="416" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#diamFill)"/>
+  <text x="180" y="440" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">1</text>
+  <text x="180" y="482" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">1..* contains</text>
+  <line x1="467" y1="492" x2="467" y2="424" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrB)"/>
+  <text x="476" y="462" fill="#93c5fd" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">«produces» 0..*</text>
+  <polyline points="760,492 760,460 1053,460 1053,416" fill="none" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arrG)"/>
+  <text x="802" y="452" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">hydrates 1..5 providers</text>
+  <line x1="600" y1="554" x2="920" y2="554" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#diamOpen)"/>
+  <text x="692" y="544" fill="#93c5fd" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">1..* invokes (low coupling)</text>
+  <text x="32" y="656" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5">OOD Invariants (CT537 p.1): High Cohesion (single-responsibility classes) · Low Coupling (zero cross-sruth imports) · Database Broker (DuckLake/Convex)</text>
+</svg>

@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 740" width="1240" height="740" role="img" aria-label="1. SDLC, 7 Process Methodologies, PMBOK/PRINCE2, CMMI &amp; McCall Quality Atlas">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071921"/>
+      <stop offset="55%" stop-color="#0b2530"/>
+      <stop offset="100%" stop-color="#112f3b"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="50%" stop-color="#14b8a6"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <marker id="arrT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4bf"/>
+    </marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="triOpen" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M 1 1 L 11 6 L 1 11 z" fill="#071921" stroke="#2dd4bf" stroke-width="1.6"/>
+    </marker>
+    <marker id="diamFill" viewBox="0 0 14 10" refX="12" refY="5" markerWidth="10" markerHeight="8" orient="auto">
+      <path d="M 1 5 L 7 1 L 13 5 L 7 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="diamOpen" viewBox="0 0 14 10" refX="12" refY="5" markerWidth="10" markerHeight="8" orient="auto">
+      <path d="M 1 5 L 7 1 L 13 5 L 7 9 z" fill="#071921" stroke="#38bdf8" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <rect width="1240" height="740" rx="16" fill="url(#bg)" stroke="#1e4e5f" stroke-width="2"/>
+  <rect x="24" y="16" width="1192" height="4" rx="2" fill="url(#bar)"/>
+  <text x="32" y="46" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="800">1. SDLC, 7 Process Methodologies, PMBOK/PRINCE2, CMMI &amp; McCall Quality Atlas</text>
+  <text x="32" y="66" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">Source: CT537 Software Engineering Methods (se_exam_prep_cian.pdf pp. 1–5) mapped onto Cianfhoghlaim&#x27;s 7 Sagas (2026)</text>
+  <rect x="988" y="28" width="224" height="24" rx="6" fill="#162e39" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="1100" y="44" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="700">CT537 · PP. 1–5 · SDLC &amp; ORG</text>
+
+  <text x="32" y="92" fill="#2dd4bf" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="800">A. 4-PHASE GRADUAL REFINEMENT SDLC (WHY · WHO · WHAT · WHERE · WHEN · HOW)</text>
+  <rect x="32" y="102" width="280" height="108" rx="9" fill="#0d2b36" stroke="#14b8a6" stroke-width="1.5"/>
+  <rect x="32" y="102" width="280" height="26" rx="9" fill="#14b8a6" fill-opacity="0.20"/>
+  <text x="42" y="120" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">1. Planning</text>
+  <text x="42" y="145" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Business value &amp; System Request</text>
+  <text x="42" y="161" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Feasibility (tech, econ, org)</text>
+  <text x="42" y="177" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Workplan &amp; Project Plan</text>
+  <text x="42" y="193" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Repo: openspec/proposal.md</text>
+  <rect x="334" y="102" width="280" height="108" rx="9" fill="#0d2b36" stroke="#38bdf8" stroke-width="1.5"/>
+  <rect x="334" y="102" width="280" height="26" rx="9" fill="#38bdf8" fill-opacity="0.20"/>
+  <text x="344" y="120" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">2. Analysis</text>
+  <text x="344" y="145" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Current problems -&gt; new system</text>
+  <text x="344" y="161" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Requirements &amp; Analysis models</text>
+  <text x="344" y="177" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">System proposal &amp; tradeoffs</text>
+  <text x="344" y="193" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Repo: 45-file research &amp; specs/</text>
+  <rect x="636" y="102" width="280" height="108" rx="9" fill="#0d2b36" stroke="#f59e0b" stroke-width="1.5"/>
+  <rect x="636" y="102" width="280" height="26" rx="9" fill="#f59e0b" fill-opacity="0.20"/>
+  <text x="646" y="120" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">3. Design (OOD)</text>
+  <text x="646" y="145" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Architecture, DB/file &amp; HCI UI</text>
+  <text x="646" y="161" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">High cohesion / low coupling</text>
+  <text x="646" y="177" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Encapsulation &amp; DB broker</text>
+  <text x="646" y="193" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Repo: schemas_src + DESIGN.md</text>
+  <rect x="938" y="102" width="270" height="108" rx="9" fill="#0d2b36" stroke="#a78bfa" stroke-width="1.5"/>
+  <rect x="938" y="102" width="270" height="26" rx="9" fill="#a78bfa" fill-opacity="0.20"/>
+  <text x="948" y="120" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">4. Implementation</text>
+  <text x="948" y="145" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Build, test &amp; CASE codegen</text>
+  <text x="948" y="161" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Install: Direct/Parallel/Pilot/Phased</text>
+  <text x="948" y="177" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Training, guides &amp; maintenance</text>
+  <text x="948" y="193" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Repo: Komodo + Workers + Bombadil</text>
+  <line x1="312" y1="156" x2="331" y2="156" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrT)"/>
+  <line x1="614" y1="156" x2="633" y2="156" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrT)"/>
+  <line x1="916" y1="156" x2="935" y2="156" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrG)"/>
+  <text x="32" y="236" fill="#fbbf24" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="800">B. ALL 7 PROCESS METHODOLOGIES (STRUCTURED · RAD · AGILE) — HOW CIANFHOGHLAIM LIVED EACH ONE</text>
+  <rect x="32" y="246" width="376" height="166" rx="9" fill="#0d2b36" stroke="#38bdf8" stroke-width="1.5"/>
+  <rect x="32" y="246" width="376" height="26" rx="9" fill="#38bdf8" fill-opacity="0.20"/>
+  <text x="42" y="264" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">Structured Methodologies (p. 2)</text>
+  <text x="42" y="289" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">1. Waterfall: formal sequential deliverables;</text>
+  <text x="42" y="305" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   used for security/4-gate Pangolin &amp; CI invariants.</text>
+  <text x="42" y="321" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">2. Parallel Development: general design -&gt; parallel</text>
+  <text x="42" y="337" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   subprojects -&gt; integration.</text>
+  <text x="42" y="353" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   Cian&#x27;s p.2 note: &#x27;subprojects are not independent</text>
+  <text x="42" y="369" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   — changes lead to difficult integration&#x27;</text>
+  <text x="42" y="385" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   -&gt; Lived in Aug-Sep sruth/* split -&gt; Dec merge!</text>
+  <rect x="432" y="246" width="376" height="166" rx="9" fill="#0d2b36" stroke="#f59e0b" stroke-width="1.5"/>
+  <rect x="432" y="246" width="376" height="26" rx="9" fill="#f59e0b" fill-opacity="0.20"/>
+  <text x="442" y="264" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">Rapid Application Development — RAD (p. 2)</text>
+  <text x="442" y="289" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">3. Phased Development: V1 + feedback -&gt; V2...</text>
+  <text x="442" y="305" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   -&gt; BIEP v1 -&gt; v2 -&gt; v3 (1,990 cohorts, 8 nations).</text>
+  <text x="442" y="321" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">4. Prototyping: concurrent quick-and-dirty;</text>
+  <text x="442" y="337" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   -&gt; Mar-Apr web/dashboard/ &amp; web/src/.</text>
+  <text x="442" y="353" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">5. Throwaway Prototyping: analyse -&gt; build throwaway</text>
+  <text x="442" y="369" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   to expose flaws -&gt; discard -&gt; clean architecture.</text>
+  <text x="442" y="385" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   -&gt; 14 web/apps/* discarded -&gt; cianfhoghlaim-nua!</text>
+  <rect x="832" y="246" width="376" height="166" rx="9" fill="#0d2b36" stroke="#14b8a6" stroke-width="1.5"/>
+  <rect x="832" y="246" width="376" height="26" rx="9" fill="#14b8a6" fill-opacity="0.20"/>
+  <text x="842" y="264" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">Agile Methodologies (p. 3)</text>
+  <text x="842" y="289" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">6. Extreme Programming (XP): communication,</text>
+  <text x="842" y="305" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   simplicity, feedback, courage; daily error-free</text>
+  <text x="842" y="321" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   tests + user stories -&gt; pytest + Bombadil LTL.</text>
+  <text x="842" y="337" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">7. Scrum &amp; Scrum-of-Scrums: self-organising teams,</text>
+  <text x="842" y="353" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   sprint loops, daily standups, scale-up.</text>
+  <text x="842" y="369" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   -&gt; Google Antigravity /swarm + Paseo (:6767)</text>
+  <text x="842" y="385" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   parallel Git worktrees + OpenSpec epics 1-10.</text>
+  <text x="32" y="438" fill="#a78bfa" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="800">C. QUALITY (V&amp;V, CMMI 1–5, ISO 9001:2015, McCALL) &amp; PROJECT MANAGEMENT (PMBOK · PRINCE2 · RISK)</text>
+  <rect x="32" y="448" width="376" height="258" rx="9" fill="#0d2b36" stroke="#a78bfa" stroke-width="1.5"/>
+  <rect x="32" y="448" width="376" height="26" rx="9" fill="#a78bfa" fill-opacity="0.20"/>
+  <text x="42" y="466" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">CMMI Levels 1 -&gt; 5 Mapped to 2026 Sagas</text>
+  <text x="42" y="491" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">L1 Initial: Saga 1 (Mar) — ad-hoc commits &amp; scripts</text>
+  <text x="42" y="507" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">L2 Managed: Saga 2-3 (Apr-Jun) — Infisical + Komodo</text>
+  <text x="42" y="523" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">L3 Defined: Saga 4 (Jul) — 6-file GOLD_STANDARD &amp;</text>
+  <text x="42" y="539" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   centralised MODEL_REGISTRY + dlt_sources/</text>
+  <text x="42" y="555" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">L4 Quantitatively Managed: Saga 5-6 (Aug-Nov) —</text>
+  <text x="42" y="571" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   RAGAS scores, stack-doctor, 52 OpenSpecs triaged</text>
+  <text x="42" y="587" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">L5 Optimizing: Saga 7 (Dec) — self-healing Sync</text>
+  <text x="42" y="603" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   Loops, recursive dev_pedagogy hook &amp; Bombadil LTL</text>
+  <text x="42" y="619" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11"></text>
+  <text x="42" y="635" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">ISO 9001:2015 (7 Principles): Customer focus,</text>
+  <text x="42" y="651" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Leadership, Engagement, Process, Improvement,</text>
+  <text x="42" y="667" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Evidence-based decisions, Relationship mgmt.</text>
+  <rect x="432" y="448" width="376" height="258" rx="9" fill="#0d2b36" stroke="#2dd4bf" stroke-width="1.5"/>
+  <rect x="432" y="448" width="376" height="26" rx="9" fill="#2dd4bf" fill-opacity="0.20"/>
+  <text x="442" y="466" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">Validation vs Verification, Testing &amp; McCall</text>
+  <text x="442" y="491" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Validation (&#x27;Build correct product&#x27;) vs</text>
+  <text x="442" y="507" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Verification (&#x27;Build product correctly&#x27;).</text>
+  <text x="442" y="523" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Testing Matrix (p. 4): Unit (Equivalence Partition,</text>
+  <text x="442" y="539" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Boundary Value, Decision Tables, State-Transition),</text>
+  <text x="442" y="555" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Integration, System, Acceptance; White vs Black box;</text>
+  <text x="442" y="571" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Non-Functional: Performance, Security, Usability.</text>
+  <text x="442" y="587" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Maintenance: Perfective · Corrective · Adaptive · Prev.</text>
+  <text x="442" y="603" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">McCall&#x27;s 11 Quality Factors:</text>
+  <text x="442" y="619" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11"> • Revision: Maintainability, Flexibility, Testability</text>
+  <text x="442" y="635" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11"> • Transition: Portability, Reusability, Interop</text>
+  <text x="442" y="651" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11"> • Operation: Correctness, Reliability, Efficiency,</text>
+  <text x="442" y="667" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   Integrity, Usability (4-Layer Auth + Locket v0.4)</text>
+  <rect x="832" y="448" width="376" height="258" rx="9" fill="#0d2b36" stroke="#f59e0b" stroke-width="1.5"/>
+  <rect x="832" y="448" width="376" height="26" rx="9" fill="#f59e0b" fill-opacity="0.20"/>
+  <text x="842" y="466" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">PMBOK (5x10), PRINCE2, Estimation &amp; Risk (p. 5)</text>
+  <text x="842" y="491" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">PMBOK 5 Process Groups: Initiating -&gt; Planning -&gt;</text>
+  <text x="842" y="507" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   Executing -&gt; Monitoring &amp; Controlling -&gt; Closing.</text>
+  <text x="842" y="523" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">PMBOK 10 Areas: Integration, Scope, Time, Cost,</text>
+  <text x="842" y="539" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   Quality, HR, Comms, Risk, Procurement, Stakeholders.</text>
+  <text x="842" y="555" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Estimation: Function Points, KLOC, use-case tasks.</text>
+  <text x="842" y="571" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Risk Lifecycle: Identification -&gt; Analysis</text>
+  <text x="842" y="587" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   (likelihood x consequences) -&gt; Avoidance/Mitigation</text>
+  <text x="842" y="603" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   -&gt; Contingency -&gt; Risk Information Sheet.</text>
+  <text x="842" y="619" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">CASE Codegen Tradeoff (CT537 19/20 Q5b):</text>
+  <text x="842" y="635" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   Fast delivery vs DSL lock-in -&gt; resolved by</text>
+  <text x="842" y="651" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   retiring BAML for native Pydantic v2 + Zod v4!</text>
+  <text x="842" y="667" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Governance: PRINCE2 stage gates = OpenSpec --strict.</text>
+</svg>

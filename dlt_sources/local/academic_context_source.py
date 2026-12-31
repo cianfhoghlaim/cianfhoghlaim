@@ -43,12 +43,28 @@ DEFAULT_LEABHARLANN_ROOT = Path("/Users/cianmacandeisigh/dev/leabharlann")
 DEFAULT_DOC_OUTPUT = Path("docs/research/ACADEMIC-CONTEXT-SOURCE.md")
 
 ACADEMIC_SOURCE_DIRS: tuple[str, ...] = (
+    # Honours Mathematics & Mathematical Science (UoG)
     "ollscoil_na_gaillimhe/mata/applied_statistics_1",
     "ollscoil_na_gaillimhe/mata/applied_statistics_2",
+    "ollscoil_na_gaillimhe/mata/ISLP_labs",
+    "ollscoil_na_gaillimhe/mata/cs402_cryptography",
+    "ollscoil_na_gaillimhe/mata/maple",
     "ollscoil_na_gaillimhe/mata/non_linear_systems",
     "ollscoil_na_gaillimhe/mata/numerical_analysis_2",
     "ollscoil_na_gaillimhe/mata/modelling_2",
     "ollscoil_na_gaillimhe/mata/networks",
+    # Higher Diploma in Software Design & Development (UoG)
+    "ollscoil_na_gaillimhe/software_development/software_engineering_1",
+    "ollscoil_na_gaillimhe/software_development/ct511_databases",
+    "ollscoil_na_gaillimhe/software_development/ct853_algorithmics",
+    "ollscoil_na_gaillimhe/software_development/ct861_computer_architecture_and_operating_systems",
+    "ollscoil_na_gaillimhe/software_development/ct870_internet_programming",
+    "ollscoil_na_gaillimhe/software_development/ct874_programming_1",
+    "ollscoil_na_gaillimhe/software_development/ct545_enterprise_java_programming",
+    # Education, Gaeilge & Early Law/Econometrics + Zotero
+    "ollscoil_na_gaillimhe/education",
+    "ollscoil_na_gaillimhe/irish",
+    "ollscoil_na_gaillimhe/past",
     "zotero",
 )
 
@@ -168,6 +184,86 @@ ACADEMIC_DOMAINS: tuple[AcademicDomain, ...] = (
         ),
         related_skills=("google-adk", "cocoindex", "ragas", "mlflow", "langfuse"),
     ),
+    AcademicDomain(
+        domain_id="software_engineering_and_schematics",
+        title="Software Engineering Methods, SDLC, UML & Database EERD (CT537 · CT511)",
+        description=(
+            "HDip Software Engineering Methods (CT537) & Databases (CT511): 7 process "
+            "methodologies, PMBOK/PRINCE2/CMMI/McCall, UML Class/Use-Case/Activity/Sequence/State "
+            "schematics, and Chen EERD normalization lattices."
+        ),
+        source_modules=(
+            "ollscoil_na_gaillimhe/software_development/software_engineering_1",
+            "ollscoil_na_gaillimhe/software_development/ct511_databases",
+        ),
+        cianfhoghlaim_targets=(
+            "docs/ACADEMIC-FOUNDATIONS-AND-SCHEMATICS.md",
+            "docs/assets/schematics/",
+            "schemas_src/",
+            "openspec/",
+            "dlt_sources/",
+        ),
+        related_skills=("openspec", "schema-codegen", "structured-output", "ducklake"),
+    ),
+    AcademicDomain(
+        domain_id="computer_architecture_algorithms_and_systems",
+        title="Computer Architecture, OS, Algorithmics & Full-Stack OOP (CT861 · CT853 · CT870 · CT874 · CT545)",
+        description=(
+            "HDip Computer Architecture & OS (Athbhreithniú CAOS: RISC energy, 6-tier memory "
+            "hierarchy, DMA/interrupts), Algorithmics formal correctness proofs, and Java/Web engineering."
+        ),
+        source_modules=(
+            "ollscoil_na_gaillimhe/software_development/ct861_computer_architecture_and_operating_systems",
+            "ollscoil_na_gaillimhe/software_development/ct853_algorithmics",
+            "ollscoil_na_gaillimhe/software_development/ct870_internet_programming",
+            "ollscoil_na_gaillimhe/software_development/ct874_programming_1",
+            "ollscoil_na_gaillimhe/software_development/ct545_enterprise_java_programming",
+        ),
+        cianfhoghlaim_targets=(
+            "bonneagar/",
+            "web/apps/cianfhoghlaim-nua/",
+            "web/apps/cianfhoghlaim-nua/tests/bombadil/",
+            "meaisinfhoghlaim/",
+        ),
+        related_skills=("pangolin", "bombadil-ui-testing", "tanstack-start", "dignified-python"),
+    ),
+    AcademicDomain(
+        domain_id="cryptography_and_number_theory",
+        title="Cryptography, Finite Fields & Elliptic Curves (CS402)",
+        description=(
+            "Honours Mathematics CS402 Cryptography: finite fields GF(p), ECC, ElGamal, "
+            "cryptanalysis, and number-theoretic foundations for Shamir & post-quantum security."
+        ),
+        source_modules=("ollscoil_na_gaillimhe/mata/cs402_cryptography",),
+        cianfhoghlaim_targets=(
+            "sruth/crypteolas/",
+            "packages/web3-credentials/",
+            "sruth/cianchosaint/",
+            "bonneagar/stacks/step-ca/",
+        ),
+        related_skills=("secrets-management", "better-auth", "pangolin"),
+    ),
+    AcademicDomain(
+        domain_id="educational_research_and_pedagogy",
+        title="Mathematics & Computing Pedagogy, Gaeilge Acadúil & Early Constitutional Studies",
+        description=(
+            "UoG BME/PGCE lesson portfolios, GeoGebra visual models, Plickers action research, "
+            "Gaeilge academic writing (GA101–GF107), and Bunreacht child-protection foundations."
+        ),
+        source_modules=(
+            "ollscoil_na_gaillimhe/education",
+            "ollscoil_na_gaillimhe/irish",
+            "ollscoil_na_gaillimhe/past",
+        ),
+        cianfhoghlaim_targets=(
+            "dlt_sources/local/dev_pedagogy_source.py",
+            "dlt_sources/british_isles/",
+            "sruth/ciancheiltis/",
+            "sruth/ciandlithe/",
+            "sruth/tuatha/",
+        ),
+        related_skills=("cianfhoghlaim-nua-v6-era", "tuatha", "per-jurisdiction-education-pdf-ingestion"),
+    ),
 )
 
 _DOMAIN_BY_ID: dict[str, AcademicDomain] = {d.domain_id: d for d in ACADEMIC_DOMAINS}
@@ -175,10 +271,23 @@ _DOMAIN_BY_ID: dict[str, AcademicDomain] = {d.domain_id: d for d in ACADEMIC_DOM
 _MODULE_TO_DOMAIN: dict[str, str] = {
     "ollscoil_na_gaillimhe/mata/applied_statistics_1": "statistical_inference_and_modelling",
     "ollscoil_na_gaillimhe/mata/applied_statistics_2": "statistical_inference_and_modelling",
+    "ollscoil_na_gaillimhe/mata/ISLP_labs": "statistical_inference_and_modelling",
+    "ollscoil_na_gaillimhe/mata/cs402_cryptography": "cryptography_and_number_theory",
+    "ollscoil_na_gaillimhe/mata/maple": "dynamical_systems_and_simulation",
     "ollscoil_na_gaillimhe/mata/non_linear_systems": "dynamical_systems_and_simulation",
     "ollscoil_na_gaillimhe/mata/numerical_analysis_2": "dynamical_systems_and_simulation",
     "ollscoil_na_gaillimhe/mata/modelling_2": "dynamical_systems_and_simulation",
     "ollscoil_na_gaillimhe/mata/networks": "networks_and_knowledge_graphs",
+    "ollscoil_na_gaillimhe/software_development/software_engineering_1": "software_engineering_and_schematics",
+    "ollscoil_na_gaillimhe/software_development/ct511_databases": "software_engineering_and_schematics",
+    "ollscoil_na_gaillimhe/software_development/ct853_algorithmics": "computer_architecture_algorithms_and_systems",
+    "ollscoil_na_gaillimhe/software_development/ct861_computer_architecture_and_operating_systems": "computer_architecture_algorithms_and_systems",
+    "ollscoil_na_gaillimhe/software_development/ct870_internet_programming": "computer_architecture_algorithms_and_systems",
+    "ollscoil_na_gaillimhe/software_development/ct874_programming_1": "computer_architecture_algorithms_and_systems",
+    "ollscoil_na_gaillimhe/software_development/ct545_enterprise_java_programming": "computer_architecture_algorithms_and_systems",
+    "ollscoil_na_gaillimhe/education": "educational_research_and_pedagogy",
+    "ollscoil_na_gaillimhe/irish": "irish_and_low_resource_nlp",
+    "ollscoil_na_gaillimhe/past": "educational_research_and_pedagogy",
 }
 
 _OCR_RE = re.compile(
@@ -428,7 +537,34 @@ def academic_context_source(
         for row in resources:
             yield row.to_dlt_row()
 
-    return (academic_domains, academic_resources)
+    @dlt.resource(
+        name="academic_abstraction_bridges",
+        write_disposition="merge",
+        primary_key=["bridge_id"],
+    )
+    def academic_abstraction_bridges() -> Iterator[dict[str, Any]]:
+        from schemas_src.academic_foundations import ACADEMIC_ABSTRACTION_BRIDGES
+
+        for bridge in ACADEMIC_ABSTRACTION_BRIDGES:
+            yield bridge.model_dump()
+
+    @dlt.resource(
+        name="canonical_se_schematics",
+        write_disposition="merge",
+        primary_key=["schematic_id"],
+    )
+    def canonical_se_schematics() -> Iterator[dict[str, Any]]:
+        from schemas_src.academic_foundations import CANONICAL_SE_SCHEMATICS
+
+        for spec in CANONICAL_SE_SCHEMATICS:
+            yield spec.model_dump()
+
+    return (
+        academic_domains,
+        academic_resources,
+        academic_abstraction_bridges,
+        canonical_se_schematics,
+    )
 
 
 def render_academic_context_markdown(

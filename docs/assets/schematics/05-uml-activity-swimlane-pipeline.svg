@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 660" width="1220" height="660" role="img" aria-label="5. Formal UML Activity Diagram with Swimlanes, Guards &amp; Parallel Fork/Join Bars">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071921"/>
+      <stop offset="55%" stop-color="#0b2530"/>
+      <stop offset="100%" stop-color="#112f3b"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="50%" stop-color="#14b8a6"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <marker id="arrT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4bf"/>
+    </marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="triOpen" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M 1 1 L 11 6 L 1 11 z" fill="#071921" stroke="#2dd4bf" stroke-width="1.6"/>
+    </marker>
+    <marker id="diamFill" viewBox="0 0 14 10" refX="12" refY="5" markerWidth="10" markerHeight="8" orient="auto">
+      <path d="M 1 5 L 7 1 L 13 5 L 7 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="diamOpen" viewBox="0 0 14 10" refX="12" refY="5" markerWidth="10" markerHeight="8" orient="auto">
+      <path d="M 1 5 L 7 1 L 13 5 L 7 9 z" fill="#071921" stroke="#38bdf8" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <rect width="1220" height="660" rx="16" fill="url(#bg)" stroke="#1e4e5f" stroke-width="2"/>
+  <rect x="24" y="16" width="1172" height="4" rx="2" fill="url(#bar)"/>
+  <text x="32" y="46" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="800">5. Formal UML Activity Diagram with Swimlanes, Guards &amp; Parallel Fork/Join Bars</text>
+  <text x="32" y="66" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">Mirrors CT537 Behavioural Activity Modelling (se_exam_prep_cian.pdf p. 6 &amp; 19/20 Q3a): 5 swimlanes across Ingestion -&gt; VLM -&gt; Dagster -&gt; Memory -&gt; Edge</text>
+  <rect x="968" y="28" width="224" height="24" rx="6" fill="#162e39" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="1080" y="44" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="700">CT537 · P. 6 · ACTIVITY SWIMLANE</text>
+
+  <rect x="28" y="90" width="224" height="540" rx="8" fill="#092029" stroke="#14b8a6" stroke-width="1.3"/>
+  <rect x="28" y="90" width="224" height="28" rx="8" fill="#14b8a6" fill-opacity="0.22"/>
+  <text x="140" y="109" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700">1. Crawl4AI / Cache</text>
+  <rect x="262" y="90" width="224" height="540" rx="8" fill="#092029" stroke="#38bdf8" stroke-width="1.3"/>
+  <rect x="262" y="90" width="224" height="28" rx="8" fill="#38bdf8" fill-opacity="0.22"/>
+  <text x="374" y="109" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700">2. VLM/OCR &amp; Pydantic</text>
+  <rect x="496" y="90" width="224" height="540" rx="8" fill="#092029" stroke="#f59e0b" stroke-width="1.3"/>
+  <rect x="496" y="90" width="224" height="28" rx="8" fill="#f59e0b" fill-opacity="0.22"/>
+  <text x="608" y="109" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700">3. dlt &amp; Dagster RAGAS</text>
+  <rect x="730" y="90" width="224" height="540" rx="8" fill="#092029" stroke="#a78bfa" stroke-width="1.3"/>
+  <rect x="730" y="90" width="224" height="28" rx="8" fill="#a78bfa" fill-opacity="0.22"/>
+  <text x="842" y="109" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700">4. DuckLake &amp; Memory</text>
+  <rect x="964" y="90" width="228" height="540" rx="8" fill="#092029" stroke="#2dd4bf" stroke-width="1.3"/>
+  <rect x="964" y="90" width="228" height="28" rx="8" fill="#2dd4bf" fill-opacity="0.22"/>
+  <text x="1078" y="109" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700">5. Convex &amp; Edge UI</text>
+  <circle cx="140" cy="144" r="10" fill="#2dd4bf"/>
+  <line x1="140" y1="154" x2="140" y2="176" stroke="#2dd4bf" stroke-width="1.8" marker-end="url(#arrT)"/>
+  <rect x="46" y="178" width="188" height="44" rx="14" fill="#0d2b36" stroke="#14b8a6" stroke-width="1.5"/>
+  <text x="140" y="204" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Check Local Scrape Cache</text>
+  <polygon points="140,248 192,276 140,304 88,276" fill="#162e39" stroke="#f59e0b" stroke-width="1.6"/>
+  <text x="140" y="280" text-anchor="middle" fill="#fbbf24" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700">Zone-B?</text>
+  <line x1="140" y1="222" x2="140" y2="246" stroke="#2dd4bf" stroke-width="1.6" marker-end="url(#arrT)"/>
+  <polyline points="192,276 236,276 236,204 282,204" fill="none" stroke="#2dd4bf" stroke-width="1.6" marker-end="url(#arrT)"/>
+  <polyline points="140,304 140,362 282,362" fill="none" stroke="#f59e0b" stroke-width="1.6" marker-end="url(#arrG)"/>
+  <text x="202" y="266" fill="#2dd4bf" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5">[Zone-A]</text>
+  <text x="150" y="348" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5">[Zone-B air-gap]</text>
+  <rect x="284" y="180" width="180" height="48" rx="14" fill="#0d2b36" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="374" y="201" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Docling + Gemini 4 Neon</text>
+  <text x="374" y="217" text-anchor="middle" fill="#93c5fd" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5">response_json_schema</text>
+  <rect x="284" y="338" width="180" height="48" rx="14" fill="#0d2b36" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="374" y="359" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Docling + Gemma 4 :8888</text>
+  <text x="374" y="375" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5">ZeroEgress Guard</text>
+  <rect x="284" y="446" width="180" height="48" rx="14" fill="#0d2b36" stroke="#2dd4bf" stroke-width="1.6"/>
+  <text x="374" y="467" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Validate Pydantic v2</text>
+  <text x="374" y="483" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5">schemas_src/ (900)</text>
+  <polyline points="374,228 374,324 374,338" fill="none" stroke="none"/>
+  <polyline points="464,204 478,204 478,470 466,470" fill="none" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arrB)"/>
+  <line x1="374" y1="386" x2="374" y2="444" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arrG)"/>
+  <line x1="464" y1="470" x2="516" y2="470" stroke="#2dd4bf" stroke-width="1.6" marker-end="url(#arrT)"/>
+  <rect x="518" y="446" width="180" height="48" rx="14" fill="#0d2b36" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="608" y="467" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">dlt Merge Materialise</text>
+  <text x="608" y="483" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5">content_hash PK</text>
+  <line x1="608" y1="446" x2="608" y2="334" stroke="#f59e0b" stroke-width="1.6" marker-end="url(#arrG)"/>
+  <polygon points="608,274 676,304 608,334 540,304" fill="#162e39" stroke="#f59e0b" stroke-width="1.6"/>
+  <text x="608" y="308" text-anchor="middle" fill="#fbbf24" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700">RAGAS Pass?</text>
+  <rect x="518" y="164" width="180" height="44" rx="14" fill="#2f1717" stroke="#f43f5e" stroke-width="1.5"/>
+  <text x="608" y="190" text-anchor="middle" fill="#fca5a5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Quarantine &amp; Langfuse Log</text>
+  <line x1="608" y1="274" x2="608" y2="210" stroke="#f43f5e" stroke-width="1.5" marker-end="url(#arrG)"/>
+  <text x="616" y="246" fill="#fca5a5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5">[fail]</text>
+  <line x1="676" y1="304" x2="746" y2="304" stroke="#2dd4bf" stroke-width="1.8" marker-end="url(#arrT)"/>
+  <text x="684" y="295" fill="#2dd4bf" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5">[pass]</text>
+  <rect x="748" y="182" width="188" height="7" rx="2" fill="#f59e0b"/>
+  <text x="842" y="175" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5">FORK (parallel sync)</text>
+  <rect x="756" y="220" width="172" height="42" rx="12" fill="#0d2b36" stroke="#14b8a6" stroke-width="1.4"/>
+  <text x="842" y="245" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5">DuckLake / Iceberg Commit</text>
+  <rect x="756" y="282" width="172" height="42" rx="12" fill="#0d2b36" stroke="#38bdf8" stroke-width="1.4"/>
+  <text x="842" y="307" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5">CocoIndex -> LanceDB 768d</text>
+  <rect x="756" y="344" width="172" height="42" rx="12" fill="#0d2b36" stroke="#a78bfa" stroke-width="1.4"/>
+  <text x="842" y="369" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5">Cognee &amp; Graphiti Episode</text>
+  <rect x="748" y="422" width="188" height="7" rx="2" fill="#f59e0b"/>
+  <text x="842" y="444" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5">JOIN (all 3 committed)</text>
+  <line x1="936" y1="425" x2="984" y2="425" stroke="#2dd4bf" stroke-width="1.8" marker-end="url(#arrT)"/>
+  <rect x="986" y="398" width="184" height="52" rx="14" fill="#0d2b36" stroke="#2dd4bf" stroke-width="1.5"/>
+  <text x="1078" y="420" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Push Convex &amp; Edge JSON</text>
+  <text x="1078" y="436" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5">Bombadil LTL Verify</text>
+  <line x1="1078" y1="450" x2="1078" y2="546" stroke="#2dd4bf" stroke-width="1.8" marker-end="url(#arrT)"/>
+  <circle cx="1078" cy="566" r="14" fill="none" stroke="#2dd4bf" stroke-width="2"/>
+  <circle cx="1078" cy="566" r="8" fill="#2dd4bf"/>
+</svg>

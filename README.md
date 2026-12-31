@@ -5,14 +5,15 @@
 [![Live Edge Demo](https://img.shields.io/badge/Live_Demo-demo.cianfhoghlaim.ie-0c5d56?style=flat&logo=cloudflare)](https://demo.cianfhoghlaim.ie)
 [![Central Forge](https://img.shields.io/badge/Forgejo-git.cianfhoghlaim.ie-d97706?style=flat&logo=forgejo)](https://git.cianfhoghlaim.ie)
 [![License: BUSL-1.1](https://img.shields.io/badge/License-BUSL_1.1-16a34a)](LICENSE.md)
-[![Docs Hub](https://img.shields.io/badge/Docs-16_Handbooks-2563eb)](docs/README.md)
+[![Docs Hub](https://img.shields.io/badge/Docs-17_Handbooks-2563eb)](docs/README.md)
 [![Repo History](https://img.shields.io/badge/History-7_Sagas_%26_UI_Evolution-0c5d56)](docs/REPOSITORY-HISTORY-RETROSPECTIVE.md)
+[![SE Schematics](https://img.shields.io/badge/Schematics-8_UML_%2F_EERD_%2F_SDLC-d97706)](docs/ACADEMIC-FOUNDATIONS-AND-SCHEMATICS.md)
 [![Academic Library](https://img.shields.io/badge/Library-7_Academic_Pillars-9a6b16)](docs/academic/README.md)
 [![Jupyter & Colab](https://img.shields.io/badge/Notebooks-84_Jupyter_%2B_9_Colab_%2B_107_Marimo-7c3aed)](notebooks/README.md)
 
 ![Cianfhoghlaim 5-Domain x 4-Axis Software Stack and Pipeline Matrix](docs/assets/architecture/monorepo-5-domain-4-axis-matrix.svg)
 
-**Quick Navigation:** [`docs/README.md`](docs/README.md) · [`docs/REPOSITORY-HISTORY-RETROSPECTIVE.md`](docs/REPOSITORY-HISTORY-RETROSPECTIVE.md) · [`docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md`](docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md) · [`bonneagar/README.md`](bonneagar/README.md) · [`meaisinfhoghlaim/README.md`](meaisinfhoghlaim/README.md) · [`sruth/cianchosaint/README.md`](sruth/cianchosaint/README.md) · [`sruth/ciandlithe/README.md`](sruth/ciandlithe/README.md) · [`web/README.md`](web/README.md) · [`notebooks/README.md`](notebooks/README.md) · [`GEMINI.md`](GEMINI.md) · [`AGENTS.md`](AGENTS.md)
+**Quick Navigation:** [`docs/README.md`](docs/README.md) · [`docs/ACADEMIC-FOUNDATIONS-AND-SCHEMATICS.md`](docs/ACADEMIC-FOUNDATIONS-AND-SCHEMATICS.md) · [`docs/REPOSITORY-HISTORY-RETROSPECTIVE.md`](docs/REPOSITORY-HISTORY-RETROSPECTIVE.md) · [`docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md`](docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md) · [`bonneagar/README.md`](bonneagar/README.md) · [`meaisinfhoghlaim/README.md`](meaisinfhoghlaim/README.md) · [`sruth/cianchosaint/README.md`](sruth/cianchosaint/README.md) · [`sruth/ciandlithe/README.md`](sruth/ciandlithe/README.md) · [`web/README.md`](web/README.md) · [`notebooks/README.md`](notebooks/README.md) · [`GEMINI.md`](GEMINI.md) · [`AGENTS.md`](AGENTS.md)
 
 > [!IMPORTANT]
 > **Hardware & Model Portability Disclaimer — Open & Vendor-Agnostic by Design, Apple Silicon + Google Gemini by Deliberate Choice:**
@@ -152,8 +153,9 @@ flowchart LR
 | **`sruth/tuatha` (Formative MMO)** | [`sruth/tuatha/README.md`](sruth/tuatha/README.md) | Source-anchored rogue-lite MMO (`PixiJS v8` 2.5D + `Babylon.js` 3D + `SpacetimeDB` / `wgpu` Rust workspace) enforcing the 5-Rung Evidence Ladder and Soulbound `CredAnchor.sol` / `FormativeAttestationVault.sol` Merkle proofs. |
 | **`sruth/crypteolas` & `gemini_hackathon`** | [`sruth/crypteolas/README.md`](sruth/crypteolas/README.md) · [`sruth/gemini_hackathon/README.md`](sruth/gemini_hackathon/README.md) | Tier-1 `packages/web3-credentials` (`Keccak-256`, Shamir, Hybrid `Ed25519+ML-DSA-65`, Foundry) + `x402`/SIWE protocol analytics (`crypteolas`), and public Cloud Run / HuggingFace Spaces NCCE learning-graph showcases (`gemini_hackathon`). |
 
-> **Strategic Economics, Sovereign Hardware & Full 2026 Repository History:**
+> **Strategic Economics, Academic Lineage & Full 2026 Repository History:**
 > - **GBP/EUR Google AI Ultra + Apple Silicon M4 Max & UK–ROI–EU Security Dossier:** [`docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md`](docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md)
+> - **UoG HDip CS & Honours Mathematics Foundations + All 8 Formal UML / EERD / SDLC / CAOS Schematics:** [`docs/ACADEMIC-FOUNDATIONS-AND-SCHEMATICS.md`](docs/ACADEMIC-FOUNDATIONS-AND-SCHEMATICS.md)
 > - **2,000-Commit Evolution Atlas (7 Sagas, Renames, Coding Models, `sruth/*` Split → Re-Convergence & UI Screenshots):** [`docs/REPOSITORY-HISTORY-RETROSPECTIVE.md`](docs/REPOSITORY-HISTORY-RETROSPECTIVE.md)
 >
 > ![Cianfhoghlaim 2026 Repository Evolution Atlas](docs/assets/history/01-repo-saga-timeline-2026.svg)
@@ -198,7 +200,7 @@ mise run core:ci                         # Full lint + test + OpenSpec v2.3 + st
 | [`bonneagar/`](bonneagar/README.md) | TypeScript IaC (`iac/`), **113+** `GOLD_STANDARD` Docker stacks (`stacks/`), `Komodo v2.4` (`komodo/`), `Pangolin EE 1.29.1`, `Locket v0.4.0`, `OpenBao 2.4.1` |
 | [`cocoindex_flows/`](cocoindex_flows/README.md) | **89** R1–R6 conforming `CocoIndex 1.4` flows (`google/embeddinggemma-2` `768-d` → `LanceDB` hybrid RRF) |
 | [`dlt_sources/`](dlt_sources/README.md) | **66** cache-first `dlt 1.33+` pipelines (`british_isles/`, `lexicographic/`, `cultural_heritage/`, `geospatial/`, `bonneagar/`) |
-| [`docs/`](docs/README.md) | **16** authored root handbooks (incl. [`REPOSITORY-HISTORY-RETROSPECTIVE.md`](docs/REPOSITORY-HISTORY-RETROSPECTIVE.md) & [`GEMINI-APPLE-SOVEREIGN-FOUNDATION.md`](docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md)), **6** consolidated digests, [`docs/assets/`](docs/assets/README.md) diagrams, and 7-pillar [`docs/academic/`](docs/academic/README.md) |
+| [`docs/`](docs/README.md) | **17** authored root handbooks (incl. [`ACADEMIC-FOUNDATIONS-AND-SCHEMATICS.md`](docs/ACADEMIC-FOUNDATIONS-AND-SCHEMATICS.md), [`REPOSITORY-HISTORY-RETROSPECTIVE.md`](docs/REPOSITORY-HISTORY-RETROSPECTIVE.md) & [`GEMINI-APPLE-SOVEREIGN-FOUNDATION.md`](docs/GEMINI-APPLE-SOVEREIGN-FOUNDATION.md)), **6** consolidated digests, [`docs/assets/`](docs/assets/README.md) diagrams, and 7-pillar [`docs/academic/`](docs/academic/README.md) |
 | [`meaisinfhoghlaim/`](meaisinfhoghlaim/README.md) | `LazyPDFFactory`, 4-path OCR/VLM ensemble, `99`-entry `MODEL_REGISTRY`, `IrishEnglishAligner`, 7-stage certificates, `Unsloth` / `Modal` / `Flower` training |
 | [`motherduck/`](motherduck/README.md) | **53** `MotherDuck` analytical SQL Dives & **27** scheduled Flights |
 | [`notebooks/`](notebooks/README.md) | **84** `Jupyter` `.ipynb` (`notebooks/jupyter/`), **9** `Colab` AI Ultra GPU labs (`notebooks/colab/`), and **107** dual-mode `Marimo` `.py` dashboards |

@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 680" width="1220" height="680" role="img" aria-label="3. Enhanced Entity-Relationship Diagram (Chen / Crow&#x27;s-Foot EERD) — Unified Lakehouse">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071921"/>
+      <stop offset="55%" stop-color="#0b2530"/>
+      <stop offset="100%" stop-color="#112f3b"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="50%" stop-color="#14b8a6"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <marker id="arrT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4bf"/>
+    </marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="triOpen" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M 1 1 L 11 6 L 1 11 z" fill="#071921" stroke="#2dd4bf" stroke-width="1.6"/>
+    </marker>
+    <marker id="diamFill" viewBox="0 0 14 10" refX="12" refY="5" markerWidth="10" markerHeight="8" orient="auto">
+      <path d="M 1 5 L 7 1 L 13 5 L 7 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="diamOpen" viewBox="0 0 14 10" refX="12" refY="5" markerWidth="10" markerHeight="8" orient="auto">
+      <path d="M 1 5 L 7 1 L 13 5 L 7 9 z" fill="#071921" stroke="#38bdf8" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <rect width="1220" height="680" rx="16" fill="url(#bg)" stroke="#1e4e5f" stroke-width="2"/>
+  <rect x="24" y="16" width="1172" height="4" rx="2" fill="url(#bar)"/>
+  <text x="32" y="46" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="800">3. Enhanced Entity-Relationship Diagram (Chen / Crow&#x27;s-Foot EERD) — Unified Lakehouse</text>
+  <text x="32" y="66" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">Mirrors CT511 MOM&amp;POP EERD (ct511_databases/assignment_2/eerd_ca2_3.pdf): weak entities, derived/multivalued attributes, disjoint (d) &amp; overlapping (o) lattices</text>
+  <rect x="968" y="28" width="224" height="24" rx="6" fill="#162e39" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="1080" y="44" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="700">CT511 · MOM&amp;POP EERD PATTERN</text>
+
+  <rect x="44" y="130" width="170" height="54" fill="#0d2b36" stroke="#14b8a6" stroke-width="2"/>
+  <text x="129" y="162" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="800">JURISDICTION</text>
+  <ellipse cx="88" cy="96" rx="52" ry="16" fill="#0d2b36" stroke="#2dd4bf" stroke-width="1.3"/>
+  <text x="88" y="100" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" text-decoration="underline">juris_code</text>
+  <ellipse cx="204" cy="96" rx="54" ry="16" fill="#0d2b36" stroke="#2dd4bf" stroke-width="1.3"/>
+  <ellipse cx="204" cy="96" rx="49" ry="12" fill="none" stroke="#2dd4bf" stroke-width="1"/>
+  <text x="204" y="100" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9">languages</text>
+  <polygon points="310,157 356,129 402,157 356,185" fill="#162e39" stroke="#f59e0b" stroke-width="1.6"/>
+  <text x="356" y="161" text-anchor="middle" fill="#fbbf24" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700">Publishes</text>
+  <line x1="214" y1="157" x2="310" y2="157" stroke="#2dd4bf" stroke-width="1.6"/>
+  <line x1="402" y1="157" x2="490" y2="157" stroke="#2dd4bf" stroke-width="1.6"/>
+  <text x="242" y="148" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">1</text>
+  <text x="456" y="148" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">1..*</text>
+  <rect x="490" y="130" width="204" height="54" fill="#0d2b36" stroke="#14b8a6" stroke-width="2"/>
+  <text x="592" y="162" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="800">DOCUMENT_SOURCE</text>
+  <ellipse cx="534" cy="94" rx="56" ry="16" fill="#0d2b36" stroke="#2dd4bf" stroke-width="1.3"/>
+  <text x="534" y="98" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" text-decoration="underline">content_hash</text>
+  <ellipse cx="660" cy="94" rx="56" ry="16" fill="#0d2b36" stroke="#38bdf8" stroke-width="1.3" stroke-dasharray="4,3"/>
+  <text x="660" y="98" text-anchor="middle" fill="#93c5fd" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9">chunk_count</text>
+  <polygon points="770,157 820,127 870,157 820,187" fill="#162e39" stroke="#f59e0b" stroke-width="1.6"/>
+  <polygon points="778,157 820,132 862,157 820,182" fill="none" stroke="#f59e0b" stroke-width="1.1"/>
+  <text x="820" y="161" text-anchor="middle" fill="#fbbf24" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="700">Contains</text>
+  <line x1="694" y1="157" x2="770" y2="157" stroke="#2dd4bf" stroke-width="1.6"/>
+  <line x1="870" y1="157" x2="964" y2="157" stroke="#f59e0b" stroke-width="2.6"/>
+  <rect x="964" y="128" width="212" height="58" fill="#0d2b36" stroke="#f59e0b" stroke-width="1.8"/>
+  <rect x="970" y="134" width="200" height="46" fill="none" stroke="#f59e0b" stroke-width="1.1"/>
+  <text x="1070" y="162" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="800">TEXT_CHUNK (Weak)</text>
+  <ellipse cx="1070" cy="94" rx="74" ry="16" fill="#0d2b36" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <text x="1070" y="98" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9">partial: chunk_idx</text>
+  <line x1="592" y1="184" x2="592" y2="242" stroke="#2dd4bf" stroke-width="2.4"/>
+  <circle cx="592" cy="258" r="16" fill="#162e39" stroke="#f59e0b" stroke-width="2"/>
+  <text x="592" y="263" text-anchor="middle" fill="#fbbf24" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="800">d</text>
+  <line x1="578" y1="268" x2="430" y2="334" stroke="#2dd4bf" stroke-width="1.6"/>
+  <line x1="606" y1="268" x2="754" y2="334" stroke="#f59e0b" stroke-width="1.6"/>
+  <text x="466" y="298" fill="#2dd4bf" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">"ZoneA" (Public)</text>
+  <text x="688" y="298" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">"ZoneB" (AirGap)</text>
+  <rect x="318" y="334" width="224" height="58" fill="#0d2b36" stroke="#2dd4bf" stroke-width="1.8"/>
+  <text x="430" y="359" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700">ZONE_A_PUBLIC_SHARD</text>
+  <text x="430" y="378" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5">Gemini 4 / Workers / MotherDuck</text>
+  <rect x="642" y="334" width="224" height="58" fill="#0d2b36" stroke="#f59e0b" stroke-width="1.8"/>
+  <text x="754" y="359" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700">ZONE_B_VAULT_SHARD</text>
+  <text x="754" y="378" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5">stedding/ · SEP L4 · Gemma 4 :8888</text>
+  <line x1="1070" y1="186" x2="1070" y2="242" stroke="#38bdf8" stroke-width="2"/>
+  <circle cx="1070" cy="258" r="16" fill="#162e39" stroke="#38bdf8" stroke-width="2"/>
+  <text x="1070" y="263" text-anchor="middle" fill="#38bdf8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="800">o</text>
+  <line x1="1055" y1="268" x2="950" y2="334" stroke="#38bdf8" stroke-width="1.5"/>
+  <line x1="1070" y1="274" x2="1070" y2="412" stroke="#38bdf8" stroke-width="1.5"/>
+  <line x1="1085" y1="268" x2="1140" y2="334" stroke="#a78bfa" stroke-width="1.5"/>
+  <rect x="892" y="334" width="128" height="46" fill="#0d2b36" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="956" y="361" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="700">LANCE_VEC_768D</text>
+  <rect x="1044" y="334" width="144" height="46" fill="#0d2b36" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="1116" y="361" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="700">GRAPHITI_EPISODE</text>
+  <rect x="974" y="412" width="192" height="46" fill="#0d2b36" stroke="#2dd4bf" stroke-width="1.5"/>
+  <text x="1070" y="439" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="700">BM25_FTS_RRF_INDEX</text>
+  <rect x="44" y="458" width="840" height="190" rx="9" fill="#0d2b36" stroke="#14b8a6" stroke-width="1.5"/>
+  <rect x="44" y="458" width="840" height="26" rx="9" fill="#14b8a6" fill-opacity="0.20"/>
+  <text x="54" y="476" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">CT511 Database Normalization &amp; Multi-Store Physical Mapping (3NF / BCNF -&gt; DuckLake + Postgres 16 + Convex + Graphiti)</text>
+  <text x="54" y="501" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">• Disjoint Specialization (d): A DOCUMENT_SOURCE is EXCLUSIVELY ZoneA (cloud/edge eligible) OR ZoneB (air-gapped local vault) — enforced by ZeroEgressViolationError.</text>
+  <text x="54" y="517" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">• Overlapping Specialization (o): A single TEXT_CHUNK simultaneously participates in LanceDB 768-d Dense Vectors, BM25 FTS RRF, and Graphiti Bi-Temporal Episodes.</text>
+  <text x="54" y="533" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">• Weak Entity &amp; Identifying Relationship: TEXT_CHUNK has partial key (chunk_idx) + owner PK (content_hash) -&gt; composite deterministic PK for idempotent dlt merge.</text>
+  <text x="54" y="549" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">• Multivalued Attributes (double oval): JURISDICTION.languages normalized into bridge table jurisdiction_languages (1.5x Celtic vernacular bonus lookup).</text>
+  <text x="54" y="565" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">• Derived Attributes (dashed oval): chunk_count, RAGAS faithfulness, and Shannon entropy computed dynamically via DuckDB/Ibis views without update anomalies.</text>
+  <text x="54" y="581" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">• Direct Academic Lineage: Extends Cian&#x27;s CT511 MOM&amp;POP EERD (COMPANY-&gt;STORE-&gt;PRODUCT(o:VINYL/MERCH), ORDER(d:ONLINE/INSTORE), EMPLOYEE(d &amp; o)).</text>
+</svg>

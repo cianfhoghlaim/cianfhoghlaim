@@ -33,7 +33,7 @@ from cianfhoghlaim.dlt_common.leabharlann_policy import (  # noqa: E402
     classify_leabharlann_path,
     resolve_leabharlann_root,
 )
-from cocoindex_flows.corpus.leabharlann_flow import (  # noqa: E402
+from cocoindex_flows.local.leabharlann_corpora import (  # noqa: E402
     LEABHARLANN_CORPORA,
     discover_documents,
     extract_document_text,

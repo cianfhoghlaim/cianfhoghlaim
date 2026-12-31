@@ -16,7 +16,7 @@ Canonical config lives in [`.gemini/mcp_config.template.json`](.gemini/mcp_confi
 | **6. Read-only DuckLake / SQL** | `motherduck` MCP (`--read-only`, `512` row cap) | Federated BIEP & public analytics |
 | **7. Secrets metadata & minting** | `mise run secrets:{check,mint,audit-refs}` + `infisical` MCP | `https://infisical.cianfhoghlaim.ie` (never dump `/pangolin` or `/infisical` values into chat!) |
 | **8. UI verification & CWV** | `chrome` MCP (`chrome-devtools-mcp`) | Single canonical Chrome MCP + Bombadil PBT |
-| **9. Design tokens (Atlantic-to-Gold)** | `design-system` MCP | `scripts/mcp/design-system-server.py` |
+| **9. Design tokens, SE schematics & UoG foundations** | `design-system` MCP | `scripts/mcp/design-system-server.py` (`list_se_schematics_and_org_models`, `search_academic_foundations`, `map_repo_path_to_academic_modules`) |
 
 ## 2. Priority Skills Index
 
@@ -56,6 +56,8 @@ mise run devops:pangolin:reconcile-private
 mise run devops:pangolin:verify-upstreams -- --core-only
 mise run core:lakehouse:health
 mise run pulumi:state:status
+uv run python scripts/hooks/antigravity_context_inject.py --seed-academic
+uv run python -m dlt_sources.local.academic_context_source --write-docs --load-duckdb stedding/lakehouse/academic_context.duckdb
 ```
 
 ## 4. Monorepo & Two-Tier Host Map (`arm1-oci` + `bunchloch`)
@@ -64,6 +66,7 @@ mise run pulumi:state:status
 |:--|:--|
 | `{dlt_sources,orchestration,schemas_src,cocoindex_flows,notebooks,motherduck}/` | Data engineering & BIEP v3 pipelines (use direct `from dlt_sources...` / `from orchestration...` imports) |
 | `packages/*` · `meaisinfhoghlaim/` · `agents/*` · `web/*` | Shared Python substrate · Gemma 4 OCR/HTR/QLoRA · Google ADK 2.16+ / Antigravity fleet · TanStack Start + Hono |
+| `docs/ACADEMIC-FOUNDATIONS-AND-SCHEMATICS.md` · `schemas_src/academic_foundations/` | 2012–2026 UoG Maths/HDip CS bridges (14 modules), 8 canonical `CT537`/`CT511`/`CT861` UML/EERD/SDLC/CAOS schematics, MCP #9 & Turn-0 FTS5 recall |
 | `sruth/{ciancheiltis,cianchosaint,ciandlithe,crypteolas,tuatha,gemini_hackathon}/` | Strictly isolated domain verticals |
 | `bonneagar/{iac,stacks,komodo,pangolin,locket-shim,scripts}/` | Self-hosted IaC, 113+ Compose stacks, Komodo v2.4.0 TOMLs, Pangolin/PocketID/TinyAuth blueprints, Multi-Provider Locket `v0.4.0` + OpenBao |
 | **`arm1-oci`** (`24/7` ARM64, `23 GiB` RAM + `8 GiB` zram/swap, `ufw` + `DOCKER-USER`) | Pangolin EE `1.29.1` (`:443`), Gerbil (`:21820/:51820`), Newt `1.23.0`, Pocket ID `v3`, TinyAuth `v5.2`, Infisical `v0.167.32` (`127.0.0.1:8081`), Forgejo `v11` (`127.0.0.1:3030/:2222`), Komodo Core/Periphery, Paseo (`:6767`), `cian-alt` (`agy --hub` `:4401`), Unified Lakehouse (`127.0.0.1` Postgres `:5432`, Garage `:3900`, Lakekeeper `:8181`, Lance `:8182`, FalkorDB `:6379`, Memgraph `:7687`, Cognee `:8100`, Graphiti `:8101`) |

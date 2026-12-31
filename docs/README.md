@@ -5,7 +5,7 @@
 
 ![Cianfhoghlaim 5-Domain x 4-Axis Software Stack Matrix](assets/architecture/monorepo-5-domain-4-axis-matrix.svg)
 
-All authored prose guides in `docs/` are consolidated into **16 root handbooks**, backed by **6 generated digests**, a **7-pillar [`academic/`](academic/README.md) literature library**, and **4 specialized subdirectories** (`assets/`, `examples/`, `research/`, `stacks/`).
+All authored prose guides in `docs/` are consolidated into **17 root handbooks**, backed by **6 generated digests**, a **7-pillar [`academic/`](academic/README.md) literature library**, and **4 specialized subdirectories** (`assets/`, `examples/`, `research/`, `stacks/`).
 
 ---
 
@@ -29,6 +29,7 @@ All authored prose guides in `docs/` are consolidated into **16 root handbooks**
 | 14 | [`TANSTACK-AND-WEB-ARCHITECTURE.md`](TANSTACK-AND-WEB-ARCHITECTURE.md) | Frontend, edge & QA engineers | 14-library TanStack stack centralization vs. alternatives, `< 75 KiB` Workers entry budget, modular lazy routes, and automated Stitch + Chrome CDP + Bombadil + GitOps QA loop |
 | 15 | [`IOS-IPADOS-BACKUP-AND-IPSW-INGESTION.md`](IOS-IPADOS-BACKUP-AND-IPSW-INGESTION.md) | Data, mobile forensics & infra engineers | Apple `MobileSync` (`<UDID>` & `<UDID>-YYYYMMDD-HHMMSS`) vs `.ipsw` layout, `Manifest.db` & `00/..ff/` SHA-1 sharding, `BackupKeyBag` AES-256 decryption, inner SQLite domains (Photos+GPS, Notes, SMS, Safari), Bonneagar `ios-backup` stack, and `archive-crypt:` offload |
 | 16 | [`REPOSITORY-HISTORY-RETROSPECTIVE.md`](REPOSITORY-HISTORY-RETROSPECTIVE.md) | All contributors, educators & auditors | Educational 2,000-commit chronicle across 7 sagas (`2026-03` → `2026-12`), path/domain renames, coding-agent & LLM shifts, `sruth/*` split → monorepo re-convergence, source-faithful UI evolution SVGs (`assets/history/`), and Apple/Gemini UK–ROI–EU sovereignty rationale |
+| 17 | [`ACADEMIC-FOUNDATIONS-AND-SCHEMATICS.md`](ACADEMIC-FOUNDATIONS-AND-SCHEMATICS.md) | Architects, agents & educators | 2012–2026 UoG Honours Mathematics & HDip CS intellectual timeline, all 8 formal SE/DB/CAOS schematics (`CT537`/`CT511`/`CT861` UML, EERD, SDLC/PMBOK/CMMI, DFD/CAOS in `assets/schematics/`), 14-module abstraction matrix, and 4-layer zero-prompt agentic recall |
 
 ---
 

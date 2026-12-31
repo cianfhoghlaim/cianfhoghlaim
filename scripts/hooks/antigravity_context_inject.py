@@ -75,6 +75,78 @@ def extract_query_terms(text: str, *, max_terms: int = 8) -> list[str]:
     return terms
 
 
+def seed_academic_foundation_lessons(cache_path: Path | None = None) -> int:
+    """Idempotently seed UoG CS/Maths schematics & module bridges into SQLite FTS5 cache."""
+    db = cache_path or CACHE_DB_PATH
+    db.parent.mkdir(parents=True, exist_ok=True)
+    if str(REPO_ROOT) not in sys.path:
+        sys.path.insert(0, str(REPO_ROOT))
+    from schemas_src.academic_foundations import build_fts_lesson_rows
+
+    rows = build_fts_lesson_rows()
+    conn = sqlite3.connect(str(db), timeout=1.0)
+    try:
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS lessons (
+                outcome_id TEXT PRIMARY KEY,
+                directory_scope TEXT,
+                primm_stage TEXT,
+                evidence_rung TEXT,
+                pitfall_observed TEXT,
+                corrective_pattern TEXT,
+                recorded_at TEXT
+            )
+            """
+        )
+        conn.execute(
+            """
+            CREATE VIRTUAL TABLE IF NOT EXISTS lessons_fts USING fts5(
+                outcome_id UNINDEXED,
+                directory_scope,
+                pitfall_observed,
+                corrective_pattern
+            )
+            """
+        )
+        for r in rows:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO lessons
+                (outcome_id, directory_scope, primm_stage, evidence_rung,
+                 pitfall_observed, corrective_pattern, recorded_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    r["outcome_id"],
+                    r["directory_scope"],
+                    r["primm_stage"],
+                    r["evidence_rung"],
+                    r["pitfall_observed"],
+                    r["corrective_pattern"],
+                    r["recorded_at"],
+                ),
+            )
+            conn.execute("DELETE FROM lessons_fts WHERE outcome_id = ?", (r["outcome_id"],))
+            conn.execute(
+                """
+                INSERT INTO lessons_fts
+                (outcome_id, directory_scope, pitfall_observed, corrective_pattern)
+                VALUES (?, ?, ?, ?)
+                """,
+                (
+                    r["outcome_id"],
+                    r["directory_scope"],
+                    r["pitfall_observed"],
+                    r["corrective_pattern"],
+                ),
+            )
+        conn.commit()
+        return len(rows)
+    finally:
+        conn.close()
+
+
 def query_lessons(query_text: str, *, cache_path: Path | None = None, limit: int = 5) -> list[dict[str, str]]:
     db = cache_path or CACHE_DB_PATH
     if not db.is_file():
@@ -147,6 +219,10 @@ def handle_payload(payload: dict[str, Any], *, cache_path: Path | None = None) -
 
 
 def main() -> int:
+    if len(sys.argv) > 1 and sys.argv[1] == "--seed-academic":
+        count = seed_academic_foundation_lessons()
+        print(f"Seeded {count} UoG academic & SE schematic lessons into {CACHE_DB_PATH}")
+        return 0
     try:
         raw = sys.stdin.read().strip()
         payload = json.loads(raw) if raw else {}
