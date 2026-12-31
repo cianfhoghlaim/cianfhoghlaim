@@ -1,6 +1,6 @@
-"""Dagster assets for the meaisinfoghlaim Ireland+England ops surface (Plan 5).
+"""Dagster assets for the meaisinfhoghlaim Ireland+England ops surface (Plan 5).
 
-Per the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap (Plan 5):
+Per the 2026-08-15-meaisinfhoghlaim-ireland-england-roadmap (Plan 5):
 
 6 canonical Dagster assets:
   1. meaisin_extraction_progress      - per-cohort extraction completion %

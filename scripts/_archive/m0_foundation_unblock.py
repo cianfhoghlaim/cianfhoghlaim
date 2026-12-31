@@ -8,7 +8,7 @@ Runs the 4 M0 foundation tasks + 4 asset checks in sequence:
 2. Smoke-test the 13 lakehouse services
 3. Run `mise run schemas:generate` (Pydantic v2 client codegen)
 4. Seed the British Isles Subject Registry to >= 210 rows
-5. Create the `cianhoghlaim` Lance namespace in Lakekeeper
+5. Create the `cianfhoghlaim` Lance namespace in Lakekeeper
 6. Materialise the 4 M0 Dagster assets + 4 asset checks
 
 This is the M0 entrypoint invoked by `mise run biep:v3:m0`.
@@ -123,7 +123,7 @@ def step_registry_seed() -> bool:
 
 
 def step_lance_namespace() -> bool:
-    """Create the `cianhoghlaim` Lance namespace in Lakekeeper."""
+    """Create the `cianfhoghlaim` Lance namespace in Lakekeeper."""
     logger.info("Creating the cianfhoghlaim Lance namespace...")
     script_path = Path("scripts/create_lance_namespace.py")
     if not script_path.exists():

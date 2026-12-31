@@ -933,14 +933,14 @@ class IrishHTRDatasetGenerator:
 
 
 # ============================================================================
-# Plan 4 integration notes (2026-08-15-meaisinfoghlaim-ireland-england-roadmap)
+# Plan 4 integration notes (2026-08-15-meaisinfhoghlaim-ireland-england-roadmap)
 # ============================================================================
 # This module can be wired into the canonical per-cohort registry + lifecycle
 # via the Plan 4 helpers:
 #
-#   from meaisinfoghlaim.datasets.cohort_registry import CohortRegistry
-#   from meaisinfoghlaim.datasets.cohort_lifecycle import CohortLifecycle
-#   from meaisinfoghlaim.datasets._factory import build_extraction_dataset
+#   from meaisinfhoghlaim.datasets.cohort_registry import CohortRegistry
+#   from meaisinfhoghlaim.datasets.cohort_lifecycle import CohortLifecycle
+#   from meaisinfhoghlaim.datasets._factory import build_extraction_dataset
 #
 # Usage:
 #   registry = CohortRegistry()

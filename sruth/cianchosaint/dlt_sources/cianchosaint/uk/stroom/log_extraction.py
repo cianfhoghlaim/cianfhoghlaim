@@ -9,7 +9,7 @@
 # raw log data into structured events (per the stroom Pipelines
 # feature).
 #
-# The cianfagent DLT pipelines currently use dlt directly. Stroom
+# The cianchosaint DLT pipelines currently use dlt directly. Stroom
 # provides additional processing for high-volume log data BEFORE the
 # DLT sources ingest it. The canonical example workflow:
 #

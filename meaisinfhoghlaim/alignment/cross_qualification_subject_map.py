@@ -1,6 +1,6 @@
 """Canonical cross-qualification subject map (Plan 3 UC cross-qual).
 
-Per the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap (Plan 3).
+Per the 2026-08-15-meaisinfhoghlaim-ireland-england-roadmap (Plan 3).
 
 The canonical map of (qualification, jurisdiction, subject, board) tuples
 to equivalent (qualification, jurisdiction, subject, board) tuples.

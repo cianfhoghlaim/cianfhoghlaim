@@ -788,7 +788,7 @@ def compare_evaluation_runs(
 # existing CurriculumEvaluationDataset helper (create_curriculum_eval_dataset)
 # + the existing golden-baseline loader (golden_baselines.py).
 #
-# Per the 2026-08-15 meaisinfoghlaim-ireland-england-roadmap (Plan 1).
+# Per the 2026-08-15 meaisinfhoghlaim-ireland-england-roadmap (Plan 1).
 # ============================================================================
 
 

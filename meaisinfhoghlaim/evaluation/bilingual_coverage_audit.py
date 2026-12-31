@@ -1,6 +1,6 @@
 """Bilingual EN<->GA coverage audit (Plan 2, UC 7 + UC 10).
 
-Per the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap (Plan 2).
+Per the 2026-08-15-meaisinfhoghlaim-ireland-england-roadmap (Plan 2).
 
 The canonical per-cohort bilingual coverage audit. Gates at >= 95%
 bilingual coverage per the locked BIEP v3 threshold.

@@ -251,11 +251,11 @@ Every milestone (`M1`–`M10`) executes the same 5 phases:
      - **Jersey:** `gcse`, `a_level`, `ib`, `french_bac`
      - **Guernsey / Isle of Man:** `gcse`, `a_level`, `ib`, `local`
 3. **Layer 3 — LanceDB Vector Namespaces (`rest://lakehouse-lance-namespace:8182`):**
-   - `cianhoghlaim.ireland.leaving_cycle.<subject>.<level>_<lang>_chunks`
-   - `cianhoghlaim.ireland.junior_cycle.<subject>.<year>_<lang>_chunks`
-   - `cianhoghlaim.england.{a_level,gcse}.<board>.<subject>_{a_level,gcse}_chunks`
-   - `cianhoghlaim.{scotland,wales,northern_ireland,jersey,guernsey,isle_of_man}.<level>.<subject>_chunks`
-   - `cianhoghlaim.biep.{ga,ireland}.education_chunks`
+   - `cianfhoghlaim.ireland.leaving_cycle.<subject>.<level>_<lang>_chunks`
+   - `cianfhoghlaim.ireland.junior_cycle.<subject>.<year>_<lang>_chunks`
+   - `cianfhoghlaim.england.{a_level,gcse}.<board>.<subject>_{a_level,gcse}_chunks`
+   - `cianfhoghlaim.{scotland,wales,northern_ireland,jersey,guernsey,isle_of_man}.<level>.<subject>_chunks`
+   - `cianfhoghlaim.biep.{ga,ireland}.education_chunks`
 4. **Layer 4 — MotherDuck (`motherduck/dives/` & `motherduck/flights/`):**
    - **14 BIEP v3 Dives:** `ireland_lc_syllabus_topics`, `ireland_jc_curriculum_topics`, `england_a_level_topics`, `england_a_level_complexity`, `england_gcse_topics`, `england_gcse_complexity`, `scotland_curriculum_topics`, `wales_curriculum_topics`, `northern_ireland_exam_paper_dive`, `jersey_curriculum_topics_v2`, `guernsey_curriculum_topics_v2`, `isle_of_man_curriculum_topics_v2`, `filesystem_sources_overview`, `language_sources_overview`.
    - **8 BIEP v3 Flights:** `ireland_lc_daily_sync_flight`, `ireland_jc_daily_sync_flight`, `england_a_level_daily_sync_flight`, `england_gcse_daily_sync_flight`, `sct_wls_ni_flight` (m5+m6+m7), `crown_dependencies_flight` (m8+m9+m10), `filesystem_monthly_sync_flight`, `language_monthly_sync_flight`.

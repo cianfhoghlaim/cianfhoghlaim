@@ -30,7 +30,7 @@ The CIANCHEILTIS sister repo SHALL own the `language/`, `cultural_heritage/`, an
 
 ### Requirement: The 3 backward-compat shims at the cianfhoghlaim old paths
 
-The CIANFHGLAIM main repo SHALL provide 3 backward-compat shims at the old `dlt_sources/{language,cultural_heritage,lexicographic}/` paths. Each shim SHALL emit a `DeprecationWarning` + lazy `__getattr__` re-export from ciancheiltis.
+The CIANFHOGHLAIM main repo SHALL provide 3 backward-compat shims at the old `dlt_sources/{language,cultural_heritage,lexicographic}/` paths. Each shim SHALL emit a `DeprecationWarning` + lazy `__getattr__` re-export from ciancheiltis.
 
 #### Scenario: A consumer still imports from the old cianfhoghlaim path
 

@@ -346,9 +346,9 @@ bash scripts/lakehouse/init_lakehouse_postgres.sh   # 14 databases
 mise run core:lakehouse:health   # verify_bridge.py smoke test
 ```
 
-The canonical DuckLake namespace is `ciianfhoghlaim` (per the
+The canonical DuckLake namespace is `cianfhoghlaim` (per the
 2026-10-30-biep-tertiary-structured-repair-v1 Umbrella 2 helper
-`schemas_src/types.pydltq_naming.py::DUCKLAKE_NAMESPACE`). The historical
+`schemas_src/_shared/dltq_naming.py::DUCKLAKE_NAMESPACE`). The historical
 `ducklake_cianfhoghlaim` form is preserved as the
 `dlt_sources/destinations/_common.py::_LEGACY_DUCKLAKE_NAMESPACE` alias
 for the 6-month deprecation grace period.

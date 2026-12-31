@@ -46,7 +46,7 @@ from .theming import (
 # ─────────────────────────────────────────────────────────────────────
 try:
     from cianfhoghlaim.model_registry import (
-        MODEL_REGISTRY as _CIANFHLOGHLAIM_MODEL_REGISTRY,
+        MODEL_REGISTRY as _CIANFHOGHLAIM_MODEL_REGISTRY,
     )
     from cianfhoghlaim.model_registry import (
         ModelFamily as _ModelFamily,
@@ -69,7 +69,7 @@ try:
 
     # When the parent package is installed, replace the wholesale
     # copy with the canonical TIER 1 implementation.
-    MODEL_REGISTRY = _CIANFHLOGHLAIM_MODEL_REGISTRY
+    MODEL_REGISTRY = _CIANFHOGHLAIM_MODEL_REGISTRY
     ModelRegistry = _ModelRegistry
     ModelRegistryEntry = _ModelRegistryEntry
     ModelFamily = _ModelFamily

@@ -8,7 +8,7 @@ Canonical surface for the Infisical secrets management stack — the source of t
 
 ### Requirement: Infisical pinned to v0.165.15
 
-The system SHALL pin the Infisical container in `bonnegar/stacks/infisical/compose.yaml` to `infisical/infisical:v0.165.15` (the latest stable release).
+The system SHALL pin the Infisical container in `bonneagar/stacks/infisical/compose.yaml` to `infisical/infisical:v0.165.15` (the latest stable release).
 
 #### Scenario: Infisical uses pinned v0.165.15 image
 

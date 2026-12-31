@@ -29,7 +29,7 @@ services:
       - "pangolin.resource.name=Oideachais API"
       - "pangolin.resource.domain=cianfhoghlaim-api.cianfhoghlaim.ie"
       - "pangolin.resource.target=http://cianfhoghlaim-api:8787"
-      - "pangolin.resource.middlewares=oidc-cianchfhoghlaim,rate-limit"
+      - "pangolin.resource.middlewares=oidc-cianfhoghlaim,rate-limit"
       - "pangolin.resource.sso=Pocket ID"
 
 # ============================================================================

@@ -77,8 +77,11 @@ def _():
 def _(mo, os, pathlib):
     MOTHERDUCK_ENABLED = os.getenv("MOTHERDUCK_ENABLED", "false").lower() == "true"
     DUCKDB_PATH = os.getenv(
-        "CIANFHOGHLAIS_MARKING_DUCKDB",
-        str(pathlib.Path(os.getcwd()) / "cianfhoghlaim" / ".dlt" / "curriculum_unified" / "curriculum.duckdb"),
+        "CIANFHOGHLAIM_MARKING_DUCKDB",
+        os.getenv(
+            "CIANFHOGHLAIS_MARKING_DUCKDB",
+            str(pathlib.Path(os.getcwd()) / "cianfhoghlaim" / ".dlt" / "curriculum_unified" / "curriculum.duckdb"),
+        ),
     )
     LITELLM_ENDPOINT = os.getenv("LITELLM_ENDPOINT", "http://localhost:4000/v1")
 

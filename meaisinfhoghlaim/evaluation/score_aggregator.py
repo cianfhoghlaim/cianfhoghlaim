@@ -1,6 +1,6 @@
 """Per-jurisdiction RAGAS score aggregator.
 
-Per the 2026-08-15 meaisinfoghlaim-ireland-england-roadmap (Plan 1).
+Per the 2026-08-15 meaisinfhoghlaim-ireland-england-roadmap (Plan 1).
 
 Aggregates per-cohort PerSubjectEvalResult objects into:
   - Per-(jurisdiction, stage) RAGAS report (mean of N cohorts)

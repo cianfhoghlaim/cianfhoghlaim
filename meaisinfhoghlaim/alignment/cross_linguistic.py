@@ -1,6 +1,6 @@
 """UC 7: CrossLinguistic concept extraction & alignment across Celtic + Channel Islands vernaculars.
 
-Per the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap (Plan 2, UC 7) and `epic-09`.
+Per the 2026-08-15-meaisinfhoghlaim-ireland-england-roadmap (Plan 2, UC 7) and `epic-09`.
 
 Wraps the existing Pydantic v2 ExtractCrossLinguisticConcept function (at
 schemas_src/british_isles/ireland/education/lc_extraction/cross_linguistic.py)

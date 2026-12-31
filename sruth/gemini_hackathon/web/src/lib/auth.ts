@@ -21,7 +21,7 @@ import { logStructured } from "./observability-browser";
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({
   prompt: "select_account",
-  login_hint: "ciandfhoghlaim+gemini-hackathon@gmail.com",
+  login_hint: "cianfhoghlaim+gemini-hackathon@gmail.com",
 });
 
 /** Sign in with Google — the primary auth method. */

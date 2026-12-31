@@ -21,7 +21,7 @@
 
 | # | Destination path | Bytes | Source |
 |--:|---|--:|---|
-| D.1.dest | `~/dev/cianchosaint/schemas_src/defence/law/courts.py` | ~7 KB | D.1 (rename to `DefenceCourtsstructured`; drop LC marking-mode refs) |
+| D.1.dest | `~/dev/cianchosaint/schemas_src/defence/law/courts.py` | ~7 KB | D.1 (rename to `DefenceCourtsStructured`; drop LC marking-mode refs) |
 | D.2.dest | `~/dev/cianchosaint/schemas_src/defence/law/judgements.py` | ~10 KB | D.2 (drop `marking_mode` field; add `clearance_level` field; rename to `DefenceJudgementsstructured`) |
 | D.3.dest | `~/dev/cianchosaint/schemas_src/defence/law/legal_aid.py` | ~5 KB | D.3 (lift as-is — shared between ciandlithe + cianchosaint) |
 | D.4.dest | `~/dev/cianchosaint/schemas_src/defence/_shared/eiraic_treasures.py` | ~10 KB | D.4 (lift as-is — canonical bilingual artefact extraction) |

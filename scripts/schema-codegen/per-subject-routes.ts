@@ -10,7 +10,7 @@
  * For each (stage, subject) pair, this step writes:
  *   - web/apps/cianfhoghlaim-nua/routes/<stage>/<subject>/index.tsx
  *     — the per-subject landing page (TanStack Start file-based route)
- *   - web/apps/oideachaim/routes/<stage>/<subject>/$topicId.tsx
+ *   - web/apps/cianfhoghlaim-nua/routes/<stage>/<subject>/$topicId.tsx
  *     — the per-subject topic detail page
  *   - web/apps/cianfhoghlaim-nua/routes/<stage>/<subject>/AGENTS.md
  *     — the per-subject routing docs

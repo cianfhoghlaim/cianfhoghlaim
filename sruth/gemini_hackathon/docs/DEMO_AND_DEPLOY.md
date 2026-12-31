@@ -161,7 +161,7 @@ If I had more time I'd:
 
 ## How to give me feedback (after you review)
 
-- File issues / PR comments on GitHub: `https://github.com/ciandfhoghlaim/gemini-hackathon` (the actual owner is `ciandfhoghlaim`).
+- File issues / PR comments on GitHub: `https://github.com/cianfhoghlaim/gemini-hackathon` (the actual owner is `cianfhoghlaim`).
 - The session identity is now bound to the URL (`?subnation=ireland&cycle=leaving_cycle&subject=mathematics`) so you can deep-link into the demo from the Slack thread.
 - The OpenSpec change at `openspec/changes/2026-08-25-per-subnation-user-context/` is the canonical reference for what changed in Phase 0.
 

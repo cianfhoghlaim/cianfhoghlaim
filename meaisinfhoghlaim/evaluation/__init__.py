@@ -1,7 +1,7 @@
 """Meaisinfhoghlaim evaluation package (BIEP v2 + BIEP v3).
 
 Per the 2026-07-22-biep-v2-ocr-vlm-pipeline-convergence-v1 change AND
-the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap (Plan 1).
+the 2026-08-15-meaisinfhoghlaim-ireland-england-roadmap (Plan 1).
 
 Provides:
   - RAGAS evaluation harnesses for the BIEP v2 4-path ensemble

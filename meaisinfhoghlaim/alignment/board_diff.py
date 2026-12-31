@@ -1,6 +1,6 @@
 """UC 6: BoardDiff (AQA vs OCR vs Edexcel).
 
-Per the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap (Plan 3, UC 6).
+Per the 2026-08-15-meaisinfhoghlaim-ireland-england-roadmap (Plan 3, UC 6).
 
 The canonical England-board differential: takes 3 board extractions
 (AQA + OCR + Edexcel) of the same (subject, level) and emits structural

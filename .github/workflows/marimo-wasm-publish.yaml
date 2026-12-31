@@ -56,7 +56,7 @@ jobs:
 
       - name: Commit + push the exported bundles
         run: |
-          git config user.name "cianhoghlaim-bot"
+          git config user.name "cianfhoghlaim-bot"
           git config user.email "bot@cianfhoghlaim.ie"
           git add web/apps/cianfhoghlaim-nua/public/notebooks/ 2>/dev/null || true
           git commit -m "ci(marimo-wasm): re-export BIEP v3 jurisdiction notebooks" || echo "no changes to commit"

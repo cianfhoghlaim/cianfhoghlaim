@@ -104,10 +104,10 @@ audit_stack() {
 
   if [ "$has_secrets" -eq 1 ]; then
     local refs
-    refs=$(grep -cE "(infisical://dev-baile/|\{\{ infisical://)" "$stack_path/secrets.env" 2>/dev/null)
+    refs=$(grep -cE "((infisical|openbao|vault|bws|bw|op)://|\{\{[[:space:]]*(infisical|openbao|vault|bws|bw|op)://)" "$stack_path/secrets.env" 2>/dev/null)
     refs=${refs:-0}
     if [ "$refs" = "0" ]; then
-      echo "$name: secrets.env has no infisical:// refs" >> "$WARNINGS_FILE"
+      echo "$name: secrets.env has no Locket provider refs (infisical://, openbao://, vault://, bws://, op://)" >> "$WARNINGS_FILE"
       return
     fi
   fi
@@ -219,12 +219,11 @@ if [ "$CHECK_GRAMMAR" = "1" ]; then
     case "$(basename "$stack")" in _*) continue ;; esac
     [ -f "$stack/secrets.env" ] || continue
     stack_name=$(basename "$stack")
-    # Count bare-form lines (infisical://dev-baile/<svc>/<key>) — outside of
-    # comments or Jinja braces. Pattern requires the bare infisical:// prefix.
-    bare_count=$(grep -cE '^[[:space:]]*[^#[:space:]][^=]*=infisical://dev-baile/' "$stack/secrets.env" 2>/dev/null | tr -d ' ')
+    # Count bare-form lines across all 5 Locket URI schemes — outside of comments or Jinja braces.
+    bare_count=$(grep -cE '^[[:space:]]*[^#[:space:]][^=]*=(infisical|openbao|vault|bws|bw|op)://' "$stack/secrets.env" 2>/dev/null | tr -d ' ')
     bare_count=${bare_count:-0}
-    # Count Jinja-wrapped lines: KEY={{ infisical:///... }}
-    jinja_count=$(grep -cE '^[[:space:]]*[^#[:space:]][^=]*=\{\{[[:space:]]*infisical:' "$stack/secrets.env" 2>/dev/null | tr -d ' ')
+    # Count Jinja-wrapped lines: KEY={{ <provider>://... }}
+    jinja_count=$(grep -cE '^[[:space:]]*[^#[:space:]][^=]*=\{\{[[:space:]]*(infisical|openbao|vault|bws|bw|op):' "$stack/secrets.env" 2>/dev/null | tr -d ' ')
     jinja_count=${jinja_count:-0}
     # Mixed if both > 0
     if [ "$bare_count" -gt 0 ] && [ "$jinja_count" -gt 0 ]; then
@@ -244,8 +243,8 @@ fi
 
 # ----------------------------------------------------------------------------
 # Per-stack doc check
-# Per the 2026-08-21 audit: accept EITHER `bonnegar/stacks/<name>/README.md`
-# OR `bonnegar/stacks/<name>/<name>.md` (post-v7-flatten path) for the
+# Per the 2026-08-21 audit: accept EITHER `bonneagar/stacks/<name>/README.md`
+# OR `bonneagar/stacks/<name>/<name>.md` (post-v7-flatten path) for the
 # missing-doc check.
 # ----------------------------------------------------------------------------
 # Per the 2026-08-21 audit: the 8 deferred-outlier stacks (per AGENTS.md §

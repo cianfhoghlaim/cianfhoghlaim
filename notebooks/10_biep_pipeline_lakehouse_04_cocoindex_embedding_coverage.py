@@ -66,12 +66,12 @@ def _intro():
 
         Each CocoIndex v1 App:
         - Imports `shared_lifespan` + `LANCE_DB` + `EMBEDDER` from
-          `cianhoghlaim.cocoindex._lifespan` (R1 + R2 conformance)
+          `cianfhoghlaim.cocoindex._lifespan` (R1 + R2 conformance)
         - Declares `coco.App(...)` at module scope (R3)
         - Declares at least one `@coco.fn()` (R4)
         - Uses the canonical `BAAI/bge-m3` 1024-d multilingual embedder
         - Writes to a LanceDB table at
-          `cianhoghlaim.<jurisdiction>.<stage>.<subject>.<level>_<lang>_chunks`
+          `cianfhoghlaim.<jurisdiction>.<stage>.<subject>.<level>_<lang>_chunks`
         """
     )
     return (mo,)
@@ -222,10 +222,10 @@ def _app_status(mo, app_dropdown):
         lance = connect_lance()
         # Try to count rows in the corresponding table
         app_to_table = {
-            "ireland_lc_mathematics_embedding": "cianhoghlaim.ireland.leaving_cycle.mathematics.untiered_en_chunks",
-            "ireland_lc_gaeilge_embedding": "cianhoghlaim.ireland.leaving_cycle.gaeilge.untiered_ga_chunks",
-            "england_a_level_aqa_mathematics_embedding": "cianhoghlaim.england.a_level.aqa.mathematics_a_level_chunks",
-            "england_gcse_aqa_mathematics_embedding": "cianhoghlaim.england.gcse.aqa.mathematics_gcse_chunks",
+            "ireland_lc_mathematics_embedding": "cianfhoghlaim.ireland.leaving_cycle.mathematics.untiered_en_chunks",
+            "ireland_lc_gaeilge_embedding": "cianfhoghlaim.ireland.leaving_cycle.gaeilge.untiered_ga_chunks",
+            "england_a_level_aqa_mathematics_embedding": "cianfhoghlaim.england.a_level.aqa.mathematics_a_level_chunks",
+            "england_gcse_aqa_mathematics_embedding": "cianfhoghlaim.england.gcse.aqa.mathematics_gcse_chunks",
         }
         table = app_to_table.get(app_dropdown.value, None)
         if table is not None:

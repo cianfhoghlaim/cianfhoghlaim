@@ -1,6 +1,6 @@
 """UC 4: QualificationNormalizer (LC <-> GCSE <-> A-Level).
 
-Per the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap (Plan 3).
+Per the 2026-08-15-meaisinfhoghlaim-ireland-england-roadmap (Plan 3).
 
 The canonical LC <-> GCSE <-> A-Level normalizer. Bridges:
   - Ireland Leaving Certificate (LC) <-> England GCSE / A-Level

@@ -1,6 +1,6 @@
 """Canonical extraction dataset factory (Plan 4).
 
-Per the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap (Plan 4).
+Per the 2026-08-15-meaisinfhoghlaim-ireland-england-roadmap (Plan 4).
 
 build_extraction_dataset(jurisdiction, stage, subject, board, language, year)
 -> DatasetConfig

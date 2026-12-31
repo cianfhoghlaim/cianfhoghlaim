@@ -100,8 +100,11 @@ def _(mo, os, pathlib):
     AWS_SECRET_KEY = os.getenv("AWS_SECRET_ACCESS_KEY", "")
     MOTHERDUCK_ENABLED = os.getenv("MOTHERDUCK_ENABLED", "false").lower() == "true"
     DUCKDB_PATH = os.getenv(
-        "CIANFHOGHLAIS_EXAM_DUCKDB",
-        str(pathlib.Path(os.getcwd()) / "cianfhoghlaim" / ".dlt" / "exam_materials" / "examinations.duckdb"),
+        "CIANFHOGHLAIM_EXAM_DUCKDB",
+        os.getenv(
+            "CIANFHOGHLAIS_EXAM_DUCKDB",
+            str(pathlib.Path(os.getcwd()) / "cianfhoghlaim" / ".dlt" / "exam_materials" / "examinations.duckdb"),
+        ),
     )
     LAKEKEEPER_BASE = os.getenv("LAKEKEEPER_BASE", "http://localhost:8181")
     LANCE_NS_BASE = os.getenv("LANCE_NS_BASE", "http://localhost:8182")

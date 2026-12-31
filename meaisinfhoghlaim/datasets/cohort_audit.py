@@ -1,6 +1,6 @@
 """Per-cohort coverage audit (Plan 4).
 
-Per the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap (Plan 4).
+Per the 2026-08-15-meaisinfhoghlaim-ireland-england-roadmap (Plan 4).
 
 The canonical coverage audit. Compares the CohortRegistry against the
 v3 BIEP milestone counts (Ireland 82 subjects x 2 languages; England

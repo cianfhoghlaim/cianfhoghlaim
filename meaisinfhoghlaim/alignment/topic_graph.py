@@ -1,6 +1,6 @@
 """UC 3: TopicGraph + BilingualTopicEdge builder.
 
-Per the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap (Plan 2, UC 3 +
+Per the 2026-08-15-meaisinfhoghlaim-ireland-england-roadmap (Plan 2, UC 3 +
 UC 7 bilingual extension).
 
 Builds:

@@ -142,7 +142,7 @@ BIEP v3 cohort:
 - **WHEN** the operator runs `mise run biep:v3:m5`
 - **THEN** the 5 phases run in order (Ingestion → Extraction → Embedding → ibis logging → Analytics)
 - **AND** the 4-path OCR ensemble + RAGAS voting completes with `ragas_score >= 0.70`
-- **AND** the LanceDB chunks land in the canonical table `cianhoghlaim.scotland.<level>.<subject>_chunks`
+- **AND** the LanceDB chunks land in the canonical table `cianfhoghlaim.scotland.<level>.<subject>_chunks`
 - **AND** the ibis audit row lands in `cianfhoghlaim.education.scotland._audit.daily_sync_status`
 - **AND** the MotherDuck Dive `scotland_curriculum_topics` renders the 150-row cohort matrix
 
@@ -268,7 +268,7 @@ jurisdiction pipeline can run:
    `schemas_src/british_isles/ireland/education/lc_extraction/cross_linguistic.py`.
 10. The British Isles Subject Registry seeded to ≥210 rows for Ireland +
     England via `seed_registry()`.
-11. The `cianhoghlaim` Lance namespace created in Lakekeeper.
+11. The `cianfhoghlaim` Lance namespace created in Lakekeeper.
 12. The lakehouse stack (Garage + Lakekeeper + Lance-namespace + 10 other
     services) up and responding 200 OK on all 13 service health endpoints.
 

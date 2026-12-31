@@ -357,7 +357,7 @@ canonical 2-axis `MultiPartitionsDefinition`:
 
 ```text
 {
-  "scope": DynamicPartitionsDefinition(name="cianhoghlaim_scope"),
+  "scope": DynamicPartitionsDefinition(name="cianfhoghlaim_scope"),
   "year": StaticPartitionsDefinition(<2017-2027 + "undated">),
 }
 ```

@@ -49,7 +49,7 @@ applied to all 8 jurisdictions + 7 vernaculars.
 │    Uses cocoindex_flows/_shared/_lifespan.py:                       │
 │      EMBED_MODEL = "BAAI/bge-m3" + EMBED_DIM = 1024                │
 │    Splits via RecursiveSplitter(chunk_size=2000, chunk_overlap=500)  │
-│    Writes to LanceDB at cianhfhoghlaim.<jurisdiction>...             │
+│    Writes to LanceDB at cianfhoghlaim.<jurisdiction>...             │
 └──────────────────────┬──────────────────────────────────────────────┘
                        ▼
 ┌─────────────────────────────────────────────────────────────────────┐

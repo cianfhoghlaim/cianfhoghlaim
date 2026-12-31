@@ -1,6 +1,6 @@
 """Per-topic cross-qualification alignment (Plan 3 UC cross-qual).
 
-Per the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap (Plan 3).
+Per the 2026-08-15-meaisinfhoghlaim-ireland-england-roadmap (Plan 3).
 
 Builds the canonical CrossQualificationTopicAlignment rows (1 row per
 matching topic_id pair across 2 qualifications). Bridges:

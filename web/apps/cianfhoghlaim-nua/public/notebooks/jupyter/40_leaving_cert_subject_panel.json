@@ -33,7 +33,7 @@
     {
       "id": "40_leaving_cert_subject_panel-code-2",
       "cell_type": "code",
-      "source": "\"\"\"The ibis-first connection (per the BIEP v2 spec).\"\"\"\nfrom notebooks._shared.db import connect_md\nconn = connect_md()\nmo.md(\"\u2713 ibis-first wired \u2014 per-subject LanceDB tables: `cianhoghlaim.lc.<subject>.<level>_<lang>`\")\n",
+      "source": "\"\"\"The ibis-first connection (per the BIEP v2 spec).\"\"\"\nfrom notebooks._shared.db import connect_md\nconn = connect_md()\nmo.md(\"\u2713 ibis-first wired \u2014 per-subject LanceDB tables: `cianfhoghlaim.lc.<subject>.<level>_<lang>`\")\n",
       "tags": []
     },
     {

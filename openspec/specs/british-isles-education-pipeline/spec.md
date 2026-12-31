@@ -1804,7 +1804,7 @@ Aistear + Primary Pydantic v2 Structured Output schemas.
 
 - **WHEN** a Dagster asset runs the aistear CocoIndex App
 - **THEN** the ~70 Aistear PDFs are split + embedded (BGE-M3 1024-d)
-  + written to the `cianhfhoghlaim.ireland.education.aistear` LanceDB
+  + written to the `cianfhoghlaim.ireland.education.aistear` LanceDB
   table
 - **AND** each chunk has both `text_en` + `text_ga` fields (bilingual
   per operator direction)
@@ -1866,7 +1866,7 @@ The Convex `vernacular_documents` table (13th table of
   `vernacular_documents` table within seconds
 - **AND** the `vernacular_welsh_embedding` CocoIndex App fires and
   ingests the row's text into the LanceDB table
-  `cianhoghlaim.british_isles.wl.welsh.chunks`
+  `cianfhoghlaim.british_isles.wl.welsh.chunks`
 - **AND** the `welsh_vernacular_documents_ingested`,
   `welsh_vernacular_extractions`, and `welsh_vernacular_embeddings`
   Dagster assets all materialise cleanly
@@ -1907,7 +1907,7 @@ all 7 Apps.
   ContextKey) and re-embed their chunks within the live-update
   window
 - **AND** the 7 LanceDB tables
-  (`cianhoghlaim.british_isles.<jurisdiction>.<vernacular>.chunks`)
+  (`cianfhoghlaim.british_isles.<jurisdiction>.<vernacular>.chunks`)
   are brought into the new model
 
 ### Requirement: The Phase 14 Convex `vernacular_documents` row MUST always carry the bilingual trio

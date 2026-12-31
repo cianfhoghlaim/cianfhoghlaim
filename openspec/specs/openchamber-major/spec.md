@@ -8,7 +8,7 @@ Canonical surface for the OpenChamber major refactor (1.0 → 1.22) — covering
 
 ### Requirement: OpenChamber image pinned to v1.22.2
 
-The system SHALL pin the OpenChamber container in `bonnegar/stacks/openchamber/compose.yaml` to `ghcr.io/openchamber/openchamber:1.22.2`.
+The system SHALL pin the OpenChamber container in `bonneagar/stacks/openchamber/compose.yaml` to `ghcr.io/openchamber/openchamber:1.22.2`.
 
 #### Scenario: OpenChamber uses pinned v1.22.2 image
 
@@ -27,9 +27,9 @@ The system SHALL document the OpenCode 2.x prerequisite in the OpenChamber READM
 
 ### Requirement: OpenChamber README documents the v1.22 release
 
-The system SHALL document the OpenChamber v1.22 release in the canonical README at `bonnegar/stacks/openchamber/README.md` — including the new features (browser panel, queue retry, status refresh, VS Code comments, OpenCode Go integration) + the OpenCode 2.x prerequisite + the v2.0 hot reload prep roadmap.
+The system SHALL document the OpenChamber v1.22 release in the canonical README at `bonneagar/stacks/openchamber/README.md` — including the new features (browser panel, queue retry, status refresh, VS Code comments, OpenCode Go integration) + the OpenCode 2.x prerequisite + the v2.0 hot reload prep roadmap.
 
 #### Scenario: Operator reads the OpenChamber README
 
-- **WHEN** the operator inspects `bonnegar/stacks/openchamber/README.md`
+- **WHEN** the operator inspects `bonneagar/stacks/openchamber/README.md`
 - **THEN** the README SHALL include a "What's new in OpenChamber 1.22" section + the OpenCode 2.x prerequisite note + the v2.0 hot reload prep roadmap

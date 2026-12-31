@@ -1,8 +1,8 @@
-"""Dagster sensor that polls the meaisinfoghlaim cohort_lifecycle state.
+"""Dagster sensor that polls the meaisinfhoghlaim cohort_lifecycle state.
 
-Per the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap (Plan 5):
+Per the 2026-08-15-meaisinfhoghlaim-ireland-england-roadmap (Plan 5):
 
-Polls ``meaisinfoghlaim.datasets.cohort_lifecycle.CohortLifecycle`` + the
+Polls ``meaisinfhoghlaim.datasets.cohort_lifecycle.CohortLifecycle`` + the
 ``CohortRegistry`` every 60s. When a cohort transitions to
 EXTRACTING or EVALUATING, emits a RunRequest to trigger the
 ``meaisin_extraction_progress`` or ``meaisin_eval_progress`` Dagster assets.
@@ -36,7 +36,7 @@ def _load_lifecycle():
         return CohortLifecycle, CohortLifecycleState, CohortRegistry
     except ImportError:
         logger.warning(
-            "meaisinfoghlaim.datasets not importable; sensor runs in mock mode"
+            "meaisinfhoghlaim.datasets not importable; sensor runs in mock mode"
         )
         return None, None, None
 
@@ -66,10 +66,10 @@ def _make_run_request(cohort_id: str, run_key: str, tags: dict[str, str]) -> Any
 
 
 def _evaluate_skip(cursor: str) -> Any:
-    """Return a SkipReason for the sensor when meaisinfoghlaim is unavailable."""
+    """Return a SkipReason for the sensor when meaisinfhoghlaim is unavailable."""
     try:
         from dagster import SkipReason
-        return SkipReason("meaisinfoghlaim not importable; sensor is SKIPPED")
+        return SkipReason("meaisinfhoghlaim not importable; sensor is SKIPPED")
     except ImportError:
         return None
 

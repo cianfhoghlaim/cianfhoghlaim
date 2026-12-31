@@ -1,8 +1,8 @@
-# meaisinfoghlaim
+# meaisinfhoghlaim
 
 ## Purpose for the Cianfhoghlaim project
 
-Provides the meaisinfoghlaim service for the Cianfhoghlaim platform.
+Provides the meaisinfhoghlaim service for the Cianfhoghlaim platform.
 
 ## Why it stays in komodo/pangolin/infisical GitOps
 
@@ -10,7 +10,7 @@ Runs on bunchloch as part of the personal/utility fleet. Reproducible via the Ia
 
 ## Cross-references
 
-- **Ops**: `bonneagar/stacks/meaisinfoghlaim/` (the 6-file GOLD_STANDARD)
+- **Ops**: `bonneagar/stacks/meaisinfhoghlaim/` (the 6-file GOLD_STANDARD)
 - **Code**: `cianfhoghlaim/<code-path>` (if any — see the linked Dagster assets / Pydantic v2 schemas (`schemas_src/`) / DLT sources)
 - **IaC**: registered in `bonneagar/iac/komodo/deploy-stacks.ts` with tags `host:bunchloch` + `tier:personal-utility`
 - - **Pangolin**: `https://llamaswap.cianfhoghlaim.ie` (if exposed)

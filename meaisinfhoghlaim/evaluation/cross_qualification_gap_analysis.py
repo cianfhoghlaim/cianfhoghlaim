@@ -1,6 +1,6 @@
 """UC cross-qual: CrossQualificationGapAnalyzerRuntime (Plan 3).
 
-Per the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap (Plan 3).
+Per the 2026-08-15-meaisinfhoghlaim-ireland-england-roadmap (Plan 3).
 
 The runtime gap analyzer. Given (qualification_a, jurisdiction_a, subject_a),
 finds topics NOT covered by any equivalent (qualification_b, jurisdiction_b,

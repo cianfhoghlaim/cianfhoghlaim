@@ -1,6 +1,6 @@
 """UC cross-qual: CrossQualificationSearcher (Plan 3).
 
-Per the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap (Plan 3).
+Per the 2026-08-15-meaisinfhoghlaim-ireland-england-roadmap (Plan 3).
 
 The LanceDB-indexed cross-qualification topic search. Powers the cross-
 jurisdiction RAG: "find all topics about atomic structure across ALL
@@ -32,7 +32,7 @@ class CrossQualificationSearcher:
     in-memory cache otherwise).
     """
 
-    TABLE_NAME = "meaisinfoghlaim_cross_qual_topic_alignment"
+    TABLE_NAME = "meaisinfhoghlaim_cross_qual_topic_alignment"
 
     def __init__(self, topic_aligner: CrossQualificationTopicAligner | None = None) -> None:
         self.topic_aligner = topic_aligner or CrossQualificationTopicAligner()

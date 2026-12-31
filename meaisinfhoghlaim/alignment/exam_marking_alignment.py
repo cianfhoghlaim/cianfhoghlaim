@@ -1,9 +1,9 @@
 """UC 2: ExamMarkingAlignment — the canonical q_id join between ExamPaper and MarkingScheme.
 
-Per the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap (Plan 2, UC 2).
+Per the 2026-08-15-meaisinfhoghlaim-ireland-england-roadmap (Plan 2, UC 2).
 
 Outputs 1 row per (paper_code, q_id, mark_allocation_id) tuple to the
-canonical meaisinfoghlaim.alignment.exam_marking_alignments table.
+canonical meaisinfhoghlaim.alignment.exam_marking_alignments table.
 
 The join uses the Pydantic v2 q_id field as the canonical key:
   - ExamPaper.q_id (from schemas_src/british_isles/ireland/education/lc_extraction/exam_paper_layout.py)

@@ -12,10 +12,10 @@
 
 | I want to... | Look at... |
 |:--|:--|
-| Resolve a ciandlithe Pydantic v2 + HF Transformers prompt via Langfuse | `schemas_src/types.pylangfuse_prompt_resolver.py:LangfusePromptResolver.resolve()` |
+| Resolve a ciandlithe Pydantic v2 + HF Transformers prompt via Langfuse | `schemas_src/_shared/langfuse_prompt_resolver.py:LangfusePromptResolver.resolve()` |
 | List the 15 ciandlithe canonical prompt names | `LangfusePromptResolver.canonical_prompt_names()` |
 | Health check the Langfuse connection | `python3 -c "from schemas_src._shared.langfuse_prompt_resolver import get_default_resolver; print(get_default_resolver().health_check())"` |
-| View the upstream pattern (cianchosaint) | `../cianchosaint/schemas_src/types.pylangfuse_prompt_resolver.py` |
+| View the upstream pattern (cianchosaint) | `../cianchosaint/schemas_src/_shared/langfuse_prompt_resolver.py` |
 
 ## Implementation order
 

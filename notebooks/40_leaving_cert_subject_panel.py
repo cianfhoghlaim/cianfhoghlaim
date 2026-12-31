@@ -97,7 +97,7 @@ def _ibis_conn(mo):
     """The ibis-first connection (per the BIEP v2 spec)."""
     from notebooks._shared.db import connect_md
     conn = connect_md()
-    mo.md("✓ ibis-first wired — per-subject LanceDB tables: `cianhoghlaim.lc.<subject>.<level>_<lang>`")
+    mo.md("✓ ibis-first wired — per-subject LanceDB tables: `cianfhoghlaim.lc.<subject>.<level>_<lang>`")
     return (conn,)
 
 

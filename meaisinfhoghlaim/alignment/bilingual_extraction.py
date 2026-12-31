@@ -1,6 +1,6 @@
 """Bilingual extraction orchestrator (Plan 2 UC 7).
 
-Per the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap (Plan 2).
+Per the 2026-08-15-meaisinfhoghlaim-ireland-england-roadmap (Plan 2).
 """
 
 from __future__ import annotations

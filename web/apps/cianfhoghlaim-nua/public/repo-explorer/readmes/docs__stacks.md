@@ -104,6 +104,7 @@ Legend: `✅` present · `—` missing
 | `hono-api-staging` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
 | `infisical` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [`infisical.md`](./infisical.md) |
 | `invokeai` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [`invokeai.md`](./invokeai.md) |
+| `ios-backup` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [`ios-backup.md`](./ios-backup.md) |
 | `it-tools` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [`it-tools.md`](./it-tools.md) |
 | `karakeep` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [`karakeep.md`](./karakeep.md) |
 | `komga` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
@@ -180,7 +181,7 @@ These 18 markdown files remain in `docs/stacks/` for history, but do **not** hav
 - [`cognee.md`](./cognee.md), [`falkordb.md`](./falkordb.md), [`graphiti.md`](./graphiti.md), [`lancedb.md`](./lancedb.md), [`memgraph.md`](./memgraph.md) — consolidated into the `lakehouse` stack.
 
 ### Historical / Retired / Renamed (13)
-- [`ci_hf-watchdog.md`](./ci_hf-watchdog.md), [`hermes.md`](./hermes.md), [`lakehouse-oci.md`](./lakehouse-oci.md), [`meaisinfoghlaim.md`](./meaisinfoghlaim.md), [`nimtable.md`](./nimtable.md), [`oideachais.md`](./oideachais.md) *(renamed to `cianfhoghlaim`)*, [`olake.md`](./olake.md), [`openchamber.md`](./openchamber.md), [`openclaw.md`](./openclaw.md), [`planetscale.md`](./planetscale.md), [`pydantic-gateway.md`](./pydantic-gateway.md), [`r2.md`](./r2.md), [`tools.md`](./tools.md).
+- [`ci_hf-watchdog.md`](./ci_hf-watchdog.md), [`hermes.md`](./hermes.md), [`lakehouse-oci.md`](./lakehouse-oci.md), [`meaisinfhoghlaim.md`](./meaisinfhoghlaim.md), [`nimtable.md`](./nimtable.md), [`oideachais.md`](./oideachais.md) *(renamed to `cianfhoghlaim`)*, [`olake.md`](./olake.md), [`openchamber.md`](./openchamber.md), [`openclaw.md`](./openclaw.md), [`planetscale.md`](./planetscale.md), [`pydantic-gateway.md`](./pydantic-gateway.md), [`r2.md`](./r2.md), [`tools.md`](./tools.md).
 
 ---
 

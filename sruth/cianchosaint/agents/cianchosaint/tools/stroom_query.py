@@ -9,7 +9,7 @@
 # constituency agents convention).
 #
 # The ``stroom_query`` helper queries the GCHQ stroom API (anchored at
-# ``STROOM_BASE_URL``) for structured events. The cianfagent DLT
+# ``STROOM_BASE_URL``) for structured events. The cianchosaint DLT
 # pipelines currently use dlt directly. Stroom provides additional
 # processing for high-volume log data BEFORE the DLT sources ingest it
 # (e.g. ``craw4ai`` browser logs → stroom XSL transform → structured

@@ -29,23 +29,23 @@ On December 24–25, 2026 (`BBC cw3dd82971jgo`), an attacker leveraged a single 
 ```mermaid
 flowchart LR
     subgraph LIT["Primary Technical Corpus (27 Tracked Sources)"]
-        DM_BLOG["deepmind.google/blog\nTitanium · CodeMender · Big Sleep · FSF · Deep Think · SynthID"]
-        AGY_DOCS["antigravity.google/docs\nsandbox.md · permissions.md · hooks.md · /teamwork"]
-        PAPERS["DeepMind Papers\nCaMeL (2503.18813) · CoT (2507.11473) · FACTS (2501.03200) · SynthID (Nature)"]
-        APPLE["Apple Platform Security Guide PDF\nSEP L4 · SSV · PAC/EMTE · Exclaves · PCC · MDM 27.3.1"]
+        DM_BLOG["deepmind.google/blog<br/>Titanium · CodeMender · Big Sleep · FSF · Deep Think · SynthID"]
+        AGY_DOCS["antigravity.google/docs<br/>sandbox.md · permissions.md · hooks.md · /teamwork"]
+        PAPERS["DeepMind Papers<br/>CaMeL (2503.18813) · CoT (2507.11473) · FACTS (2501.03200) · SynthID (Nature)"]
+        APPLE["Apple Platform Security Guide PDF<br/>SEP L4 · SSV · PAC/EMTE · Exclaves · PCC · MDM 27.3.1"]
     end
 
     subgraph PIPELINES["Cianfhoghlaim Monorepo Pipelines"]
-        INFRA["1. Infrastructure\nbonneagar/ 116 GOLD_STANDARD Stacks + Locket RAM tmpfs"]
-        TRAIN["2. Training & Eval\nmeaisinfhoghlaim/ Unsloth MLX QLoRA + Bailo DPIA_SIGNED + RAGAS"]
-        REG["3. Regulations & Policy\n5-Table Allowlisted DLT Source + Gaffer/Bailo Firewalls"]
-        BASTION["4. Joint Cyber Ops\n3-of-4 Holiday Shamir + Hybrid PQC + H3 Subsea DFOS + PSI"]
+        INFRA["1. Infrastructure<br/>bonneagar/ 116 GOLD_STANDARD Stacks + Locket RAM tmpfs"]
+        TRAIN["2. Training & Eval<br/>meaisinfhoghlaim/ Unsloth MLX QLoRA + Bailo DPIA_SIGNED + RAGAS"]
+        REG["3. Regulations & Policy<br/>5-Table Allowlisted DLT Source + Gaffer/Bailo Firewalls"]
+        BASTION["4. Joint Cyber Ops<br/>3-of-4 Holiday Shamir + Hybrid PQC + H3 Subsea DFOS + PSI"]
     end
 
     subgraph GOV["British Isles Policy & Bilateral Alignment"]
-        UK["UK Gov & UKIC\nDec 2025 DSIT/AISI 36-Mo MoU · i.AI · NCSC · G-Cloud · GCHQ/MI5/MI6/HMGCC/NCA"]
-        SUMMIT["UK-Ireland 2030 Summits\nLiverpool Mar 2025 & Cork Mar 2026 · Refreshed Defence MoU · Subsea CUI"]
-        ROI["Republic of Ireland\nNational Digital & AI Strategy 2025-2030 · AI Office · DPC Art. 35 · NCSC-IE · GNCCB · IDF"]
+        UK["UK Gov & UKIC<br/>Dec 2025 DSIT/AISI 36-Mo MoU · i.AI · NCSC · G-Cloud · GCHQ/MI5/MI6/HMGCC/NCA"]
+        SUMMIT["UK-Ireland 2030 Summits<br/>Liverpool Mar 2025 & Cork Mar 2026 · Refreshed Defence MoU · Subsea CUI"]
+        ROI["Republic of Ireland<br/>National Digital & AI Strategy 2025-2030 · AI Office · DPC Art. 35 · NCSC-IE · GNCCB · IDF"]
     end
 
     LIT --> PIPELINES --> GOV

@@ -20,7 +20,7 @@ The 7-phase plan per the `meaisin-v3-systematic-download.md` doc:
 
 ## Background
 
-The meaisinfoghhlaim quadrant has 11 sub-packages, 72 Python files, and
+The meaisinfhoghlaim quadrant has 11 sub-packages, 72 Python files, and
 23,914 lines of code. Prior to the meaisin v5 operator surface, the
 24 OCR/VLM models + 7 document converters + 12 agents were INVISIBLE to
 the operator surface — no notebooks, no mise tasks, no MotherDuck Dives,

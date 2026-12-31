@@ -749,7 +749,7 @@ The system SHALL run `ghcr.io/berriai/litellm-database:v1.97.0` (or any 1.97.x s
 
 ### Requirement: LiteLLM v1.97 /v1/messages path exposed via Pangolin
 
-The system SHALL expose LiteLLM's Rust `/v1/messages` endpoint (v1.95+) via the Pangolin reverse proxy. The path MUST be added to `bonnegar/stacks/litellm/pangolin.yaml` under the LITELLM private resource.
+The system SHALL expose LiteLLM's Rust `/v1/messages` endpoint (v1.95+) via the Pangolin reverse proxy. The path MUST be added to `bonneagar/stacks/litellm/pangolin.yaml` under the LITELLM private resource.
 
 #### Scenario: The v1/messages path is reachable
 
@@ -760,7 +760,7 @@ The system SHALL expose LiteLLM's Rust `/v1/messages` endpoint (v1.95+) via the 
 
 ### Requirement: litellm config.yaml regenerated from MODEL_REGISTRY
 
-The system SHALL regenerate `bonnegar/stacks/litellm/config/config.yaml` from the centralized `MODEL_REGISTRY` (per the 2026-08-15 centralized-model-registry openspec change) via `mise run ml:litellm:regenerate`. The regeneration MUST be idempotent + auto-runnable in CI.
+The system SHALL regenerate `bonneagar/stacks/litellm/config/config.yaml` from the centralized `MODEL_REGISTRY` (per the 2026-08-15 centralized-model-registry openspec change) via `mise run ml:litellm:regenerate`. The regeneration MUST be idempotent + auto-runnable in CI.
 
 #### Scenario: The config.yaml matches the current MODEL_REGISTRY
 

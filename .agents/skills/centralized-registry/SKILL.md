@@ -627,7 +627,7 @@ string.
 The CocoIndex flow is at
 `cocoindex_flows/media/image_generation_flow.py` (R1–R4 conformance +
 the canonical `bge-m3` embedder + LanceDB target table
-`cianhoghlaim.media.image_gen_chunks`).
+`cianfhoghlaim.media.image_gen_chunks`).
 
 ### 11.13 Quick routing — "I want to add X, where do I go?"
 

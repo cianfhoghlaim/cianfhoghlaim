@@ -1,8 +1,8 @@
 """MotherDuck Dive: meaisin Ireland + England ops dashboard.
 
-Per the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap (Plan 5).
+Per the 2026-08-15-meaisinfhoghlaim-ireland-england-roadmap (Plan 5).
 
-The canonical saved-shareable MotherDuck Dive combining the 4 meaisinfoghlaim
+The canonical saved-shareable MotherDuck Dive combining the 4 meaisinfhoghlaim
 ops notebooks (60 / 61 / 62 / 63 + 64) into a single dashboard.
 
 Generalisable: same Dive pattern works for Scotland / Wales / NI /
@@ -26,7 +26,7 @@ def render_dive_definition() -> dict:
     """
     return {
         "name": "meaisin_ireland_england_ops",
-        "title": "meaisinfoghlaim Ireland + England Ops Dashboard",
+        "title": "meaisinfhoghlaim Ireland + England Ops Dashboard",
         "description": (
             "The canonical operator-facing dashboard for the Ireland + "
             "England education pipeline. Combines: extraction progress "
@@ -34,7 +34,7 @@ def render_dive_definition() -> dict:
             "coverage (notebook 64), Ireland ops (notebook 60), "
             "England ops (notebook 61)."
         ),
-        "tags": ["meaisinfoghlaim", "ireland", "england", "biep_v3", "education"],
+        "tags": ["meaisinfhoghlaim", "ireland", "england", "biep_v3", "education"],
         "kpis": [
             {"label": "Total Ireland cohorts", "query": "SELECT COUNT(*) FROM meaisinfhoghlaim.cohorts WHERE jurisdiction='ireland'"},
             {"label": "Total England cohorts", "query": "SELECT COUNT(*) FROM meaisinfhoghlaim.cohorts WHERE jurisdiction='england'"},

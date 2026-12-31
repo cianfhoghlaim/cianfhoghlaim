@@ -116,9 +116,9 @@ class FirestoreVectorTarget:
     """`VectorTarget` backed by Firestore's native `find_nearest()` (GA
     since 2024; COSINE distance over a `firestore.Vector` field).
 
-    Table names map to top-level collections: `table_name="cianhoghlaim.
+    Table names map to top-level collections: `table_name="cianfhoghlaim.
     ireland.leaving_cycle.mathematics.hl_en_chunks"` becomes the collection
-    `cianhoghlaim_ireland_leaving_cycle_mathematics_hl_en_chunks` (Firestore
+    `cianfhoghlaim_ireland_leaving_cycle_mathematics_hl_en_chunks` (Firestore
     collection IDs cannot contain `.` as a path-like separator without
     creating an actual sub-collection, which we don't want here).
 

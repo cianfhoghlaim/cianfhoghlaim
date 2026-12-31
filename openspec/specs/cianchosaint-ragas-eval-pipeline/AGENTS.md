@@ -12,7 +12,7 @@
 
 | I want to... | Look at... |
 |:--|:--|
-| Evaluate a single Pydantic v2 + HF Transformers extraction | `schemas_src/types.pyragas_evaluator.py:RAGASEvaluator.evaluate_extraction()` |
+| Evaluate a single Pydantic v2 + HF Transformers extraction | `schemas_src/_shared/ragas_evaluator.py:RAGASEvaluator.evaluate_extraction()` |
 | Evaluate a batch of extractions | `RAGASEvaluator.evaluate_batch()` |
 | Report RAGAS scores to Langfuse | `RAGASEvaluator.report_to_langfuse()` |
 | Load per-cohort eval datasets | `RAGASEvaluator.load_eval_datasets()` |

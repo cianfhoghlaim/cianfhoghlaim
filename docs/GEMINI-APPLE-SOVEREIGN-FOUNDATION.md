@@ -17,15 +17,15 @@ Pairing a frontier cloud reasoning subscription (**Google AI Ultra**) with high-
 ```mermaid
 flowchart LR
     subgraph UP["Upstream Build-Time Foundry (Solo Capex)"]
-        ULTRA["Google AI Ultra (5x/20x)\nGemini 4 Carbon · Deep Research\n$40-$100 Cloud Credits · 1,000-2,000 Colab CUs"]
-        AGY["Google Antigravity IDE\nCodeMender / SMT · TPU v7 Ironwood"]
-        M4["Apple M4 Max (128 GB Unified @ 546 GB/s)\nSEP L4 Microkernel · EMTE · Local MLX"]
+        ULTRA["Google AI Ultra (5x/20x)<br/>Gemini 4 Carbon · Deep Research<br/>$40-$100 Cloud Credits · 1,000-2,000 Colab CUs"]
+        AGY["Google Antigravity IDE<br/>CodeMender / SMT · TPU v7 Ironwood"]
+        M4["Apple M4 Max (128 GB Unified @ 546 GB/s)<br/>SEP L4 Microkernel · EMTE · Local MLX"]
     end
     subgraph DOWN["Downstream Sovereign Monorepo ($0 Runtime Lock-In)"]
-        CF["cianfhoghlaim\n8-Subnation Education & Family Safety"]
-        CC["sruth/ciancheiltis\n7 Celtic & Insular Languages"]
-        CD["sruth/ciandlithe\nCivil-Litigation Equalisation"]
-        CS["sruth/cianchosaint\nPolicing, Defence & Oversight"]
+        CF["cianfhoghlaim<br/>8-Subnation Education & Family Safety"]
+        CC["sruth/ciancheiltis<br/>7 Celtic & Insular Languages"]
+        CD["sruth/ciandlithe<br/>Civil-Litigation Equalisation"]
+        CS["sruth/cianchosaint<br/>Policing, Defence & Oversight"]
     end
     ULTRA & AGY & M4 -->|"Asymmetric Compute-Artifact Decoupling"| CF & CC & CD & CS
 ```

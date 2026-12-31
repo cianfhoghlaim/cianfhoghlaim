@@ -1,6 +1,6 @@
 """Canonical alignment factory (Plan 3 + Plan 2).
 
-Per the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap.
+Per the 2026-08-15-meaisinfhoghlaim-ireland-england-roadmap.
 
 The factory pattern: ``build_alignment(jurisdiction, stage, subject, board) -> Alignment``
 mirrors the canonical dlt_sources ``_factory.py`` pattern. Used to construct

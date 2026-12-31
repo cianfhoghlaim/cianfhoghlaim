@@ -1,4 +1,4 @@
-// bonnegar/iac/clients/pangolin-client.ts — Pangolin Integrations API client
+// bonneagar/iac/clients/pangolin-client.ts — Pangolin Integrations API client
 // Enterprise Edition (verified by PANGOLIN_LICENCE=PER-...) — uses the
 // /v1/org/{orgId}/... per-resource CRUD surface + the /api/v1/integration/...
 // bulk-import surface.

@@ -21,9 +21,9 @@ description: llama-swap v166 — dynamic GGUF model server for the v4 OCR/VLM re
 
 # 6 private-resources labels (per .agents/skills/stack-ops/ GOLD_STANDARD pattern)
 labels:
-  - private.resources.ciandhoglaim.ie/scope: infra
-  - private.resources.ciandhoglaim.ie/stack: llama-swap
-  - private.resources.ciandhoglaim.ie/category: llm-gateway
-  - private.resources.ciandhoglaim.ie/managed-by: komodo
-  - private.resources.ciandhoglaim.ie/cost-center: ml-inference
-  - private.resources.ciandhoglaim.ie/owner: openspec-2026-06-29-ocr-vlm-registry
+  - private.resources.cianfhoghlaim.ie/scope: infra
+  - private.resources.cianfhoghlaim.ie/stack: llama-swap
+  - private.resources.cianfhoghlaim.ie/category: llm-gateway
+  - private.resources.cianfhoghlaim.ie/managed-by: komodo
+  - private.resources.cianfhoghlaim.ie/cost-center: ml-inference
+  - private.resources.cianfhoghlaim.ie/owner: openspec-2026-06-29-ocr-vlm-registry

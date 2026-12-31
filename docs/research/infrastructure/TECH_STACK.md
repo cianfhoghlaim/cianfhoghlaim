@@ -100,7 +100,7 @@ bruno
 <!-- [docs]
 docusaurus -->
 
-[infrastucture]
+[infrastructure]
 mise uv bun 1password
 komodo pangolin ansible cloudflare oci hetzner 
 dozzle beszle pocketid tinyauth

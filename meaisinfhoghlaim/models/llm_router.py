@@ -30,7 +30,7 @@ logger = logging.getLogger(__name__)
 # pre-v7 location). Post-v7 the canonical home is the local file; the surface
 # needed by `LLMRouter` is minimal (is_open / record_success / record_failure /
 # get_status). If a richer implementation is needed later, move it to
-# `meaisinfoghlaim/utils/circuit_breaker.py` and update this import.
+# `meaisinfhoghlaim/utils/circuit_breaker.py` and update this import.
 class CircuitBreaker:
     """Minimal local circuit breaker (the old sruth/oideachais shim)."""
 

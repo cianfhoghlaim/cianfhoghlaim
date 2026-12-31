@@ -177,7 +177,7 @@ The contract is documented in
 
 ## Worked example: add the 13th agent (the 4-Framework Hybrid)
 
-1. Add the agent to `meaisinfoghlaim/agents/__init__.py`:
+1. Add the agent to `meaisinfhoghlaim/agents/__init__.py`:
 
    ```python
    from .hybrid_curriculum_agent import hybrid_curriculum_agent

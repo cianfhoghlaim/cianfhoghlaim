@@ -16,7 +16,7 @@
 | Add a new BIPP v2 Pydantic v2 + HF Transformers extraction | `schemas_src/cianchosaint/politics/bipp_v2/extract_<cohort>_dossier.py` |
 | Add a new BIPP v2 CocoIndex flow | `cocoindex_flows/cianchosaint/bipp_v2/<cohort>_flow.py` |
 | Run a BIPP v2 milestone | `mise run cianchosaint:bipp:v2:m1` / `:m2` / `:m3` / `:ga` |
-| Resolve the cohort Pydantic v2 + HF Transformers prompt via Langfuse | `schemas_src/types.pylangfuse_prompt_resolver.py:LangfusePromptResolver.resolve("extract_reform_uk_dossier")` |
+| Resolve the cohort Pydantic v2 + HF Transformers prompt via Langfuse | `schemas_src/_shared/langfuse_prompt_resolver.py:LangfusePromptResolver.resolve("extract_reform_uk_dossier")` |
 | Run the composite pilot | `python3 -m agents.cianchosaint.tools.composite_political_accountability_pilot` |
 | View the BIPP v2 cohort registry | `dlt_sources/cianchosaint/bipp_v2/_registry.py` |
 

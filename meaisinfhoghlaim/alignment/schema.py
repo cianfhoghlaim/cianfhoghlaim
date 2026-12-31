@@ -1,6 +1,6 @@
-"""Canonical Pydantic v2 schema for the meaisinfoghlaim alignment layer.
+"""Canonical Pydantic v2 schema for the meaisinfhoghlaim alignment layer.
 
-Per the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap (Plan 2).
+Per the 2026-08-15-meaisinfhoghlaim-ireland-england-roadmap (Plan 2).
 
 Provides the canonical typed schemas for:
   - ExamMarkingAlignment    (UC 2: q_id join ExamPaper <-> MarkingScheme)

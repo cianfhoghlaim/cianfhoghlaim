@@ -33,7 +33,9 @@
  *   openspec/changes/2026-09-01-cianfhoghlaim-nua-web-consolidation-v1/
  */
 
-export const CIANFHOGLAIM_NUA_VERSION = "2026-09-01.v1";
+export const CIANFHOGHLAIM_NUA_VERSION = "2026-09-01.v1";
+/** @deprecated Use `CIANFHOGHLAIM_NUA_VERSION`. */
+export const CIANFHOGLAIM_NUA_VERSION = CIANFHOGHLAIM_NUA_VERSION;
 
 export const ROUTE_GROUP_PATHS = {
   student: "/(student)",

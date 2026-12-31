@@ -179,7 +179,7 @@ docker logs traefik --tail 100
 docker exec crowdsec cscli decisions list
 
 # Check Pangolin health
-curl -I https://pangolin.cianfhoglam.ie/api/v1/
+curl -I https://pangolin.cianfhoghlaim.ie/api/v1/
 ```
 
 ## Operational Runbook

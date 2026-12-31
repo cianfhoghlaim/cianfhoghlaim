@@ -1,6 +1,6 @@
 """Per-(jurisdiction, stage, subject, board, language) golden baseline store.
 
-Per the 2026-08-15 meaisinfoghlaim-ireland-england-roadmap (Plan 1).
+Per the 2026-08-15 meaisinfhoghlaim-ireland-england-roadmap (Plan 1).
 
 The golden baseline is the canonical set of question/answer pairs that
 the RAGAS pipeline uses as ground truth for the per-subject evaluation.

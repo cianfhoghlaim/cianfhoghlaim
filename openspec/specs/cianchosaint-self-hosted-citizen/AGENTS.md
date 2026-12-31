@@ -29,7 +29,7 @@ mise run cianchosaint:self-host:infisical:provision --citizen-id=<id>
 
 - `openspec/specs/cianchosaint-self-hosted-citizen/spec.md` — the canonical spec
 - `docker/cianchosaint-citizen/` — the Docker Compose bundle
-- `schemas_src/types.pyprovider_router.py` — the 4-tier ModelProviderRouter (also used by self-host)
+- `schemas_src/_shared/provider_router.py` — the 4-tier ModelProviderRouter (also used by self-host)
 - `LICENSE.md` (repo root) — the load-bearing legal document
 
 ## Adjacent specs

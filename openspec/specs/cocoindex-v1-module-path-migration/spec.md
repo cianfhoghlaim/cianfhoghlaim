@@ -92,12 +92,12 @@ For each `orchestration/defs/3_model_lifecycle/cocoindex_v1/<app>/defs.yaml`:
 ### Requirement: Partition-name typo fix
 The system SHALL be corrected..
 
-- **WHEN** `grep -rn "cianhoghlaim_scope" orchestration` runs
+- **WHEN** `grep -rn "cianfhoghlaim_scope" orchestration` runs
 - **THEN** the result SHALL be empty (no occurrences)
 
 - **AND** `biep_v3_scope_year_partition` SHALL continue to be importable
 - **AND** no `defs.yaml` file references the typo'd partition name (verified
-  by `grep -rln "cianhoghlaim_scope\|biep_v3_scope_year_partition" orchestration/defs --include="*.yaml"`)
+  by `grep -rln "cianfhoghlaim_scope\|biep_v3_scope_year_partition" orchestration/defs --include="*.yaml"`)
 
 #### Scenario: partitions_v2.py imports cleanly
 

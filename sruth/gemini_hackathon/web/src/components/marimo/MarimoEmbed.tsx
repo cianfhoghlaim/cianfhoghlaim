@@ -27,7 +27,7 @@ export interface MarimoEmbedProps {
 }
 
 const DEFAULT_WASM_URL =
-  "https://marimo.app/github/ciandfhoghlaim/gemini-hackathon/blob/main/notebooks/per_subject.py/wasm";
+  "https://marimo.app/github/cianfhoghlaim/gemini-hackathon/blob/main/notebooks/per_subject.py/wasm";
 
 export function MarimoEmbed({
   subnation,

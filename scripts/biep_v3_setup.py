@@ -12,7 +12,7 @@ Steps:
 3. Smoke-test the 13 lakehouse services
 4. Run `mise run schemas:generate` to generate JSON Schema & Zod v4 contracts
 5. Run `seed_registry()` to populate the 428-cohort British Isles registry
-6. Create the `cianhoghlaim` Lance namespace in Lakekeeper
+6. Create the `cianfhoghlaim` Lance namespace in Lakekeeper
 7. Validate the 4 openspec changes (`2026-08-13-biep-v3-systematic-download-ireland-england-v1`
    + the 3 BIEP v3 follow-up changes)
 8. Run `mise run lint:skills` for skill metadata validation (53/53 pass)
@@ -126,7 +126,7 @@ def _step_seed_registry() -> bool:
 
 
 def _step_create_lance_namespace() -> bool:
-    """Create the `cianhoghlaim` Lance namespace in Lakekeeper."""
+    """Create the `cianfhoghlaim` Lance namespace in Lakekeeper."""
     logger.info("Creating the cianfhoghlaim Lance namespace in Lakekeeper...")
     try:
         result = subprocess.run(

@@ -5,7 +5,7 @@
 #
 # CyberChef is GCHQ's "Cyber Swiss Army Knife" — a web app for cyber
 # operations with 300+ operations (encoding, encryption, hashing, IPv6,
-# X.509, etc.). The cianfagent-* web apps currently provide chat-based
+# X.509, etc.). The ciafagent-* web apps currently provide chat-based
 # analysis. CyberChef provides a parallel GUI-based data analysis
 # interface via the AG-UI chat window.
 #

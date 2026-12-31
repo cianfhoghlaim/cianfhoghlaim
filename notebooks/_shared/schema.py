@@ -745,7 +745,7 @@ def lakehouse_health() -> dict[str, Any]:
     # 2. Cross-stack observability fan-out (logfire collector)
     try:
         proc = _sp.run(
-            ["docker", "exec", "cianhoghhlaim-logfire-otel",
+            ["docker", "exec", "cianfhoghlaim-logfire-otel",
              "wget", "-q", "-O", "-", "http://localhost:8888/"],
             capture_output=True,
             text=True,

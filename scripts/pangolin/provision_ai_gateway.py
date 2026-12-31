@@ -16,7 +16,7 @@ Usage:
   PANGOLIN_API_KEY=<fresh_key> uv run python scripts/pangolin/provision_ai_gateway.py
   PANGOLIN_API_KEY=<fresh_key> uv run python scripts/pangolin/provision_ai_gateway.py --dry-run
 
-The API key is minted at https://pangolin.cianfhoglam.ie → Settings → API Keys.
+The API key is minted at https://pangolin.cianfhoghlaim.ie → Settings → API Keys.
 """
 from __future__ import annotations
 

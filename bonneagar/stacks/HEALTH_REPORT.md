@@ -732,9 +732,9 @@ references in `cianfhoghlaim/pyproject.toml`:
    non-existent dirs (assets, schemas, cognify, core, dagster, dlt,
    embeddings, geospatial, leabharlann, notebooks, ocr, pipelines,
    sources, libraries/codeolas); renamed `dagster` → `orchestration`;
-   added `meaisinfoghlaim`. Final 6 packages (the ones with
+   added `meaisinfhoghlaim`. Final 6 packages (the ones with
    `__init__.py`): agents, cocoindex, observability, orchestration,
-   storage, meaisinfoghlaim.
+   storage, meaisinfhoghlaim.
 4. Simplified `mlx` and `mlx-omni-server`: removed
    `; sys_platform == 'darwin'` markers; let uv resolve per-platform.
    Removed the `apple-silicon-mlx` extra entirely (it required

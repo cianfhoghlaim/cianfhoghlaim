@@ -109,7 +109,7 @@ name = "pangolin-routes"
 execution = { type = "RunBuild", params = { build = "apply-mailcow-routes" } }
 
 [[procedure.config.stages.executions]]
-execution = { type = "RunBuild", params = { build = "apply-cianchfhoghlaim-routes" } }
+execution = { type = "RunBuild", params = { build = "apply-cianfhoghlaim-routes" } }
 
 # =============================================================================
 # STAGE 5: Health Checks

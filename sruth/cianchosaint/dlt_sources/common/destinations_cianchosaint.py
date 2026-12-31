@@ -34,7 +34,7 @@ Usage:
     )
 
 Phase 2.3 of the lateralise change (cianchosaint adaptation): the namespace is now a
-*parameter* (default `"oideachois"`). Sibling quadrants
+*parameter* (default `"oideachais"`). Sibling quadrants
 (`tuatha`, `croilar`) re-export `with_namespace("tuatha")` etc.
 from a thin shim. This keeps a single DuckLake implementation
 in one place while letting each workspace member scope its

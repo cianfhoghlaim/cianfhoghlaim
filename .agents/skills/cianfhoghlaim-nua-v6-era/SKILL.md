@@ -70,7 +70,7 @@ functions       quest_packs
 
 ```bash
 # Regenerate the schemas_src
-uv run uv run python -m schemas_src.cli check --from schemas_src
+uv run python -m schemas_src.cli check --from schemas_src
 
 # Verify the Phase 1 + Phase 4 + Phase 7 functions are reachable
 uv run python -c "

@@ -21,7 +21,7 @@
 
 | # | Destination path | Bytes | Source |
 |--:|---|--:|---|
-| L.1.dest | `~/dev/ciandlithe/schemas_src/education/law/courts.py` | ~7 KB | L.1 (rename to `Courtsstructured`; strip LC marking-mode refs CI1/CI2/CI3/H1/H2/H3) |
+| L.1.dest | `~/dev/ciandlithe/schemas_src/education/law/courts.py` | ~7 KB | L.1 (rename to `CourtsStructured`; strip LC marking-mode refs CI1/CI2/CI3/H1/H2/H3) |
 | L.2.dest | `~/dev/ciandlithe/schemas_src/education/law/judgements.py` | ~9 KB | L.2 (rename functions to `ExtractOSINTJudgement` + `ExtractOSINTJudgements`) |
 | L.3.dest | `~/dev/ciandlithe/schemas_src/education/law/shared_legal_enums.py` | ~5 KB | L.3 (lift as-is — canonical cross-platform taxonomy) |
 | L.4.dest | `~/dev/ciandlithe/schemas_src/education/law/piab.py` | ~6 KB | L.4 (lift as-is — CI-specific) |

@@ -1,77 +1,69 @@
-# `meaisinfhoghlaim/` — OCR/HTR/Alignment & Unified Model Registry Sub-Package
+# `meaisinfhoghlaim/` — Multimodal VLM/OCR Ensemble, `MODEL_REGISTRY`, Alignment & Federated QLoRA
 
-> **Canonical Python sub-package for document conversion, OCR/HTR/VLM routing, Irish-English alignment, and the unified `MODEL_REGISTRY` (`cianfhoghlaim.model_registry`).**
+> **Domain-transferable document intelligence, 4-path VLM + Classical OCR consensus, 99-entry `MODEL_REGISTRY`, Irish-English & Seanchló alignment, 7-stage QR/PDF certificate generation, and `Unsloth` + `Modal` + `Flower` training across `cianfhoghlaim` and `sruth/*`.**
 
-## Implementation decisions
+![Meaisinfhoghlaim 4-Path VLM/OCR Ensemble and Federated QLoRA](../docs/assets/architecture/meaisinfhoghlaim-4path-vlm-ocr-ensemble.svg)
 
-- **Unified 3-tier model registry (`cianfhoghlaim.model_registry` / `meaisinfhoghlaim/models/model_registry.py`)**:
-  All LLMs, VLMs, OCR engines, embedders, rerankers, image-gen, voice, and translation models resolve through `MODEL_REGISTRY` (99 entries across 7 families) rather than hardcoded strings. Under `MODEL_PROFILE=ultra`, text and vision routing follows the 3-tier chain:
-  1. **Tier 1 (Google AI Ultra / AI Studio)**: `gemini-4-carbon-aistudio` (`strong`), `gemini-4-neon-aistudio` (`default` / `multimodal`), `gemini-4-hydrogen-aistudio` (`fast`), `gemini-3.5-flash-aistudio` (`aistudio_fallback`), `gemini-3.5-flash-lite` (`lite_fallback`)
-  2. **Tier 2 (Vertex AI Gemini)**: `gemini-3.5-flash` (`GOOGLE_CLOUD_PROJECT` + ADC)
-  3. **Tier 3 (Local Unsloth Studio Gemma 4 on `:8888`)**: `gemma-4-26b-a4b` (`unsloth/gemma-4-26B-A4B-it-GGUF`) & `gemma-4-e4b` (`unsloth/gemma-4-E4B-it-GGUF`)
-- **Domain-transferable `DocumentSource` (`meaisinfhoghlaim/document_factory/base.py`)**:
-  `DocumentSource` (`StrEnum`) decouples PDF conversion and layout selection (`pdf_factory.py:RECOMMENDED_CONVERTERS`) from any single domain, spanning both education (`NCCA`, `SEC`, `CCEA`, `DENI`, `CIRCULAR`, `TEXTBOOK`, `RESOURCE`) and bounded `sruth/*` verticals (`GENERIC`, `STATUTE`, `COURT_JUDGMENT`, `CIVIL_PLEADING`, `REGULATORY_FILING`, `POLICE_OSINT`, `CYBER_ADVISORY`, `ACADEMIC_ARCHIVE`, `MEDIA_CAPTURE`).
-- **4-path OCR/extraction ensemble (`ocr/ensemble/ensembled_extractor.py`)**:
-  Fans complex documents concurrently across Pydantic v2 + HF Transformers (`GoogleAIUltra*` -> `VertexGemini35Flash` -> `UnslothGemma4`), Unstract, Docling, and local Gemma 4 Vision, lands each output in DuckLake, and selects the consensus winner via RAGAS `biep_extraction_consensus`.
+| Visual STEM & Handwritten Diagram Challenge | Multimodal Graph & Vector Grounding (`Cognee` + `LanceDB`) |
+| :---: | :---: |
+| ![Hand-Painted Law of Cosines Pedagogical Worksheet](../cian_mac_an_déisigh_uí_liatháin/teaching/school_placement/lesson_plans/painted_law_of_cosines_1.png) | ![Cognee Knowledge Graph RAG Pipeline](../docs/research/lance/cognee-RAG/image-1.png) |
 
-## Quick start
+---
+
+## 1. Why Meaisínfhoghlaim's Software Stack & Pipeline Combination Works (4 Axes)
+
+| Axis | Key Third-Party Packages Combined | Compounding Architectural Benefit |
+|:--|:--|:--|
+| **1. Data Engineering & Document AI** | **`PyMuPDF` / `PyMuPDF4LLM`** + **`Docling` (`docling-serve :5001`)** + **`PaddleOCR` / `Dots-OCR` / `Unstract` (`:8000`)** + **`olmOCR-2`** + **`Pydantic v2`** (`schemas_src/`) + **`RAGAS`** (`biep_extraction_consensus`) | Single-engine OCR fails on bilingual `en`/`ga` exam papers, chemical equations, and Seanchló `ponc séimhithe` manuscripts. Fanning complex pages across **4 complementary tracks** (structural table layout, bounding-box OCR, cloud Gemini 4 Neon, and local Gemma 4 Vision) and voting via `RAGAS` eliminates silent column drops and hallucinated diacritics before rows land in **DuckLake `1.5.5`**. |
+| **2. Web, Mobile & Client Inference** | **`@huggingface/transformers 4.4` (WebGPU)** + **`Zod v4`** (`@cianfhoghlaim/contracts`) + **Self-Hosted `Convex`** + **`PyMuPDF` / `Pillow` (7-Stage Certificates)** + **`FIBO` 2D Diagrams** | Python `StructuredModel` definitions compile straight into TypeScript `Zod v4` + `Convex` schemas; `/ipad-exams` separates Apple Pencil vector strokes from blank exam PDFs; `certificate/pipeline.py` emits verifiable 1-page QR/PDF awards synced live to `TanStack Start 1.0`. |
+| **3. Infra & 6-Plane Compute Split** | **`Unsloth Studio` (`llama-server :8888` on M4 Max Metal)** + **`LiteLLM` (`:4000`)** + **`Modal` (`L4`/`A100`/`H100`)** + **`PlanetScale PS-5` Postgres** + **`rclone` (`20 TB` Drive)** + **`Locket v0.4.0`** | Decouples always-on `arm1-oci` orchestration from burst GPU compute: public (`Zone-A`) OCR shards lease lock-free via `FOR UPDATE SKIP LOCKED` on `Modal` or `Google Colab`, while private (`Zone-B`) legal, policing, and student handwriting runs **100% locally on M4 Max Metal (`:8888`)** with `ZeroEgressViolationError` hard-blocking cloud egress. |
+| **4. Dev Stack, Alignment & Training** | **`google-genai` 3.x** + **`HF Transformers` (`llguidance`)** + **`Unsloth` (`FastVisionModel` 4-bit QLoRA)** + **`Flower` (`flwr.dev` `FedAvg`)** + **`VecAlign` / `HunAlign` / `ColPali`** + **`MLflow 3.18` / `Langfuse v4`** | `MODEL_REGISTRY` (`99` entries, `7` families) eliminates hardcoded model strings; `Unsloth` cuts QLoRA VRAM by `70%` (`bf16=True`); `Flower` aggregates LoRA weight deltas without exporting raw private scripts; `MLflow` registers pickle-free `models:/` artifacts alongside `Langfuse` multimodal traces. |
+
+---
+
+## 2. 3-Tier `MODEL_REGISTRY` & 4-Path Consensus Flow
+
+```mermaid
+flowchart LR
+    PDF["Input PDF / Scan<br/>16 DocumentSource Variants"] --> FAC["LazyPDFFactory<br/>(pdf_factory.py)"]
+    FAC --> P1["Track A1: Docling-Serve :5001<br/>Grid & Table Markdown"]
+    FAC --> P2["Track A2: PaddleOCR + Dots-OCR<br/>+ Unstract (:8000) BBoxes"]
+    FAC --> P3["Track B1 (Zone-A Only):<br/>Gemini 4 Neon / Vertex AI"]
+    FAC --> P4["Track B2 (Zone-A & Zone-B):<br/>Local Unsloth Gemma 4 :8888"]
+
+    P1 & P2 & P3 & P4 --> EXT["@structured_extractor<br/>Pydantic v2 + llguidance"]
+    EXT --> CONS["RAGAS Consensus Voter<br/>+ Gaelic Fada CER/WER"]
+    CONS --> SINK["DuckLake 1.5.5 + CocoIndex 1.4<br/>(EmbeddingGemma-2 768-d -> LanceDB)"]
+```
+
+---
+
+## 3. Sub-Package Map
+
+| Directory | Key Modules & Third-Party Integrations |
+|:--|:--|
+| `models/` | `model_registry.py` (`99` entries across LLM, VLM, OCR, Embedding `google/embeddinggemma-2`, Reranker, Image-Gen, Voice/TTS; re-exported as `cianfhoghlaim.model_registry`) + `registry.py` (`32` `VISION_MODELS`, `6` `CLASSICAL_OCR`) |
+| `document_factory/` | `base.py` (`16` `DocumentSource` enums spanning `NCCA`, `SEC`, `CCEA`, `STATUTE`, `COURT_JUDGMENT`, `POLICE_OSINT`, `CYBER_ADVISORY`, `ACADEMIC_ARCHIVE`), `pdf_factory.py`, and `ipad_exam_bridge.py` |
+| `ocr/` & `backends/` | `ensembled_extractor.py` (4-path concurrent fan-out), `OCRAdapterRegistry` (`Docling`, `PaddleOCR`, `Dots-OCR`, `Tesseract`, `Unstract`), and Irish fada/lenition CER scorers |
+| `alignment/` | `IrishEnglishAligner` (`VecAlign`, `HunAlign`, `GaoisAlign`, `Hybrid`), `ColPaliAligner` visual-patch retrieval, G2P phonology, and `Canúint` dialect classifiers |
+| `certificate/` | `pipeline.py` — 7-stage bilingual EN/GA certificate generator (`Pillow` PNG + `PyMuPDF` 1-page PDF + `Convex` sync + `RunLineageRecorder`) |
+| `training/` & `federated/` | Local `Unsloth` `FastVisionModel` 4-bit QLoRA (`M4 Max`), headless `Modal` GPU burst jobs (`modal_finetune/`), and `Flower` federated LoRA-delta aggregation |
+| `media_studio/` & `evaluation/` | `FIBO` 2D syllabus apparatus diagrams, description-only `media-intel` (`shippable=false`), and `RAGAS` + `MLflow 3.18` OCR benchmark harnesses (paired with [`../notebooks/colab/`](../notebooks/colab/README.md) `07` & `08`) |
+
+---
+
+## 4. Quick Verification Commands
 
 ```bash
-# Inspect the unified platform MODEL_REGISTRY (99 entries, 7 families)
-uv run python -c "from cianfhoghlaim.model_registry import MODEL_REGISTRY, GOOGLE_AI_ULTRA_MODELS, FALLBACK_CHAIN_TEXT_LLM; print(GOOGLE_AI_ULTRA_MODELS, FALLBACK_CHAIN_TEXT_LLM)"
+# Audit all 99 MODEL_REGISTRY entries & 3-tier fallback chains
+uv run python -c "from cianfhoghlaim.model_registry import MODEL_REGISTRY, GOOGLE_AI_ULTRA_MODELS, FALLBACK_CHAIN_TEXT_LLM; print(len(MODEL_REGISTRY), GOOGLE_AI_ULTRA_MODELS)"
+mise run ml:registry:audit
 
-# Inspect OCR/VLM & classical registries (32 VISION_MODELS, 6 CLASSICAL_OCR, 6 TEXT_MODELS)
-uv run python -c "from meaisinfhoghlaim.models.registry import CLASSICAL_OCR, VISION_MODELS, select_optimal_for_m4_max; print(len(CLASSICAL_OCR), len(VISION_MODELS), select_optimal_for_m4_max())"
+# Inspect all 16 transferable DocumentSource types & M4 Max optimal OCR selector
+uv run python -c "from meaisinfhoghlaim.document_factory.base import DocumentSource; from meaisinfhoghlaim.models.registry import select_optimal_for_m4_max; print([s.value for s in DocumentSource], select_optimal_for_m4_max())"
 
-# Inspect domain-transferable DocumentSource variants & PDF converter factory
-uv run python -c "from meaisinfhoghlaim.document_factory.base import DocumentSource; print([s.value for s in DocumentSource])"
-
-# Run the BIEP 4-path ensemble & Irish-English aligner
-uv run python -c "from meaisinfhoghlaim.ocr.ensemble.ensembled_extractor import EnsembledExtractor; from meaisinfhoghlaim.alignment.aligner import IrishEnglishAligner; print(EnsembledExtractor, IrishEnglishAligner)"
+# Run certificate pipeline & schema extraction checks
+uv run pytest tests/test_phase7_certificate_pipeline.py -v
 ```
 
-## Layout — Sub-trees
-
-```text
-meaisinfhoghlaim/
-├── alignment/          # IrishEnglishAligner (VecAlign, HunAlign, GaoisAlign, Hybrid), ColPaliAligner, G2P, Canúint
-├── backends/           # OCRAdapterRegistry (PaddleOCR, Docling, Dots-OCR, Unstract) + Gaelic fada metrics
-├── certificate/        # 7-stage certificate generation pipeline
-├── config/             # Base config, cache_config, pdf_extractors YAMLs
-├── datasets/           # Irish HTR dataset + manuscript line segmentation
-├── document_factory/   # DocumentSource, PdfFactory (docling, marker, unstructured, deepseekocr, pymupdf4llm)
-├── evaluation/         # OCR comparison harness + RAGAS biep_extraction_consensus
-├── federated/          # Federated Irish OCR smoke
-├── media_studio/       # FIBO 2D diagram assets, capture pipelines (comic/GBA, shippable=false), media-intel
-├── models/             # model_registry.py (unified MODEL_REGISTRY) + registry.py (VISION_MODELS/CLASSICAL_OCR)
-├── ocr/                # 4-path EnsembledExtractor + back-compat registry shim
-├── process/            # Irish document scanner, transcript aligner, dialect classifier, LLM router
-├── quality/            # Content quality, completeness, Canúint validator
-├── training/           # Modal burst training + local Unsloth QLoRA, HTR, TTS, MLflow/Langfuse callbacks
-└── cli.py              # `cianfhoghlaim-ocr` CLI
-```
-
-## Model & Backend Summary
-
-- **Unified registry (`packages/model-registry` -> `cianfhoghlaim.model_registry`)**: Re-exports `MODEL_REGISTRY`, `EMBEDDING_GEMMA_2_SPEC` (`google/embeddinggemma-2` 768-d `bfloat16`), `GOOGLE_AI_ULTRA_MODELS`, `FALLBACK_CHAIN_TEXT_LLM`, `FALLBACK_CHAIN_VISION_LLM`, `VISION_MODELS` (32 entries), `CLASSICAL_OCR` (6 backends: `docling-serve`, `paddleocr`, `tesseract`, `tesseract-shadow`, `unstract`, `dots-ocr`), and `TEXT_MODELS` (6 entries).
-- **4 alignment methods (`alignment/aligner.py`)**: `VecAlign`, `HunAlign`, `GaoisAlign`, `Hybrid`, plus `ColPaliAligner` and `character_interpolator.py`.
-- **3 educational specialist agents (`agents/meaisinfhoghlaim/educational/`)**: `academic_history_agent.py`, `celtic_grammar_agent.py`, `celtic_morphology_agent.py`.
-- **Mise tasks**: `mise run ml` (`ml:registry:list`, `ml:registry:audit`, `ml:litellm:regenerate`), plus per-model OCR tests and converter tasks in `mise.toml`.
-
-## Quick routing
-
-| If you want to... | Look at... |
-|:--|:--|
-| Add or update a model across any family | `meaisinfhoghlaim/models/model_registry.py` (exposed via `cianfhoghlaim.model_registry`) |
-| Add an OCR/VLM entry or classical backend | `meaisinfhoghlaim/models/registry.py` + `bonneagar/stacks/<name>/` |
-| Add a new domain `DocumentSource` | `meaisinfhoghlaim/document_factory/base.py` + `pdf_factory.py` |
-| Modify the 4-path OCR ensemble | `meaisinfhoghlaim/ocr/ensemble/ensembled_extractor.py` |
-| Add an alignment method | `meaisinfhoghlaim/alignment/aligner.py` |
-| Add OCR/HTR Dagster assets | `orchestration/defs/5_agent_ops/meaisinfhoghlaim/` |
-
-## Cross-references
-
-- [`../packages/model-registry/`](../packages/model-registry/) — Workspace bridge exporting `cianfhoghlaim.model_registry`
-- [`../agents/meaisinfhoghlaim/AGENTS.md`](../agents/meaisinfhoghlaim/AGENTS.md) — Agent-facing OCR/HTR alignment doc
-- [`../dlt_sources/DATA_PLATFORM_ROUTER.md`](../dlt_sources/DATA_PLATFORM_ROUTER.md) — Shared conventions across data-platform packages
-- [`../.agents/skills/centralized-registry/SKILL.md`](../.agents/skills/centralized-registry/SKILL.md) — Model & schema registry skill
+**Related READMEs:** [`../schemas_src/README.md`](../schemas_src/README.md) · [`../packages/structured-output/README.md`](../packages/structured-output/README.md) · [`../notebooks/colab/README.md`](../notebooks/colab/README.md) · [`../docs/MODELS-SCHEMAS-AND-OCR.md`](../docs/MODELS-SCHEMAS-AND-OCR.md)

@@ -29,7 +29,7 @@ services:
     build:
       context: ../../../sruth/cianfhoghlaim
       dockerfile: data_platform/agent_os/Dockerfile
-    image: ghcr.io/cianfhoghlaim/agent-os-cianchfhoghlaim:local
+    image: ghcr.io/cianfhoghlaim/agent-os-cianfhoghlaim:local
     container_name: cianfhoghlaim-agentos
     restart: unless-stopped
     ports:
@@ -47,7 +47,7 @@ services:
       ANTHROPIC_API_KEY: ${LITELLM_MASTER_KEY}
       AGNO_DEFAULT_MODEL: ${AGNO_DEFAULT_MODEL:-gpt-4o}
       AGNO_CLAUDE_MODEL: ${AGNO_CLAUDE_MODEL:-claude-sonnet-4-20250514}
-      AGENT_OS_DB_URL: ${CIANFHGHLLAIM_DB_URL:-sqlite:///./storage/cianfhoghlaim.db}
+      AGENT_OS_DB_URL: ${CIANFHOGHLAIM_DB_URL:-${CIANFHGHLLAIM_DB_URL:-sqlite:///./storage/cianfhoghlaim.db}}
       AGENT_OS_SECRET_KEY: ${AGENT_OS_SECRET_KEY}
       CRYPTEOLAS_AGENT_OS_URL: http://crypteolas-agentos:7777
       BROWSER_AGENT_OS_URL: http://browser-agentos:7777

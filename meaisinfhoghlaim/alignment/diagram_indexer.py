@@ -1,6 +1,6 @@
 """UC 8: DiagramIndexEntry — the canonical diagram-to-topic indexer.
 
-Per the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap (Plan 2, UC 8).
+Per the 2026-08-15-meaisinfhoghlaim-ireland-england-roadmap (Plan 2, UC 8).
 
 Indexes ExtractSyllabusDiagram outputs into a LanceDB-backed semantic
 search index, keyed by (subject, page_number, region_bbox).
@@ -40,7 +40,7 @@ class DiagramIndexer:
     Each entry is a DiagramIndexEntry (Pydantic v2 schema).
     """
 
-    def __init__(self, table_name: str = "meaisinfoghlaim_diagrams") -> None:
+    def __init__(self, table_name: str = "meaisinfhoghlaim_diagrams") -> None:
         self.table_name = table_name
         self._table: Any | None = None
         self._init_attempted: bool = False

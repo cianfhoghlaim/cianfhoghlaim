@@ -9,7 +9,7 @@ The 5-layer pull-based sync architecture that keeps all 8 knowledge surfaces in 
 The system SHALL provide a `mise run sync:paths` task that detects
 pre-v4 / pre-v7 path drift across the 8 target subdirectories
 (bonneagar, dlt_sources, orchestration, schemas_src, cocoindex,
-motherduck, meaisinfoghlaim, agents) + the canonical IaC root
+motherduck, meaisinfhoghlaim, agents) + the canonical IaC root
 (bonneagar) + the root manifests (pyproject.toml, mise.toml,
 turbo.json, package.json, tsconfig.json).
 

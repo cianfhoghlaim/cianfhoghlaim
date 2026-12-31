@@ -8,7 +8,7 @@ Authored by `cianchosaint-provider-router-v1`.
 ## Quick start
 
 ```python
-# Default instantiation: loads from schemas_src/types.pyprovider_router_config.yaml
+# Default instantiation: loads from schemas_src/_shared/provider_router_config.yaml
 router = ModelProviderRouter()
 config = router.get_active_config()  # Tier 1 by default
 result = router.invoke(prompt="Summarise the Charter of Rights", model_family="text_llm")
@@ -18,8 +18,8 @@ result = router.invoke(prompt="Summarise the Charter of Rights", model_family="t
 
 ## Key sources
 
-- `schemas_src/types.pyprovider_router.py` — `ModelProviderRouter` + `CircuitBreaker`
-- `schemas_src/types.pyprovider_router_config.yaml` — per-deployment config
+- `schemas_src/_shared/provider_router.py` — `ModelProviderRouter` + `CircuitBreaker`
+- `schemas_src/_shared/provider_router_config.yaml` — per-deployment config
 - `packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py` — the 4-tier client chain
 
 ## Adjacent specs

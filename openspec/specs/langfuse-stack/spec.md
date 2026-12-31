@@ -8,7 +8,7 @@ Canonical surface for the Langfuse observability stack — the LLM tracing + pro
 
 ### Requirement: Langfuse Docker image pinned to v4.7.0
 
-The system SHALL pin the Langfuse containers in `bonnegar/stacks/langfuse/compose.yaml` to `langfuse/langfuse:4.7.0` + `langfuse/langfuse-worker:4.7.0` (exact pins).
+The system SHALL pin the Langfuse containers in `bonneagar/stacks/langfuse/compose.yaml` to `langfuse/langfuse:4.7.0` + `langfuse/langfuse-worker:4.7.0` (exact pins).
 
 #### Scenario: Langfuse server uses pinned v4.7.0 image
 

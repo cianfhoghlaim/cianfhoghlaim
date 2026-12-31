@@ -261,7 +261,7 @@ assets (defined in `orchestration/partitions_v2.py:39-64` as
 
 ```text
 {
-  "scope": DynamicPartitionsDefinition(name="cianhoghlaim_scope"),
+  "scope": DynamicPartitionsDefinition(name="cianfhoghlaim_scope"),
   "year": StaticPartitionsDefinition(<2017-2027 + "undated">),
 }
 ```

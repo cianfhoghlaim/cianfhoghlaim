@@ -1,8 +1,8 @@
 """Bilingual topic graph edges emitter (Plan 2 UC 3 + UC 7).
 
-Per the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap (Plan 2).
+Per the 2026-08-15-meaisinfhoghlaim-ireland-england-roadmap (Plan 2).
 
-Emits the canonical meaisinfoghlaim.alignment.bilingual_topic_edges table.
+Emits the canonical meaisinfhoghlaim.alignment.bilingual_topic_edges table.
 
 This module is a thin emitter over the bilingual_topic_graph builder
 (see topic_graph.BilingualTopicGraphBuilder). The builder builds the
@@ -52,7 +52,7 @@ class BilingualTopicGraphEdgeEmitter:
         self._init_attempted = True
         try:
             import lancedb  # type: ignore[import-not-found]
-            self._table = lancedb.connect_or_create("meaisinfoghlaim_bilingual_topic_edges")
+            self._table = lancedb.connect_or_create("meaisinfhoghlaim_bilingual_topic_edges")
             return self._table
         except ImportError:
             return None

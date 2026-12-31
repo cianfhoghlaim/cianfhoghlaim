@@ -2162,7 +2162,7 @@ The canonical stack directory is `bonneagar/stacks/cianfhoghlaim/`.
 
 - **WHEN** `ls bonneagar/stacks/` runs
 - **THEN** the canonical directory SHALL be `bonneagar/stacks/cianfhoghlaim/`
-  (not `bonnegar/stacks/oideachais/`)
+  (not `bonneagar/stacks/oideachais/`)
 - **AND** the 6 files inside (`blueprint.yaml`, `compose.yaml`,
   `compose.dev.yaml`, `pangolin.yaml`, `sidecar.yaml`, `secrets.env`)
   SHALL all reference `cianfhoghlaim` (not `oideachais`)
@@ -2171,8 +2171,8 @@ The canonical stack directory is `bonneagar/stacks/cianfhoghlaim/`.
 
 - **WHEN** `ls bonneagar/komodo/{stacks,procedures}/` runs
 - **THEN** the 2 renamed files SHALL be present:
-  - `bonnegar/komodo/stacks/cianfhoghlaim-bunchloch.toml`
-  - `bonnegar/komodo/procedures/deploy-cianchfhoghlaim-bunchloch.toml`
+  - `bonneagar/komodo/stacks/cianfhoghlaim-bunchloch.toml`
+  - `bonneagar/komodo/procedures/deploy-cianfhoghlaim-bunchloch.toml`
 
 #### Scenario: Infisical secrets mirror the rename
 
@@ -2463,7 +2463,7 @@ constant in `AGENTS.md` or any documentation.
 - **AND** the lint SHALL exit 1
 - **AND** the lint SHALL suggest the fix: replace `88` with `89` in
   the 3 sites where the claim appears in `AGENTS.md` (the
-  *Priority quick reference*, the *Infrastucture Tasks (moved to
+  *Priority quick reference*, the *Infrastructure Tasks (moved to
   bonneagar)* section, and the README telemetry block)
 
 #### Scenario: All stack claims are in sync
@@ -3062,7 +3062,7 @@ Per the official Langfuse self-hosting docs (https://langfuse.com/self-hosting/c
 
 ### Requirement: MLflow MUST be configured with the v3.5.0+ security middleware env vars
 
-The MLflow compose stack (`bonnegar/stacks/mlflow/compose.yaml`) MUST use image `ghcr.io/mlflow/mlflow:v3.15.1` (or later) AND MUST set the following canonical v3.5.0+ security middleware env vars:
+The MLflow compose stack (`bonneagar/stacks/mlflow/compose.yaml`) MUST use image `ghcr.io/mlflow/mlflow:v3.15.1` (or later) AND MUST set the following canonical v3.5.0+ security middleware env vars:
 - `MLFLOW_SERVER_ALLOWED_HOSTS` (DNS-rebinding Host validation; comma-separated list)
 - `MLFLOW_SERVER_CORS_ALLOWED_ORIGINS` (browser CORS allow-list; comma-separated list)
 
@@ -3087,7 +3087,7 @@ Per the official MLflow v3.5.0 release notes (https://mlflow.org/releases) — t
 
 ### Requirement: Dagster MUST use the official 1.13+ images + declarative config
 
-The Dagster compose stack (`bonnegar/stacks/dagster/compose.yaml`) MUST use:
+The Dagster compose stack (`bonneagar/stacks/dagster/compose.yaml`) MUST use:
 - `image: dagster/dagster-webserver:1.13.18` for the webserver
 - `image: dagster/dagster-daemon:1.13.18` for the daemon
 

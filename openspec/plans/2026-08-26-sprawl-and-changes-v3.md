@@ -51,7 +51,7 @@
 | `biep-hackathon-2026-08-31/` | **69** | The **active fork** of the BIEP Hackathon (the canonical BIEP source per §2) |
 | `biep-hackathon-public/` | **28** | The public-facing BIEP Hackathon repo (the cleaned showcase) — **redundant with `biep-hackathon-2026-08-31/` if the latter is canonical** |
 | `biep-remote.git/` | bare | The BIEP remote (the bare git origin) — **redundant if `biep-hackathon-2026-08-31/` is canonical** |
-| `cianhoghlaim_backup/` | **26** | Pre-scaffold backup of `cianfhoghlaim/` — **redundant; git history via `dlt_sources-v1.0` tag suffices** |
+| `cianfhoghlaim_backup/` | **26** | Pre-scaffold backup of `cianfhoghlaim/` — **redundant; git history via `dlt_sources-v1.0` tag suffices** |
 | `tuatha-clean/` | **26** | Clean copy of `tuatha/` — **redundant; canonical state is in `tuatha/`** |
 
 ### Misc (kept)
@@ -249,7 +249,7 @@ They're the next priority after the 5 new umbrellas close.
 
 ### Step 1 — Clean the sprawl (Week 1)
 - Close `2026-08-26-clean-sister-repo-sprawl-v1/` (16 tasks).
-- Removes `cianhoghlaim_backup/` + `tuatha-clean/` + clarifies
+- Removes `cianfhoghlaim_backup/` + `tuatha-clean/` + clarifies
   the canonical BIEP source.
 - Standardises per-repo `AGENTS.md` + `openspec/AGENTS.md` +
   `.agents/skills/`.

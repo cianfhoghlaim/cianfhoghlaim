@@ -1,6 +1,6 @@
 """Per-cohort lifecycle tracker (Plan 4).
 
-Per the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap (Plan 4).
+Per the 2026-08-15-meaisinfhoghlaim-ireland-england-roadmap (Plan 4).
 
 The canonical per-cohort lifecycle state machine:
   not_started -> extracting -> evaluating -> registered -> promoted

@@ -27,7 +27,7 @@
 |:--|:--|
 | Add a new DLT source for a British-Isles official source | `dlt_sources/ciandlithe/<cohort>/<sub-nation>/<source>.py` — mirror the existing `dlt_sources/cianchosaint/<vertical>/<jurisdiction>/<source>.py` pattern |
 | Add a new Pydantic v2 + HF Transformers extraction function | `schemas_src/ciandlithe/<cohort>/<file>.py` (extend) or `schemas_src/ciandlithe/<cohort>/<new>.py` (new file) — every function MUST set `osint_ceiling_enforced: bool = True` in its return schema |
-| Configure the 4-tier provider chain | `packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py` + `schemas_src/types.pyprovider_router.py` |
+| Configure the 4-tier provider chain | `packages/structured-output/src/cianfhoghlaim/structured_output/registry_and_runner.py` + `schemas_src/_shared/provider_router.py` |
 | Add a new per-persona web surface | `web/apps/ciandlithe-<persona>/` — TanStack Start + Convex + AG-UI + CopilotKit |
 | Add a new openspec change | `openspec/changes/<change-id>/{proposal.md, tasks.md, cross-repo-sync.md}` + `openspec/changes/<change-id>/specs/<spec-name>/spec.md` |
 | Add a new capability spec | `openspec/specs/<spec-name>/spec.md` + sibling `AGENTS.md` (≤30 lines) |

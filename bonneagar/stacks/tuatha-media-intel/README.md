@@ -13,10 +13,10 @@ feeds the 2D TanStack Start client + the Celtic deity mapping in
 
 | Container | Image | Purpose |
 |:--|:--|:--|
-| `cocoindex-runner` | `cianhoghlaim/cocoindex-runner:1.0.14` | Runs the 4 v1 CocoIndex flows |
-| `schema-codegen` | `cianhoghlaim/schema-codegen:1.0.0` | Regenerates JSON Schema & Zod v4 contracts from `schemas_src/` every 5min |
-| `ragas-evaluator` | `cianhoghlaim/ragas-evaluator:0.2.10` | Nightly quality check on `anam_particles_v1` |
-| `mlflow-sidecar` | `cianhoghlaim/locket-sidecar:0.7.0` | Proxies metrics to central MLflow |
+| `cocoindex-runner` | `cianfhoghlaim/cocoindex-runner:1.0.14` | Runs the 4 v1 CocoIndex flows |
+| `schema-codegen` | `cianfhoghlaim/schema-codegen:1.0.0` | Regenerates JSON Schema & Zod v4 contracts from `schemas_src/` every 5min |
+| `ragas-evaluator` | `cianfhoghlaim/ragas-evaluator:0.2.10` | Nightly quality check on `anam_particles_v1` |
+| `mlflow-sidecar` | `cianfhoghlaim/locket-sidecar:0.7.0` | Proxies metrics to central MLflow |
 | `locket` | (host) | Hydrates secrets from Infisical at runtime |
 
 ## Quick start

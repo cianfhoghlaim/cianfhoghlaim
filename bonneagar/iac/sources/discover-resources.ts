@@ -1,4 +1,4 @@
-// bonnegar/iac/sources/discover-resources.ts — Walks bonnegar/stacks/*/pangolin.yaml
+// bonneagar/iac/sources/discover-resources.ts — Walks bonneagar/stacks/*/pangolin.yaml
 // Produces typed PangolinResource[] (filtered to non-empty).
 
 import { join } from "node:path";
@@ -81,7 +81,7 @@ function parsePangolinYaml(text: string, stackName: string, siteIdsByName: Recor
 
   // Look for `private-resources:` block (the v0 shape)
   // OR `http:` block (the v4 shape)
-  // The v4 shape is the most common in bonnegar/stacks/<name>/pangolin.yaml
+  // The v4 shape is the most common in bonneagar/stacks/<name>/pangolin.yaml
   const httpRuleMatch = text.match(/rule:\s*"Host\(`([^`]+)`\)"/);
   const httpServiceMatch = text.match(/^  services:\s*\n\s+([a-z][a-z0-9_-]*):/m);
   const httpURLMatch = text.match(/url:\s*"http:\/\/([^:]+):(\d+)"/);

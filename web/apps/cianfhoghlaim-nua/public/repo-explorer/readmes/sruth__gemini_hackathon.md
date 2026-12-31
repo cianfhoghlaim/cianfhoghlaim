@@ -15,7 +15,7 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml)
 [![Gradio 5.28+](https://img.shields.io/badge/gradio-5.28%2B-orange)](requirements.txt)
 [![CI](https://img.shields.io/badge/CI-GitHub_Actions-blue)](.github/workflows/ci.yml)
-[![OpenSpec](https://img.shields.io/badge/openspec-26_changes-green)](openspec/changes/INDEX.md)
+[![OpenSpec](https://img.shields.io/badge/openspec-v2.3-green)](../../openspec/README.md)
 
 ---
 
@@ -59,7 +59,7 @@ uses (PRIMM, pair programming, semantic waves, etc.). Principles are
 **dynamically extracted** from `pedagogy_principles.pdf` and **cached**
 to disk + Cognee (Change C).
 
-[SCREENSHOT placeholder — the SVG grid of the Y8 Python learning graph with pedagogy overlay]
+![UK NCCE Year 8 Python Learning Graph with 12-Principle Pedagogy Overlay](../../docs/assets/architecture/ncce-y8-python-pedagogy-grid.svg)
 
 ---
 
@@ -504,18 +504,18 @@ The CI workflow (`.github/workflows/ci.yml`) runs `make lint` + `make typecheck`
 
 - [ARCHITECTURE.md](ARCHITECTURE.md) — the architecture deep-dive
 - [AGENTS.md](AGENTS.md) — the root agent routing file
-- [openspec/changes/INDEX.md](openspec/changes/INDEX.md) — the 26 openspec changes
+- [`../../openspec/README.md`](../../openspec/README.md) — unified OpenSpec v2.3 governance & archived hackathon changes
 - [docs/TUATHA_CONSOLIDATION_MAP.md](docs/TUATHA_CONSOLIDATION_MAP.md) — what was absorbed from `sruth/tuath` + `/dev/tuatha`
 - [docs/LEARNING_GRAPH_SHOWCASE.md](docs/LEARNING_GRAPH_SHOWCASE.md) — the NCCE showcase guide
 - [docs/GSM_README.md](docs/GSM_README.md) — the Google Cloud Secret Manager operator guide (Phase 0)
-- [`.agents/skills/openspec/SKILL.md`](.agents/skills/openspec/SKILL.md) — the OpenSpec skill
+- [`../../.agents/skills/openspec/SKILL.md`](../../.agents/skills/openspec/SKILL.md) — the OpenSpec skill
 - **Upstream cianfhoghlaim**:
-  - [`2026-08-30-cieanfhoghlaim-biep-on-gcp-v1`](file://[local-path]) — the BIEP-on-GCP umbrella
+  - [`2026-08-30-cianfhoghlaim-biep-on-gcp-v1`](file://[local-path]) — the BIEP-on-GCP umbrella
   - [`2026-08-26-empower-gemini-hackathon-v1`](file://[local-path]) — the TIER 1 + TIER 3 mount
   - [`2026-08-25-tuatha-vision-models-v1`](file://[local-path]) — the VLM registration
 - **NCCE source**:
   - [teachcomputing.org/curriculum](https://teachcomputing.org/curriculum)
-  - [Curriclum.Journey_Full_2024_2025.pdf](https://ncce-curriculum-production.s3.eu-west-1.amazonaws.com/qvz4tnrz4y7rrxayqz2qfji94nko)
+  - [Curriculum.Journey_Full_2024_2025.pdf](https://ncce-curriculum-production.s3.eu-west-1.amazonaws.com/qvz4tnrz4y7rrxayqz2qfji94nko)
 
 ---
 

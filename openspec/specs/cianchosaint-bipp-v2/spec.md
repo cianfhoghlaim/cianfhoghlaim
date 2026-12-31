@@ -72,7 +72,7 @@ The system SHALL provide the 7 BIPP v2 CocoIndex flows (one per cohort) that emb
 
 #### Scenario: Each flow mounts a LanceDB table keyed on (cohort, jurisdiction)
 
-- **WHEN** the operator runs `mise run ciandchosaint:bipp:v2:m1`
+- **WHEN** the operator runs `mise run cianchosaint:bipp:v2:m1`
 - **THEN** the Dagster defs SHALL materialize the LanceDB tables for the Ireland cohorts
 - **AND** the RAGAS faithfulness score SHALL be >= 0.70
 

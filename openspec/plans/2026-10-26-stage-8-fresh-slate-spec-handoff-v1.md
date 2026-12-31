@@ -22,7 +22,7 @@ Three conflicting naming conventions co-exist:
 |:--|:--|:--|
 | `cognee_dataset` field | `oideachais_<agent>` | `agents/agent_registry.py:AGENT_REGISTRY` (13 entries) |
 | LanceDB table names | `media.image_gen_chunks_<lang>` | `cocoindex_flows/media/{gaeilge,cymraeg,...}/asset_index.py` (6 entries) |
-| DuckLake namespace | `ciianfhoghlaim` (one f, canonical) | `dlt_sources/destinations/_common.py:DUCKLAKE_NAMESPACE` |
+| DuckLake namespace | `cianfhoghlaim` (one f, canonical) | `dlt_sources/destinations/_common.py:DUCKLAKE_NAMESPACE` |
 
 Stage 8 picks ONE canonical pattern (recommended: `<quadrant>_<table>`) +
 one converter utility `to_dlq_table_name(quadrant, table)` that all code uses +

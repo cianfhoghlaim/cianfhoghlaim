@@ -8,7 +8,7 @@ Canonical surface for the OpenChamber UI container — the browser-based OpenCod
 
 ### Requirement: OpenChamber pinned to v1.22.2
 
-The system SHALL pin the OpenChamber container in `bonnegar/stacks/openchamber/compose.yaml` to `ghcr.io/openchamber/openchamber:1.22.2` (exact pin, dropping the legacy SHA digest).
+The system SHALL pin the OpenChamber container in `bonneagar/stacks/openchamber/compose.yaml` to `ghcr.io/openchamber/openchamber:1.22.2` (exact pin, dropping the legacy SHA digest).
 
 #### Scenario: OpenChamber uses pinned v1.22.2 image
 

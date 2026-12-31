@@ -279,7 +279,7 @@ All hand-rolled. The 2026-08-23 batch was added to ship the UoG personal-archive
 | `orchestration/partitions.py` | **208** NCCA + **780** SEC | **DEPRECATED** (kept for back-compat) |
 | `orchestration/partitions_v2.py` | **4** (early_childhood / primary / junior_cycle / senior_cycle) + **2-axis** (scope × year) | **CANONICAL** |
 
-The `biep_v3_scope_year_partition` has a **typo**: `DynamicPartitionsDefinition(name="cianhoghlaim_scope")` — missing the 'a' in Cianfhoghlaim. Documented at `partitions_v2.py:308-309` as a pre-existing typo requiring a LanceDB migration to fix.
+The `biep_v3_scope_year_partition` has a **typo**: `DynamicPartitionsDefinition(name="cianfhoghlaim_scope")` — missing the 'a' in Cianfhoghlaim. Documented at `partitions_v2.py:308-309` as a pre-existing typo requiring a LanceDB migration to fix.
 
 ---
 
@@ -598,7 +598,7 @@ orchestration/
 ├── definitions.py                          (rewritten — uses dg.load_defs(defs_root=orchestration))
 ├── resources.py                            (kept — 22 ConfigurableResource subclasses)
 ├── partitions.py                           (DEPRECATED shim)
-├── partitions_v2.py                        (canonical — typo fix `cianhoghlaim_scope` → `cianfhoghlaim_scope`)
+├── partitions_v2.py                        (canonical — typo fix `cianfhoghlaim_scope` → `cianfhoghlaim_scope`)
 ├── verification.py                         (kept)
 ├── dbt_translator.py                       (kept)
 ├── storage/                                (DEPRECATED — kept for back-compat)
@@ -619,7 +619,7 @@ orchestration/
 4. The post-2026-08-23 batch (`defs/media_intel.py` 809 LOC) is split across `pipelines/media_intel/l{1..5}_*/defs.yaml`.
 5. **State-backed Components** are adopted for the 5 high-churn sources (NCCA, SEC, CCEA, SQA, WJEC) per the canonical pattern at `https://docs.dagster.io/guides/build/components/state-backed-components`. The 3 strategies (LOCAL_FILESYSTEM default / VERSIONED_STATE_STORAGE via Garage S3 / LEGACY_CODE_SERVER_SNAPSHOTS) are wired into the `defs_state` cache.
 6. The `destinations/` layer-grouped module is referenced by `DltLoadCollectionComponent` for the `pipeline: .loads.<name>` attribute.
-7. `partitions_v2.py:308-309` typo (`cianhoghlaim_scope` → `cianfhoghlaim_scope`) is fixed during the LanceDB migration.
+7. `partitions_v2.py:308-309` typo (`cianfhoghlaim_scope` → `cianfhoghlaim_scope`) is fixed during the LanceDB migration.
 
 ### 3.4 The canonical `cocoindex_flows/` layout (Wave 3 target)
 
@@ -857,7 +857,7 @@ print(c.search('StateBackedComponent defs_state site:docs.dagster.io', categorie
 | **2.4** | For each dlt source in `dlt_sources/british_isles/`, create the corresponding `defs.yaml` in `orchestration/pipelines/british_isles/`. **Use the canonical `dg scaffold defs` pattern**: `dg scaffold defs dagster_dlt.DltLoadCollectionComponent ireland_lc_subjects --source dlt_sources.british_isles.ireland.education.lc_subjects --destination ducklake` | ~45 defs.yaml files | `dg check yaml` per dir | All British Isles defs.yaml validate |
 | **2.5** | Repeat 2.4 for the remaining ~80 `defs.yaml` files (european_nations, european_union, commonwealth, american_nations, celtic, lexicographic, cultural_heritage, language_models, official_media, portfolio, apple_photos, api_sources, filesystem, media_intel). | ~80 files | `dg check yaml` per dir | Exits 0 |
 | **2.6** | Move the 8 hand-rolled `orchestration/defs/{uog_*,nui_federation,british_isles_tertiary,media_intel}.py` files into Components. Each becomes a `defs.yaml` under `orchestration/pipelines/<pipeline>/<sub>/`. | 8 hand-rolled files → 8 Component defs.yaml | `dg check yaml` | Exits 0; `dg list defs` shows the moved assets |
-| **2.7** | Fix the `cianhoghlaim_scope` typo in `partitions_v2.py:308-309` (the LanceDB migration). | `orchestration/partitions_v2.py` + the LanceDB schema migration script | `uv run python -c "from orchestration.partitions_v2 import biep_v3_scope_year_partition; print(biep_v3_scope_year_partition.partition_defs[0].name)"` | Prints `cianfhoghlaim_scope` (with 'a') |
+| **2.7** | Fix the `cianfhoghlaim_scope` typo in `partitions_v2.py:308-309` (the LanceDB migration). | `orchestration/partitions_v2.py` + the LanceDB schema migration script | `uv run python -c "from orchestration.partitions_v2 import biep_v3_scope_year_partition; print(biep_v3_scope_year_partition.partition_defs[0].name)"` | Prints `cianfhoghlaim_scope` (with 'a') |
 | **2.8** | Update `definitions.py` to use `dg.load_defs(defs_root='orchestration')` (the new root is the `pipelines/` tree under `orchestration/`). | `orchestration/definitions.py` | `dagster dev` starts | All assets load |
 | **2.9** | Verify the 22 `ConfigurableResource` subclasses (`resources.py`) all still resolve. Add a `british_isles_state_resource` that wraps the State-backed cache. | `orchestration/resources.py` | `python -c "from orchestration.resources import *"` | Imports succeed |
 | **2.10** | Standardize `group_name` convention to `{layer}_{domain}_{nation}_{...}`. Add a `dg check yaml` rule that enforces the pattern. | `orchestration/pipelines/_shared/group_name_lint.py` (NEW) | `dg check yaml` | All `group_name` values match |
@@ -1270,7 +1270,7 @@ This section consolidates Section 4 into a single per-wave matrix.
 | `orchestration/defs/british_isles_tertiary.py` | `orchestration/pipelines/british_isles/university/tertiary/defs.yaml` | 2 | Migrate to Component |
 | `orchestration/defs/media_intel.py` | `orchestration/pipelines/media_intel/{l1_ingestion,official_sub_buckets,l2_structured,l3_cocoindex,l4_marimo,l5_adk}/defs.yaml` | 2 | Split the big spine |
 | `orchestration/defs/sync_assets.py` | `orchestration/pipelines/sync/{sync_health,dagster_sync_health,structured_sync_health,ccc_sync_health,cognee_sync_health}/defs.yaml` | 2 | Per-Component split |
-| `orchestration/partitions_v2.py:308` (`cianhoghlaim_scope` typo) | `orchestration/partitions_v2.py:308` (`cianfhoghlaim_scope` — fixed) | 2 | Typo fix during LanceDB migration |
+| `orchestration/partitions_v2.py:308` (`cianfhoghlaim_scope` typo) | `orchestration/partitions_v2.py:308` (`cianfhoghlaim_scope` — fixed) | 2 | Typo fix during LanceDB migration |
 | `orchestration/storage/ducklake_client.py` | `orchestration/storage/ducklake_client.py` (deprecation shim → `dlt_sources.destinations.ducklake`) | 4 | Renamed/layer-grouped |
 
 ### 7.3 `cocoindex_flows/` migrations

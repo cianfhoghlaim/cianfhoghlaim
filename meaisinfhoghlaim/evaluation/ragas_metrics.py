@@ -1,6 +1,6 @@
-"""Canonical 4-metric RAGAS scorer for the meaisinfoghlaim evaluation harness.
+"""Canonical 4-metric RAGAS scorer for the meaisinfhoghlaim evaluation harness.
 
-Per the 2026-08-15 meaisinfoghlaim-ireland-england-roadmap (Plan 1).
+Per the 2026-08-15 meaisinfhoghlaim-ireland-england-roadmap (Plan 1).
 
 The 4 canonical metrics:
   - faithfulness      (the answer is grounded in the retrieved context)

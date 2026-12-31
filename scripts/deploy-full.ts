@@ -34,7 +34,7 @@
  *     orchestration.definitions --job <name>` and `uv run dg sensor list --json`
  *   - Phase 5 (NEW 2026-08-02): `ocr-backends-up` — brings up the 7 OCR
  *     backends (paddleocr + dots-ocr + olmocr + docling-serve + mlx-omni +
- *     llama-swap + meaisinfoghlaim). Renumbered subsequent phases 5→6, 6→7,
+ *     llama-swap + meaisinfhoghlaim). Renumbered subsequent phases 5→6, 6→7,
  *     7→8.
  *
  * EXTENDED 2026-08-15 (per the 2026-08-15-bonneagar-infra-remediation-v2

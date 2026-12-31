@@ -7,7 +7,7 @@
 # an explicit router.
 #
 # Dispatch matrix (see README.md for full table):
-#   - forms            → paddleocr (:8000)
+#   - forms            → paddleocr (:8891)
 #   - layout           → mlx-omni (:10240)
 #   - tables+latex     → olmocr (:8003)
 #   - doctags          → docling-serve (:5001)
@@ -19,7 +19,7 @@
 # `british-isles-education-pipeline-v3`).
 #
 # Image: ghcr.io/cianfhoghlaim/ocr-router:v0.1.0 (built from
-# bonneaagr/stacks/ocr-router/Dockerfile.ocr-router at deploy time).
+# bonneagar/stacks/ocr-router/Dockerfile.ocr-router at deploy time).
 #
 # USAGE:
 #   Production:  docker compose -f compose.yaml -f sidecar.yaml up -d
@@ -54,7 +54,7 @@ services:
       OCR_WEBHOOK_TOKEN: ${OCR_WEBHOOK_TOKEN:-}
       # Backend endpoint URLs (no-secrets; resolved by Docker DNS on the
       # cianfhoghlaim network).
-      OCR_PADDLEOCR_URL: ${OCR_PADDLEOCR_URL:-http://host.docker.internal:8000}
+      OCR_PADDLEOCR_URL: ${OCR_PADDLEOCR_URL:-http://host.docker.internal:8891}
       OCR_MLX_OMNI_URL: ${OCR_MLX_OMNI_URL:-http://host.docker.internal:10240}
       OCR_OLMOCR_URL: ${OCR_OLMOCR_URL:-http://host.docker.internal:8003}
       OCR_DOCLING_SERVE_URL: ${OCR_DOCLING_SERVE_URL:-http://host.docker.internal:5001}
@@ -73,7 +73,7 @@ services:
       # Observability (per Change 1 of the env-contract-and-observability-fanout
       # trilogy — every backend emits OTLP traces via the logfire collector,
       # which fans out to BOTH logfire cloud AND langfuse).
-      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://logfire-otel:4317}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4317}
       OTEL_EXPORTER_OTLP_PROTOCOL: grpc
       OTEL_SERVICE_NAME: ocr-router
       LANGFUSE_HOST: ${LANGFUSE_HOST:-http://langfuse:3000}

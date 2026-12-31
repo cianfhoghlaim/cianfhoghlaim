@@ -16,30 +16,30 @@ This document describes the zero-egress architecture for ingesting multi-provide
 ```mermaid
 flowchart LR
     subgraph Providers["Multi-Provider Exports / HITL"]
-        H["Hotmail / Outlook.com\n(.mbox / .eml / .html / XOAUTH2)"]
-        G["Gmail Takeout\n(.mbox X-GM-THRID / .eml / IMAP)"]
-        I["iCloud Mail\n(Apple Mail .emlx / .mbox / IMAP)"]
-        M["Microsoft 365\n(.eml / .mbox / .html / SAR PDFs)"]
-        S["iOS SMS / iMessage\n(sms.db / CSV / JSONL)"]
+        H["Hotmail / Outlook.com<br/>(.mbox / .eml / .html / XOAUTH2)"]
+        G["Gmail Takeout<br/>(.mbox X-GM-THRID / .eml / IMAP)"]
+        I["iCloud Mail<br/>(Apple Mail .emlx / .mbox / IMAP)"]
+        M["Microsoft 365<br/>(.eml / .mbox / .html / SAR PDFs)"]
+        S["iOS SMS / iMessage<br/>(sms.db / CSV / JSONL)"]
     end
 
     subgraph Vault["Zero-Egress Local Vault (stedding/dlithe_vault/)"]
-        FW["enforce_private_vault_destination_firewall()\n+ Infisical URI refs only"]
-        DB_E[("ciandlithe_private_email\n5 merge-mode dlt tables")]
-        DB_C[("ciandlithe_private\nlexicon + hits + stats")]
-        LDB[("LanceDB local-only\nciandlithe_private_emails")]
+        FW["enforce_private_vault_destination_firewall()<br/>+ Infisical URI refs only"]
+        DB_E[("ciandlithe_private_email<br/>5 merge-mode dlt tables")]
+        DB_C[("ciandlithe_private<br/>lexicon + hits + stats")]
+        LDB[("LanceDB local-only<br/>ciandlithe_private_emails")]
     end
 
     subgraph Loop["Closed-Loop Discovery & Planning"]
-        NLP["evidence_nlp_lexicon.py\n+ ExtractCaseSearchIntelligence\n(UnslothVaultOnly :8888)"]
-        DISC["email_evidence_loop.py\nMulti-Pass Scoring & Expansion"]
-        STAT["case_statistical_planner.py\nP10/P50/P90 + Guardrails"]
+        NLP["evidence_nlp_lexicon.py<br/>+ ExtractCaseSearchIntelligence<br/>(UnslothVaultOnly :8888)"]
+        DISC["email_evidence_loop.py<br/>Multi-Pass Scoring & Expansion"]
+        STAT["case_statistical_planner.py<br/>P10/P50/P90 + Guardrails"]
     end
 
     subgraph Surfaces["Operator Surfaces (Local / Admin-Gated)"]
         CLI["vault_cli.py"]
         NB["Marimo Notebook 45"]
-        UI["/ciandlithe/workbench\n8. Email Loop & Stats"]
+        UI["/ciandlithe/workbench<br/>8. Email Loop & Stats"]
     end
 
     Providers --> FW --> DB_E

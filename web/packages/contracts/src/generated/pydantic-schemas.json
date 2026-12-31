@@ -3473,7 +3473,7 @@
       "PRIMARY_PHYSICAL_EDUCATION",
       "PRIMARY_SPHE",
       "PRIMARY_RELIGION",
-      "PRIMARY_STAND_ALONE_GAELGE"
+      "PRIMARY_STAND_ALONE_GAEILGE"
     ],
     "PrimaryMathsStrand": [
       "NUMBER",
@@ -95895,7 +95895,7 @@
             "PRIMARY_PHYSICAL_EDUCATION",
             "PRIMARY_SPHE",
             "PRIMARY_RELIGION",
-            "PRIMARY_STAND_ALONE_GAELGE"
+            "PRIMARY_STAND_ALONE_GAEILGE"
           ],
           "title": "PrimaryAreaCode",
           "type": "string"
@@ -96164,7 +96164,7 @@
             "PRIMARY_PHYSICAL_EDUCATION",
             "PRIMARY_SPHE",
             "PRIMARY_RELIGION",
-            "PRIMARY_STAND_ALONE_GAELGE"
+            "PRIMARY_STAND_ALONE_GAEILGE"
           ],
           "title": "PrimaryAreaCode",
           "type": "string"
@@ -96423,7 +96423,7 @@
             "PRIMARY_PHYSICAL_EDUCATION",
             "PRIMARY_SPHE",
             "PRIMARY_RELIGION",
-            "PRIMARY_STAND_ALONE_GAELGE"
+            "PRIMARY_STAND_ALONE_GAEILGE"
           ],
           "title": "PrimaryAreaCode",
           "type": "string"

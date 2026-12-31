@@ -1,10 +1,10 @@
-"""Create the `cianhoghlaim` Lance namespace in the Lakekeeper catalog.
+"""Create the `cianfhoghlaim` Lance namespace in the Lakekeeper catalog.
 
 Per the 2026-08-13-biep-v3-systematic-download-ireland-england-v1 change.
 
 This script is invoked by `mise run biep:v3:m0` (step 5 of the M0
 foundation unblock). It POSTs to the Lakekeeper REST endpoint
-`/v1/namespaces/` to create the `cianhoghlaim` namespace (idempotent —
+`/v1/namespaces/` to create the `cianfhoghlaim` namespace (idempotent —
 the endpoint returns 409 if the namespace already exists, which we
 silently accept).
 """
@@ -21,11 +21,11 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(me
 logger = logging.getLogger("create_lance_namespace")
 
 
-NAMESPACE_NAME = "cianhoghlaim"
+NAMESPACE_NAME = "cianfhoghlaim"
 
 
 def main() -> int:
-    """Create the `cianhoghlaim` Lance namespace in Lakekeeper (idempotent)."""
+    """Create the `cianfhoghlaim` Lance namespace in Lakekeeper (idempotent)."""
     catalog_uri = os.environ.get("LAKEKEEPER_URI", "http://localhost:8181")
     logger.info(f"Creating Lance namespace {NAMESPACE_NAME!r} at {catalog_uri}")
 

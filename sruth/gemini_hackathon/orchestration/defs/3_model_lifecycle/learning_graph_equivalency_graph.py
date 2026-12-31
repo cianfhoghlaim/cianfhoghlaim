@@ -195,7 +195,7 @@ def _write_to_falkordb(crossrefs: list[dict[str, Any]]) -> bool:
         return True
 
     try:
-        graph = falkordb.select_graph("cianhoghlaim")  # type: ignore[union-attr]
+        graph = falkordb.select_graph("cianfhoghlaim")  # type: ignore[union-attr]
         for c in crossrefs:
             target = c["jurisdiction_pair"]["target"]
             for ce in c.get("cell_edges") or []:

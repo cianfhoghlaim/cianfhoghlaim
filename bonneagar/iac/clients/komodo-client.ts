@@ -1,4 +1,4 @@
-// bonnegar/iac/clients/komodo-client.ts — Komodo RPC + REST API client
+// bonneagar/iac/clients/komodo-client.ts — Komodo RPC + REST API client
 // Hand-rolled fetch() (the komodo_client npm package has a localStorage browser-only bug).
 // Extends the v0 KomodoRpc with 18 NEW methods (9 types: Procedure, ResourceSync, Monitor, Alert, Variable, Schedule, ActionRecipient, Repo, Builder).
 

@@ -9,7 +9,7 @@
 //   6. Tinyauth   — the ForwardAuth middleware that fronts Pangolin
 //
 // Workload-plane probes (added 2026-08-02 post-trilogy-cleanup;
-// the duplicate "meaisinfoghlaim" probe on the same port 8080 was
+// the duplicate "meaisinfhoghlaim" probe on the same port 8080 was
 // removed 2026-08-19 — llama-swap below is the same service):
 //   7.  paddleocr        (port 8000) — forms OCR
 //   8.  dots-ocr         (port 8001) — tesseract fallback

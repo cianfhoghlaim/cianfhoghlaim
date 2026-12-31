@@ -51,7 +51,7 @@ The mythology / historical-sources theming layer will be introduced
 and the `2026-07-09-remove-brown-ajah-theming-v1` change for the
 removal of the Brown Ajah / Wheel of Time lens).
 
-The lore document `docs/CIANFHLOGHLAIM_LORE.md` (the operator's personal
+The lore document `docs/CIANFHOGHLAIM_LORE.md` (the operator's personal
 triple-crown lineage — Cian Mac an Déisigh Uí Liatháin + Deacy + Lyons +
 Morris + Conroy) is operator-only and NEVER displayed on the public
 surface.

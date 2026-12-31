@@ -8,7 +8,7 @@ Canonical surface for the Litellm LLM gateway stack — the OpenAI-compatible pr
 
 ### Requirement: Litellm pinned to v1.102.0
 
-The system SHALL pin the Litellm proxy container in `bonnegar/stacks/litellm/compose.yaml` to `ghcr.io/berriai/litellm-database:v1.102.0` (exact pin).
+The system SHALL pin the Litellm proxy container in `bonneagar/stacks/litellm/compose.yaml` to `ghcr.io/berriai/litellm-database:v1.102.0` (exact pin).
 
 #### Scenario: Litellm proxy uses pinned v1.102.0 image
 

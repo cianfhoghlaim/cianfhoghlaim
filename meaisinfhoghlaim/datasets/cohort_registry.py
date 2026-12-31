@@ -1,6 +1,6 @@
 """Canonical per-cohort registry (Plan 4).
 
-Per the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap (Plan 4).
+Per the 2026-08-15-meaisinfhoghlaim-ireland-england-roadmap (Plan 4).
 
 1 row per (jurisdiction, stage, subject, board, language, year) tuple.
 Bilingual-aware (per Plan 2 extension): tracks which languages have been

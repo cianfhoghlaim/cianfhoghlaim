@@ -27,7 +27,7 @@
     {
       "id": "10_biep_pipeline_lakehouse_05_marking_scheme_analyzer-code-1",
       "cell_type": "code",
-      "source": "MOTHERDUCK_ENABLED = os.getenv(\"MOTHERDUCK_ENABLED\", \"false\").lower() == \"true\"\nDUCKDB_PATH = os.getenv(\n    \"CIANFHOGHLAIS_MARKING_DUCKDB\",\n    str(pathlib.Path(os.getcwd()) / \"cianfhoghlaim\" / \".dlt\" / \"curriculum_unified\" / \"curriculum.duckdb\"),\n)\nLITELLM_ENDPOINT = os.getenv(\"LITELLM_ENDPOINT\", \"http://localhost:4000/v1\")\n\nengine_label = \"MotherDuck (remote)\" if MOTHERDUCK_ENABLED else \"Local DuckDB / DuckLake\"\nmo.md(\n    f\"### Engine: **{engine_label}** &nbsp;\u00b7&nbsp; LLM endpoint: `{LITELLM_ENDPOINT}`\\n\\n\"\n    \"Set `MOTHERDUCK_ENABLED=true` to switch. Credentials come from the \"\n    \"Infisical `dev-baile` vault.\"\n)\n",
+      "source": "MOTHERDUCK_ENABLED = os.getenv(\"MOTHERDUCK_ENABLED\", \"false\").lower() == \"true\"\nDUCKDB_PATH = os.getenv(\n    \"CIANFHOGHLAIM_MARKING_DUCKDB\",\n    str(pathlib.Path(os.getcwd()) / \"cianfhoghlaim\" / \".dlt\" / \"curriculum_unified\" / \"curriculum.duckdb\"),\n)\nLITELLM_ENDPOINT = os.getenv(\"LITELLM_ENDPOINT\", \"http://localhost:4000/v1\")\n\nengine_label = \"MotherDuck (remote)\" if MOTHERDUCK_ENABLED else \"Local DuckDB / DuckLake\"\nmo.md(\n    f\"### Engine: **{engine_label}** &nbsp;\u00b7&nbsp; LLM endpoint: `{LITELLM_ENDPOINT}`\\n\\n\"\n    \"Set `MOTHERDUCK_ENABLED=true` to switch. Credentials come from the \"\n    \"Infisical `dev-baile` vault.\"\n)\n",
       "tags": []
     },
     {

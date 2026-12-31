@@ -274,7 +274,7 @@ def _persist(
         return True
 
     try:
-        graph = falkordb.select_graph("cianhoghlaim")  # type: ignore[union-attr]
+        graph = falkordb.select_graph("cianfhoghlaim")  # type: ignore[union-attr]
         # The FalkorDB `:CellEquivalentEdge` semantic is one edge per
         # unique (source, target, confidence) tuple — sufficient for the
         # cross-walk graph query in the Equivalencies tab.

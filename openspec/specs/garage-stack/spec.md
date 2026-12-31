@@ -8,7 +8,7 @@ Canonical surface for the Garage S3-compatible object storage stack — the lake
 
 ### Requirement: Garage pinned to v2.4.1
 
-The system SHALL pin the Garage container in `bonnegar/stacks/lakehouse/compose.yaml` to `dxflrs/garage:v2.4.1` (the latest stable release).
+The system SHALL pin the Garage container in `bonneagar/stacks/lakehouse/compose.yaml` to `dxflrs/garage:v2.4.1` (the latest stable release).
 
 #### Scenario: Garage uses pinned v2.4.1 image
 

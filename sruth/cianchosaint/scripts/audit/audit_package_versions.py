@@ -47,7 +47,7 @@ from pathlib import Path
 
 # === Canonical registry (the source of truth for "what we pin") ===
 
-# Each entry: name, kind (pypi|docker|github), pinned, repo (cianchosaint|cianchofghhlaim|both)
+# Each entry: name, kind (pypi|docker|github), pinned, repo (cianchosaint|cianfhoghlaim|both)
 #   kind-specific query params: pypi: package_name; docker: image_name; github: owner/repo
 # This is the canonical package drift table — sourced from the 2026-09-26
 # Firecrawl MCP research of 80+ opensource packages across both repos.

@@ -1,6 +1,6 @@
 """Bilingual EN<->GA concept pair registry (Plan 2, UC 7).
 
-Per the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap (Plan 2).
+Per the 2026-08-15-meaisinfhoghlaim-ireland-england-roadmap (Plan 2).
 
 The canonical EN<->GA concept pair store. 1 row per concept pair.
 Combines:

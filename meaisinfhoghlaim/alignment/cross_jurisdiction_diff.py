@@ -1,6 +1,6 @@
 """Cross-jurisdiction diff (Ireland <-> England).
 
-Per the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap (Plan 3, UC 4).
+Per the 2026-08-15-meaisinfhoghlaim-ireland-england-roadmap (Plan 3, UC 4).
 
 Compares a (qualification, jurisdiction, subject) tuple to the
 equivalent (qualification, jurisdiction, subject) tuple and emits

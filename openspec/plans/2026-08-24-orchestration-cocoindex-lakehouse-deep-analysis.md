@@ -111,7 +111,7 @@
 
 `partitions_v2.py` collapses them:
 - `ireland_curriculum_partitions` — **4** (early_childhood / primary / junior_cycle / senior_cycle) with subject selection at runtime via `CURRICULUM_CONFIG_SCHEMA`.
-- `biep_v3_scope_year_partition` — 2-axis (scope × year). The scope partition is `DynamicPartitionsDefinition(name="cianhoghlaim_scope")` keyed on `<jurisdiction>__<stage>__<subject_slug>__<board>__<qualification_level>__<language>` (note the **typo `cianhoghlaim_scope`** missing the 'a' — pre-existing, documented as a separate migration).
+- `biep_v3_scope_year_partition` — 2-axis (scope × year). The scope partition is `DynamicPartitionsDefinition(name="cianfhoghlaim_scope")` keyed on `<jurisdiction>__<stage>__<subject_slug>__<board>__<qualification_level>__<language>` (note the **typo `cianfhoghlaim_scope`** missing the 'a' — pre-existing, documented as a separate migration).
 
 ### A.6 The 22 Resources
 
@@ -327,9 +327,9 @@ The LanceDB table naming pattern (from `cocoindex_flows/AGENTS.md:131`):
 
 | Pattern | Example |
 |---|---|
-| `cianhoghlaim.<jurisdiction>.<stage>.<subject>.<level>_<lang>_chunks` | `cianhoghlaim.ireland.leaving_cycle.mathematics.untiered_en_chunks` |
-| `cianhoghlaim.<jurisdiction>.<stage>.<board>.<subject>_<...>_chunks` | `cianhoghlaim.england.a_level.aqa.mathematics_a_level_chunks` |
-| `cianhoghlaim.<vertical>.<sub>.<level>_<lang>` | `cianhoghlaim.lc.gaeilge.hl_ga` |
+| `cianfhoghlaim.<jurisdiction>.<stage>.<subject>.<level>_<lang>_chunks` | `cianfhoghlaim.ireland.leaving_cycle.mathematics.untiered_en_chunks` |
+| `cianfhoghlaim.<jurisdiction>.<stage>.<board>.<subject>_<...>_chunks` | `cianfhoghlaim.england.a_level.aqa.mathematics_a_level_chunks` |
+| `cianfhoghlaim.<vertical>.<sub>.<level>_<lang>` | `cianfhoghlaim.lc.gaeilge.hl_ga` |
 | bare names | `codebase_chunks`, `codebase_graph`, `codebase_graph_edges` |
 
 ### D.4 Recommended DuckLake v1.0 best practices for BIEP
@@ -363,7 +363,7 @@ The 6 legacy namespaces are scheduled for consolidation into `ducklake_cianfhogh
 
 ### E.1 Naming drift
 
-1. **Namespace string typo**: `biep_v3_scope_year_partition` defines `DynamicPartitionsDefinition(name="cianhoghlaim_scope")` — missing the **'a'** in Cianfhoghlaim. Documented at `partitions_v2.py:308-309` as a pre-existing typo that requires a LanceDB migration to fix.
+1. **Namespace string typo**: `biep_v3_scope_year_partition` defines `DynamicPartitionsDefinition(name="cianfhoghlaim_scope")` — missing the **'a'** in Cianfhoghlaim. Documented at `partitions_v2.py:308-309` as a pre-existing typo that requires a LanceDB migration to fix.
 
 2. **Group name slug conventions drift**:
    - L3: `3_model_lifecycle_cocoindex_v1_<app_slug>` (snake-case from CamelCase App name).
@@ -378,7 +378,7 @@ The 6 legacy namespaces are scheduled for consolidation into `ducklake_cianfhogh
 
 3. **Pydantic module paths**: 88 L3 defs.yaml files use `cianfhoghlaim.cocoindex.<app>` (the pre-v7 flat layout) — the actual module path is `cocoindex_flows.<subpkg>.<app>`. Documented at `layer3_model_lifecycle.py:295-303` as Wave 0 in the Cianfhoghlaim refactor roadmap. **The Components emit `dg.Failure` with "88 of the 95 L3 defs.yaml files still use the pre-refactor flat layout" — these Apps are broken at execute time.**
 
-4. **Bilingual subject slugs**: `celtic_curriculum_embedding.py` uses `celtic_curriculum_embedding` while `biep_parity` uses `gaeilge` / `english` / `mathematics` (the LC subject slugs). The cross-jurisdiction BIEP naming is `cianhoghlaim.<jurisdiction>.<stage>.<subject_slug>` while the cross-cocoindex naming is `cianhoghlaim.<vertical>.<sub>`. **Two parallel namespace conventions.**
+4. **Bilingual subject slugs**: `celtic_curriculum_embedding.py` uses `celtic_curriculum_embedding` while `biep_parity` uses `gaeilge` / `english` / `mathematics` (the LC subject slugs). The cross-jurisdiction BIEP naming is `cianfhoghlaim.<jurisdiction>.<stage>.<subject_slug>` while the cross-cocoindex naming is `cianfhoghlaim.<vertical>.<sub>`. **Two parallel namespace conventions.**
 
 ### E.2 Layer-boundary drift
 
@@ -558,7 +558,7 @@ The L2 layer is half-Componentised. Migrate the 33 per-subject Python `@asset` f
 
 | Task | Owner | Effort |
 |---|---|---|
-| Fix the `cianhoghlaim_scope` typo (the LanceDB migration that the doc-comment promises). | `data-platform` subagent | 1 day |
+| Fix the `cianfhoghlaim_scope` typo (the LanceDB migration that the doc-comment promises). | `data-platform` subagent | 1 day |
 | Standardize group_name convention: `{layer}_{domain}_{nation}_{...}`. Add a `dg check yaml` rule. | `dagster` subagent | 1 day |
 | Update `orchestration/AGENTS.md` counts (currently 199 assets, 31 jobs — actually ~190 assets + ~8 schedules). | `plan` subagent | 1 hr |
 | Fix the `_base` factory (`defs/2_materials/_base/<jurisdiction>_assets.py`) — the runtime error from `definitions.py:195-202` says it raises `TypeError: 'IrelandJurisdictionPipeline' object is not callable`. | `dagster` subagent | 1 day |

@@ -1,3 +1,9 @@
+# =============================================================================
+# DEPRECATED — Superseded by web/apps/cianfhoghlaim-nua (:3087) +
+# web/hono-api (:4010) / bonneagar/stacks/hono-api-staging.
+# Retained temporarily for historical reference only; the build contexts
+# (../../../../.web/apps/*) and legacy ports (3001/8787) are no longer valid.
+# =============================================================================
 name: frontend
 
 services:
@@ -12,7 +18,7 @@ services:
     container_name: cianfhoghlaim-web
     restart: unless-stopped
     ports:
-      - "${CIANFHGHLLAIM_WEB_PORT:-3001}:3001"
+      - "${CIANFHOGHLAIM_WEB_PORT:-${CIANFHGHLLAIM_WEB_PORT:-3001}}:3001"
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       VITE_CONVEX_URL: ${VITE_CONVEX_URL:-http://convex-backend:3210}
@@ -38,7 +44,7 @@ services:
     container_name: cianfhoghlaim-api
     restart: unless-stopped
     ports:
-      - "${CIANFHGHLLAIM_API_PORT:-8787}:8787"
+      - "${CIANFHOGHLAIM_API_PORT:-${CIANFHGHLLAIM_API_PORT:-8787}}:8787"
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       PORT: "8787"
