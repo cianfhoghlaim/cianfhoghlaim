@@ -386,9 +386,3 @@ leabharlann/saontacht_oideachais
 # Local CIANCHOSAINT road-safety runtime vault/DLT state (never commit)
 sruth/cianchosaint/road_safety/
 **/.dlt_pipelines/
-
-# Two-Zone privacy split for docs/gemini_deep_research/ (origin GitHub repo is PUBLIC):
-# Zone-A (README.md, culture/, technology/, politics/) are tracked; Zone-B personal/case-specific
-# law/ and medical/ PDFs remain strictly local on bunchloch for DuckLake / CocoIndex / Gemma 4.
-docs/gemini_deep_research/law/
-docs/gemini_deep_research/medical/
