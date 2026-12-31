@@ -47,6 +47,26 @@
 
 ![Full Monorepo End-to-End Interlinking Architecture](docs/assets/architecture/full-monorepo-end-to-end-interlinking.svg)
 
+### Formal Software Engineering, Database & CAOS Schematics (`CT537` · `CT511` · `CT861` — Full 8-Diagram Suite)
+
+> Grounded directly in the author's University of Galway Higher Diploma in Software Design & Development & Honours Mathematics artefacts — full 14-module 2012–2026 abstraction matrix: [`docs/ACADEMIC-FOUNDATIONS-AND-SCHEMATICS.md`](docs/ACADEMIC-FOUNDATIONS-AND-SCHEMATICS.md).
+
+| 1. SDLC, 7 Process Methodologies, PMBOK/PRINCE2, CMMI 1–5 & McCall (`CT537`) | 2. Formal UML 2.5 Class Diagram — Domain & Extraction Hierarchy (`CT537`) |
+| :---: | :---: |
+| ![SDLC, 7 Process Methodologies, PMBOK, CMMI & McCall Quality Atlas](docs/assets/schematics/01-se-sdlc-and-project-organisation-models.svg) | ![Formal UML 2.5 Class Diagram — Core Domain Hierarchy](docs/assets/schematics/02-uml-class-diagram-core-domain.svg) |
+
+| 3. Enhanced Entity-Relationship Diagram — Chen / Crow's-Foot EERD (`CT511`) | 4. Formal UML Use Case Diagram & Page-7 Specification Card (`CT537`) |
+| :---: | :---: |
+| ![Enhanced Entity-Relationship Diagram — Unified Lakehouse](docs/assets/schematics/03-chen-crowsfoot-eerd-lakehouse.svg) | ![Formal UML Use Case Diagram & Specification Template](docs/assets/schematics/04-uml-use-case-diagram-actors-boundaries.svg) |
+
+| 5. Formal UML Activity Diagram — 5 Swimlanes, Guards & Fork/Join (`CT537`) | 6. Formal UML Sequence Diagram — 4-Layer Auth → ADK 2.16 → AG-UI SSE (`CT537`) |
+| :---: | :---: |
+| ![Formal UML Activity Diagram with Swimlanes](docs/assets/schematics/05-uml-activity-swimlane-pipeline.svg) | ![Formal UML Sequence / Interaction Diagram](docs/assets/schematics/06-uml-sequence-interaction-agui-auth.svg) |
+
+| 7. Formal Orthogonal UML State Machine — Air-Gap × 5-Rung Evidence (`CT537`) | 8. DFD L0/L1, UML Component Isolation, Deployment & CAOS Memory (`CT537`·`CT861`) |
+| :---: | :---: |
+| ![Formal Orthogonal UML Behavioral State Machine](docs/assets/schematics/07-uml-state-machine-airgap-and-tuatha.svg) | ![DFD, UML Component, Deployment & CT861 CAOS Memory Hierarchy](docs/assets/schematics/08-dfd-component-deployment-caos-hierarchy.svg) |
+
 ### Subsystem Deep-Dive Technical Diagrams
 
 | Federated DuckLake, LanceDB Geo/Vector RAG & Bi-Temporal Graph | 4-Path VLM/OCR Ensemble & Typed Extraction (`meaisinfhoghlaim`) | Tuatha MMO, 1.5× Celtic Speech & Soulbound Proofs (`sruth/tuatha`) |
