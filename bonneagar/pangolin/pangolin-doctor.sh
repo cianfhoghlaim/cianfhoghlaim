@@ -285,6 +285,71 @@ check_pocketid_oidc_health() {
 }
 
 # -----------------------------------------------------------------------------
+check_traefik_shadowing() {
+  hdr "10. Traefik dynamic_config.yml does not publicly shadow private siteResources"
+  local dyn_cfg
+  dyn_cfg="$(ssh -n -o BatchMode=yes "$SSH_TARGET" "sudo cat /opt/pangolin/config/traefik/dynamic_config.yml 2>/dev/null || true")"
+  if [[ -z "$dyn_cfg" ]]; then
+    warn "could not read /opt/pangolin/config/traefik/dynamic_config.yml"
+    return
+  fi
+  local domains; domains="$(q "select niceId, fullDomain from siteResources where enabled=1 and fullDomain is not null and fullDomain != ''")"
+  local shadowed=0
+  while IFS='|' read -r nice fdom; do
+    [[ -z "$fdom" ]] && continue
+    if grep -v '^[[:space:]]*#' <<< "$dyn_cfg" | grep -qF "Host(\`$fdom\`)"; then
+      bad "SHADOWED: private resource '$nice' ($fdom) also has a public router in Traefik dynamic_config.yml!"
+      shadowed=$((shadowed+1))
+    fi
+  done <<< "$domains"
+  [[ $shadowed -eq 0 ]] && ok "no enabled private siteResource is publicly shadowed in Traefik dynamic_config.yml"
+}
+
+# -----------------------------------------------------------------------------
+check_public_resources_auth() {
+  hdr "11. Public proxy resources enforce SSO, mTLS, or rules"
+  local rows; rows="$(q "select niceId, fullDomain, coalesce(sso,0), coalesce(mtlsEnabled,0), coalesce(applyRules,0) from resources where enabled=1")"
+  [[ -z "$rows" ]] && { ok "no public proxy resources enabled"; return; }
+  while IFS='|' read -r nice fdom sso mtls rules; do
+    [[ -z "$nice" ]] && continue
+    if [[ "$sso" -eq 0 && "$mtls" -eq 0 && "$rules" -eq 0 ]]; then
+      warn "public resource '$nice' ($fdom) has sso=0, mtlsEnabled=0, applyRules=0 — consider moving to siteResources or enabling SSO/mTLS"
+    else
+      ok "public resource '$nice' ($fdom) protected (sso=$sso, mtls=$mtls, rules=$rules)"
+    fi
+  done <<< "$rows"
+}
+
+# -----------------------------------------------------------------------------
+check_admin_mfa() {
+  hdr "12. Pangolin admin accounts have 2FA/MFA enabled"
+  local rows; rows="$(q "select email, coalesce(twoFactorEnabled,0) from user")"
+  while IFS='|' read -r email tfa; do
+    [[ -z "$email" ]] && continue
+    if [[ "$tfa" -eq 1 ]]; then
+      ok "$email has twoFactorEnabled=1"
+    else
+      bad "$email has twoFactorEnabled=0 — enable WebAuthn/TOTP 2FA in Pangolin UI immediately"
+    fi
+  done <<< "$rows"
+}
+
+# -----------------------------------------------------------------------------
+check_stale_clients() {
+  hdr "13. WireGuard client hygiene (offline/duplicate clients)"
+  local total online offline dupes
+  total="$(q "select count(*) from clients")"
+  online="$(q "select count(*) from clients where online=1")"
+  offline=$(( ${total:-0} - ${online:-0} ))
+  dupes="$(q "select name || ' (' || count(*) || ')' from clients group by name having count(*) > 1")"
+  if [[ "$offline" -gt 3 ]]; then
+    warn "$offline/$total WireGuard client(s) are offline (${dupes:-no duplicate names}) — audit and revoke unused device keys"
+  else
+    ok "WireGuard client count healthy ($online online / $total total)"
+  fi
+}
+
+# -----------------------------------------------------------------------------
 echo "pangolin-doctor — control plane: $SSH_TARGET"
 if ! q 'select 1' >/dev/null 2>&1; then
   echo "  FAIL  cannot read $DB on $SSH_TARGET" >&2; exit 1
@@ -299,6 +364,10 @@ run_check 6 check_pinned_images
 run_check 7 check_locket_health
 run_check 8 check_ee_license_health
 run_check 9 check_pocketid_oidc_health
+run_check 10 check_traefik_shadowing
+run_check 11 check_public_resources_auth
+run_check 12 check_admin_mfa
+run_check 13 check_stale_clients
 
 printf '\n\033[1mSummary:\033[0m %d passed, %d failed, %d warnings\n' "$PASS" "$FAIL" "$WARN"
 [[ $FAIL -eq 0 ]] || exit 1

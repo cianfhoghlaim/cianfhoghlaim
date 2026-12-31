@@ -11,12 +11,23 @@
 issuer: https://auth.cianfhoghlaim.ie
 canonical_admin_email: eolas@cianfhoghlaim.ie
 admin_group: admin
+groups:
+  - name: admin
+    description: Full control-plane & Bonneagar infrastructure operators
+  - name: ops-quorum
+    description: Hardware-passkey Shamir quorum signers (OpenBao, Sovereign Chain, Step-CA)
+  - name: researchers
+    description: Data platform, Jupyter, Lakehouse & Langfuse researchers
+  - name: educators
+    description: Curriculum verification, Convex & educational authoring surfaces
 
 clients:
   - name: pangolin
     tier: control-plane
     pkce_enabled: true
+    pkce_challenge_method: S256
     is_public: false
+    allowed_groups: [admin]
     infisical_path: /pangolin
     callback_urls:
       - https://pangolin.cianfhoghlaim.ie/api/v1/auth/oidc/callback
@@ -26,7 +37,9 @@ clients:
   - name: tinyauth
     tier: control-plane
     pkce_enabled: true
+    pkce_challenge_method: S256
     is_public: false
+    allowed_groups: [admin, ops-quorum, researchers, educators]
     infisical_path: /tinyauth
     callback_urls:
       - https://tinyauth.cianfhoghlaim.ie/api/oauth/callback/pocketid
@@ -36,27 +49,59 @@ clients:
   - name: infisical
     tier: control-plane
     pkce_enabled: true
+    pkce_challenge_method: S256
     is_public: false
+    allowed_groups: [admin, ops-quorum]
     infisical_path: /infisical
     callback_urls:
       - https://infisical.cianfhoghlaim.ie/api/v1/sso/gitlab
     logout_callback_urls:
       - https://infisical.cianfhoghlaim.ie/login
 
+  - name: openbao
+    tier: control-plane
+    pkce_enabled: true
+    pkce_challenge_method: S256
+    is_public: false
+    allowed_groups: [admin, ops-quorum]
+    infisical_path: /openbao
+    callback_urls:
+      - https://openbao.cianfhoghlaim.ie/ui/vault/auth/oidc/oidc/callback
+      - https://openbao.cianfhoghlaim.ie/v1/auth/oidc/oidc/callback
+    logout_callback_urls:
+      - https://openbao.cianfhoghlaim.ie/ui/
+
   - name: komodo
     tier: control-plane
     pkce_enabled: true
+    pkce_challenge_method: S256
     is_public: false
+    allowed_groups: [admin]
     infisical_path: /komodo
     callback_urls:
       - https://komodo.cianfhoghlaim.ie/auth/oidc/callback
     logout_callback_urls:
       - https://komodo.cianfhoghlaim.ie/
 
+  - name: better-auth
+    tier: tier-a-oidc
+    pkce_enabled: true
+    pkce_challenge_method: S256
+    is_public: false
+    allowed_groups: [admin, ops-quorum, researchers, educators]
+    infisical_path: /better-auth
+    callback_urls:
+      - https://api.cianfhoghlaim.ie/api/auth/oauth2/callback/pocketid
+      - http://localhost:4010/api/auth/oauth2/callback/pocketid
+    logout_callback_urls:
+      - https://cianfhoghlaim.ie/
+
   - name: forgejo
     tier: tier-a-oidc
     pkce_enabled: true
+    pkce_challenge_method: S256
     is_public: false
+    allowed_groups: [admin, ops-quorum, researchers]
     infisical_path: /forgejo
     callback_urls:
       - https://git.cianfhoghlaim.ie/user/oauth2/pocketid/callback
@@ -66,7 +111,9 @@ clients:
   - name: convex
     tier: tier-a-oidc
     pkce_enabled: true
+    pkce_challenge_method: S256
     is_public: false
+    allowed_groups: [admin, researchers, educators]
     infisical_path: /convex
     callback_urls:
       - https://convex.cianfhoghlaim.ie/api/auth/callback/pocketid
@@ -78,7 +125,9 @@ clients:
   - name: jupyter
     tier: tier-a-oidc
     pkce_enabled: true
+    pkce_challenge_method: S256
     is_public: false
+    allowed_groups: [admin, researchers]
     infisical_path: /jupyter
     callback_urls:
       - https://jupyter.cianfhoghlaim.ie/oauth_callback
@@ -89,7 +138,9 @@ clients:
   - name: paperless-ngx
     tier: tier-a-oidc
     pkce_enabled: true
+    pkce_challenge_method: S256
     is_public: false
+    allowed_groups: [admin, researchers]
     infisical_path: /paperless-ngx
     callback_urls:
       - https://paperless.cianfhoghlaim.ie/accounts/oidc/pocketid/login/callback/
@@ -97,7 +148,9 @@ clients:
   - name: vikunja
     tier: tier-a-oidc
     pkce_enabled: true
+    pkce_challenge_method: S256
     is_public: false
+    allowed_groups: [admin, ops-quorum, researchers]
     infisical_path: /vikunja
     callback_urls:
       - https://vikunja.cianfhoghlaim.ie/auth/openid/pocketid
@@ -105,7 +158,9 @@ clients:
   - name: audiobookshelf
     tier: tier-a-oidc
     pkce_enabled: true
+    pkce_challenge_method: S256
     is_public: false
+    allowed_groups: [admin, researchers, educators]
     infisical_path: /audiobookshelf
     callback_urls:
       - https://audiobookshelf.cianfhoghlaim.ie/auth/openid/callback
@@ -114,7 +169,9 @@ clients:
   - name: komga
     tier: tier-a-oidc
     pkce_enabled: true
+    pkce_challenge_method: S256
     is_public: false
+    allowed_groups: [admin, researchers]
     infisical_path: /komga
     callback_urls:
       - https://komga.cianfhoghlaim.ie/login/oauth2/code/pocketid
@@ -122,7 +179,9 @@ clients:
   - name: linkwarden
     tier: tier-a-oidc
     pkce_enabled: true
+    pkce_challenge_method: S256
     is_public: false
+    allowed_groups: [admin, researchers]
     infisical_path: /linkwarden
     callback_urls:
       - https://linkwarden.cianfhoghlaim.ie/api/v1/auth/callback/oidc
@@ -130,7 +189,9 @@ clients:
   - name: karakeep
     tier: tier-a-oidc
     pkce_enabled: true
+    pkce_challenge_method: S256
     is_public: false
+    allowed_groups: [admin, researchers]
     infisical_path: /karakeep
     callback_urls:
       - https://karakeep.cianfhoghlaim.ie/api/auth/callback/custom
@@ -138,7 +199,9 @@ clients:
   - name: romm
     tier: tier-a-oidc
     pkce_enabled: true
+    pkce_challenge_method: S256
     is_public: false
+    allowed_groups: [admin]
     infisical_path: /romm
     callback_urls:
       - https://romm.cianfhoghlaim.ie/api/oauth/openid
@@ -146,7 +209,9 @@ clients:
   - name: langfuse
     tier: tier-a-oidc
     pkce_enabled: true
+    pkce_challenge_method: S256
     is_public: false
+    allowed_groups: [admin, researchers]
     infisical_path: /langfuse
     callback_urls:
       - https://langfuse.cianfhoghlaim.ie/api/auth/callback/custom
@@ -154,15 +219,33 @@ clients:
   - name: headscale
     tier: tier-a-oidc
     pkce_enabled: true
+    pkce_challenge_method: S256
     is_public: false
-    infisical_path: /headscale
+    allowed_groups: [admin, ops-quorum]
+    infisical_path: /pocketid-headscale
     callback_urls:
-      - https://headscale.cianfhoghlaim.ie/oidc/callback
+      - https://hs.cianfhoghlaim.ie/oidc/callback
+    logout_callback_urls:
+      - https://hs.cianfhoghlaim.ie/
+
+  - name: vaultwarden
+    tier: tier-a-oidc
+    pkce_enabled: true
+    pkce_challenge_method: S256
+    is_public: false
+    allowed_groups: [admin, ops-quorum]
+    infisical_path: /pocketid-vaultwarden
+    callback_urls:
+      - https://vault.cianfhoghlaim.ie/identity/connect/oidc-signin
+    logout_callback_urls:
+      - https://vault.cianfhoghlaim.ie/
 
   - name: windmill
     tier: tier-a-oidc
     pkce_enabled: true
+    pkce_challenge_method: S256
     is_public: false
+    allowed_groups: [admin, ops-quorum]
     infisical_path: /windmill
     callback_urls:
       - https://windmill.cianfhoghlaim.ie/user/login_callback/pocketid
@@ -170,7 +253,9 @@ clients:
   - name: coder
     tier: tier-a-oidc
     pkce_enabled: true
+    pkce_challenge_method: S256
     is_public: false
+    allowed_groups: [admin, ops-quorum]
     infisical_path: /coder
     callback_urls:
       - https://coder.cianfhoghlaim.ie/api/v2/users/oidc/callback

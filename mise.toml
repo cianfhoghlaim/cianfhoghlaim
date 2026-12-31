@@ -1374,6 +1374,10 @@ if command -v trivy >/dev/null 2>&1; then
 fi
 '''
 
+[tasks."devops:oidc:reconcile"]
+description = "Declarative Pocket ID v3 <-> Infisical <-> Pangolin EE OIDC reconciler (reads bonneagar/pangolin/pocketid-clients.yaml)"
+run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts sync-pocketid-oidc "$@"'
+
 [tasks."devops:teardown-stack:from-root"]
 description = "DEVOPS teardown-stack (root alias) — per-host selective teardown of the 14-stack core 24/7 (per the 2026-08-21 openspec change)"
 alias = ["devops:teardown-stack", "iac:teardown-stack", "iac-teardown-stack"]

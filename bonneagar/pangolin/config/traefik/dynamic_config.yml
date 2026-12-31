@@ -86,6 +86,7 @@ http:
         - websecure
       middlewares:
         - badger
+        - secure-headers
         - rate-limit-api
       tls:
         certResolver: letsencrypt
@@ -109,6 +110,7 @@ http:
         - websecure
       middlewares:
         - badger
+        - secure-headers
         - rate-limit-api
       tls:
         certResolver: letsencrypt
@@ -171,31 +173,14 @@ http:
         certResolver: letsencrypt
 
     # -------------------------------------------------------------------------
-    # Infisical CE v0.167.32 — API pass-through for Locket/CLI + SSO callbacks
+    # Infisical CE v0.167.32 — STRICTLY PRIVATE (siteResource #12)
     # -------------------------------------------------------------------------
-    infisical-api-router:
-      rule: "(Host(`infisical.cianfhoghlaim.ie`) || Host(`api.infisical.cianfhoghlaim.ie`)) && (PathPrefix(`/api/v1/auth`) || PathPrefix(`/api/v1/sso`) || PathPrefix(`/api/v1/admin/config`) || PathPrefix(`/api/v2`) || PathPrefix(`/api/v3`) || PathPrefix(`/api/v4`) || Path(`/api/status`))"
-      priority: 600
-      service: infisical-frontend-service
-      entryPoints:
-        - websecure
-      middlewares:
-        - badger
-        - rate-limit-api
-      tls:
-        certResolver: letsencrypt
-
-    infisical-frontend-router:
-      rule: "Host(`infisical.cianfhoghlaim.ie`) || Host(`api.infisical.cianfhoghlaim.ie`)"
-      priority: 500
-      service: infisical-frontend-service
-      entryPoints:
-        - websecure
-      middlewares:
-        - badger
-        - secure-headers
-      tls:
-        certResolver: letsencrypt
+    # Public Traefik shadowing routers removed (Dec 2026 audit): exposing
+    # `infisical.cianfhoghlaim.ie` directly here bypassed Pangolin WireGuard
+    # private-resource isolation. Access Infisical exclusively over WireGuard
+    # (`siteResource #12` -> `http://infisical-backend:8080` on `newt_default`).
+    # `pangolin-locket` reaches `http://infisical-backend:8080` internally.
+    # -------------------------------------------------------------------------
 
     # -------------------------------------------------------------------------
     # Self-Hosted JupyterLab & Notebooks (replaces retired oci-marimo-public)

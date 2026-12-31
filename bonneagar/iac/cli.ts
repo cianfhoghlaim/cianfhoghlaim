@@ -66,6 +66,7 @@ export async function dispatch(command: string) {
     case "bootstrap-locket-binary": return (await import("./commands/bootstrap-locket-binary.ts")).bootstrapLocketBinary();
     case "bootstrap-control-plane": return (await import("./commands/bootstrap-control-plane.ts")).bootstrapControlPlane();
     case "wire-pocketid-as-oidc": return (await import("./commands/wire-pocketid-as-oidc.ts")).wirePocketIdAsOidc();
+    case "sync-pocketid-oidc": return (await import("./commands/sync-pocketid-oidc.ts")).syncPocketIdOidc();
     case "deploy-periphery": return (await import("./commands/deploy-periphery.ts")).deployPeriphery();
     case "deploy-newt": return (await import("./commands/deploy-newt.ts")).deployNewt();
     case "rotate-auth": return (await import("./commands/rotate-auth.ts")).rotateAuth();
@@ -91,6 +92,8 @@ export async function dispatch(command: string) {
     case "pangolin:verify-upstreams": return (await import("./commands/pangolin-verify-upstreams.ts")).pangolinVerifyUpstreams();
     case "doctor": return (await import("./commands/control-plane-doctor.ts")).controlPlaneDoctor();
     case "gitops:verify": return (await import("./commands/gitops-verify.ts")).gitopsVerify();
+    case "lakehouse:verify": return (await import("./commands/lakehouse-gitops.ts")).lakehouseVerify();
+    case "backup:verify": return (await import("./commands/lakehouse-gitops.ts")).backupVerify();
     default:
       logError(`unknown command: ${command}`);
       log(`Available commands: plan, deploy, bootstrap, teardown, health, sync:<target>, bootstrap-pangolin-client`);
@@ -116,6 +119,7 @@ Commands:
   bootstrap-control-plane           Idempotent: bootstrap the control plane (arm1-oci + bunchloch)
   bootstrap-locket-binary           Build the bons-locket-shim Docker image
   wire-pocketid-as-oidc             Wire Pocket ID as the OIDC IdP for Komodo + Pangolin
+  sync-pocketid-oidc                Declarative reconciler: pocketid-clients.yaml -> Pocket ID -> Infisical -> Pangolin IdP
   deploy-periphery                  Deploy a Komodo Periphery agent
   deploy-newt                       Deploy a Newt Pangolin client
   rotate-auth                       Rotate Pangolin + Komodo + Infisical credentials (3-way)
