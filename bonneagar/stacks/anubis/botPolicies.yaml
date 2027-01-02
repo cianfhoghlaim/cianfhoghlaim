@@ -1,0 +1,98 @@
+# =============================================================================
+# Anubis Bot & Protocol Policy — Bonneagar / Cianfhoghlaim
+# =============================================================================
+# Order is first-match-wins:
+#   1. ALLOW WireGuard/Gerbil mesh, loopback, healthchecks, ACME, Pocket ID
+#      OIDC backchannel, Git CLI over HTTPS, and HMAC webhook endpoints so
+#      machine/control-plane traffic NEVER hits browser JS challenges.
+#   2. DENY known aggressive AI training scrapers & exploit scanners (routed
+#      upstream by Traefik/CrowdSec into the `iocaine` Markov tarpit).
+#   3. CHALLENGE unauthenticated browser crawls of expensive Forgejo git
+#      graph routes (difficulty 5) and standard pre-auth browser hits (4).
+# =============================================================================
+
+dnsbl: false
+
+store:
+  backend: bbolt
+  parameters:
+    path: /data/anubis-challenges.bdb
+
+thresholds:
+  - name: minimal-suspicion
+    expression: weight <= 0
+    action: ALLOW
+  - name: mild-suspicion
+    expression:
+      all:
+        - weight > 0
+        - weight < 10
+    action: CHALLENGE
+    challenge:
+      algorithm: fast
+      difficulty: 3
+      report_as: 3
+  - name: high-suspicion
+    expression: weight >= 10
+    action: CHALLENGE
+    challenge:
+      algorithm: slow
+      difficulty: 5
+      report_as: 5
+
+bots:
+  - name: allow-internal-wireguard-and-loopback
+    remote_addresses:
+      - 127.0.0.0/8
+      - ::1/128
+      - 100.64.0.0/10
+      - 10.0.0.0/8
+      - 172.16.0.0/12
+    action: ALLOW
+
+  - name: allow-acme-http01
+    path_regex: ^/\.well-known/acme-challenge/
+    action: ALLOW
+
+  - name: allow-pocketid-oidc-backchannel
+    path_regex: ^(/\.well-known/(openid-configuration|jwks\.json|oauth-authorization-server|webfinger)|/api/oidc/(token|userinfo|introspect|device|jwks))
+    action: ALLOW
+
+  - name: allow-health-and-readiness-probes
+    path_regex: ^/(health|healthz|ready|readyz|api/health|api/v1/health)$
+    action: ALLOW
+
+  - name: allow-git-cli-and-komodo-gitops
+    expression:
+      all:
+        - userAgent.startsWith("git/") || userAgent.startsWith(" git/") || userAgent.contains("git-lfs")
+        - path.matches("^/.+/(info/refs|git-upload-pack|git-receive-pack|info/lfs|objects/)")
+    action: ALLOW
+
+  - name: allow-hmac-verified-webhooks
+    path_regex: ^/api/webhooks/
+    action: ALLOW
+
+  - name: deny-autonomous-exploit-probes
+    path_regex: ^/(\.env|\.git/config|wp-admin|wp-login\.php|actuator|phpmyadmin|cgi-bin|internal-admin-backup)
+    action: DENY
+
+  - name: deny-aggressive-ai-scrapers-and-scanners
+    user_agent_regex: (?i)(GPTBot|ChatGPT-User|OAI-SearchBot|ClaudeBot|Claude-Web|anthropic-ai|Bytespider|CCBot|PetalBot|Amazonbot|Meta-ExternalAgent|FacebookBot|Diffbot|PerplexityBot|Omgilibot|Scrapy|sqlmap|nuclei|nikto|masscan|zgrab)
+    action: DENY
+
+  - name: challenge-expensive-forgejo-graph-routes
+    path_regex: ^/.+/(commit|commits|blame|compare|archive|raw|src|graph|activity)/
+    action: CHALLENGE
+    challenge:
+      algorithm: slow
+      difficulty: 5
+      report_as: 5
+
+  - name: challenge-generic-browsers
+    user_agent_regex: Mozilla
+    action: CHALLENGE
+    challenge:
+      algorithm: fast
+      difficulty: 4
+      report_as: 4

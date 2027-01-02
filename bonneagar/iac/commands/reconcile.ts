@@ -157,13 +157,28 @@ export async function reconcile() {
   const running = skipDocker ? new Set<string>() : runningContainers();
   const rows: StackReconcileRow[] = [];
 
+  // Load the single authoritative org-wide Pangolin private-resources blueprint once
+  // so reconciliation never overwrites org state with single-stack blueprint fragments.
+  const unifiedBlueprintPath = join(import.meta.dir, "../../pangolin/private-resources.blueprint.yaml");
+  const unifiedRendered = existsSync(unifiedBlueprintPath)
+    ? renderTemplate(readFileSync(unifiedBlueprintPath, "utf8"), {
+        PANGOLIN_SITE_NICE_ID: macbookNiceId,
+        PANGOLIN_OCI_SITE_NICE_ID: ociNiceId || macbookNiceId,
+        ADMIN_EMAIL: adminEmail,
+      })
+    : "";
+  const unifiedBpDoc = (unifiedRendered ? YAML.parse(unifiedRendered) : {}) as Record<string, unknown>;
+  const unifiedPrivMap =
+    (unifiedBpDoc["private-resources"] as Record<string, Record<string, unknown>> | undefined) ?? {};
+  let unifiedNeedsApply = false;
+
   for (const stack of targets) {
     const stackDir = join(STACKS_DIR, stack);
     const composePath = join(stackDir, "compose.yaml");
     const sidecarPath = join(stackDir, "sidecar.yaml");
     const blueprintPath = join(stackDir, "blueprint.yaml");
     const hasCompose = existsSync(composePath);
-    const hasBlueprint = existsSync(blueprintPath);
+    const hasBlueprint = existsSync(blueprintPath) || Boolean(unifiedPrivMap[stack]);
     const hasKomodoToml =
       existsSync(join(KOMODO_STACKS_DIR, `${stack}-bunchloch.toml`)) ||
       existsSync(join(KOMODO_STACKS_DIR, `${stack}-arm1-oci.toml`)) ||
@@ -206,41 +221,41 @@ export async function reconcile() {
       }
     }
 
-    // 2. Pangolin 1.28.3 Blueprint reconciliation
-    if (hasBlueprint) {
+    // 2. Pangolin 1.29+ Unified Blueprint resolution (single source of truth)
+    const unifiedEntry = unifiedPrivMap[stack];
+    if (unifiedEntry) {
+      row.pangolinDomain = typeof unifiedEntry["full-domain"] === "string" ? unifiedEntry["full-domain"] : "";
+      if (dryRun || !pangolin) {
+        row.pangolinAction = "dry-run";
+      } else {
+        unifiedNeedsApply = true;
+        row.pangolinAction = "applied";
+      }
+    } else if (existsSync(blueprintPath)) {
       const renderedText = renderTemplate(readFileSync(blueprintPath, "utf8"), {
         PANGOLIN_SITE_NICE_ID: macbookNiceId,
         ADMIN_EMAIL: adminEmail,
       });
       const bpDoc = (YAML.parse(renderedText) ?? {}) as Record<string, unknown>;
       row.pangolinDomain = extractDomain(bpDoc);
-
-      if (!bpDoc["private-resources"] && !bpDoc["client-resources"]) {
-        row.pangolinAction = "skipped";
-        row.note = row.note || "blueprint has no private-resources";
-      } else if (dryRun || !pangolin) {
-        row.pangolinAction = "dry-run";
-      } else {
-        try {
-          const res = await pangolin.applyBlueprint(bpDoc);
-          if (res.success && !(res.message ?? "").toLowerCase().includes("with errors")) {
-            row.pangolinAction = "applied";
-            const target = row.pangolinDomain ? `-> https://${row.pangolinDomain}` : "(no public domain)";
-            logOk(`  reconciled Pangolin blueprint for '${stack}' ${target}`);
-          } else {
-            row.pangolinAction = "failed";
-            row.note = res.message ?? "blueprint applied with errors";
-            logError(`  Pangolin blueprint error for '${stack}': ${row.note}`);
-          }
-        } catch (e) {
-          row.pangolinAction = "failed";
-          row.note = (e as Error).message;
-          logError(`  Pangolin blueprint failed for '${stack}'`, e);
-        }
-      }
+      row.pangolinAction = "skipped";
+      row.note = row.note || "internal-only / not in unified private-resources.blueprint.yaml";
     }
 
     rows.push(row);
+  }
+
+  if (unifiedNeedsApply && pangolin && !dryRun) {
+    try {
+      const res = await pangolin.applyBlueprint(unifiedBpDoc);
+      if (res.success && !(res.message ?? "").toLowerCase().includes("with errors")) {
+        logOk(`applied unified private-resources.blueprint.yaml (${Object.keys(unifiedPrivMap).length} private resources)`);
+      } else {
+        logError(`unified blueprint applied with warnings/errors: ${res.message ?? "unknown"}`);
+      }
+    } catch (e) {
+      logError("unified Pangolin blueprint apply failed", e);
+    }
   }
 
   // 3. Emit Markdown report (for GitHub Actions PR comments or operator review)

@@ -1,0 +1,74 @@
+# =============================================================================
+# IOCAINE — Asymmetric Markov-Chain AI Scraper & Recon Tarpit (v3.5.1)
+# =============================================================================
+# Ultra-lightweight (~15 MB RAM) Rust daemon paired behind Anubis & Traefik.
+# Hostile AI scrapers and autonomous exploit scanners denied by Anubis or
+# Traefik path rules are routed into Iocaine's deterministic Markov-chain
+# labyrinth while feeding attacker IPs to CrowdSec -> Cloudflare Edge Bouncer.
+# =============================================================================
+
+name: iocaine
+
+x-bonneagar:
+  display_name: "Iocaine AI Tarpit"
+  description: "Rust Markov-chain scraper & scanner tarpit paired behind Anubis and CrowdSec"
+  primary_service: iocaine
+  network: iocaine_net
+  tier: security
+  hosts:
+    - arm1-oci
+  exposure: internal-only
+  port: 42069
+  scheme: http
+  noop_reason: "internal-only tarpit upstream behind Traefik/Anubis (never exposed as a standalone user portal)"
+  identity_scope: tier-security
+  security_profile:
+    bot_shield: none
+    sandbox_runtime: runc
+    egress: airgap-zone-b
+    docker_api: none
+    mtls: none
+  secrets:
+    - env: IOCAINE_SEED_SALT
+      key: seed_salt
+      folder: /iocaine
+
+services:
+  iocaine:
+    image: git.madhouse-project.org/algernon/iocaine:3.5.1
+    container_name: ${COMPOSE_PROJECT_NAME:-iocaine}
+    restart: unless-stopped
+    user: "65532:65532"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:size=8m,noexec,nosuid,uid=65532,gid=65532
+    ports:
+      - "127.0.0.1:${IOCAINE_PORT:-42069}:42069"
+      - "127.0.0.1:${IOCAINE_METRICS_PORT:-42070}:42070"
+    environment:
+      IOCAINE_CONFIG_FILE: /etc/iocaine/config.kdl
+    volumes:
+      - ./config.kdl:/etc/iocaine/config.kdl:ro
+      - ./corpus:/data/corpus:ro
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 42069 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 64M
+    networks:
+      - iocaine_net
+
+networks:
+  iocaine_net:
+    driver: bridge
+    internal: true

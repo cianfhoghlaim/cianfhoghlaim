@@ -8,6 +8,26 @@
 
 name: crowdsec
 
+x-bonneagar:
+  display_name: "CrowdSec IPS & AppSec"
+  description: "Collaborative L7 IPS, Coraza AppSec WAF, and Cloudflare Edge Bouncer"
+  primary_service: crowdsec
+  network: crowdsec_net
+  tier: security
+  hosts:
+    - arm1-oci
+  exposure: private-pangolin
+  subdomain: crowdsec
+  port: 8088
+  scheme: http
+  auth: pangolin-sso
+  identity_scope: tier-security
+  secrets:
+    - env: CROWDSEC_TRAEFIK_BOUNCER_KEY
+      key: traefik_bouncer_key
+    - env: CROWDSEC_CLOUDFLARE_BOUNCER_KEY
+      key: cloudflare_bouncer_key
+
 services:
   crowdsec:
     image: crowdsecurity/crowdsec:v1.6.8

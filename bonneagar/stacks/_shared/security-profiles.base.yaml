@@ -1,0 +1,32 @@
+# =============================================================================
+# Reusable Hardened Container, Anubis Bot-Shield, gVisor & Egress Profiles
+# =============================================================================
+# Canonical Compose fragments used across Bonneagar security & untrusted-input
+# stacks (compiled & audited by `bun run iac/cli.ts stack:adopt` and
+# `komodo:security-gate`).
+# =============================================================================
+
+x-hardened-container: &hardened-container
+  user: "65532:65532"
+  read_only: true
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+
+x-gvisor-sandbox: &gvisor-sandbox
+  # Defaults to standard `runc` on macOS (`bunchloch`); set
+  # `OCI_SANDBOX_RUNTIME=runsc` on Linux ARM64 (`arm1-oci`) after running
+  # `bonneagar/scripts/install-gvisor-runsc.sh`.
+  runtime: ${OCI_SANDBOX_RUNTIME:-runc}
+
+x-anubis-forwardauth-labels: &anubis-forwardauth-labels
+  traefik.http.middlewares.anubis-bot-shield.forwardauth.address: "http://anubis:8923/.within.website/x/cmd/anubis/api/check"
+  traefik.http.middlewares.anubis-bot-shield.forwardauth.trustForwardHeader: "true"
+  traefik.http.middlewares.anubis-bot-shield.forwardauth.authResponseHeaders: "X-Anubis-Status"
+  cianfhoghlaim.security.bot-shield: "anubis-v1.29.1"
+
+x-agent-egress-env: &agent-egress-env
+  HTTP_PROXY: ${AGENT_HTTP_PROXY:-http://agent-egress-guard:3128}
+  HTTPS_PROXY: ${AGENT_HTTPS_PROXY:-http://agent-egress-guard:3128}
+  NO_PROXY: "localhost,127.0.0.1,::1,.internal,host.docker.internal,socket-proxy,infisical,pangolin,pocket-id,komodo-core,dragonfly,trivy-server,step-ca"

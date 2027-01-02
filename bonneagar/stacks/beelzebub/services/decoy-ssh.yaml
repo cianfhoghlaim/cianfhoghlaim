@@ -1,0 +1,10 @@
+apiVersion: "v1"
+protocol: "ssh"
+address: ":2222"
+description: "Decoy internal SSH canary listener"
+serverVersion: "SSH-2.0-OpenSSH_9.6p1"
+passwordRegex: "^(.*)$"
+deadlineTimeoutSeconds: 15
+commands:
+  - regex: ".*"
+    handler: "Permission denied (publickey).\n"

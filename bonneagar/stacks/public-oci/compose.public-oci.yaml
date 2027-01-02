@@ -105,11 +105,41 @@ services:
     networks:
       - public-oci-net
 
+  anubis-public:
+    profiles: ["security", "notebooks"]
+    image: ghcr.io/techarohq/anubis:v1.29.1
+    container_name: oci-anubis-public
+    restart: unless-stopped
+    user: "65532:65532"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid,uid=65532,gid=65532
+    ports:
+      - "127.0.0.1:8924:8924"
+    environment:
+      BIND: ":8924"
+      TARGET: ${ANUBIS_PUBLIC_UPSTREAM:-http://hono-api:4010}
+      COOKIE_DOMAIN: ${ANUBIS_COOKIE_DOMAIN:-cianfhoghlaim.ie}
+      COOKIE_SECURE: "true"
+      DIFFICULTY: "${ANUBIS_PUBLIC_DIFFICULTY:-4}"
+      ED25519_PRIVATE_KEY_HEX_FILE: /run/secrets/locket/anubis_ed25519_key
+      POLICY_FNAME: /etc/anubis/botPolicies.yaml
+    volumes:
+      - ../anubis/botPolicies.yaml:/etc/anubis/botPolicies.yaml:ro
+    mem_limit: 96m
+    networks:
+      - public-oci-net
+
   marimo-public:
     profiles: ["notebooks"]
     image: ghcr.io/astral-sh/uv:python3.13-bookworm-slim
     container_name: oci-marimo-public-legacy
     restart: unless-stopped
+    runtime: ${OCI_SANDBOX_RUNTIME:-runc}
     security_opt:
       - no-new-privileges:true
     cap_drop:

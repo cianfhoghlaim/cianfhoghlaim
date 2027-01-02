@@ -978,6 +978,22 @@ private-resources:
     roles: []
     machines: []
 
+  anubis:
+    name: Anubis WebCrypto Bot Firewall (ForwardAuth & Policy Engine)
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}
+    destination: host.docker.internal
+    destination-port: 8923
+    full-domain: anubis.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-admin@example.com}
+    roles: []
+    machines: []
+
   # ---------------------------------------------------------------------------
   # TEMPLATE — copy, rename the key, and verify before applying.
   # ---------------------------------------------------------------------------

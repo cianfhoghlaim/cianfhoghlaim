@@ -1,0 +1,4 @@
+pangolin:
+  private-resources: {}
+  noop: true
+  noop-reason: "host-level Linux eBPF kernel enforcement daemon (loopback gRPC + CrowdSec JSON log export only)"

@@ -2,24 +2,22 @@
 
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import * as toml from "smol-toml";
-import { log, logStep, logOk, logError, logWarn } from "../cli.ts";
+import { log, logStep, logOk, logError, logWarn, CLI_FLAGS } from "../cli.ts";
 import { ensureKomodoAuth } from "../auth.ts";
-import { CLI_FLAGS } from "../cli.ts";
 import type { KomodoProcedure, KomodoStage, KomodoExecution } from "../models/komodo.ts";
 
 export async function syncProcedures() {
   logStep("sync-procedures");
   const dir = join(import.meta.dir, "../../komodo/procedures");
   if (!existsSync(dir)) {
-    logWarn();
+    logWarn(`procedures directory missing: ${dir}`);
     return;
   }
   const files = readdirSync(dir).filter((f: string) => f.endsWith(".toml"));
-  log();
+  log(`  discovered ${files.length} Komodo procedure TOML(s)`);
 
   if (CLI_FLAGS.dryRun) {
-    log();
+    log(`  --dry-run: would sync ${files.length} procedure(s)`);
     return;
   }
 
@@ -29,11 +27,11 @@ export async function syncProcedures() {
       const text = readFileSync(join(dir, f), "utf8");
       const procedure = parseProcedureToml(f, text);
       if (!procedure) {
-        logWarn();
+        logWarn(`skipping invalid/empty procedure TOML: ${f}`);
         continue;
       }
       await client.upsertProcedure(procedure);
-      logOk();
+      logOk(procedure.name);
     } catch (e) {
       logError(f, e);
     }
@@ -64,7 +62,7 @@ export async function syncProcedures() {
 function parseProcedureToml(filename: string, text: string): KomodoProcedure | null {
   let parsed: any;
   try {
-    parsed = toml.parse(text);
+    parsed = Bun.TOML.parse(text);
   } catch (e) {
     return null;
   }

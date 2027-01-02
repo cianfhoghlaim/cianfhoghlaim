@@ -145,7 +145,3 @@ export async function bootstrapControlPlane(opts?: BootstrapControlPlaneOpts): P
 
   return { ts: new Date().toISOString(), target, results };
 }
-
-function join(...parts: string[]): string {
-  return parts.join("/");
-}

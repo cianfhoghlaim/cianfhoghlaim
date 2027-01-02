@@ -1,0 +1,79 @@
+# =============================================================================
+# BEELZEBUB — Zero-False-Positive AI Deception & Canary Tripwire (v3.9.1)
+# =============================================================================
+# Lightweight Go honeypot running on an `internal: true` zero-egress network.
+# Exposes decoy internal SSH (:2222) and decoy unauthenticated MCP/OpenAI-style
+# admin endpoints (:8899). Because no legitimate Bonneagar service or
+# Technitium split-DNS record ever targets Beelzebub, a single connection is a
+# 100%-confidence autonomous reconnaissance / lateral-movement alert.
+# =============================================================================
+
+name: beelzebub
+
+x-bonneagar:
+  display_name: "Beelzebub Canary Tripwires"
+  description: "Zero-false-positive internal SSH & MCP/API deception tripwires feeding CrowdSec"
+  primary_service: beelzebub
+  network: deception_net
+  tier: security
+  hosts:
+    - arm1-oci
+  exposure: internal-only
+  port: 8899
+  scheme: http
+  noop_reason: "internal-only deception canary listener (never exposed via Pangolin SSO)"
+  identity_scope: tier-security
+  security_profile:
+    bot_shield: none
+    sandbox_runtime: runsc
+    egress: airgap-zone-b
+    docker_api: none
+    mtls: none
+  secrets:
+    - env: BEELZEBUB_CANARY_TOKEN_ID
+      key: canary_token_id
+      folder: /beelzebub
+
+services:
+  beelzebub:
+    image: ghcr.io/mariocandela/beelzebub:v3.9.1
+    container_name: ${COMPOSE_PROJECT_NAME:-beelzebub}
+    restart: unless-stopped
+    runtime: ${OCI_SANDBOX_RUNTIME:-runc}
+    user: "65532:65532"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:size=8m,noexec,nosuid,uid=65532,gid=65532
+    ports:
+      - "127.0.0.1:${BEELZEBUB_SSH_PORT:-2222}:2222"
+      - "127.0.0.1:${BEELZEBUB_HTTP_PORT:-8899}:8899"
+    volumes:
+      - ./beelzebub.yaml:/configurations/beelzebub.yaml:ro
+      - ./services:/configurations/services:ro
+      - beelzebub_logs:/var/log/beelzebub
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 8899 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 64M
+    networks:
+      - deception_net
+
+volumes:
+  beelzebub_logs:
+    driver: local
+
+networks:
+  deception_net:
+    driver: bridge
+    internal: true

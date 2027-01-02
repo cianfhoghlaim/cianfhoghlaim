@@ -3,7 +3,7 @@
 # =============================================================================
 services:
   locket:
-    image: ${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.3.0}
+    image: ${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.4.0}
     container_name: ${COMPOSE_PROJECT_NAME:-step-ca}-locket
     restart: unless-stopped
     user: "65532:65532"
@@ -22,6 +22,7 @@ services:
       INFISICAL_DEFAULT_ENVIRONMENT: ${INFISICAL_ENV:-dev-baile}
       INFISICAL_DEFAULT_PATH: /step-ca
       LOCKET_CLIENT_SECRET_FILE: /run/secrets/infisical_secret
+      LOCKET_FAILOVER_PROVIDERS: ${LOCKET_FAILOVER_PROVIDERS:-infisical}
       LOCKET_MODE: ${LOCKET_MODE:-watch}
       LOCKET_FILE_MODE: ${LOCKET_FILE_MODE:-0400}
       LOCKET_ALLOW_OFFLINE: ${LOCKET_ALLOW_OFFLINE:-false}

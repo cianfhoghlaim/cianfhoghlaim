@@ -1,0 +1,99 @@
+# =============================================================================
+# ANUBIS — Dual-Plane WebCrypto Proof-of-Work & CEL AI-Bot Firewall (v1.29.1)
+# =============================================================================
+# Protects Forgejo (`git.cianfhoghlaim.ie`), pre-login SSO entrypoints
+# (`auth.cianfhoghlaim.ie`, `pangolin.cianfhoghlaim.ie`), and `public-oci`
+# surfaces against distributed AI scrapers and headless recon bots via Traefik
+# ForwardAuth (`TARGET=" "`) + Locket-hydrated Ed25519 challenge cookies.
+# =============================================================================
+
+name: anubis
+
+x-bonneagar:
+  display_name: "Anubis Bot Firewall"
+  description: "WebCrypto PoW & CEL bot firewall protecting Forgejo, SSO login, and public surfaces"
+  primary_service: anubis
+  network: anubis_net
+  tier: security
+  hosts:
+    - arm1-oci
+    - bunchloch
+  exposure: private-pangolin
+  subdomain: anubis
+  port: 8923
+  scheme: http
+  health_path: /.within.website/x/cmd/anubis/api/check
+  auth: pangolin-sso
+  identity_scope: stack-anubis
+  security_profile:
+    bot_shield: none
+    sandbox_runtime: runc
+    egress: direct
+    docker_api: none
+    mtls: none
+  secrets:
+    - env: ANUBIS_ED25519_PRIVATE_KEY_HEX
+      key: ed25519_private_key_hex
+      folder: /anubis
+      example: "<64-hex-ed25519-seed-in-infisical>"
+
+services:
+  anubis:
+    image: ghcr.io/techarohq/anubis:v1.29.1
+    container_name: ${COMPOSE_PROJECT_NAME:-anubis}
+    restart: unless-stopped
+    user: "65532:65532"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid,uid=65532,gid=65532
+    ports:
+      - "127.0.0.1:${ANUBIS_PORT:-8923}:8923"
+      - "127.0.0.1:${ANUBIS_METRICS_PORT:-9093}:9090"
+    environment:
+      BIND: ":8923"
+      METRICS_BIND: ":9090"
+      # Single-space TARGET activates Traefik ForwardAuth subrequest check mode
+      TARGET: " "
+      PUBLIC_URL: ${ANUBIS_PUBLIC_URL:-https://anubis.cianfhoghlaim.ie}
+      COOKIE_DOMAIN: ${ANUBIS_COOKIE_DOMAIN:-cianfhoghlaim.ie}
+      COOKIE_DYNAMIC_DOMAIN: "false"
+      COOKIE_SECURE: "true"
+      REDIRECT_DOMAINS: ${ANUBIS_REDIRECT_DOMAINS:-cianfhoghlaim.ie,git.cianfhoghlaim.ie,auth.cianfhoghlaim.ie,pangolin.cianfhoghlaim.ie,demo.cianfhoghlaim.ie}
+      DIFFICULTY: "${ANUBIS_DIFFICULTY:-4}"
+      ED25519_PRIVATE_KEY_HEX_FILE: /run/secrets/locket/anubis_ed25519_key
+      POLICY_FNAME: /etc/anubis/botPolicies.yaml
+      SERVE_ROBOTS_TXT: "true"
+      SLOG_LEVEL: ${ANUBIS_LOG_LEVEL:-INFO}
+    volumes:
+      - ./botPolicies.yaml:/etc/anubis/botPolicies.yaml:ro
+      - anubis_data:/data
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.middlewares.anubis-bot-shield.forwardauth.address=http://anubis:8923/.within.website/x/cmd/anubis/api/check"
+      - "traefik.http.middlewares.anubis-bot-shield.forwardauth.trustForwardHeader=true"
+      - "traefik.http.middlewares.anubis-bot-shield.forwardauth.authResponseHeaders=X-Anubis-Status"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9090/metrics >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 128M
+    networks:
+      - anubis_net
+
+volumes:
+  anubis_data:
+    driver: local
+
+networks:
+  anubis_net:
+    driver: bridge

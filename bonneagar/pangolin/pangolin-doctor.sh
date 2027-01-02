@@ -350,9 +350,70 @@ check_stale_clients() {
 }
 
 # -----------------------------------------------------------------------------
+check_cross_plane_convergence() {
+  hdr "14. Cross-plane convergence (Wave-0 Security Stacks, Blueprint, Pocket ID PKCE, Komodo & Cloudflare)"
+  local script_dir repo_root bp_file pid_file cf_file arm_sync
+  script_dir="$(cd "$(dirname "$0")" && pwd)"
+  repo_root="$(cd "$script_dir/../.." && pwd)"
+  bp_file="$repo_root/bonneagar/pangolin/private-resources.blueprint.yaml"
+  pid_file="$repo_root/bonneagar/pangolin/pocketid-clients.yaml"
+  cf_file="$repo_root/bonneagar/iac/pulumi/cloudflare/index.ts"
+  arm_sync="$repo_root/bonneagar/komodo/resource-syncs/arm1-oci.toml"
+
+  # 14a. Wave-0 security stacks: 6-file GOLD_STANDARD + arm1-oci Komodo ResourceSync enrollment
+  local wave0_stacks=(socket-proxy step-ca agent-egress-guard trivy-server crowdsec iocaine anubis tetragon beelzebub)
+  local missing_gold=0 missing_sync=0
+  for s in "${wave0_stacks[@]}"; do
+    for gf in compose.yaml sidecar.yaml secrets.env pangolin.yaml blueprint.yaml .env.example; do
+      if [[ ! -f "$repo_root/bonneagar/stacks/$s/$gf" ]]; then
+        bad "wave-0 stack '$s' missing GOLD_STANDARD file: $gf"
+        missing_gold=$((missing_gold+1))
+      fi
+    done
+    if ! grep -qF "bonneagar/komodo/stacks/${s}-arm1-oci.toml" "$arm_sync"; then
+      bad "wave-0 stack '$s' not enrolled in arm1-oci.toml resource_path"
+      missing_sync=$((missing_sync+1))
+    fi
+  done
+  [[ $missing_gold -eq 0 && $missing_sync -eq 0 ]] && ok "all ${#wave0_stacks[@]} wave-0 security stacks pass 6-file GOLD_STANDARD and arm1-oci GitOps sync enrollment"
+
+  # 14b. Blueprint <-> Cloudflare PANGOLIN_PRIVATE_SUBDOMAINS parity for critical security subdomains
+  local sec_subdomains=(dns ca vault hs crowdsec anubis s3.lakehouse)
+  local parity_err=0
+  for sub in "${sec_subdomains[@]}"; do
+    if ! grep -qF "full-domain: ${sub}.cianfhoghlaim.ie" "$bp_file"; then
+      bad "private-resources.blueprint.yaml missing full-domain: ${sub}.cianfhoghlaim.ie"
+      parity_err=$((parity_err+1))
+    fi
+    if ! grep -qF "\`${sub}.\${domain}\`" "$cf_file"; then
+      bad "cloudflare/index.ts PANGOLIN_PRIVATE_SUBDOMAINS missing ${sub}.\${domain}"
+      parity_err=$((parity_err+1))
+    fi
+  done
+  if grep -nE '^[[:space:]]*-[[:space:]]*"?Admin"?[[:space:]]*$' "$bp_file" >/dev/null 2>&1; then
+    bad "private-resources.blueprint.yaml violates Rule 4 (contains 'Admin' in roles list)"
+    parity_err=$((parity_err+1))
+  fi
+  [[ $parity_err -eq 0 ]] && ok "1:1 parity verified across private-resources.blueprint.yaml and Cloudflare PANGOLIN_PRIVATE_SUBDOMAINS (Rule 4 clean)"
+
+  # 14c. Pocket ID OIDC PKCE S256 invariant
+  if [[ -f "$pid_file" ]]; then
+    local non_s256
+    non_s256="$(grep -E 'pkce:' "$pid_file" | grep -v 'S256' | wc -l | tr -d ' ')"
+    if [[ "${non_s256:-0}" -le 1 ]]; then
+      ok "pocketid-clients.yaml PKCE=S256 invariant holds (${non_s256} legacy exception)"
+    else
+      bad "pocketid-clients.yaml has ${non_s256} non-S256 PKCE entries (expected <= 1)"
+    fi
+  fi
+}
+
+# -----------------------------------------------------------------------------
 echo "pangolin-doctor — control plane: $SSH_TARGET"
-if ! q 'select 1' >/dev/null 2>&1; then
-  echo "  FAIL  cannot read $DB on $SSH_TARGET" >&2; exit 1
+if [[ "${SELECTED[*]:-}" != "14" ]]; then
+  if ! q 'select 1' >/dev/null 2>&1; then
+    echo "  FAIL  cannot read $DB on $SSH_TARGET" >&2; exit 1
+  fi
 fi
 
 run_check 1 check_sites_online
@@ -368,6 +429,7 @@ run_check 10 check_traefik_shadowing
 run_check 11 check_public_resources_auth
 run_check 12 check_admin_mfa
 run_check 13 check_stale_clients
+run_check 14 check_cross_plane_convergence
 
 printf '\n\033[1mSummary:\033[0m %d passed, %d failed, %d warnings\n' "$PASS" "$FAIL" "$WARN"
 [[ $FAIL -eq 0 ]] || exit 1

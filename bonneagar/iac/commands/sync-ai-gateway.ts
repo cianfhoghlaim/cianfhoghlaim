@@ -100,7 +100,7 @@ export async function syncAiGateway() {
         roles: [...r.roles],
         providers: [...r.providers],
         keyPlaceholder: r.keyPlaceholder,
-        budgets: "budgets" in r ? [...r.budgets] : undefined,
+        budgets: "budgets" in r && Array.isArray(r.budgets) ? [...r.budgets] : undefined,
       });
       logOk(`created AI Gateway resource ${r.name} on ${r.fullDomain}`);
     }

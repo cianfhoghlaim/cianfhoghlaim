@@ -37,6 +37,12 @@
     "reconcile": "bun run cli.ts reconcile",
     "komodo:sync": "bun run cli.ts komodo:sync",
     "komodo:deploy-stack": "bun run cli.ts komodo:deploy-stack",
+    "komodo:security-gate": "bun run cli.ts komodo:security-gate",
+    "stack:adopt": "bun run cli.ts stack:adopt",
+    "secrets:scope-identities": "bun run cli.ts secrets:scope-identities",
+    "sync:split-dns": "bun run cli.ts sync:split-dns",
+    "sync:pangolin-mtls": "bun run cli.ts sync:pangolin-mtls",
+    "typecheck": "bun x tsc --noEmit",
     "gitops:verify": "bun run cli.ts gitops:verify"
   },
   "devDependencies": {

@@ -155,6 +155,8 @@ export const PANGOLIN_PRIVATE_SUBDOMAINS = [
   `vault.${domain}`,
   `hs.${domain}`,
   `crowdsec.${domain}`,
+  `anubis.${domain}`,
+  `s3.lakehouse.${domain}`,
 ] as const;
 
 // Mutation & local-vault API prefixes blocked at Cloudflare Edge (public internet)

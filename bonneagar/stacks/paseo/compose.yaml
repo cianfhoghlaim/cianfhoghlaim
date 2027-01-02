@@ -21,6 +21,7 @@ services:
       dockerfile: Dockerfile
     container_name: ${COMPOSE_PROJECT_NAME:-paseo}
     restart: unless-stopped
+    runtime: ${OCI_SANDBOX_RUNTIME:-runc}
     security_opt:
       - no-new-privileges:true
     cap_drop:

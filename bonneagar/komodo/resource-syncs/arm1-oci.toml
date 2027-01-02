@@ -46,6 +46,17 @@ branch = "main"
 #   - builds:        per-build registrations (code-owned Docker images)
 #   - servers:       Periphery server registrations
 resource_path = [
+  # Wave-0 Security & Active AI-Defense Plane (must converge before workloads)
+  "bonneagar/komodo/stacks/socket-proxy-arm1-oci.toml",
+  "bonneagar/komodo/stacks/step-ca-arm1-oci.toml",
+  "bonneagar/komodo/stacks/agent-egress-guard-arm1-oci.toml",
+  "bonneagar/komodo/stacks/trivy-server-arm1-oci.toml",
+  "bonneagar/komodo/stacks/crowdsec-arm1-oci.toml",
+  "bonneagar/komodo/stacks/iocaine-arm1-oci.toml",
+  "bonneagar/komodo/stacks/anubis-arm1-oci.toml",
+  "bonneagar/komodo/stacks/tetragon-arm1-oci.toml",
+  "bonneagar/komodo/stacks/beelzebub-arm1-oci.toml",
+  # Core Control Plane & Data/Agent Workloads
   "bonneagar/komodo/stacks/arm1-oci-control-plane.toml",
   "bonneagar/komodo/stacks/arm1-oci-devtools.toml",
   "bonneagar/komodo/stacks/infisical-arm1-oci.toml",

@@ -8,7 +8,7 @@ import {
   infisicalGetSecret,
   infisicalUpdateSecret,
   discoverInfisicalUrl,
-} from "../clients/infisical-rest.ts";
+} from "../../clients/infisical-rest.ts";
 
 // Configuration - can be overridden via environment variables
 const CONFIG = {

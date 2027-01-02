@@ -41,7 +41,14 @@ import { CONFIG } from "../config.ts";
 interface RotationRecord {
   ts: string;
   results: {
-    pangolin: { status: "ok" | "skipped" | "failed"; reason?: string; apiKeyId?: string };
+    pangolin: {
+      status: "ok" | "skipped" | "failed";
+      reason?: string;
+      apiKeyId?: string;
+      lastChars?: string;
+      name?: string;
+      createdAt?: string;
+    };
     komodo: { status: "ok" | "skipped" | "failed"; reason?: string };
     infisical: { status: "ok" | "skipped" | "failed"; reason?: string };
   };

@@ -69,7 +69,12 @@ export async function syncGoogleOauth(): Promise<void> {
   for (const envSlug of ["dev-baile", "dev"]) {
     for (const ref of REQUIRED_INFISICAL_REFS) {
       try {
-        const existing = await client.getSecret(projectId, envSlug, ref.key, ref.secretPath);
+        const existing = await client.getSecret({
+          projectId,
+          environment: envSlug,
+          secretName: ref.key,
+          secretPath: ref.secretPath,
+        });
         if (existing) {
           logOk(`[${envSlug}] ${ref.secretPath}/${ref.key} present (zero-secret check)`);
         } else {

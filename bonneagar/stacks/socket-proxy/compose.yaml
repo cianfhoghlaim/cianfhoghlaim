@@ -8,6 +8,21 @@
 
 name: socket-proxy
 
+x-bonneagar:
+  display_name: "Docker Socket Proxy"
+  description: "Least-privilege read-only HAProxy Docker API firewall"
+  primary_service: socket-proxy
+  network: socket_proxy_net
+  tier: security
+  hosts:
+    - arm1-oci
+    - bunchloch
+  exposure: internal-only
+  port: 2375
+  scheme: http
+  noop_reason: "internal-only Docker API firewall (never exposed outside socket_proxy_net)"
+  identity_scope: tier-security
+
 services:
   socket-proxy:
     image: lscr.io/linuxserver/socket-proxy:3.2.8

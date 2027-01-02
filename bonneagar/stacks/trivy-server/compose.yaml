@@ -9,6 +9,24 @@
 
 name: trivy-server
 
+x-bonneagar:
+  display_name: "Trivy Security Server"
+  description: "Zero-egress cached CVE, IaC, SBOM, and secret scanner server"
+  primary_service: trivy-server
+  network: trivy_net
+  tier: security
+  hosts:
+    - arm1-oci
+    - bunchloch
+  exposure: internal-only
+  port: 4954
+  scheme: http
+  noop_reason: "internal-only CI/supply-chain vulnerability & IaC scanner server"
+  identity_scope: tier-security
+  secrets:
+    - env: TRIVY_SERVER_TOKEN
+      key: server_token
+
 services:
   trivy-server:
     image: aquasec/trivy:0.61.0

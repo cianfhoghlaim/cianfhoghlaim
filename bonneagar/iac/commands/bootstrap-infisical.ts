@@ -178,7 +178,7 @@ async function verifyAndSeedIdentities(options: BootstrapOptions): Promise<Boots
   // Mint a Universal Auth client secret for bons-iac (the IaC's own identity)
   // and write it to .env. Idempotent: if already in .env, skip.
   const bonsiac = identities.find((i) => i.name === "bons-iac")!;
-  const bonsiacEntry = bonsiac as { name: string; present: boolean; id?: string; clientId?: string };
+  const bonsiacEntry = bonsiac as { name: string; present: boolean; id?: string; clientId?: string; clientSecret?: string };
 
   if (!bonsiacEntry.clientId) {
     log("minting Universal Auth client secret for bons-iac...");
@@ -186,7 +186,7 @@ async function verifyAndSeedIdentities(options: BootstrapOptions): Promise<Boots
     bonsiacEntry.clientId = sec.clientId;
     bonsiacEntry.clientSecret = sec.clientSecret;
 
-    // Write to .env
+    // Write to .env (never print raw secret values to stdout)
     if (existsSync(ENV_PATH)) {
       const original = readFileSync(ENV_PATH, "utf8");
       const updated = upsertEnvVar(original, "INFISICAL_URL", options.baseUrl);
@@ -200,10 +200,9 @@ async function verifyAndSeedIdentities(options: BootstrapOptions): Promise<Boots
       );
       logOk("wrote INFISICAL_URL + INFISICAL_UNIVERSAL_AUTH_CLIENT_ID + _SECRET to .env");
     } else {
-      logWarn(`.env not found at ${ENV_PATH} — wrote bons-iac credentials to stdout instead`);
+      logWarn(`.env not found at ${ENV_PATH} — create .env first and re-run (secret value redacted per Zero-Plaintext policy)`);
       log(`INFISICAL_URL=${options.baseUrl}`);
       log(`INFISICAL_UNIVERSAL_AUTH_CLIENT_ID=${sec.clientId}`);
-      log(`INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET=${sec.clientSecret}`);
     }
   }
 

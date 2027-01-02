@@ -77,9 +77,7 @@ export async function syncClients() {
   }
   log(`  discovered ${clients.length} client(s)`);
 
-  const pangolin = await ensurePangolinAuth();
-  const { PangolinClient } = await import("../clients/pangolin-client.ts");
-  const pc = new PangolinClient(pangolin.url, pangolin.apiKey, pangolin.orgId);
+  const pc = await ensurePangolinAuth();
 
   const filtered = CLI_FLAGS.stack
     ? clients.filter((c) => c.host === CLI_FLAGS.stack)
@@ -101,7 +99,6 @@ export async function syncClients() {
       } else {
         const created = await pc.createClient({
           name: c.host,
-          endpoint: c.endpoint ?? "https://pangolin.cianfhoghlaim.ie",
           type: c.type,
           expiresIn: c.expiresIn ?? 0,
           siteIds: c.siteIds,

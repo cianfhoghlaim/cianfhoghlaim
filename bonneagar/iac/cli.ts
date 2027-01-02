@@ -81,6 +81,11 @@ export async function dispatch(command: string) {
     case "sync:pangolin-observability": return (await import("./commands/sync-pangolin-observability.ts")).syncPangolinObservability();
     case "sync:ai-gateway": return (await import("./commands/sync-ai-gateway.ts")).syncAiGateway();
     case "sync:cloudflare": return (await import("./commands/sync-cloudflare.ts")).syncCloudflare();
+    case "sync:split-dns": return (await import("./commands/sync-split-dns.ts")).syncSplitDns();
+    case "sync:pangolin-mtls": return (await import("./commands/sync-pangolin-mtls.ts")).syncPangolinMtls();
+    case "stack:adopt": return (await import("./commands/stack-adopt.ts")).stackAdopt();
+    case "secrets:scope-identities": return (await import("./commands/scope-identities.ts")).scopeIdentities();
+    case "komodo:security-gate": return (await import("./commands/komodo-security-gate.ts")).komodoSecurityGate();
     case "reconcile": return (await import("./commands/reconcile.ts")).reconcile();
     case "komodo:sync": return (await import("./commands/gitops-verify.ts")).komodoSync();
     case "komodo:deploy-stack": return (await import("./commands/gitops-verify.ts")).komodoDeployStack();

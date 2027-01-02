@@ -1,0 +1,29 @@
+# =============================================================================
+# AGENT-EGRESS-GUARD-ARM1-OCI — declarative Komodo stack (compiled by stack:adopt)
+# =============================================================================
+# Source: bonneagar/stacks/agent-egress-guard/compose.yaml (x-bonneagar manifest)
+# Tier: security | Identity scope: tier-security | Exposure: internal-only
+# =============================================================================
+
+[[stack]]
+name = "agent-egress-guard-arm1-oci"
+description = "Agent Egress Guard (Zero-trust Envoy forward egress proxy & SSRF firewall for autonomous agents) on arm1-oci"
+tags = [
+  "host:arm1-oci",
+  "tier:security",
+  "scope:tier-security",
+  "stack:agent-egress-guard",
+]
+
+[stack.config]
+server_id = "arm1-oci"
+project_name = "agent-egress-guard"
+repo = "cianfhoghlaim/cianfhoghlaim"
+branch = "main"
+run_directory = "bonneagar/stacks/agent-egress-guard"
+file_paths = [
+  "compose.yaml",
+  "sidecar.yaml",
+]
+poll_for_updates = false
+auto_update = false

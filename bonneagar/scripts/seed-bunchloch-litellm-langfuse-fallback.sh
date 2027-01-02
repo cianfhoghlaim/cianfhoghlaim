@@ -38,7 +38,7 @@ set -euo pipefail
 INFISICAL_URL="${INFISICAL_URL:-http://127.0.0.1:8081}"
 INFISICAL_WORKSPACE_ID="${INFISICAL_WORKSPACE_ID:-d900f50a-acbf-446b-b4f6-e439710253e4}"
 INFISICAL_ENV="${INFISICAL_ENV:-dev}"
-INFISICAL_USER_JWT="${INFISICAL_USER_JWT:?must be set (operator's org admin JWT from the local Infisical UI)}"
+INFISICAL_USER_JWT="${INFISICAL_USER_JWT:?must be set (operator org admin JWT from the local Infisical UI)}"
 
 # -----------------------------------------------------------------------
 # Secret values

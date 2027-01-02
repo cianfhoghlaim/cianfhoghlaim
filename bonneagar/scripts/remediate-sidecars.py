@@ -37,11 +37,12 @@ BONNEAGAR_DIR = SCRIPT_DIR.parent
 STACKS_DIR = BONNEAGAR_DIR / "stacks"
 
 DEFAULT_SECRET_PATH = "${LOCKET_SECRET_FILE:-~/.locket/infisical_secret}"
-DEFAULT_PROJECT_ID = "${INFISICAL_PROJECT_ID:-00000000-0000-0000-0000-000000000000}"
-TARGET_LOCKET_IMAGE = "${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.3.0}"
+DEFAULT_PROJECT_ID = "${INFISICAL_PROJECT_ID:-0475b198-2eca-4a20-8b89-e5550db8ac1b}"
+TARGET_LOCKET_IMAGE = "${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.4.0}"
 ALLOWED_LOCKET_IMAGES = {
     "${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2}",
     "${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.3.0}",
+    "${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.4.0}",
 }
 
 INFRA_AUX_SERVICES = {
@@ -124,9 +125,10 @@ def remediate_sidecar_file(sidecar_path: Path) -> tuple[bool, list[str], str]:
         img = str(locket.get("image", ""))
         if ("locket-shim" in img or "bpbradley/locket" in img) and img not in ALLOWED_LOCKET_IMAGES:
             locket["image"] = TARGET_LOCKET_IMAGE
-            reasons.append("image->LOCKET_IMAGE(v0.3.0)")
+            reasons.append("image->LOCKET_IMAGE(v0.4.0)")
 
         env_map = normalize_env_dict(locket.get("environment"))
+        is_v04 = "0.4.0" in str(locket.get("image", ""))
         desired_defaults = {
             "LOCKET_FALLBACK_FILE": "/run/secrets/locket/env-fallback.env",
             "INFISICAL_URL": "${INFISICAL_URL:-http://host.docker.internal:8081}",
@@ -137,6 +139,8 @@ def remediate_sidecar_file(sidecar_path: Path) -> tuple[bool, list[str], str]:
             "LOCKET_MODE": "${LOCKET_MODE:-watch}",
             "LOCKET_ALLOW_OFFLINE": "${LOCKET_ALLOW_OFFLINE:-true}",
         }
+        if is_v04:
+            desired_defaults["LOCKET_FAILOVER_PROVIDERS"] = "${LOCKET_FAILOVER_PROVIDERS:-infisical}"
         for k, v in desired_defaults.items():
             cur = str(env_map.get(k, ""))
             if k not in env_map or "$$" in cur:

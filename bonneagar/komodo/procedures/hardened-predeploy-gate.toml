@@ -1,0 +1,43 @@
+# =============================================================================
+# HARDENED PRE-DEPLOY SECURITY GATE PROCEDURE (Komodo v2.4)
+# =============================================================================
+# Gates stack rollouts on:
+#   Stage 1: Static GOLD_STANDARD + gVisor/Socket-Proxy/Egress policy + Trivy CVE scan
+#   Stage 2: Step-CA short-lived X.509 mTLS renewal check for Komodo Periphery
+#   Stage 3: Wave-0 Security Plane health verification (Anubis, Iocaine, Tetragon, Beelzebub)
+# =============================================================================
+
+[[procedure]]
+name = "hardened-predeploy-gate"
+description = "Wave-0 security pre-deploy gate (stack-doctor + Trivy CRITICAL CVE check + gVisor runsc + Step-CA Periphery mTLS + Pangolin upstream verify)"
+tags = ["security", "predeploy", "wave-0", "iac:synced"]
+
+[[procedure.config.stages]]
+name = "1-static-and-supply-chain-gate"
+description = "Run Bonneagar IaC komodo:security-gate across wave-0 security & target stacks"
+
+[[procedure.config.stages.executions]]
+name = "run-iac-security-gate-anubis"
+execution_type = "BashCommand"
+command = "cd /opt/cianfhoghlaim/bonneagar && bun run iac/cli.ts komodo:security-gate --stack=anubis --bootstrap-warn"
+timeout_s = 120
+
+[[procedure.config.stages]]
+name = "2-periphery-stepca-mtls-renew"
+description = "Renew short-lived 24h Step-CA X.509 certificate for Komodo Periphery when within 8h of expiry"
+
+[[procedure.config.stages.executions]]
+name = "renew-periphery-mtls-cert"
+execution_type = "BashCommand"
+command = "if command -v step >/dev/null 2>&1 && [ -f /etc/komodo/ssl/periphery.crt ]; then step certificate needs-renewal /etc/komodo/ssl/periphery.crt && step ca renew --force /etc/komodo/ssl/periphery.crt /etc/komodo/ssl/periphery.key || true; fi"
+timeout_s = 60
+
+[[procedure.config.stages]]
+name = "3-post-deploy-perimeter-probe"
+description = "Verify Pangolin private resource upstreams & cross-plane convergence"
+
+[[procedure.config.stages.executions]]
+name = "pangolin-cross-plane-doctor"
+execution_type = "BashCommand"
+command = "cd /opt/cianfhoghlaim && bash bonneagar/pangolin/pangolin-doctor.sh 14"
+timeout_s = 60

@@ -1,0 +1,10 @@
+core:
+  logging:
+    debug: false
+    debugReportCaller: false
+    logDisableTimestamp: false
+    logsPath: /var/log/beelzebub/events.json
+  tracings:
+    rabbitMQEnabled: false
+  beelzebubCloud:
+    enabled: false

@@ -50,6 +50,7 @@ services:
     image: ${IMAGE:-unclecode/crawl4ai:${TAG:-0.9.6}}
     <<: *base-config
     container_name: crawl4ai
+    runtime: ${OCI_SANDBOX_RUNTIME:-runc}
     networks:
       - cianfhoghlaim
 

@@ -1,0 +1,16 @@
+private-resources:
+  anubis:
+    name: "Anubis Bot Firewall"
+    mode: http
+    scheme: http
+    ssl: false
+    destination: host.docker.internal
+    destination-port: 8923
+    full-domain: "anubis.cianfhoghlaim.ie"
+    enabled: true
+    users:
+      - "${ADMIN_EMAIL:-admin@example.com}"
+    roles: []
+    machines: []
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}

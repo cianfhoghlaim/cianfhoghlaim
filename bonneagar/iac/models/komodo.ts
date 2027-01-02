@@ -65,7 +65,23 @@ export interface KomodoProcedure {
 export interface KomodoProcedureStage {
   name: string;
   description?: string;
-  exec: KomodoProcedureExec[];
+  exec?: KomodoProcedureExec[];
+  executions?: KomodoExecution[];
+}
+
+export type KomodoStage = KomodoProcedureStage;
+
+export interface KomodoExecution {
+  name: string;
+  execution_type: string;
+  command?: string;
+  stack?: string;
+  url?: string;
+  method?: string;
+  expected_status?: number;
+  timeout_s?: number;
+  required_status?: string;
+  [key: string]: unknown;
 }
 
 export interface KomodoProcedureExec {

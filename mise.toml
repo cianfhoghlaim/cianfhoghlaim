@@ -604,6 +604,26 @@ run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts komodo:deploy-
 description = "DEVOPS gitops verify — Verify strict GitOps ethos across Komodo ResourceSyncs, stack-doctor, OCI overlays, and Pangolin blueprints"
 run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts gitops:verify "$@"'
 
+[tasks."devops:iac:check"]
+description = "DEVOPS iac check — Run zero-error TypeScript check and Phase 4 IaC + AI-defense unit test suite in bonneagar/"
+run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun x tsc --noEmit && bun test iac/__tests__/'
+
+[tasks."devops:stack:adopt"]
+description = "DEVOPS stack adopt — Single-manifest x-bonneagar GOLD_STANDARD & Komodo TOML compiler (--stack=<name> or --all --check)"
+run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts stack:adopt "$@"'
+
+[tasks."devops:secrets:scope-identities"]
+description = "DEVOPS secrets scope-identities — Provision folder-scoped Locket v0.4.0 Infisical Machine Identities (--dry-run / --granularity=tier|stack)"
+run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts secrets:scope-identities "$@"'
+
+[tasks."devops:komodo:security-gate"]
+description = "DEVOPS komodo security-gate — Pre-deploy policy, Trivy CRITICAL CVE, gVisor runsc, and Step-CA Periphery mTLS gate (--stack=<name>)"
+run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts komodo:security-gate "$@"'
+
+[tasks."devops:dns:split-sync"]
+description = "DEVOPS dns split-sync — Reconcile private Pangolin FQDNs into Technitium split-horizon internal DNS (--dry-run)"
+run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts sync:split-dns "$@"'
+
 [tasks."devops:gh:secrets:sync"]
 description = "DEVOPS gh secrets sync — Push an allowlist of hydrated .env values (Pangolin/Komodo/MotherDuck) to GitHub Actions secrets without printing values (--dry-run supported)"
 run = 'bash scripts/sync-github-secrets.sh "$@"'

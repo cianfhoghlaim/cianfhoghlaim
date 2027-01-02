@@ -11,18 +11,26 @@ import { fetch } from "undici";
 
 const PUBLIC_URL = "https://infisical.cianfhoghlaim.ie";
 const DEV_URL = "http://localhost:8081";
+let _resolvedUrlCache: string | null = null;
 
 /**
- * Returns the Infisical base URL to use. Order:
- *   1. INFISICAL_URL env var (operator override)
- *   2. http://localhost:8081 (dev — works on this Mac only)
- *   3. https://infisical.cianfhoghlaim.ie (prod)
+ * Async URL discovery that properly awaits localhost:8081 reachability before
+ * falling back to https://infisical.cianfhoghlaim.ie.
+ */
+export async function resolveInfisicalUrl(override?: string): Promise<string> {
+  const explicit = override?.trim() || process.env.INFISICAL_URL?.trim();
+  if (explicit) return explicit;
+  if (_resolvedUrlCache) return _resolvedUrlCache;
+  _resolvedUrlCache = (await canReach(DEV_URL)) ? DEV_URL : PUBLIC_URL;
+  return _resolvedUrlCache;
+}
+
+/**
+ * Synchronous URL accessor returning INFISICAL_URL, cached resolved URL, or
+ * production https://infisical.cianfhoghlaim.ie (never an un-awaited Promise).
  */
 export function discoverInfisicalUrl(): string {
-  return (
-    process.env.INFISICAL_URL?.trim() ||
-    (canReach(DEV_URL) ? DEV_URL : PUBLIC_URL)
-  );
+  return process.env.INFISICAL_URL?.trim() || _resolvedUrlCache || PUBLIC_URL;
 }
 
 async function canReach(url: string): Promise<boolean> {
@@ -60,12 +68,13 @@ const TOKEN_TTL_SECONDS = 60 * 60; // 1 hour (Infisical's default access_token T
  * Caches the token per (url + auth) pair so we don't login on every call.
  */
 export async function infisicalLogin(
-  baseUrl: string = discoverInfisicalUrl(),
+  baseUrl?: string,
   auth: InfisicalAuth = {
     clientId: process.env.INFISICAL_UNIVERSAL_AUTH_CLIENT_ID ?? "",
     clientSecret: process.env.INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET ?? "",
   },
 ): Promise<InfisicalToken> {
+  const resolvedBaseUrl = await resolveInfisicalUrl(baseUrl);
   if (!auth.clientId || !auth.clientSecret) {
     throw new Error(
       "infisicalLogin: INFISICAL_UNIVERSAL_AUTH_CLIENT_ID + INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET must be set in env",
@@ -76,7 +85,7 @@ export async function infisicalLogin(
   const cached = _tokenCache;
   if (
     cached &&
-    cached.url === baseUrl &&
+    cached.url === resolvedBaseUrl &&
     cached.auth.clientId === auth.clientId &&
     cached.auth.clientSecret === auth.clientSecret &&
     Date.now() / 1000 < cached.token.expiresAt - 60 // refresh 60s early
@@ -84,7 +93,7 @@ export async function infisicalLogin(
     return cached.token;
   }
 
-  const r = await fetch(`${baseUrl}/api/v1/auth/universal-auth/login`, {
+  const r = await fetch(`${resolvedBaseUrl}/api/v1/auth/universal-auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
@@ -101,7 +110,7 @@ export async function infisicalLogin(
     expiresAt: Math.floor(Date.now() / 1000) + (data.expiresIn ?? TOKEN_TTL_SECONDS),
   };
   _tokenCache = {
-    url: baseUrl,
+    url: resolvedBaseUrl,
     auth,
     token,
     fetchedAt: Date.now(),
@@ -121,10 +130,11 @@ export interface InfisicalProject {
 }
 
 export async function infisicalListProjects(
-  baseUrl: string = discoverInfisicalUrl(),
+  baseUrl?: string,
 ): Promise<InfisicalProject[]> {
-  const token = await infisicalLogin(baseUrl);
-  const r = await fetch(`${baseUrl}/api/v3/projects`, {
+  const url = await resolveInfisicalUrl(baseUrl);
+  const token = await infisicalLogin(url);
+  const r = await fetch(`${url}/api/v3/projects`, {
     headers: { Authorization: `Bearer ${token.accessToken}` },
   });
   if (!r.ok) throw new Error(`infisical list projects failed: ${r.status} ${await r.text()}`);
@@ -134,10 +144,11 @@ export async function infisicalListProjects(
 
 export async function infisicalGetProject(
   projectId: string,
-  baseUrl: string = discoverInfisicalUrl(),
+  baseUrl?: string,
 ): Promise<InfisicalProject> {
-  const token = await infisicalLogin(baseUrl);
-  const r = await fetch(`${baseUrl}/api/v3/projects/${projectId}`, {
+  const url = await resolveInfisicalUrl(baseUrl);
+  const token = await infisicalLogin(url);
+  const r = await fetch(`${url}/api/v3/projects/${projectId}`, {
     headers: { Authorization: `Bearer ${token.accessToken}` },
   });
   if (!r.ok) throw new Error(`infisical get project failed: ${r.status} ${await r.text()}`);
@@ -336,13 +347,14 @@ export async function infisicalCreateMachineIdentitySecret(
 // Health
 // ---------------------------------------------------------------------------
 
-export async function infisicalHealth(baseUrl: string = discoverInfisicalUrl()): Promise<{
+export async function infisicalHealth(baseUrl?: string): Promise<{
   healthy: boolean;
   detail: string;
   version?: string;
 }> {
   try {
-    const r = await fetch(`${baseUrl}/api/status`, {
+    const resolved = await resolveInfisicalUrl(baseUrl);
+    const r = await fetch(`${resolved}/api/status`, {
       signal: AbortSignal.timeout(5000),
     });
     if (!r.ok) return { healthy: false, detail: `infisical /api/status returned ${r.status}` };

@@ -1,0 +1,29 @@
+# =============================================================================
+# ANUBIS-BUNCHLOCH — declarative Komodo stack (compiled by stack:adopt)
+# =============================================================================
+# Source: bonneagar/stacks/anubis/compose.yaml (x-bonneagar manifest)
+# Tier: security | Identity scope: stack-anubis | Exposure: private-pangolin
+# =============================================================================
+
+[[stack]]
+name = "anubis-bunchloch"
+description = "Anubis Bot Firewall (WebCrypto PoW & CEL bot firewall protecting Forgejo, SSO login, and public surfaces) on bunchloch"
+tags = [
+  "host:bunchloch",
+  "tier:security",
+  "scope:stack-anubis",
+  "stack:anubis",
+]
+
+[stack.config]
+server_id = "bunchloch"
+project_name = "anubis"
+repo = "cianfhoghlaim/cianfhoghlaim"
+branch = "main"
+run_directory = "bonneagar/stacks/anubis"
+file_paths = [
+  "compose.yaml",
+  "sidecar.yaml",
+]
+poll_for_updates = false
+auto_update = false

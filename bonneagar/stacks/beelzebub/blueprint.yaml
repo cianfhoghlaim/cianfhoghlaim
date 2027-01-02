@@ -1,0 +1,4 @@
+pangolin:
+  private-resources: {}
+  noop: true
+  noop-reason: "internal-only deception canary listener (never exposed via Pangolin SSO)"

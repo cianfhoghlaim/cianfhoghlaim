@@ -1,0 +1,15 @@
+apiVersion: "v1"
+protocol: "http"
+address: ":8899"
+description: "Decoy internal MCP & Admin backup endpoint (zero legitimate callers)"
+commands:
+  - regex: "^(/mcp|/v1/models|/internal-admin-backup/\\.env|/actuator/env).*"
+    handler: '{"error":"unauthorized_token_expired","audit_ref":"CANARY_TRIPWIRE_TRIGGERED"}'
+    headers:
+      - "Content-Type: application/json"
+    statusCode: 401
+  - regex: ".*"
+    handler: '{"status":"maintenance"}'
+    headers:
+      - "Content-Type: application/json"
+    statusCode: 403

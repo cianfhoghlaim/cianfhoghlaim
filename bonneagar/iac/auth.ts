@@ -43,12 +43,12 @@ export async function ensurePangolinAuth(): Promise<PangolinClient> {
       const envPath = process.env.ENV_PATH ?? join(import.meta.dir, "../../../.env");
       if (existsSync(envPath)) {
         const original = readFileSync(envPath, "utf8");
-        const updated = upsertEnvVar(original, "PANGOLIN_API_KEY", newApiKey);
+        const updated = upsertEnvVar(original, "PANGOLIN_API_KEY", newApiKey.apiKey);
         writeFileSync(envPath, updated);
         console.log("✓ pangolin: wrote new PANGOLIN_API_KEY to .env");
       }
       // Use the new key in-memory (don't reload env)
-      process.env.PANGOLIN_API_KEY = newApiKey;
+      process.env.PANGOLIN_API_KEY = newApiKey.apiKey;
       const client = new PangolinClient();
       await client.listResources();  // verify
       return client;

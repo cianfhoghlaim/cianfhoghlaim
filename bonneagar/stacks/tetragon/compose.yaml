@@ -1,0 +1,92 @@
+# =============================================================================
+# TETRAGON — Cilium eBPF In-Kernel Runtime Enforcement & SIGKILL Guard (v1.8.0)
+# =============================================================================
+# Linux ARM64 CO-RE eBPF runtime security daemon for `arm1-oci`.
+# Enforces synchronous in-kernel `Sigkill` via TracingPolicies whenever a
+# distroless/web/auth container spawns unexpected Living-off-the-Land binaries
+# (`/bin/sh`, `curl`, `nc`, `socat`) or attempts unauthorized cross-process
+# reads of `/run/secrets/locket/*`.
+# =============================================================================
+
+name: tetragon
+
+x-bonneagar:
+  display_name: "Cilium Tetragon eBPF Guard"
+  description: "eBPF in-kernel runtime TracingPolicy & SIGKILL enforcement against AI post-exploitation"
+  primary_service: tetragon
+  network: tetragon_net
+  tier: security
+  hosts:
+    - arm1-oci
+  exposure: internal-only
+  port: 54321
+  scheme: http
+  noop_reason: "host-level Linux eBPF kernel enforcement daemon (loopback gRPC + CrowdSec JSON log export only)"
+  identity_scope: tier-security
+  security_profile:
+    bot_shield: none
+    sandbox_runtime: runc
+    egress: airgap-zone-b
+    docker_api: none
+    mtls: none
+  secrets:
+    - env: TETRAGON_ALERT_WEBHOOK_SECRET
+      key: alert_webhook_secret
+      folder: /tetragon
+
+services:
+  tetragon:
+    image: quay.io/cilium/tetragon:v1.8.0
+    container_name: ${COMPOSE_PROJECT_NAME:-tetragon}
+    restart: unless-stopped
+    pid: "host"
+    security_opt:
+      - no-new-privileges:false
+    cap_drop:
+      - ALL
+    cap_add:
+      - SYS_ADMIN
+      - SYS_RESOURCE
+      - BPF
+      - PERFMON
+      - NET_ADMIN
+    ports:
+      - "127.0.0.1:${TETRAGON_GRPC_PORT:-54321}:54321"
+      - "127.0.0.1:${TETRAGON_METRICS_PORT:-2112}:2112"
+    command:
+      - /usr/bin/tetragon
+      - --server-address=0.0.0.0:54321
+      - --metrics-server=0.0.0.0:2112
+      - --tracing-policy-dir=/etc/tetragon/tetragon.tp.d
+      - --export-filename=/var/log/tetragon/tetragon.log
+      - --export-file-max-size-mb=50
+      - --export-file-max-backups=5
+      - --procfs=/procHost
+    volumes:
+      - ./policies:/etc/tetragon/tetragon.tp.d:ro
+      - /sys/kernel/btf/vmlinux:/var/lib/tetragon/btf:ro
+      - /sys/fs/bpf:/sys/fs/bpf
+      - /proc:/procHost:ro
+      - tetragon_logs:/var/log/tetragon
+    healthcheck:
+      test: ["CMD", "/usr/bin/tetra", "status", "--server-address", "127.0.0.1:54321"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.75"
+          memory: 384M
+    networks:
+      - tetragon_net
+
+volumes:
+  tetragon_logs:
+    driver: local
+
+networks:
+  tetragon_net:
+    driver: bridge
+    internal: true

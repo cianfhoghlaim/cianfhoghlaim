@@ -1,0 +1,9 @@
+services:
+  anubis:
+    labels:
+      - "pangolin.private-resources.anubis.name=Anubis Bot Firewall"
+      - "pangolin.private-resources.anubis.mode=http"
+      - "pangolin.private-resources.anubis.full-domain=anubis.cianfhoghlaim.ie"
+      - "pangolin.private-resources.anubis.destination-port=8923"
+      - "pangolin.private-resources.anubis.protocol=http"
+      - "pangolin.private-resources.anubis.roles[0]=Admin"

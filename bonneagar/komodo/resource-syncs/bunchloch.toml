@@ -23,6 +23,12 @@ git_account = "github"
 branch = "main"
 
 resource_path = [
+  # Wave-0 Portable Security Plane on bunchloch (M4 Max)
+  "bonneagar/komodo/stacks/socket-proxy-bunchloch.toml",
+  "bonneagar/komodo/stacks/agent-egress-guard-bunchloch.toml",
+  "bonneagar/komodo/stacks/trivy-server-bunchloch.toml",
+  "bonneagar/komodo/stacks/anubis-bunchloch.toml",
+  # Apple Silicon Compute, OCR, Scraping & Notebook Workloads
   "bonneagar/komodo/stacks/docling-serve-bunchloch.toml",
   "bonneagar/komodo/stacks/crawl4ai-bunchloch.toml",
   "bonneagar/komodo/stacks/litellm-bunchloch.toml",

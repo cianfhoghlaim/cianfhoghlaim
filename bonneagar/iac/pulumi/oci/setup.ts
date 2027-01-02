@@ -23,7 +23,7 @@ import {
   infisicalCreateSecret,
   infisicalGetSecret,
   discoverInfisicalUrl,
-} from "../clients/infisical-rest.ts";
+} from "../../clients/infisical-rest.ts";
 
 const CONFIG = {
   // Infisical
@@ -65,7 +65,7 @@ async function saveCloudflareCredentials(apiToken: string, zoneId: string): Prom
     } catch (e) {
       // 404 = "not found" should not happen on create, but 409 "already exists"
       // means we need to update instead. Use update path either way.
-      const { infisicalUpdateSecret } = await import("../clients/infisical-rest.ts");
+      const { infisicalUpdateSecret } = await import("../../clients/infisical-rest.ts");
       await infisicalUpdateSecret(
         {
           projectId: CONFIG.infisicalProjectId,
@@ -110,7 +110,7 @@ async function saveServerInfo(ip: string, user: string = "ubuntu"): Promise<void
         CONFIG.infisicalUrl,
       );
     } catch {
-      const { infisicalUpdateSecret } = await import("../clients/infisical-rest.ts");
+      const { infisicalUpdateSecret } = await import("../../clients/infisical-rest.ts");
       await infisicalUpdateSecret(
         {
           projectId: CONFIG.infisicalProjectId,

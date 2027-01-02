@@ -15,5 +15,7 @@
     "noFallthroughCasesInSwitch": true,
     "forceConsistentCasingInFileNames": true,
     "types": ["bun"]
-  }
+  },
+  "include": ["iac/**/*.ts"],
+  "exclude": ["iac/pulumi/**", "dagger/**", "stacks/**", "node_modules"]
 }

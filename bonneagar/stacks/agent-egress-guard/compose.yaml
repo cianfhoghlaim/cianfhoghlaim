@@ -9,6 +9,21 @@
 
 name: agent-egress-guard
 
+x-bonneagar:
+  display_name: "Agent Egress Guard"
+  description: "Zero-trust Envoy forward egress proxy & SSRF firewall for autonomous agents"
+  primary_service: envoy
+  network: agent_egress_net
+  tier: security
+  hosts:
+    - arm1-oci
+    - bunchloch
+  exposure: internal-only
+  port: 3128
+  scheme: http
+  noop_reason: "internal-only forward egress proxy for autonomous agent & CI stacks"
+  identity_scope: tier-security
+
 services:
   envoy:
     image: envoyproxy/envoy:v1.33.2

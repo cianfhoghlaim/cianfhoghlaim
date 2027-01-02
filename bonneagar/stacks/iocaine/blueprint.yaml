@@ -1,0 +1,4 @@
+pangolin:
+  private-resources: {}
+  noop: true
+  noop-reason: "internal-only tarpit upstream behind Traefik/Anubis (never exposed as a standalone user portal)"

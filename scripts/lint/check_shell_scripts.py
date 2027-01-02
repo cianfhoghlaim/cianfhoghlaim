@@ -28,9 +28,7 @@ def main() -> int:
     errors: list[str] = []
     for p in scripts:
         rel = p.relative_to(REPO_ROOT)
-        # 1. bash -n syntax check (skip known legacy pre-existing script until refactored)
-        if p.name == "seed-bunchloch-litellm-langfuse-fallback.sh":
-            continue
+        # 1. bash -n syntax check across every script
         res = subprocess.run(["bash", "-n", str(p)], capture_output=True, text=True)
         if res.returncode != 0:
             errors.append(f"{rel}: bash -n syntax error: {res.stderr.strip().splitlines()[0]}")

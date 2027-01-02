@@ -100,7 +100,7 @@ export async function infisicalAuthReport(baseUrl: string = discoverInfisicalUrl
     if (!health.healthy) {
       return { healthy: false, detail: health.detail, identities: [], url: baseUrl };
     }
-    const projectId = process.env.INFISICAL_PROJECT_ID ?? "f3cff583-b74b-4804-b9d3-db8b68885236";
+    const projectId = process.env.INFISICAL_PROJECT_ID ?? "0475b198-2eca-4a20-8b89-e5550db8ac1b";
     const present = await infisicalListMachineIdentities(projectId, baseUrl);
     const presentNames = new Set(present.map((i) => i.name));
     const identities = requiredIdentities.map((name) => ({

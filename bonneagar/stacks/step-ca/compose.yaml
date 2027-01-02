@@ -8,6 +8,24 @@
 
 name: step-ca
 
+x-bonneagar:
+  display_name: "Step-CA PKI"
+  description: "Internal ACME, X.509 mTLS, Cloudflare Origin Pull & Ephemeral SSH Certificate Authority"
+  primary_service: step-ca
+  network: step_ca_net
+  tier: security
+  hosts:
+    - arm1-oci
+  exposure: private-pangolin
+  subdomain: ca
+  port: 9000
+  scheme: https
+  auth: pangolin-sso
+  identity_scope: stack-step-ca
+  secrets:
+    - env: STEPCA_PASSWORD
+      key: ca_password
+
 services:
   step-ca:
     image: smallstep/step-ca:0.28.3

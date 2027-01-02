@@ -5,6 +5,7 @@ services:
     image: code.forgejo.org/forgejo/runner:5.0.3
     container_name: ${COMPOSE_PROJECT_NAME:-forgejo-runner}
     restart: unless-stopped
+    runtime: ${OCI_SANDBOX_RUNTIME:-runc}
     user: "1000:1000"
     security_opt:
       - no-new-privileges:true

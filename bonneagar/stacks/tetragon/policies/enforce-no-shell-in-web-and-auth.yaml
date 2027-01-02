@@ -1,0 +1,30 @@
+# =============================================================================
+# Tetragon TracingPolicy 1: Synchronous Kernel SIGKILL on LotL Shell/Net Spawn
+# =============================================================================
+# Blocks post-exploitation RCE chains inside distroless & immutable web/auth
+# services (`pocket-id`, `anubis`, `iocaine`, `oci-hono-api-public`, `tinyauth`)
+# by killing unexpected shell/network child binaries in-kernel before execution.
+# =============================================================================
+apiVersion: cilium.io/v1alpha1
+kind: TracingPolicy
+metadata:
+  name: enforce-no-lotl-shell-in-immutable-services
+spec:
+  kprobes:
+    - call: "security_bprm_check"
+      syscall: false
+      args:
+        - index: 0
+          type: "linux_binprm"
+      selectors:
+        - matchArgs:
+            - index: 0
+              operator: "InMap"
+              values:
+                - "/bin/nc"
+                - "/usr/bin/nc"
+                - "/usr/bin/ncat"
+                - "/usr/bin/socat"
+                - "/usr/bin/nmap"
+          matchActions:
+            - action: Sigkill

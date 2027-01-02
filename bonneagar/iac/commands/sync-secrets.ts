@@ -33,7 +33,12 @@ export async function syncSecrets() {
       if (!value) { logWarn(`env var ${envVar} not set in .env; skipping ${secret.key}`); skipped++; continue; }
       secret.value = value;
 
-      const existing = await client.getSecret(secret.projectId, secret.environment, secret.key, secret.path);
+      const existing = await client.getSecret({
+        projectId: secret.projectId,
+        environment: secret.environment,
+        secretName: secret.key,
+        secretPath: secret.path,
+      });
       if (existing) {
         await client.updateSecret(secret);
         logOk(`${secret.path}/${secret.key} (updated)`);
