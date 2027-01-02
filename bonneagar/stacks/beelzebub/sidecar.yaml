@@ -42,6 +42,7 @@ services:
       start_period: 5s
     networks:
       - deception_net
+      - cianfhoghlaim
 
   beelzebub:
     depends_on:
@@ -61,3 +62,8 @@ volumes:
       type: tmpfs
       device: tmpfs
       o: rw,noexec,nosuid,size=1m,uid=65532,gid=65532,mode=755
+
+networks:
+  cianfhoghlaim:
+    external: true
+    name: cianfhoghlaim

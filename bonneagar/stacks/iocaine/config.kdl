@@ -1,19 +1,4 @@
-// Iocaine 3.5.1 configuration — zero external egress, deterministic Markov maze
-server "main" {
-  bind "0.0.0.0:42069"
-  mode "http"
-  use metrics="metrics"
-  sources {
-    words "/data/corpus/wordlist.txt"
-    markov "/data/corpus/public-domain-folklore.txt"
-  }
-  generator {
-    links min=4 max=11
-    paragraphs min=2 max=5
-  }
-}
-
-server "metrics" {
-  bind "0.0.0.0:42070"
-  mode "prometheus"
+// Iocaine 3.5.1 KDL configuration — binds internal tarpit HTTP listener on :42069
+http-server default {
+    bind "0.0.0.0:42069"
 }

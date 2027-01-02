@@ -64,7 +64,7 @@ services:
       COOKIE_SECURE: "true"
       REDIRECT_DOMAINS: ${ANUBIS_REDIRECT_DOMAINS:-cianfhoghlaim.ie,git.cianfhoghlaim.ie,auth.cianfhoghlaim.ie,pangolin.cianfhoghlaim.ie,demo.cianfhoghlaim.ie}
       DIFFICULTY: "${ANUBIS_DIFFICULTY:-4}"
-      ED25519_PRIVATE_KEY_HEX_FILE: /run/secrets/locket/anubis_ed25519_key
+      ED25519_PRIVATE_KEY_HEX_FILE: /run/secrets/locket/anubis_ed25519_key.env
       POLICY_FNAME: /etc/anubis/botPolicies.yaml
       SERVE_ROBOTS_TXT: "true"
       SLOG_LEVEL: ${ANUBIS_LOG_LEVEL:-INFO}
@@ -77,7 +77,7 @@ services:
       - "traefik.http.middlewares.anubis-bot-shield.forwardauth.trustForwardHeader=true"
       - "traefik.http.middlewares.anubis-bot-shield.forwardauth.authResponseHeaders=X-Anubis-Status"
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9090/metrics >/dev/null 2>&1 || exit 1"]
+      test: ["CMD", "/ko-app/anubis", "-healthcheck"]
       interval: 30s
       timeout: 5s
       retries: 3

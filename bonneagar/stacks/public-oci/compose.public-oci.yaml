@@ -126,7 +126,7 @@ services:
       COOKIE_DOMAIN: ${ANUBIS_COOKIE_DOMAIN:-cianfhoghlaim.ie}
       COOKIE_SECURE: "true"
       DIFFICULTY: "${ANUBIS_PUBLIC_DIFFICULTY:-4}"
-      ED25519_PRIVATE_KEY_HEX_FILE: /run/secrets/locket/anubis_ed25519_key
+      ED25519_PRIVATE_KEY_HEX_FILE: /run/secrets/locket/anubis_ed25519_key.env
       POLICY_FNAME: /etc/anubis/botPolicies.yaml
     volumes:
       - ../anubis/botPolicies.yaml:/etc/anubis/botPolicies.yaml:ro

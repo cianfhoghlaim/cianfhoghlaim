@@ -16,7 +16,7 @@ dnsbl: false
 store:
   backend: bbolt
   parameters:
-    path: /data/anubis-challenges.bdb
+    path: /tmp/anubis-challenges.bdb
 
 thresholds:
   - name: minimal-suspicion
@@ -31,14 +31,12 @@ thresholds:
     challenge:
       algorithm: fast
       difficulty: 3
-      report_as: 3
   - name: high-suspicion
     expression: weight >= 10
     action: CHALLENGE
     challenge:
-      algorithm: slow
+      algorithm: fast
       difficulty: 5
-      report_as: 5
 
 bots:
   - name: allow-internal-wireguard-and-loopback
@@ -85,9 +83,8 @@ bots:
     path_regex: ^/.+/(commit|commits|blame|compare|archive|raw|src|graph|activity)/
     action: CHALLENGE
     challenge:
-      algorithm: slow
+      algorithm: fast
       difficulty: 5
-      report_as: 5
 
   - name: challenge-generic-browsers
     user_agent_regex: Mozilla
@@ -95,4 +92,3 @@ bots:
     challenge:
       algorithm: fast
       difficulty: 4
-      report_as: 4

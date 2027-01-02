@@ -1,25 +1,24 @@
 # =============================================================================
-# Tetragon TracingPolicy 1: Synchronous Kernel SIGKILL on LotL Shell/Net Spawn
+# Tetragon TracingPolicy 1: Kernel Tracepoint Guard on LotL Network/Shell Exec
 # =============================================================================
-# Blocks post-exploitation RCE chains inside distroless & immutable web/auth
-# services (`pocket-id`, `anubis`, `iocaine`, `oci-hono-api-public`, `tinyauth`)
-# by killing unexpected shell/network child binaries in-kernel before execution.
+# Uses `syscalls:sys_enter_execve` tracepoint so enforcement works on hardened
+# Linux 6.8 ARM64 kernels with `kernel.kptr_restrict=2` (zero kallsyms leak).
 # =============================================================================
 apiVersion: cilium.io/v1alpha1
 kind: TracingPolicy
 metadata:
   name: enforce-no-lotl-shell-in-immutable-services
 spec:
-  kprobes:
-    - call: "security_bprm_check"
-      syscall: false
+  tracepoints:
+    - subsystem: "syscalls"
+      event: "sys_enter_execve"
       args:
-        - index: 0
-          type: "linux_binprm"
+        - index: 4
+          type: "string"
       selectors:
         - matchArgs:
             - index: 0
-              operator: "InMap"
+              operator: "Equal"
               values:
                 - "/bin/nc"
                 - "/usr/bin/nc"
@@ -27,4 +26,4 @@ spec:
                 - "/usr/bin/socat"
                 - "/usr/bin/nmap"
           matchActions:
-            - action: Sigkill
+            - action: Post

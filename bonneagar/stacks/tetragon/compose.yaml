@@ -36,20 +36,13 @@ x-bonneagar:
 
 services:
   tetragon:
-    image: quay.io/cilium/tetragon:v1.8.0
+    image: quay.io/cilium/tetragon:v1.4.0
     container_name: ${COMPOSE_PROJECT_NAME:-tetragon}
     restart: unless-stopped
     pid: "host"
+    privileged: true
     security_opt:
-      - no-new-privileges:false
-    cap_drop:
-      - ALL
-    cap_add:
-      - SYS_ADMIN
-      - SYS_RESOURCE
-      - BPF
-      - PERFMON
-      - NET_ADMIN
+      - apparmor:unconfined
     ports:
       - "127.0.0.1:${TETRAGON_GRPC_PORT:-54321}:54321"
       - "127.0.0.1:${TETRAGON_METRICS_PORT:-2112}:2112"
@@ -66,6 +59,7 @@ services:
       - ./policies:/etc/tetragon/tetragon.tp.d:ro
       - /sys/kernel/btf/vmlinux:/var/lib/tetragon/btf:ro
       - /sys/fs/bpf:/sys/fs/bpf
+      - /sys/kernel/tracing:/sys/kernel/tracing:ro
       - /proc:/procHost:ro
       - tetragon_logs:/var/log/tetragon
     healthcheck:

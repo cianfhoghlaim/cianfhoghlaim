@@ -32,8 +32,10 @@ services:
       LOCKET_ALLOW_OFFLINE: ${LOCKET_ALLOW_OFFLINE:-false}
     command:
       - "--mode=${LOCKET_MODE:-watch}"
+      - "--src=/templates"
     volumes:
       - ./secrets.env:/templates/secrets.env:ro
+      - ./anubis_ed25519_key.env:/templates/anubis_ed25519_key.env:ro
       - ${INFISICAL_FALLBACK_FILE:-/dev/null}:/run/secrets/locket/env-fallback.env:ro
       - stack-secrets:/run/secrets/locket
     extra_hosts:
@@ -46,25 +48,12 @@ services:
       start_period: 5s
     networks:
       - anubis_net
+      - cianfhoghlaim
 
   anubis:
     depends_on:
       locket:
         condition: service_healthy
-    entrypoint:
-      - /bin/sh
-      - -c
-    command:
-      - |
-        set -eu
-        set -a
-        . /run/secrets/locket/secrets.env
-        set +a
-        printf '%s' "$${ANUBIS_ED25519_PRIVATE_KEY_HEX:?missing ANUBIS_ED25519_PRIVATE_KEY_HEX}" > /tmp/anubis_ed25519_key
-        chmod 0400 /tmp/anubis_ed25519_key
-        export ED25519_PRIVATE_KEY_HEX_FILE=/tmp/anubis_ed25519_key
-        unset ANUBIS_ED25519_PRIVATE_KEY_HEX
-        exec /ko-app/anubis
     volumes:
       - stack-secrets:/run/secrets/locket:ro
 
@@ -79,3 +68,8 @@ volumes:
       type: tmpfs
       device: tmpfs
       o: rw,noexec,nosuid,size=1m,uid=65532,gid=65532,mode=755
+
+networks:
+  cianfhoghlaim:
+    external: true
+    name: cianfhoghlaim

@@ -9,7 +9,7 @@
 //   Minted `clientSecret` values are written exclusively to `0400` files under
 //   `~/.locket/identities/<scope>/infisical_secret` and NEVER printed to stdout.
 
-import { chmodSync, existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { chmodSync, chownSync, existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { fetch } from "undici";
@@ -215,18 +215,31 @@ function writeZeroPlaintextIdentityFiles(
   clientSecret: string,
 ): string {
   const dir = join(identitiesRoot, scope);
-  mkdirSync(dir, { recursive: true, mode: 0o700 });
-  chmodSync(dir, 0o700);
+  mkdirSync(dir, { recursive: true, mode: 0o750 });
+  chmodSync(dir, 0o750);
   const idPath = join(dir, "client_id");
   const secretPath = join(dir, "infisical_secret");
-  writeFileSync(idPath, `${clientId}\n`, { encoding: "utf8", mode: 0o400 });
-  // If rotating an existing 0400 file, chmod 0600 briefly to atomic-overwrite then re-lock 0400
+  writeFileSync(idPath, `${clientId}\n`, { encoding: "utf8", mode: 0o440 });
   if (existsSync(secretPath)) {
     chmodSync(secretPath, 0o600);
   }
-  writeFileSync(secretPath, clientSecret, { encoding: "utf8", mode: 0o400 });
-  chmodSync(secretPath, 0o400);
-  chmodSync(idPath, 0o400);
+  writeFileSync(secretPath, clientSecret, { encoding: "utf8", mode: 0o440 });
+  // Standalone Docker Compose bind-mounts file secrets preserving host UID/GID;
+  // when running as root on Linux, grant GID 65532 (locket-shim non-root group)
+  // read-only group access (0440) with zero world permissions.
+  const isRoot = typeof process.getuid === "function" && process.getuid() === 0;
+  const mode = isRoot ? 0o440 : 0o400;
+  chmodSync(secretPath, mode);
+  chmodSync(idPath, mode);
+  if (isRoot) {
+    try {
+      chownSync(dir, 0, 65532);
+      chownSync(secretPath, 0, 65532);
+      chownSync(idPath, 0, 65532);
+    } catch {
+      // ignore on platforms without GID 65532
+    }
+  }
   return secretPath;
 }
 

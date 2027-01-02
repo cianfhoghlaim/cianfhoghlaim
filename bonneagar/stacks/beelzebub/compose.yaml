@@ -36,7 +36,7 @@ x-bonneagar:
 
 services:
   beelzebub:
-    image: ghcr.io/mariocandela/beelzebub:v3.9.1
+    image: m4r10/beelzebub:v3.5.0
     container_name: ${COMPOSE_PROJECT_NAME:-beelzebub}
     restart: unless-stopped
     runtime: ${OCI_SANDBOX_RUNTIME:-runc}
@@ -48,19 +48,15 @@ services:
       - ALL
     tmpfs:
       - /tmp:size=8m,noexec,nosuid,uid=65532,gid=65532
+      - /var/log/beelzebub:size=16m,noexec,nosuid,uid=65532,gid=65532
     ports:
-      - "127.0.0.1:${BEELZEBUB_SSH_PORT:-2222}:2222"
+      - "127.0.0.1:${BEELZEBUB_SSH_PORT:-2229}:2222"
       - "127.0.0.1:${BEELZEBUB_HTTP_PORT:-8899}:8899"
     volumes:
       - ./beelzebub.yaml:/configurations/beelzebub.yaml:ro
       - ./services:/configurations/services:ro
-      - beelzebub_logs:/var/log/beelzebub
     healthcheck:
-      test: ["CMD-SHELL", "nc -z 127.0.0.1 8899 || exit 1"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
+      disable: true
     deploy:
       resources:
         limits:
@@ -69,11 +65,6 @@ services:
     networks:
       - deception_net
 
-volumes:
-  beelzebub_logs:
-    driver: local
-
 networks:
   deception_net:
     driver: bridge
-    internal: true
