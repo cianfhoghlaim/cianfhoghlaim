@@ -72,6 +72,8 @@ DLT_SOURCE_REGISTRY: dict[str, str] = {
     # Official Media, API Sources, Platform Policies, Portfolio, Crypteolas, Media-Intel & Geospatial
     "upstream_blog_post": "dlt_sources.upstream_blog:upstream_blog_source",
     "platform_official_policies": "dlt_sources.platform_policies:platform_official_policies_source",
+    "platform_ux_temporal_graph": "dlt_sources.platform_ux_temporal_graph:platform_ux_temporal_graph_source",
+    "gdpr_app_takeout_self_audit": "dlt_sources.gdpr_app_takeout_self_audit:gdpr_app_takeout_self_audit_source",
     "instagram_export": "dlt_sources.instagram_export:instagram_export_source",
     "instagram_profile_case_study": "dlt_sources.instagram_profile_case_study:instagram_profile_case_study_source",
     "unified_party_evidence": "dlt_sources.british_isles.unified_party_evidence:unified_party_evidence_source",

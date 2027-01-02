@@ -1,0 +1,163 @@
+# Códeolas catalog — Longitudinal Corporate Software-Update Docs, Pricing/Paywall Terms,
+# Investor/SEC Filing Portals & UK/ROI/EU Online-Safety Regulator Surfaces
+# across Tinder / Match Group (MTCH), Grindr (GRND), Snapchat (SNAP), Hinge, OkCupid, and Bumble (BMBL).
+# Open Cianfhoghlaim backend (`sruth_vertical: cianfhoghlaim`) — tracks silent ToS, changelog,
+# pricing-tier, and algorithmic-ranking doc rewrites alongside public investor disclosures.
+
+# --- 1. Tinder & Match Group (`NASDAQ: MTCH` / `MTCH Technology Services Limited`, Dublin, IE) ---
+- id: docs.tinder.terms
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: Tinder Terms of Use & Subscription Auto-Renewal Disclosures (MTCH Dublin)
+  locator: "https://policies.tinder.com/terms/intl/en/"
+  tags: [attention-economy, tinder, match-group, mtch, terms, subscriptions, paywall]
+  notes: Tracks Tinder Plus, Gold, Platinum, Select, Boost, and Super Like billing, dynamic pricing clauses, and EEA controller MTCH Technology Services Ltd. (Dublin).
+
+- id: docs.tinder.privacy-and-profiling
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: Tinder Privacy Policy & Automated Matching / Recommender Disclosures
+  locator: "https://policies.tinder.com/privacy/intl/en/"
+  tags: [attention-economy, tinder, match-group, gdpr, recommender, profiling]
+  notes: Tracks official explanations of collaborative-filtering ranking (post-2019 Elo reframing), automated profiling under GDPR Art. 22, and EU DSA recommender transparency.
+
+- id: docs.tinder.powering-tinder-algorithm
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: Tinder Official Help / Newsroom — Powering Tinder (The Method Behind Our Matching)
+  locator: "https://www.help.tinder.com/hc/en-us/articles/7606685697037-Powering-Tinder-The-Method-Behind-Our-Matching"
+  tags: [attention-economy, tinder, algorithm, elo-reframing, changelog-euphemism]
+  notes: Canonical superseding update document replacing 2016 internal Elo desirability score terminology with active-usage and collaborative-affinity language while promoting Gold/Platinum/Boost visibility.
+
+- id: docs.matchgroup.investor-sec-filings
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: "Match Group, Inc. (`NASDAQ: MTCH`) Investor Relations & SEC 10-K / 10-Q Filings"
+  locator: "https://ir.mtch.com/"
+  tags: [attention-economy, match-group, mtch, stock, sec-filings, arpu, payer-count]
+  notes: Quarterly Paying Users, RPP (Revenue Per Payer), Tinder/Hinge direct revenue growth, and risk-factor disclosures across Tinder, Hinge, and OkCupid.
+
+- id: docs.hinge.terms-and-standouts
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: Hinge Terms of Use & Standouts / Roses / HingeX Paywall Disclosures
+  locator: "https://hinge.co/terms"
+  tags: [attention-economy, hinge, match-group, mtch, standouts, roses, compatibility-paywall]
+  notes: Tracks Hinge+ / HingeX subscription tiers and paid Roses gating Standouts (highest-predicted mutual-compatibility profiles).
+
+# --- 2. Grindr (`NYSE: GRND` / `Grindr Inc.` & `Grindr LLC`) ---
+- id: docs.grindr.terms-of-service
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: Grindr Terms and Conditions of Service (`XTRA` & `Unlimited` Grid Disclosures)
+  locator: "https://www.grindr.com/terms-of-service"
+  tags: [attention-economy, grindr, grnd, terms, xtra, unlimited, grid-cap]
+  notes: Tracks free cascade profile-slot limits, XTRA/Unlimited subscription terms, Boost/Roam microtransactions, and arbitration clauses.
+
+- id: docs.grindr.privacy-and-special-category
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: Grindr Privacy & Cookie Policy (Geolocation & GDPR Art. 9 Special-Category Data)
+  locator: "https://www.grindr.com/privacy-policy"
+  tags: [attention-economy, grindr, grnd, privacy, gdpr-art9, geolocation, adtech]
+  notes: Tracks post-Datatilsynet consent architecture, precise vs fuzzed distance sharing, Explore/Roam telemetry, and law-enforcement preservation rules.
+
+- id: docs.grindr.investor-relations
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: "Grindr Inc. (`NYSE: GRND`) Investor Relations & SEC 10-K / 10-Q Filings"
+  locator: "https://investors.grindr.com/"
+  tags: [attention-economy, grindr, grnd, stock, sec-filings, arpu, spac]
+  notes: Post-Nov-2022 NYSE listing quarterly Direct Revenue, Paying Users, ARPU expansion, and cascade monetization roadmap disclosures.
+
+# --- 3. Snapchat (`NYSE: SNAP` / `Snap Inc.`, `Snap B.V.` Amsterdam & `Snap Group Ltd.` London) ---
+- id: docs.snap.terms-and-snapchat-plus
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: Snap Inc. Terms of Service & Snapchat+ / Streak Restore Monetisation Terms
+  locator: "https://snap.com/en-GB/terms"
+  tags: [attention-economy, snapchat, snap, terms, snapchat-plus, snapstreaks, streak-restore]
+  notes: Governs Snap Group Limited (UK) / Snap B.V. (EEA) user accounts, paid Streak Restore, and Snapchat+ experimental social-hierarchy features.
+
+- id: docs.snap.privacy-and-ephemeral-retention
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: Snap Privacy Policy — Ephemeral Deletion Defaults vs Retained Metadata
+  locator: "https://values.snap.com/privacy/privacy-policy"
+  tags: [attention-economy, snapchat, snap, privacy, ephemeral, snap-map, quick-add]
+  notes: Contrasts post-view chat/Snap deletion against server-retained friend graphs, Snapstreak counters, Snap Map location telemetry, and law-enforcement preservation windows.
+
+- id: docs.snap.dsa-transparency-and-safety
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: Snapchat EU Digital Services Act (VLOP) & Safety Transparency Reports
+  locator: "https://values.snap.com/privacy/transparency"
+  tags: [attention-economy, snapchat, snap, dsa, vlop, csea, sextortion, transparency]
+  notes: Designated EU DSA VLOP systemic-risk disclosures, CSEA/sextortion enforcement statistics, and Teen safety default changes following UK ICO Children's Code scrutiny.
+
+- id: docs.snap.investor-relations
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: "Snap Inc. (`NYSE: SNAP`) Investor Relations & SEC 10-K / 10-Q Filings"
+  locator: "https://investor.snap.com/"
+  tags: [attention-economy, snapchat, snap, stock, sec-filings, arpu, snapchat-plus]
+  notes: Tracks post-2021 Apple ATT ad-revenue shock and rapid scaling of Snapchat+ direct subscriber revenue (10M+ paid subscribers) and engagement metrics.
+
+# --- 4. Bumble (`NASDAQ: BMBL`) Comparator ---
+- id: docs.bumble.investor-relations
+  kind: docs_site
+  domain: software_stack
+  sruth_vertical: cianfhoghlaim
+  title: "Bumble Inc. (`NASDAQ: BMBL`) Investor Relations & SEC Filings"
+  locator: "https://ir.bumble.com/"
+  tags: [attention-economy, bumble, bmbl, stock, sec-filings, arpu]
+  notes: Post-2021 IPO stock drawdown, Bumble Boost / Premium / Premium+ / Compliments monetization disclosures.
+
+# --- 5. UK, Republic of Ireland & EU Online-Safety & Dark-Pattern Regulators ---
+- id: reg.uk.ofcom-online-safety
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: cianfhoghlaim
+  title: Ofcom — UK Online Safety Act 2023 Illegal Harms & Children's Safety Codes
+  locator: "https://www.ofcom.org.uk/online-safety/"
+  tags: [regulator, uk, ofcom, osa-2023, child-safety, grooming, recommender-codes]
+  notes: Statutory codes governing CSEA, grooming, Quick-Add stranger contact defaults, recommender feeds, and user-empowerment controls in the UK (including Northern Ireland).
+
+- id: reg.uk.ico-childrens-code
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: cianfhoghlaim
+  title: UK ICO — Age Appropriate Design Code (Children's Code) & Enforcement Hub
+  locator: "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/"
+  tags: [regulator, uk, ico, childrens-code, dark-patterns, nudge-techniques, geolocation]
+  notes: Statutory code restricting geolocation-by-default, streak nudge dark patterns, and profiling of under-18s across UK digital services.
+
+- id: reg.ie.coimisiun-na-mean-online-safety
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: cianfhoghlaim
+  title: Coimisiún na Meán — Ireland Online Safety Code & EU DSA Digital Services Coordinator
+  locator: "https://www.cnam.ie/online-safety/"
+  tags: [regulator, ireland, roi, coimisiun-na-mean, osmr-2022, dsa, online-safety-code]
+  notes: Binding Irish Online Safety Code under OSMR Act 2022 and EU Digital Services Coordinator supervision over Dublin-established platforms.
+
+- id: reg.eu.dsa-transparency-database
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: cianfhoghlaim
+  title: European Commission — Digital Services Act (DSA) Policy & VLOP Enforcement Hub
+  locator: "https://digital-strategy.ec.europa.eu/en/policies/digital-services-act-package"
+  tags: [regulator, eu, dsa, dark-patterns, art-25, art-28, vlop, systemic-risk]
+  notes: EU DSA Art. 25 dark-patterns prohibition, Art. 28 protection of minors, Arts. 34-35 systemic-risk audits, and Digital Fairness Act addictive-design reform track.

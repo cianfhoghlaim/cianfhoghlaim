@@ -4,6 +4,7 @@ from __future__ import annotations
 from typing import Any
 
 from cianfhoghlaim.structured_output import structured_extractor
+from schemas_src import types as st
 
 @structured_extractor(
     name="ExtractEntities",
@@ -1083,4 +1084,24 @@ def ExtractPlatformPolicyCapabilities(platform_id: Any = None, url: Any = None, 
 )
 def ExtractRadicalisationTangentDossier(tangent_id: Any = None, content: Any = None) -> Any:
     """Extractor `ExtractRadicalisationTangentDossier` (source: `meaisinfhoghlaim/nlp/radicalisation_case_studies.py`, schema: `RadicalisationTangentAssessment`)."""
+    return None
+
+@structured_extractor(
+    name="ExtractSoftwareUpdateEuphemismVsImpact",
+    output_type=st.CaptiveUxVsStockTemporalFinding,
+    client='ExtractEn',
+    prompt_template='You are a neutral behavioural-economics, HCI dark-pattern, and statutory online-safety analyst.\n    Compare the public financial/SEC filing pressure, official software-update / Help-Center documentation claim, and actual client UX change below.\n    Emit a factual `CaptiveUxVsStockTemporalFinding` distinguishing verified empirical/regulatory facts from mechanistic hypotheses, mapping `WHO ICD-11 6B41` Complex PTSD `DSO` dimensions, Millennial vs Gen Z cohort vulnerability, technology-facilitated sexual abuse risks, and UK / Republic of Ireland / EU statutory & open-source defensive remedies.\n\n    Platform: {{ platform_slug }}\n    Stock / SEC Context: {{ stock_context }}\n    Update Document & UX Evidence:\n    ---\n    {{ content }}\n    ---',
+)
+def ExtractSoftwareUpdateEuphemismVsImpact(platform_slug: Any = None, stock_context: Any = None, content: Any = None) -> st.CaptiveUxVsStockTemporalFinding:
+    """Extractor `ExtractSoftwareUpdateEuphemismVsImpact` (source: `dlt_sources/platform_ux_temporal_graph.py`, schema: `CaptiveUxVsStockTemporalFinding`)."""
+    return None
+
+@structured_extractor(
+    name="ExtractPlatformTemporalGraphEpisode",
+    output_type=st.PlatformTemporalGraphEdge,
+    client='ExtractEn',
+    prompt_template='Extract a bi-temporal `PlatformTemporalGraphEdge` (`valid_from`, `valid_until`, `recorded_at`, `lead_lag_days`, `doc_euphemism_divergence_score`) linking a corporate stock/ARPU event or software-update document to a captive UX change or statutory/defensive countermeasure.\n\n    Source URL: {{ url }}\n    Evidence Excerpt:\n    ---\n    {{ content }}\n    ---',
+)
+def ExtractPlatformTemporalGraphEpisode(url: Any = None, content: Any = None) -> st.PlatformTemporalGraphEdge:
+    """Extractor `ExtractPlatformTemporalGraphEpisode` (source: `agents/meaisinfhoghlaim/memory/platform_ux_temporal_graph_sync.py`, schema: `PlatformTemporalGraphEdge`)."""
     return None

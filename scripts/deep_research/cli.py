@@ -139,6 +139,12 @@ def _cmd_hydrate_case_studies(args: argparse.Namespace) -> int:
     from dlt_sources.music_screenshot_isrc_pipeline import (
         music_screenshot_isrc_source,
     )
+    from dlt_sources.gdpr_app_takeout_self_audit import (
+        gdpr_app_takeout_self_audit_source,
+    )
+    from dlt_sources.platform_ux_temporal_graph import (
+        platform_ux_temporal_graph_source,
+    )
     from dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.northern_ireland.education.ni_full_lifecycle_sources import (
         ni_full_lifecycle_education_source,
     )
@@ -174,6 +180,8 @@ def _cmd_hydrate_case_studies(args: argparse.Namespace) -> int:
         ("music_isrc", music_screenshot_isrc_source()),
         ("leabharlann_politics", leabharlann_transnational_politics_source()),
         ("reform_uk_bipp", reform_uk_accountability_source()),
+        ("platform_ux_temporal_graph", platform_ux_temporal_graph_source()),
+        ("gdpr_takeout_self_audit", gdpr_app_takeout_self_audit_source()),
     ]
     summary: dict[str, Any] = {}
     for dataset_name, source in jobs:

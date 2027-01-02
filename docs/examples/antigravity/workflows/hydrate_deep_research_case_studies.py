@@ -69,6 +69,17 @@ CASE_STUDIES = [
             "schemas_src/extractors/sruth.py",
         ],
     },
+    {
+        "slug": "platform_ux_stock_temporal_graph",
+        "title": "Bi-Temporal Stock, Software-Update Docs, Captive UX & ICD-11 6B41 Trauma De-Entrapment Graph",
+        "paths": [
+            "dlt_sources/platform_ux_temporal_graph.py",
+            "dlt_sources/gdpr_app_takeout_self_audit.py",
+            "agents/meaisinfhoghlaim/memory/platform_ux_temporal_graph_sync.py",
+            "meaisinfhoghlaim/nlp/dating_and_ephemeral_ux_audit.py",
+            "cocoindex_flows/local/platform_ux_temporal_indexing.py",
+        ],
+    },
 ]
 
 CASE_STUDY_SCHEMA = {

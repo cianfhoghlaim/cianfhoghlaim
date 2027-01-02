@@ -14367,3 +14367,75 @@ class RadicalisationTangentAssessment(StructuredModel):
 
 PlatformPolicyCapabilityMatrix.model_rebuild()
 RadicalisationTangentAssessment.model_rebuild()
+
+
+class AuditedAttentionPlatformSlug(str, Enum):
+    TINDER = "tinder"
+    GRINDR = "grindr"
+    SNAPCHAT = "snapchat"
+    HINGE = "hinge"
+    OKCUPID = "okcupid"
+    BUMBLE = "bumble"
+    INSTAGRAM = "instagram"
+
+
+class GdprPersonalTakeoutDeEntrapmentSummary(StructuredModel):
+    audit_id: str
+    platform_slug: AuditedAttentionPlatformSlug
+    active_stock_regime_id: str
+    total_sessions_or_opens: int
+    total_actions_or_swipes: int
+    organic_mutual_connections: int
+    action_to_connection_ratio: float
+    drought_or_obligation_days: int
+    paywall_or_restore_purchases_count: int
+    estimated_dilution_or_quarantine_rate: float
+    cognitive_de_entrapment_verdict: str
+    pii_redacted_local_only: bool = True
+
+
+class PlatformTemporalGraphNode(StructuredModel):
+    node_id: str
+    node_type: str
+    platform_slug: str
+    label: str
+    valid_from: str
+    valid_until: typing.Optional[str] = None
+    recorded_at: str
+    source_url: str = ""
+
+
+class PlatformTemporalGraphEdge(StructuredModel):
+    edge_id: str
+    source_node_id: str
+    predicate: str
+    target_node_id: str
+    valid_from: str
+    valid_until: typing.Optional[str] = None
+    recorded_at: str
+    lead_lag_days: int = 0
+    doc_euphemism_divergence_score: float = 0.0
+    weight: float = 1.0
+    evidence_url: str = ""
+
+
+class CaptiveUxVsStockTemporalFinding(StructuredModel):
+    platform_slug: AuditedAttentionPlatformSlug
+    issuer_ticker: str
+    stock_drawdown_pct: float
+    arpu_or_rpp_usd: float
+    official_doc_euphemistic_claim: str
+    actual_captive_ux_mechanism: str
+    doc_euphemism_divergence_score: float
+    stock_to_ux_lead_lag_days: int
+    icd11_6b41_cptsd_dso_impacts: typing.List[str] = Field(default_factory=list)
+    tfsv_and_safeguarding_risks: typing.List[str] = Field(default_factory=list)
+    generational_cohort_asymmetry: str
+    regulatory_and_defensive_remedies: typing.List[str] = Field(default_factory=list)
+    zero_pii_public_audit: bool = True
+
+
+PlatformTemporalGraphNode.model_rebuild()
+PlatformTemporalGraphEdge.model_rebuild()
+CaptiveUxVsStockTemporalFinding.model_rebuild()
+GdprPersonalTakeoutDeEntrapmentSummary.model_rebuild()
