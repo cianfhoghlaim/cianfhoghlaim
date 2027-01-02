@@ -624,6 +624,10 @@ run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts komodo:securit
 description = "DEVOPS dns split-sync — Reconcile private Pangolin FQDNs into Technitium split-horizon internal DNS (--dry-run)"
 run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts sync:split-dns "$@"'
 
+[tasks."devops:observability:doctor"]
+description = "DEVOPS observability doctor — Audit 5-pillar observability coverage (Logfire OTel, MLflow 3.18, Dozzle, Beszel, Google ADK v2.16) locally and --live on arm1-oci"
+run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts observability:doctor "$@"'
+
 [tasks."devops:gh:secrets:sync"]
 description = "DEVOPS gh secrets sync — Push an allowlist of hydrated .env values (Pangolin/Komodo/MotherDuck) to GitHub Actions secrets without printing values (--dry-run supported)"
 run = 'bash scripts/sync-github-secrets.sh "$@"'

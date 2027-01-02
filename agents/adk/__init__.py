@@ -169,6 +169,14 @@ from .tuatha_mmo import (
     quest_guide_agent,
 )
 
+# Auto-initialize Google ADK v2.16 + Logfire + MLflow + structlog JSON hooks (hermetic-safe, never raises)
+try:
+    from cianfhoghlaim.observability.adk_otel import init_adk_full_observability as _init_adk_obs
+
+    _init_adk_obs()
+except Exception:
+    pass
+
 __all__ = [
     "ALEVEL_FUNCTIONS",
     "CURRICULUM_DOMAINS",

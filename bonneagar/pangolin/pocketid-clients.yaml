@@ -260,6 +260,16 @@ clients:
     callback_urls:
       - https://coder.cianfhoghlaim.ie/api/v2/users/oidc/callback
 
+  - name: beszel
+    tier: tier-a-oidc
+    pkce_enabled: true
+    pkce_challenge_method: S256
+    is_public: false
+    allowed_groups: [admin, ops-quorum]
+    infisical_path: /beszel
+    callback_urls:
+      - https://beszel.cianfhoghlaim.ie/api/oauth2-redirect
+
   - name: bons-iac
     tier: automation
     pkce_enabled: false

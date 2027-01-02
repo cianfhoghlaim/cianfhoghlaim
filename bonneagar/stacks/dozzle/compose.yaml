@@ -1,18 +1,64 @@
+# =============================================================================
+# DOZZLE — Hardened Multi-Host Real-Time JSON Log Hub & Agent (v11.6.3)
+# =============================================================================
+# Streams structured JSON logs (`trace_id`, `span_id`, `service`, `agent`)
+# across all containers on 24/7 `arm1-oci` and `bunchloch` strictly via
+# read-only `socket-proxy` (`tcp://socket-proxy:2375`, zero raw docker.sock,
+# `DOZZLE_ENABLE_ACTIONS=false`). Authenticates behind Pangolin/TinyAuth via
+# `DOZZLE_AUTH_PROVIDER=forward-proxy` (`Remote-User`/`Remote-Email`).
+# =============================================================================
+
 name: dozzle
+
+x-bonneagar:
+  display_name: "Dozzle Log Hub"
+  description: "Multi-host real-time structured JSON container log viewer via read-only socket-proxy"
+  primary_service: dozzle
+  network: cianfhoghlaim
+  tier: core
+  hosts:
+    - arm1-oci
+    - bunchloch
+  exposure: private-pangolin
+  subdomain: dozzle
+  port: 7070
+  scheme: http
+  auth: pangolin-sso
+  identity_scope: tier-core
+  security_profile:
+    bot_shield: none
+    sandbox_runtime: runc
+    egress: direct
+    docker_api: socket-proxy-readonly
+    mtls: none
+  secrets:
+    - env: DOZZLE_KEY
+      key: dozzle_key
+      folder: /dozzle
 
 services:
   dozzle:
     image: amir20/dozzle:v11.6.3
     container_name: dozzle
     restart: unless-stopped
+    user: "65532:65532"
+    read_only: true
     security_opt:
       - no-new-privileges:true
+    cap_drop:
+      - ALL
     ports:
-      - "127.0.0.1:${DOZZLE_PORT:-7070}:8080"
+      - "127.0.0.1:${DOZZLE_PORT:-7070}:7070"
     environment:
-      - DOZZLE_NO_ANALYTICS=1
-      - DOZZLE_LEVEL=${DOZZLE_LEVEL:-info}
-      - DOCKER_HOST=${DOCKER_SOCKET_PROXY_URL:-tcp://socket-proxy:2375}
+      DOZZLE_ADDR: ":7070"
+      DOZZLE_NO_ANALYTICS: "true"
+      DOZZLE_LEVEL: ${DOZZLE_LEVEL:-info}
+      DOZZLE_HOSTNAME: ${DOZZLE_HOSTNAME:-arm1-oci}
+      DOZZLE_ENABLE_ACTIONS: "false"
+      DOZZLE_ENABLE_SHELL: "false"
+      DOZZLE_AUTH_PROVIDER: ${DOZZLE_AUTH_PROVIDER:-none}
+      DOZZLE_REMOTE_AGENT: ${DOZZLE_REMOTE_AGENT:-}
+      DOCKER_HOST: ${DOCKER_SOCKET_PROXY_URL:-tcp://socket-proxy:2375}
     healthcheck:
       test: ["CMD", "/dozzle", "healthcheck"]
       interval: 30s
@@ -23,9 +69,39 @@ services:
       resources:
         limits:
           memory: 256M
-          cpus: '1'
+          cpus: "1.0"
     networks:
       - cianfhoghlaim
+      - socket_proxy_net
+
+  dozzle-agent:
+    profiles: ["agent"]
+    image: amir20/dozzle:v11.6.3
+    container_name: dozzle-agent
+    restart: unless-stopped
+    user: "65532:65532"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    command: ["agent"]
+    ports:
+      - "127.0.0.1:${DOZZLE_AGENT_PORT:-7007}:7007"
+    environment:
+      DOZZLE_HOSTNAME: ${DOZZLE_AGENT_HOSTNAME:-bunchloch}
+      DOCKER_HOST: ${DOCKER_SOCKET_PROXY_URL:-tcp://socket-proxy:2375}
+    healthcheck:
+      test: ["CMD", "/dozzle", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: "0.5"
+    networks:
       - socket_proxy_net
 
 networks:
@@ -34,3 +110,4 @@ networks:
     name: cianfhoghlaim
   socket_proxy_net:
     external: true
+    name: socket_proxy_net

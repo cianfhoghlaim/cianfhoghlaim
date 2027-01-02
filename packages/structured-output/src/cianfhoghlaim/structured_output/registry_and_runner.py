@@ -378,6 +378,9 @@ def _emit_logfire_call(
     thinking_enabled: bool,
     source_path: str | None,
 ) -> None:
+    airgapped = is_offline_mode(source_path) or (
+        source_path is not None and is_zone_b_private(source_path)
+    )
     try:
         from cianfhoghlaim.observability.logfire_config import log_llm_call
 
@@ -394,6 +397,51 @@ def _emit_logfire_call(
         )
     except Exception:
         pass
+
+    # Structured JSON log line (picked up by Dozzle with correlated trace_id/span_id)
+    try:
+        from cianfhoghlaim.observability.logging import get_logger as _get_obs_logger
+
+        _get_obs_logger("structured_output").info(
+            "structured_output.extract",
+            extractor=extractor_name,
+            schema=schema_name,
+            model=rec.model_id,
+            backend=rec.backend,
+            input_tokens=rec.usage.input_tokens,
+            output_tokens=rec.usage.output_tokens,
+            duration_ms=round(rec.duration_ms, 2),
+            airgapped=airgapped,
+        )
+    except Exception:
+        pass
+
+    # Optional MLflow 3.18 run/metric logging (`cianfhoghlaim-structured-output`) for Zone-A runs
+    if not airgapped and os.environ.get("CIANFHOGHLAIM_EXTRACTOR_LOG_MLFLOW", "").lower() in {
+        "1",
+        "true",
+        "yes",
+    }:
+        try:
+            from cianfhoghlaim.observability.mlflow_config import mlflow_run
+
+            with mlflow_run(
+                run_name=f"extract:{extractor_name}",
+                tags={"extractor": extractor_name, "schema": schema_name, "backend": rec.backend},
+                nested=True,
+            ) as run:
+                if run is not None:
+                    import mlflow  # type: ignore[import-untyped]
+
+                    mlflow.log_metrics(
+                        {
+                            "duration_ms": float(rec.duration_ms),
+                            "input_tokens": float(rec.usage.input_tokens),
+                            "output_tokens": float(rec.usage.output_tokens),
+                        }
+                    )
+        except Exception:
+            pass
 
 
 class ExtractorCallable(Generic[T]):

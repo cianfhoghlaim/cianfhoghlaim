@@ -232,31 +232,48 @@ def logfire_span(
     *,
     user_id: str | None = None,
     session_id: str | None = None,
+    source_path: str | None = None,
     attributes: dict[str, Any] | None = None,
+    **extra_attributes: Any,
 ):
     """
-    Context manager for Logfire span.
-
-    Args:
-        name: Name of the span
-        user_id: Optional user identifier
-        session_id: Optional session identifier
-        attributes: Additional span attributes
-
-    Yields:
-        Logfire span object if available, None otherwise.
-
-    Example:
-        with logfire_span("curriculum_search", user_id="user123"):
-            # Operations will be traced
-            response = agent.run(query)
+    Context manager for Logfire span (supports both `attributes={...}` and `**extra_attributes`).
+     Enforces fail-closed Zone-B air-gap guard when `source_path` touches `stedding/` vaults.
     """
-    logfire_module = _get_logfire()
-    if logfire_module is None or not ensure_initialized():
+    if source_path and any(
+        m in source_path.replace("\\", "/").lower()
+        for m in ("stedding/", "dlithe_vault", "chosaint_vault", "identity/", "personal_archive")
+    ):
         yield None
         return
 
-    span_attributes = {
+    logfire_module = _get_logfire()
+    if logfire_module is None or not ensure_initialized():
+        # Fall back to OpenTelemetry current tracer if local OTLP was initialized without Logfire SaaS
+        try:
+            from opentelemetry import trace
+
+            tracer = trace.get_tracer(LOGFIRE_SERVICE_NAME)
+            merged_otel: dict[str, Any] = {
+                "service.name": LOGFIRE_SERVICE_NAME,
+                "environment": LOGFIRE_ENVIRONMENT,
+            }
+            if user_id:
+                merged_otel["user.id"] = user_id
+            if session_id:
+                merged_otel["session.id"] = session_id
+            if attributes:
+                merged_otel.update(attributes)
+            if extra_attributes:
+                merged_otel.update(extra_attributes)
+            with tracer.start_as_current_span(name, attributes=merged_otel) as otel_span:
+                yield otel_span
+                return
+        except Exception:
+            yield None
+            return
+
+    span_attributes: dict[str, Any] = {
         "service.name": LOGFIRE_SERVICE_NAME,
         "environment": LOGFIRE_ENVIRONMENT,
         "pipeline": "oideachas",
@@ -268,6 +285,8 @@ def logfire_span(
         span_attributes["session.id"] = session_id
     if attributes:
         span_attributes.update(attributes)
+    if extra_attributes:
+        span_attributes.update(extra_attributes)
 
     try:
         with logfire_module.span(name, **span_attributes) as span:
@@ -471,22 +490,44 @@ def instrument_httpx():
 
 def instrument_fastapi(app):
     """
-    Enable Logfire instrumentation for FastAPI.
-
-    Args:
-        app: FastAPI application instance
-
-    Call this after creating the FastAPI app.
+    Enable Logfire / OpenTelemetry instrumentation for FastAPI.
     """
     logfire_module = _get_logfire()
-    if logfire_module is None or not ensure_initialized():
-        return
-
+    if logfire_module is not None and ensure_initialized():
+        try:
+            logfire_module.instrument_fastapi(app)
+            logger.info("FastAPI Logfire instrumentation enabled")
+            return
+        except Exception as e:
+            logger.warning(f"Failed to enable FastAPI Logfire instrumentation: {e}")
     try:
-        logfire_module.instrument_fastapi(app)
-        logger.info("FastAPI instrumentation enabled")
-    except Exception as e:
-        logger.warning(f"Failed to enable FastAPI instrumentation: {e}")
+        from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor  # type: ignore[import-not-found]
+
+        FastAPIInstrumentor.instrument_app(app)
+    except Exception:
+        pass
+
+
+def instrument_google_adk() -> bool:
+    """Enable Logfire and/or OpenInference Google ADK auto-instrumentation."""
+    wired = False
+    logfire_module = _get_logfire()
+    if logfire_module is not None and ensure_initialized():
+        fn = getattr(logfire_module, "instrument_google_adk", None)
+        if callable(fn):
+            try:
+                fn()
+                wired = True
+            except Exception as exc:
+                logger.debug("logfire.instrument_google_adk skipped: %s", exc)
+    try:
+        from openinference.instrumentation.google_adk import GoogleADKInstrumentor  # type: ignore[import-not-found]
+
+        GoogleADKInstrumentor().instrument()
+        wired = True
+    except Exception:
+        pass
+    return wired
 
 
 def log_info(message: str, **attributes):

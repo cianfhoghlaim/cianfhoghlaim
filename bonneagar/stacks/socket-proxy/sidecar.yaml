@@ -18,14 +18,14 @@ services:
       LOCKET_FALLBACK_FILE: /run/secrets/locket/env-fallback.env
       INFISICAL_URL: ${INFISICAL_URL:-https://infisical.cianfhoghlaim.ie}
       INFISICAL_CLIENT_ID: ${INFISICAL_CLIENT_ID:-}
-      INFISICAL_DEFAULT_PROJECT_ID: ${INFISICAL_PROJECT_ID:-00000000-0000-0000-0000-000000000000}
+      INFISICAL_DEFAULT_PROJECT_ID: ${INFISICAL_PROJECT_ID:-0475b198-2eca-4a20-8b89-e5550db8ac1b}
       INFISICAL_DEFAULT_ENVIRONMENT: ${INFISICAL_ENV:-dev-baile}
       INFISICAL_DEFAULT_PATH: /socket-proxy
       LOCKET_CLIENT_SECRET_FILE: /run/secrets/infisical_secret
       LOCKET_FAILOVER_PROVIDERS: ${LOCKET_FAILOVER_PROVIDERS:-infisical}
       LOCKET_MODE: ${LOCKET_MODE:-watch}
       LOCKET_FILE_MODE: ${LOCKET_FILE_MODE:-0400}
-      LOCKET_ALLOW_OFFLINE: ${LOCKET_ALLOW_OFFLINE:-false}
+      LOCKET_ALLOW_OFFLINE: ${LOCKET_ALLOW_OFFLINE:-true}
     command:
       - "--mode=${LOCKET_MODE:-watch}"
     volumes:
@@ -41,7 +41,7 @@ services:
       retries: 5
       start_period: 5s
     networks:
-      - locket_egress
+      - cianfhoghlaim
 
   socket-proxy:
     depends_on:
@@ -52,7 +52,7 @@ services:
 
 secrets:
   infisical_secret:
-    file: ${INFISICAL_SECRET_FILE:-${LOCKET_SECRET_FILE:-~/.locket/infisical_secret}}
+    file: ${INFISICAL_SECRET_FILE:-${LOCKET_SECRET_FILE:-~/.locket/identities/tier-security/infisical_secret}}
 
 volumes:
   stack-secrets:
@@ -63,5 +63,6 @@ volumes:
       o: rw,noexec,nosuid,size=1m,uid=65532,gid=65532,mode=755
 
 networks:
-  locket_egress:
-    driver: bridge
+  cianfhoghlaim:
+    external: true
+    name: cianfhoghlaim

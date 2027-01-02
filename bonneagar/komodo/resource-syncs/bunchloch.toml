@@ -28,6 +28,11 @@ resource_path = [
   "bonneagar/komodo/stacks/agent-egress-guard-bunchloch.toml",
   "bonneagar/komodo/stacks/trivy-server-bunchloch.toml",
   "bonneagar/komodo/stacks/anubis-bunchloch.toml",
+  # Wave-1 Local Observability Agents & Collectors on bunchloch (M4 Max)
+  "bonneagar/komodo/stacks/logfire-bunchloch.toml",
+  "bonneagar/komodo/stacks/dozzle-bunchloch.toml",
+  "bonneagar/komodo/stacks/beszel-bunchloch.toml",
+  "bonneagar/komodo/stacks/mlflow-bunchloch.toml",
   # Apple Silicon Compute, OCR, Scraping & Notebook Workloads
   "bonneagar/komodo/stacks/docling-serve-bunchloch.toml",
   "bonneagar/komodo/stacks/crawl4ai-bunchloch.toml",

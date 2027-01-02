@@ -73,6 +73,7 @@ const TIER_FOLDER_MAP: Record<string, string[]> = {
     "/mailcow-dockerized",
     "/beszel",
     "/dozzle",
+    "/logfire",
     "/glance",
   ],
   "tier-data": [

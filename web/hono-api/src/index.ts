@@ -8,6 +8,7 @@ import { secureHeaders } from "hono/secure-headers";
 
 import controlPanelApp from "../control-panel";
 import { auth } from "./auth";
+import { createHonoObservabilityMiddleware } from "./observability";
 import {
   blockInPublicReadonlyMode,
   createSlidingWindowRateLimiter,
@@ -61,6 +62,7 @@ const allowedOrigins = isProd
       "https://auth.cianfhoghlaim.ie",
     ];
 
+app.use("*", createHonoObservabilityMiddleware());
 app.use("*", secureHeaders());
 app.use(
   "*",
@@ -68,7 +70,8 @@ app.use(
     origin: allowedOrigins,
     credentials: true,
     allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allowHeaders: ["Content-Type", "Authorization", "Accept"],
+    allowHeaders: ["Content-Type", "Authorization", "Accept", "traceparent", "tracestate"],
+    exposeHeaders: ["X-Trace-Id", "traceparent"],
   }),
 );
 

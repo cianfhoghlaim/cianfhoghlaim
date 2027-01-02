@@ -87,6 +87,7 @@ export async function dispatch(command: string) {
     case "stack:adopt": return (await import("./commands/stack-adopt.ts")).stackAdopt();
     case "secrets:scope-identities": return (await import("./commands/scope-identities.ts")).scopeIdentities();
     case "komodo:security-gate": return (await import("./commands/komodo-security-gate.ts")).komodoSecurityGate();
+    case "observability:doctor": return (await import("./commands/observability-doctor.ts")).observabilityDoctor();
     case "reconcile": return (await import("./commands/reconcile.ts")).reconcile();
     case "komodo:sync": return (await import("./commands/gitops-verify.ts")).komodoSync();
     case "komodo:deploy-stack": return (await import("./commands/gitops-verify.ts")).komodoDeployStack();

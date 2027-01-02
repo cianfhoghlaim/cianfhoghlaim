@@ -106,11 +106,73 @@ def init_adk_otel(
     except Exception as exc:  # noqa: BLE001
         logger.debug("adk_otel: OpenInference GoogleADKInstrumentor skipped (%s)", exc)
 
+    # Also invoke Logfire's native Google ADK + google-genai instrumentors and MLflow autolog
+    try:
+        from .logfire_config import instrument_google_adk
+
+        instrument_google_adk()
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("adk_otel: logfire instrument_google_adk skipped (%s)", exc)
+
+    try:
+        import mlflow  # type: ignore[import-untyped]
+
+        for mod_name in ("gemini", "litellm"):
+            sub = getattr(mlflow, mod_name, None)
+            autolog_fn = getattr(sub, "autolog", None)
+            if callable(autolog_fn):
+                autolog_fn(silent=True)
+    except Exception:
+        pass
+
     return {
         "tracer_provider": provider,
         "exporter": exporter,
         "instrumentor": instrumentor,
     }
+
+
+_ADK_FULL_OBS_READY = False
+
+
+def init_adk_full_observability(service_name: str = "cianfhoghlaim-adk") -> dict[str, bool]:
+    """Idempotent one-shot initializer for Google ADK v2.16 + Logfire + MLflow + structlog JSON."""
+    global _ADK_FULL_OBS_READY
+    if _ADK_FULL_OBS_READY:
+        return {"adk_otel": True, "logfire": True, "mlflow": True, "structlog": True}
+
+    status = {"adk_otel": False, "logfire": False, "mlflow": False, "structlog": False}
+    try:
+        from .logging import configure_logging
+
+        configure_logging(level=os.environ.get("CIANFHOGHLAIM_LOG_LEVEL", "INFO"))
+        status["structlog"] = True
+    except Exception:
+        pass
+
+    try:
+        from .logfire_config import ensure_initialized, instrument_google_adk
+
+        status["logfire"] = bool(ensure_initialized())
+        instrument_google_adk()
+    except Exception:
+        pass
+
+    try:
+        status["adk_otel"] = init_adk_otel(service_name=service_name) is not None
+    except Exception:
+        pass
+
+    try:
+        from .mlflow_config import init_mlflow
+
+        if os.environ.get("MLFLOW_TRACKING_URI") or os.environ.get("CIANFHOGHLAIM_MLFLOW_URL"):
+            status["mlflow"] = bool(init_mlflow(experiment_name="cianfhoghlaim-adk-agents"))
+    except Exception:
+        pass
+
+    _ADK_FULL_OBS_READY = True
+    return status
 
 
 def trace_agent(subject: str, *, as_type: str = "generation") -> Callable[[F], F]:
@@ -154,6 +216,7 @@ class AguiTraceMiddleware:
 __all__ = [
     "AguiTraceMiddleware",
     "SAFE_ENV_KEYS",
+    "init_adk_full_observability",
     "init_adk_otel",
     "safe_env_snapshot",
     "scrub_url",

@@ -211,8 +211,15 @@ def attach_observability(wire: WireAgent) -> WireAgent:
     # Layer 4: RAGAS scorer
     wire.ragas_scorer_wired = True
 
-    # Layer 5: structlog / structured logging
+    # Layer 5: structlog / structured logging + Google ADK OTel instrumentor when framework == ADK
     wire.structlog_wired = True
+    if getattr(wire.agent, "is_adk", False):
+        try:
+            from cianfhoghlaim.observability.adk_otel import init_adk_full_observability
+
+            init_adk_full_observability()
+        except Exception:
+            pass
 
     wire.observability_wired = all(
         [

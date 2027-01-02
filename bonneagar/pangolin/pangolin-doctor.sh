@@ -361,8 +361,8 @@ check_cross_plane_convergence() {
   cf_zones_file="$repo_root/bonneagar/iac/pulumi/cloudflare/zones.ts"
   arm_sync="$repo_root/bonneagar/komodo/resource-syncs/arm1-oci.toml"
 
-  # 14a. Wave-0 security stacks: 6-file GOLD_STANDARD + arm1-oci Komodo ResourceSync enrollment
-  local wave0_stacks=(socket-proxy step-ca agent-egress-guard trivy-server crowdsec iocaine anubis tetragon beelzebub)
+  # 14a. Wave-0 security & observability stacks: 6-file GOLD_STANDARD + arm1-oci Komodo ResourceSync enrollment
+  local wave0_stacks=(socket-proxy step-ca agent-egress-guard trivy-server crowdsec iocaine anubis tetragon beelzebub logfire dozzle beszel mlflow)
   local missing_gold=0 missing_sync=0
   for s in "${wave0_stacks[@]}"; do
     for gf in compose.yaml sidecar.yaml secrets.env pangolin.yaml blueprint.yaml .env.example; do
@@ -376,10 +376,10 @@ check_cross_plane_convergence() {
       missing_sync=$((missing_sync+1))
     fi
   done
-  [[ $missing_gold -eq 0 && $missing_sync -eq 0 ]] && ok "all ${#wave0_stacks[@]} wave-0 security stacks pass 6-file GOLD_STANDARD and arm1-oci GitOps sync enrollment"
+  [[ $missing_gold -eq 0 && $missing_sync -eq 0 ]] && ok "all ${#wave0_stacks[@]} wave-0 security & observability stacks pass 6-file GOLD_STANDARD and arm1-oci GitOps sync enrollment"
 
-  # 14b. Blueprint <-> Cloudflare PANGOLIN_PRIVATE_SUBDOMAINS parity for critical security subdomains
-  local sec_subdomains=(dns ca vault hs crowdsec anubis s3.lakehouse)
+  # 14b. Blueprint <-> Cloudflare PANGOLIN_PRIVATE_SUBDOMAINS parity for critical security & observability subdomains
+  local sec_subdomains=(dns ca vault hs crowdsec anubis s3.lakehouse dozzle beszel mlflow)
   local parity_err=0
   for sub in "${sec_subdomains[@]}"; do
     if ! grep -qF "full-domain: ${sub}.cianfhoghlaim.ie" "$bp_file"; then

@@ -1724,18 +1724,86 @@ def get_lakehouse_and_observability_snapshot(
                 }
             )
 
+    hitl_counts = HitlReviewStore(db_path=hitl_db_path).summary_counts()
     return {
         "observability_runs": runs,
-        "hitl_approved_counts": HitlReviewStore(db_path=hitl_db_path).summary_counts(),
+        "hitl_counts": hitl_counts,
+        "hitl_approved_counts": hitl_counts,
+        "duckdb_files": local_dbs,
         "local_duckdb_files": local_dbs,
-        "external_links": {
-            "langfuse": "http://127.0.0.1:3001",
-            "mlflow": "http://127.0.0.1:5050",
-            "dagster": "http://127.0.0.1:3335",
-            "lancedb_viewer": "http://127.0.0.1:8088",
-            "adk_web": "http://127.0.0.1:8020",
-            "paseo": "http://127.0.0.1:6767",
-            "marimo": "http://127.0.0.1:2718",
-            "tuatha_3d_workbench": "http://127.0.0.1:3080/dev/workbench",
+        "observability_pillars": {
+            "logfire": {
+                "name": "Pydantic Logfire + OTel Collector Hub",
+                "otlp_grpc": "127.0.0.1:4317",
+                "otlp_http": "127.0.0.1:4318",
+                "cloud_ui": "https://logfire.pydantic.dev",
+                "zone_b_airgap_enforced": True,
+            },
+            "mlflow": {
+                "name": "MLflow 3.18 Traces, Experiments & LoggedModels",
+                "private_url": "https://mlflow.cianfhoghlaim.ie",
+                "local_url": "http://127.0.0.1:5050",
+                "otlp_traces_path": "/v1/traces",
+            },
+            "dozzle": {
+                "name": "Dozzle v11.6 Multi-Host Structured JSON Logs",
+                "private_url": "https://dozzle.cianfhoghlaim.ie",
+                "local_url": "http://127.0.0.1:7070",
+                "docker_api": "socket-proxy-readonly",
+            },
+            "beszel": {
+                "name": "Beszel v0.21 Dual-Host Server, Disk & Container Metrics",
+                "private_url": "https://beszel.cianfhoghlaim.ie",
+                "local_url": "http://127.0.0.1:8090",
+                "oidc_pkce": "S256",
+            },
+            "google_adk": {
+                "name": "Google ADK v2.16 Web Studio & Lifecycle Callbacks",
+                "private_url": "https://adk.cianfhoghlaim.ie",
+                "local_url": "http://127.0.0.1:8020",
+                "capture_message_content_default": False,
+            },
         },
+        "external_links": [
+            {
+                "name": "Pydantic Logfire (OTel & SQL Waterfall)",
+                "url": "https://logfire.pydantic.dev",
+                "purpose": "Zone-A distributed traces, Pydantic validation & FastAPI/ADK spans",
+            },
+            {
+                "name": "MLflow 3.18 (Traces, Experiments & LoggedModels)",
+                "url": "https://mlflow.cianfhoghlaim.ie",
+                "purpose": "Self-hosted OTLP /v1/traces store, 6 canonical experiments & pickle-free models",
+            },
+            {
+                "name": "Dozzle v11.6 (Multi-Host Structured JSON Logs)",
+                "url": "https://dozzle.cianfhoghlaim.ie",
+                "purpose": "Real-time trace_id-correlated container logs across arm1-oci & bunchloch",
+            },
+            {
+                "name": "Beszel v0.21 (Host, Disk & Container Metrics)",
+                "url": "https://beszel.cianfhoghlaim.ie",
+                "purpose": "24/7 arm1-oci + bunchloch CPU, RAM, swap, disk alerts & container stats",
+            },
+            {
+                "name": "Google ADK v2.16 Web Studio",
+                "url": "https://adk.cianfhoghlaim.ie",
+                "purpose": "Interactive 19-app multi-agent graph inspector, A2A cards & tool traces",
+            },
+            {
+                "name": "Dagster 1.13 Orchestrator",
+                "url": "https://dagster.cianfhoghlaim.ie",
+                "purpose": "British Isles BIEP assets, RAGAS asset_checks & DLT DuckLake schedules",
+            },
+            {
+                "name": "Paseo Agent Workspace",
+                "url": "https://paseo.cianfhoghlaim.ie",
+                "purpose": "Antigravity ACP worktree fleet orchestrator (:6767)",
+            },
+            {
+                "name": "LanceDB Vector Viewer",
+                "url": "https://lance-viewer.cianfhoghlaim.ie",
+                "purpose": "768-d EmbeddingGemma-2 & BGE-M3 vector table inspector",
+            },
+        ],
     }

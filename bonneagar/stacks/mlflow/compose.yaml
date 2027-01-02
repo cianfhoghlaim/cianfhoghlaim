@@ -22,6 +22,26 @@
 
 name: mlflow
 
+x-bonneagar:
+  display_name: "MLflow 3.18 Lifecycle & Trace Hub"
+  description: "MLflow 3.18 experiment tracking, OTLP /v1/traces store & pickle-free LoggedModel registry"
+  primary_service: mlflow
+  network: lakehouse
+  tier: core
+  hosts:
+    - arm1-oci
+    - bunchloch
+  exposure: private-pangolin
+  subdomain: mlflow
+  port: 5000
+  scheme: http
+  auth: pangolin-sso
+  identity_scope: tier-agent
+  secrets:
+    - env: POSTGRES_PASSWORD
+      key: postgres_password
+      folder: /mlflow
+
 services:
   # ---------------------------------------------------------------------------
   # MLFLOW - Tracking Server (centralised data plane)
@@ -66,7 +86,7 @@ services:
       MLFLOW_ALLOW_FILE_STORE: "true"
       # OpenTelemetry → logfire collector (fans out to BOTH logfire cloud
       # AND langfuse). mlflow 3.x exposes native OTel via `mlflow.tracing`.
-      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://logfire-otel:4317}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://cianfhoghlaim-logfire-otel:4317}
       OTEL_EXPORTER_OTLP_PROTOCOL: grpc
       OTEL_SERVICE_NAME: mlflow
       # Langfuse SDK-side traces (cost + prompt metadata for tracking URLs
@@ -88,7 +108,7 @@ services:
       # Native OTLP /v1/traces endpoint — MLflow 3.15.1 exposes this for fan-in
       # from OTel-instrumented services (Java/Go/Rust/etc). Also used as the
       # MLFLOW tracing backend for the mlflow.tracing module.
-      MLFLOW_OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: ${MLFLOW_OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:-http://lakehouse-otel-collector:4318/v1/traces}
+      MLFLOW_OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: ${MLFLOW_OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:-http://cianfhoghlaim-logfire-otel:4318/v1/traces}
       # Tracing tunables (per MLflow 3.15+ docs)
       MLFLOW_TRACE_SAMPLING_RATIO: ${MLFLOW_TRACE_SAMPLING_RATIO:-1.0}
       MLFLOW_ENABLE_ASYNC_TRACE_LOGGING: ${MLFLOW_ENABLE_ASYNC_TRACE_LOGGING:-true}
@@ -125,6 +145,7 @@ services:
     networks:
       - mlflow
       - lakehouse
+      - cianfhoghlaim
 
   # ---------------------------------------------------------------------------
   # (postgres + minio + minio-init REMOVED 2026-07-30 -- uses centralised
@@ -138,4 +159,7 @@ networks:
     driver: bridge
   lakehouse:
     name: lakehouse
+    external: true
+  cianfhoghlaim:
+    name: cianfhoghlaim
     external: true

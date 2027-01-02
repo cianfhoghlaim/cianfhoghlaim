@@ -141,7 +141,6 @@ export function createSlidingWindowRateLimiter(
         hits.delete(oldestKey);
       }
     }
-    }
     await next();
   });
 }

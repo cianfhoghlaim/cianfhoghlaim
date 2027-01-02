@@ -28,6 +28,20 @@ if _env_file.exists():
 
 logger = structlog.get_logger(__name__)
 
+# Initialize unified 5-pillar observability for Dagster code-servers & workers
+try:
+    from cianfhoghlaim.observability.logging import configure_logging as _cfg_obs_logging
+    from cianfhoghlaim.observability.logfire_config import ensure_initialized as _init_dagster_logfire
+    from cianfhoghlaim.observability.mlflow_config import init_mlflow as _init_dagster_mlflow
+
+    _cfg_obs_logging(level=os.getenv("CIANFHOGHLAIM_LOG_LEVEL", "INFO"))
+    os.environ.setdefault("OTEL_SERVICE_NAME", "cianfhoghlaim-dagster")
+    _init_dagster_logfire()
+    if os.getenv("MLFLOW_TRACKING_URI") or os.getenv("CIANFHOGHLAIM_MLFLOW_URL"):
+        _init_dagster_mlflow(experiment_name="cianfhoghlaim-dagster-dlt")
+except Exception:
+    pass
+
 
 def _dedupe_merge(base: dg.Definitions, extra: dg.Definitions) -> dg.Definitions:
     """Merge two Definitions objects while preventing duplicate asset/job/sensor/schedule key collisions."""

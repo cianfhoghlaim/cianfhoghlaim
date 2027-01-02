@@ -42,6 +42,7 @@
     "iac:komodo:security-gate": "cd iac && bun run cli.ts komodo:security-gate",
     "iac:sync:split-dns": "cd iac && bun run cli.ts sync:split-dns",
     "iac:sync:pangolin-mtls": "cd iac && bun run cli.ts sync:pangolin-mtls",
+    "iac:observability:doctor": "cd iac && bun run cli.ts observability:doctor",
     "iac:typecheck": "bun x tsc --noEmit",
     "iac:reconcile": "cd iac && bun run reconcile"
   }

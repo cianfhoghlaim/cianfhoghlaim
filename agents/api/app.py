@@ -21,15 +21,21 @@ from cianfhoghlaim.observability import (
     configure_logging as setup_logging,
 )
 from cianfhoghlaim.observability import (
+    ensure_initialized as ensure_logfire_initialized,
     get_langfuse_client,
     init_langfuse,
     init_mlflow,
     init_observability,
+    instrument_fastapi,
     is_initialized,
     is_llmobs_enabled,
     langfuse_flush,
     langfuse_shutdown,
     setup_datadog_apm,
+)
+from cianfhoghlaim.observability.adk_otel import (
+    AguiTraceMiddleware,
+    init_adk_full_observability,
 )
 
 logger = logging.getLogger(__name__)
@@ -46,10 +52,12 @@ class HealthResponse(BaseModel):
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Application lifespan manager with 5-layer observability initialization."""
+    """Application lifespan manager with 5-pillar observability initialization."""
     setup_logging()
+    ensure_logfire_initialized()
+    init_adk_full_observability(service_name="cianfhoghlaim-agents-api")
     init_observability()
-    init_mlflow(experiment_name="cianfhoghlaim-celtic-education")
+    init_mlflow(experiment_name="cianfhoghlaim-adk-agents")
     init_langfuse()
     logger.info("Cianfhoghlaim Unified Agent API started.")
     yield
@@ -72,6 +80,8 @@ def create_app() -> FastAPI:
     )
 
     setup_datadog_apm(application)
+    instrument_fastapi(application)
+    application.add_middleware(AguiTraceMiddleware)
 
     cors_origins = [
         o.strip()
@@ -140,10 +150,14 @@ def create_app() -> FastAPI:
             "lancedb": "unknown",
         }
         observability = {
+            "logfire": "enabled" if ensure_logfire_initialized() else "local_otlp_or_disabled",
+            "google_adk_otel": "enabled",
+            "mlflow": "unknown",
+            "dozzle": os.getenv("DOZZLE_URL", "https://dozzle.cianfhoghlaim.ie"),
+            "beszel": os.getenv("BESZEL_APP_URL", "https://beszel.cianfhoghlaim.ie"),
+            "langfuse": "unknown",
             "datadog_apm": "enabled" if is_initialized() else "disabled",
             "datadog_llmobs": "enabled" if is_llmobs_enabled() else "disabled",
-            "mlflow": "unknown",
-            "langfuse": "unknown",
         }
 
         try:

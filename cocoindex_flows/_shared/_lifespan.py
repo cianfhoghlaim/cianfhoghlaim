@@ -268,18 +268,36 @@ RESOLVED_REGISTRY = RESOLVED_FILE_REGISTRY
 
 
 def embed(text: str, *, role: str = "document") -> list[float]:
-    """Embed a single text using the canonical `EmbeddingGemma2Embedder` (`768`-d default)."""
+    """Embed a single text using the canonical `EmbeddingGemma2Embedder` (`768`-d default) with Logfire telemetry."""
+    import time as _time
+
+    t0 = _time.perf_counter()
     if _GEMMA2_AVAILABLE and EmbeddingGemma2Embedder is not None and EmbedderConfig is not None:
         resolved_role = "query" if role == "query" else "document"
-        return EmbeddingGemma2Embedder(
+        vec_out = EmbeddingGemma2Embedder(
             EmbedderConfig(model_id=EMBED_MODEL, dims=EMBED_DIM)
         ).embed(text, role=resolved_role)  # type: ignore[arg-type]
-    if SentenceTransformerEmbedder is not None:
+    elif SentenceTransformerEmbedder is not None:
         from sentence_transformers import SentenceTransformer
 
         vec = SentenceTransformer(EMBED_MODEL).encode([text], normalize_embeddings=True)[0]
-        return vec.tolist() if hasattr(vec, "tolist") else list(vec)
-    return [0.0] * EMBED_DIM
+        vec_out = vec.tolist() if hasattr(vec, "tolist") else list(vec)
+    else:
+        vec_out = [0.0] * EMBED_DIM
+
+    latency_ms = round((_time.perf_counter() - t0) * 1000.0, 2)
+    try:
+        from cianfhoghlaim.observability.logfire_config import log_embedding_call
+
+        log_embedding_call(
+            model=EMBED_MODEL,
+            text_count=1,
+            latency_ms=latency_ms,
+            dimensions=len(vec_out),
+        )
+    except Exception:
+        pass
+    return vec_out
 
 
 __all__ = [

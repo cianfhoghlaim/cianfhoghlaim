@@ -52,6 +52,7 @@ services:
       GRPC: "0"
       IMAGES: ${SOCKET_PROXY_IMAGES:-1}
       INFO: "1"
+      LOGS: ${SOCKET_PROXY_LOGS:-1}
       NETWORKS: "1"
       NODES: "0"
       PING: "1"

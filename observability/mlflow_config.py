@@ -517,4 +517,43 @@ def get_experiment(experiment_key: str) -> str:
     """
     if experiment_key in EXPERIMENTS:
         return EXPERIMENTS[experiment_key]["name"]
+    if experiment_key in CANONICAL_MLFLOW_EXPERIMENTS:
+        return CANONICAL_MLFLOW_EXPERIMENTS[experiment_key]
     return MLFLOW_EXPERIMENT_NAME
+
+
+CANONICAL_MLFLOW_EXPERIMENTS: dict[str, str] = {
+    "adk_agents": "cianfhoghlaim-adk-agents",
+    "structured_output": "cianfhoghlaim-structured-output",
+    "dagster_dlt": "cianfhoghlaim-dagster-dlt",
+    "cocoindex_embeddings": "cianfhoghlaim-cocoindex-embeddings",
+    "ocr_htr_eval": "cianfhoghlaim-ocr-htr-eval",
+    "sruth_verticals": "cianfhoghlaim-sruth-verticals",
+}
+
+
+def ensure_canonical_experiments(tracking_uri: str | None = None) -> dict[str, str]:
+    """Idempotently ensure all 6 canonical Cianfhoghlaim MLflow 3.18 experiments exist."""
+    mlflow = _get_mlflow()
+    if mlflow is None:
+        return {}
+    uri = tracking_uri or MLFLOW_TRACKING_URI
+    created: dict[str, str] = {}
+    try:
+        mlflow.set_tracking_uri(uri)
+        from mlflow.tracking import MlflowClient
+
+        client = MlflowClient(tracking_uri=uri)
+        for key, exp_name in CANONICAL_MLFLOW_EXPERIMENTS.items():
+            existing = client.get_experiment_by_name(exp_name)
+            if existing is not None:
+                created[key] = str(existing.experiment_id)
+            else:
+                exp_id = client.create_experiment(
+                    exp_name,
+                    tags={"platform": "cianfhoghlaim", "plane": key, "mlflow_generation": "3.18"},
+                )
+                created[key] = str(exp_id)
+    except Exception as exc:
+        logger.debug("ensure_canonical_experiments skipped (%s): %s", uri, exc)
+    return created

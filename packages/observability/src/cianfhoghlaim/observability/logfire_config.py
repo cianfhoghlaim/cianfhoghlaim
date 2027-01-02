@@ -91,13 +91,21 @@ def ensure_initialized(
                 console=False,
             )
 
+            # 1b. Attach self-hosted OTLP collector fan-out (logfire-otel -> MLflow 3.18 /v1/traces)
+            #     if OTEL_EXPORTER_OTLP_ENDPOINT / OTEL_EXPORTER_OTLP_TRACES_ENDPOINT is local or Zone-A.
+            _attach_selfhosted_otlp_exporter(service_name=service_name, airgapped=airgapped)
+
             # 2. Instrument installed libraries AFTER configure().
             if instrument_libraries:
                 for instr_name, kwargs in (
+                    ("instrument_google_adk", {}),
                     ("instrument_google_genai", {}),
                     ("instrument_httpx", {}),
                     ("instrument_litellm", {}),
                     ("instrument_pydantic", {"record": "failure"}),
+                    ("instrument_sqlite3", {}),
+                    ("instrument_psycopg", {}),
+                    ("instrument_system_metrics", {}),
                 ):
                     fn = getattr(_lf, instr_name, None)
                     if callable(fn):
@@ -123,20 +131,93 @@ def ensure_initialized(
             return False
 
 
+def _is_local_otlp_endpoint(endpoint: str) -> bool:
+    low = endpoint.lower()
+    return any(
+        host in low
+        for host in (
+            "127.0.0.1",
+            "localhost",
+            "logfire-otel",
+            "cianfhoghlaim-logfire-otel",
+            "mlflow",
+            "host.docker.internal",
+        )
+    )
+
+
+def _attach_selfhosted_otlp_exporter(*, service_name: str, airgapped: bool) -> bool:
+    """Attach an additional OTLP/HTTP or OTLP/gRPC processor targeting self-hosted logfire-otel / MLflow."""
+    endpoint = (
+        os.environ.get("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT")
+        or os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT")
+        or ""
+    ).strip()
+    if not endpoint:
+        return False
+    if airgapped and not _is_local_otlp_endpoint(endpoint):
+        logger.debug("Zone-B airgap blocked non-local OTLP endpoint: %s", endpoint)
+        return False
+    try:
+        from opentelemetry import trace
+        from opentelemetry.sdk.trace.export import BatchSpanProcessor
+
+        provider = trace.get_tracer_provider()
+        add_proc = getattr(provider, "add_span_processor", None)
+        if not callable(add_proc):
+            return False
+
+        if ":4317" in endpoint and not endpoint.endswith("/v1/traces"):
+            from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
+
+            exporter: Any = OTLPSpanExporter(endpoint=endpoint, insecure=True)
+        else:
+            from opentelemetry.exporter.otlp.proto.http.trace_exporter import (
+                OTLPSpanExporter as HttpOTLPSpanExporter,
+            )
+
+            traces_url = endpoint if endpoint.endswith("/v1/traces") else f"{endpoint.rstrip('/')}/v1/traces"
+            exporter = HttpOTLPSpanExporter(endpoint=traces_url)
+
+        add_proc(BatchSpanProcessor(exporter))
+        logger.debug("Attached self-hosted OTLP exporter (%s) for %s", endpoint, service_name)
+        return True
+    except Exception as exc:  # pragma: no cover
+        logger.debug("Self-hosted OTLP exporter skipped: %s", exc)
+        return False
+
+
 @contextmanager
 def logfire_span(
     span_template: str,
     *,
+    user_id: str | None = None,
+    session_id: str | None = None,
     source_path: str | None = None,
-    **attributes: Any,
+    attributes: dict[str, Any] | None = None,
+    **extra_attributes: Any,
 ) -> Iterator[Any]:
-    """Structured Logfire span context manager (safe no-op if unavailable or air-gapped).
+    """Structured Logfire span context manager (safe no-op if unavailable or cloud-air-gapped).
 
-    Use `{key}` placeholders in `span_template` with matching keyword arguments.
+    Accepts both `attributes={...}` and arbitrary keyword attributes (`agent=...`, etc.).
     """
+    merged: dict[str, Any] = {}
+    if attributes:
+        merged.update(attributes)
+    if user_id is not None:
+        merged["user_id"] = user_id
+    if session_id is not None:
+        merged["session_id"] = session_id
+    if extra_attributes:
+        merged.update(extra_attributes)
+
     if _is_zone_b_or_offline(source_path):
-        yield None
-        return
+        merged["airgapped"] = True
+        merged["sensitivity.tier"] = "vault"
+        # Never egress Zone-B spans to cloud Logfire
+        if not _CONFIGURED_AIRGAPPED:
+            yield None
+            return
 
     if not _INITIALIZED:
         ensure_initialized(source_path=source_path)
@@ -145,7 +226,7 @@ def logfire_span(
         yield None
         return
 
-    with _LOGFIRE.span(span_template, **attributes) as span:
+    with _LOGFIRE.span(span_template, **merged) as span:
         yield span
 
 

@@ -96,10 +96,51 @@ def get_iceberg_destination(
     )
 
 
+def trace_dlt_load(
+    pipeline_name: str,
+    load_info: Any,
+    *,
+    dataset_name: str | None = None,
+    duration_ms: float = 0.0,
+    source_path: str | None = None,
+) -> dict[str, Any]:
+    """Emit correlated Logfire, Dozzle structlog JSON, and optional MLflow telemetry for a DLT load."""
+    load_ids = list(getattr(load_info, "loads_ids", []) or [])
+    dest_name = str(getattr(load_info, "destination_name", "duckdb"))
+    has_failed = bool(getattr(load_info, "has_failed_jobs", False))
+    summary = {
+        "pipeline_name": pipeline_name,
+        "dataset_name": dataset_name or "",
+        "destination": dest_name,
+        "load_packages": len(load_ids),
+        "has_failed_jobs": has_failed,
+        "duration_ms": round(duration_ms, 2),
+    }
+    try:
+        from cianfhoghlaim.observability.logging import get_logger
+
+        get_logger("dlt_common").info("dlt.pipeline.loaded", **summary)
+    except Exception:
+        pass
+    try:
+        from cianfhoghlaim.observability.logfire_config import logfire_span
+
+        with logfire_span(
+            "dlt.load {pipeline_name}",
+            source_path=source_path,
+            **summary,
+        ):
+            pass
+    except Exception:
+        pass
+    return summary
+
+
 __all__ = [
     "FilesystemBackend",
     "get_duckdb_destination",
     "get_filesystem_destination",
     "get_iceberg_destination",
     "get_motherduck_destination",
+    "trace_dlt_load",
 ]

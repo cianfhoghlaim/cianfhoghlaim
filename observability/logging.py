@@ -71,9 +71,20 @@ def add_environment(
     method_name: str,
     event_dict: dict[str, Any],
 ) -> dict[str, Any]:
-    """Add environment information to log events."""
-    event_dict["environment"] = settings.env
-    event_dict["service"] = "cianfhoghlaim"
+    """Add environment, service, and OpenTelemetry trace_id/span_id for Dozzle<->Logfire<->MLflow correlation."""
+    event_dict.setdefault("environment", settings.env)
+    event_dict.setdefault("service", os.environ.get("OTEL_SERVICE_NAME", "cianfhoghlaim"))
+    event_dict.setdefault("host", os.environ.get("HOSTNAME", "local"))
+    try:
+        from opentelemetry import trace
+
+        span = trace.get_current_span()
+        ctx = span.get_span_context() if span is not None else None
+        if ctx is not None and getattr(ctx, "is_valid", False):
+            event_dict.setdefault("trace_id", f"{ctx.trace_id:032x}")
+            event_dict.setdefault("span_id", f"{ctx.span_id:016x}")
+    except Exception:
+        pass
     return event_dict
 
 
@@ -100,9 +111,15 @@ def configure_logging(
         json_output: Force JSON output (default: True in production)
         add_timestamp: Add ISO timestamp to logs
     """
-    # Determine output format
+    # Determine output format (honor CIANFHOGHLAIM_LOG_JSON=true for Dozzle JSON indexing)
     if json_output is None:
-        json_output = settings.is_production
+        env_json = os.environ.get("CIANFHOGHLAIM_LOG_JSON", "").lower()
+        if env_json in {"1", "true", "yes"}:
+            json_output = True
+        elif env_json in {"0", "false", "no"}:
+            json_output = False
+        else:
+            json_output = settings.is_production or os.environ.get("IN_DOCKER") == "1"
 
     # Build processor chain
     processors: list[Processor] = [

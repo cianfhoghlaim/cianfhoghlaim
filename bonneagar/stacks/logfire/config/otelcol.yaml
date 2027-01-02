@@ -1,29 +1,13 @@
-# OpenTelemetry Collector configuration for the Logfire stack.
-# ----------------------------------------------------------------------------
-# Receives OTLP traces from any Cianfhoghlaim service on :4317 (gRPC) / :4318 (HTTP),
-# batches them, and forwards to BOTH backends via a fan-out exporter:
-#
-#   1. Logfire cloud   (SaaS — https://logfire.pydantic.dev)  via logfire exporter + LOGFIRE_TOKEN
-#   2. Langfuse         (self-hosted — langfuse-web:3000)      via otlphttp exporter + LANGFUSE_PUBLIC_KEY/SECRET_KEY
-#
-# Per spec delta openspec/changes/2026-07-30-env-contract-and-observability-fanout-v1/
-# specs/agent-observability/spec.md Requirement "Logfire collector fan-out to
-# Langfuse + Logfire": every trace MUST reach both backends so the agent
-# fleet and the data-plane fleet share a single observability surface.
-#
-# The langfuse exporter is configured with the HTTP/OTLP endpoint
-# http://langfuse-web:3000/api/public/otel (the langfuse v3 OTel/HTTP
-# ingestion endpoint). Headers carry basic auth
-# (base64-encoded LANGFUSE_PUBLIC_KEY:LANGFUSE_SECRET_KEY).
-#
-# Note: when LOGFIRE_TOKEN is empty, the logfire exporter fails per OTEL
-# convention (no silent data loss). When LANGFUSE_PUBLIC_KEY / SECRET_KEY
-# are empty, the langfuse exporter logs a warning and drops traces (the
-# collector still forwards to logfire).
-#
-# Updated 2026-07-30:
-#   - Added `langfuse` exporter (otlphttp → langfuse-web:3000/api/public/otel)
-#   - Added to the `traces` pipeline as a fan-out (exporters list = [logfire, langfuse, debug])
+# =============================================================================
+# OpenTelemetry Collector Configuration — Cianfhoghlaim Observability Hub
+# =============================================================================
+# Pipelines:
+#   1. `traces/mlflow_selfhosted`: Always active -> MLflow 3.18 `/v1/traces`
+#   2. `traces/logfire_cloud`:     Zone-A only (`filter/drop_private_vault`
+#                                  drops all Zone-B `stedding/` spans and gates
+#                                  cloud export on `LOGFIRE_CLOUD_ENABLED=true`)
+#   3. `traces/langfuse`:          Gated on `LANGFUSE_OTLP_ENABLED=true`
+# =============================================================================
 
 receivers:
   otlp:
@@ -34,24 +18,15 @@ receivers:
         endpoint: 0.0.0.0:4318
 
 processors:
-  batch:
-    timeout: 5s
-    send_batch_size: 1024
   memory_limiter:
     check_interval: 1s
     limit_percentage: 80
     spike_limit_percentage: 20
-  # Drop private/vault (stedding/) spans before any SaaS Logfire cloud egress.
-  filter/drop_private_vault:
-    error_mode: ignore
-    traces:
-      span:
-        - 'attributes["sensitivity.tier"] == "private"'
-        - 'attributes["sensitivity.tier"] == "vault"'
-        - 'resource.attributes["sensitivity.tier"] == "private"'
-        - 'resource.attributes["sensitivity.tier"] == "vault"'
-        - 'resource.attributes["deployment.zone"] == "stedding"'
-  # Resource attributes that let Logfire group traces by service.
+
+  batch:
+    timeout: 3s
+    send_batch_size: 512
+
   resource/logfire_metadata:
     attributes:
       - key: deployment.environment
@@ -61,23 +36,52 @@ processors:
         value: ${env:LOGFIRE_PROJECT_NAME}
         action: upsert
 
+  # Hard air-gap firewall: drops Zone-B (`stedding/`, `dlithe_vault`, `chosaint_vault`)
+  # spans AND drops cloud egress whenever `LOGFIRE_CLOUD_ENABLED` != "true".
+  filter/drop_private_vault:
+    error_mode: ignore
+    traces:
+      span:
+        - '"${env:LOGFIRE_CLOUD_ENABLED}" != "true"'
+        - 'attributes["sensitivity.tier"] == "private"'
+        - 'attributes["sensitivity.tier"] == "vault"'
+        - 'attributes["airgapped"] == true'
+        - 'resource.attributes["sensitivity.tier"] == "private"'
+        - 'resource.attributes["sensitivity.tier"] == "vault"'
+        - 'resource.attributes["deployment.zone"] == "stedding"'
+
+  filter/require_langfuse_enabled:
+    error_mode: ignore
+    traces:
+      span:
+        - '"${env:LANGFUSE_OTLP_ENABLED}" != "true"'
+
 exporters:
-  # Logfire cloud (SaaS) — requires LOGFIRE_TOKEN env var.
-  logfire:
-    timeout: 30s
-  # Langfuse self-hosted — forwards via OTLP/HTTP to langfuse-web:3000/api/public/otel.
-  # Requires LANGFUSE_PUBLIC_KEY + LANGFUSE_SECRET_KEY env vars; if empty,
-  # the exporter logs a warning and drops traces (collector still forwards to logfire).
+  # 1. Self-hosted MLflow 3.18 native OTLP trace store
+  otlphttp/mlflow:
+    traces_endpoint: ${env:MLFLOW_OTLP_TRACES_ENDPOINT}
+    timeout: 15s
+    headers:
+      x-mlflow-experiment-id: "${env:MLFLOW_DEFAULT_EXPERIMENT_ID}"
+    retry_on_failure:
+      enabled: true
+      initial_interval: 2s
+      max_interval: 15s
+
+  # 2. Pydantic Logfire Cloud OTLP/HTTP (only receives Zone-A spans when enabled)
+  otlphttp/logfire:
+    traces_endpoint: https://logfire-api.pydantic.dev/v1/traces
+    timeout: 20s
+    headers:
+      Authorization: "${env:LOGFIRE_TOKEN}"
+
+  # 3. Self-hosted Langfuse OTLP/HTTP
   otlphttp/langfuse:
-    endpoint: http://langfuse-web:3000/api/public/otel
-    timeout: 30s
+    traces_endpoint: http://langfuse-web:3000/api/public/otel/v1/traces
+    timeout: 15s
     headers:
       Authorization: "Basic ${env:LANGFUSE_AUTH_HEADER}"
-  # MLflow tracking — forwards via OTLP/HTTP to mlflow:5000/api/2.0/mlflow/traces
-  otlphttp/mlflow:
-    endpoint: http://mlflow:5000/api/2.0/mlflow/traces
-    timeout: 30s
-  # Local debug logging so we can see OTEL pipeline activity.
+
   debug:
     verbosity: basic
     sampling_initial: 5
@@ -86,22 +90,27 @@ exporters:
 extensions:
   health_check:
     endpoint: 0.0.0.0:13133
-  pprof:
-    endpoint: 0.0.0.0:1777
-  zpages:
-    endpoint: 0.0.0.0:55679
 
 service:
-  extensions: [health_check, pprof, zpages]
+  extensions: [health_check]
   pipelines:
-    traces/selfhosted:
+    traces/mlflow_selfhosted:
       receivers: [otlp]
       processors: [memory_limiter, resource/logfire_metadata, batch]
-      exporters: [otlphttp/langfuse, otlphttp/mlflow, debug]
+      exporters: [otlphttp/mlflow, debug]
     traces/logfire_cloud:
       receivers: [otlp]
       processors: [memory_limiter, resource/logfire_metadata, filter/drop_private_vault, batch]
-      exporters: [logfire]
+      exporters: [otlphttp/logfire]
+    traces/langfuse:
+      receivers: [otlp]
+      processors: [memory_limiter, resource/logfire_metadata, filter/require_langfuse_enabled, batch]
+      exporters: [otlphttp/langfuse]
   telemetry:
     metrics:
-      address: 0.0.0.0:8889
+      readers:
+        - pull:
+            exporter:
+              prometheus:
+                host: 0.0.0.0
+                port: 8889

@@ -985,12 +985,44 @@ private-resources:
     ssl: true
     sites:
       - ${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}
-    destination: host.docker.internal
+    destination: anubis
     destination-port: 8923
     full-domain: anubis.cianfhoghlaim.ie
     enabled: true
     users:
-      - ${ADMIN_EMAIL:-admin@example.com}
+      - ${ADMIN_EMAIL:-eolas@cianfhoghlaim.ie}
+    roles: []
+    machines: []
+
+  dozzle:
+    name: Dozzle Multi-Host Structured JSON Log Hub (arm1-oci + bunchloch)
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}
+    destination: dozzle
+    destination-port: 7070
+    full-domain: dozzle.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-eolas@cianfhoghlaim.ie}
+    roles: []
+    machines: []
+
+  beszel:
+    name: Beszel Dual-Host Server, Disk & Container Telemetry Hub
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}
+    destination: beszel-hub
+    destination-port: 8090
+    full-domain: beszel.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-eolas@cianfhoghlaim.ie}
     roles: []
     machines: []
 

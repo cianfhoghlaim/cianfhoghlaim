@@ -1,29 +1,59 @@
 # =============================================================================
-# BESZEL - Lightweight Server Monitoring
+# BESZEL — Dual-Host System, Disk & Container Telemetry Hub + Agent (v0.21.1)
 # =============================================================================
-# Server monitoring dashboard with lightweight agents.
-#
-# USAGE:
-#   Development:  docker compose --env-file ../../.env.local up -d
-#   Production:   locket exec --env-file secrets.env -- docker compose up -d
-#   Standalone:   docker compose up -d  (uses defaults)
-#
-# NOTE: Deploy beszel-agent on each host to monitor. Generate SSH keys via
-#       the Beszel Hub UI and configure BESZEL_SSH_KEY per agent.
+# Monitors 24/7 `arm1-oci` (48+ containers, CPU/RAM/Swap, 94% `/` root disk
+# threshold) and `bunchloch` (M4 Max) via read-only `socket-proxy`
+# (`tcp://socket-proxy:2375`) and Locket v0.4.0 Ed25519 key hydration.
 # =============================================================================
 
 name: beszel
 
+x-bonneagar:
+  display_name: "Beszel Metrics Hub"
+  description: "Dual-host server, disk, and container metrics hub & agent via read-only socket-proxy"
+  primary_service: beszel-hub
+  network: cianfhoghlaim
+  tier: core
+  hosts:
+    - arm1-oci
+    - bunchloch
+  exposure: private-pangolin
+  subdomain: beszel
+  port: 8090
+  scheme: http
+  auth: pocketid-oidc
+  oidc:
+    pkce: S256
+    callback_paths:
+      - /api/oauth2-redirect
+    allowed_groups:
+      - admin
+  identity_scope: tier-core
+  security_profile:
+    bot_shield: none
+    sandbox_runtime: runc
+    egress: direct
+    docker_api: socket-proxy-readonly
+    mtls: none
+  secrets:
+    - env: BESZEL_SSH_KEY
+      key: ssh_public_key
+      folder: /beszel
+
 services:
-  # ---------------------------------------------------------------------------
-  # BESZEL HUB - Monitoring Dashboard
-  # ---------------------------------------------------------------------------
   beszel-hub:
     image: henrygd/beszel:0.21.1
     container_name: beszel-hub
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     ports:
       - "127.0.0.1:${BESZEL_PORT:-8090}:8090"
+    environment:
+      APP_URL: ${BESZEL_APP_URL:-https://beszel.cianfhoghlaim.ie}
+      USER_CREATION: "false"
     volumes:
       - beszel-data:/beszel_data
     healthcheck:
@@ -31,35 +61,56 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 30s
+      start_period: 20s
     deploy:
       resources:
         limits:
           memory: 256M
-          cpus: '1'
+          cpus: "1.0"
     networks:
-      - beszel
+      - cianfhoghlaim
 
-  # ---------------------------------------------------------------------------
-  # BESZEL AGENT - System Metrics Collector (Optional, for local monitoring)
-  # ---------------------------------------------------------------------------
   beszel-agent:
     image: henrygd/beszel-agent:0.21.1
     container_name: beszel-agent
     restart: unless-stopped
-    profiles:
-      - agent
-    network_mode: host
+    user: "65532:65532"
+    read_only: true
     security_opt:
       - no-new-privileges:true
+    cap_drop:
+      - ALL
+    ports:
+      - "127.0.0.1:${BESZEL_AGENT_PORT:-45876}:45876"
     environment:
-      PORT: ${BESZEL_AGENT_PORT:-45876}
-      KEY: ${BESZEL_SSH_KEY:-ssh-ed25519 GENERATE_YOUR_OWN_KEY}
+      PORT: "45876"
+      KEY_FILE: /run/secrets/locket/beszel_ssh_key.env
+      HUB_URL: ${BESZEL_HUB_INTERNAL_URL:-http://beszel-hub:8090}
       DOCKER_HOST: ${DOCKER_SOCKET_PROXY_URL:-tcp://socket-proxy:2375}
+    volumes:
+      - /:/extra-filesystems/host_root:ro
+    healthcheck:
+      test: ["CMD", "/agent", "health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: "0.5"
+    networks:
+      - cianfhoghlaim
+      - socket_proxy_net
 
 volumes:
   beszel-data:
 
 networks:
-  beszel:
-    driver: bridge
+  cianfhoghlaim:
+    external: true
+    name: cianfhoghlaim
+  socket_proxy_net:
+    external: true
+    name: socket_proxy_net

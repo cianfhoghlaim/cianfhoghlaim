@@ -5,6 +5,6 @@ public-resources:
     protocol: "http"
     targets:
       - site: "arm1-oci"
-        hostname: "dozzle-main"
+        hostname: "dozzle"
         method: "http"
         port: 8080

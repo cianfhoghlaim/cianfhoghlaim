@@ -104,10 +104,25 @@ interface ObservabilityResponse {
   external_links: Array<{ name: string; url: string; purpose: string }>;
 }
 
+function makeBrowserTraceparent(): string {
+  const bytes = new Uint8Array(24);
+  if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+    crypto.getRandomValues(bytes);
+  }
+  let hex = "";
+  for (const b of bytes) hex += b.toString(16).padStart(2, "0");
+  return `00-${hex.slice(0, 32)}-${hex.slice(32, 48)}-01`;
+}
+
 async function apiJson<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${getApiBaseUrl()}${path}`, {
     credentials: "include",
-    headers: { Accept: "application/json", "Content-Type": "application/json", ...(init?.headers ?? {}) },
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      traceparent: makeBrowserTraceparent(),
+      ...(init?.headers ?? {}),
+    },
     ...init,
   });
   const ct = res.headers.get("content-type") ?? "";
@@ -1162,7 +1177,7 @@ export function PlatformOpsPage(): React.ReactElement {
       ) : (
         <div className="space-y-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {(obsQ.data?.external_links ?? []).map((link) => (
+            {(Array.isArray(obsQ.data?.external_links) ? obsQ.data.external_links : []).map((link) => (
               <a
                 key={link.url}
                 href={link.url}
