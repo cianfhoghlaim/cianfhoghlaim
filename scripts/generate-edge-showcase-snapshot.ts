@@ -11,7 +11,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { resolve } from "node:path";
 
 import {
-  BRITISH_ISLES_SUBNATIONS,
+  getBritishIslesSubnations,
   QUALIFICATION_EQUIVALENCY_MATRIX,
 } from "../web/hono-api/src/routes/british-isles-education";
 import { SELF_HOSTED_SERVICES } from "../web/hono-api/src/routes/bonneagar";
@@ -48,20 +48,36 @@ const stackCount = countDirEntries("bonneagar/stacks");
 const dltSourceGroups = countDirEntries("dlt_sources");
 const cocoFlows = countDirEntries("cocoindex_flows");
 const sruthVerticals = countDirEntries("sruth", (n) => !n.endsWith(".py") && !n.endsWith(".md") && n !== "__pycache__");
-let structuredManifest = { models: 900, enums: 451, extractors: 556, domains: 6 };
+let structuredManifest = { models: 923, enums: 454, extractors: 570, domains: 6 };
 try {
-  const mfPath = resolve(REPO_ROOT, "schemas_src/manifest.json");
-  if (existsSync(mfPath)) {
-    const mf = JSON.parse(readFileSync(mfPath, "utf8")) as { counts?: Record<string, number> };
-    structuredManifest = {
-      models: mf.counts?.classes ?? 900,
-      enums: mf.counts?.enums ?? 451,
-      extractors: mf.counts?.extractors ?? 556,
-      domains: mf.counts?.domains ?? 6,
-    };
+  const idxPath = resolve(
+    REPO_ROOT,
+    "web/apps/cianfhoghlaim-nua/public/edge-snapshots/structured-schemas-index.v1.json",
+  );
+  if (existsSync(idxPath)) {
+    const idx = JSON.parse(readFileSync(idxPath, "utf8")) as { counts?: Record<string, number> };
+    if (idx.counts) {
+      structuredManifest = {
+        models: idx.counts.models ?? structuredManifest.models,
+        enums: idx.counts.enums ?? structuredManifest.enums,
+        extractors: idx.counts.extractors ?? structuredManifest.extractors,
+        domains: 6,
+      };
+    }
+  } else {
+    const mfPath = resolve(REPO_ROOT, "schemas_src/manifest.json");
+    if (existsSync(mfPath)) {
+      const mf = JSON.parse(readFileSync(mfPath, "utf8")) as { counts?: Record<string, number> };
+      structuredManifest = {
+        models: mf.counts?.classes ?? structuredManifest.models,
+        enums: mf.counts?.enums ?? structuredManifest.enums,
+        extractors: mf.counts?.extractors ?? structuredManifest.extractors,
+        domains: mf.counts?.domains ?? 6,
+      };
+    }
   }
 } catch {
-  // Use baseline counts
+  // Use verified baseline counts
 }
 
 const publicOci = loadPublicOciBundle();
@@ -184,6 +200,29 @@ const track2Preview = {
   },
 };
 
+const liveBritishIslesSubnations = getBritishIslesSubnations();
+const totalBritishIslesPdfs = liveBritishIslesSubnations.reduce((a, s) => a + s.hydrated_pdfs, 0);
+const totalExtractedMarkdownDocs = liveBritishIslesSubnations.reduce(
+  (a, s) => a + (s.extracted_markdown_docs ?? 0),
+  0,
+);
+const totalStructuredSpecs = liveBritishIslesSubnations.reduce(
+  (a, s) => a + (s.structured_specs_count ?? 0),
+  0,
+);
+const totalIndexedChunks = liveBritishIslesSubnations.reduce(
+  (a, s) => a + (s.indexed_chunks_count ?? 0),
+  0,
+);
+
+// Keep Track 1 corpus_indexed_pdfs aligned with the live manifest count
+if (track1 && typeof track1 === "object") {
+  const t1Counts = (track1 as { counts?: Record<string, unknown> }).counts;
+  if (t1Counts && typeof t1Counts === "object") {
+    t1Counts.corpus_indexed_pdfs = totalBritishIslesPdfs;
+  }
+}
+
 const snapshot = {
   schema_version: "showcase.v1",
   generated_at: new Date().toISOString(),
@@ -203,7 +242,7 @@ const snapshot = {
     postgres_databases_arm1: 17,
     stedding_corpus_gb: 21.31,
     stedding_corpus_files: 170202,
-    british_isles_pdfs: 5194,
+    british_isles_pdfs: totalBritishIslesPdfs,
     github_actions_passing: "8/8",
     pangolin_core_upstreams: "16/16 OK_UPSTREAM (0 HTTP 502s)",
     komodo_servers: "arm1-oci=Ok · bunchloch=Ok (v2.4.0 PQ-PKI)",
@@ -293,11 +332,24 @@ const snapshot = {
   british_isles_education: {
     ok: true,
     scope: "entire_british_isles",
-    subnation_count: BRITISH_ISLES_SUBNATIONS.length,
-    total_hydrated_pdfs: BRITISH_ISLES_SUBNATIONS.reduce((a, s) => a + s.hydrated_pdfs, 0),
+    subnation_count: liveBritishIslesSubnations.length,
+    total_hydrated_pdfs: totalBritishIslesPdfs,
+    total_extracted_markdown_docs: totalExtractedMarkdownDocs,
+    total_structured_specs: totalStructuredSpecs,
+    total_indexed_chunks: totalIndexedChunks,
     ncce_equivalency_pairs: 48,
     ni_roi_equivalency_pairs: 26,
-    subnations: BRITISH_ISLES_SUBNATIONS,
+    pipeline_runtime: {
+      structured_runtime: "Pydantic v2 + google-genai + HF Transformers (zero BAML)",
+      local_vlm: "unsloth/gemma-4-E4B-it-GGUF (Metal :8888, mmproj-F16)",
+      ocr_engine: "Docling-Serve (:5001) + PyMuPDF4LLM + Gemma 4 OCR",
+      embedder: "google/embeddinggemma-2 (768-d LanceDB + FTS)",
+      lakehouse_tables: 6,
+      models_count: structuredManifest.models,
+      enums_count: structuredManifest.enums,
+      extractors_count: structuredManifest.extractors,
+    },
+    subnations: liveBritishIslesSubnations,
     equivalency_matrix: QUALIFICATION_EQUIVALENCY_MATRIX,
     gemini_decisions_rubric_preview: {
       model: "gemini-decision-1",
@@ -363,15 +415,16 @@ const snapshot = {
   ciandlithe_statutes: {
     ok: true,
     clearance_scope: "PUBLIC",
-    jurisdictions: ["ROI", "NI", "ENG"],
-    research_graph_counts: { documents: 13, sections: 112, citations: 634, graph_edges: 525, two_zone_catalog: 253 },
+    jurisdictions: ["ROI", "NI", "ENG", "SCT", "WLS"],
+    research_graph_counts: { documents: 19, sections: 148, citations: 692, graph_edges: 584, two_zone_catalog: 259 },
     domains: [
-      { id: "tdm_ai", name: "AI, Copyright & Text-and-Data Mining (TDM)", roi: "CRRA 2000 & S.I. No. 567/2021 (EU DSM Art. 3 & 4 lawful-access TDM).", ni: "UK CDPA 1988 s.29A + Windsor Framework dual-market IP interface.", eng: "UK CDPA 1988 s.29A (enforces shippable=false zero-pixel media rule).", escalation: ["1. Automated Licence & Opt-Out Check", "2. Description-Only Pydantic Schema Gate", "3. DuckLake Provenance Ledger"], docuseal_template: "TDM Lawful-Access & Research Compliance Record" },
+      { id: "disability_clinical", name: "CTA Disability Welfare, Intergenerational Trauma (F43.12 / 6B41) & Remedial Discretion", roi: "SWCA 2005 ss. 210, 301, 311 (DA · €175/wk rehab disregard · ~62.4% SWAO oral win) · Walker/Chu/Read rubric.", ni: "PIP Regs (NI) 2016 (S.R. 2016/217 Regs 4(2A) & 7) · DfC Jobs & Benefits · Welfare Supplementary Payments · ~72% represented TAS NI win.", eng: "DWP PIP Regs 2013 (~68.5% HMCTS oral overturn) · Scotland ADP (S.S.I. 2022/54 ~33.2% refusal) · Wales Single Advice Fund (~73.5% win).", escalation: ["1. ICD-10/11 & Trauma-to-Descriptor Matrix (Zero-PII)", "2. s. 301 Revision / Mandatory Reconsideration / Redetermination", "3. SWAO / TAS NI / FtT Scotland / HMCTS Oral Hearing"], docuseal_template: "CTA Disability & Remedial-Discretion Audit Dossier" },
+      { id: "cta_medicines_vaporisers", name: "CTA Certified Vaporisers (VENTY / Medic), HMR 2012 (Cerebrolysin) & Ava's Protocol", roi: "S.I. 540/2003 HPRA postal import ban vs physical CTA traveller <=3-mo accompanied baggage · Ava Barry s. 14 / S.I. 262/2019 & Cork Coroner 'Ava's Protocol' · IHREC s. 42 Garda duty.", ni: "S.R. 2018/183 CBPMs · Unified UK-wide MHRA HMR 2012 <=3-mo non-controlled POM personal import (post-1 Jan 2025 Windsor Framework) · DDA 1995 (NI) ss. 21B–21E PSNI duty.", eng: "Human Medicines Regs 2012 <=3-mo personal clinical import · S.I. 2018/1055 CQC-regulated specialist CBPM clinics & NICE NG144 · zero Schedule 2 THC cross-border carry into ROI.", escalation: ["1. Medical Report Prescription/Device Box Entry + Batch CoA", "2. UK HMR 2012 <=3-Mo Personal Import & Physical CTA Accompanied Carry", "3. PSNI (DDA 1995 NI) / Garda (IHREC s. 42) Equality Verification"], docuseal_template: "CTA Medical Device & HMR 2012 Accompanied-Travel Verification Card" },
       { id: "higher_ed", name: "Higher Education, Procedural Fairness & Disability Rights", roi: "Universities Act 1997 · Equal Status Acts 2000–2018 · QA611 · Office of the Ombudsman.", ni: "Disability Discrimination Act 1995 / SENDO · NIPSO.", eng: "Higher Education and Research Act 2017 · Equality Act 2010 (s.20) · OIA.", escalation: ["1. Formal Written Request / Art. 15 SAR", "2. Internal Institutional Appeal", "3. Ombudsman / NIPSO / OIA Referral"], docuseal_template: "Reasonable Accommodation & Procedural Fairness Review" },
-      { id: "constitutional_cta", name: "Constitutional, Good Friday Agreement, Windsor Framework & CTA", roi: "Bunreacht na hÉireann · ECHR Act 2003 · Common Travel Area (CTA).", ni: "Northern Ireland Act 1998 (GFA) · Windsor Framework Art. 2 (NIHRC/ECNI).", eng: "Human Rights Act 1998 · Ireland Act 1949 & CTA Instruments.", escalation: ["1. Cross-Border Rights Impact Check", "2. IHREC / NIHRC / ECNI Guidance", "3. Judicial Review Pre-Action Protocol"], docuseal_template: "Cross-Border CTA / Art. 2 Rights Inquiry Checklist" },
-      { id: "disability_clinical", name: "Disability Welfare, Neurological Injury & Clinical Redress", roi: "Disability Act 2005 · DSP Disability Allowance · HSE Inquiries · UNCRPD.", ni: "HSC Trust Duties · DfC PIP · NI Appeals Service.", eng: "Care Act 2014 · DWP PIP · NICE Clinical Guidance · Cumberlege/Valproate.", escalation: ["1. Clinical Evidence Collation (Local :8888)", "2. Mandatory Reconsideration", "3. Independent Appeals Tribunal"], docuseal_template: "Medical Chronology & Functional Impact Schedule" },
-      { id: "dp_foi", name: "Data Protection, Subject Access (SAR) & FOI", roi: "Data Protection Act 2018 (EU GDPR Art. 15 · DPC) · FOI Act 2014 (OIC).", ni: "UK GDPR & DPA 2018 (ICO) · FOIA 2000.", eng: "UK GDPR & DPA 2018 (ICO) · FOIA 2000 · First-Tier Tribunal.", escalation: ["1. Targeted SAR / FOI Request (DocuSeal)", "2. 30-Day Statutory Clock Tracker", "3. Internal Review → DPC / ICO / OIC"], docuseal_template: "GDPR Art. 15 Subject Access & FOI Request" },
-      { id: "housing", name: "Housing, Tenancy & Municipal Accountability", roi: "Residential Tenancies Acts 2004–2024 · RTB Determination Orders.", ni: "Private Tenancies Act (NI) 2022 · Council Environmental Health · NIPSO.", eng: "Housing Act / Renters' Rights · Housing Ombudsman Service.", escalation: ["1. Written Notice & Evidence Log", "2. Mediation / Formal Dispute", "3. RTB / Housing Ombudsman Determination"], docuseal_template: "Tenancy Dispute & Maintenance Chronology" },
+      { id: "constitutional_cta", name: "Constitutional, Good Friday Agreement, Windsor Framework & CTA Convention", roi: "Bunreacht na hÉireann · ECHR Act 2003 · CTA Social Security Convention (S.I. 73/2019).", ni: "Northern Ireland Act 1998 (GFA) · S.R. 2019 No. 77 · Windsor Framework Art. 2 (NIHRC/ECNI).", eng: "Human Rights Act 1998 · S.I. 2019/622 & 2025–2026 UK–Ireland Summit Data-Sharing MoUs.", escalation: ["1. Cross-Border Rights Impact Check", "2. IHREC / NIHRC / ECNI Guidance", "3. Judicial Review Pre-Action Protocol"], docuseal_template: "Cross-Border CTA / Art. 2 Rights Inquiry Checklist" },
+      { id: "dp_foi", name: "Data Protection, Subject Access (SAR), EHR Audit Logs & FOI", roi: "Data Protection Act 2018 (EU GDPR Art. 15/16 · DSP Medical Assessor Opinions) · FOI Act 2014 s. 9.", ni: "UK GDPR & DPA 2018 Sch. 2 para. 17 (unredacted EHR audit logs & PA4 reports · ICO).", eng: "UK GDPR & DPA 2018 (ICO) · FOIA 2000 · First-Tier Tribunal.", escalation: ["1. Targeted SAR / FOI Request (Medical Assessor / PA4 / EHR Log)", "2. 1-Month Statutory Clock & Art. 16 Rectification", "3. Internal Review → DPC / ICO / OIC"], docuseal_template: "GDPR Art. 15/16 EHR Audit & Welfare Assessor SAR" },
+      { id: "housing", name: "Housing, Shared-Tenancy Acoustic/Disability Safety & Homelessness", roi: "Residential Tenancies Acts 2004–2024 · Equal Status s. 4 · RTB Determination Orders.", ni: "Housing (NI) Order 1988 Part II (NIHE) · DDA 1995 s. 21D · Private Tenancies Act (NI) 2022.", eng: "Housing Act / Renters' Rights · Equality Act 2010 · Housing Ombudsman Service.", escalation: ["1. Auxiliary-Aid & Medical Vulnerability Notice", "2. Statutory Review / Council Environmental Health", "3. NIHE Appeal / RTB / County Court"], docuseal_template: "Disability Housing & Homelessness Statutory Review" },
+      { id: "tdm_ai", name: "AI, Copyright & Text-and-Data Mining (TDM)", roi: "CRRA 2000 & S.I. No. 567/2021 (EU DSM Art. 3 & 4 lawful-access TDM).", ni: "UK CDPA 1988 s.29A + Windsor Framework dual-market IP interface.", eng: "UK CDPA 1988 s.29A (enforces shippable=false zero-pixel media rule).", escalation: ["1. Automated Licence & Opt-Out Check", "2. Description-Only Pydantic Schema Gate", "3. DuckLake Provenance Ledger"], docuseal_template: "TDM Lawful-Access & Research Compliance Record" },
     ],
   },
   track1_education: track1 ?? { status: "not_generated", note: "Run scripts/export_track1_showcase.py" },

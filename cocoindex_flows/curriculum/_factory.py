@@ -141,12 +141,16 @@ def build_bi_education_app(spec: BIEducationFlowSpec) -> coco.App:
         target_table.declare_fts_index(column="text")
 
         ducklake_candidates = (
+            "cianfhoghlaim.extracted_documents",
             f"cianfhoghlaim.{spec.subnation_slug}_documents",
             f"cianfhoghlaim.{spec.subnation_slug}_curriculum_cohorts",
             f"{spec.subnation_slug}_education.{spec.subnation_slug}_curriculum_subjects",
             f"cianfhoghlaim.{spec.subnation_slug}_curriculum_subjects",
         )
         for row in read_ducklake_rows(ducklake_candidates):
+            row_sub = str(row.get("subnation_slug") or row.get("subnation") or "").lower()
+            if row_sub and row_sub not in {spec.subnation_slug.lower(), spec.subnation_dir.lower()}:
+                continue
             body = str(
                 row.get("markdown_text")
                 or row.get("content_text")
@@ -155,7 +159,7 @@ def build_bi_education_app(spec: BIEducationFlowSpec) -> coco.App:
                 or ""
             )
             src = str(
-                row.get("source_url") or row.get("s3_uri") or row.get("filename") or "ducklake"
+                row.get("source_url") or row.get("local_path") or row.get("s3_uri") or row.get("filename") or "ducklake"
             )
             if body.strip():
                 await _process_text(src, body, target_table)

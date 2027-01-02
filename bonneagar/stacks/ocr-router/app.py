@@ -5,7 +5,7 @@ Dispatches incoming PDFs/DOCX/images by requested capability (`forms`, `layout`,
 across the local `bunchloch` multi-stack extraction fleet:
   - docling-serve (:5001)     — IBM Docling 258M DocTags layout
   - stirling-pdf  (:8085)     — PDF AcroForm / page repair & OCR helper
-  - paddleocr     (:8000)     — Forms, exam boxes, vehicle plates
+  - paddleocr     (:8891)     — Forms, exam boxes, vehicle plates
   - dots-ocr      (:8001)     — Classical OCR specialist
   - olmocr        (:8003)     — Tables + LaTeX mathematical markup
   - mlx-omni      (:10240)    — Apple Silicon MLX Granite-Docling / layout
@@ -51,7 +51,7 @@ BACKENDS: dict[str, dict[str, str]] = {
         "model": "stirling-pdf-acroform",
     },
     "paddleocr": {
-        "base": os.getenv("OCR_PADDLEOCR_URL", "http://host.docker.internal:8000"),
+        "base": os.getenv("OCR_PADDLEOCR_URL", "http://host.docker.internal:8891"),
         "health": "/health",
         "model": "paddleocr-2.6",
     },
@@ -122,11 +122,19 @@ async def _probe_backend(client: httpx.AsyncClient, key: str) -> bool:
     base = spec["base"].rstrip("/")
     if base.endswith("/v1"):
         base = base[:-3]
-    try:
-        r = await client.get(f"{base}{spec['health']}", timeout=1.5)
-        return r.status_code < 500
-    except Exception:
-        return False
+    probe_paths = (
+        (spec["health"], "/v1/models", "/api/auth/status")
+        if key == "unsloth-metal"
+        else (spec["health"],)
+    )
+    for path in probe_paths:
+        try:
+            r = await client.get(f"{base}{path}", timeout=1.5)
+            if r.status_code < 500:
+                return True
+        except Exception:
+            continue
+    return False
 
 
 def _extract_docx(raw: bytes) -> str:
@@ -194,49 +202,65 @@ async def _call_docling(client: httpx.AsyncClient, raw: bytes, filename: str, ma
     return None
 
 
-async def _call_vlm_page(client: httpx.AsyncClient, backend_key: str, raw: bytes, ext: str, capability: str) -> str | None:
+async def _call_vlm_page(
+    client: httpx.AsyncClient,
+    backend_key: str,
+    raw: bytes,
+    ext: str,
+    capability: str,
+    max_pages: int = 6,
+) -> str | None:
     base = BACKENDS[backend_key]["base"].rstrip("/")
     if not base.endswith("/v1"):
         base = f"{base}/v1"
-    img_bytes = raw
+    page_images: list[bytes] = []
     if ext == ".pdf":
         doc = fitz.open(stream=raw, filetype="pdf")
         if len(doc) == 0:
+            doc.close()
             return None
-        pix = doc[0].get_pixmap(dpi=150)
-        img_bytes = pix.tobytes("png")
+        for page_idx in range(min(len(doc), max(1, max_pages))):
+            pix = doc[page_idx].get_pixmap(dpi=150)
+            page_images.append(pix.tobytes("png"))
         doc.close()
-    b64 = base64.b64encode(img_bytes).decode("ascii")
+    else:
+        page_images.append(raw)
+
     prompt = (
         "Transcribe this educational/historical page accurately into clean Markdown, preserving Irish/Celtic fadas (á,é,í,ó,ú), headings, and math formulas."
         if capability == "gaelic"
         else "Extract all text, tables, and LaTeX equations from this page into clean Markdown."
     )
-    try:
-        resp = await client.post(
-            f"{base}/chat/completions",
-            json={
-                "model": BACKENDS[backend_key]["model"],
-                "messages": [
-                    {
-                        "role": "user",
-                        "content": [
-                            {"type": "text", "text": prompt},
-                            {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{b64}"}},
-                        ],
-                    }
-                ],
-                "temperature": 0.1,
-                "max_tokens": 2048,
-            },
-            timeout=TIMEOUT_S,
-        )
-        if resp.status_code == 200:
-            txt = resp.json()["choices"][0]["message"]["content"]
-            if txt and len(txt.strip()) > 20:
-                return txt
-    except Exception:
-        return None
+    rendered_pages: list[str] = []
+    for idx, img_bytes in enumerate(page_images, 1):
+        b64 = base64.b64encode(img_bytes).decode("ascii")
+        try:
+            resp = await client.post(
+                f"{base}/chat/completions",
+                json={
+                    "model": BACKENDS[backend_key]["model"],
+                    "messages": [
+                        {
+                            "role": "user",
+                            "content": [
+                                {"type": "text", "text": prompt},
+                                {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{b64}"}},
+                            ],
+                        }
+                    ],
+                    "temperature": 0.1,
+                    "max_tokens": 2048,
+                },
+                timeout=TIMEOUT_S,
+            )
+            if resp.status_code == 200:
+                txt = resp.json()["choices"][0]["message"]["content"]
+                if txt and len(txt.strip()) > 20:
+                    rendered_pages.append(f"<!-- Page {idx} -->\n{txt.strip()}")
+        except Exception:
+            continue
+    if rendered_pages:
+        return "\n\n---\n\n".join(rendered_pages)
     return None
 
 

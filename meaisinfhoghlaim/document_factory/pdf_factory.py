@@ -91,10 +91,6 @@ CONVERTER_REGISTRY: dict[str, tuple[str, str]] = {
         "meaisinfhoghlaim.document_factory.converters.deepseekocr_converter",
         "Gemma4OCRConverter",
     ),
-    "deepseekocr": (
-        "meaisinfhoghlaim.document_factory.converters.deepseekocr_converter",
-        "DeepSeekOCRConverter",
-    ),
     "unstructured": (
         "meaisinfhoghlaim.document_factory.converters.unstructured_converter",
         "UnstructuredConverter",
@@ -107,12 +103,12 @@ CONVERTER_REGISTRY: dict[str, tuple[str, str]] = {
 
 # Recommended converters by document source
 RECOMMENDED_CONVERTERS: dict[DocumentSource, list[str]] = {
-    DocumentSource.NCCA: ["docling", "marker", "pymupdf4llm"],
-    DocumentSource.SEC: ["marker", "docling", "pymupdf4llm"],  # Exam papers need good layout
-    DocumentSource.CCEA: ["docling", "pymupdf4llm", "marker"],  # CCEA KS3/GCSE/GCE specs & papers
-    DocumentSource.DENI: ["pymupdf4llm", "docling"],  # DE NI circulars & policy reports
+    DocumentSource.NCCA: ["docling", "pymupdf4llm", "gemma4ocr", "marker"],
+    DocumentSource.SEC: ["docling", "gemma4ocr", "marker", "pymupdf4llm"],  # Exam papers need layout + math
+    DocumentSource.CCEA: ["docling", "pymupdf4llm", "gemma4ocr", "marker"],  # CCEA KS3/GCSE/GCE specs & papers
+    DocumentSource.DENI: ["pymupdf4llm", "docling", "gemma4ocr"],  # DE NI circulars & policy reports
     DocumentSource.CIRCULAR: ["pymupdf4llm", "docling"],  # Simple text docs
-    DocumentSource.TEXTBOOK: ["docling", "marker", "pymupdf4llm"],  # Complex layouts
+    DocumentSource.TEXTBOOK: ["docling", "gemma4ocr", "marker", "pymupdf4llm"],  # Complex layouts
     DocumentSource.RESOURCE: ["pymupdf4llm", "docling"],
     # Domain-agnostic & sruth/* verticals (ciandlithe, cianchosaint, archives, media)
     DocumentSource.GENERIC: ["docling", "pymupdf4llm", "marker"],

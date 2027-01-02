@@ -52,6 +52,8 @@ def candidate_duckdb_paths(explicit_db_path: str | Path | None = None) -> list[P
 
     stedding_lh = resolve_stedding_dir() / "lakehouse"
     for name in (
+        "education_curricula_public.duckdb",
+        "cianfhoghlaim_central_public.duckdb",
         "local_lake.duckdb",
         "cianfhoghlaim.duckdb",
         "tuatha_workbench.duckdb",
@@ -59,6 +61,7 @@ def candidate_duckdb_paths(explicit_db_path: str | Path | None = None) -> list[P
         "ducklake.duckdb",
     ):
         candidates.append(stedding_lh / name)
+    candidates.append(_REPO_ROOT / "data" / "ni_roi_secondary_lakehouse.duckdb")
     candidates.append(Path("/tmp/cianfhoghlaim.duckdb"))
 
     seen: set[Path] = set()

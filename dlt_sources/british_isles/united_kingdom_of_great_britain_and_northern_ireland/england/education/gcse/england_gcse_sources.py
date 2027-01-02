@@ -18,6 +18,8 @@ from typing import Any
 
 import dlt
 
+from dlt_sources.british_isles._cross.jurisdiction_pipeline_base import DOWNLOADS_BI_ROOT
+
 # The 3 England GCSE boards (per BIEP v3 spec)
 ENGLAND_GCSE_BOARDS: tuple[str, ...] = ("aqa", "ocr", "edexcel")
 
@@ -69,24 +71,52 @@ ENGLAND_GCSE_SUBJECTS: tuple[str, ...] = (
 )
 
 
+def _infer_board_from_pdf(pdf: Path) -> str:
+    low = f"{pdf.parent.name}_{pdf.name}".lower()
+    if "ocr" in low:
+        return "ocr"
+    if "edexcel" in low or "pearson" in low or "1ma1" in low or "1ch0" in low:
+        return "edexcel"
+    return "aqa"
+
+
 def _scan_gcse_board(board: str, root: Path) -> Iterator[dict[str, Any]]:
-    """Yield (file_path, subject) tuples for one GCSE board."""
+    """Yield `(file_path, subject)` records for one GCSE board across canonical & legacy layouts."""
+    seen: set[Path] = set()
     board_dir = root / board
-    if not board_dir.exists():
-        return
-    for pdf in sorted(board_dir.glob("**/*.pdf")):
-        # Try to infer subject from the path: gcse/<board>/<subject>/<file>.pdf
-        # or gcse/<board>/<file>.pdf (subject in filename)
-        parts = pdf.relative_to(board_dir).parts
-        subject = parts[0] if len(parts) > 1 else pdf.stem.split("_")[0]
-        yield {
-            "file_path": pdf,
-            "subject": subject,
-            "board": board,
-            "qualification": "gcse",
-            "level": "gcse",
-            "language": "en",
-        }
+    if board_dir.exists():
+        for pdf in sorted(board_dir.glob("**/*.pdf")):
+            resolved = pdf.resolve()
+            if resolved in seen:
+                continue
+            seen.add(resolved)
+            parts = pdf.relative_to(board_dir).parts
+            subject = parts[0] if len(parts) > 1 else pdf.stem.split("_")[0]
+            yield {
+                "file_path": pdf,
+                "subject": subject,
+                "board": board,
+                "qualification": "gcse",
+                "level": "gcse",
+                "language": "en",
+            }
+    if root.exists():
+        for child in sorted(root.iterdir()):
+            if not child.is_dir() or child.name in ENGLAND_GCSE_BOARDS:
+                continue
+            for pdf in sorted(child.glob("**/*.pdf")):
+                resolved = pdf.resolve()
+                if resolved in seen or _infer_board_from_pdf(pdf) != board:
+                    continue
+                seen.add(resolved)
+                yield {
+                    "file_path": pdf,
+                    "subject": child.name,
+                    "board": board,
+                    "qualification": "gcse",
+                    "level": "gcse",
+                    "language": "en",
+                }
 
 
 def _row(record: dict[str, Any]) -> dict[str, Any]:
@@ -101,6 +131,7 @@ def _row(record: dict[str, Any]) -> dict[str, Any]:
         "file_hash": file_hash,
         "file_name": file_path.name,
         "file_path": str(file_path),
+        "pdf_path": str(file_path),
         "file_size_bytes": file_path.stat().st_size if file_path.exists() else 0,
         "subject": record["subject"],
         "board": record["board"],
@@ -122,6 +153,7 @@ def make_gcse_resource(board: str):
             "file_hash": {"data_type": "text"},
             "file_name": {"data_type": "text"},
             "file_path": {"data_type": "text"},
+            "pdf_path": {"data_type": "text"},
             "file_size_bytes": {"data_type": "bigint"},
             "subject": {"data_type": "text"},
             "board": {"data_type": "text"},
@@ -131,34 +163,15 @@ def make_gcse_resource(board: str):
         },
     )
     def _gcse_board_subjects(
-        root_path: str = str(
-            Path(
-                os.environ.get(
-                    "STEDDING_INGEST_QUEUE",
-                    os.path.join(os.environ.get("CIANFHOGHLAIM_ROOT", str(Path.cwd())), "stedding/site_scrape_samples"),
-                )
-            )
-            / "england"
-            / "gcse"
-        ),
+        root_path: str = str(DOWNLOADS_BI_ROOT / "england" / "gcse"),
     ) -> Iterator[dict[str, Any]]:
-        root = Path(root_path)
-        n = 0
-        for record in _scan_gcse_board(board, root):
-            yield _row(record)
-            n += 1
-        if n == 0:
-            # Empty partition — still yield one row for materialization
-            yield _row(
-                {
-                    "file_path": Path(f"/dev/null/empty_{board}_gcse.pdf"),
-                    "subject": "empty",
-                    "board": board,
-                    "qualification": "gcse",
-                    "level": "gcse",
-                    "language": "en",
-                }
-            )
+        candidate_roots = [Path(root_path)]
+        legacy = Path(os.environ.get("STEDDING_INGEST_QUEUE", "")) / "england" / "gcse"
+        if os.environ.get("STEDDING_INGEST_QUEUE") and legacy not in candidate_roots:
+            candidate_roots.append(legacy)
+        for root in candidate_roots:
+            for record in _scan_gcse_board(board, root):
+                yield _row(record)
 
     # The `@dlt.resource(name=...)` above already sets the real registered
     # resource name; this just gives the returned callable a matching

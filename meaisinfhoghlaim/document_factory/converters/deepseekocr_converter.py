@@ -51,7 +51,7 @@ class DeepSeekOCRConverter(PDFConverter):
 
     @property
     def name(self) -> str:
-        return "deepseekocr"
+        return "gemma4ocr"
 
     @property
     def available(self) -> bool:
@@ -137,40 +137,40 @@ class DeepSeekOCRConverter(PDFConverter):
         return f"openai/{MODEL_REGISTRY.resolve('text_llm', 'fallback')}"
 
     async def _ocr_page(self, img_b64: str, page_num: int) -> str:
-        """OCR a single page using Gemma 4 Vision via LiteLLM / Unsloth Studio."""
+        """OCR a single page using Gemma 4 Vision via local Metal :8888 or LiteLLM."""
+        import httpx
+
+        base = (self.api_base or "http://127.0.0.1:8888/v1").rstrip("/")
+        if not base.endswith("/v1"):
+            base = f"{base}/v1"
+        prompt = (
+            "Extract all text, tables, and formulas from this document page into clean Markdown. "
+            "Preserve headings, bullet hierarchy, and Irish/Celtic fadas (á, é, í, ó, ú) accurately."
+        )
+        model_id = os.getenv("UNSLOTH_VISION_MODEL", "unsloth/gemma-4-E4B-it-GGUF")
         try:
-            import litellm
-
-            response = await litellm.acompletion(
-                model=self._resolve_litellm_model(),
-                messages=[
-                    {
-                        "role": "user",
-                        "content": [
+            async with httpx.AsyncClient(timeout=60.0) as client:
+                resp = await client.post(
+                    f"{base}/chat/completions",
+                    headers={"Authorization": f"Bearer {self.api_key or 'local-unsloth'}"},
+                    json={
+                        "model": model_id,
+                        "messages": [
                             {
-                                "type": "text",
-                                "text": (
-                                    "Extract all text from this document page. "
-                                    "Preserve the structure and formatting. "
-                                    "This may contain Irish language text - preserve fadas (á, é, í, ó, ú) correctly. "
-                                    "Output the text in Markdown format."
-                                ),
-                            },
-                            {
-                                "type": "image_url",
-                                "image_url": {
-                                    "url": f"data:image/png;base64,{img_b64}",
-                                },
-                            },
+                                "role": "user",
+                                "content": [
+                                    {"type": "text", "text": prompt},
+                                    {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{img_b64}"}},
+                                ],
+                            }
                         ],
-                    }
-                ],
-                api_base=self.api_base,
-                api_key=self.api_key,
-            )
-
-            return response.choices[0].message.content or ""
-
+                        "temperature": 0.1,
+                        "max_tokens": 2048,
+                    },
+                )
+                resp.raise_for_status()
+                data = resp.json()
+                return str(data["choices"][0]["message"].get("content") or "")
         except Exception as e:
             logger.warning(f"VLM OCR failed for page {page_num}: {e}")
             return f"[OCR failed for page {page_num}]"

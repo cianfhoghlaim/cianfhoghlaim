@@ -17,9 +17,12 @@ PID_FILE="/tmp/cianfhoghlaim-local-metal-vlm.pid"
 LOG_FILE="/tmp/cianfhoghlaim-local-metal-vlm.log"
 
 MODEL_DIR="${LOCAL_VLM_DIR:-/Users/cianmacandeisigh/dev/stedding/models/gguf}"
+export HF_HOME="${HF_HOME:-/Users/cianmacandeisigh/dev/stedding/huggingface}"
+export HF_HUB_CACHE="${HF_HUB_CACHE:-${HF_HOME}/hub}"
 HF_REPO_ID="${LOCAL_VLM_HF_REPO_ID:-unsloth/gemma-4-E4B-it-GGUF}"
 GGUF_FILE="${LOCAL_VLM_GGUF_FILE:-gemma-4-E4B-it-UD-Q4_K_XL.gguf}"
 MMPROJ_FILE="${LOCAL_VLM_MMPROJ_FILE:-mmproj-F16.gguf}"
+CTX_SIZE="${LOCAL_VLM_CTX_SIZE:-16384}"
 
 ensure_tools() {
   if ! command -v llama-server >/dev/null 2>&1; then
@@ -33,15 +36,27 @@ ensure_tools() {
 }
 
 ensure_weights() {
-  mkdir -p "$MODEL_DIR"
+  mkdir -p "$MODEL_DIR" "$HF_HUB_CACHE"
+  # Remove stale interrupted blobs from legacy ~/.cache/huggingface if present
+  rm -f "$HOME/.cache/huggingface/hub/models--unsloth--gemma-4-E4B-it-GGUF/blobs/"*.downloadInProgress 2>/dev/null || true
   if [[ ! -s "${MODEL_DIR}/${GGUF_FILE}" || ! -s "${MODEL_DIR}/${MMPROJ_FILE}" ]]; then
     echo "[local-vlm] Fetching ${HF_REPO_ID} (${GGUF_FILE} + ${MMPROJ_FILE}) to ${MODEL_DIR}..."
     (cd "$REPO_ROOT" && uv run python -c "
+import os
 from huggingface_hub import hf_hub_download
+token = os.environ.get('HF_TOKEN') or None
 for fn in ('${GGUF_FILE}', '${MMPROJ_FILE}'):
-    p = hf_hub_download(repo_id='${HF_REPO_ID}', filename=fn, local_dir='${MODEL_DIR}')
+    p = hf_hub_download(
+        repo_id='${HF_REPO_ID}',
+        filename=fn,
+        local_dir='${MODEL_DIR}',
+        cache_dir='${HF_HUB_CACHE}',
+        token=token,
+    )
     print('  ✓ cached:', p)
 ")
+  else
+    echo "✓ Weights already cached in ${MODEL_DIR} (${GGUF_FILE}, ${MMPROJ_FILE})"
   fi
 }
 
@@ -50,6 +65,9 @@ case "$ACTION" in
     ensure_tools
     echo "✓ llama-server: $(command -v llama-server)"
     echo "✓ osxphotos:    $(command -v osxphotos || echo "$HOME/.local/bin/osxphotos")"
+    ;;
+  ensure-weights)
+    ensure_weights
     ;;
   up)
     ensure_tools
@@ -65,11 +83,12 @@ case "$ACTION" in
       --host "$HOST" \
       --port "$PORT" \
       -ngl 99 \
-      -c 8192 \
+      -c "$CTX_SIZE" \
+      --jinja \
       --alias "unsloth/gemma-4-E4B-it-GGUF" \
       >"$LOG_FILE" 2>&1 &
     echo $! > "$PID_FILE"
-    for _ in $(seq 1 30); do
+    for _ in $(seq 1 45); do
       if curl -sf "http://${HOST}:${PORT}/health" >/dev/null 2>&1; then
         echo "✓ Local Metal VLM healthy at http://${HOST}:${PORT}/v1 (pid=$(cat "$PID_FILE"))"
         exit 0
@@ -77,7 +96,43 @@ case "$ACTION" in
       sleep 1
     done
     echo "⚠ Local Metal VLM warming Metal shaders (pid=$(cat "$PID_FILE")); tail $LOG_FILE"
-    tail -n 10 "$LOG_FILE" || true
+    tail -n 15 "$LOG_FILE" || true
+    ;;
+  verify)
+    echo "[local-vlm] Verifying Gemma 4 Metal endpoint on http://${HOST}:${PORT}/v1..."
+    curl -sf "http://${HOST}:${PORT}/health" || curl -sf "http://${HOST}:${PORT}/api/auth/status"
+    echo ""
+    curl -sf "http://${HOST}:${PORT}/v1/models" | head -c 400
+    echo ""
+    RESP="$(curl -sf -X POST "http://${HOST}:${PORT}/v1/chat/completions" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "model": "unsloth/gemma-4-E4B-it-GGUF",
+        "messages": [
+          {"role": "system", "content": "Return valid JSON matching schema."},
+          {"role": "user", "content": "Identify jurisdiction code NIR and awarding body CCEA."}
+        ],
+        "temperature": 0.0,
+        "max_tokens": 128,
+        "chat_template_kwargs": {"enable_thinking": false},
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "VerifyProbe",
+            "strict": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "jurisdiction": {"type": "string"},
+                "board": {"type": "string"}
+              },
+              "required": ["jurisdiction", "board"],
+              "additionalProperties": false
+            }
+          }
+        }
+      }')"
+    echo "✓ Structured JSON completion response: $RESP"
     ;;
   down)
     if [[ -f "$PID_FILE" ]]; then
@@ -98,7 +153,7 @@ case "$ACTION" in
     fi
     ;;
   *)
-    echo "Usage: $0 [up|down|status|ensure-deps]" >&2
+    echo "Usage: $0 [up|down|status|ensure-deps|ensure-weights|verify]" >&2
     exit 2
     ;;
 esac

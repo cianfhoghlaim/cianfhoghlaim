@@ -143,10 +143,27 @@ class EmbeddingGemma2Embedder:
             pass
         return None
 
-    def embed(self, text: str, *, role: EmbedRole = "document") -> list[float]:
-        return self.embed_batch([text], role=role)[0]
+    def embed(
+        self,
+        text: str,
+        *,
+        role: EmbedRole = "document",
+        prompt_name: str | None = None,
+    ) -> list[float]:
+        effective_role: EmbedRole = (
+            "query" if (prompt_name and "query" in prompt_name.lower()) else role
+        )
+        return self.embed_batch([text], role=effective_role)[0]
 
-    def embed_batch(self, texts: list[str], *, role: EmbedRole = "document") -> list[list[float]]:
+    def embed_batch(
+        self,
+        texts: list[str],
+        *,
+        role: EmbedRole = "document",
+        prompt_name: str | None = None,
+    ) -> list[list[float]]:
+        if prompt_name and "query" in prompt_name.lower():
+            role = "query"
         if not texts:
             return []
         target_dims = self.dims

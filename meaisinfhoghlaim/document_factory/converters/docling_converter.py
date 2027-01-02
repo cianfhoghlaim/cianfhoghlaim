@@ -92,21 +92,25 @@ class DoclingConverter(PDFConverter):
             try:
                 import httpx
 
+                pdf_bytes = file_path.read_bytes()
+                resp = None
                 async with httpx.AsyncClient(timeout=120.0) as client:
-                    with open(file_path, "rb") as f:
+                    for endpoint_path in ("/v1alpha/convert/file", "/v1/convert/file"):
                         resp = await client.post(
-                            f"{self._service_base}/v1/convert/file",
-                            files={"files": (file_path.name, f, "application/pdf")},
+                            f"{self._service_base}{endpoint_path}",
+                            files={"files": (file_path.name, pdf_bytes, "application/pdf")},
                             data={"to_formats": "md"},
                         )
                         if resp.status_code == 422:
-                            f.seek(0)
                             resp = await client.post(
-                                f"{self._service_base}/v1/convert/file",
-                                files={"file": (file_path.name, f, "application/pdf")},
+                                f"{self._service_base}{endpoint_path}",
+                                files={"file": (file_path.name, pdf_bytes, "application/pdf")},
                             )
-                        resp.raise_for_status()
-                        payload = resp.json() if resp.headers.get("content-type", "").startswith("application/json") else {"md_content": resp.text}
+                        if resp.status_code != 404:
+                            break
+                    assert resp is not None
+                    resp.raise_for_status()
+                    payload = resp.json() if resp.headers.get("content-type", "").startswith("application/json") else {"md_content": resp.text}
                 doc_obj = payload.get("document", payload) if isinstance(payload, dict) else {}
                 md_text = (
                     doc_obj.get("md_content")

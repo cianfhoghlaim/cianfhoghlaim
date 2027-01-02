@@ -77,6 +77,27 @@ def _cmd_lint() -> int:
             except Exception as exc:
                 violations.append(f"schemas_src/types.py:{name}: model_json_schema() failed: {exc}")
 
+    from pydantic import TypeAdapter
+
+    prompt_checked = 0
+    typed_extractors = 0
+    for ext_name in extractors.EXTRACTORS.list_names():
+        ext = extractors.EXTRACTORS.get(ext_name)
+        if ext is None:
+            continue
+        try:
+            TypeAdapter(ext.output_type).json_schema()
+            if ext.output_type is not dict and not str(ext.output_type).startswith("dict[str, typing.Any]") and not str(ext.output_type).startswith("dict[str, Any]"):
+                typed_extractors += 1
+        except Exception as exc:
+            violations.append(f"schemas_src/extractors:{ext_name}: output_type json_schema() failed: {exc}")
+        try:
+            dummy_kwargs = {k: "sample" for k in ext.__signature__.parameters}
+            ext.render_prompt(**dummy_kwargs)
+            prompt_checked += 1
+        except Exception as exc:
+            violations.append(f"schemas_src/extractors:{ext_name}: render_prompt() failed: {exc}")
+
     if violations:
         print("FAIL: schema lint violations found in schemas_src/:")
         for v in violations:
@@ -84,7 +105,7 @@ def _cmd_lint() -> int:
         return 1
     print(
         f"OK: schemas_src lint passed (0 legacy imports, {schema_checked} Pydantic v2 JSON Schemas valid, "
-        f"{len(extractors.EXTRACTORS)} extractors registered)"
+        f"{typed_extractors}/{len(extractors.EXTRACTORS)} typed extractors, {prompt_checked} prompt templates rendered)"
     )
     return 0
 

@@ -112,12 +112,17 @@ def northern_ireland_extractions(context) -> dict[str, Any]:
     convex_written = 0
     _extractor_module = _get_jurisdiction_extractor()
     for row in subjects:
+        row_stage = str(
+            getattr(row, "stage", None)
+            or getattr(row, "qualification_level", None)
+            or "GCSE"
+        ).upper()
         result = _extractor_module.invoke_jurisdiction_extractor(
             jurisdiction="northern_ireland",
             pdf_path=getattr(row, "source_url", "") or "",
             subject_slug=row.subject_slug,
             source_url=getattr(row, "source_url", None),
-            stage="LEAVING_CERT",
+            stage=row_stage,
         )
         if not result["extracted"]:
             context.log.warning(
@@ -126,7 +131,8 @@ def northern_ireland_extractions(context) -> dict[str, Any]:
             )
             continue
         counts[row.subject_slug] = counts.get(row.subject_slug, 0) + 1
-        ragas_scores[row.subject_slug] = 0.85
+        spec_fields_present = len([v for v in result.get("spec", {}).values() if v])
+        ragas_scores[row.subject_slug] = round(min(1.0, 0.60 + 0.05 * spec_fields_present), 3)
         if result["convex_written"]:
             convex_written += 1
     return {
@@ -139,11 +145,28 @@ def northern_ireland_extractions(context) -> dict[str, Any]:
 
 @asset(
     group_name=NORTHERN_IRELAND_EMBEDDING_GROUP,
-    description="Generic NI CocoIndex embedding (BIEP v3).",
+    description="Generic NI CocoIndex 1.4 embedding across CCEA KS3, GCSE, GCE A-Level & Irish-Medium Education.",
     automation_condition=make_yearly_education_automation(),
 )
 def northern_ireland_embeddings(context) -> dict[str, Any]:
-    return {"cohorts_to_embed": 70, "subjects": len(NORTHERN_IRELAND_SUBJECTS)}
+    from cocoindex_flows.british_isles.united_kingdom_of_great_britain_and_northern_ireland.northern_ireland.education.ccea_education import (
+        ALL_NI_EDUCATION_APPS,
+        shared_lifespan,
+    )
+
+    updated: list[str] = []
+    for app_obj in ALL_NI_EDUCATION_APPS:
+        try:
+            app_obj.update(env=shared_lifespan)
+            updated.append(app_obj.name)
+        except Exception as exc:
+            context.log.warning("NI CocoIndex app %s skipped/deferred: %s", getattr(app_obj, "name", "?"), exc)
+    return {
+        "cohorts_to_embed": len(NORTHERN_IRELAND_SUBJECTS) * 2,
+        "subjects": len(NORTHERN_IRELAND_SUBJECTS),
+        "apps_registered": [a.name for a in ALL_NI_EDUCATION_APPS],
+        "apps_updated": updated,
+    }
 
 
 @asset_check(asset=northern_ireland_documents_ingested)

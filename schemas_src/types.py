@@ -14439,3 +14439,204 @@ PlatformTemporalGraphNode.model_rebuild()
 PlatformTemporalGraphEdge.model_rebuild()
 CaptiveUxVsStockTemporalFinding.model_rebuild()
 GdprPersonalTakeoutDeEntrapmentSummary.model_rebuild()
+
+
+# ---------------------------------------------------------------------------
+# Post-BAML Convergence Schemas (14 previously untyped extractor return models)
+# ---------------------------------------------------------------------------
+
+
+class DatasitePrivacyRiskAssessment(StructuredModel):
+    compliant: bool = True
+    epsilon_budget_used: float = 0.0
+    epsilon_budget_limit: float = 1.0
+    byzantine_aggregation_rule: str = ""
+    blocking_issues: typing.List[str] = Field(default_factory=list)
+    recommendations: typing.List[str] = Field(default_factory=list)
+
+
+class CaseSearchIntelligence(StructuredModel):
+    case_id: str = ""
+    search_queries: typing.List[str] = Field(default_factory=list)
+    reference_ids: typing.List[str] = Field(default_factory=list)
+    addresses_and_postcodes: typing.List[str] = Field(default_factory=list)
+    entities: typing.List[str] = Field(default_factory=list)
+    track_isolation: str = "CIVIL_STANDARD"
+    safety_hold: bool = False
+
+
+class CryptoRegulatoryNotice(StructuredModel):
+    jurisdiction: str = ""
+    regulator: str = ""
+    notice_title: str = ""
+    publication_date: str = ""
+    statutory_basis: typing.List[str] = Field(default_factory=list)
+    risk_warnings: typing.List[str] = Field(default_factory=list)
+    osint_ceiling_enforced: bool = True
+
+
+class CryptoSignalThreatDossier(StructuredModel):
+    jurisdiction: str = ""
+    typology_indicators: typing.List[str] = Field(default_factory=list)
+    defi_fragility_metrics: typing.List[str] = Field(default_factory=list)
+    statutory_gateways: typing.List[str] = Field(default_factory=list)
+    licence_posture: str = "PUBLIC_OSINT_ONLY"
+    osint_ceiling_enforced: bool = True
+
+
+class BritishIslesCyberIncidentLesson(StructuredModel):
+    incident_title: str = ""
+    jurisdictions_affected: typing.List[str] = Field(default_factory=list)
+    root_cause_summary: str = ""
+    preventive_controls: typing.List[str] = Field(default_factory=list)
+    osint_ceiling_enforced: bool = True
+
+
+class FederatedDataSharingProposal(StructuredModel):
+    proposal_title: str = ""
+    participating_jurisdictions: typing.List[str] = Field(default_factory=list)
+    lawful_basis: str = ""
+    min_cohort_size: int = 5
+    privacy_controls: typing.List[str] = Field(default_factory=list)
+    osint_ceiling_enforced: bool = True
+    analyst_review_required: bool = True
+
+
+class FormativeEngineeringEpisode(StructuredModel):
+    conversation_id: str = ""
+    primm_stage: str = "Modify"
+    key_competencies: typing.List[str] = Field(default_factory=list)
+    evidence_ladder_rung: int = 3
+    summary: str = ""
+    touched_directories: typing.List[str] = Field(default_factory=list)
+    lessons_learned: typing.List[str] = Field(default_factory=list)
+
+
+class TransferableLearningOutcome(StructuredModel):
+    directory_scope: str = ""
+    title: str = ""
+    pitfall_summary: str = ""
+    remediation_pattern: str = ""
+    verification_command: str = ""
+
+
+class ExtractedInstitutionalEraRecord(StructuredModel):
+    era_id: str = ""
+    institution: str = ""
+    finding_summary: str = ""
+    verbatim_quote: str = ""
+    page_number: int = 1
+    quantitative_indicators: typing.List[str] = Field(default_factory=list)
+
+
+class ExtractedPolicyCommitment(StructuredModel):
+    party_id: str = ""
+    document_title: str = ""
+    policy_area: str = ""
+    commitment_summary: str = ""
+    verbatim_quote: str = ""
+    page_number: int = 1
+
+
+class NiCriticalIssueDossier(StructuredModel):
+    dossier_slug: str = ""
+    title: str = ""
+    neutral_summary: str = ""
+    perspectives: typing.List[str] = Field(default_factory=list)
+    cited_quotes: typing.List[str] = Field(default_factory=list)
+    page_numbers: typing.List[int] = Field(default_factory=list)
+    region_ids: typing.List[str] = Field(default_factory=list)
+    primary_urls: typing.List[str] = Field(default_factory=list)
+
+
+class NiProminentPersonProfile(StructuredModel):
+    document_id: str = ""
+    full_name: str = ""
+    role_or_office: str = ""
+    party_or_institution: str = ""
+    constitutional_designation: str = ""
+    documented_positions: typing.List[str] = Field(default_factory=list)
+    citation_region_ids: typing.List[str] = Field(default_factory=list)
+
+
+class SmartContractSecurityAudit(StructuredModel):
+    contract_name: str = ""
+    severity_summary: str = ""
+    vulnerability_classes_detected: typing.List[str] = Field(default_factory=list)
+    findings: typing.List[str] = Field(default_factory=list)
+    remediations: typing.List[str] = Field(default_factory=list)
+    osint_only: bool = True
+
+
+class NearbyDeviceCertRFVerdict(StructuredModel):
+    risk_level: str = "LOW"
+    summary: str = ""
+    certificate_anomalies: typing.List[str] = Field(default_factory=list)
+    wifi_evil_twin_indicators: typing.List[str] = Field(default_factory=list)
+    ble_or_mac_spoofing_indicators: typing.List[str] = Field(default_factory=list)
+    analyst_review_required: bool = True
+
+
+class OpenSourceDevendorizationRecord(StructuredModel):
+    upstream_repo: str = "clockworklabs/BitCraftPublic"
+    code_license: str = "Apache-2.0"
+    asset_license: str = "BitCraft Community License 1.0 (non-commercial study only)"
+    excluded_vendor_packages: typing.List[str] = Field(default_factory=list)
+    replacement_mechanisms: typing.List[str] = Field(default_factory=list)
+    tuatha_governance_mapping: str = ""
+    shippable: typing_extensions.Literal[False] = False
+
+
+class TechnicalArtPipelineDescriptor(StructuredModel):
+    work: str = "BitCraft Online"
+    polygon_and_mesh_framing: str = Field(
+        default="",
+        description="Second-degree polygon, silhouette, and UV0 neighbor-bevel mesh strategy (zero item/character copying)",
+    )
+    lighting_and_shadow_model: str = Field(
+        default="",
+        description="Main-light smoothstep cel-ramp, shadow attenuation, Fresnel rim, and interior occlusion passes",
+    )
+    shader_and_biome_palette_strategy: str = Field(
+        default="",
+        description="Biome color blending and stylized material budget",
+    )
+    database_to_graphics_binding: str = Field(
+        default="",
+        description="How SpacetimeDB static *_desc IDs/keys decouple database rows from client AssetManagers",
+    )
+    tuatha_v2_archipelago_adaptation: str = Field(
+        default="",
+        description="Adaptation to the parallel British Isles archipelago (IE Earth brown/orange, EN+WL Brythonic Fire, IM Water, SC Air)",
+    )
+    licence: str = "CRRA-2000-SI-567-2021-TDM-description-only"
+    shippable: typing_extensions.Literal[False] = False
+
+
+class SecondDegreeSpacetimeSystemMapping(StructuredModel):
+    upstream_subsystem: str = ""
+    structural_table_and_reducer_pattern: str = ""
+    economy_or_inventory_invariant: str = ""
+    tuatha_v2_parallel_archipelago_design: str = ""
+    earns_anam_spirit_only: bool = True
+    shippable: typing_extensions.Literal[False] = False
+
+
+class CrossGameGraphicalDecisionMatrix(StructuredModel):
+    comparison_id: str = "tuatha-v2-vs-bitcraft-hades-avatar-sol"
+    bitcraft_online_choice: str = ""
+    hades_isometric_choice: str = ""
+    avatar_and_sol_vfx_choice: str = ""
+    tuatha_v2_british_isles_choice: str = ""
+    pedagogical_and_hardware_rationale: str = ""
+    shippable: typing_extensions.Literal[False] = False
+
+
+# Ensure all forward/recursive StructuredModel subclasses resolve cleanly for TypeAdapter (2 passes for nested chains).
+for _pass in range(2):
+    for _cls_obj in list(globals().values()):
+        if isinstance(_cls_obj, type) and issubclass(_cls_obj, BaseModel) and _cls_obj is not BaseModel:
+            try:
+                _cls_obj.model_rebuild(force=True, _types_namespace=globals())
+            except Exception:
+                pass

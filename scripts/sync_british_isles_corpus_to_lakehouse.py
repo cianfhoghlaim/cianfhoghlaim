@@ -134,7 +134,9 @@ def _classify_pdf(subnation_code: str, rel_parts: tuple[str, ...], filename: str
                 subject = slug
                 break
 
-    if "marking" in lower or "scheme" in lower or re.search(r"(^|[_\-])ms([_\-.]|$)", lower):
+    if qual == "statistics" or "statistics" in rel_parts:
+        doc_kind = "statistics_report"
+    elif "marking" in lower or "scheme" in lower or re.search(r"(^|[_\-])ms([_\-.]|$)", lower):
         doc_kind = "marking_scheme"
     elif "circular" in lower or "policy" in lower or "deni" in qual or "gov.ie" in qual:
         doc_kind = "gov_policy"

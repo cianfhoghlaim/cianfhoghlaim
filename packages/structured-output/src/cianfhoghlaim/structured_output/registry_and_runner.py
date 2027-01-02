@@ -22,6 +22,7 @@ from cianfhoghlaim.model_registry.offline_registry import (
     is_zone_b_private,
 )
 
+from .base import BinaryMediaInput
 from .collector import ExtractionCallRecord, ExtractionCollector, ExtractionUsage
 from .hf_response_parser import (
     HFTransformersStructuredBackend,
@@ -115,12 +116,18 @@ def _resolve_unsloth_base_url() -> str:
 
 def _default_chain_for(client_name: str) -> list[ClientEndpointSpec]:
     lower = client_name.lower()
-    if "offline" in lower or "unsloth" in lower:
+    is_vision = "vision" in lower or "ocr" in lower or "particle" in lower or "scene" in lower
+    if "offline" in lower or "unsloth" in lower or "vault" in lower:
+        local_model = (
+            os.environ.get("UNSLOTH_VISION_MODEL", _DEFAULT_TIER3_LIGHT)
+            if is_vision or "light" in lower or "e4b" in lower
+            else os.environ.get("UNSLOTH_MODEL", _DEFAULT_TIER3_LOCAL)
+        )
         return [
             ClientEndpointSpec(
                 name="UnslothGemma4",
                 backend="openai_compatible",
-                model=os.environ.get("UNSLOTH_MODEL", _DEFAULT_TIER3_LOCAL),
+                model=local_model,
                 base_url=_resolve_unsloth_base_url(),
                 api_key_env="UNSLOTH_API_KEY",
                 temperature=0.1,
@@ -143,6 +150,11 @@ def _default_chain_for(client_name: str) -> list[ClientEndpointSpec]:
         if "fast" in lower or "lite" in lower or "hydrogen" in lower or "haiku" in lower
         else os.environ.get("GEMINI_PRIMARY_MODEL", _DEFAULT_TIER1_MODEL)
     )
+    tier3_local_model = (
+        os.environ.get("UNSLOTH_VISION_MODEL", _DEFAULT_TIER3_LIGHT)
+        if is_vision
+        else os.environ.get("UNSLOTH_MODEL", _DEFAULT_TIER3_LOCAL)
+    )
     return [
         ClientEndpointSpec(
             name=f"GoogleAIUltra:{tier1_model}",
@@ -161,7 +173,7 @@ def _default_chain_for(client_name: str) -> list[ClientEndpointSpec]:
         ClientEndpointSpec(
             name="UnslothGemma4",
             backend="openai_compatible",
-            model=os.environ.get("UNSLOTH_MODEL", _DEFAULT_TIER3_LOCAL),
+            model=tier3_local_model,
             base_url=_resolve_unsloth_base_url(),
             api_key_env="UNSLOTH_API_KEY",
             temperature=0.1,
@@ -202,7 +214,17 @@ EXTRACTORS = _ExtractorRegistry()
 @functools.lru_cache(maxsize=1024)
 def _get_type_adapter(output_type: type[Any]) -> TypeAdapter[Any]:
     """Memoize `TypeAdapter` instances to avoid repeated schema compilation."""
-    return TypeAdapter(output_type)
+    adapter = TypeAdapter(output_type)
+    try:
+        adapter.json_schema()
+    except Exception:
+        try:
+            from schemas_src import types as st
+
+            adapter.rebuild(force=True, _types_namespace=vars(st))
+        except Exception:
+            pass
+    return adapter
 
 
 def stream_partial_json(buffer: str, output_type: type[Any] | None = None) -> Any:
@@ -231,10 +253,11 @@ def _run_google_genai_native_sync(
     output_type: type[T],
     *,
     enable_thinking: bool = False,
+    media_inputs: list[BinaryMediaInput] | None = None,
 ) -> tuple[T, ExtractionCallRecord]:
     """Run Tier 1 (AI Studio) or Tier 2 (Vertex AI) via native `google-genai` SDK.
 
-    Uses `GenerateContentConfig(response_mime_type="application/json", response_schema=...)`
+    Uses `GenerateContentConfig(response_mime_type="application/json", response_json_schema=...)`
     and native `ThinkingConfig(include_thoughts=enable_thinking)`.
     """
     from google import genai  # type: ignore[import-not-found]
@@ -258,9 +281,14 @@ def _run_google_genai_native_sync(
     if enable_thinking and hasattr(types, "ThinkingConfig"):
         config_kwargs["thinking_config"] = types.ThinkingConfig(include_thoughts=True)
 
+    contents: Any = (
+        [prompt_text, *(m.to_genai_part() for m in media_inputs)]
+        if media_inputs
+        else prompt_text
+    )
     response = client.models.generate_content(
         model=spec.model,
-        contents=prompt_text,
+        contents=contents,
         config=types.GenerateContentConfig(**config_kwargs),
     )
 
@@ -306,6 +334,7 @@ def _run_openai_compat_sync(
     output_type: type[T],
     *,
     enable_thinking: bool = False,
+    media_inputs: list[BinaryMediaInput] | None = None,
 ) -> tuple[T, ExtractionCallRecord]:
     import httpx
 
@@ -325,14 +354,25 @@ def _run_openai_compat_sync(
         "Return valid JSON only for the final answer.\n"
         f"{json.dumps(schema, ensure_ascii=False)}"
     )
+    image_parts: list[dict[str, Any]] = []
+    for media in media_inputs or []:
+        image_parts.extend(media.to_openai_content_parts())
+    user_content: Any = (
+        [{"type": "text", "text": prompt_text}, *image_parts]
+        if image_parts
+        else prompt_text
+    )
     payload: dict[str, Any] = {
         "model": spec.model,
         "messages": [
             {"role": "system", "content": sys_msg},
-            {"role": "user", "content": prompt_text},
+            {"role": "user", "content": user_content},
         ],
         "temperature": spec.temperature,
+        "max_tokens": 4096,
     }
+    if spec.backend != "google_ai_ultra":
+        payload["chat_template_kwargs"] = {"enable_thinking": enable_thinking}
     if not enable_thinking:
         payload["response_format"] = {
             "type": "json_schema",
@@ -343,11 +383,13 @@ def _run_openai_compat_sync(
             },
         }
     headers = {"Authorization": f"Bearer {api_key or 'local-unsloth'}"}
-    with httpx.Client(timeout=120.0) as client:
+    with httpx.Client(timeout=180.0) as client:
         resp = client.post(f"{base}/chat/completions", json=payload, headers=headers)
         resp.raise_for_status()
         data = resp.json()
-    raw_content = str(data["choices"][0]["message"].get("content") or "")
+    msg_obj = data["choices"][0]["message"]
+    raw_content = str(msg_obj.get("content") or "")
+    server_reasoning = msg_obj.get("reasoning_content")
     parsed = parse_chat_response(raw_content)
     value = validate_structured_json(parsed.content, output_type)
     usage = data.get("usage") or {}
@@ -362,7 +404,7 @@ def _run_openai_compat_sync(
                 input_tokens=int(usage.get("prompt_tokens") or 0),
                 output_tokens=int(usage.get("completion_tokens") or 0),
             ),
-            reasoning_content=parsed.reasoning_content,
+            reasoning_content=str(server_reasoning) if server_reasoning else parsed.reasoning_content,
             raw_llm_response=raw_content,
             http_response=str(resp.status_code),
             duration_ms=duration_ms,
@@ -444,6 +486,58 @@ def _emit_logfire_call(
             pass
 
 
+class _JinjaRoleShim:
+    """Safe compatibility shim for templates containing legacy `{{ _.role(...) }}`."""
+
+    @staticmethod
+    def role(_name: str = "user") -> str:
+        return ""
+
+
+class _JinjaCtxShim:
+    """Safe compatibility shim for templates containing `{{ ctx.output_format(...) }}`."""
+
+    def __init__(self, output_type: type[Any]) -> None:
+        self._output_type = output_type
+
+    def output_format(self, **_kwargs: Any) -> str:
+        schema = _get_type_adapter(self._output_type).json_schema()
+        return f"Respond with valid JSON matching schema: {json.dumps(schema, ensure_ascii=False)}"
+
+    def __str__(self) -> str:
+        return self.output_format()
+
+
+def _collect_media_inputs(value: Any, out: list[BinaryMediaInput]) -> Any:
+    """Extract `BinaryMediaInput` objects while replacing them with descriptive placeholders for text rendering."""
+    if isinstance(value, BinaryMediaInput):
+        out.append(value)
+        src = value.source_url or f"<{value.__class__.__name__} ({value.media_type})>"
+        return f"[Attached {value.__class__.__name__}: {src}]"
+    if isinstance(value, (list, tuple)):
+        return [_collect_media_inputs(v, out) for v in value]
+    if isinstance(value, dict):
+        return {k: _collect_media_inputs(v, out) for k, v in value.items()}
+    return value
+
+
+@functools.lru_cache(maxsize=1)
+def _get_schema_enum_jinja_context() -> dict[str, str]:
+    """Expose `schemas_src.types` enums as readable value lists for Jinja templates like `{{ GCSESubjectSlug }}`."""
+    ctx: dict[str, str] = {}
+    try:
+        from enum import Enum
+
+        from schemas_src import types as st
+
+        for name, obj in vars(st).items():
+            if isinstance(obj, type) and issubclass(obj, Enum):
+                ctx[name] = ", ".join(str(m.value) for m in obj)
+    except Exception:
+        pass
+    return ctx
+
+
 class ExtractorCallable(Generic[T]):
     """Callable wrapper around a transpiled or authored `@structured_extractor`."""
 
@@ -470,13 +564,29 @@ class ExtractorCallable(Generic[T]):
         self.__signature__ = inspect.signature(func)
         self.__annotations__ = getattr(func, "__annotations__", {})
 
-    def render_prompt(self, *args: Any, **kwargs: Any) -> str:
+    def _bind_and_extract_media(
+        self, *args: Any, **kwargs: Any
+    ) -> tuple[dict[str, Any], list[BinaryMediaInput]]:
         sig = inspect.signature(self._func)
         bound = sig.bind_partial(*args, **kwargs)
         bound.apply_defaults()
+        media_inputs: list[BinaryMediaInput] = []
+        render_args = {
+            k: _collect_media_inputs(v, media_inputs) for k, v in bound.arguments.items()
+        }
+        return render_args, media_inputs
+
+    def render_prompt(self, *args: Any, **kwargs: Any) -> str:
+        render_args, _ = self._bind_and_extract_media(*args, **kwargs)
         if self.prompt_template:
-            return Template(self.prompt_template).render(**bound.arguments)
-        return "\n".join(f"{k}: {v}" for k, v in bound.arguments.items())
+            ctx = {
+                **_get_schema_enum_jinja_context(),
+                "_": _JinjaRoleShim(),
+                "ctx": _JinjaCtxShim(self.output_type),
+                **render_args,
+            }
+            return Template(self.prompt_template).render(**ctx).strip()
+        return "\n".join(f"{k}: {v}" for k, v in render_args.items())
 
     def __call__(
         self,
@@ -491,7 +601,17 @@ class ExtractorCallable(Generic[T]):
             source_path=opts.get("source_path"),
         )
         enable_thinking = bool(opts.get("enable_thinking", self.enable_thinking))
-        prompt_text = self.render_prompt(*args, **kwargs)
+        render_args, media_inputs = self._bind_and_extract_media(*args, **kwargs)
+        if self.prompt_template:
+            prompt_ctx = {
+                **_get_schema_enum_jinja_context(),
+                "_": _JinjaRoleShim(),
+                "ctx": _JinjaCtxShim(self.output_type),
+                **render_args,
+            }
+            prompt_text = Template(self.prompt_template).render(**prompt_ctx).strip()
+        else:
+            prompt_text = "\n".join(f"{k}: {v}" for k, v in render_args.items())
 
         chain = registry.resolve_chain(self.client)
         source_path: str | None = opts.get("source_path")
@@ -510,6 +630,7 @@ class ExtractorCallable(Generic[T]):
                         self.output_type,
                         enable_thinking=enable_thinking,
                         temperature=spec.temperature,
+                        media_inputs=media_inputs or None,
                     )
                     rec = ExtractionCallRecord(
                         extractor_name=self.name,
@@ -539,6 +660,7 @@ class ExtractorCallable(Generic[T]):
                             prompt_text,
                             self.output_type,
                             enable_thinking=enable_thinking,
+                            media_inputs=media_inputs or None,
                         )
                     except ImportError:
                         value, rec = _run_openai_compat_sync(
@@ -546,6 +668,7 @@ class ExtractorCallable(Generic[T]):
                             prompt_text,
                             self.output_type,
                             enable_thinking=enable_thinking,
+                            media_inputs=media_inputs or None,
                         )
                 else:
                     value, rec = _run_openai_compat_sync(
@@ -553,6 +676,7 @@ class ExtractorCallable(Generic[T]):
                         prompt_text,
                         self.output_type,
                         enable_thinking=enable_thinking,
+                        media_inputs=media_inputs or None,
                     )
                 rec.extractor_name = self.name
                 if collector is not None:
@@ -587,6 +711,30 @@ class ExtractorCallable(Generic[T]):
         return self(*args, **kwargs)
 
 
+def _resolve_output_type_hint(func: Callable[..., Any], explicit: Any) -> Any:
+    """Resolve `from __future__ import annotations` string return types to live Python/Pydantic types."""
+    candidate = explicit if explicit is not None else func.__annotations__.get("return", dict[str, Any])
+    if not isinstance(candidate, str):
+        return candidate
+    try:
+        import typing
+
+        hints = typing.get_type_hints(func)
+        if "return" in hints and not isinstance(hints["return"], str):
+            return hints["return"]
+    except Exception:
+        pass
+    try:
+        from schemas_src import types as st
+
+        cleaned = candidate.removeprefix("st.").strip()
+        if hasattr(st, cleaned):
+            return getattr(st, cleaned)
+        return eval(candidate, {"st": st, **vars(st)})  # noqa: S307
+    except Exception:
+        return candidate
+
+
 def structured_extractor(
     *,
     name: str | None = None,
@@ -600,7 +748,7 @@ def structured_extractor(
 
     def decorator(func: Callable[..., Any]) -> ExtractorCallable[Any]:
         ext_name = name or func.__name__
-        resolved_type = output_type or func.__annotations__.get("return", dict[str, Any])
+        resolved_type = _resolve_output_type_hint(func, output_type)
         wrapper = ExtractorCallable(
             func,
             name=ext_name,

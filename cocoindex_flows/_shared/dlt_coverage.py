@@ -89,13 +89,26 @@ DLT_TO_COCOINDEX_COVERAGE: tuple[DltDomainCoverage, ...] = (
         status="covered",
     ),
     DltDomainCoverage(
-        domain="british_isles/united_kingdom/scotland_wales_ni",
+        domain="british_isles/united_kingdom/northern_ireland",
+        dlt_path="dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland/northern_ireland",
+        coco_module="cocoindex_flows.british_isles.united_kingdom_of_great_britain_and_northern_ireland.northern_ireland.education.ccea_education",
+        ducklake_tables=(
+            "cianfhoghlaim.ni.curriculum",
+            "cianfhoghlaim.extracted_documents",
+            "cianfhoghlaim.subject_specs",
+        ),
+        lancedb_table="cianfhoghlaim.ni.education.gcse_en_chunks",
+        sensitivity_tier="public",
+        status="covered",
+        notes="CCEA KS3, GCSE, GCE A-Level, DENI circulars & Irish-Medium Education (IME).",
+    ),
+    DltDomainCoverage(
+        domain="british_isles/united_kingdom/scotland_wales",
         dlt_path="dlt_sources/british_isles/united_kingdom_of_great_britain_and_northern_ireland",
         coco_module="cocoindex_flows.curriculum.scotland",
         ducklake_tables=(
             "cianfhoghlaim.scotland.cfe",
             "cianfhoghlaim.wales.curriculum",
-            "cianfhoghlaim.ni.curriculum",
         ),
         lancedb_table="cianfhoghlaim.sct.education.primary_en_chunks",
         sensitivity_tier="public",

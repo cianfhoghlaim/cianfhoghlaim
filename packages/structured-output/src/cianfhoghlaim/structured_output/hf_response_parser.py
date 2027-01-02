@@ -289,19 +289,42 @@ class HFTransformersStructuredBackend:
         self.local_files_only = local_files_only
         self.device_map = device_map
         self._tokenizer: Any = None
+        self._processor: Any = None
         self._model: Any = None
+        self._is_multimodal: bool = False
 
-    def _ensure_loaded(self) -> None:
-        if self._tokenizer is not None and self._model is not None:
+    def _ensure_loaded(self, *, multimodal: bool = False) -> None:
+        if self._model is not None and (not multimodal or self._is_multimodal):
             return
-        from transformers import AutoModelForCausalLM, AutoTokenizer  # type: ignore[import-not-found]
-
         load_kwargs: dict[str, Any] = {
             "cache_dir": self.cache_dir,
             "local_files_only": self.local_files_only,
         }
         if self.hf_token is not None:
             load_kwargs["token"] = self.hf_token
+
+        if multimodal:
+            try:
+                from transformers import (  # type: ignore[import-not-found]
+                    AutoModelForImageTextToText,
+                    AutoProcessor,
+                )
+
+                self._processor = AutoProcessor.from_pretrained(self.model_id, **load_kwargs)
+                self._tokenizer = getattr(self._processor, "tokenizer", self._processor)
+                self._model = AutoModelForImageTextToText.from_pretrained(
+                    self.model_id,
+                    device_map=self.device_map,
+                    dtype="auto",
+                    **load_kwargs,
+                )
+                self._is_multimodal = True
+                return
+            except Exception:
+                pass
+
+        from transformers import AutoModelForCausalLM, AutoTokenizer  # type: ignore[import-not-found]
+
         self._tokenizer = AutoTokenizer.from_pretrained(self.model_id, **load_kwargs)
         self._model = AutoModelForCausalLM.from_pretrained(
             self.model_id,
@@ -309,6 +332,15 @@ class HFTransformersStructuredBackend:
             dtype="auto",
             **load_kwargs,
         )
+
+    def _build_json_logits_processor(self, schema: dict[str, Any]) -> list[Any] | None:
+        """Attach optional `outlines` / `llguidance` constrained JSON-schema processor if installed."""
+        try:
+            from outlines.processors import JSONLogitsProcessor  # type: ignore[import-not-found]
+
+            return [JSONLogitsProcessor(schema, self._tokenizer)]
+        except Exception:
+            return None
 
     def generate_structured(
         self,
@@ -318,29 +350,60 @@ class HFTransformersStructuredBackend:
         enable_thinking: bool = True,
         max_new_tokens: int = 1024,
         temperature: float = 0.1,
+        media_inputs: list[Any] | None = None,
     ) -> ParsedModelOutput[T]:
-        self._ensure_loaded()
+        pil_images: list[Any] = []
+        for m in media_inputs or []:
+            if hasattr(m, "to_pil_images"):
+                pil_images.extend(m.to_pil_images())
+
+        self._ensure_loaded(multimodal=bool(pil_images))
         schema = TypeAdapter(output_type).json_schema()
         schema_prompt = (
             "Respond strictly with valid JSON matching this JSON Schema:\n"
             f"{json.dumps(schema, ensure_ascii=False)}"
         )
-        full_messages = [{"role": "system", "content": schema_prompt}, *messages]
-        inputs = self._tokenizer.apply_chat_template(
-            full_messages,
-            add_generation_prompt=True,
-            return_tensors="pt",
-            return_dict=True,
-            enable_thinking=enable_thinking,
-        ).to(self._model.device)
+        full_messages: list[dict[str, Any]] = [{"role": "system", "content": schema_prompt}, *messages]
+
+        if pil_images and self._processor is not None:
+            mm_messages = list(full_messages)
+            last_msg = dict(mm_messages[-1])
+            last_msg["content"] = [
+                *([{"type": "image"} for _ in pil_images]),
+                {"type": "text", "text": str(last_msg.get("content", ""))},
+            ]
+            mm_messages[-1] = last_msg
+            prompt_str = self._processor.apply_chat_template(
+                mm_messages,
+                add_generation_prompt=True,
+                tokenize=False,
+            )
+            inputs = self._processor(
+                text=[prompt_str],
+                images=pil_images,
+                return_tensors="pt",
+            ).to(self._model.device)
+        else:
+            inputs = self._tokenizer.apply_chat_template(
+                full_messages,
+                add_generation_prompt=True,
+                return_tensors="pt",
+                return_dict=True,
+                enable_thinking=enable_thinking,
+            ).to(self._model.device)
         input_len = int(inputs["input_ids"].shape[1])
 
-        outputs = self._model.generate(
-            **inputs,
-            max_new_tokens=max_new_tokens,
-            do_sample=temperature > 0.0,
-            temperature=temperature if temperature > 0.0 else None,
-        )
+        gen_kwargs: dict[str, Any] = {
+            "max_new_tokens": max_new_tokens,
+            "do_sample": temperature > 0.0,
+            "temperature": temperature if temperature > 0.0 else None,
+        }
+        if not enable_thinking:
+            lp = self._build_json_logits_processor(schema)
+            if lp:
+                gen_kwargs["logits_processor"] = lp
+
+        outputs = self._model.generate(**inputs, **gen_kwargs)
         generated_ids = outputs[0, input_len:]
         raw_text = self._tokenizer.decode(generated_ids, skip_special_tokens=False)
         parsed = parse_chat_response(

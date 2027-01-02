@@ -43,15 +43,9 @@ PRIORITY_SUBJECTS: tuple[str, ...] = (
 )
 QUALIFICATION_LEVELS: tuple[str, ...] = ("gcse", "a_level")
 
-ENGLAND_CACHE_ROOT = (
-    Path(
-        os.getenv(
-            "STEDDING_INGEST_QUEUE",
-            str(Path(__file__).resolve().parents[5] / "stedding" / "ingest_queue"),
-        )
-    )
-    / "england"
-)
+from dlt_sources.british_isles._cross.jurisdiction_pipeline_base import DOWNLOADS_BI_ROOT
+
+ENGLAND_CACHE_ROOT = DOWNLOADS_BI_ROOT / "england"
 
 
 def list_england_source_ids() -> list[str]:
@@ -128,11 +122,15 @@ def build_england_subject_source(
             f"Must be one of {QUALIFICATION_LEVELS}."
         )
 
-    effective_cache_dir = (
-        cache_dir
-        if cache_dir is not None
-        else ENGLAND_CACHE_ROOT / exam_board / subject / qualification_level
-    )
+    if cache_dir is not None:
+        candidate_dirs = [cache_dir]
+    else:
+        candidate_dirs = [
+            ENGLAND_CACHE_ROOT / qualification_level / exam_board / subject,
+            ENGLAND_CACHE_ROOT / qualification_level / subject,
+            ENGLAND_CACHE_ROOT / exam_board / subject / qualification_level,
+        ]
+    effective_cache_dir = next((d for d in candidate_dirs if d.exists()), candidate_dirs[0])
     source_id = (
         f"british_isles.england.education."
         f"{exam_board}_{subject}_{qualification_level.replace('_', '')}"
@@ -164,10 +162,10 @@ def build_england_subject_source(
                     from schemas_src import extractors as b
 
                     extracted = b.ExtractEnglandSubjectSpec(
-                        document_text=pdf_text[:24000],
+                        pdf_text=pdf_text[:24000],
                         subject_slug=subject,
-                        exam_board=exam_board,
-                        qualification_level=qualification_level,
+                        stage=qualification_level.upper(),
+                        source_url=str(pdf_path),
                     )
                     structured_payload = (
                         extracted.model_dump()

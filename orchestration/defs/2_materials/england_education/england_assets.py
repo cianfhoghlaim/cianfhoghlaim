@@ -113,7 +113,7 @@ def _england_loaded_asset(qualification: str, board: str, dlt_source):
                     pdf_path=pdf_path,
                     subject_slug=subject,
                     source_url=source_url,
-                    stage="LEAVING_CERT",
+                    stage=qualification.upper(),
                 )
                 structured_extractions[subject] = result
 

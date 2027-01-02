@@ -296,6 +296,46 @@ def _load_provenance_and_processing_index(
         finally:
             con.close()
 
+    # 6. stedding/lakehouse/education_curricula_public.duckdb (converged Zone-A Markdown & Gemma 4 SubjectSpecs)
+    curricula_db = stedding_root / "lakehouse" / "education_curricula_public.duckdb"
+    if curricula_db.exists():
+        con = duckdb.connect(str(curricula_db), read_only=True)
+        try:
+            ext_rows = con.execute(
+                "SELECT filename, local_path, converter_used FROM cianfhoghlaim.extracted_documents_meta"
+            ).fetchall()
+            for fn, lp, conv in ext_rows:
+                conv_low = str(conv or "").lower()
+                backend_counts[conv_low or "unknown"] = backend_counts.get(conv_low or "unknown", 0) + 1
+                state = (
+                    ProcessingState.VLM_DONE.value
+                    if any(k in conv_low for k in _VLM_KEYWORDS)
+                    else ProcessingState.CLASSICAL_OCR_DONE.value
+                )
+                if fn:
+                    _upgrade_state(str(fn), state)
+                if lp:
+                    _upgrade_state(Path(str(lp)).name, state)
+            spec_rows = con.execute(
+                "SELECT source_pdf FROM cianfhoghlaim.subject_specs"
+            ).fetchall()
+            for (src_pdf,) in spec_rows:
+                if src_pdf:
+                    _upgrade_state(str(src_pdf), ProcessingState.STRUCTURED_EXTRACTED.value)
+            lakehouse_sources.append(
+                {
+                    "path": str(curricula_db),
+                    "tables": {
+                        "cianfhoghlaim.extracted_documents_meta": len(ext_rows),
+                        "cianfhoghlaim.subject_specs": len(spec_rows),
+                    },
+                }
+            )
+        except Exception as exc:
+            lakehouse_sources.append({"path": str(curricula_db), "error": str(exc)})
+        finally:
+            con.close()
+
     return {
         "url_by_key": url_by_key,
         "sha_available": sha_available,

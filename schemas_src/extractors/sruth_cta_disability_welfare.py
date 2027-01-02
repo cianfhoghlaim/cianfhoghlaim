@@ -58,9 +58,34 @@ class ClinicalConditionArchetype(StructuredEnum):
     CPTSD_F43_12_ICD11_6B41 = "CPTSD_F43_12_ICD11_6B41"
     TRAUMATIC_BRAIN_INJURY_NEURO = "TRAUMATIC_BRAIN_INJURY_NEURO"
     ENDOMETRIOSIS_PELVIC_PAIN = "ENDOMETRIOSIS_PELVIC_PAIN"
+    TYPE_1_DIABETES_METABOLIC = "TYPE_1_DIABETES_METABOLIC"
+    MINIMISED_INVISIBLE_FLUCTUATING_TRAUMA_ADJACENT = (
+        "MINIMISED_INVISIBLE_FLUCTUATING_TRAUMA_ADJACENT"
+    )
     GENERALISED_ANXIETY_DISORDER = "GENERALISED_ANXIETY_DISORDER"
     MAJOR_DEPRESSIVE_DISORDER = "MAJOR_DEPRESSIVE_DISORDER"
     CO_OCCURRING_CPTSD_AND_TBI = "CO_OCCURRING_CPTSD_AND_TBI"
+
+
+class GatekeepingFallacyType(StructuredEnum):
+    ULTRA_VIRES_DECLINE_FIRST_COST_GATEKEEPING = (
+        "ULTRA_VIRES_DECLINE_FIRST_COST_GATEKEEPING"
+    )
+    FORCED_FRONTLINE_TRAUMA_OR_GYNAE_DISCLOSURE = (
+        "FORCED_FRONTLINE_TRAUMA_OR_GYNAE_DISCLOSURE"
+    )
+    INVISIBLE_OR_MANAGED_CONDITION_NOT_DISABLED = (
+        "INVISIBLE_OR_MANAGED_CONDITION_NOT_DISABLED"
+    )
+    ACADEMIC_OR_POLITE_FAWN_EQUALS_EMPLOYABLE = (
+        "ACADEMIC_OR_POLITE_FAWN_EQUALS_EMPLOYABLE"
+    )
+    OUTSIDE_IN_PAIN_GUARDING_MISREAD_AS_HOSTILITY = (
+        "OUTSIDE_IN_PAIN_GUARDING_MISREAD_AS_HOSTILITY"
+    )
+    ANTICIPATED_INCOME_OR_EXTRA_STATUTORY_GARDA_HURDLE = (
+        "ANTICIPATED_INCOME_OR_EXTRA_STATUTORY_GARDA_HURDLE"
+    )
 
 
 class CtaJurisdictionScope(StructuredEnum):
@@ -203,6 +228,41 @@ class DepartmentalDiscretionAuditResult(StructuredModel):
         return self
 
 
+class FrontlineAntiRetraumatisationShield(StructuredModel):
+    shield_id: str
+    jurisdiction: CtaJurisdictionScope
+    condition_archetype: ClinicalConditionArchetype
+    targeted_fallacies: list[GatekeepingFallacyType] = Field(default_factory=list)
+    ultra_vires_public_law_citations: list[str] = Field(default_factory=list)
+    gdpr_data_minimisation_and_rectification_notices: list[str] = Field(default_factory=list)
+    trauma_safe_functional_cover_note: str
+    comparative_5nation_first_decision_gap_summary: str
+    contains_unredacted_pii: bool = False
+    osint_ceiling_enforced: bool = True
+    analyst_review_required: bool = True
+    automated_submission_allowed: bool = False
+
+    @model_validator(mode="after")
+    def enforce_shield_guards(self) -> FrontlineAntiRetraumatisationShield:
+        if self.contains_unredacted_pii:
+            raise ValueError("PoiAnonymisationGuard rejected shield with contains_unredacted_pii=True")
+        if self.automated_submission_allowed:
+            raise ValueError("automated_submission_allowed must always remain False under LICENSE.md §3.8")
+        if not self.osint_ceiling_enforced or not self.analyst_review_required:
+            raise ValueError("osint_ceiling_enforced and analyst_review_required must always be True")
+        if self.jurisdiction == CtaJurisdictionScope.NI:
+            joined = " ".join(
+                self.ultra_vires_public_law_citations
+                + self.gdpr_data_minimisation_and_rectification_notices
+                + [self.trauma_safe_functional_cover_note]
+            )
+            if "Equality Act 2010" in joined:
+                raise ValueError("NI anti-retraumatisation shield must NOT cite GB Equality Act 2010")
+        _assert_no_national_id_pii(self.trauma_safe_functional_cover_note, "trauma_safe_functional_cover_note")
+        _assert_no_national_id_pii(self.shield_id, "shield_id")
+        return self
+
+
 @structured_extractor(
     name="ExtractAnonymisedCtaDisabilityDossier",
     output_type=AnonymisedTraumaFunctionalEvidence,
@@ -253,5 +313,7 @@ __all__ = [
     "CtaJurisdictionScope",
     "DepartmentalDiscretionAuditResult",
     "ExtractAnonymisedCtaDisabilityDossier",
+    "FrontlineAntiRetraumatisationShield",
+    "GatekeepingFallacyType",
     "SubstanceRegulatoryCategory",
 ]

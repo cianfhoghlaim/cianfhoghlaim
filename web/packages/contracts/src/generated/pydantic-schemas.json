@@ -1,9 +1,9 @@
 {
   "source": "schemas_src.types",
   "runtime": "pydantic-v2+transformers-4.4",
-  "model_count": 901,
-  "enum_count": 453,
-  "extractor_count": 566,
+  "model_count": 923,
+  "enum_count": 454,
+  "extractor_count": 570,
   "enums": {
     "ALevelAQASubject": [
       "MATHEMATICS",
@@ -447,6 +447,15 @@
       "THESIS_CHAPTER",
       "RESEARCH_NOTE",
       "OTHER"
+    ],
+    "AuditedAttentionPlatformSlug": [
+      "tinder",
+      "grindr",
+      "snapchat",
+      "hinge",
+      "okcupid",
+      "bumble",
+      "instagram"
     ],
     "AuthorArchiveCivicCategory": [
       "INTELLIGENCE",
@@ -16150,6 +16159,41 @@
       "title": "BritishIslesCurriculumProvenance",
       "type": "object"
     },
+    "BritishIslesCyberIncidentLesson": {
+      "properties": {
+        "incident_title": {
+          "default": "",
+          "title": "Incident Title",
+          "type": "string"
+        },
+        "jurisdictions_affected": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Jurisdictions Affected",
+          "type": "array"
+        },
+        "root_cause_summary": {
+          "default": "",
+          "title": "Root Cause Summary",
+          "type": "string"
+        },
+        "preventive_controls": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Preventive Controls",
+          "type": "array"
+        },
+        "osint_ceiling_enforced": {
+          "default": true,
+          "title": "Osint Ceiling Enforced",
+          "type": "boolean"
+        }
+      },
+      "title": "BritishIslesCyberIncidentLesson",
+      "type": "object"
+    },
     "BusinessMarkingScheme": {
       "$defs": {
         "BusinessCommonMistake": {
@@ -18653,6 +18697,99 @@
       "title": "CanuintTranscription",
       "type": "object"
     },
+    "CaptiveUxVsStockTemporalFinding": {
+      "$defs": {
+        "AuditedAttentionPlatformSlug": {
+          "enum": [
+            "tinder",
+            "grindr",
+            "snapchat",
+            "hinge",
+            "okcupid",
+            "bumble",
+            "instagram"
+          ],
+          "title": "AuditedAttentionPlatformSlug",
+          "type": "string"
+        }
+      },
+      "properties": {
+        "platform_slug": {
+          "$ref": "#/$defs/AuditedAttentionPlatformSlug"
+        },
+        "issuer_ticker": {
+          "title": "Issuer Ticker",
+          "type": "string"
+        },
+        "stock_drawdown_pct": {
+          "title": "Stock Drawdown Pct",
+          "type": "number"
+        },
+        "arpu_or_rpp_usd": {
+          "title": "Arpu Or Rpp Usd",
+          "type": "number"
+        },
+        "official_doc_euphemistic_claim": {
+          "title": "Official Doc Euphemistic Claim",
+          "type": "string"
+        },
+        "actual_captive_ux_mechanism": {
+          "title": "Actual Captive Ux Mechanism",
+          "type": "string"
+        },
+        "doc_euphemism_divergence_score": {
+          "title": "Doc Euphemism Divergence Score",
+          "type": "number"
+        },
+        "stock_to_ux_lead_lag_days": {
+          "title": "Stock To Ux Lead Lag Days",
+          "type": "integer"
+        },
+        "icd11_6b41_cptsd_dso_impacts": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Icd11 6B41 Cptsd Dso Impacts",
+          "type": "array"
+        },
+        "tfsv_and_safeguarding_risks": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tfsv And Safeguarding Risks",
+          "type": "array"
+        },
+        "generational_cohort_asymmetry": {
+          "title": "Generational Cohort Asymmetry",
+          "type": "string"
+        },
+        "regulatory_and_defensive_remedies": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Regulatory And Defensive Remedies",
+          "type": "array"
+        },
+        "zero_pii_public_audit": {
+          "default": true,
+          "title": "Zero Pii Public Audit",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "platform_slug",
+        "issuer_ticker",
+        "stock_drawdown_pct",
+        "arpu_or_rpp_usd",
+        "official_doc_euphemistic_claim",
+        "actual_captive_ux_mechanism",
+        "doc_euphemism_divergence_score",
+        "stock_to_ux_lead_lag_days",
+        "generational_cohort_asymmetry"
+      ],
+      "title": "CaptiveUxVsStockTemporalFinding",
+      "type": "object"
+    },
     "CaseParty": {
       "$defs": {
         "CasePartyRole": {
@@ -18722,6 +18859,55 @@
         "extraction_confidence"
       ],
       "title": "CaseParty",
+      "type": "object"
+    },
+    "CaseSearchIntelligence": {
+      "properties": {
+        "case_id": {
+          "default": "",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "search_queries": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Search Queries",
+          "type": "array"
+        },
+        "reference_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reference Ids",
+          "type": "array"
+        },
+        "addresses_and_postcodes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Addresses And Postcodes",
+          "type": "array"
+        },
+        "entities": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Entities",
+          "type": "array"
+        },
+        "track_isolation": {
+          "default": "CIVIL_STANDARD",
+          "title": "Track Isolation",
+          "type": "string"
+        },
+        "safety_hold": {
+          "default": false,
+          "title": "Safety Hold",
+          "type": "boolean"
+        }
+      },
+      "title": "CaseSearchIntelligence",
       "type": "object"
     },
     "CellEquivalent": {
@@ -29364,6 +29550,48 @@
       "title": "CrimeStatistics",
       "type": "object"
     },
+    "CrossGameGraphicalDecisionMatrix": {
+      "properties": {
+        "comparison_id": {
+          "default": "tuatha-v2-vs-bitcraft-hades-avatar-sol",
+          "title": "Comparison Id",
+          "type": "string"
+        },
+        "bitcraft_online_choice": {
+          "default": "",
+          "title": "Bitcraft Online Choice",
+          "type": "string"
+        },
+        "hades_isometric_choice": {
+          "default": "",
+          "title": "Hades Isometric Choice",
+          "type": "string"
+        },
+        "avatar_and_sol_vfx_choice": {
+          "default": "",
+          "title": "Avatar And Sol Vfx Choice",
+          "type": "string"
+        },
+        "tuatha_v2_british_isles_choice": {
+          "default": "",
+          "title": "Tuatha V2 British Isles Choice",
+          "type": "string"
+        },
+        "pedagogical_and_hardware_rationale": {
+          "default": "",
+          "title": "Pedagogical And Hardware Rationale",
+          "type": "string"
+        },
+        "shippable": {
+          "const": false,
+          "default": false,
+          "title": "Shippable",
+          "type": "boolean"
+        }
+      },
+      "title": "CrossGameGraphicalDecisionMatrix",
+      "type": "object"
+    },
     "CrossJurisdictionBridge": {
       "$defs": {
         "CrossJurisdictionConcept": {
@@ -31181,6 +31409,93 @@
         "written_weighting_percentage"
       ],
       "title": "CrossNationalUkrainianAssessment",
+      "type": "object"
+    },
+    "CryptoRegulatoryNotice": {
+      "properties": {
+        "jurisdiction": {
+          "default": "",
+          "title": "Jurisdiction",
+          "type": "string"
+        },
+        "regulator": {
+          "default": "",
+          "title": "Regulator",
+          "type": "string"
+        },
+        "notice_title": {
+          "default": "",
+          "title": "Notice Title",
+          "type": "string"
+        },
+        "publication_date": {
+          "default": "",
+          "title": "Publication Date",
+          "type": "string"
+        },
+        "statutory_basis": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Statutory Basis",
+          "type": "array"
+        },
+        "risk_warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Risk Warnings",
+          "type": "array"
+        },
+        "osint_ceiling_enforced": {
+          "default": true,
+          "title": "Osint Ceiling Enforced",
+          "type": "boolean"
+        }
+      },
+      "title": "CryptoRegulatoryNotice",
+      "type": "object"
+    },
+    "CryptoSignalThreatDossier": {
+      "properties": {
+        "jurisdiction": {
+          "default": "",
+          "title": "Jurisdiction",
+          "type": "string"
+        },
+        "typology_indicators": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Typology Indicators",
+          "type": "array"
+        },
+        "defi_fragility_metrics": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Defi Fragility Metrics",
+          "type": "array"
+        },
+        "statutory_gateways": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Statutory Gateways",
+          "type": "array"
+        },
+        "licence_posture": {
+          "default": "PUBLIC_OSINT_ONLY",
+          "title": "Licence Posture",
+          "type": "string"
+        },
+        "osint_ceiling_enforced": {
+          "default": true,
+          "title": "Osint Ceiling Enforced",
+          "type": "boolean"
+        }
+      },
+      "title": "CryptoSignalThreatDossier",
       "type": "object"
     },
     "CsSubjectDiscriminator": {
@@ -34132,6 +34447,46 @@
         "cranfield_ip_clause_compliant"
       ],
       "title": "DatasetProvenanceAttestation",
+      "type": "object"
+    },
+    "DatasitePrivacyRiskAssessment": {
+      "properties": {
+        "compliant": {
+          "default": true,
+          "title": "Compliant",
+          "type": "boolean"
+        },
+        "epsilon_budget_used": {
+          "default": 0.0,
+          "title": "Epsilon Budget Used",
+          "type": "number"
+        },
+        "epsilon_budget_limit": {
+          "default": 1.0,
+          "title": "Epsilon Budget Limit",
+          "type": "number"
+        },
+        "byzantine_aggregation_rule": {
+          "default": "",
+          "title": "Byzantine Aggregation Rule",
+          "type": "string"
+        },
+        "blocking_issues": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Blocking Issues",
+          "type": "array"
+        },
+        "recommendations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Recommendations",
+          "type": "array"
+        }
+      },
+      "title": "DatasitePrivacyRiskAssessment",
       "type": "object"
     },
     "DeepResearchIntelligence": {
@@ -47586,6 +47941,44 @@
       "title": "ExtractedEntity",
       "type": "object"
     },
+    "ExtractedInstitutionalEraRecord": {
+      "properties": {
+        "era_id": {
+          "default": "",
+          "title": "Era Id",
+          "type": "string"
+        },
+        "institution": {
+          "default": "",
+          "title": "Institution",
+          "type": "string"
+        },
+        "finding_summary": {
+          "default": "",
+          "title": "Finding Summary",
+          "type": "string"
+        },
+        "verbatim_quote": {
+          "default": "",
+          "title": "Verbatim Quote",
+          "type": "string"
+        },
+        "page_number": {
+          "default": 1,
+          "title": "Page Number",
+          "type": "integer"
+        },
+        "quantitative_indicators": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Quantitative Indicators",
+          "type": "array"
+        }
+      },
+      "title": "ExtractedInstitutionalEraRecord",
+      "type": "object"
+    },
     "ExtractedMusicTrack": {
       "properties": {
         "artist": {
@@ -47643,6 +48036,42 @@
         "confidence"
       ],
       "title": "ExtractedMusicTrack",
+      "type": "object"
+    },
+    "ExtractedPolicyCommitment": {
+      "properties": {
+        "party_id": {
+          "default": "",
+          "title": "Party Id",
+          "type": "string"
+        },
+        "document_title": {
+          "default": "",
+          "title": "Document Title",
+          "type": "string"
+        },
+        "policy_area": {
+          "default": "",
+          "title": "Policy Area",
+          "type": "string"
+        },
+        "commitment_summary": {
+          "default": "",
+          "title": "Commitment Summary",
+          "type": "string"
+        },
+        "verbatim_quote": {
+          "default": "",
+          "title": "Verbatim Quote",
+          "type": "string"
+        },
+        "page_number": {
+          "default": 1,
+          "title": "Page Number",
+          "type": "integer"
+        }
+      },
+      "title": "ExtractedPolicyCommitment",
       "type": "object"
     },
     "ExtractedRelationship": {
@@ -48180,6 +48609,51 @@
       "title": "FeatherOfBirdOfCrannog",
       "type": "object"
     },
+    "FederatedDataSharingProposal": {
+      "properties": {
+        "proposal_title": {
+          "default": "",
+          "title": "Proposal Title",
+          "type": "string"
+        },
+        "participating_jurisdictions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Participating Jurisdictions",
+          "type": "array"
+        },
+        "lawful_basis": {
+          "default": "",
+          "title": "Lawful Basis",
+          "type": "string"
+        },
+        "min_cohort_size": {
+          "default": 5,
+          "title": "Min Cohort Size",
+          "type": "integer"
+        },
+        "privacy_controls": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Privacy Controls",
+          "type": "array"
+        },
+        "osint_ceiling_enforced": {
+          "default": true,
+          "title": "Osint Ceiling Enforced",
+          "type": "boolean"
+        },
+        "analyst_review_required": {
+          "default": true,
+          "title": "Analyst Review Required",
+          "type": "boolean"
+        }
+      },
+      "title": "FederatedDataSharingProposal",
+      "type": "object"
+    },
     "FestivalEntity": {
       "properties": {
         "name": {
@@ -48377,6 +48851,53 @@
         "y_max"
       ],
       "title": "ForensicsBoundingBox2D",
+      "type": "object"
+    },
+    "FormativeEngineeringEpisode": {
+      "properties": {
+        "conversation_id": {
+          "default": "",
+          "title": "Conversation Id",
+          "type": "string"
+        },
+        "primm_stage": {
+          "default": "Modify",
+          "title": "Primm Stage",
+          "type": "string"
+        },
+        "key_competencies": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Key Competencies",
+          "type": "array"
+        },
+        "evidence_ladder_rung": {
+          "default": 3,
+          "title": "Evidence Ladder Rung",
+          "type": "integer"
+        },
+        "summary": {
+          "default": "",
+          "title": "Summary",
+          "type": "string"
+        },
+        "touched_directories": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Touched Directories",
+          "type": "array"
+        },
+        "lessons_learned": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Lessons Learned",
+          "type": "array"
+        }
+      },
+      "title": "FormativeEngineeringEpisode",
       "type": "object"
     },
     "FormulaRecord": {
@@ -54135,6 +54656,88 @@
         "captured_at"
       ],
       "title": "GbaMagicSystem",
+      "type": "object"
+    },
+    "GdprPersonalTakeoutDeEntrapmentSummary": {
+      "$defs": {
+        "AuditedAttentionPlatformSlug": {
+          "enum": [
+            "tinder",
+            "grindr",
+            "snapchat",
+            "hinge",
+            "okcupid",
+            "bumble",
+            "instagram"
+          ],
+          "title": "AuditedAttentionPlatformSlug",
+          "type": "string"
+        }
+      },
+      "properties": {
+        "audit_id": {
+          "title": "Audit Id",
+          "type": "string"
+        },
+        "platform_slug": {
+          "$ref": "#/$defs/AuditedAttentionPlatformSlug"
+        },
+        "active_stock_regime_id": {
+          "title": "Active Stock Regime Id",
+          "type": "string"
+        },
+        "total_sessions_or_opens": {
+          "title": "Total Sessions Or Opens",
+          "type": "integer"
+        },
+        "total_actions_or_swipes": {
+          "title": "Total Actions Or Swipes",
+          "type": "integer"
+        },
+        "organic_mutual_connections": {
+          "title": "Organic Mutual Connections",
+          "type": "integer"
+        },
+        "action_to_connection_ratio": {
+          "title": "Action To Connection Ratio",
+          "type": "number"
+        },
+        "drought_or_obligation_days": {
+          "title": "Drought Or Obligation Days",
+          "type": "integer"
+        },
+        "paywall_or_restore_purchases_count": {
+          "title": "Paywall Or Restore Purchases Count",
+          "type": "integer"
+        },
+        "estimated_dilution_or_quarantine_rate": {
+          "title": "Estimated Dilution Or Quarantine Rate",
+          "type": "number"
+        },
+        "cognitive_de_entrapment_verdict": {
+          "title": "Cognitive De Entrapment Verdict",
+          "type": "string"
+        },
+        "pii_redacted_local_only": {
+          "default": true,
+          "title": "Pii Redacted Local Only",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "audit_id",
+        "platform_slug",
+        "active_stock_regime_id",
+        "total_sessions_or_opens",
+        "total_actions_or_swipes",
+        "organic_mutual_connections",
+        "action_to_connection_ratio",
+        "drought_or_obligation_days",
+        "paywall_or_restore_purchases_count",
+        "estimated_dilution_or_quarantine_rate",
+        "cognitive_de_entrapment_verdict"
+      ],
+      "title": "GdprPersonalTakeoutDeEntrapmentSummary",
       "type": "object"
     },
     "GeminiDeepResearchReport": {
@@ -85600,6 +86203,48 @@
       "title": "NationComparison",
       "type": "object"
     },
+    "NearbyDeviceCertRFVerdict": {
+      "properties": {
+        "risk_level": {
+          "default": "LOW",
+          "title": "Risk Level",
+          "type": "string"
+        },
+        "summary": {
+          "default": "",
+          "title": "Summary",
+          "type": "string"
+        },
+        "certificate_anomalies": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Certificate Anomalies",
+          "type": "array"
+        },
+        "wifi_evil_twin_indicators": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Wifi Evil Twin Indicators",
+          "type": "array"
+        },
+        "ble_or_mac_spoofing_indicators": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Ble Or Mac Spoofing Indicators",
+          "type": "array"
+        },
+        "analyst_review_required": {
+          "default": true,
+          "title": "Analyst Review Required",
+          "type": "boolean"
+        }
+      },
+      "title": "NearbyDeviceCertRFVerdict",
+      "type": "object"
+    },
     "NeutralAttributedClaim": {
       "$defs": {
         "PoliticalJurisdiction": {
@@ -85747,6 +86392,62 @@
         "analyst_review_required"
       ],
       "title": "NeutralAttributedClaim",
+      "type": "object"
+    },
+    "NiCriticalIssueDossier": {
+      "properties": {
+        "dossier_slug": {
+          "default": "",
+          "title": "Dossier Slug",
+          "type": "string"
+        },
+        "title": {
+          "default": "",
+          "title": "Title",
+          "type": "string"
+        },
+        "neutral_summary": {
+          "default": "",
+          "title": "Neutral Summary",
+          "type": "string"
+        },
+        "perspectives": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Perspectives",
+          "type": "array"
+        },
+        "cited_quotes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Cited Quotes",
+          "type": "array"
+        },
+        "page_numbers": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Page Numbers",
+          "type": "array"
+        },
+        "region_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Region Ids",
+          "type": "array"
+        },
+        "primary_urls": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Primary Urls",
+          "type": "array"
+        }
+      },
+      "title": "NiCriticalIssueDossier",
       "type": "object"
     },
     "NiPoliticalAccountabilityDossier": {
@@ -86045,6 +86746,51 @@
         "created_at"
       ],
       "title": "NiPoliticalAccountabilityDossier",
+      "type": "object"
+    },
+    "NiProminentPersonProfile": {
+      "properties": {
+        "document_id": {
+          "default": "",
+          "title": "Document Id",
+          "type": "string"
+        },
+        "full_name": {
+          "default": "",
+          "title": "Full Name",
+          "type": "string"
+        },
+        "role_or_office": {
+          "default": "",
+          "title": "Role Or Office",
+          "type": "string"
+        },
+        "party_or_institution": {
+          "default": "",
+          "title": "Party Or Institution",
+          "type": "string"
+        },
+        "constitutional_designation": {
+          "default": "",
+          "title": "Constitutional Designation",
+          "type": "string"
+        },
+        "documented_positions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Documented Positions",
+          "type": "array"
+        },
+        "citation_region_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Citation Region Ids",
+          "type": "array"
+        }
+      },
+      "title": "NiProminentPersonProfile",
       "type": "object"
     },
     "NonlinearSystemRecord": {
@@ -89376,6 +90122,52 @@
         }
       },
       "title": "OfficialVisualGrammar",
+      "type": "object"
+    },
+    "OpenSourceDevendorizationRecord": {
+      "properties": {
+        "upstream_repo": {
+          "default": "clockworklabs/BitCraftPublic",
+          "title": "Upstream Repo",
+          "type": "string"
+        },
+        "code_license": {
+          "default": "Apache-2.0",
+          "title": "Code License",
+          "type": "string"
+        },
+        "asset_license": {
+          "default": "BitCraft Community License 1.0 (non-commercial study only)",
+          "title": "Asset License",
+          "type": "string"
+        },
+        "excluded_vendor_packages": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Excluded Vendor Packages",
+          "type": "array"
+        },
+        "replacement_mechanisms": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Replacement Mechanisms",
+          "type": "array"
+        },
+        "tuatha_governance_mapping": {
+          "default": "",
+          "title": "Tuatha Governance Mapping",
+          "type": "string"
+        },
+        "shippable": {
+          "const": false,
+          "default": false,
+          "title": "Shippable",
+          "type": "boolean"
+        }
+      },
+      "title": "OpenSourceDevendorizationRecord",
       "type": "object"
     },
     "OralStudyPlan": {
@@ -93454,6 +94246,131 @@
         "dsa_osa_applicable"
       ],
       "title": "PlatformPolicyCapabilityMatrix",
+      "type": "object"
+    },
+    "PlatformTemporalGraphEdge": {
+      "properties": {
+        "edge_id": {
+          "title": "Edge Id",
+          "type": "string"
+        },
+        "source_node_id": {
+          "title": "Source Node Id",
+          "type": "string"
+        },
+        "predicate": {
+          "title": "Predicate",
+          "type": "string"
+        },
+        "target_node_id": {
+          "title": "Target Node Id",
+          "type": "string"
+        },
+        "valid_from": {
+          "title": "Valid From",
+          "type": "string"
+        },
+        "valid_until": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid Until"
+        },
+        "recorded_at": {
+          "title": "Recorded At",
+          "type": "string"
+        },
+        "lead_lag_days": {
+          "default": 0,
+          "title": "Lead Lag Days",
+          "type": "integer"
+        },
+        "doc_euphemism_divergence_score": {
+          "default": 0.0,
+          "title": "Doc Euphemism Divergence Score",
+          "type": "number"
+        },
+        "weight": {
+          "default": 1.0,
+          "title": "Weight",
+          "type": "number"
+        },
+        "evidence_url": {
+          "default": "",
+          "title": "Evidence Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "edge_id",
+        "source_node_id",
+        "predicate",
+        "target_node_id",
+        "valid_from",
+        "recorded_at"
+      ],
+      "title": "PlatformTemporalGraphEdge",
+      "type": "object"
+    },
+    "PlatformTemporalGraphNode": {
+      "properties": {
+        "node_id": {
+          "title": "Node Id",
+          "type": "string"
+        },
+        "node_type": {
+          "title": "Node Type",
+          "type": "string"
+        },
+        "platform_slug": {
+          "title": "Platform Slug",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "valid_from": {
+          "title": "Valid From",
+          "type": "string"
+        },
+        "valid_until": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid Until"
+        },
+        "recorded_at": {
+          "title": "Recorded At",
+          "type": "string"
+        },
+        "source_url": {
+          "default": "",
+          "title": "Source Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "node_id",
+        "node_type",
+        "platform_slug",
+        "label",
+        "valid_from",
+        "recorded_at"
+      ],
+      "title": "PlatformTemporalGraphNode",
       "type": "object"
     },
     "PlayerLanguageProfile": {
@@ -106267,6 +107184,43 @@
       "title": "SearchTelemetry",
       "type": "object"
     },
+    "SecondDegreeSpacetimeSystemMapping": {
+      "properties": {
+        "upstream_subsystem": {
+          "default": "",
+          "title": "Upstream Subsystem",
+          "type": "string"
+        },
+        "structural_table_and_reducer_pattern": {
+          "default": "",
+          "title": "Structural Table And Reducer Pattern",
+          "type": "string"
+        },
+        "economy_or_inventory_invariant": {
+          "default": "",
+          "title": "Economy Or Inventory Invariant",
+          "type": "string"
+        },
+        "tuatha_v2_parallel_archipelago_design": {
+          "default": "",
+          "title": "Tuatha V2 Parallel Archipelago Design",
+          "type": "string"
+        },
+        "earns_anam_spirit_only": {
+          "default": true,
+          "title": "Earns Anam Spirit Only",
+          "type": "boolean"
+        },
+        "shippable": {
+          "const": false,
+          "default": false,
+          "title": "Shippable",
+          "type": "boolean"
+        }
+      },
+      "title": "SecondDegreeSpacetimeSystemMapping",
+      "type": "object"
+    },
     "SevenPigsOfEasmal": {
       "$defs": {
         "EiraicCapability": {
@@ -106936,6 +107890,48 @@
         "cross_cutting"
       ],
       "title": "SkillRibbon",
+      "type": "object"
+    },
+    "SmartContractSecurityAudit": {
+      "properties": {
+        "contract_name": {
+          "default": "",
+          "title": "Contract Name",
+          "type": "string"
+        },
+        "severity_summary": {
+          "default": "",
+          "title": "Severity Summary",
+          "type": "string"
+        },
+        "vulnerability_classes_detected": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Vulnerability Classes Detected",
+          "type": "array"
+        },
+        "findings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Findings",
+          "type": "array"
+        },
+        "remediations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Remediations",
+          "type": "array"
+        },
+        "osint_only": {
+          "default": true,
+          "title": "Osint Only",
+          "type": "boolean"
+        }
+      },
+      "title": "SmartContractSecurityAudit",
       "type": "object"
     },
     "SocialHandle": {
@@ -118318,6 +119314,58 @@
       "title": "TechTopicProfile",
       "type": "object"
     },
+    "TechnicalArtPipelineDescriptor": {
+      "properties": {
+        "work": {
+          "default": "BitCraft Online",
+          "title": "Work",
+          "type": "string"
+        },
+        "polygon_and_mesh_framing": {
+          "default": "",
+          "description": "Second-degree polygon, silhouette, and UV0 neighbor-bevel mesh strategy (zero item/character copying)",
+          "title": "Polygon And Mesh Framing",
+          "type": "string"
+        },
+        "lighting_and_shadow_model": {
+          "default": "",
+          "description": "Main-light smoothstep cel-ramp, shadow attenuation, Fresnel rim, and interior occlusion passes",
+          "title": "Lighting And Shadow Model",
+          "type": "string"
+        },
+        "shader_and_biome_palette_strategy": {
+          "default": "",
+          "description": "Biome color blending and stylized material budget",
+          "title": "Shader And Biome Palette Strategy",
+          "type": "string"
+        },
+        "database_to_graphics_binding": {
+          "default": "",
+          "description": "How SpacetimeDB static *_desc IDs/keys decouple database rows from client AssetManagers",
+          "title": "Database To Graphics Binding",
+          "type": "string"
+        },
+        "tuatha_v2_archipelago_adaptation": {
+          "default": "",
+          "description": "Adaptation to the parallel British Isles archipelago (IE Earth brown/orange, EN+WL Brythonic Fire, IM Water, SC Air)",
+          "title": "Tuatha V2 Archipelago Adaptation",
+          "type": "string"
+        },
+        "licence": {
+          "default": "CRRA-2000-SI-567-2021-TDM-description-only",
+          "title": "Licence",
+          "type": "string"
+        },
+        "shippable": {
+          "const": false,
+          "default": false,
+          "title": "Shippable",
+          "type": "boolean"
+        }
+      },
+      "title": "TechnicalArtPipelineDescriptor",
+      "type": "object"
+    },
     "TemporalAnchor": {
       "properties": {
         "label": {
@@ -119720,6 +120768,37 @@
         }
       },
       "title": "Transferability",
+      "type": "object"
+    },
+    "TransferableLearningOutcome": {
+      "properties": {
+        "directory_scope": {
+          "default": "",
+          "title": "Directory Scope",
+          "type": "string"
+        },
+        "title": {
+          "default": "",
+          "title": "Title",
+          "type": "string"
+        },
+        "pitfall_summary": {
+          "default": "",
+          "title": "Pitfall Summary",
+          "type": "string"
+        },
+        "remediation_pattern": {
+          "default": "",
+          "title": "Remediation Pattern",
+          "type": "string"
+        },
+        "verification_command": {
+          "default": "",
+          "title": "Verification Command",
+          "type": "string"
+        }
+      },
+      "title": "TransferableLearningOutcome",
       "type": "object"
     },
     "TranslationRequest": {

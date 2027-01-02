@@ -1,0 +1,152 @@
+{
+  "schema_version": "1.0.0",
+  "format": "Frozen DuckLake Parquet (ZSTD, HTTP-206 Range compatible)",
+  "generated_at": "2026-12-31T04:59:57.970474+00:00",
+  "clearance": "PUBLIC",
+  "table_count": 5,
+  "verticals": [
+    {
+      "slug": "cianfhoghlaim",
+      "display_name": "Cianfhoghlaim (Education & Academic Library)",
+      "gaelic_etymology": "cian + foghlaim (distant / deep learning)",
+      "subdomain": "demo.cianfhoghlaim.ie",
+      "web_route": "/education",
+      "codeolas_catalogs": [
+        "education_curricula",
+        "software_stack",
+        "leabharlann"
+      ],
+      "public_duckdb_file": "british_isles_corpus_manifest.duckdb",
+      "public_ducklake_schema": "cianfhoghlaim_education",
+      "frozen_parquet_slugs": [
+        "cianfhoghlaim_education_subnations"
+      ],
+      "zone_b_vault_relpath": "stedding/identity",
+      "osint_ceiling_required": false,
+      "no_auto_submit_required": false
+    },
+    {
+      "slug": "cianchosaint",
+      "display_name": "Cianchosaint (Civic, Electoral & Defence OSINT)",
+      "gaelic_etymology": "cian + chosaint (distant defence / oversight)",
+      "subdomain": "cianchosaint.cianfhoghlaim.ie",
+      "web_route": "/cianchosaint",
+      "codeolas_catalogs": [
+        "government_politics",
+        "policing_security",
+        "hmgcc_cocreation"
+      ],
+      "public_duckdb_file": "british_isles_politics.duckdb",
+      "public_ducklake_schema": "cianchosaint_politics",
+      "frozen_parquet_slugs": [
+        "cianchosaint_party_finance_2024_2026",
+        "cianchosaint_party_coverage",
+        "cianchosaint_ni_provenance"
+      ],
+      "zone_b_vault_relpath": "stedding/chosaint_vault",
+      "osint_ceiling_required": true,
+      "no_auto_submit_required": false
+    },
+    {
+      "slug": "ciandlithe",
+      "display_name": "Ciandlithe (BLIG v1 Law & Civil Litigation OSINT)",
+      "gaelic_etymology": "cian + dl\u00edthe (distant laws / statutes)",
+      "subdomain": "ciandlithe.cianfhoghlaim.ie",
+      "web_route": "/ciandlithe",
+      "codeolas_catalogs": [
+        "law_statutes",
+        "deep_research"
+      ],
+      "public_duckdb_file": "cianfhoghlaim_central_public.duckdb",
+      "public_ducklake_schema": "ciandlithe_blig_public",
+      "frozen_parquet_slugs": [
+        "ciandlithe_blig_statutory_matrix"
+      ],
+      "zone_b_vault_relpath": "stedding/dlithe_vault",
+      "osint_ceiling_required": true,
+      "no_auto_submit_required": true
+    },
+    {
+      "slug": "ciancheiltis",
+      "display_name": "Ciancheiltis (7 Celtic & Insular Vernaculars)",
+      "gaelic_etymology": "cian + ceiltis (distant Celtic languages)",
+      "subdomain": "ciancheiltis.cianfhoghlaim.ie",
+      "web_route": "/ciancheiltis",
+      "codeolas_catalogs": [
+        "celtic_research",
+        "tuatha_history"
+      ],
+      "public_duckdb_file": "leabharlann_index.duckdb",
+      "public_ducklake_schema": "ciancheiltis_languages",
+      "frozen_parquet_slugs": [],
+      "zone_b_vault_relpath": null,
+      "osint_ceiling_required": false,
+      "no_auto_submit_required": false
+    }
+  ],
+  "tables": [
+    {
+      "table_slug": "cianfhoghlaim_education_subnations",
+      "vertical": "cianfhoghlaim",
+      "url": "/edge-parquet/cianfhoghlaim_education_subnations.parquet",
+      "rows": 8,
+      "bytes": 1339,
+      "sha256_16": "9e67b057bf8ea561",
+      "description": "8 British Isles subnations curriculum corpus summary (Zone-A PUBLIC)."
+    },
+    {
+      "table_slug": "cianchosaint_party_coverage",
+      "vertical": "cianchosaint",
+      "url": "/edge-parquet/cianchosaint_party_coverage.parquet",
+      "rows": 12,
+      "bytes": 3292,
+      "sha256_16": "ca33f025f6c72bce",
+      "description": "12-party multi-channel coverage & 2024-2026 windowed statutory finance totals."
+    },
+    {
+      "table_slug": "cianchosaint_party_finance_2024_2026",
+      "vertical": "cianchosaint",
+      "url": "/edge-parquet/cianchosaint_party_finance_2024_2026.parquet",
+      "rows": 90,
+      "bytes": 4450,
+      "sha256_16": "66fb80d4331646bc",
+      "description": "Itemized statutory party filings separating private donations from public funds & local AUs."
+    },
+    {
+      "table_slug": "cianchosaint_ni_provenance",
+      "vertical": "cianchosaint",
+      "url": "/edge-parquet/cianchosaint_ni_provenance.parquet",
+      "rows": 7,
+      "bytes": 2344,
+      "sha256_16": "42114ee7bf1054c2",
+      "description": "7 Northern Ireland Deep Research issue dossiers linked to 26 SHA-256 PDFs."
+    },
+    {
+      "table_slug": "ciandlithe_blig_statutory_matrix",
+      "vertical": "ciandlithe",
+      "url": "/edge-parquet/ciandlithe_blig_statutory_matrix.parquet",
+      "rows": 8,
+      "bytes": 7417,
+      "sha256_16": "407e73496bb56596",
+      "description": "BLIG v1 7-cohort British Isles statutory & tribunal matrix (OSINT ceiling enforced)."
+    },
+    {
+      "table_slug": "cianfhoghlaim_structured_schemas_catalog",
+      "vertical": "cianfhoghlaim",
+      "url": "/edge-parquet/cianfhoghlaim_structured_schemas_catalog.parquet",
+      "rows": 1947,
+      "bytes": 33962,
+      "sha256_16": "6dd1cfe75f8042b6",
+      "description": "901 Pydantic v2 models, 452 StrEnums & 556 @structured_extractor callables (Transformers.js 4.4 + google-genai native)."
+    },
+    {
+      "table_slug": "cianfhoghlaim_syllabus_extractions",
+      "vertical": "cianfhoghlaim",
+      "url": "/edge-parquet/cianfhoghlaim_syllabus_extractions.parquet",
+      "rows": 87,
+      "bytes": 4920,
+      "sha256_16": "a8f32e6a62eb7159",
+      "description": "Zone-A multi-jurisdiction syllabus extractions with RAGAS faithfulness & schema field paths."
+    }
+  ]
+}

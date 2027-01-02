@@ -399,6 +399,32 @@ def main() -> int:
     index_payload, catalog_rows = _build_schemas_index()
     prov_payload, extraction_rows = _build_syllabus_provenance()
 
+    # Merge real Gemma 4 Zone-A extractions from stedding/lakehouse/education_curricula_public.duckdb when present
+    curricula_db_candidates = [
+        REPO_ROOT.parent / "stedding" / "lakehouse" / "education_curricula_public.duckdb",
+        REPO_ROOT / "stedding" / "lakehouse" / "education_curricula_public.duckdb",
+    ]
+    for cdb in curricula_db_candidates:
+        if cdb.is_file():
+            try:
+                import duckdb
+
+                con = duckdb.connect(str(cdb), read_only=True)
+                cols = [r[0] for r in con.execute("DESCRIBE SELECT * FROM cianfhoghlaim.syllabus_extractions").fetchall()]
+                live_rows = [
+                    dict(zip(cols, r, strict=True))
+                    for r in con.execute("SELECT * FROM cianfhoghlaim.syllabus_extractions").fetchall()
+                ]
+                con.close()
+                seen_ids = {str(r["doc_id"]) for r in extraction_rows}
+                for lr in live_rows:
+                    if str(lr["doc_id"]) not in seen_ids:
+                        seen_ids.add(str(lr["doc_id"]))
+                        extraction_rows.append(lr)
+            except Exception:
+                pass
+            break
+
     index_out = EDGE_SNAP_DIR / "structured-schemas-index.v1.json"
     prov_out = EDGE_SNAP_DIR / "syllabus-provenance.v1.json"
     index_out.write_text(json.dumps(index_payload, indent=2), encoding="utf-8")
