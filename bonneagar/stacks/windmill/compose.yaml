@@ -20,7 +20,7 @@ services:
     expose:
       - 5432
     ports:
-      - 5432:5432
+      - "127.0.0.1:5432:5432"
     environment:
       POSTGRES_PASSWORD: changeme
       POSTGRES_DB: windmill
@@ -41,6 +41,7 @@ services:
       - 8000
       - 2525
     environment:
+      - DOCKER_HOST=${DOCKER_SOCKET_PROXY_URL:-tcp://socket-proxy:2375}
       - DATABASE_URL=${DATABASE_URL}
       - MODE=server
     depends_on:
@@ -71,7 +72,7 @@ services:
     # to mount the worker folder to debug, KEEP_JOB_DIR=true and mount /tmp/windmill
     volumes:
       # mount the docker socket to allow to run docker containers from within the workers
-      - /var/run/docker.sock:/var/run/docker.sock
+      # Hardened by iac harden:fleet — routed via tcp://socket-proxy:2375 instead of raw docker.sock
       - worker_dependency_cache:/tmp/windmill/cache
       - worker_logs:/tmp/windmill/logs
     logging: *default-logging
@@ -177,8 +178,8 @@ services:
       # - ./certs:/certs # Provide custom certificate files like cert.pem and key.pem to enable HTTPS - See the corresponding section in the Caddyfile
     ports:
       # To change the exposed port, simply change 80:80 to <desired_port>:80. No other changes needed
-      - 80:80
-      - 25:25
+      - "127.0.0.1:80:80"
+      - "127.0.0.1:25:25"
       # - 443:443 # Uncomment to enable HTTPS handling by Caddy
     environment:
       - BASE_URL=":80"

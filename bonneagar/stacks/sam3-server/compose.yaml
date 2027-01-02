@@ -6,7 +6,7 @@ services:
     container_name: sam3-server
     restart: unless-stopped
     ports:
-      - "8283:8283"   # the SAM3 REST API
+      - "127.0.0.1:8283:8283"   # the SAM3 REST API
     environment:
       - SAM3_MODEL=sam3-base
     volumes:

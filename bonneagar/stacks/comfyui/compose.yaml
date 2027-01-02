@@ -6,12 +6,13 @@ services:
     container_name: comfyui
     restart: unless-stopped
     ports:
-      - "8188:8188"   # ComfyUI API; distinct from the lakehouse :8181
+      - "127.0.0.1:8188:8188"   # ComfyUI API; distinct from the lakehouse :8181
     environment:
+      - DOCKER_HOST=${DOCKER_SOCKET_PROXY_URL:-tcp://socket-proxy:2375}
       - COMFYUI_PORT=8188
     volumes:
       - comfyui-data:/home/comfyui
-      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # Hardened by iac harden:fleet — routed via tcp://socket-proxy:2375 instead of raw docker.sock
     networks:
       - comfyui-net
 volumes:

@@ -34,7 +34,7 @@ services:
     # workaround that was needed for the locally-built `dagster-local` image.
     # Note: Dagster daemon is OFFICIALLY SINGLETON (1 replica max).
     ports:
-      - "${DAGSTER_PORT:-3335}:3000"
+      - "127.0.0.1:${DAGSTER_PORT:-3335}:3000"
     environment:
       DAGSTER_HOME: /opt/dagster/home
       # Dagster Postgres storage (lakehouse-postgres / dagster_local)

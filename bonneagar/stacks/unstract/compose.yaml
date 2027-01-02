@@ -38,7 +38,7 @@ services:
     restart: unless-stopped
     command: --migrate
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     env_file:
       - ../backend/.env
     depends_on:
@@ -56,6 +56,7 @@ services:
       - ./workflow_data:/data
       - ${TOOL_REGISTRY_CONFIG_SRC_PATH:-./tool_registry_config}:/data/tool_registry_config
     environment:
+      - DOCKER_HOST=${DOCKER_SOCKET_PROXY_URL:-tcp://socket-proxy:2375}
       - ENVIRONMENT=development
       - APPLICATION_NAME=unstract-backend
     labels:
@@ -122,7 +123,7 @@ services:
     labels:
       - traefik.enable=false
     ports:
-      - "5555:5555"
+      - "127.0.0.1:5555:5555"
     environment:
       - ENVIRONMENT=development
       - APPLICATION_NAME=unstract-celery-flower
@@ -155,7 +156,7 @@ services:
     container_name: unstract-frontend
     restart: unless-stopped
     ports:
-      - "3000:80"
+      - "127.0.0.1:3000:80"
     depends_on:
       - backend
       - reverse-proxy
@@ -175,7 +176,7 @@ services:
     container_name: unstract-platform-service
     restart: unless-stopped
     ports:
-      - "3008:3001"
+      - "127.0.0.1:3008:3001"
     env_file:
       - ../platform-service/.env
     depends_on:
@@ -189,7 +190,7 @@ services:
     container_name: unstract-x2text-service
     restart: unless-stopped
     ports:
-      - "3009:3004"
+      - "127.0.0.1:3009:3004"
     env_file:
       - ../x2text-service/.env
     depends_on:
@@ -203,13 +204,13 @@ services:
     container_name: unstract-runner
     restart: unless-stopped
     ports:
-      - 5002:5002
+      - "127.0.0.1:5002:5002"
     env_file:
       - ../runner/.env
     volumes:
       - ./workflow_data:/data
       # Docker socket bind mount to spawn tool containers
-      - /var/run/docker.sock:/var/run/docker.sock
+      # Hardened by iac harden:fleet — routed via tcp://socket-proxy:2375 instead of raw docker.sock
     depends_on:
       - redis
       - rabbitmq
@@ -227,7 +228,7 @@ services:
     restart: unless-stopped
     command: ["api-deployment"]
     ports:
-      - "8085:8090"
+      - "127.0.0.1:8085:8090"
     env_file:
       - ../workers/.env
       - ./essentials.env
@@ -260,7 +261,7 @@ services:
     restart: unless-stopped
     command: ["callback"]
     ports:
-      - "8086:8083"
+      - "127.0.0.1:8086:8083"
     env_file:
       - ../workers/.env
       - ./essentials.env
@@ -302,7 +303,7 @@ services:
         "--without-heartbeat",
       ]
     ports:
-      - "8087:8082"
+      - "127.0.0.1:8087:8082"
     env_file:
       - ../workers/.env
       - ./essentials.env
@@ -340,7 +341,7 @@ services:
     restart: unless-stopped
     command: ["general"]
     ports:
-      - "9095:8082"
+      - "127.0.0.1:9095:8082"
     env_file:
       - ../workers/.env
       - ./essentials.env
@@ -368,7 +369,7 @@ services:
     restart: unless-stopped
     command: ["notification"]
     ports:
-      - "8089:8085"
+      - "127.0.0.1:8089:8085"
     env_file:
       - ../workers/.env
       - ./essentials.env
@@ -417,7 +418,7 @@ services:
     restart: unless-stopped
     command: ["log-consumer"]
     ports:
-      - "9097:8084"
+      - "127.0.0.1:9097:8084"
     env_file:
       - ../workers/.env
       - ./essentials.env
@@ -491,7 +492,7 @@ services:
     restart: unless-stopped
     command: ["scheduler"]
     ports:
-      - "8091:8087"
+      - "127.0.0.1:8091:8087"
     env_file:
       - ../workers/.env
       - ./essentials.env
@@ -536,7 +537,7 @@ services:
     restart: unless-stopped
     command: ["executor"]
     ports:
-      - "8092:8088"
+      - "127.0.0.1:8092:8088"
     env_file:
       - ../workers/.env
       - ./essentials.env
@@ -576,7 +577,7 @@ services:
     # set shared memory limit when using docker-compose
     shm_size: 128mb
     ports:
-      - "5435:5432"
+      - "127.0.0.1:5435:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data/
       - ./scripts/db-setup/db_setup.sh:/docker-entrypoint-initdb.d/db_setup.sh
@@ -592,7 +593,7 @@ services:
     # uncomment below command if persistance required.
     #command: redis-server --save 20 1 --loglevel warning --
     ports:
-      - "6383:6379"
+      - "127.0.0.1:6383:6379"
     volumes:
       - redis_data:/data
     labels:
@@ -607,8 +608,8 @@ services:
     hostname: minio
     restart: unless-stopped
     ports:
-      - "9090:9000"
-      - "9006:9001"
+      - "127.0.0.1:9090:9000"
+      - "127.0.0.1:9006:9001"
     volumes:
       - minio_data:/data
     env_file:
@@ -652,12 +653,12 @@ services:
       --providers.file.filename=/proxy_overrides.yaml --providers.file.watch=true
     ports:
       # The HTTP port
-      - "80:80"
+      - "127.0.0.1:80:80"
       # The Web UI (enabled by --api.insecure=true)
-      - "8880:8080"
+      - "127.0.0.1:8880:8080"
     volumes:
       # So that Traefik can listen to the Docker events
-      - /var/run/docker.sock:/var/run/docker.sock
+      # Hardened by iac harden:fleet — routed via tcp://socket-proxy:2375 instead of raw docker.sock
       # Proxy overrides for components run directly in Docker host
       - ./proxy_overrides.yaml:/proxy_overrides.yaml
     # Since any proxy overrides need to point to Docker host for relevant routes.
@@ -698,7 +699,7 @@ services:
     container_name: unstract-vector-db
     restart: unless-stopped
     ports:
-      - "6336:6333"
+      - "127.0.0.1:6336:6333"
     volumes:
       - qdrant_data:/var/lib/qdrant/data/
     labels:
@@ -714,8 +715,8 @@ services:
     env_file:
       - ./essentials.env
     ports:
-      - "5672:5672" # AMQP port
-      - "15675:15672" # Management UI port
+      - "127.0.0.1:5672:5672" # AMQP port
+      - "127.0.0.1:15675:15672" # Management UI port
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
 

@@ -362,7 +362,7 @@ check_cross_plane_convergence() {
   arm_sync="$repo_root/bonneagar/komodo/resource-syncs/arm1-oci.toml"
 
   # 14a. Wave-0 security & observability stacks: 6-file GOLD_STANDARD + arm1-oci Komodo ResourceSync enrollment
-  local wave0_stacks=(socket-proxy step-ca agent-egress-guard trivy-server crowdsec iocaine anubis tetragon beelzebub logfire dozzle beszel mlflow)
+  local wave0_stacks=(socket-proxy step-ca agent-egress-guard trivy-server crowdsec iocaine anubis tetragon beelzebub llm-guard logfire dozzle beszel mlflow)
   local missing_gold=0 missing_sync=0
   for s in "${wave0_stacks[@]}"; do
     for gf in compose.yaml sidecar.yaml secrets.env pangolin.yaml blueprint.yaml .env.example; do

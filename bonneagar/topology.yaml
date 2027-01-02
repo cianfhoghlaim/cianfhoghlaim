@@ -1,0 +1,121 @@
+# =============================================================================
+# bonneagar/topology.yaml — Canonical 7-Wave Deterministic IaC DAG
+# =============================================================================
+# Single source of truth driving `bun run iac/cli.ts reproduce` across
+# 24/7 `arm1-oci` (Oracle Cloud ARM64) and `bunchloch` (Apple Silicon M4 Max).
+# =============================================================================
+
+schema_version: 1
+
+hosts:
+  arm1-oci:
+    ssh_alias: oci.arm1
+    arch: linux/arm64
+    role: control-plane-and-24x7-lakehouse
+    root_disk_max_pct: 85
+    docker_subnet_pool: "172.20.0.0/14"
+    sandbox_runtime: runsc
+  bunchloch:
+    ssh_alias: localhost
+    arch: darwin/arm64
+    role: metal-gpu-foundry-and-zone-b-airgap
+    local_unsloth_port: 8888
+    local_mlflow_port: 5050
+
+waves:
+  - wave: 0
+    id: host-os-and-perimeter-baseline
+    title: "Host Kernel, Swap/Journald, Docker Subnet Pools, gVisor runsc & Cloudflare ipset"
+    hosts: [arm1-oci, bunchloch]
+    scripts:
+      - bonneagar/scripts/harden-arm1-oci-vps.sh
+      - bonneagar/scripts/install-gvisor-runsc.sh
+      - bonneagar/scripts/reclaim-oci-disk.sh
+    invariants:
+      - root_disk_usage_below_85_pct
+      - docker_default_address_pools_configured
+      - gvisor_runsc_registered
+      - cloudflare_ipset_docker_user_enforced
+
+  - wave: 1
+    id: zero-plaintext-vault-and-scoped-identities
+    title: "Infisical v0.167 + OpenBao Failover + 12 Folder-Scoped Locket v0.4.0 Identities + .env Contract"
+    hosts: [arm1-oci, bunchloch]
+    stacks: [infisical, openbao, locket]
+    commands:
+      - "bun run iac/cli.ts secrets:scope-identities"
+      - "bun run ../scripts/init-vault.ts --rehydrate"
+      - "uv run python ../scripts/lint/check_env_contracts.py"
+    invariants:
+      - twelve_scoped_0440_locket_identities
+      - zero_plaintext_env_contracts
+
+  - wave: 2
+    id: zero-trust-identity-pki-dns-and-edge
+    title: "Step-CA mTLS, Technitium Split-DNS, Pocket ID v3 (PKCE=S256), TinyAuth, Pangolin EE 1.29.1 & Cloudflare WAF"
+    hosts: [arm1-oci, bunchloch]
+    stacks: [step-ca, technitium, pocket-id, tinyauth, pangolin, newt]
+    commands:
+      - "bun run iac/cli.ts sync-pocketid-oidc"
+      - "bun run iac/cli.ts sync:split-dns"
+      - "bun run iac/cli.ts sync:pangolin-mtls"
+      - "bash pangolin/apply-blueprint.sh pangolin/private-resources.blueprint.yaml"
+    invariants:
+      - pocketid_pkce_s256_all_clients
+      - pangolin_blueprint_zero_drift
+      - cloudflare_multi_zone_parity
+
+  - wave: 3
+    id: runtime-security-and-active-ai-defense
+    title: "Socket-Proxy, Egress-Guard, Trivy, CrowdSec, Anubis, Iocaine, Tetragon, Beelzebub & LLM-Guard"
+    hosts: [arm1-oci, bunchloch]
+    stacks:
+      - socket-proxy
+      - agent-egress-guard
+      - trivy-server
+      - crowdsec
+      - anubis
+      - iocaine
+      - tetragon
+      - beelzebub
+      - llm-guard
+    commands:
+      - "bun run iac/cli.ts harden:fleet --verify"
+      - "bun run iac/cli.ts komodo:security-gate --all --dry-run"
+    invariants:
+      - zero_raw_docker_sock_leaks
+      - zero_wildcard_local_port_leaks
+      - llm_guard_prompt_and_dlp_active
+
+  - wave: 4
+    id: gitops-supply-chain-and-state-resilience
+    title: "Forgejo v11, Komodo v2.4 GitOps, OCI Digest Lockfile & Encrypted State Restore Proof"
+    hosts: [arm1-oci, bunchloch]
+    stacks: [forgejo, komodo]
+    commands:
+      - "bun run iac/cli.ts lock:digests --verify"
+      - "bun run iac/cli.ts state:snapshot --verify-restore"
+    invariants:
+      - oci_image_digest_lockfile_verified
+      - encrypted_state_restore_verified
+
+  - wave: 5
+    id: five-pillar-observability-plane
+    title: "Logfire OTel Collector (Zone-B Airgap Drop), MLflow 3.18 (6 Exps), Dozzle v11.6 & Beszel 0.21"
+    hosts: [arm1-oci, bunchloch]
+    stacks: [logfire, mlflow, dozzle, beszel]
+    commands:
+      - "bun run iac/cli.ts observability:doctor --live"
+    invariants:
+      - five_pillar_observability_live_trace_roundtrip
+
+  - wave: 6
+    id: unified-lakehouse-agents-and-valid-evals
+    title: "Unified Lakehouse, Dagster, LiteLLM, ADK-Web, Paseo, Multi-Tier Valid Evals & Session MCP"
+    hosts: [arm1-oci, bunchloch]
+    stacks: [lakehouse, dagster, litellm, adk-web, paseo, hono-api-staging]
+    commands:
+      - "uv run python -m observability.valid_eval_suite --tier A --json"
+    invariants:
+      - five_track_valid_eval_suite_green
+      - observability_eval_mcp_registered

@@ -43,6 +43,10 @@
     "sync:split-dns": "bun run cli.ts sync:split-dns",
     "sync:pangolin-mtls": "bun run cli.ts sync:pangolin-mtls",
     "observability:doctor": "bun run cli.ts observability:doctor",
+    "harden:fleet": "bun run cli.ts harden:fleet",
+    "lock:digests": "bun run cli.ts lock:digests",
+    "state:snapshot": "bun run cli.ts state:snapshot",
+    "reproduce": "bun run cli.ts reproduce",
     "typecheck": "bun x tsc --noEmit",
     "gitops:verify": "bun run cli.ts gitops:verify"
   },

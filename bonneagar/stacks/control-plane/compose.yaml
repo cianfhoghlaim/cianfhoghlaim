@@ -257,8 +257,8 @@ services:
       - "--entrypoints.websecure.http.tls.certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json"
       - "--certificatesresolvers.letsencrypt.acme.tlschallenge=true"
     ports:
-      - "443:443"
-      - "80:80"
+      - "127.0.0.1:443:443"
+      - "127.0.0.1:80:80"
     volumes:
       # Migrated to socket-proxy: set DOCKER_HOST=tcp://socket-proxy:2375
       - traefik-letsencrypt:/letsencrypt

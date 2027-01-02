@@ -33,10 +33,24 @@ DEBOUNCE_SECONDS = 120
 _HEADING_RE = re.compile(r"^#{1,4}\s+(.+)$")
 
 _VERIFY_RUNG_RULES: tuple[tuple[re.Pattern[str], str], ...] = (
-    (re.compile(r"\bbombadil\b|cocoindex_v1_conformance|stack-doctor|preflight-blueprint", re.I),
-     "RUNG_4_PROPERTY_AND_CONFORMANCE_VERIFIED"),
-    (re.compile(r"\b(pytest|ruff|tsc|typecheck|biome|lint|build|codeolas\s+validate|dry-run)\b", re.I),
-     "RUNG_3_STATIC_AND_UNIT_VERIFIED"),
+    (
+        re.compile(
+            r"\b(?:valid_eval_suite|eval:smoke|eval:live|state:snapshot\b.*--verify-restore|iac(?:/cli\.ts)?\s+reproduce)\b",
+            re.I,
+        ),
+        "RUNG_5_GITOPS_PRODUCTION_ATTESTED",
+    ),
+    (
+        re.compile(
+            r"\bbombadil\b|cocoindex_v1_conformance|stack-doctor|pangolin-doctor|observability:doctor|komodo:security-gate|harden:fleet|lock:digests|check_env_contracts|preflight-blueprint",
+            re.I,
+        ),
+        "RUNG_4_PROPERTY_AND_CONFORMANCE_VERIFIED",
+    ),
+    (
+        re.compile(r"\b(pytest|ruff|tsc|typecheck|biome|lint|build|codeolas\s+validate|dry-run)\b", re.I),
+        "RUNG_3_STATIC_AND_UNIT_VERIFIED",
+    ),
 )
 
 
@@ -129,6 +143,13 @@ def _maybe_spawn_background_refresh() -> None:
     try:
         subprocess.Popen(
             [exe, "-m", "dlt_sources.local.dev_pedagogy_source", "--incremental"],
+            cwd=str(REPO_ROOT),
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+        subprocess.Popen(
+            [exe, "-m", "observability.valid_eval_suite", "--tier", "A"],
             cwd=str(REPO_ROOT),
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,

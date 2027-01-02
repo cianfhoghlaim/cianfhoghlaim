@@ -79,7 +79,7 @@ services:
     container_name: tuatha-ui
     restart: unless-stopped
     ports:
-      - "${TUATHA_UI_PORT:-3004}:3004"
+      - "127.0.0.1:${TUATHA_UI_PORT:-3004}:3004"
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       VITE_AUTH_URL: ${VITE_AUTH_URL:-http://hono-api:4010}
@@ -108,7 +108,7 @@ services:
     container_name: croilar-web
     restart: unless-stopped
     ports:
-      - "${CROILAR_WEB_PORT:-3003}:3003"
+      - "127.0.0.1:${CROILAR_WEB_PORT:-3003}:3003"
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       VITE_HONO_API_URL: ${VITE_HONO_API_URL:-http://hono-api:4010}
@@ -133,7 +133,7 @@ services:
     container_name: croilar-portal
     restart: unless-stopped
     ports:
-      - "${CROILAR_PORTAL_PORT:-3000}:3000"
+      - "127.0.0.1:${CROILAR_PORTAL_PORT:-3000}:3000"
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       LITELLM_BASE_URL: ${LITELLM_BASE_URL:-http://litellm:4000}

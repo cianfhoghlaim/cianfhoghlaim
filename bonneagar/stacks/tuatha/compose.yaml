@@ -10,7 +10,7 @@ services:
   spacetimedb:
     image: clockworklabs/spacetimedb:2.10.0
     ports:
-      - "${TUATHA_STDB_PORT:-3011}:3000"
+      - "127.0.0.1:${TUATHA_STDB_PORT:-3011}:3000"
     volumes:
       - spacetimedb-data:/stdb
     environment:
@@ -25,7 +25,7 @@ services:
   dragonfly:
     image: docker.dragonflydb.io/dragonflydb/dragonfly:latest
     ports:
-      - "6382:6379"  # Remapped from :6381 to avoid lakehouse-redis (:6381) collision
+      - "127.0.0.1:6382:6379"  # Remapped from :6381 to avoid lakehouse-redis (:6381) collision
     volumes:
       - dragonfly-data:/data
     ulimits:
@@ -42,7 +42,7 @@ services:
     image: maptiler/tileserver-gl:latest
     profiles: ["maps"]
     ports:
-      - "8892:8080"
+      - "127.0.0.1:8892:8080"
     volumes:
       - ./storage/mbtiles:/data
     networks:

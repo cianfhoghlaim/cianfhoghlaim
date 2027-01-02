@@ -128,13 +128,39 @@ _DDL_STATEMENTS: tuple[str, ...] = (
 )
 
 
+_EVAL_EXPERIMENT_MAP: dict[str, str] = {
+    "structured_output": "cianfhoghlaim-structured-output",
+    "adk_agents": "cianfhoghlaim-adk-agents",
+    "security_llm_guard_dlp": "cianfhoghlaim-adk-agents",
+    "cocoindex_citation_rag": "cianfhoghlaim-cocoindex",
+    "ragas_syllabus_provenance": "cianfhoghlaim-cocoindex",
+    "ocr_htr_eval": "cianfhoghlaim-ocr-htr-eval",
+    "dagster_dlt": "cianfhoghlaim-dagster-dlt",
+    "sruth_verticals": "cianfhoghlaim-sruth-verticals",
+}
+
+
+def _active_otel_trace_id() -> str | None:
+    with suppress(Exception):
+        from opentelemetry import trace
+
+        ctx = trace.get_current_span().get_span_context()
+        if ctx and ctx.is_valid:
+            return f"{ctx.trace_id:032x}"
+    return None
+
+
 @dataclass
 class RunLineageRecorder:
     """Append-only lineage writer targeting DuckLake/DuckDB + Langfuse v4 + MLflow."""
 
     db_path: Path | None = None
     enable_remote_telemetry: bool = field(
-        default_factory=lambda: os.getenv("TUATHA_ENABLE_REMOTE_TELEMETRY", "0") == "1"
+        default_factory=lambda: os.getenv(
+            "CIANFHOGHLAIM_ENABLE_EVAL_TELEMETRY",
+            os.getenv("TUATHA_ENABLE_REMOTE_TELEMETRY", "true"),
+        ).strip().lower()
+        in {"1", "true", "yes", "on"}
     )
 
     def _connect(self) -> duckdb.DuckDBPyConnection:
@@ -181,7 +207,9 @@ class RunLineageRecorder:
             return None
         with suppress(Exception):
             import mlflow  # type: ignore[import-not-found]
+            from observability.env_config import MLFLOW_HOST_URL
 
+            mlflow.set_tracking_uri(MLFLOW_HOST_URL)
             mlflow.set_experiment(experiment)
             with mlflow.start_run(run_name=run_name) as run:
                 for k, v in params.items():
@@ -413,16 +441,18 @@ class RunLineageRecorder:
     ) -> str:
         eid = f"ev_{uuid.uuid4().hex[:16]}"
         now = datetime.now(UTC).replace(tzinfo=None)
+        resolved_trace_id = trace_id or _active_otel_trace_id()
+        target_exp = _EVAL_EXPERIMENT_MAP.get(evaluator_kind, "cianfhoghlaim-adk-agents")
         self._emit_langfuse_score(
-            trace_id=trace_id,
+            trace_id=resolved_trace_id,
             name=f"{evaluator_kind}:{target_asset}",
             value=composite_score,
             comment=f"passed={passed} threshold={threshold}",
         )
         mlf_id = mlflow_run_id or self._emit_mlflow_metrics(
-            experiment="cianfhoghlaim-eval-gates",
+            experiment=target_exp,
             run_name=f"{evaluator_kind}:{target_asset}",
-            params={"evaluator_kind": evaluator_kind, "target_asset": target_asset},
+            params={"evaluator_kind": evaluator_kind, "target_asset": target_asset, "trace_id": resolved_trace_id or ""},
             metrics={
                 "composite_score": composite_score,
                 "threshold": threshold,
@@ -440,7 +470,7 @@ class RunLineageRecorder:
                 [
                     eid,
                     parent_run_id,
-                    trace_id,
+                    resolved_trace_id,
                     mlf_id,
                     evaluator_kind,
                     target_asset,

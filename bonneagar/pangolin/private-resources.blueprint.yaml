@@ -1027,6 +1027,185 @@ private-resources:
     machines: []
 
   # ---------------------------------------------------------------------------
+  # Local Apple Silicon M4 Max (`macbook` / `bunchloch`) Private Services
+  # ---------------------------------------------------------------------------
+  marimo:
+    name: Marimo Notebooks
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
+    destination: host.docker.internal
+    destination-port: 2718
+    full-domain: marimo.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-eolas@cianfhoghlaim.ie}
+    roles: []
+    machines: []
+
+  clu:
+    name: Comic Library Utilities
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
+    destination: host.docker.internal
+    destination-port: 5577
+    full-domain: clu.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-eolas@cianfhoghlaim.ie}
+    roles: []
+    machines: []
+
+  navidrome:
+    name: Navidrome Sovereign Music
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
+    destination: navidrome-server
+    destination-port: 4533
+    full-domain: music.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-eolas@cianfhoghlaim.ie}
+    roles: []
+    machines: []
+
+  backrest:
+    name: Backrest (Restic UI)
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
+    destination: backrest
+    destination-port: 9898
+    full-domain: backrest.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-eolas@cianfhoghlaim.ie}
+    roles: []
+    machines: []
+
+  glance:
+    name: Glance Dashboard
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
+    destination: glance
+    destination-port: 8080
+    full-domain: glance.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-eolas@cianfhoghlaim.ie}
+    roles: []
+    machines: []
+
+  langfuse:
+    name: Langfuse
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
+    destination: langfuse-web
+    destination-port: 3000
+    full-domain: langfuse.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-eolas@cianfhoghlaim.ie}
+    roles: []
+    machines: []
+
+  lakehouse-admin:
+    name: Lakehouse Admin
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
+    destination: lakehouse-admin
+    destination-port: 3903
+    full-domain: lakehouse-admin.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-eolas@cianfhoghlaim.ie}
+    roles: []
+    machines: []
+
+  nimtable:
+    name: Nimtable Iceberg Catalog UI
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
+    destination: lakehouse-nimtable
+    destination-port: 3018
+    full-domain: nimtable.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-eolas@cianfhoghlaim.ie}
+    roles: []
+    machines: []
+
+  olake:
+    name: Olake CDC Engine Admin
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
+    destination: lakehouse-olake
+    destination-port: 8080
+    full-domain: olake.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-eolas@cianfhoghlaim.ie}
+    roles: []
+    machines: []
+
+  unsloth-api:
+    name: Unsloth Studio API (OpenAI/Anthropic-compatible)
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
+    destination: bunchloch
+    destination-port: 8888
+    full-domain: unsloth-api.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-eolas@cianfhoghlaim.ie}
+    roles: []
+    machines: []
+
+  audiobookshelf:
+    name: Audiobookshelf
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
+    destination: audiobookshelf
+    destination-port: 80
+    full-domain: audiobookshelf.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-eolas@cianfhoghlaim.ie}
+    roles: []
+    machines: []
+
+  # ---------------------------------------------------------------------------
   # TEMPLATE — copy, rename the key, and verify before applying.
   # ---------------------------------------------------------------------------
   # my-service:

@@ -1,0 +1,15 @@
+# =============================================================================
+# locket — Self-verification sidecar override (companion to standalone compose.yaml)
+# =============================================================================
+services:
+  locket-sidecar-verify:
+    image: ${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.4.0}
+    container_name: ${COMPOSE_PROJECT_NAME:-locket}-verify
+    profiles: ["verify"]
+    user: "65532:65532"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    command: ["--help"]

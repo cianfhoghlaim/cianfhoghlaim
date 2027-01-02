@@ -44,7 +44,7 @@ services:
     volumes:
       - vikunja_files:/app/vikunja/files
     ports:
-      - "3456:3456"
+      - "127.0.0.1:3456:3456"
     healthcheck:
       # vikunja 2.x images are shell-less (no /bin/sh, no wget) - use the
       # binary's own healthcheck subcommand

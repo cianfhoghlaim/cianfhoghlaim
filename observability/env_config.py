@@ -65,7 +65,14 @@ _DOCKER_INTERNAL_HOSTS: Final[frozenset[str]] = frozenset(
         "host.docker.internal",
         "litellm",
         "langfuse",
+        "langfuse-web",
         "mlflow",
+        "logfire",
+        "logfire-otel",
+        "cianfhoghlaim-logfire-otel",
+        "dozzle",
+        "beszel-hub",
+        "llm-guard",
         "falkordb",
         "lakehouse-falkordb",
         "lakehouse-lance-namespace",
@@ -90,6 +97,9 @@ _HOST_PORT_REMAP: Final[dict[tuple[str, int], int]] = {
     ("graphiti", 8000): 8101,
     ("lakehouse-postgres", 5432): 5433,
     ("postgres", 5432): 5433,
+    ("langfuse-web", 3000): int(os.getenv("LANGFUSE_HOST_PORT", "3001")),
+    ("langfuse", 3000): int(os.getenv("LANGFUSE_HOST_PORT", "3001")),
+    ("mlflow", 5000): int(os.getenv("MLFLOW_HOST_PORT", "5050")),
 }
 
 
@@ -339,6 +349,41 @@ ENV_VAR_MATRIX: Final[dict[str, dict[str, str]]] = {
         "host": "bunchloch",
         "purpose": "Cognee graph backend (falkordb|memgraph|postgres)",
     },
+    "CIANFHOGHLAIM_OTEL_URL": {
+        "default": "http://cianfhoghlaim-logfire-otel:4318",
+        "legacy_alias": "OTEL_EXPORTER_OTLP_ENDPOINT",
+        "stack": "logfire",
+        "host": "arm1-oci",
+        "purpose": "Central OpenTelemetry OTLP/HTTP collector fanning out to MLflow 3.18 & Logfire",
+    },
+    "CIANFHOGHLAIM_DOZZLE_URL": {
+        "default": "http://dozzle:7070",
+        "legacy_alias": "DOZZLE_URL",
+        "stack": "dozzle",
+        "host": "arm1-oci",
+        "purpose": "Multi-host structured JSON log hub via read-only socket-proxy",
+    },
+    "CIANFHOGHLAIM_BESZEL_URL": {
+        "default": "http://beszel-hub:8090",
+        "legacy_alias": "BESZEL_URL",
+        "stack": "beszel",
+        "host": "arm1-oci",
+        "purpose": "Dual-host server, disk, and container telemetry hub",
+    },
+    "CIANFHOGHLAIM_LLM_GUARD_URL": {
+        "default": "http://llm-guard:8190",
+        "legacy_alias": "LLM_GUARD_URL",
+        "stack": "llm-guard",
+        "host": "bunchloch",
+        "purpose": "Self-hosted prompt-injection & DLP firewall service",
+    },
+    "CIANFHOGHLAIM_ENABLE_EVAL_TELEMETRY": {
+        "default": "true",
+        "legacy_alias": "TUATHA_ENABLE_REMOTE_TELEMETRY",
+        "stack": "mlflow",
+        "host": "arm1-oci",
+        "purpose": "Enable Zone-A valid evaluation run & score persistence to MLflow 3.18",
+    },
 }
 
 
@@ -347,6 +392,38 @@ ENV_VAR_MATRIX: Final[dict[str, dict[str, str]]] = {
 # ============================================================================
 
 LITELLM_HOST_URL: Final[str] = normalize_host_url(LITELLM_URL)
+MLFLOW_HOST_URL: Final[str] = normalize_host_url(MLFLOW_URL)
+LANGFUSE_HOST_URL: Final[str] = normalize_host_url(LANGFUSE_URL)
+OTEL_HTTP_URL: Final[str] = normalize_host_url(
+    os.getenv("CIANFHOGHLAIM_OTEL_URL")
+    or os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT")
+    or ("http://cianfhoghlaim-logfire-otel:4318" if IN_DOCKER else "http://localhost:4318")
+)
+OTEL_GRPC_URL: Final[str] = normalize_host_url(
+    os.getenv("CIANFHOGHLAIM_OTEL_GRPC_URL")
+    or ("http://cianfhoghlaim-logfire-otel:4317" if IN_DOCKER else "http://localhost:4317")
+)
+DOZZLE_URL: Final[str] = normalize_host_url(
+    os.getenv("CIANFHOGHLAIM_DOZZLE_URL")
+    or os.getenv("DOZZLE_URL")
+    or ("http://dozzle:7070" if IN_DOCKER else "http://localhost:7070")
+)
+BESZEL_URL: Final[str] = normalize_host_url(
+    os.getenv("CIANFHOGHLAIM_BESZEL_URL")
+    or os.getenv("BESZEL_URL")
+    or ("http://beszel-hub:8090" if IN_DOCKER else "http://localhost:8090")
+)
+LLM_GUARD_URL: Final[str] = normalize_host_url(
+    os.getenv("CIANFHOGHLAIM_LLM_GUARD_URL")
+    or os.getenv("LLM_GUARD_URL")
+    or ("http://llm-guard:8190" if IN_DOCKER else "http://localhost:8190")
+)
+ENABLE_EVAL_TELEMETRY: Final[bool] = (
+    os.getenv("CIANFHOGHLAIM_ENABLE_EVAL_TELEMETRY", os.getenv("TUATHA_ENABLE_REMOTE_TELEMETRY", "true"))
+    .strip()
+    .lower()
+    in {"1", "true", "yes", "on"}
+)
 LANCEDB_HOST_URL: Final[str] = normalize_host_url(LANCEDB_URL)
 LOCAL_LANCEDB_DIR: Final[Path] = Path(
     os.getenv("CIANFHOGHLAIM_LANCEDB_LOCAL_DIR", "data/lancedb")
@@ -425,7 +502,15 @@ __all__ = [
     "LITELLM_URL",
     "LITELLM_HOST_URL",
     "LANGFUSE_URL",
+    "LANGFUSE_HOST_URL",
     "MLFLOW_URL",
+    "MLFLOW_HOST_URL",
+    "OTEL_HTTP_URL",
+    "OTEL_GRPC_URL",
+    "DOZZLE_URL",
+    "BESZEL_URL",
+    "LLM_GUARD_URL",
+    "ENABLE_EVAL_TELEMETRY",
     "FALKORDB_URL",
     "FALKORDB_HOST",
     "FALKORDB_HOST_RESOLVED",

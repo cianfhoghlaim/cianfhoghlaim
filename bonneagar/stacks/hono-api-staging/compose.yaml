@@ -16,7 +16,7 @@ services:
     container_name: hono-api-staging
     restart: unless-stopped
     ports:
-      - "${HONO_API_STAGING_PORT:-4010}:4010"
+      - "127.0.0.1:${HONO_API_STAGING_PORT:-4010}:4010"
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       PORT: "4010"

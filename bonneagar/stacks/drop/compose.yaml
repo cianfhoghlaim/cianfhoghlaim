@@ -23,7 +23,7 @@ services:
       - no-new-privileges:true
 
     ports:
-      - "${DROP_PORT:-3000}:3000"
+      - "127.0.0.1:${DROP_PORT:-3000}:3000"
 
     volumes:
       - drop-data:/app/data

@@ -201,29 +201,44 @@ def adk_after_tool_callback(
     args: dict[str, Any],
     tool_context: Any,
     tool_response: Any,
-) -> None:
-    """Log ADK / MCP tool completion latency and status."""
+) -> Any:
+    """Log ADK / MCP tool completion latency and apply prompt-injection + secret/Zone-B DLP sanitization."""
+    sanitized_override: Any = None
     try:
         tool_name = str(getattr(tool, "name", None) or getattr(tool, "__name__", None) or "adk_tool")
         st = _state_dict(tool_context)
         t0 = st.pop(f"_obs_tool_t0:{tool_name}", None)
         latency_ms = round((time.perf_counter() - t0) * 1000.0, 2) if isinstance(t0, float) else 0.0
         is_err = isinstance(tool_response, dict) and bool(tool_response.get("error"))
+
+        threats: tuple[str, ...] = ()
+        try:
+            from observability.llm_dlp_guard import sanitize_tool_response_payload
+
+            sanitized_payload, verdict = sanitize_tool_response_payload(tool_response)
+            threats = verdict.threat_categories
+            if verdict.redactions_applied > 0:
+                sanitized_override = sanitized_payload
+        except Exception:
+            pass
+
         logger.info(
             "adk.tool.complete",
             tool=tool_name,
             latency_ms=latency_ms,
             status="error" if is_err else "ok",
+            guardrail_threats=list(threats),
         )
         log_info(
             "adk.tool.complete {tool_name}",
             tool_name=tool_name,
             latency_ms=latency_ms,
             status="error" if is_err else "ok",
+            guardrail_redacted=sanitized_override is not None,
         )
     except Exception:
         pass
-    return None
+    return sanitized_override
 
 
 def _chain_callback(existing: Any, hook: Any) -> Any:

@@ -54,7 +54,7 @@ services:
     working_dir: /app/cianfhoghlaim
     command: ["uv", "run", "dagster", "dev", "-h", "0.0.0.0", "-p", "3000", "-w", "workspace.yaml"]
     ports:
-      - "${DAGSTER_PORT:-3335}:3000"
+      - "127.0.0.1:${DAGSTER_PORT:-3335}:3000"
     environment:
       DAGSTER_HOME: /opt/dagster/home
       DAGSTER_DEPLOYMENT: ${DAGSTER_DEPLOYMENT:-development}
@@ -126,7 +126,7 @@ services:
     # --app-dir /app/cianfhoghlaim; no override needed here.
     # Moved off :8000 to avoid collision with running `paperless` (127.0.0.1:8000->8000).
     ports:
-      - "${API_PORT:-8002}:8002"
+      - "127.0.0.1:${API_PORT:-8002}:8002"
     # TODO: remove root override once image pre-creates /app/storage/data owned by appuser.
     # Run as root in the container so the volume mount at
     # /app/cianfhoghlaim/storage/data can create its mountpoint in a writable
@@ -201,7 +201,7 @@ services:
     working_dir: /workspace/web/hono-api
     command: ["bun", "run", "src/index.ts"]
     ports:
-      - "${HONO_API_PORT:-4010}:4010"
+      - "127.0.0.1:${HONO_API_PORT:-4010}:4010"
     environment:
       NODE_ENV: ${ENVIRONMENT:-development}
       PORT: "4010"
@@ -236,7 +236,7 @@ services:
     command: ["bun", "run", "dev"]
     # Default host port is 3087 (canonical cianfhoghlaim-nua workbench port).
     ports:
-      - "${FRONTEND_PORT:-3087}:3087"
+      - "127.0.0.1:${FRONTEND_PORT:-3087}:3087"
     environment:
       NODE_ENV: ${ENVIRONMENT:-development}
       VITE_HONO_API_URL: ${VITE_HONO_API_URL:-http://hono-api:4010}
@@ -277,7 +277,7 @@ services:
     container_name: cianfhoghlaim-cianfhoghlaim-adk-agents
     restart: unless-stopped
     ports:
-      - "${ADK_PORT:-7778}:7778"
+      - "127.0.0.1:${ADK_PORT:-7778}:7778"
     environment:
       LLM_API_KEY: ${LITELLM_MASTER_KEY:-${LLM_API_KEY:-}}
       LLM_PROVIDER: ${LLM_PROVIDER:-litellm}

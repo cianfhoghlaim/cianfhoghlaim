@@ -154,6 +154,18 @@ enabled_stacks:
   agent_egress_guard: true        # Envoy L4/L7 forward egress proxy & SSRF/raw-IP firewall
   step_ca: true                   # Internal ACME, Cloudflare Origin Pull mTLS & 24h SSH CA
   trivy_server: true              # Zero-egress repository IaC, secret, SBOM & image scanner
+  anubis: true                    # WebCrypto PoW active AI bot firewall
+  iocaine: true                   # Markov garbage generator / AI scraper tarpit
+  tetragon: true                  # Cilium Tetragon eBPF syscall runtime monitor
+  beelzebub: true                 # gVisor-sandboxed low-interaction AI honeypot
+  llm_guard: true                 # Self-hosted prompt-injection & secret/Zone-B DLP firewall
+  logfire: true                   # Central OTel collector fanning out to MLflow 3.18 & Logfire
+  infisical: true                 # Primary zero-plaintext secret vault (dev-baile)
+  openbao: true                   # Secondary KMS & ordered Locket v0.4.0 failover
+  pocket_id: true                 # WebAuthn passkey OIDC IdP (PKCE=S256)
+  pangolin: true                  # Pangolin EE 1.29.1 zero-trust reverse proxy & WireGuard hub
+  tinyauth: true                  # ForwardAuth per-app ACL proxy
+  forgejo: true                   # Central self-hosted Git forge (git.cianfhoghlaim.ie)
   comfyui: false                  # 2026-08-23-tuatha-media-intel-gameplay-capture-research-v1
   libretro_retroarch: false       # 2026-08-23-tuatha-media-intel-gameplay-capture-research-v1
   sam3_server: false              # 2026-08-23-tuatha-media-intel-gameplay-capture-research-v1

@@ -56,6 +56,7 @@ resource_path = [
   "bonneagar/komodo/stacks/anubis-arm1-oci.toml",
   "bonneagar/komodo/stacks/tetragon-arm1-oci.toml",
   "bonneagar/komodo/stacks/beelzebub-arm1-oci.toml",
+  "bonneagar/komodo/stacks/llm-guard-arm1-oci.toml",
   # Wave-1 Unified Observability Plane (OTel Hub, Container Logs & Host Telemetry)
   "bonneagar/komodo/stacks/logfire-arm1-oci.toml",
   "bonneagar/komodo/stacks/dozzle-arm1-oci.toml",

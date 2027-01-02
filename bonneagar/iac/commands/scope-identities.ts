@@ -57,6 +57,7 @@ const TIER_FOLDER_MAP: Record<string, string[]> = {
     "/iocaine",
     "/tetragon",
     "/beelzebub",
+    "/llm-guard",
     "/socket-proxy",
     "/agent-egress-guard",
     "/gluetun",

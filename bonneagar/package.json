@@ -43,6 +43,10 @@
     "iac:sync:split-dns": "cd iac && bun run cli.ts sync:split-dns",
     "iac:sync:pangolin-mtls": "cd iac && bun run cli.ts sync:pangolin-mtls",
     "iac:observability:doctor": "cd iac && bun run cli.ts observability:doctor",
+    "iac:harden:fleet": "cd iac && bun run cli.ts harden:fleet",
+    "iac:lock:digests": "cd iac && bun run cli.ts lock:digests",
+    "iac:state:snapshot": "cd iac && bun run cli.ts state:snapshot",
+    "iac:reproduce": "cd iac && bun run cli.ts reproduce",
     "iac:typecheck": "bun x tsc --noEmit",
     "iac:reconcile": "cd iac && bun run reconcile"
   }

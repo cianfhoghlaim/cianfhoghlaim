@@ -70,11 +70,11 @@ services:
     container_name: lakehouse-garage
     restart: unless-stopped
     ports:
-      - "${GARAGE_RPC_PORT:-3901}:3901"
-      - "${GARAGE_S3_API_PORT:-3900}:3900"
-      - "${GARAGE_K2V_API_PORT:-3902}:3902"
-      - "${GARAGE_WEB_PORT:-3903}:3903"
-      - "${GARAGE_ADMIN_PORT:-3904}:3904"
+      - "127.0.0.1:${GARAGE_RPC_PORT:-3901}:3901"
+      - "127.0.0.1:${GARAGE_S3_API_PORT:-3900}:3900"
+      - "127.0.0.1:${GARAGE_K2V_API_PORT:-3902}:3902"
+      - "127.0.0.1:${GARAGE_WEB_PORT:-3903}:3903"
+      - "127.0.0.1:${GARAGE_ADMIN_PORT:-3904}:3904"
     environment:
       RUST_LOG: ${RUST_LOG:-garage=info}
       RUST_BACKTRACE: ${RUST_BACKTRACE:-1}
@@ -188,7 +188,7 @@ services:
     container_name: lakehouse-postgres
     restart: unless-stopped
     ports:
-      - "${POSTGRES_PORT:-5433}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-lakekeeper}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set via Locket/Infisical}
@@ -344,8 +344,8 @@ services:
     restart: unless-stopped
     command: ["serve"]
     ports:
-      - "${LAKEKEEPER_PORT:-8181}:8181"
-      - "${LAKEKEEPER_METRICS_PORT:-9100}:9000"
+      - "127.0.0.1:${LAKEKEEPER_PORT:-8181}:8181"
+      - "127.0.0.1:${LAKEKEEPER_METRICS_PORT:-9100}:9000"
     environment:
       # PostgreSQL Connection — defaults to local lakehouse-postgres; can
       # be overridden by PLANETSCALE_DATABASE_URL for managed deployments.
@@ -420,7 +420,7 @@ services:
     container_name: lakehouse-lance-namespace
     restart: unless-stopped
     ports:
-      - "${LANCE_NAMESPACE_PORT:-8182}:8182"
+      - "127.0.0.1:${LANCE_NAMESPACE_PORT:-8182}:8182"
     environment:
       # Lakekeeper Connection (internal Docker network)
       ICEBERG_ENDPOINT: http://lakekeeper:8181
@@ -481,7 +481,7 @@ services:
     profiles: ["cdc"]
     restart: unless-stopped
     ports:
-      - "${NIMTABLE_PORT:-3018}:3000"
+      - "127.0.0.1:${NIMTABLE_PORT:-3018}:3000"
     environment:
       # Spring Boot JDBC connection to shared Postgres
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/nimtable
@@ -599,7 +599,7 @@ services:
     container_name: lakehouse-lancedb-viewer
     restart: unless-stopped
     ports:
-      - "${LANCEDB_VIEWER_PORT:-8088}:8080"
+      - "127.0.0.1:${LANCEDB_VIEWER_PORT:-8088}:8080"
     environment:
       DATA_PATH: /data
       ADMIN_TOKEN: ${LANCEDB_VIEWER_ADMIN_TOKEN:?LANCEDB_VIEWER_ADMIN_TOKEN must be set via Locket/Infisical}
@@ -648,7 +648,7 @@ services:
     container_name: lakehouse-cognee
     restart: unless-stopped
     ports:
-      - "${COGNEE_PORT:-8100}:8000"
+      - "127.0.0.1:${COGNEE_PORT:-8100}:8000"
     environment:
       # The cognee LLM client adds `Authorization: Bearer <LLM_API_KEY>` to
       # every request. If LLM_API_KEY is the LiteLLM master key, litellm
@@ -748,7 +748,7 @@ services:
     container_name: lakehouse-graphiti
     restart: unless-stopped
     ports:
-      - "${GRAPHITI_PORT:-8101}:8000"
+      - "127.0.0.1:${GRAPHITI_PORT:-8101}:8000"
     depends_on:
       falkordb:
         condition: service_healthy
@@ -920,7 +920,7 @@ services:
     container_name: lakehouse-memgraph-lab
     restart: unless-stopped
     ports:
-      - "${MEMGRAPH_LAB_PORT:-3003}:3000"
+      - "127.0.0.1:${MEMGRAPH_LAB_PORT:-3003}:3000"
     environment:
       QUICK_CONNECT_MG_HOST: memgraph
       QUICK_CONNECT_MG_PORT: "7687"

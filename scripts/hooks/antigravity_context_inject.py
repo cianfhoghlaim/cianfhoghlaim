@@ -26,6 +26,12 @@ CACHE_DB_PATH = Path(
         str(REPO_ROOT / "stedding" / "dev_telemetry" / "active_lessons_cache.db"),
     )
 )
+EVAL_BRIEF_PATH = Path(
+    os.getenv(
+        "CIANFHOGHLAIM_EVAL_BRIEF_JSON",
+        str(REPO_ROOT / "stedding" / "dev_telemetry" / "observability_eval_brief.json"),
+    )
+)
 _TOKEN_RE = re.compile(r"[A-Za-z][A-Za-z0-9_/-]{2,}")
 _STOPWORDS = frozenset(
     {
@@ -198,7 +204,32 @@ def format_injection_message(lessons: list[dict[str, str]]) -> str:
     return "\n".join(lines)
 
 
-def handle_payload(payload: dict[str, Any], *, cache_path: Path | None = None) -> dict[str, Any]:
+def format_eval_brief_message(brief_path: Path | None = None) -> str:
+    p = brief_path or EVAL_BRIEF_PATH
+    if not p.is_file():
+        return ""
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+        passed = int(data.get("tracks_passed", 0))
+        total = int(data.get("tracks_total", 0))
+        mean = data.get("mean_composite_score", 0.0)
+        failing = [t.get("track") for t in data.get("tracks", []) if not t.get("passed")]
+        status = "ALL_PASSED" if data.get("all_passed") else f"REGRESSION({','.join(str(x) for x in failing)})"
+        return (
+            f"[Live Observability & Valid Eval Brief] "
+            f"5-Track Valid Evals: {passed}/{total} ({status}, mean={mean}) | "
+            f"MLflow={data.get('mlflow_reachable', False)} ({data.get('mlflow_url', '')})"
+        )
+    except Exception:
+        return ""
+
+
+def handle_payload(
+    payload: dict[str, Any],
+    *,
+    cache_path: Path | None = None,
+    brief_path: Path | None = None,
+) -> dict[str, Any]:
     event = str(payload.get("hookEventName") or "")
     # Debounce PreInvocation strictly to turn-0 so reminders never repeat per tool step.
     if event == "PreInvocation" and int(payload.get("invocationNum", 0)) != 0:
@@ -208,12 +239,19 @@ def handle_payload(payload: dict[str, Any], *, cache_path: Path | None = None) -
 
     last_input = str(payload.get("lastUserInput") or "")
     lessons = query_lessons(last_input, cache_path=cache_path, limit=5)
-    if not lessons:
+    parts = [
+        p
+        for p in (
+            format_injection_message(lessons),
+            format_eval_brief_message(brief_path=brief_path),
+        )
+        if p
+    ]
+    if not parts:
         return {"injectSteps": [], "terminationBehavior": ""}
 
-    msg = format_injection_message(lessons)
     return {
-        "injectSteps": [{"systemMessage": {"systemMessage": msg}}],
+        "injectSteps": [{"systemMessage": {"systemMessage": "\n".join(parts)}}],
         "terminationBehavior": "",
     }
 

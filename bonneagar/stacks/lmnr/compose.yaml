@@ -50,7 +50,7 @@ services:
     image: ghcr.io/lmnr-ai/query-engine
     pull_policy: always
     ports:
-      - "${QUERY_ENGINE_HOST_PORT:-8903}:8903"
+      - "127.0.0.1:${QUERY_ENGINE_HOST_PORT:-8903}:8903"
     environment:
       PORT: 8903
     healthcheck:
@@ -63,7 +63,7 @@ services:
     image: ghcr.io/lmnr-ai/frontend
     pull_policy: always
     ports:
-      - "${FRONTEND_HOST_PORT:-5667}:5667"
+      - "127.0.0.1:${FRONTEND_HOST_PORT:-5667}:5667"
     depends_on:
       postgres:
         condition: service_healthy
@@ -88,8 +88,8 @@ services:
     image: ghcr.io/lmnr-ai/app-server
     pull_policy: always
     ports:
-      - "${APP_SERVER_HOST_PORT:-8000}:8000"
-      - "${APP_SERVER_GRPC_HOST_PORT:-8001}:8001"
+      - "127.0.0.1:${APP_SERVER_HOST_PORT:-8000}:8000"
+      - "127.0.0.1:${APP_SERVER_GRPC_HOST_PORT:-8001}:8001"
     depends_on:
       postgres:
         condition: service_healthy

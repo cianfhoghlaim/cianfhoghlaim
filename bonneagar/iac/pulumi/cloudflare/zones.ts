@@ -138,6 +138,15 @@ export function buildPangolinPrivateSubdomains(domain: string): string[] {
     `beszel.${domain}`,
     `dozzle.${domain}`,
     `pocketid.${domain}`,
+    `clu.${domain}`,
+    `music.${domain}`,
+    `glance.${domain}`,
+    `langfuse.${domain}`,
+    `lakehouse-admin.${domain}`,
+    `nimtable.${domain}`,
+    `olake.${domain}`,
+    `unsloth-api.${domain}`,
+    `audiobookshelf.${domain}`,
   ];
 }
 

@@ -1,0 +1,4 @@
+pangolin:
+  private-resources: {}
+  noop: true
+  noop-reason: "internal-only prompt-injection & DLP scanning API (:8190)"

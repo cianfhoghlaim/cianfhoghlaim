@@ -1,0 +1,72 @@
+# =============================================================================
+# LLM-GUARD — Self-Hosted Prompt-Injection & Secret/Zone-B DLP Firewall
+# =============================================================================
+# Two-stage AI security guardrail protecting Google ADK v2.16 agents, Paseo,
+# LiteLLM, and Hono API tool calls against indirect prompt injection (from
+# scraped HTML, PDFs, or emails) and secret / Zone-B stedding/ vault exfiltration.
+# =============================================================================
+
+name: llm-guard
+
+x-bonneagar:
+  display_name: "LLM-Guard Prompt & DLP Firewall"
+  description: "Self-hosted ONNX DeBERTa prompt-injection, secret, and Zone-B DLP scanner"
+  primary_service: llm-guard
+  network: cianfhoghlaim
+  tier: security
+  hosts:
+    - bunchloch
+    - arm1-oci
+  exposure: internal-only
+  port: 8190
+  scheme: http
+  noop_reason: "internal-only prompt-injection & DLP scanning API (:8190)"
+  identity_scope: tier-security
+  security_profile:
+    bot_shield: none
+    sandbox_runtime: runc
+    egress: egress-guard
+    docker_api: none
+    mtls: none
+  secrets:
+    - env: LLM_GUARD_API_TOKEN
+      key: api_token
+      folder: /llm-guard
+
+services:
+  llm-guard:
+    image: laiyer/llm-guard-api:v1.1.1
+    container_name: llm-guard
+    restart: unless-stopped
+    user: "65532:65532"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    ports:
+      - "127.0.0.1:${LLM_GUARD_PORT:-8190}:8000"
+    environment:
+      AUTH_TOKEN: ${LLM_GUARD_API_TOKEN:-}
+      LOG_LEVEL: ${LLM_GUARD_LOG_LEVEL:-INFO}
+      CACHE_TTL: "3600"
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:8000/healthz || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 768M
+    networks:
+      - cianfhoghlaim
+
+networks:
+  cianfhoghlaim:
+    external: true
+    name: cianfhoghlaim

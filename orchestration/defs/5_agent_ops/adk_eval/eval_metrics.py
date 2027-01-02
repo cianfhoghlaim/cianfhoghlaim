@@ -98,6 +98,25 @@ def _resolve_judge_model() -> str:
 # === Eval 1: ANAM colour anchor ============================================
 
 
+def _cie76_delta_e_hex(hex_a: str, hex_b: str) -> float:
+    """Deterministic sRGB -> CIE XYZ (D65) -> CIELAB CIE76 Delta-E fallback."""
+    def _to_lab(h: str) -> tuple[float, float, float]:
+        s = h.strip().lstrip("#")
+        if len(s) != 6:
+            raise ValueError(f"Expected 6-hex color, got {h!r}")
+        r, g, b = (int(s[0:2], 16) / 255.0, int(s[2:4], 16) / 255.0, int(s[4:6], 16) / 255.0)
+        lin = [((c + 0.055) / 1.055) ** 2.4 if c > 0.04045 else c / 12.92 for c in (r, g, b)]
+        x = (lin[0] * 0.4124564 + lin[1] * 0.3575761 + lin[2] * 0.1804375) / 0.95047
+        y = (lin[0] * 0.2126729 + lin[1] * 0.7151522 + lin[2] * 0.0721750) / 1.00000
+        z = (lin[0] * 0.0193339 + lin[1] * 0.1191920 + lin[2] * 0.9503041) / 1.08883
+        f = [t ** (1.0 / 3.0) if t > 0.008856 else (7.787 * t + 16.0 / 116.0) for t in (x, y, z)]
+        return (116.0 * f[1] - 16.0, 500.0 * (f[0] - f[1]), 200.0 * (f[1] - f[2]))
+
+    l1, a1, b1 = _to_lab(hex_a)
+    l2, a2, b2 = _to_lab(hex_b)
+    return float(((l1 - l2) ** 2 + (a1 - a2) ** 2 + (b1 - b2) ** 2) ** 0.5)
+
+
 class AnamColorAnchorTrajectoryEvaluator:
     """Score the ANAM extraction trajectory's colour fidelity.
 
@@ -114,15 +133,6 @@ class AnamColorAnchorTrajectoryEvaluator:
         self._delta_e_threshold = ANAM_DELTA_E_THRESHOLD
 
     def evaluate(self, trajectory: list[dict[str, Any]]) -> TrajectoryScore:
-        if not _ADK_EVAL_AVAILABLE:
-            logger.warning("google-adk not installed; returning no-op score")
-            return TrajectoryScore(
-                score=0.0,
-                threshold=self.threshold,
-                passed=False,
-                details={"noop_reason": "google-adk not installed"},
-            )
-
         # Walk the trajectory; find the Pydantic v2 extraction + the join.
         extract_invocation = next(
             (
@@ -171,7 +181,17 @@ class AnamColorAnchorTrajectoryEvaluator:
             from tuatha.theming.color import delta_e
 
             actual_delta_e = delta_e(source_hex, anam_hex)
-        except (ValueError, ImportError) as exc:
+        except ImportError:
+            try:
+                actual_delta_e = _cie76_delta_e_hex(source_hex, anam_hex)
+            except ValueError as exc:
+                return TrajectoryScore(
+                    score=0.0,
+                    threshold=self.threshold,
+                    passed=False,
+                    details={"error": f"delta_e computation failed: {exc}", "source_hex": source_hex, "anam_hex": anam_hex},
+                )
+        except ValueError as exc:
             return TrajectoryScore(
                 score=0.0,
                 threshold=self.threshold,

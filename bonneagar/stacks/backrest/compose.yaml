@@ -13,11 +13,12 @@ services:
     container_name: backrest
     restart: unless-stopped
     ports:
-      - "9898:9898"
+      - "127.0.0.1:9898:9898"
     env_file:
       - path: /run/secrets/locket/secrets.env
         required: false
     environment:
+      - DOCKER_HOST=${DOCKER_SOCKET_PROXY_URL:-tcp://socket-proxy:2375}
       - BACKREST_DATA=/data
       - BACKREST_HOST=0.0.0.0:9898
       # Restic repo: Garage S3 (`s3:http://lakehouse-garage:3900/backrest`)
@@ -31,7 +32,7 @@ services:
     volumes:
       - backrest_data:/data
       - backrest_config:/config
-      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # Hardened by iac harden:fleet — routed via tcp://socket-proxy:2375 instead of raw docker.sock
     healthcheck:
       test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:9898/ || exit 1"]
       interval: 30s

@@ -56,7 +56,7 @@ services:
     volumes:
       - calcom_data:/app/apps/web/.next-cache
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     healthcheck:
       # cal.diy's image is a Next.js SPA — there is no
       # `/api/v2/ping` route. The setup wizard lives at

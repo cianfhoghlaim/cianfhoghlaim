@@ -6,8 +6,8 @@ services:
     container_name: invokeai
     restart: unless-stopped
     ports:
-      - "9090:9090"     # InvokeAI API (OpenAI-compatible /v1 endpoints)
-      - "9091:9090"     # alt host port
+      - "127.0.0.1:9090:9090"     # InvokeAI API (OpenAI-compatible /v1 endpoints)
+      - "127.0.0.1:9091:9090"     # alt host port
     volumes:
       - invokeai_data:/invokeai
       - ../../stedding/huggingface:/stedding/huggingface:ro

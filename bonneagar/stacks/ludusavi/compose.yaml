@@ -17,7 +17,7 @@ services:
       - no-new-privileges:true
 
     ports:
-      - "${LUDUSAVI_PORT:-8080}:8080"
+      - "127.0.0.1:${LUDUSAVI_PORT:-8080}:8080"
 
     volumes:
       - ludusavi-config:/config

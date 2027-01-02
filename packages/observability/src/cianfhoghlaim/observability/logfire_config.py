@@ -77,7 +77,13 @@ def ensure_initialized(
             logger.debug("logfire package not installed; using stdlib no-op spans")
             return False
 
-        token = os.environ.get("LOGFIRE_TOKEN") or os.environ.get("LOGFIRE_WRITE_TOKEN")
+        raw_token = (os.environ.get("LOGFIRE_TOKEN") or os.environ.get("LOGFIRE_WRITE_TOKEN") or "").strip()
+        cloud_enabled = os.environ.get("LOGFIRE_CLOUD_ENABLED", "false").strip().lower() in {"1", "true", "yes"}
+        token = (
+            raw_token
+            if (cloud_enabled and raw_token and not raw_token.startswith(("selfhosted-", "disabled-")))
+            else ""
+        )
         airgapped = _is_zone_b_or_offline(source_path) or not bool(token)
         env_name = environment or os.environ.get("LOGFIRE_ENVIRONMENT", "development")
 
@@ -146,17 +152,42 @@ def _is_local_otlp_endpoint(endpoint: str) -> bool:
     )
 
 
+def _can_reach_endpoint_fast(endpoint: str) -> bool:
+    """Fast 150 ms TCP reachability guard when running on host OS outside Docker."""
+    if os.path.exists("/.dockerenv") or os.environ.get("IN_DOCKER") == "1":
+        return True
+    try:
+        import socket
+        from urllib.parse import urlparse
+
+        parsed = urlparse(endpoint)
+        host = parsed.hostname
+        port = parsed.port or (443 if parsed.scheme == "https" else 80)
+        if not host:
+            return False
+        with socket.create_connection((host, port), timeout=0.15):
+            return True
+    except OSError:
+        return False
+
+
 def _attach_selfhosted_otlp_exporter(*, service_name: str, airgapped: bool) -> bool:
     """Attach an additional OTLP/HTTP or OTLP/gRPC processor targeting self-hosted logfire-otel / MLflow."""
-    endpoint = (
+    from cianfhoghlaim.observability.env_config import normalize_host_url
+
+    raw_endpoint = (
         os.environ.get("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT")
         or os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT")
         or ""
     ).strip()
+    endpoint = normalize_host_url(raw_endpoint)
     if not endpoint:
         return False
     if airgapped and not _is_local_otlp_endpoint(endpoint):
         logger.debug("Zone-B airgap blocked non-local OTLP endpoint: %s", endpoint)
+        return False
+    if not _can_reach_endpoint_fast(endpoint):
+        logger.debug("Local OTLP collector unreachable at %s; skipping batch exporter", endpoint)
         return False
     try:
         from opentelemetry import trace

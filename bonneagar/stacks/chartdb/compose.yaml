@@ -17,7 +17,7 @@ services:
       - no-new-privileges:true
 
     ports:
-      - "${CHARTDB_PORT:-3000}:80"
+      - "127.0.0.1:${CHARTDB_PORT:-3000}:80"
 
     environment:
       - TZ=${TZ:-UTC}

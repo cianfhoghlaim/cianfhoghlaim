@@ -628,6 +628,38 @@ run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts sync:split-dns
 description = "DEVOPS observability doctor — Audit 5-pillar observability coverage (Logfire OTel, MLflow 3.18, Dozzle, Beszel, Google ADK v2.16) locally and --live on arm1-oci"
 run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts observability:doctor "$@"'
 
+[tasks."devops:reproduce"]
+description = "DEVOPS reproduce — Verify or converge the full 7-Wave Bonneagar IaC Reproducibility DAG across arm1-oci and bunchloch"
+run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts reproduce "$@"'
+
+[tasks."devops:harden:fleet"]
+description = "DEVOPS harden fleet — Generalized 120+ stack GOLD_STANDARD, zero-raw-docker-sock, and 127.0.0.1 loopback hardener (--apply / --verify)"
+run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts harden:fleet "$@"'
+
+[tasks."devops:lock:digests"]
+description = "DEVOPS lock digests — Generate or verify OCI image sha256 digest & Cosign supply-chain lockfile (bonneagar/stacks.lock.json)"
+run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts lock:digests "$@"'
+
+[tasks."devops:state:snapshot"]
+description = "DEVOPS state snapshot — Atomic control-plane database snapshot, Age encryption & networkless ephemeral restore drill (--verify-restore)"
+run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts state:snapshot "$@"'
+
+[tasks."dev:session-brief"]
+description = "DEV session brief — Consolidated 5-pillar observability, 5-track valid evals, host disk/container vitals & zero-plaintext env audit"
+run = 'uv run python ${MISE_PROJECT_ROOT:-.}/scripts/mcp/observability_eval_mcp_server.py --print-brief --refresh'
+
+[tasks."eval:smoke"]
+description = "EVAL smoke — Fast (<3s) deterministic 5-track valid evaluation suite persisted to DuckDB & MLflow 3.18"
+run = 'uv run python -m observability.valid_eval_suite --tier A "$@"'
+
+[tasks."eval:live"]
+description = "EVAL live — Multi-tier valid evaluation suite including live LLM-as-judge RAGAS / MLflow scorers"
+run = 'uv run python -m observability.valid_eval_suite --tier B "$@"'
+
+[tasks."env:audit"]
+description = "ENV audit — Zero-plaintext .infisical.env, .env, and 120+ stack secrets.env contract & leak audit"
+run = 'uv run python ${MISE_PROJECT_ROOT:-.}/scripts/lint/check_env_contracts.py "$@"'
+
 [tasks."devops:gh:secrets:sync"]
 description = "DEVOPS gh secrets sync — Push an allowlist of hydrated .env values (Pangolin/Komodo/MotherDuck) to GitHub Actions secrets without printing values (--dry-run supported)"
 run = 'bash scripts/sync-github-secrets.sh "$@"'

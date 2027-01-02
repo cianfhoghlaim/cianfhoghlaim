@@ -1,0 +1,3680 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2027-01-02T12:40:09.507Z",
+  "totalImages": 408,
+  "resolvedDigests": 202,
+  "entries": [
+    {
+      "stack": "Kapowarr",
+      "service": "kapowarr",
+      "imageRef": "mrcas/kapowarr:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "Kapowarr",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "LetterFeed",
+      "service": "backend",
+      "imageRef": "ghcr.io/leonmuscoden/letterfeed-backend:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "LetterFeed",
+      "service": "frontend",
+      "imageRef": "ghcr.io/leonmuscoden/letterfeed-frontend:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "LetterFeed",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "actual",
+      "service": "actual-development",
+      "imageRef": "actual-development",
+      "digest": "local-build",
+      "cosignStatus": "local-build",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "actual",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "adk-web",
+      "service": "adk-web",
+      "imageRef": "ghcr.io/cianfhoghlaim/adk-web:v2.16.0",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "adk-web",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "agent-egress-guard",
+      "service": "envoy",
+      "imageRef": "envoyproxy/envoy:v1.33.2",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "agent-egress-guard",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.4.0",
+      "digest": "sha256:bf20b627129f202c52da059fbc04ac2ae314b1ded842659d33f86abe8ee0d193",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "anubis",
+      "service": "anubis",
+      "imageRef": "ghcr.io/techarohq/anubis:v1.29.1",
+      "digest": "sha256:077444e53e9b6b92ed8c6a71074b5327911109a6a8e1c87b57aa8ef03919f76d",
+      "cosignStatus": "skipped",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "anubis",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.4.0",
+      "digest": "sha256:bf20b627129f202c52da059fbc04ac2ae314b1ded842659d33f86abe8ee0d193",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "audiobookshelf",
+      "service": "audiobookshelf",
+      "imageRef": "ghcr.io/advplyr/audiobookshelf:2.39.0",
+      "digest": "sha256:2a75a62a6f03133ec03a9464f925269fb97c9ccc2d044a469641d79297cf10ed",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "audiobookshelf",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "backrest",
+      "service": "backrest",
+      "imageRef": "garethgeorge/backrest:v1.7.2",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "backrest",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "bailo",
+      "service": "bailo",
+      "imageRef": "ghcr.io/gchq/bailo:2.0.0",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "bailo",
+      "service": "bailo-mongo",
+      "imageRef": "mongo:7.0.14",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "bailo",
+      "service": "bailo-redis",
+      "imageRef": "redis:7.2.6-alpine",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "bailo",
+      "service": "bailo-minio",
+      "imageRef": "minio/minio:RELEASE.2024-09-13T20-26-02Z",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "bailo",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "beelzebub",
+      "service": "beelzebub",
+      "imageRef": "m4r10/beelzebub:v3.5.0",
+      "digest": "sha256:824bb30b5327d64b48033c8596dfae1a23f98493e0e9026d36690a6826880c29",
+      "cosignStatus": "skipped",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "beelzebub",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.4.0",
+      "digest": "sha256:bf20b627129f202c52da059fbc04ac2ae314b1ded842659d33f86abe8ee0d193",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "beszel",
+      "service": "beszel-hub",
+      "imageRef": "henrygd/beszel:0.21.1",
+      "digest": "sha256:8514a69d9bbbcb74f371a3205561ee231fc0289739cea64e8131f341d695b770",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "beszel",
+      "service": "beszel-agent",
+      "imageRef": "henrygd/beszel-agent:0.21.1",
+      "digest": "sha256:cb6868012964d7a68debaa2c84bb72285e5f08531e81f506bd4c493bf052e41c",
+      "cosignStatus": "skipped",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "beszel",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.4.0",
+      "digest": "sha256:bf20b627129f202c52da059fbc04ac2ae314b1ded842659d33f86abe8ee0d193",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "browser",
+      "service": "solver-service",
+      "imageRef": "theyka/turnstile-solver:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "browser",
+      "service": "skyvern-db",
+      "imageRef": "postgres:16-alpine",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "browser",
+      "service": "skyvern",
+      "imageRef": "public.ecr.aws/skyvern/skyvern:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "browser",
+      "service": "skyvern-ui",
+      "imageRef": "public.ecr.aws/skyvern/skyvern-ui:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "browser",
+      "service": "crawl4ai",
+      "imageRef": "unclecode/crawl4ai:${CRAWL4AI_TAG:-0.9.6}",
+      "digest": "dynamic-template",
+      "cosignStatus": "skipped",
+      "source": "template",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "browser",
+      "service": "litellm",
+      "imageRef": "ghcr.io/berriai/litellm-database:v1.109.1",
+      "digest": "sha256:932c54440654f8f8466a85887612d95dcfb04ae2fc01257844332f4bf3b96986",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "browser",
+      "service": "garage",
+      "imageRef": "dxflrs/garage:v2.4.1",
+      "digest": "sha256:9c96caa2612d3411acc5b0e6701fb238dbfba33e533a6d7d3d811a4b12d0d020",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "browser",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "bytebase",
+      "service": "bytebase",
+      "imageRef": "bytebase/bytebase:3.24.0",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "bytebase",
+      "service": "bytebase-pg",
+      "imageRef": "postgres:16.15",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "bytebase",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "cal-diy",
+      "service": "calcom-web",
+      "imageRef": "ghcr.io/cianfhoghlaim/cal-diy:local",
+      "digest": "local-build",
+      "cosignStatus": "local-build",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "cal-diy",
+      "service": "calcom-db",
+      "imageRef": "postgres:16-alpine",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "cal-diy",
+      "service": "calcom-redis",
+      "imageRef": "redis:7-alpine",
+      "digest": "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "cal-diy",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "changedetection",
+      "service": "changedetection",
+      "imageRef": "ghcr.io/dgtlmoon/changedetection.io:0.60.9",
+      "digest": "sha256:04eaae7915bad711160cb15abe160f6d3fabe98bbbd658509d4b7a654000fb2d",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "changedetection",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "chartdb",
+      "service": "chartdb",
+      "imageRef": "chartdb/chartdb:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "chartdb",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.4.0",
+      "digest": "sha256:bf20b627129f202c52da059fbc04ac2ae314b1ded842659d33f86abe8ee0d193",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "cianchosaint-georisk",
+      "service": "martin",
+      "imageRef": "ghcr.io/maplibre/martin:v0.16.0",
+      "digest": "sha256:0b9c02dd68bbf5276f3743e740619bc4bb4bbc21f868a496ada04013ab2fe07f",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "cianchosaint-georisk",
+      "service": "georisk-api",
+      "imageRef": "ghcr.io/cianfhoghlaim/cianchosaint-georisk-api:0.1.0",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "cianchosaint-georisk",
+      "service": "postgis",
+      "imageRef": "postgis/postgis:18-3.5",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "cianchosaint-georisk",
+      "service": "osrm",
+      "imageRef": "ghcr.io/project-osrm/osrm-backend:v5.27.1",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "cianchosaint-georisk",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "ciandlithe-workbench",
+      "service": "ciandlithe-workbench",
+      "imageRef": "ghcr.io/cianfhoghlaim/ciandlithe-workbench:v0.1.0",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "ciandlithe-workbench",
+      "service": "ciandlithe-notebooks",
+      "imageRef": "ghcr.io/cianfhoghlaim/ciandlithe-notebooks:v0.1.0",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "ciandlithe-workbench",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "cianfhoghlaim",
+      "service": "dagster",
+      "imageRef": "cianfhoghlaim-dev-dagster:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "cianfhoghlaim",
+      "service": "api",
+      "imageRef": "cianfhoghlaim-dev-api:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "cianfhoghlaim",
+      "service": "hono-api",
+      "imageRef": "oven/bun:1.4-slim",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "cianfhoghlaim",
+      "service": "frontend",
+      "imageRef": "oven/bun:1.4-slim",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "cianfhoghlaim",
+      "service": "adk_agents",
+      "imageRef": "ghcr.io/cianfhoghlaim/adk-web:v2.16.0",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "cianfhoghlaim",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "clu",
+      "service": "clu",
+      "imageRef": "allaboutduncan/comic-utils-web:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "clu",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "coder",
+      "service": "coder",
+      "imageRef": "ghcr.io/coder/coder:${CODER_VERSION:-latest}",
+      "digest": "dynamic-template",
+      "cosignStatus": "skipped",
+      "source": "template",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "coder",
+      "service": "database",
+      "imageRef": "postgres:16",
+      "digest": "sha256:ecbbbb0453093dc78b6b392958709fe7a7c631c1e860f0123ef4938c2c5246ea",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "coder",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "codex",
+      "service": "codex-init",
+      "imageRef": "alpine:3.21",
+      "digest": "sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "codex",
+      "service": "codex",
+      "imageRef": "ghcr.io/ajslater/codex:latest",
+      "digest": "sha256:0a070645a9037ab13a73ee3e3c9a2383fe1d119b0ddb66da404496ff46a08062",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "codex",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "comfyui",
+      "service": "comfyui",
+      "imageRef": "yanwk/comfyui-boot:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "comfyui",
+      "service": "comfyui-sidecar",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-sidecar:1.10.0",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "control-plane",
+      "service": "infisical-db",
+      "imageRef": "postgres:16-alpine",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "control-plane",
+      "service": "infisical-redis",
+      "imageRef": "redis:7-alpine",
+      "digest": "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "control-plane",
+      "service": "infisical",
+      "imageRef": "infisical/infisical:v0.167.8",
+      "digest": "sha256:81d13df0ba27302848475cf02550d3e1e14b266447bd9d8918d1e8c8d8246ede",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "control-plane",
+      "service": "pocket-id",
+      "imageRef": "ghcr.io/pocket-id/pocket-id:v2.19.1",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "control-plane",
+      "service": "pangolin",
+      "imageRef": "fosrl/pangolin:ee-1.25.3",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "control-plane",
+      "service": "pangolin-db",
+      "imageRef": "postgres:17",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "control-plane",
+      "service": "komodo-ferretdb",
+      "imageRef": "ghcr.io/ferretdb/ferretdb:2",
+      "digest": "sha256:5706414241eb84f0515512c37b46db0f1b1eac9e5ceb7e4c2523211c184b1985",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "control-plane",
+      "service": "komodo-postgres",
+      "imageRef": "ghcr.io/ferretdb/postgres-documentdb:17",
+      "digest": "sha256:2386795ec2aa7ae559304361979f1dc5708d383ee9020ae63dadc2940dfe58f7",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "control-plane",
+      "service": "komodo",
+      "imageRef": "ghcr.io/moghtech/komodo-core:2",
+      "digest": "sha256:91b2afd7b3bb2abea0ebd3046d65ec457eb1f3d505868d1d60cb0f8562490ef9",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "control-plane",
+      "service": "tinyauth",
+      "imageRef": "ghcr.io/tinyauthapp/tinyauth:v5.2.0",
+      "digest": "sha256:220aa235c76393a73fece831d7ba967b8698d3907fd8e3c4c952f699c7b142a5",
+      "cosignStatus": "skipped",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "control-plane",
+      "service": "traefik",
+      "imageRef": "traefik:v3.6.0",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "control-plane",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "convex",
+      "service": "backend",
+      "imageRef": "ghcr.io/get-convex/convex-backend:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "convex",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "crawl4ai",
+      "service": "crawl4ai",
+      "imageRef": "${IMAGE:-unclecode/crawl4ai:${TAG:-0.9.6}}",
+      "digest": "dynamic-template",
+      "cosignStatus": "skipped",
+      "source": "template",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "crawl4ai",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "croilar",
+      "service": "postgres",
+      "imageRef": "postgres:16-alpine",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "croilar",
+      "service": "dragonfly",
+      "imageRef": "docker.dragonflydb.io/dragonflydb/dragonfly:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "croilar",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "crowdsec",
+      "service": "crowdsec",
+      "imageRef": "crowdsecurity/crowdsec:v1.6.8",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "crowdsec",
+      "service": "cloudflare-bouncer",
+      "imageRef": "crowdsecurity/cloudflare-bouncer:v0.2.3",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "crowdsec",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.4.0",
+      "digest": "sha256:bf20b627129f202c52da059fbc04ac2ae314b1ded842659d33f86abe8ee0d193",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "dagster",
+      "service": "dagster",
+      "imageRef": "cianfhoghlaim/dagster:1.13.32",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "dagster",
+      "service": "dagster-daemon",
+      "imageRef": "cianfhoghlaim/dagster:1.13.32",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "dagster",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "docling-serve",
+      "service": "docling-serve",
+      "imageRef": "ghcr.io/ds4sd/docling-serve:v0.4.0",
+      "digest": "sha256:fc51e919d28c5022da9979c6b2c190f6ebda7d0d0b97f42775db3fa9ac737da4",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "docling-serve",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "docuseal",
+      "service": "docuseal",
+      "imageRef": "docuseal/docuseal:2.1.6",
+      "digest": "sha256:187b3f317dccfc3fc61248ed7907a75fd2af6d9c6802d3db81c0245bb358b7d8",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "docuseal",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "dots-ocr",
+      "service": "dots-ocr",
+      "imageRef": "dots-ocr/dots-ocr:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "dots-ocr",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "dozzle",
+      "service": "dozzle",
+      "imageRef": "amir20/dozzle:v11.6.3",
+      "digest": "sha256:c72706ef053551396484a067536a9784a1815e80f061c7e57aecdb366932a712",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "dozzle",
+      "service": "dozzle-agent",
+      "imageRef": "amir20/dozzle:v11.6.3",
+      "digest": "sha256:c72706ef053551396484a067536a9784a1815e80f061c7e57aecdb366932a712",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "dozzle",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.4.0",
+      "digest": "sha256:bf20b627129f202c52da059fbc04ac2ae314b1ded842659d33f86abe8ee0d193",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "dragonfly",
+      "service": "dragonfly",
+      "imageRef": "docker.dragonflydb.io/dragonflydb/dragonfly:v1.27.1",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "dragonfly",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "drop",
+      "service": "drop",
+      "imageRef": "ghcr.io/drop-oss/drop:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "drop",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "enclosed",
+      "service": "enclosed",
+      "imageRef": "corentinth/enclosed",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "enclosed",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "forgejo",
+      "service": "forgejo",
+      "imageRef": "codeberg.org/forgejo/forgejo:11-rootless",
+      "digest": "sha256:f7c2234b9ef3115c00f0b6dc6d2d0923171ab7785995f83ca70fb132b81b79e0",
+      "cosignStatus": "skipped",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "forgejo",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "forgejo-runner",
+      "service": "forgejo-runner",
+      "imageRef": "code.forgejo.org/forgejo/runner:5.0.3",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "forgejo-runner",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.3.0",
+      "digest": "sha256:d74160411f274dd979a7fed4a3197461cfdeea6e32b1d0a3276ee7071d5c91d6",
+      "cosignStatus": "skipped",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "frontend",
+      "service": "cianfhoghlaim-web",
+      "imageRef": "ghcr.io/cianfhoghlaim/cianfhoghlaim-web:0.1.0",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "frontend",
+      "service": "cianfhoghlaim-api",
+      "imageRef": "ghcr.io/cianfhoghlaim/cianfhoghlaim-api:0.1.0",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "frontend",
+      "service": "tuatha-ui",
+      "imageRef": "ghcr.io/cianfhoghlaim/tuatha-ui:0.1.0",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "frontend",
+      "service": "croilar-web",
+      "imageRef": "ghcr.io/cianfhoghlaim/croilar-web:0.1.0",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "frontend",
+      "service": "croilar-portal",
+      "imageRef": "ghcr.io/cianfhoghlaim/croilar-portal:0.1.0",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "frontend",
+      "service": "infisical-init",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "gaffer",
+      "service": "gaffer",
+      "imageRef": "ghcr.io/gchq/gaffer-rest:2.3.2",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "gaffer",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "gcp-bigquery-mirror",
+      "service": "gcp-bigquery-mirror-service",
+      "imageRef": "ghcr.io/cianfhoghlaim/gcp-bigquery-mirror-service:v1",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "gcp-bigquery-mirror",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "gcp-cloud-run",
+      "service": "gcp-cloud-run-service",
+      "imageRef": "ghcr.io/cianfhoghlaim/gcp-cloud-run-service:v1",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "gcp-cloud-run",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "gcp-gcs-bucket",
+      "service": "gcp-gcs-bucket-service",
+      "imageRef": "ghcr.io/cianfhoghlaim/gcp-gcs-bucket-service:v1",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "gcp-gcs-bucket",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "gcp-gemini-vertex",
+      "service": "vertex-gemini-client",
+      "imageRef": "ubuntu:22.04",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "gcp-gemini-vertex",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "gcp-gemma-unsloth",
+      "service": "gcp-gemma-unsloth-service",
+      "imageRef": "ghcr.io/cianfhoghlaim/gcp-gemma-unsloth-service:v1",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "gcp-gemma-unsloth",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "gcp-secret-manager",
+      "service": "gcp-secret-manager-service",
+      "imageRef": "ghcr.io/cianfhoghlaim/gcp-secret-manager-service:v1",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "gcp-secret-manager",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "glance",
+      "service": "glance",
+      "imageRef": "glanceapp/glance:v0.8.7",
+      "digest": "sha256:bc5a392672c1ec8823c50b61f3bd4b7e5acc34fcbb8477862577b3af1c633875",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "glance",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "gluetun",
+      "service": "gluetun",
+      "imageRef": "qmcgaw/gluetun:v3.40.0",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "gluetun",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.3.0",
+      "digest": "sha256:d74160411f274dd979a7fed4a3197461cfdeea6e32b1d0a3276ee7071d5c91d6",
+      "cosignStatus": "skipped",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "headplane",
+      "service": "headplane",
+      "imageRef": "ghcr.io/tale/headplane:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "headplane",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "headscale",
+      "service": "headscale",
+      "imageRef": "headscale/headscale:v0.25.1",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "headscale",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.3.0",
+      "digest": "sha256:d74160411f274dd979a7fed4a3197461cfdeea6e32b1d0a3276ee7071d5c91d6",
+      "cosignStatus": "skipped",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "hmgcc-poc",
+      "service": "hmgcc-poc-workbench",
+      "imageRef": "ghcr.io/cianfhoghlaim/hmgcc-poc-workbench:0.1.0",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "hmgcc-poc",
+      "service": "hmgcc-gemma-unsloth",
+      "imageRef": "ghcr.io/unslothai/unsloth-studio:2026.12.0",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "hmgcc-poc",
+      "service": "hmgcc-telemetry-sink",
+      "imageRef": "ghcr.io/cianfhoghlaim/hmgcc-oss-telemetry-sink:0.1.0",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "hmgcc-poc",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "hono-api-staging",
+      "service": "hono-api-staging",
+      "imageRef": "cianfhoghlaim/hono-api-staging:latest",
+      "digest": "sha256:95b1ccf20220fbd64b53299d025cf813758215ba66a2c4028b3bfff43bea28b8",
+      "cosignStatus": "skipped",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "hono-api-staging",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "infisical",
+      "service": "backend",
+      "imageRef": "infisical/infisical:v0.167.32",
+      "digest": "sha256:d557edb65d346e072f7ce5e75692a60482438dd9d11b9398c3d6be6c5c470336",
+      "cosignStatus": "skipped",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "infisical",
+      "service": "redis",
+      "imageRef": "redis:8.8.3-alpine",
+      "digest": "sha256:cc9d0aecc235bda23e80287b5ef7c131cae443045b9a332d45932feb71a1e70e",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "infisical",
+      "service": "db",
+      "imageRef": "postgres:16.15-alpine3.23",
+      "digest": "sha256:8dc5ce2495b2aeafbf033e4be590764f611248e9eb8495b5202170a6afcb64a4",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "infisical",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "invokeai",
+      "service": "invokeai",
+      "imageRef": "ghcr.io/invokeai/invokeai:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "invokeai",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "iocaine",
+      "service": "iocaine",
+      "imageRef": "git.madhouse-project.org/iocaine/iocaine:3.5.1",
+      "digest": "sha256:cfb56064334d3ba36a34f54b68440318c44651f6efea26aca0b832d05e497de7",
+      "cosignStatus": "skipped",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "iocaine",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.4.0",
+      "digest": "sha256:bf20b627129f202c52da059fbc04ac2ae314b1ded842659d33f86abe8ee0d193",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "ios-backup",
+      "service": "ios-backup",
+      "imageRef": "ghcr.io/cianfhoghlaim/ios-backup-extractor:0.1.0",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "ios-backup",
+      "service": "ios-backup-creator",
+      "imageRef": "ghcr.io/cianfhoghlaim/ios-backup-extractor:0.1.0",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "ios-backup",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "it-tools",
+      "service": "it-tools",
+      "imageRef": "corentinth/it-tools:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "it-tools",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "jupyter",
+      "service": "jupyter-server",
+      "imageRef": "ghcr.io/cianfhoghlaim/jupyter-lab:4.4-py313",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "jupyter",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.3.0",
+      "digest": "sha256:d74160411f274dd979a7fed4a3197461cfdeea6e32b1d0a3276ee7071d5c91d6",
+      "cosignStatus": "skipped",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "karakeep",
+      "service": "karakeep",
+      "imageRef": "ghcr.io/greentechinnovate/karakeep:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "karakeep",
+      "service": "karakeep-pg",
+      "imageRef": "postgres:16",
+      "digest": "sha256:ecbbbb0453093dc78b6b392958709fe7a7c631c1e860f0123ef4938c2c5246ea",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "karakeep",
+      "service": "karakeep-meilisearch",
+      "imageRef": "getmeili/meilisearch:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "karakeep",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "komga",
+      "service": "komga-init",
+      "imageRef": "alpine:3.21",
+      "digest": "sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "komga",
+      "service": "komga",
+      "imageRef": "gotson/komga:1.21.2",
+      "digest": "sha256:ba587695d786f0e8f4de8598b8aa2785cc8c671098ef1cb624819c2bb812789c",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "komga",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "komodo",
+      "service": "ferretdb",
+      "imageRef": "ghcr.io/ferretdb/ferretdb:2",
+      "digest": "sha256:5706414241eb84f0515512c37b46db0f1b1eac9e5ceb7e4c2523211c184b1985",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "komodo",
+      "service": "komodo-postgres",
+      "imageRef": "ghcr.io/ferretdb/postgres-documentdb:17",
+      "digest": "sha256:2386795ec2aa7ae559304361979f1dc5708d383ee9020ae63dadc2940dfe58f7",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "komodo",
+      "service": "komodo-postgres-init",
+      "imageRef": "ghcr.io/ferretdb/postgres-documentdb:17",
+      "digest": "sha256:2386795ec2aa7ae559304361979f1dc5708d383ee9020ae63dadc2940dfe58f7",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "komodo",
+      "service": "core",
+      "imageRef": "ghcr.io/moghtech/komodo-core:${KOMODO_IMAGE_TAG:-2}",
+      "digest": "dynamic-template",
+      "cosignStatus": "skipped",
+      "source": "template",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "komodo",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "lakehouse",
+      "service": "garage",
+      "imageRef": "dxflrs/garage:v2.4.1",
+      "digest": "sha256:9c96caa2612d3411acc5b0e6701fb238dbfba33e533a6d7d3d811a4b12d0d020",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "lakehouse",
+      "service": "garage-init",
+      "imageRef": "python:3.11-slim",
+      "digest": "sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "lakehouse",
+      "service": "postgres",
+      "imageRef": "pgvector/pgvector:pg16",
+      "digest": "sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "lakehouse",
+      "service": "clickhouse",
+      "imageRef": "clickhouse/clickhouse-server:25.8",
+      "digest": "sha256:0152dd511befe6a2c2ef53e930726179669b08116da78500b37c51c96ff5ee77",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "lakehouse",
+      "service": "redis",
+      "imageRef": "redis:7-alpine",
+      "digest": "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "lakehouse",
+      "service": "lakekeeper-migrate",
+      "imageRef": "quay.io/lakekeeper/catalog:v0.13.1",
+      "digest": "sha256:4749ee267a4524502f9786e3f7eb8d34c8fe2a7b316d232bab80ca47563d7c68",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "lakehouse",
+      "service": "lakekeeper",
+      "imageRef": "quay.io/lakekeeper/catalog:v0.13.1",
+      "digest": "sha256:4749ee267a4524502f9786e3f7eb8d34c8fe2a7b316d232bab80ca47563d7c68",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "lakehouse",
+      "service": "lance-namespace",
+      "imageRef": "ghcr.io/cianfhoghlaim/lance-namespace-sidecar:v0.3.0",
+      "digest": "sha256:8360a1b6f97f8b7e6ba1cf0d7027181dfbb4d2fcf565128a8db45a340578d3ef",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "lakehouse",
+      "service": "nimtable",
+      "imageRef": "nimtable/nimtable:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "lakehouse",
+      "service": "olake",
+      "imageRef": "ghcr.io/olake-io/olake:v0.8.0",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "lakehouse",
+      "service": "lancedb-viewer",
+      "imageRef": "ghcr.io/gordonmurray/lance-data-viewer:lancedb-0.24.3",
+      "digest": "sha256:e7881dbfae94fca5ca0f3d8fae99444b5fca797eabcfa876716b11d4c17528cb",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "lakehouse",
+      "service": "cognee",
+      "imageRef": "cognee/cognee:1.2.2",
+      "digest": "sha256:5e82cfaeb4a9f9fe37b1f21cab1eb3092b51f989229c7101b54f748d65f77da8",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "lakehouse",
+      "service": "graphiti",
+      "imageRef": "graphiti:local",
+      "digest": "local-build",
+      "cosignStatus": "local-build",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "lakehouse",
+      "service": "falkordb",
+      "imageRef": "falkordb/falkordb:v4.18.11",
+      "digest": "sha256:2496643cabd67e87fd82458383400c049324daec1fe674ba0db4c5bdaca5d25f",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "lakehouse",
+      "service": "memgraph",
+      "imageRef": "memgraph/memgraph-mage:3.6.2",
+      "digest": "sha256:f48fd751312ed5d81c6a50c469b0e4b2b3ca0cf11fce7774393340554229a586",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "lakehouse",
+      "service": "memgraph-lab",
+      "imageRef": "memgraph/lab:3.6.2",
+      "digest": "sha256:7ccfd7b0b13b4c7f341a780f90a011d6e000f06e6b787e9a8372fa1496884e99",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "lakehouse",
+      "service": "otel-collector",
+      "imageRef": "otel/opentelemetry-collector-contrib:0.110.0",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "lakehouse",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "langfuse",
+      "service": "langfuse-worker",
+      "imageRef": "langfuse/langfuse-worker:4.7.0",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "langfuse",
+      "service": "langfuse-web",
+      "imageRef": "langfuse/langfuse:4.7.0",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "langfuse",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "libretro-retroarch",
+      "service": "libretro",
+      "imageRef": "linuxserver/libretro:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "libretro-retroarch",
+      "service": "libretro-sidecar",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-sidecar:1.10.0",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "linkwarden",
+      "service": "postgres",
+      "imageRef": "postgres:16-alpine",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "linkwarden",
+      "service": "linkwarden",
+      "imageRef": "ghcr.io/linkwarden/linkwarden:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "linkwarden",
+      "service": "meilisearch",
+      "imageRef": "getmeili/meilisearch:v1.12.8",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "linkwarden",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "litellm",
+      "service": "litellm",
+      "imageRef": "ghcr.io/berriai/litellm-database:v1.109.1",
+      "digest": "sha256:932c54440654f8f8466a85887612d95dcfb04ae2fc01257844332f4bf3b96986",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "litellm",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "llama-swap",
+      "service": "llama-swap",
+      "imageRef": "ghcr.io/mostlygeek/llama-swap:cpu",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "llama-swap",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "llm-guard",
+      "service": "llm-guard",
+      "imageRef": "laiyer/llm-guard-api:v1.1.1",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "llm-guard",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.4.0",
+      "digest": "sha256:bf20b627129f202c52da059fbc04ac2ae314b1ded842659d33f86abe8ee0d193",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "lmnr",
+      "service": "postgres",
+      "imageRef": "postgres:16",
+      "digest": "sha256:ecbbbb0453093dc78b6b392958709fe7a7c631c1e860f0123ef4938c2c5246ea",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "lmnr",
+      "service": "clickhouse",
+      "imageRef": "clickhouse/clickhouse-server:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "lmnr",
+      "service": "query-engine",
+      "imageRef": "ghcr.io/lmnr-ai/query-engine",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "lmnr",
+      "service": "frontend",
+      "imageRef": "ghcr.io/lmnr-ai/frontend",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "lmnr",
+      "service": "app-server",
+      "imageRef": "ghcr.io/lmnr-ai/app-server",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "lmnr",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "locket",
+      "service": "locket",
+      "imageRef": "cianchosaint/locket:local",
+      "digest": "local-build",
+      "cosignStatus": "local-build",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "locket",
+      "service": "locket-sidecar-verify",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.4.0",
+      "digest": "sha256:bf20b627129f202c52da059fbc04ac2ae314b1ded842659d33f86abe8ee0d193",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "logfire",
+      "service": "logfire-otel",
+      "imageRef": "otel/opentelemetry-collector-contrib:0.120.0",
+      "digest": "sha256:85ac41c2db88d0df9bd6145e608a3cb023f5d8443868adbfbbf66efb51087917",
+      "cosignStatus": "skipped",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "logfire",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.4.0",
+      "digest": "sha256:bf20b627129f202c52da059fbc04ac2ae314b1ded842659d33f86abe8ee0d193",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "ludusavi",
+      "service": "ludusavi",
+      "imageRef": "mtkennerly/ludusavi:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "ludusavi",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.4.0",
+      "digest": "sha256:bf20b627129f202c52da059fbc04ac2ae314b1ded842659d33f86abe8ee0d193",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "mailcow-dockerized",
+      "service": "unbound-mailcow",
+      "imageRef": "ghcr.io/mailcow/unbound:1.24",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "mailcow-dockerized",
+      "service": "mysql-mailcow",
+      "imageRef": "mariadb:10.11",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "mailcow-dockerized",
+      "service": "redis-mailcow",
+      "imageRef": "redis:7.4.2-alpine",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "mailcow-dockerized",
+      "service": "clamd-mailcow",
+      "imageRef": "ghcr.io/mailcow/clamd:1.70",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "mailcow-dockerized",
+      "service": "rspamd-mailcow",
+      "imageRef": "ghcr.io/mailcow/rspamd:2.2",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "mailcow-dockerized",
+      "service": "php-fpm-mailcow",
+      "imageRef": "ghcr.io/mailcow/phpfpm:1.93",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "mailcow-dockerized",
+      "service": "sogo-mailcow",
+      "imageRef": "ghcr.io/mailcow/sogo:1.133",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "mailcow-dockerized",
+      "service": "dovecot-mailcow",
+      "imageRef": "ghcr.io/mailcow/dovecot:2.33",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "mailcow-dockerized",
+      "service": "postfix-mailcow",
+      "imageRef": "ghcr.io/mailcow/postfix:1.80",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "mailcow-dockerized",
+      "service": "memcached-mailcow",
+      "imageRef": "memcached:alpine",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "mailcow-dockerized",
+      "service": "nginx-mailcow",
+      "imageRef": "ghcr.io/mailcow/nginx:1.03",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "mailcow-dockerized",
+      "service": "acme-mailcow",
+      "imageRef": "ghcr.io/mailcow/acme:1.92",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "mailcow-dockerized",
+      "service": "netfilter-mailcow",
+      "imageRef": "ghcr.io/mailcow/netfilter:1.61",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "mailcow-dockerized",
+      "service": "watchdog-mailcow",
+      "imageRef": "ghcr.io/mailcow/watchdog:2.08",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "mailcow-dockerized",
+      "service": "dockerapi-mailcow",
+      "imageRef": "ghcr.io/mailcow/dockerapi:2.11",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "mailcow-dockerized",
+      "service": "olefy-mailcow",
+      "imageRef": "ghcr.io/mailcow/olefy:1.15",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "mailcow-dockerized",
+      "service": "ofelia-mailcow",
+      "imageRef": "mcuadros/ofelia:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "mailcow-dockerized",
+      "service": "ipv6nat-mailcow",
+      "imageRef": "robbertkl/ipv6nat",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "mailcow-dockerized",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "marimo",
+      "service": "marimo",
+      "imageRef": "marimo-multinb:latest",
+      "digest": "sha256:4eb1b99c4e16976ba3384d906047faddd60c1e0120d49352b80cb89c6db757c1",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "marimo",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "mlflow",
+      "service": "mlflow",
+      "imageRef": "ghcr.io/mlflow/mlflow:v3.18.0",
+      "digest": "sha256:f7062b5f692f3d321855fbdf6a6522e080b97405c6939db876cf5bde91de8229",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "mlflow",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "mlx-omni",
+      "service": "mlx-omni",
+      "imageRef": "mlx-omni:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "mlx-omni",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "moonlight",
+      "service": "moonlight",
+      "imageRef": "ghcr.io/nicholasalex/moonlight-web:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "moonlight",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.4.0",
+      "digest": "sha256:bf20b627129f202c52da059fbc04ac2ae314b1ded842659d33f86abe8ee0d193",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "motherduck",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.4.0",
+      "digest": "sha256:bf20b627129f202c52da059fbc04ac2ae314b1ded842659d33f86abe8ee0d193",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "mylar3",
+      "service": "mylar3",
+      "imageRef": "ghcr.io/issuarr/issuarr:latest",
+      "digest": "sha256:3d2f0ccf969e454115c61f47f2aa7d4c24961801265e8131f762ad6b82a2efee",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "mylar3",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "n8n",
+      "service": "n8n",
+      "imageRef": "docker.n8n.io/n8nio/n8n:2.45.3",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "n8n",
+      "service": "n8n-postgres",
+      "imageRef": "postgres:16.15-alpine3.23",
+      "digest": "sha256:8dc5ce2495b2aeafbf033e4be590764f611248e9eb8495b5202170a6afcb64a4",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "n8n",
+      "service": "n8n-redis",
+      "imageRef": "redis:8.8.3-alpine",
+      "digest": "sha256:cc9d0aecc235bda23e80287b5ef7c131cae443045b9a332d45932feb71a1e70e",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "n8n",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "n8n",
+      "service": "n8n-init",
+      "imageRef": "ghcr.io/cianfhoghlaim/n8n-init:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "navidrome",
+      "service": "navidrome",
+      "imageRef": "deluan/navidrome:0.55.2",
+      "digest": "sha256:3a66e262b7ea836faa06c08ad5b32076c49e9e63e2fa4de10080c8e9be9f0846",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "navidrome",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "newt",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "newt-arm1-oci",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "newt-arm1-oci",
+      "service": "newt",
+      "imageRef": "ghcr.io/fosrl/newt@sha256:0189c8287058b800cca825590e4c39946b3815344ca48678dd0b96616d639319",
+      "digest": "sha256:0189c8287058b800cca825590e4c39946b3815344ca48678dd0b96616d639319",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "newt-arm1-oci",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "ocr-router",
+      "service": "ocr-router",
+      "imageRef": "ghcr.io/cianfhoghlaim/ocr-router:v0.2.0",
+      "digest": "sha256:60ab7493c69c0edc7042a10a871bb2b50577010704964efba5386065b9d91443",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "ocr-router",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "olm-arm1-oci",
+      "service": "olm",
+      "imageRef": "fosrl/olm:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "olm-arm1-oci",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "olmocr",
+      "service": "olmocr",
+      "imageRef": "alleninstituteforai/olmocr:0.4.27",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "olmocr",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "openbao",
+      "service": "openbao",
+      "imageRef": "quay.io/openbao/openbao:2.4.1",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "openbao",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:multi-0.4.0",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "paddleocr",
+      "service": "paddleocr",
+      "imageRef": "paddlecloud/paddleocr:2.6-cpu-latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "paddleocr",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "pangolin",
+      "service": "postgres",
+      "imageRef": "postgres:17.11",
+      "digest": "sha256:31ba9c94a03ada9988f2bb493a22a75eef3a185884533e5cdbcd498ea835b08f",
+      "cosignStatus": "skipped",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "pangolin",
+      "service": "pangolin",
+      "imageRef": "fosrl/pangolin:ee-1.29.1",
+      "digest": "sha256:826f911198a66c775aff58e78af9d31483a8e444a4cb4e8ee48d8981c722908f",
+      "cosignStatus": "skipped",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "pangolin",
+      "service": "gerbil",
+      "imageRef": "fosrl/gerbil:1.6.1",
+      "digest": "sha256:03f61662b13d711e2c5f54238deaafe898a718d72dcec38cf0041ad4b932d9d2",
+      "cosignStatus": "skipped",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "pangolin",
+      "service": "traefik",
+      "imageRef": "traefik:v3.7.16",
+      "digest": "sha256:1336e85aaed293bd63d005086e0dd013b04078b26aaeb1c18b26a2f928af7e65",
+      "cosignStatus": "skipped",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "pangolin",
+      "service": "pocket-id",
+      "imageRef": "ghcr.io/pocket-id/pocket-id:v3.0.0",
+      "digest": "sha256:1245337d448f53626d7dad60babd8971360ffc1feef7950a49664b6ba69d7002",
+      "cosignStatus": "skipped",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "pangolin",
+      "service": "tinyauth",
+      "imageRef": "ghcr.io/tinyauthapp/tinyauth:v5.2.0",
+      "digest": "sha256:220aa235c76393a73fece831d7ba967b8698d3907fd8e3c4c952f699c7b142a5",
+      "cosignStatus": "skipped",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "pangolin",
+      "service": "pocketid-oauth-bridge",
+      "imageRef": "node:22-alpine",
+      "digest": "sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400",
+      "cosignStatus": "skipped",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "pangolin",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.3.0",
+      "digest": "sha256:d74160411f274dd979a7fed4a3197461cfdeea6e32b1d0a3276ee7071d5c91d6",
+      "cosignStatus": "skipped",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "pangolin-site",
+      "service": "pangolin-site",
+      "imageRef": "fosrl/pangolin-cli:0.24.3",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "pangolin-site",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "paperless-ngx",
+      "service": "paperless",
+      "imageRef": "ghcr.io/paperless-ngx/paperless-ngx:2.18.4",
+      "digest": "sha256:3421ebe06ed27662d014046cf5089e612de853aae0c676a2bc72f73b38080e57",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "paperless-ngx",
+      "service": "paperless-pg",
+      "imageRef": "postgres:16",
+      "digest": "sha256:ecbbbb0453093dc78b6b392958709fe7a7c631c1e860f0123ef4938c2c5246ea",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "paperless-ngx",
+      "service": "redis",
+      "imageRef": "redis:7-alpine",
+      "digest": "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "paperless-ngx",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "paseo",
+      "service": "paseo",
+      "imageRef": "paseo:local-0.21.6",
+      "digest": "local-build",
+      "cosignStatus": "local-build",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "paseo",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "pastemax",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "pinchflat",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "pipecat",
+      "service": "pipecat",
+      "imageRef": "pipecat-ai/pipecat:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "pipecat",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "pocket-id",
+      "service": "pocket-id",
+      "imageRef": "ghcr.io/pocket-id/pocket-id:v3.0.0",
+      "digest": "sha256:1245337d448f53626d7dad60babd8971360ffc1feef7950a49664b6ba69d7002",
+      "cosignStatus": "skipped",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "pocket-id",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "public-oci",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.3.0",
+      "digest": "sha256:d74160411f274dd979a7fed4a3197461cfdeea6e32b1d0a3276ee7071d5c91d6",
+      "cosignStatus": "skipped",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "pulumi",
+      "service": "pulumi",
+      "imageRef": "pulumi/pulumi:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "pulumi",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "qbittorrent-gluetun",
+      "service": "gluetun",
+      "imageRef": "qmcgaw/gluetun:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "qbittorrent-gluetun",
+      "service": "qbittorrent",
+      "imageRef": "lscr.io/linuxserver/qbittorrent:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "qbittorrent-gluetun",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "qdrant",
+      "service": "qdrant",
+      "imageRef": "qdrant/qdrant:v1.13.4",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "qdrant",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "risingwave",
+      "service": "risingwave",
+      "imageRef": "risingwavelabs/risingwave:v2.6.2",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "risingwave",
+      "service": "minio",
+      "imageRef": "minio/minio:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "risingwave",
+      "service": "dashboard",
+      "imageRef": "risingwavelabs/risingwave-dashboard:v2.6.2",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "risingwave",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "romm",
+      "service": "romm-db-dev",
+      "imageRef": "mariadb:11.3.2",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "romm",
+      "service": "romm-valkey-dev",
+      "imageRef": "valkey/valkey:8",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "romm",
+      "service": "romm-postgres-dev",
+      "imageRef": "postgres:16-alpine",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "romm",
+      "service": "romm-authentik-server",
+      "imageRef": "ghcr.io/goauthentik/server:2024.10.4",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "romm",
+      "service": "romm-authentik-worker",
+      "imageRef": "ghcr.io/goauthentik/server:2024.10.4",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "romm",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "rybbit",
+      "service": "caddy",
+      "imageRef": "caddy:2.10.0",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "rybbit",
+      "service": "clickhouse",
+      "imageRef": "clickhouse/clickhouse-server:25.4.2",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "rybbit",
+      "service": "postgres",
+      "imageRef": "postgres:17.4",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "rybbit",
+      "service": "backend",
+      "imageRef": "ghcr.io/rybbit-io/rybbit-backend:${IMAGE_TAG:-latest}",
+      "digest": "dynamic-template",
+      "cosignStatus": "skipped",
+      "source": "template",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "rybbit",
+      "service": "client",
+      "imageRef": "ghcr.io/rybbit-io/rybbit-client:${IMAGE_TAG:-latest}",
+      "digest": "dynamic-template",
+      "cosignStatus": "skipped",
+      "source": "template",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "rybbit",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "sam3-server",
+      "service": "sam3-server",
+      "imageRef": "ghcr.io/facebookresearch/sam3:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "sam3-server",
+      "service": "sam3-sidecar",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-sidecar:1.10.0",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "sam3d-objects-server",
+      "service": "sam3d-objects-server",
+      "imageRef": "ghcr.io/facebookresearch/sam-3d-objects:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "sam3d-objects-server",
+      "service": "sam3d-sidecar",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-sidecar:1.10.0",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "searxng",
+      "service": "searxng",
+      "imageRef": "searxng/searxng:2025.3.1-b71d4e3f6",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "searxng",
+      "service": "redis",
+      "imageRef": "redis:7-alpine",
+      "digest": "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "searxng",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "skyvern",
+      "service": "postgres",
+      "imageRef": "postgres:14-alpine",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "skyvern",
+      "service": "skyvern",
+      "imageRef": "public.ecr.aws/skyvern/skyvern:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "skyvern",
+      "service": "skyvern-ui",
+      "imageRef": "public.ecr.aws/skyvern/skyvern-ui:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "skyvern",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "socket-proxy",
+      "service": "socket-proxy",
+      "imageRef": "lscr.io/linuxserver/socket-proxy:3.2.8",
+      "digest": "sha256:1c9528af52f9b2ef3cfddaa3f4c8d626a7807d96da72b097af3da6ae01cb5aa6",
+      "cosignStatus": "skipped",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "socket-proxy",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.4.0",
+      "digest": "sha256:bf20b627129f202c52da059fbc04ac2ae314b1ded842659d33f86abe8ee0d193",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "stagehand",
+      "service": "chromium",
+      "imageRef": "chromedp/headless-shell:stable",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "stagehand",
+      "service": "stagehand",
+      "imageRef": "cianchosaint/stagehand:local",
+      "digest": "local-build",
+      "cosignStatus": "local-build",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "stagehand",
+      "service": "locket",
+      "imageRef": "cianchosaint/locket:local",
+      "digest": "local-build",
+      "cosignStatus": "local-build",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "state-exams-ie",
+      "service": "state-exams-ie-vault",
+      "imageRef": "ghcr.io/cianfhoghlaim/state-exams-ie-vault:2026.08.14",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "step-ca",
+      "service": "step-ca",
+      "imageRef": "smallstep/step-ca:0.28.3",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "step-ca",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.4.0",
+      "digest": "sha256:bf20b627129f202c52da059fbc04ac2ae314b1ded842659d33f86abe8ee0d193",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "stirling-pdf",
+      "service": "stirling-pdf",
+      "imageRef": "docker.stirlingpdf.com/stirlingtools/stirling-pdf:latest",
+      "digest": "sha256:0f41c2a866925e049394adcc1cd00347501038ee30cacddf4b3a74fb0aae9660",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "stirling-pdf",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "storybook",
+      "service": "storybook",
+      "imageRef": "nginx:alpine",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "storybook",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.4.0",
+      "digest": "sha256:bf20b627129f202c52da059fbc04ac2ae314b1ded842659d33f86abe8ee0d193",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "sunshine",
+      "service": "sunshine",
+      "imageRef": "lizardbyte/sunshine:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "sunshine",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "technitium",
+      "service": "dns-server",
+      "imageRef": "technitium/dns-server:13.4.3",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "technitium",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.3.0",
+      "digest": "sha256:d74160411f274dd979a7fed4a3197461cfdeea6e32b1d0a3276ee7071d5c91d6",
+      "cosignStatus": "skipped",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "tetragon",
+      "service": "tetragon",
+      "imageRef": "quay.io/cilium/tetragon:v1.4.0",
+      "digest": "sha256:500eca691c0be96dc7943c2da43d9d3ea1fdcaabfa0406a63742914d3c438123",
+      "cosignStatus": "skipped",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "tetragon",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.4.0",
+      "digest": "sha256:bf20b627129f202c52da059fbc04ac2ae314b1ded842659d33f86abe8ee0d193",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "tinyauth",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "tinyauth",
+      "service": "tinyauth",
+      "imageRef": "ghcr.io/tinyauthapp/tinyauth:v5.2.0",
+      "digest": "sha256:220aa235c76393a73fece831d7ba967b8698d3907fd8e3c4c952f699c7b142a5",
+      "cosignStatus": "skipped",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "trivy-server",
+      "service": "trivy-server",
+      "imageRef": "aquasec/trivy:0.61.0",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "trivy-server",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.4.0",
+      "digest": "sha256:bf20b627129f202c52da059fbc04ac2ae314b1ded842659d33f86abe8ee0d193",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "tuatha",
+      "service": "spacetimedb",
+      "imageRef": "clockworklabs/spacetimedb:2.10.0",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "tuatha",
+      "service": "dragonfly",
+      "imageRef": "docker.dragonflydb.io/dragonflydb/dragonfly:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "tuatha",
+      "service": "tileserver",
+      "imageRef": "maptiler/tileserver-gl:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "tuatha",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "tuatha-media-intel",
+      "service": "cocoindex-runner",
+      "imageRef": "docker.io/cianfhoghlaim/cocoindex-runner:1.0.14",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "tuatha-media-intel",
+      "service": "schema-codegen",
+      "imageRef": "docker.io/cianfhoghlaim/schema-codegen:1.0.0",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "tuatha-media-intel",
+      "service": "ragas-evaluator",
+      "imageRef": "docker.io/cianfhoghlaim/ragas-evaluator:0.2.10",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "tuatha-media-intel",
+      "service": "mlflow-sidecar",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "tuatha-media-intel",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "unsloth-serve",
+      "service": "unsloth-serve",
+      "imageRef": "unsloth/unsloth:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "unsloth-serve",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "unsloth-serve",
+      "service": "unsloth-serve-chmod-init",
+      "imageRef": "alpine:3.20",
+      "digest": "sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "unstract",
+      "service": "backend",
+      "imageRef": "unstract/backend:v0.177.7",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "unstract",
+      "service": "worker-metrics",
+      "imageRef": "unstract/backend:v0.177.7",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "unstract",
+      "service": "worker-ide-callback",
+      "imageRef": "unstract/worker-unified:v0.177.7",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "unstract",
+      "service": "celery-flower",
+      "imageRef": "unstract/backend:v0.177.7",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "unstract",
+      "service": "celery-beat",
+      "imageRef": "unstract/backend:v0.177.7",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "unstract",
+      "service": "frontend",
+      "imageRef": "unstract/frontend:v0.177.7",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "unstract",
+      "service": "platform-service",
+      "imageRef": "unstract/platform-service:v0.177.7",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "unstract",
+      "service": "x2text-service",
+      "imageRef": "unstract/x2text-service:v0.177.7",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "unstract",
+      "service": "runner",
+      "imageRef": "unstract/runner:v0.177.7",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "unstract",
+      "service": "worker-api-deployment-v2",
+      "imageRef": "unstract/worker-unified:v0.177.7",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "unstract",
+      "service": "worker-callback-v2",
+      "imageRef": "unstract/worker-unified:v0.177.7",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "unstract",
+      "service": "worker-file-processing-v2",
+      "imageRef": "unstract/worker-unified:v0.177.7",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "unstract",
+      "service": "worker-general-v2",
+      "imageRef": "unstract/worker-unified:v0.177.7",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "unstract",
+      "service": "worker-notification-v2",
+      "imageRef": "unstract/worker-unified:v0.177.7",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "unstract",
+      "service": "worker-log-consumer-v2",
+      "imageRef": "unstract/worker-unified:v0.177.7",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "unstract",
+      "service": "worker-log-history-scheduler-v2",
+      "imageRef": "unstract/worker-unified:v0.177.7",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "unstract",
+      "service": "worker-scheduler-v2",
+      "imageRef": "unstract/worker-unified:v0.177.7",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "unstract",
+      "service": "worker-executor-v2",
+      "imageRef": "unstract/worker-unified:v0.177.7",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "unstract",
+      "service": "db",
+      "imageRef": "pgvector/pgvector:pg15",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "unstract",
+      "service": "redis",
+      "imageRef": "redis:7.2.3",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "unstract",
+      "service": "minio",
+      "imageRef": "minio/minio:RELEASE.2024-10-13T13-34-11Z",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "unstract",
+      "service": "minio-bootstrap",
+      "imageRef": "minio/mc",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "unstract",
+      "service": "reverse-proxy",
+      "imageRef": "traefik:v3.6.2",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "unstract",
+      "service": "feature-flag",
+      "imageRef": "docker.flipt.io/flipt/flipt:v2.3.1",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "unstract",
+      "service": "unstructured-io",
+      "imageRef": "downloads.unstructured.io/unstructured-io/unstructured-api:0.0.61",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "unstract",
+      "service": "qdrant",
+      "imageRef": "qdrant/qdrant:v1.16.1",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "unstract",
+      "service": "rabbitmq",
+      "imageRef": "rabbitmq:4.1.0-management",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "unstract",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "vaultwarden",
+      "service": "vaultwarden",
+      "imageRef": "vaultwarden/server:1.33.2-alpine",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "vaultwarden",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.3.0",
+      "digest": "sha256:d74160411f274dd979a7fed4a3197461cfdeea6e32b1d0a3276ee7071d5c91d6",
+      "cosignStatus": "skipped",
+      "source": "arm1-oci",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "vikunja",
+      "service": "vikunja",
+      "imageRef": "vikunja/vikunja:2.7.1",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "vikunja",
+      "service": "vikunja-db",
+      "imageRef": "postgres:16.15-alpine3.23",
+      "digest": "sha256:8dc5ce2495b2aeafbf033e4be590764f611248e9eb8495b5202170a6afcb64a4",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "vikunja",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "vikunja",
+      "service": "vikunja-seed",
+      "imageRef": "ghcr.io/cianfhoghlaim/vikunja-seed:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "wave2",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.4.0",
+      "digest": "sha256:bf20b627129f202c52da059fbc04ac2ae314b1ded842659d33f86abe8ee0d193",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "webdav-ipad",
+      "service": "webdav-ipad",
+      "imageRef": "copyparty/ac:1.19.16",
+      "digest": "sha256:3d9bcdd3bc3c6898acd56663dec6ffff8b00479b55302bc0d0b610e2a4c2dd9d",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "webdav-ipad",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "windmill",
+      "service": "db",
+      "imageRef": "postgres:16",
+      "digest": "sha256:ecbbbb0453093dc78b6b392958709fe7a7c631c1e860f0123ef4938c2c5246ea",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "windmill",
+      "service": "windmill_server",
+      "imageRef": "${WM_IMAGE}",
+      "digest": "dynamic-template",
+      "cosignStatus": "skipped",
+      "source": "template",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "windmill",
+      "service": "windmill_worker",
+      "imageRef": "${WM_IMAGE}",
+      "digest": "dynamic-template",
+      "cosignStatus": "skipped",
+      "source": "template",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "windmill",
+      "service": "windmill_worker_native",
+      "imageRef": "${WM_IMAGE}",
+      "digest": "dynamic-template",
+      "cosignStatus": "skipped",
+      "source": "template",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "windmill",
+      "service": "windmill_indexer",
+      "imageRef": "${WM_IMAGE}",
+      "digest": "dynamic-template",
+      "cosignStatus": "skipped",
+      "source": "template",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "windmill",
+      "service": "lsp",
+      "imageRef": "ghcr.io/windmill-labs/windmill-lsp:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "windmill",
+      "service": "multiplayer",
+      "imageRef": "ghcr.io/windmill-labs/windmill-multiplayer:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "windmill",
+      "service": "caddy",
+      "imageRef": "ghcr.io/windmill-labs/caddy-l4:latest",
+      "digest": "unpulled-cold-image",
+      "cosignStatus": "skipped",
+      "source": "registry",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    },
+    {
+      "stack": "windmill",
+      "service": "locket",
+      "imageRef": "ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2",
+      "digest": "sha256:1917a5f4957191056402f4a692d707ae2c0ba38ea313d6540af06739f02476c2",
+      "cosignStatus": "skipped",
+      "source": "bunchloch",
+      "lockedAt": "2027-01-02T12:40:09.507Z"
+    }
+  ]
+}

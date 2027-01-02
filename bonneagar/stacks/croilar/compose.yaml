@@ -43,7 +43,7 @@ services:
     container_name: aleyum-dragonfly
     restart: unless-stopped
     ports:
-      - "${REDIS_PORT:-6381}:6379"
+      - "127.0.0.1:${REDIS_PORT:-6381}:6379"
     volumes:
       - dragonfly-data:/data
     ulimits:
@@ -63,7 +63,7 @@ services:
     container_name: aleyum-dagster-web
     command: ["dagster-webserver", "-h", "0.0.0.0", "-p", "3000", "-w", "/opt/dagster/app/workspace.yaml"]
     ports:
-      - "${DAGSTER_PORT:-3106}:3000"
+      - "127.0.0.1:${DAGSTER_PORT:-3106}:3000"
     environment:
       DAGSTER_HOME: /opt/dagster/dagster_home
       PYTHONPATH: /opt/dagster/app

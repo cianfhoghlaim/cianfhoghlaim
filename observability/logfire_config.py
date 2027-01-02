@@ -105,7 +105,8 @@ def init_logfire(
         if environment:
             LOGFIRE_ENVIRONMENT = environment
 
-        if not LOGFIRE_TOKEN:
+        cloud_enabled = os.getenv("LOGFIRE_CLOUD_ENABLED", "false").strip().lower() in {"1", "true", "yes"}
+        if (not LOGFIRE_TOKEN) or (not cloud_enabled) or str(LOGFIRE_TOKEN).startswith(("selfhosted-", "disabled-")):
             # No Logfire SaaS token — fall back to local OTel
             # collector mode (the canonical path for dev).
             if not globals().get("_logfire_local_otlp_warned", False):
@@ -175,20 +176,21 @@ def logfire_instrument_local_otlp_only(
     if environment:
         LOGFIRE_ENVIRONMENT = environment
 
-    otlp_endpoint = os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT", "http://logfire:4317")
+    from .env_config import OTEL_HTTP_URL, normalize_host_url
+
+    otlp_endpoint = normalize_host_url(os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT", OTEL_HTTP_URL))
 
     try:
-        # Configure the OTel SDK directly via the underlying
-        # opentelemetry-exporter-otlp (the logfire SDK delegates to
-        # this when send_to_logfire=False). The simplest cross-version
-        # path is to use opentelemetry.sdk.trace directly.
+        import socket
+        from urllib.parse import urlparse
+
         from opentelemetry import trace
+        from opentelemetry.exporter.otlp.proto.http.trace_exporter import (
+            OTLPSpanExporter,
+        )
         from opentelemetry.sdk.resources import Resource
         from opentelemetry.sdk.trace import TracerProvider
         from opentelemetry.sdk.trace.export import BatchSpanProcessor
-        from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import (
-            OTLPSpanExporter,
-        )
 
         resource = Resource.create(
             {
@@ -198,8 +200,20 @@ def logfire_instrument_local_otlp_only(
             }
         )
         provider = TracerProvider(resource=resource)
-        exporter = OTLPSpanExporter(endpoint=otlp_endpoint, insecure=True)
-        provider.add_span_processor(BatchSpanProcessor(exporter))
+        parsed = urlparse(otlp_endpoint)
+        host = parsed.hostname or "127.0.0.1"
+        port = parsed.port or 4318
+        reachable = True
+        if not (os.path.exists("/.dockerenv") or os.getenv("IN_DOCKER") == "1"):
+            try:
+                with socket.create_connection((host, port), timeout=0.15):
+                    reachable = True
+            except OSError:
+                reachable = False
+        if reachable:
+            traces_url = otlp_endpoint if otlp_endpoint.endswith("/v1/traces") else f"{otlp_endpoint.rstrip('/')}/v1/traces"
+            exporter = OTLPSpanExporter(endpoint=traces_url)
+            provider.add_span_processor(BatchSpanProcessor(exporter))
         trace.set_tracer_provider(provider)
 
         _logfire_initialized = True
@@ -249,29 +263,31 @@ def logfire_span(
 
     logfire_module = _get_logfire()
     if logfire_module is None or not ensure_initialized():
-        # Fall back to OpenTelemetry current tracer if local OTLP was initialized without Logfire SaaS
+        tracer = None
+        merged_otel: dict[str, Any] = {
+            "service.name": LOGFIRE_SERVICE_NAME,
+            "environment": LOGFIRE_ENVIRONMENT,
+        }
+        if user_id:
+            merged_otel["user.id"] = user_id
+        if session_id:
+            merged_otel["session.id"] = session_id
+        if attributes:
+            merged_otel.update(attributes)
+        if extra_attributes:
+            merged_otel.update(extra_attributes)
         try:
             from opentelemetry import trace
 
             tracer = trace.get_tracer(LOGFIRE_SERVICE_NAME)
-            merged_otel: dict[str, Any] = {
-                "service.name": LOGFIRE_SERVICE_NAME,
-                "environment": LOGFIRE_ENVIRONMENT,
-            }
-            if user_id:
-                merged_otel["user.id"] = user_id
-            if session_id:
-                merged_otel["session.id"] = session_id
-            if attributes:
-                merged_otel.update(attributes)
-            if extra_attributes:
-                merged_otel.update(extra_attributes)
-            with tracer.start_as_current_span(name, attributes=merged_otel) as otel_span:
-                yield otel_span
-                return
         except Exception:
+            tracer = None
+        if tracer is None:
             yield None
             return
+        with tracer.start_as_current_span(name, attributes=merged_otel) as otel_span:
+            yield otel_span
+        return
 
     span_attributes: dict[str, Any] = {
         "service.name": LOGFIRE_SERVICE_NAME,
@@ -289,11 +305,14 @@ def logfire_span(
         span_attributes.update(extra_attributes)
 
     try:
-        with logfire_module.span(name, **span_attributes) as span:
-            yield span
+        span_cm = logfire_module.span(name, **span_attributes)
     except Exception as e:
-        logger.error(f"Logfire span failed: {e}")
+        logger.error(f"Logfire span init failed: {e}")
         yield None
+        return
+
+    with span_cm as span:
+        yield span
 
 
 def log_llm_call(

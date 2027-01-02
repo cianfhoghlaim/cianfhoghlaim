@@ -83,6 +83,17 @@
         "scripts/mcp/design-system-server.py",
         "--stdio"
       ]
+    },
+    "observability-eval": {
+      "command": "${REPO_ROOT}/scripts/mcp/mcp_env_launcher.sh",
+      "args": [
+        "uv",
+        "run",
+        "--directory",
+        "${REPO_ROOT}",
+        "python",
+        "scripts/mcp/observability_eval_mcp_server.py"
+      ]
     }
   }
 }

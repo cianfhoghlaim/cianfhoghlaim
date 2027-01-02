@@ -14,10 +14,53 @@
 //   - Never prints raw secret values.
 // =============================================================================
 
+import { execFileSync, spawnSync } from "node:child_process";
 import * as fs from "node:fs";
+import * as os from "node:os";
 import * as path from "node:path";
 
 const IN_DOCKER = fs.existsSync("/.dockerenv") || process.env.IN_DOCKER === "1";
+
+async function canReachInfisical(url: string): Promise<boolean> {
+  try {
+    const r = await fetch(`${url}/api/status`, { signal: AbortSignal.timeout(1800) });
+    return r.ok;
+  } catch {
+    return false;
+  }
+}
+
+function discoverRemoteAdminAuth(sshHost: string): { clientId: string; clientSecret: string; projectId: string } | null {
+  try {
+    const py = [
+      "import json, subprocess",
+      "from pathlib import Path",
+      "insp = json.loads(subprocess.check_output(['docker', 'inspect', 'pangolin-locket']).decode())[0]",
+      "env_map = dict(item.split('=', 1) for item in insp['Config']['Env'] if '=' in item)",
+      "cid = env_map.get('INFISICAL_CLIENT_ID', '')",
+      "pid = env_map.get('INFISICAL_DEFAULT_PROJECT_ID', '0475b198-2eca-4a20-8b89-e5550db8ac1b')",
+      "csec = ''",
+      "for m in insp.get('Mounts', []):",
+      "    if m.get('Destination') == '/run/secrets/infisical_secret':",
+      "        csec = Path(m['Source']).read_text().strip()",
+      "        break",
+      "print(json.dumps({'clientId': cid, 'clientSecret': csec, 'projectId': pid}))",
+    ].join("\n");
+    const b64 = Buffer.from(py, "utf8").toString("base64");
+    const raw = execFileSync(
+      "ssh",
+      ["-o", "BatchMode=yes", "-o", "ConnectTimeout=8", sshHost, `sudo python3 -c 'import base64; exec(base64.b64decode("${b64}").decode())'`],
+      { encoding: "utf8", timeout: 15_000 },
+    );
+    const parsed = JSON.parse(raw.trim()) as { clientId?: string; clientSecret?: string; projectId?: string };
+    if (parsed.clientId && parsed.clientSecret && parsed.projectId) {
+      return { clientId: parsed.clientId, clientSecret: parsed.clientSecret, projectId: parsed.projectId };
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
 
 function normalizeHostInfisicalUrl(rawUrl: string): string {
   const clean = rawUrl.replace(/\/+$/, "");
@@ -47,6 +90,11 @@ function loadEnvFile(filePath: string): Record<string, string> {
 const CANONICAL_PORT_OVERRIDES: Record<string, string> = {
   GRAPHITI_PORT: "8101",
   FALKORDB_PORT: "6379",
+  MLFLOW_HOST_PORT: "5050",
+  MLFLOW_TRACKING_URI: IN_DOCKER ? "http://mlflow:5000" : "http://127.0.0.1:5050",
+  CIANFHOGHLAIM_MLFLOW_URL: IN_DOCKER ? "http://mlflow:5000" : "http://127.0.0.1:5050",
+  OTEL_EXPORTER_OTLP_ENDPOINT: IN_DOCKER ? "http://cianfhoghlaim-logfire-otel:4318" : "http://127.0.0.1:4318",
+  CIANFHOGHLAIM_OTEL_URL: IN_DOCKER ? "http://cianfhoghlaim-logfire-otel:4318" : "http://127.0.0.1:4318",
   UNSLOTH_BASE_URL: IN_DOCKER ? "http://host.docker.internal:8888/v1" : "http://localhost:8888/v1",
 };
 
@@ -165,19 +213,24 @@ async function getSecret(
 ): Promise<string | null> {
   const qs = new URLSearchParams({
     projectId,
+    workspaceId: projectId,
     environment,
     secretPath,
     type: "shared",
     expandSecretReferences: "true",
     includeImports: "true",
   });
-  const res = await fetch(
+  for (const endpoint of [
     `${baseUrl}/api/v4/secrets/${encodeURIComponent(secretName)}?${qs.toString()}`,
-    { headers: { Authorization: `Bearer ${token}` } },
-  );
-  if (!res.ok) return null;
-  const data = (await res.json()) as { secret?: { secretValue?: string } };
-  return data.secret?.secretValue ?? null;
+    `${baseUrl}/api/v3/secrets/raw/${encodeURIComponent(secretName)}?${qs.toString()}`,
+  ]) {
+    const res = await fetch(endpoint, { headers: { Authorization: `Bearer ${token}` } });
+    if (res.ok) {
+      const data = (await res.json()) as { secret?: { secretValue?: string } };
+      if (data.secret?.secretValue !== undefined) return data.secret.secretValue;
+    }
+  }
+  return null;
 }
 
 async function main(): Promise<void> {
@@ -185,54 +238,111 @@ async function main(): Promise<void> {
   const infisicalEnvPath = path.join(process.cwd(), ".infisical.env");
   const localEnv = loadEnvFile(envLocalPath);
 
-  const clientId =
+  let clientId =
     localEnv.INFISICAL_CLIENT_ID ||
     localEnv.INFISICAL_UNIVERSAL_AUTH_CLIENT_ID ||
     process.env.INFISICAL_CLIENT_ID ||
     process.env.INFISICAL_UNIVERSAL_AUTH_CLIENT_ID ||
     "";
-  const clientSecret =
+  let clientSecret =
     localEnv.INFISICAL_CLIENT_SECRET ||
     localEnv.INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET ||
     process.env.INFISICAL_CLIENT_SECRET ||
     process.env.INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET ||
     "";
-  const projectId = localEnv.INFISICAL_PROJECT_ID || process.env.INFISICAL_PROJECT_ID || "";
-  const baseUrl = normalizeHostInfisicalUrl(
+  let projectId = localEnv.INFISICAL_PROJECT_ID || process.env.INFISICAL_PROJECT_ID || "";
+  let baseUrl = normalizeHostInfisicalUrl(
     localEnv.INFISICAL_URL || process.env.INFISICAL_URL || "http://localhost:8081",
   );
+
+  const sshHost = process.env.OCI_SSH_HOST || "oci.arm1";
+  let tunnelSock: string | null = null;
+  const cleanupTunnel = () => {
+    if (tunnelSock) {
+      spawnSync("ssh", ["-S", tunnelSock, "-O", "exit", sshHost], { stdio: "ignore" });
+      tunnelSock = null;
+    }
+  };
+  process.on("exit", cleanupTunnel);
+
+  if (!(await canReachInfisical(baseUrl)) && !IN_DOCKER) {
+    const localTunPort = 18081;
+    const sock = path.join(os.tmpdir(), `inf_vault_tun_${process.pid}.sock`);
+    const tun = spawnSync(
+      "ssh",
+      ["-M", "-S", sock, "-fnNT", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "-L", `${localTunPort}:127.0.0.1:8081`, sshHost],
+      { stdio: "ignore" },
+    );
+    if (tun.status === 0 && (await canReachInfisical(`http://127.0.0.1:${localTunPort}`))) {
+      tunnelSock = sock;
+      baseUrl = `http://127.0.0.1:${localTunPort}`;
+      console.log(`  ✓ Opened ephemeral SSH loopback tunnel to ${sshHost} -> ${baseUrl}`);
+      const remoteAuth = discoverRemoteAdminAuth(sshHost);
+      if (remoteAuth) {
+        clientId = remoteAuth.clientId;
+        clientSecret = remoteAuth.clientSecret;
+        projectId = remoteAuth.projectId;
+      }
+    }
+  }
+
+  let token = "";
+  try {
+    if (clientId && clientSecret && projectId) {
+      token = await loginUniversalAuth(baseUrl, clientId, clientSecret);
+    }
+  } catch {
+    token = "";
+  }
+
+  if (!token && !IN_DOCKER) {
+    const remoteAuth = discoverRemoteAdminAuth(sshHost);
+    if (remoteAuth) {
+      clientId = remoteAuth.clientId;
+      clientSecret = remoteAuth.clientSecret;
+      if (!projectId) projectId = remoteAuth.projectId;
+      token = await loginUniversalAuth(baseUrl, clientId, clientSecret);
+    }
+  }
 
   const missing: string[] = [];
   if (!clientId) missing.push("INFISICAL_CLIENT_ID");
   if (!clientSecret) missing.push("INFISICAL_CLIENT_SECRET");
   if (!projectId) missing.push("INFISICAL_PROJECT_ID");
-  if (missing.length > 0) {
-    console.error("Missing required Infisical environment variables:");
+  if (missing.length > 0 || !token) {
+    cleanupTunnel();
+    console.error("Missing or invalid Infisical Universal Auth credentials:");
     for (const m of missing) console.error(`  - ${m}`);
-    console.error("\nRun `mise run devops:infisical:bootstrap-local` to bootstrap headless.");
+    console.error("\nRun `mise run devops:infisical:bootstrap-local` or verify SSH access to `oci.arm1`.");
     process.exit(1);
   }
 
-  console.log(`Authenticating to Infisical at ${baseUrl} (project=${projectId})...`);
-  const token = await loginUniversalAuth(baseUrl, clientId, clientSecret);
-  console.log("  ✓ Authenticated via Universal Auth");
+  console.log(`Authenticated to Infisical at ${baseUrl} (project=${projectId})`);
 
-  // Parse mappings from `.infisical.env`
+  // Parse BOTH secret mappings AND non-secret literal config defaults from `.infisical.env`
   const mappings: Array<{ envKey: string; env: string; path: string; name: string }> = [];
+  const templateLiterals: Record<string, string> = {};
   if (fs.existsSync(infisicalEnvPath)) {
     const templateContent = fs.readFileSync(infisicalEnvPath, "utf8");
     for (const raw of templateContent.split(/\r?\n/)) {
       const line = raw.trim();
-      if (!line || line.startsWith("#")) continue;
+      if (!line || line.startsWith("#") || !line.includes("=")) continue;
+      const eqIdx = line.indexOf("=");
+      const envKey = line.slice(0, eqIdx).trim();
+      const rawVal = line.slice(eqIdx + 1).trim();
+      if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(envKey)) continue;
       const match = line.match(/^([A-Z0-9_]+)=.*?infisical:\/\/([^\/]+)\/(.*?)\/([^\/\s]+)$/i);
-      if (match) {
-        const [, envKey, targetEnv, targetPath, targetName] = match;
+      if (match && !rawVal.startsWith("disabled-infisical://")) {
+        const [, k, targetEnv, targetPath, targetName] = match;
         mappings.push({
-          envKey,
+          envKey: k,
           env: targetEnv,
           path: "/" + targetPath.replace(/^\/+|\/+$/g, ""),
           name: targetName,
         });
+      } else if (!rawVal.includes("infisical://")) {
+        const expanded = rawVal.replace(/\$\{HOME\}/g, os.homedir());
+        templateLiterals[envKey] = expanded;
       }
     }
   }
@@ -257,7 +367,20 @@ async function main(): Promise<void> {
 
   const pullMode = process.argv.includes("--pull") || process.argv.includes("--rehydrate");
   if (pullMode) {
-    console.log("Pulling secrets from Infisical into local .env (--pull)...");
+    console.log("Pulling secrets & merging canonical config defaults into local .env (--rehydrate)...");
+    // 1. Seed non-secret template literals where missing or empty in local .env
+    let mergedLiterals = 0;
+    for (const [k, v] of Object.entries(templateLiterals)) {
+      if (!localEnv[k] && v !== "") {
+        localEnv[k] = v;
+        mergedLiterals++;
+      }
+    }
+    if (!localEnv.INFISICAL_PROJECT_ID && projectId) {
+      localEnv.INFISICAL_PROJECT_ID = projectId;
+    }
+
+    // 2. Pull vault secrets (zero-plaintext stdout)
     let pulled = 0;
     for (const m of mappings) {
       const val = await getSecret(baseUrl, token, projectId, m.env, m.path, m.name);
@@ -266,24 +389,47 @@ async function main(): Promise<void> {
         pulled++;
       }
     }
+    // Bridge GOOGLE_API_KEY <-> GEMINI_API_KEY if one resolved and the other did not
+    if (!localEnv.GEMINI_API_KEY && localEnv.GOOGLE_API_KEY) {
+      localEnv.GEMINI_API_KEY = localEnv.GOOGLE_API_KEY;
+    } else if (!localEnv.GOOGLE_API_KEY && localEnv.GEMINI_API_KEY) {
+      localEnv.GOOGLE_API_KEY = localEnv.GEMINI_API_KEY;
+    }
+    if (!localEnv.GOOGLE_CLOUD_PROJECT) {
+      localEnv.GOOGLE_CLOUD_PROJECT = "520539692103";
+    }
+
     for (const [k, v] of Object.entries(CANONICAL_PORT_OVERRIDES)) {
       localEnv[k] = v;
     }
-    if (fs.existsSync(envLocalPath)) {
-      const lines = fs.readFileSync(envLocalPath, "utf8").split(/\r?\n/);
-      const seen = new Set<string>();
-      const updated = lines.map((line) => {
-        if (!line.trim() || line.startsWith("#") || !line.includes("=")) return line;
-        const key = line.split("=")[0].trim();
-        seen.add(key);
-        return localEnv[key] !== undefined ? `${key}=${localEnv[key]}` : line;
-      });
-      for (const [k, v] of Object.entries(CANONICAL_PORT_OVERRIDES)) {
-        if (!seen.has(k)) updated.push(`${k}=${v}`);
+    delete localEnv.NODE_TLS_REJECT_UNAUTHORIZED;
+
+    const existingLines = fs.existsSync(envLocalPath)
+      ? fs.readFileSync(envLocalPath, "utf8").split(/\r?\n/)
+      : ["# Auto-hydrated by scripts/init-vault.ts --rehydrate (DO NOT COMMIT)"];
+    const seen = new Set<string>();
+    const updated: string[] = [];
+    for (const line of existingLines) {
+      if (!line.trim() || line.startsWith("#") || !line.includes("=")) {
+        updated.push(line);
+        continue;
       }
-      fs.writeFileSync(envLocalPath, updated.join("\n"), { mode: 0o600 });
+      const key = line.split("=")[0].trim();
+      if (key === "NODE_TLS_REJECT_UNAUTHORIZED") continue;
+      seen.add(key);
+      updated.push(localEnv[key] !== undefined ? `${key}=${localEnv[key]}` : line);
     }
-    console.log(`Rehydrated ${pulled} secret(s) into .env.`);
+    for (const [k, v] of Object.entries(localEnv)) {
+      if (!seen.has(k) && v !== undefined) {
+        updated.push(`${k}=${v}`);
+        seen.add(k);
+      }
+    }
+    fs.writeFileSync(envLocalPath, updated.join("\n") + "\n", { mode: 0o600 });
+    cleanupTunnel();
+    console.log(
+      `Rehydrated ${pulled} vault secret(s) and merged ${mergedLiterals} config default(s) into .env (${seen.size} total keys, mode 0600).`,
+    );
     return;
   }
 

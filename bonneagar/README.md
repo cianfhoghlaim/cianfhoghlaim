@@ -4,7 +4,7 @@
 
 ![Bonneagar 4-Layer Auth and Multi-Provider Locket v0.4.0 Architecture](../docs/assets/architecture/bonneagar-4layer-auth-and-locket-v04.svg)
 
-**Sub-Indexes:** [`stacks/README.md`](stacks/README.md) · [`stacks/GOLD_STANDARD.md`](stacks/GOLD_STANDARD.md) · [`stacks/INDEX.md`](stacks/INDEX.md) · [`iac/README.md`](iac/README.md) · [`komodo/README.md`](komodo/README.md) · [`../docs/SECURITY-SECRETS-AND-EDGE.md`](../docs/SECURITY-SECRETS-AND-EDGE.md)
+**Sub-Indexes:** [`docs/END_TO_END_IAC_REPRODUCIBILITY_WALKTHROUGH.md`](docs/END_TO_END_IAC_REPRODUCIBILITY_WALKTHROUGH.md) · [`topology.yaml`](topology.yaml) · [`stacks.lock.json`](stacks.lock.json) · [`stacks/README.md`](stacks/README.md) · [`stacks/GOLD_STANDARD.md`](stacks/GOLD_STANDARD.md) · [`stacks/INDEX.md`](stacks/INDEX.md) · [`iac/README.md`](iac/README.md) · [`komodo/README.md`](komodo/README.md) · [`../docs/SECURITY-SECRETS-AND-EDGE.md`](../docs/SECURITY-SECRETS-AND-EDGE.md)
 
 ---
 

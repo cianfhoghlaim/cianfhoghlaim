@@ -6,7 +6,7 @@ services:
     container_name: libretro
     restart: unless-stopped
     ports:
-      - "55355:55355"   # the libretro netcommand port
+      - "127.0.0.1:55355:55355"   # the libretro netcommand port
     environment:
       - LIBRETRO_CORES=mesen,snes9x,gambatte,mgba,genesis_plus_gx,pcsx_rearmed
     volumes:

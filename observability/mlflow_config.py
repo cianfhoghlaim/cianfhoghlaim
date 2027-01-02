@@ -17,7 +17,7 @@ from contextlib import contextmanager, suppress
 from functools import wraps
 from typing import Any
 
-from .env_config import MLFLOW_URL as _CIANFHOGHLAIM_MLFLOW_URL
+from .env_config import MLFLOW_HOST_URL as _CIANFHOGHLAIM_MLFLOW_URL
 
 logger = logging.getLogger(__name__)
 

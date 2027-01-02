@@ -204,15 +204,35 @@ mise run web:dev                         # TanStack Start 1.0 + Hono/oRPC + Bett
 mise run dagster:dev                     # Dagster component UI
 uv run jupyter lab notebooks/jupyter/    # 84 dual-runtime .ipynb notebooks
 
-# 5. Run Full Monorepo Quality & Zero-Trust Stack Gates
-mise run devops:validate-stacks          # 0 CRITICAL across 113+ Bonneagar stacks
+# 5. Run Full Monorepo Quality, 126-Stack Zero-Warning IaC & 5-Track Valid Eval Gates
+mise run env:audit                       # Zero-plaintext .infisical.env, .env & 126 stack secrets.env audit
+mise run eval:smoke                      # 5-track valid evaluation suite -> DuckDB & MLflow 3.18
+mise run dev:session-brief               # Consolidated 5-pillar observability, eval & host-vitals session brief
+mise run devops:validate-stacks          # 0 CRITICAL, 0 WARNING across all 126 Bonneagar stacks
+mise run devops:reproduce                # Full 7-Wave Bonneagar IaC Reproducibility Scorecard (100% gate)
 mise run core:lint:readmes               # 0 broken relative links across all READMEs
 mise run core:ci                         # Full lint + test + OpenSpec v2.3 + stack doctor
 ```
 
 ---
 
-## 6. Canonical Repository Map
+## 6. End-to-End Bonneagar IaC Reproducibility, 12-Layer Security & Valid Eval Walkthrough
+
+Every host (`arm1-oci` 24/7 ARM64 control plane & lakehouse + `bunchloch` Apple Silicon M4 Max Metal GPU & Zone-B air-gapped vaults), container digest (`408` service images / `202` live `sha256` digests in [`bonneagar/stacks.lock.json`](bonneagar/stacks.lock.json)), zero-plaintext secret reference (`404` `.infisical.env` keys + `12` folder-scoped `0440` `Locket v0.4.0` Machine Identities), observability sink, and evaluation gate converges deterministically in **7 topological waves** declared in [`bonneagar/topology.yaml`](bonneagar/topology.yaml) (deep runbook: [`bonneagar/docs/END_TO_END_IAC_REPRODUCIBILITY_WALKTHROUGH.md`](bonneagar/docs/END_TO_END_IAC_REPRODUCIBILITY_WALKTHROUGH.md)):
+
+| Wave | Scope & Security / Reproducibility Controls | Idempotent Reproduction & Verification Command |
+|:--|:--|:--|
+| **Wave 0 — Host OS, Sandbox & Origin Shield** | Hardened `sshd`, `sysctl` (`kernel.kptr_restrict=2`), 4 GiB swap + `zram`, `journald` `512M` cap, `1,024` `/24` Docker subnet pools (`172.20.0.0/14`), Google **`gVisor runsc`** userspace kernel sandbox, and `ufw` + `DOCKER-USER` Cloudflare `cf_ipv4`/`cf_ipv6` `ipset` lockdown | `bash bonneagar/scripts/harden-arm1-oci-vps.sh --host oci.arm1 --skip-docker-upgrade && bash bonneagar/scripts/install-gvisor-runsc.sh --host oci.arm1 && bash bonneagar/scripts/reclaim-oci-disk.sh --host oci.arm1` |
+| **Wave 1 — Zero-Plaintext Vault & Scoped IDs** | **`Infisical v0.167.32`** → **`OpenBao 2.4.1`** ordered failover, **12** folder-scoped `0440` (`root:65532`) **`Locket v0.4.0`** identities isolating Tier-0 crown jewels, ephemeral SSH tunnel `.env` rehydration (`0600`), and `0`-leak template enforcement (`check_env_contracts.py`) | `cd bonneagar && bun run iac/cli.ts secrets:scope-identities && cd .. && bun run scripts/init-vault.ts --rehydrate && mise run env:audit` |
+| **Wave 2 — PKI, Split-DNS, Passkeys & Edge** | **`Step-CA`** 24h X.509 mTLS, **`Technitium`** split-horizon DNS (`100.96.128.1:53`), **`Pocket ID v3.0`** WebAuthn passkeys (`PKCE=S256` across all OIDC clients), **`TinyAuth v5.2`**, **`Pangolin EE 1.29.1`** (`0`-drift declarative blueprint), and Multi-Zone **Cloudflare Free-Tier** 5-slot WAF + DNSSEC | `cd bonneagar && bun run iac/cli.ts sync-pocketid-oidc && bun run iac/cli.ts sync:split-dns && bash pangolin/apply-blueprint.sh && bash pangolin/pangolin-doctor.sh` |
+| **Wave 3 — 9-Stack AI & Runtime Defense** | Read-only **`socket-proxy`** (`LOGS=1, POST=0`, **`0`** raw `docker.sock` leaks across 126 stacks), **`agent-egress-guard`** (Envoy SSRF firewall), **`trivy-server`**, **`crowdsec`**, **`anubis`** (WebCrypto PoW), **`iocaine`** (AI scraper tarpit), **`tetragon`** (eBPF tracepoints), **`beelzebub`** (`runsc` honeypot), and **`llm-guard`** (2-stage prompt-injection & Zone-B `stedding/` DLP firewall) | `mise run devops:harden:fleet -- --verify && mise run devops:validate-stacks` |
+| **Wave 4 — GitOps, Digest Lock & Restore Drill** | **`Forgejo v11`**, **`Komodo v2.4.0`** pre-deploy security gate, **`stacks.lock.json`** cryptographic OCI `sha256` digest & Cosign supply-chain lockfile, and atomic online SQLite/Postgres snapshot + **networkless ephemeral restore drill** (`PRAGMA integrity_check` & `pg_restore --list` `RUNG_5` proof) | `mise run devops:lock:digests -- --verify && mise run devops:state:snapshot -- --verify-restore` |
+| **Wave 5 — 5-Pillar Observability Plane** | **`logfire-otel`** (`:4317/:4318`, hard `filter/drop_private_vault` blocking `stedding/` Zone-B cloud egress) → **`MLflow 3.18`** (`/v1/traces` + 6 canonical experiments), **`Dozzle v11.6.3`** (`:7070` `trace_id`/`span_id` JSON logs), **`Beszel 0.21.1`** (`:8090` + `:45876` host/disk/container telemetry), and **`Google ADK v2.16`** redaction + W3C `traceparent` Hono/React correlation | `mise run devops:observability:doctor -- --live` |
+| **Wave 6 — Valid Evals & Session MCP Loop** | **5-Track Valid Evaluation Engine** (`valid_eval_suite.py`: Pydantic v2 bilingual schema roundtrips, all **7 ADK Trajectory Evaluators**, computed syllabus citation/trigram RAG grounding, Celtic `ga` fada-sensitive OCR CER/WER, and `llm-guard` adversarial catch/0-FP benchmark) surfaced live into every coding session via **`observability-eval` MCP** (`6` tools) and `<20 ms` `SessionStart` hook injection | `mise run eval:smoke && mise run dev:session-brief && mise run devops:reproduce` |
+
+---
+
+## 7. Canonical Repository Map
 
 | Path | Responsibility |
 |:--|:--|

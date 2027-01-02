@@ -6,7 +6,7 @@ services:
     container_name: sam3d-objects-server
     restart: unless-stopped
     ports:
-      - "8284:8284"   # the SAM-3D-Objects REST API
+      - "127.0.0.1:8284:8284"   # the SAM-3D-Objects REST API
     environment:
       - SAM3D_MODEL=sam-3d-objects-base
     volumes:
