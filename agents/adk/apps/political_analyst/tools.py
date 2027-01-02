@@ -392,6 +392,99 @@ def compare_cross_jurisdiction_topic(
     }
 
 
+def query_uk_ireland_eu_voting_weights(era_id: str | None = None) -> dict[str, Any]:
+    """Read-only lookup of 1973-2020 UK & Ireland EEC/EU Council QMV & blocking-minority shares."""
+    from dlt_sources.british_isles.critical_events_1972_2027_and_elections_source import (
+        compute_uk_ireland_council_voting_trajectory,
+    )
+
+    clean_era = _validate_safe_term(era_id, "era_id")
+    rows = compute_uk_ireland_council_voting_trajectory()
+    if clean_era is not None:
+        rows = [r for r in rows if clean_era.lower() in str(r["era_id"]).lower()]
+    return {
+        "ok": True,
+        "era_filter": clean_era,
+        "row_count": len(rows),
+        "rows": rows,
+        "clearance_scope": "PUBLIC",
+        "analyst_review_required": True,
+    }
+
+
+def query_critical_events_1972_2027_all_perspectives(
+    jurisdiction: str | None = None,
+    category: str | None = None,
+    search_term: str | None = None,
+) -> dict[str, Any]:
+    """Read-only multi-perspective lookup across 1972-2027 British Isles events, statements & surveys."""
+    from dlt_sources.british_isles.critical_events_1972_2027_and_elections_source import (
+        CRITICAL_EVENT_MULTIPERSPECTIVE_STATEMENTS,
+        CRITICAL_EVENT_PUBLIC_OPINION_AND_REFERENDUMS,
+        CRITICAL_EVENTS_1972_2027,
+    )
+
+    jur = _normalize_jurisdiction(jurisdiction)
+    jur_match = "EN" if jur == "ENG" else jur
+    cat = _validate_safe_term(category, "category")
+    term = _validate_safe_term(search_term, "search_term")
+
+    events: list[dict[str, Any]] = []
+    for evt in CRITICAL_EVENTS_1972_2027:
+        if jur_match is not None and jur_match not in evt["jurisdictions"] and "BI_SHARED" not in evt["jurisdictions"]:
+            continue
+        if cat is not None and cat.upper() not in str(evt["category"]).upper():
+            continue
+        if term is not None:
+            hay = f"{evt['event_id']} {evt['title']} {evt['summary']}".lower()
+            if term.lower() not in hay:
+                continue
+        ev_id = evt["event_id"]
+        stmts = [dict(s) for s in CRITICAL_EVENT_MULTIPERSPECTIVE_STATEMENTS if s["event_id"] == ev_id]
+        polls = [dict(p) for p in CRITICAL_EVENT_PUBLIC_OPINION_AND_REFERENDUMS if p["event_id"] == ev_id]
+        events.append(
+            {
+                **evt,
+                "multiperspective_statements": stmts,
+                "public_opinion_and_referendums": polls,
+            }
+        )
+
+    return {
+        "ok": True,
+        "jurisdiction_filter": jur,
+        "category_filter": cat,
+        "search_term": term,
+        "event_count": len(events),
+        "events": events,
+        "partisan_ranking_or_scoring_applied": False,
+        "clearance_scope": "PUBLIC",
+        "analyst_review_required": True,
+    }
+
+
+def query_four_election_readiness_matrix(election_horizon_id: str | None = None) -> dict[str, Any]:
+    """Read-only all-perspective readiness lookup for Liverpool, NI, England/UK & ROI elections."""
+    from dlt_sources.british_isles.critical_events_1972_2027_and_elections_source import (
+        UPCOMING_ELECTIONS_ALL_PERSPECTIVES_READINESS,
+    )
+
+    clean_id = _validate_safe_term(election_horizon_id, "election_horizon_id")
+    rows = [dict(r) for r in UPCOMING_ELECTIONS_ALL_PERSPECTIVES_READINESS]
+    if clean_id is not None:
+        rows = [r for r in rows if clean_id.lower() in str(r["election_horizon_id"]).lower()]
+
+    return {
+        "ok": True,
+        "election_horizon_filter": clean_id,
+        "horizon_count": len(rows),
+        "horizons": rows,
+        "partisan_ranking_or_scoring_applied": False,
+        "clearance_scope": "PUBLIC",
+        "analyst_review_required": True,
+    }
+
+
 __all__ = [
     "ALLOWED_JURISDICTIONS",
     "ALLOWED_POLITICS_TABLES",
@@ -399,6 +492,9 @@ __all__ = [
     "RESEARCH_DB_PATH",
     "compare_cross_jurisdiction_topic",
     "get_source_provenance",
+    "query_critical_events_1972_2027_all_perspectives",
+    "query_four_election_readiness_matrix",
     "query_politics_duckdb",
+    "query_uk_ireland_eu_voting_weights",
     "search_political_documents",
 ]

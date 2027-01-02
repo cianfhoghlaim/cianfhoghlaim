@@ -5,7 +5,6 @@ import json
 from pathlib import Path
 
 import duckdb
-
 from sruth.cianchosaint.dlt_sources.cianchosaint.politics_lakehouse_hydrator import (
     SCHEMA_NAME,
     hydrate_politics_lakehouse,
@@ -78,7 +77,7 @@ def test_hydrate_politics_lakehouse_idempotent_and_readonly(tmp_path: Path) -> N
     assert res1["counts"]["political_document_provenance"] == 5
     assert res1["counts"]["political_advisors"] == 4
     assert res1["counts"]["political_funders_and_interests"] == 9
-    assert res1["counts"]["political_events_and_elections"] == 10
+    assert res1["counts"]["political_events_and_elections"] == 18
 
     # Assert valid cross-links in political_events_and_elections
     with duckdb.connect(str(db_path), read_only=True) as con:
@@ -91,6 +90,11 @@ def test_hydrate_politics_lakehouse_idempotent_and_readonly(tmp_path: Path) -> N
         linked_rows = con.execute(
             f"SELECT event_id, linked_doc_ids_json FROM {SCHEMA_NAME}.political_events_and_elections"
         ).fetchall()
+        event_ids = {eid for eid, _ in linked_rows}
+        assert "evt_1973_joint_eec_weighted_votes" in event_ids
+        assert "evt_2011_uk_cameron_psn_vpn" in event_ids
+        assert "evt_2026_galway_roi_cni_ransom_resilience" in event_ids
+        assert "evt_2027_liverpool_council_election" in event_ids
         for _eid, raw in linked_rows:
             for did in json.loads(raw):
                 assert did in valid_ids

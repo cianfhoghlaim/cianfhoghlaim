@@ -15,14 +15,16 @@ import os
 import re
 from typing import Any
 
-from cianfhoghlaim.model_registry import MODEL_REGISTRY
-
 from agents.adk.litellm_agent import litellm_model
+from cianfhoghlaim.model_registry import MODEL_REGISTRY
 
 from .tools import (
     compare_cross_jurisdiction_topic,
     get_source_provenance,
+    query_critical_events_1972_2027_all_perspectives,
+    query_four_election_readiness_matrix,
     query_politics_duckdb,
+    query_uk_ireland_eu_voting_weights,
     search_political_documents,
 )
 
@@ -102,6 +104,9 @@ def _build_adk_team() -> Any:
         query_politics_duckdb,
         search_political_documents,
         get_source_provenance,
+        query_uk_ireland_eu_voting_weights,
+        query_critical_events_1972_2027_all_perspectives,
+        query_four_election_readiness_matrix,
     ]
 
     roi_agent = LlmAgent(

@@ -38,6 +38,20 @@ from agents.adk.tools.british_isles_party_analytics import (
 )
 
 EXPECTED_CHANNELS: tuple[str, ...] = ("website", "instagram", "deep_research")
+ALL_SIX_PUBLIC_CHANNELS: tuple[str, ...] = (
+    "website",
+    "instagram",
+    "deep_research",
+    "legislative_debate",
+    "executive_statement",
+    "public_opinion_survey",
+)
+CRITICAL_EVENT_LENSES: tuple[str, ...] = (
+    "legislative_debate",
+    "executive_statement",
+    "party_position",
+    "oversight_or_civic_body",
+)
 
 
 def _shannon_entropy(counts: dict[str, int]) -> float:
@@ -466,16 +480,72 @@ PRIORITY_2027_COMPARISON_PRESETS: dict[str, dict[str, Any]] = {
 }
 
 
+def compute_critical_event_perspective_balance(event_id: str | None = None) -> dict[str, Any]:
+    """Compute non-partisan Shannon source-lens diversity over 1972-2027 critical-event statements.
+
+    Measures representation across ``legislative_debate``, ``executive_statement``,
+    ``party_position``, and ``oversight_or_civic_body``, verifying that executive
+    civil-service statements stay separated from political-party campaign positions.
+    Never applies partisan scores, ratings, or rankings.
+    """
+    from dlt_sources.british_isles.critical_events_1972_2027_and_elections_source import (
+        CRITICAL_EVENT_MULTIPERSPECTIVE_STATEMENTS,
+        evaluate_all_perspective_event_and_election_balance,
+    )
+
+    clean_event_id = event_id.strip() if isinstance(event_id, str) and event_id.strip() else None
+    statements = [
+        stmt
+        for stmt in CRITICAL_EVENT_MULTIPERSPECTIVE_STATEMENTS
+        if clean_event_id is None or stmt["event_id"] == clean_event_id
+    ]
+
+    lens_counts: Counter[str] = Counter()
+    actor_kind_counts: Counter[str] = Counter()
+    contested_count = 0
+    for stmt in statements:
+        lens_counts[str(stmt["source_lens"])] += 1
+        actor_kind_counts[str(stmt["actor_kind"])] += 1
+        if stmt.get("contested_claim") is True:
+            contested_count += 1
+
+    h = _shannon_entropy(dict(lens_counts))
+    max_h = math.log(len(CRITICAL_EVENT_LENSES))
+    global_summary = evaluate_all_perspective_event_and_election_balance()
+
+    return {
+        "event_id_filter": clean_event_id,
+        "expected_lenses": list(CRITICAL_EVENT_LENSES),
+        "all_six_public_channels": list(ALL_SIX_PUBLIC_CHANNELS),
+        "statement_count": len(statements),
+        "lens_counts": dict(sorted(lens_counts.items())),
+        "actor_kind_counts": dict(sorted(actor_kind_counts.items())),
+        "contested_statement_count": contested_count,
+        "lens_entropy_nats": round(h, 4),
+        "lens_entropy_normalized": round(h / max_h, 4) if max_h > 0 and len(statements) > 0 else 0.0,
+        "effective_lenses": round(math.exp(h) if h > 0 else (1.0 if statements else 0.0), 4),
+        "executive_separated_from_parties": all(
+            stmt["actor_kind"] in {"executive_civil_service", "political_party"}
+            for stmt in statements
+        ),
+        "partisan_ranking_or_scoring_applied": False,
+        "global_1972_2027_summary": global_summary,
+    }
+
+
 PARTY_DISCOURSE_STATS_ADK_TOOLS = [
     compute_source_diversity_metrics,
     compare_party_pair_discourse,
 ]
 
 __all__ = [
+    "ALL_SIX_PUBLIC_CHANNELS",
+    "CRITICAL_EVENT_LENSES",
     "ELECTION_COMPARISON_EXAMPLES",
     "EXPECTED_CHANNELS",
     "PARTY_DISCOURSE_STATS_ADK_TOOLS",
     "PRIORITY_2027_COMPARISON_PRESETS",
     "compare_party_pair_discourse",
+    "compute_critical_event_perspective_balance",
     "compute_source_diversity_metrics",
 ]

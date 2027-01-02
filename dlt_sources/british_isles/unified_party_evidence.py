@@ -52,7 +52,16 @@ from dlt_sources.instagram_profile_case_study import (
 logger = structlog.get_logger(__name__)
 
 SUBNATIONS: frozenset[str] = frozenset({"IE", "NI", "SC", "WL", "EN"})
-VALID_CHANNELS: frozenset[str] = frozenset({"website", "instagram", "deep_research"})
+VALID_CHANNELS: frozenset[str] = frozenset(
+    {
+        "website",
+        "instagram",
+        "deep_research",
+        "legislative_debate",
+        "executive_statement",
+        "public_opinion_survey",
+    }
+)
 PUBLIC_CLEARANCE_SCOPE = "PUBLIC"
 
 _SUBNATION_NORMALIZATION: dict[str, str] = {
@@ -83,6 +92,7 @@ CANONICAL_PARTY_ID_BY_HANDLE: dict[str, str] = {
     "snp": "snp",
     "scottishgreens": "scottish-greens",
     "sinnfeinbelfast": "sinn-fein-ni",
+    "duponline": "dup",
     "dupofficial": "dup",
     "allianceparty": "alliance-ni",
     "sdlp": "sdlp",
@@ -98,11 +108,14 @@ CANONICAL_PARTY_ID_BY_HANDLE: dict[str, str] = {
     "100redress": "100-redress",
     "aontu": "aontu",
     "pbp_solidarity": "pbp-solidarity",
+    "uklabour": "labour-uk",
     "labourparty": "labour-uk",
     "reformpartyuk": "reform-uk",
     "ukconservative": "conservative-uk",
     "libdems": "liberal-democrats-uk",
     "thegreenparty": "green-party-ew",
+    "liverpoollabour": "liverpool-labour",
+    "liverlibdems": "liverpool-lib-dems",
 }
 
 _HANDLE_ALIAS_MAP: dict[str, str] = {
@@ -490,6 +503,62 @@ def _build_deep_research_evidence(
     return evidence
 
 
+def _build_structured_channel_evidence(
+    channel: str,
+    records: Sequence[dict[str, Any]] | None,
+    by_id: dict[str, PartyRegistryRow],
+    by_handle: dict[str, PartyRegistryRow],
+) -> list[PartyEvidenceRow]:
+    """Build PUBLIC-only evidence rows for legislative, executive, or public-opinion channels."""
+    if channel not in VALID_CHANNELS:
+        msg = f"Unsupported evidence channel: {channel!r}"
+        raise ValueError(msg)
+
+    evidence: list[PartyEvidenceRow] = []
+    for rec in records or []:
+        if not _is_public_clearance(rec.get("clearance_scope")):
+            continue
+
+        party: PartyRegistryRow | None = None
+        if rec.get("party_id"):
+            party = by_id.get(_slugify_party_id(str(rec["party_id"])))
+        if party is None and rec.get("ig_username"):
+            party = by_handle.get(normalize_ig_username(str(rec["ig_username"])))
+        if party is None:
+            continue
+
+        source_url = str(rec.get("source_url") or "").strip()
+        if not source_url:
+            continue
+        excerpt = str(
+            rec.get("verbatim_excerpt") or rec.get("perspective_summary") or rec.get("summary") or ""
+        ).strip()
+        observed_at = str(rec.get("observed_at") or rec.get("fieldwork_window") or "") or None
+        attribution = str(
+            rec.get("attribution_note")
+            or f"PUBLIC {channel} record attributed for {party.party_name}."
+        ).strip()
+
+        evidence.append(
+            PartyEvidenceRow(
+                evidence_id=_deterministic_evidence_id(channel, party.party_id, source_url, excerpt),
+                channel=channel,
+                party_id=party.party_id,
+                subnation=normalize_subnation(rec.get("subnation") or party.subnation),
+                party_name=party.party_name,
+                source_url=source_url,
+                observed_at=observed_at,
+                language=_normalize_language(rec.get("language")),
+                policy_topic=_normalize_topic(rec.get("policy_topic")),
+                constitutional_claim_type=_normalize_claim_type(rec.get("constitutional_claim_type")),
+                verbatim_excerpt=excerpt,
+                attribution_note=attribution,
+                clearance_scope=PUBLIC_CLEARANCE_SCOPE,
+            )
+        )
+    return evidence
+
+
 # ---------------------------------------------------------------------------
 # DuckDB Analytical Views
 # ---------------------------------------------------------------------------
@@ -564,8 +633,11 @@ def unified_party_evidence_source(
     instagram_manifests: Sequence[dict[str, Any]] | None = None,
     deep_research_docs: Sequence[dict[str, Any]] | None = None,
     deep_research_duckdb: str | Path | None = None,
+    legislative_debate_records: Sequence[dict[str, Any]] | None = None,
+    executive_statement_records: Sequence[dict[str, Any]] | None = None,
+    public_opinion_records: Sequence[dict[str, Any]] | None = None,
 ):
-    """Offline-first DLT source unifying public party evidence across 3 channels.
+    """Offline-first DLT source unifying public party evidence across up to 6 channels.
 
     Resources (both ``write_disposition="merge"``):
       - ``party_registry`` (primary_key: ``["party_id"]``)
@@ -583,6 +655,15 @@ def unified_party_evidence_source(
     evidence_rows.extend(_build_instagram_evidence(instagram_manifests, by_handle, allowlist_map))
     evidence_rows.extend(
         _build_deep_research_evidence(deep_research_docs, deep_research_duckdb, by_id, by_handle)
+    )
+    evidence_rows.extend(
+        _build_structured_channel_evidence("legislative_debate", legislative_debate_records, by_id, by_handle)
+    )
+    evidence_rows.extend(
+        _build_structured_channel_evidence("executive_statement", executive_statement_records, by_id, by_handle)
+    )
+    evidence_rows.extend(
+        _build_structured_channel_evidence("public_opinion_survey", public_opinion_records, by_id, by_handle)
     )
 
     registry_dicts = [r.to_dlt_row() for r in registry_rows]

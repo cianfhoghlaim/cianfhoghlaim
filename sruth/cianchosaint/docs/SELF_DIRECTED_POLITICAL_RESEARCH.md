@@ -11,7 +11,8 @@ The workflow connects four modules in the monorepo (zero cross-`sruth` imports, 
 | Stage | Module | Role |
 |---|---|---|
 | 1. Profile manifest ingestion | `dlt_sources/instagram_profile_case_study.py` | Normalises manually captured public Instagram profile manifests into idempotent DuckDB merge tables (`profiles`, `posts`, `media_items`, `discourse_records`). |
-| 2. Multi-source evidence merge | `dlt_sources/british_isles/unified_party_evidence.py` | Merges **3 public channels** (`website`, `instagram`, `deep_research` filtered strictly to `clearance_scope == "PUBLIC"`) into `party_registry` and `party_evidence_items`, plus neutral SQL views `v_party_subnation_coverage` and `v_party_topic_distribution`. |
+| 2. Multi-source evidence merge | `dlt_sources/british_isles/unified_party_evidence.py` | Merges **up to 6 public channels** (`website`, `instagram`, `deep_research`, plus optional `legislative_debate`, `executive_statement`, and `public_opinion_survey`, all filtered strictly to `clearance_scope == "PUBLIC"`) into `party_registry` and `party_evidence_items`, plus neutral SQL views `v_party_subnation_coverage` and `v_party_topic_distribution`. |
+| 2b. 1972–2027 critical events & 4-election ledger | `dlt_sources/british_isles/critical_events_1972_2027_and_elections_source.py` | Offline-first DLT source quantifying 1973–2020 UK+Ireland EEC/EU Council voting weights, 15 critical British Isles events (1972–2027), 4-lens primary statements, `BES`/`INES`/`NILT`/`BPC` public-opinion benchmarks, and 4 upcoming election readiness matrices (`Liverpool`, `NI`, `England/UK`, `ROI`). |
 | 3. Read-only ADK/DuckDB tools | `agents/adk/tools/british_isles_party_analytics.py` | Parameterized, read-only lookup, coverage, verbatim excerpt, and deterministic stopword-filtered term frequency tools. |
 | 4. Statistical balance & pair contrast | `agents/adk/tools/party_discourse_statistics.py` | Shannon entropy source-diversity metrics, Jaccard term overlap, shared-term frequency contrast, and paired verbatim excerpts. |
 
@@ -163,6 +164,8 @@ All handles below come directly from `dlt_sources/british_isles/fixtures/allowli
 
 ## Related Surfaces
 
+- 1972–2027 Critical Events, Legislative Recordings & 4-Election Handbook: [`BRITISH-ISLES-1972-2027-CRITICAL-EVENTS-AND-FOUR-ELECTIONS-DATA-ENGINEERING.md`](BRITISH-ISLES-1972-2027-CRITICAL-EVENTS-AND-FOUR-ELECTIONS-DATA-ENGINEERING.md)
+- Códeolas Legislative Video, Hansard & Public-Opinion Catalog: `packages/codeolas/catalog/british_isles_events_legislatures_and_opinion.yaml`
 - Interactive Elections Atlas: `/cianchosaint-elections` (`web/apps/cianfhoghlaim-nua/src/routes/cianchosaint-elections.tsx`)
 - CIANCHOSAINT Hub: `/cianchosaint` (`web/apps/cianfhoghlaim-nua/src/routes/cianchosaint.tsx`)
 - Party allowlist fixture: `dlt_sources/british_isles/fixtures/allowlist_parties.yaml`

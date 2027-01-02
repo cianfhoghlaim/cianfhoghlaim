@@ -1,0 +1,252 @@
+# Códeolas catalog — British Isles 1972–2027 Critical Events, Legislative Recordings,
+# Verbatim Parliamentary Debates, Primary Treaties & Scientific Public-Opinion Archives.
+#
+# Mirrors the multi-modal pattern of `software_stack.yaml` (`youtube_channel`,
+# `docs_site`, `blog_feed`, `wikipedia_page`) for neutral, all-perspective
+# political data engineering ahead of Liverpool, Northern Ireland, England/UK,
+# and Republic of Ireland elections.
+
+# --- 1. Official Legislative Video / Broadcast Channels & Verbatim Hansard ---
+- id: leg.youtube.uk-parliament
+  kind: youtube_channel
+  domain: government_politics
+  sruth_vertical: sruth/cianchosaint
+  title: "UK Parliament Official YouTube (Commons, Lords & Select Committees)"
+  locator: "https://www.youtube.com/@UKParliament"
+  max_posts: 12
+  tags: [youtube, legislature, uk, england, westminster, hansard, video-transcripts]
+  notes: Official Westminster chamber & committee video recordings (zero MP4 download; Atom + VTT caption discovery).
+
+- id: leg.docs.uk-hansard
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/cianchosaint
+  title: "UK Parliament Hansard — Official Verbatim Debate Record (1803–Present)"
+  locator: "https://hansard.parliament.uk/"
+  tags: [legislature, uk, england, ni, westminster, hansard, verbatim]
+  notes: Primary verbatim debate transcripts for House of Commons, House of Lords, Westminster Hall, and Public Bill Committees.
+
+- id: leg.blog.uk-commons-library
+  kind: blog_feed
+  domain: government_politics
+  sruth_vertical: sruth/cianchosaint
+  title: "House of Commons Library — Impartial Research Briefings Feed"
+  locator: "https://commonslibrary.parliament.uk/feed/"
+  max_posts: 15
+  tags: [legislature, uk, england, ni, commons-library, research-briefings, neutral]
+  notes: Strictly non-partisan legislative, constitutional, Brexit/Windsor Framework, and election-statistics briefings.
+
+- id: leg.youtube.oireachtas-tv
+  kind: youtube_channel
+  domain: government_politics
+  sruth_vertical: sruth/cianchosaint
+  title: "Houses of the Oireachtas Official YouTube (Dáil, Seanad & Committees)"
+  locator: "https://www.youtube.com/@HousesoftheOireachtas"
+  max_posts: 12
+  tags: [youtube, legislature, ireland, roi, oireachtas, dail, seanad, gaeilge]
+  notes: Official Dáil Éireann, Seanad Éireann, and Oireachtas Joint Committee video recordings (EN & GA).
+
+- id: leg.docs.oireachtas-debates-api
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/cianchosaint
+  title: "Houses of the Oireachtas Open Data — Verbatim Debates & Votes API"
+  locator: "https://api.oireachtas.ie/v1/debates?limit=1"
+  tags: [legislature, ireland, roi, oireachtas, debates, divisions, open-data]
+  notes: Structured JSON API for Dáil and Seanad debates, parliamentary questions, and division roll-calls since 1919.
+
+- id: leg.docs.oireachtas-tv-portal
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/cianchosaint
+  title: "Oireachtas TV Live & Archive Broadcast Portal"
+  locator: "https://www.oireachtas.ie/en/oireachtas-tv/"
+  tags: [legislature, ireland, roi, oireachtas-tv, broadcast]
+
+- id: leg.youtube.ni-assembly
+  kind: youtube_channel
+  domain: government_politics
+  sruth_vertical: sruth/cianchosaint
+  title: "Northern Ireland Assembly Official YouTube (Stormont Plenary & Committees)"
+  locator: "https://www.youtube.com/@NIAssembly"
+  max_posts: 12
+  tags: [youtube, legislature, northern-ireland, stormont, niassembly]
+  notes: Official Stormont plenary and statutory committee video archive.
+
+- id: leg.docs.ni-assembly-hansard
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/cianchosaint
+  title: "Northern Ireland Assembly Official Report (Hansard) & AIMS Portal"
+  locator: "https://aims.niassembly.gov.uk/officialreport/officialreport.aspx"
+  tags: [legislature, northern-ireland, stormont, hansard, verbatim]
+
+- id: leg.youtube.scottish-parliament
+  kind: youtube_channel
+  domain: government_politics
+  sruth_vertical: sruth/cianchosaint
+  title: "Scottish Parliament TV Official YouTube (Holyrood)"
+  locator: "https://www.youtube.com/@ScottishParliamentTV"
+  max_posts: 10
+  tags: [youtube, legislature, scotland, holyrood]
+
+- id: leg.docs.senedd-record
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/cianchosaint
+  title: "Senedd Cymru — Y Cofnod (Bilingual Record of Proceedings)"
+  locator: "https://record.senedd.wales/"
+  tags: [legislature, wales, senedd, cymraeg, bilingual]
+
+- id: leg.docs.liverpool-council-moderngov
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/cianchosaint
+  title: "Liverpool City Council — Council Agendas, Decisions, Minutes & Webcasts"
+  locator: "https://councillors.liverpool.gov.uk/"
+  tags: [local-government, england, liverpool, council-minutes, elections-2027]
+  notes: Official Liverpool City Council chamber motions, cabinet reports, scrutiny call-ins, and 64-ward councillor records.
+
+- id: leg.docs.galway-city-council
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/cianchosaint
+  title: "Galway City Council — Official Council Meetings, Minutes & Civic Notices"
+  locator: "https://www.galwaycity.ie/"
+  tags: [local-government, ireland, galway, connacht, infrastructure]
+
+# --- 2. Primary Treaties (1972 EEC -> Lisbon Protocol -> Windsor Framework) & Electoral Regulators ---
+- id: treaty.docs.eurlex-accession-1972
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/cianchosaint
+  title: "EUR-Lex — Treaty of Accession of Denmark, Ireland and the United Kingdom (1972 / 1 Jan 1973)"
+  locator: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L:1972:073:TOC"
+  tags: [treaty, eec, "1972", "1973", uk, ireland, council-voting-weights]
+  notes: Primary legal text establishing simultaneous UK (10 votes) and Irish (3 votes) EEC Council weighted voting (13/58 = 22.41%).
+
+- id: treaty.docs.eurlex-irish-lisbon-protocol-2013
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/cianchosaint
+  title: "EUR-Lex — Protocol on the Concerns of the Irish People on the Treaty of Lisbon (OJ L 60, 2013)"
+  locator: "https://eur-lex.europa.eu/eli/prot/2013/106/oj/eng"
+  tags: [treaty, lisbon-treaty, ireland, 2009-guarantees, taxation, neutrality]
+  notes: Primary EU Treaty Protocol codifying Ireland's June 2009 European Council guarantees on taxation, neutrality, and constitutional rights.
+
+- id: treaty.docs.govuk-windsor-framework-2023
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/cianchosaint
+  title: "GOV.UK — The Windsor Framework (Command Paper CP 806, Feb 2023)"
+  locator: "https://www.gov.uk/government/publications/the-windsor-framework"
+  tags: [treaty, windsor-framework, northern-ireland, brexit, stormont-brake]
+
+- id: treaty.docs.govuk-psn-network
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/cianchosaint
+  title: "GOV.UK — Public Services Network (PSN) Architecture & Zero-Trust Transition Guidance"
+  locator: "https://www.gov.uk/guidance/public-services-network-psn-compliance"
+  tags: [uk, ni, psn, david-cameron-era, government-vpn, zero-trust]
+
+- id: reg.docs.ie-electoral-commission
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/cianchosaint
+  title: "An Coimisiún Toghcháin — The Electoral Commission (Ireland)"
+  locator: "https://www.electoralcommission.ie/"
+  tags: [elections, ireland, roi, constituency-review, research, referendum]
+
+- id: reg.docs.ni-eoni
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/cianchosaint
+  title: "Electoral Office for Northern Ireland (EONI)"
+  locator: "https://www.eoni.org.uk/"
+  tags: [elections, northern-ireland, pr-stv, assembly-2027]
+
+# --- 3. Scientific Public-Opinion, Social-Attitudes & Accredited Polling Archives ---
+- id: opinion.docs.british-election-study
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/cianchosaint
+  title: "British Election Study (BES — Longest-Running UK Academic Probability & Panel Survey, 1964–Present)"
+  locator: "https://www.britishelectionstudy.com/"
+  tags: [public-opinion, elections, uk, england, academic-survey, longitudinal]
+
+- id: opinion.docs.irish-national-election-study
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/cianchosaint
+  title: "Irish National Election Study (INES — Republic of Ireland Academic Voter Study)"
+  locator: "https://www.ines.ie/"
+  tags: [public-opinion, elections, ireland, roi, pr-stv, academic-survey]
+
+- id: opinion.docs.ni-life-and-times
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/cianchosaint
+  title: "Northern Ireland Life and Times Survey (NILT — ARK QUB & Ulster University, 1998–Present)"
+  locator: "https://www.ark.ac.uk/nilt/"
+  tags: [public-opinion, northern-ireland, ark, longitudinal, social-attitudes]
+
+- id: opinion.docs.natcen-british-social-attitudes
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/cianchosaint
+  title: "NatCen — British Social Attitudes (BSA) Annual Survey (1983–Present)"
+  locator: "https://natcen.ac.uk/british-social-attitudes"
+  tags: [public-opinion, uk, england, social-attitudes, natcen]
+
+- id: opinion.docs.eurobarometer
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/cianchosaint
+  title: "European Union Eurobarometer Public Opinion Archive (1973–Present)"
+  locator: "https://europa.eu/eurobarometer/screen/home"
+  tags: [public-opinion, eu, ireland, uk-historical-1973-2020, eurobarometer]
+
+- id: opinion.docs.british-polling-council
+  kind: docs_site
+  domain: government_politics
+  sruth_vertical: sruth/cianchosaint
+  title: "British Polling Council (BPC) — Methodology, Tables & Margin-of-Error Disclosure Standards"
+  locator: "https://www.britishpollingcouncil.org/"
+  tags: [public-opinion, polling-standards, methodology, transparency, uk]
+
+# --- 4. Multilingual Historical Event Reference Baselines (Wikipedia Revision Tracking) ---
+- id: wiki.events.eec-enlargement-1973
+  kind: wikipedia_page
+  domain: government_politics
+  title: "1973 Enlargement of the European Communities (UK, Ireland & Denmark)"
+  locator: "en:1973_enlargement_of_the_European_Communities"
+  tags: [eec, "1973", uk, ireland, joint-accession]
+
+- id: wiki.events.eu-council-voting-weights
+  kind: wikipedia_page
+  domain: government_politics
+  title: "Voting in the Council of the European Union (Historical Weighted Votes & QMV)"
+  locator: "en:Voting_in_the_Council_of_the_European_Union"
+  tags: [eec, eu, qmv, weighted-votes, blocking-minority]
+
+- id: wiki.events.ireland-lisbon-28th-amendment
+  kind: wikipedia_page
+  domain: government_politics
+  title: "Twenty-eighth Amendment of the Constitution of Ireland (Lisbon I & II)"
+  locator: "en:Twenty-eighth_Amendment_of_the_Constitution_of_Ireland"
+  tags: [ireland, lisbon-treaty, "2008", "2009", referendum]
+
+- id: wiki.events.uk-eu-referendum-2016
+  kind: wikipedia_page
+  domain: government_politics
+  title: "2016 United Kingdom European Union Membership Referendum"
+  locator: "en:2016_United_Kingdom_European_Union_membership_referendum"
+  tags: [uk, ni-remain-55-8, liverpool-remain-58-2, brexit, referendum]
+
+- id: wiki.events.windsor-framework
+  kind: wikipedia_page
+  domain: government_politics
+  title: "Windsor Framework (2023 UK–EU Agreement & Stormont Brake)"
+  locator: "en:Windsor_Framework"
+  tags: [northern-ireland, uk, eu, windsor-framework, "2023"]
