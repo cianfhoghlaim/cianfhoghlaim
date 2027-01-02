@@ -20,7 +20,17 @@ ELEVATION_LIDAR_FIXTURES: dict[str, list[dict[str, Any]]] = {
             "has_paired_dsm": True,
             "lat": 53.4712,
             "lon": -9.7341,
-        }
+        },
+        {
+            "tile_id": "ie_gsi_galway_shantalla_cookes_corner_01",
+            "jurisdiction": "IE",
+            "native_crs_epsg": 2157,
+            "resolution_m": 1.0,
+            "product_format": "GeoTIFF",
+            "has_paired_dsm": True,
+            "lat": 53.2768,
+            "lon": -9.0698,
+        },
     ],
     "osni_dtm_10m": [
         {

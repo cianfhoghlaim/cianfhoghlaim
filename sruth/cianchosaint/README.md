@@ -9,6 +9,24 @@
 | :---: | :---: | :---: |
 | ![Liverpool 2027 Choropleth & Cartogram](../../docs/assets/elections-2027/liverpool-2027-map.png) | ![Northern Ireland 2027 PR-STV Simulator](../../docs/assets/elections-2027/ni-2027-assembly.png) | ![12-Party 4-Channel Evidence Matrix](../../docs/assets/elections-2027/12-party-evidence.png) |
 
+### Formal `CT537` · `CT511` · `CT861` & UoG Honours Mathematics 3-Tier Cyber & CNI Schematics
+
+> Deterministic schematics generated via [`scripts/docs/generate_cianchosaint_3tier_schematics_svgs.py`](../../scripts/docs/generate_cianchosaint_3tier_schematics_svgs.py) — uniting **2022 TitanHQ Email/`DNSSEC`/`DoH` anti-lateralisation engineering**, the **Galway City (`Mill Street Garda` / `Shantalla Rd → Cooke's Corner`) ↔ Bangor (`Bangor Police Station` / `A21 Conlig`)** twin cyber-physical comparator, the **UK–Ireland Subsea / Electrical / `PSN`→Zero-Trust Grid**, and UoG Mathematics (`CS402`, `CS4423`, `ST311/312`, `MA378`, `MP491/307`). Full worked study: [`docs/case-study/three-tier-uk-ireland-subsea-energy-5g-galway-bangor-case-study.md`](docs/case-study/three-tier-uk-ireland-subsea-energy-5g-galway-bangor-case-study.md).
+
+| 1. 3-Tier Topology & `CT861` Apple Silicon Station SOC (`:8888`) | 2. Formal `CT537` UML 2.5 Classes & `CT511` `H3` CNI EERD |
+| :---: | :---: |
+| ![Cianchosaint 3-Tier Architecture and CT861 Apple Silicon SOC](../../docs/assets/schematics/cianchosaint/01-cianchosaint-3tier-architecture-and-ct861-apple-silicon-soc.svg) | ![Cianchosaint Formal UML Class Diagram and CT511 Geospatial CNI EERD](../../docs/assets/schematics/cianchosaint/02-cianchosaint-uml-class-and-ct511-cni-geospatial-eerd.svg) |
+
+| 3. `CT537` 5-Swimlane Incident Pipeline & Orthogonal State Machine | 4. UoG Applied Mathematics (`CS402`–`MP491`) → 3-Tier Security Proofs |
+| :---: | :---: |
+| ![Cianchosaint 5-Swimlane Pipeline and Orthogonal State Machine](../../docs/assets/schematics/cianchosaint/03-cianchosaint-uml-swimlane-and-state-machine-subsea-lateralisation.svg) | ![Cianchosaint UoG Mathematics and Cryptographic Security Proofs](../../docs/assets/schematics/cianchosaint/04-cianchosaint-uog-mathematics-crypto-security-bridge.svg) |
+
+| Defence Tier | Operational Scope & Geospatial Anchor (`H3_HEXAGON` Zero-PII) | Cryptographic, TitanHQ & Mathematical Controls |
+|:--|:--|:--|
+| **Tier 1 — Individual Field Device** (`8` British Isles Subnations + `UKIC`) | `PSNI` Supervised iOS/iPadOS + TETRA; `Garda` Samsung Knox + iOS; `EN`/`WL`/`SC` ESN Cradlepoint + Axon BWV; `IM`/`JE`/`GG`; `Palace Barracks` SEP L4 (`titanhq_email_dns_and_lateralisation_guard.py`) | TitanHQ-grade `SPF`+`DKIM`(`Ed25519`/`RSA≥2048`)+`DMARC`(`p=reject`), IDN Punycode guard, `DNSSEC`+sovereign `DoH`, Shannon+`BH-FDR` DNS-tunnel check, `allow_intranet_smb_or_ad_pivot=False`, `SUCI→2G` SMS-blaster & Evil-Twin triage. |
+| **Tier 2 — Twin Station Perimeter & Local Apple Silicon SOC** (`Galway IE` ↔ `Bangor NI`) | **Mill St Garda Station** (`Shantalla Rd -9.2% → Cooke's Corner 30 km/h`, `ComReg MCC 272`, `met.ie` + `GSI 1m LiDAR`) ↔ **Bangor Police Station** (`A21 Conlig 60→40 mph`, `Ofcom MCC 234/235` 2027 0-Huawei Act, `UK Met Office` + `OSNI 10m DTM`) | `CS4423`/`MP491` micro-segmentation ($R_{\text{eff}} < 1$), single-laptop **Apple Silicon M4 Max (`:8888` Gemma 4 `26B-A4B`/`E4B`, `19.2 GB` unified RAM)** `MP307` Erlang-C $M/M/c$ SOC ($\rho = 0.60 < 1$) at `0` bytes cloud egress. |
+| **Tier 3 — UK–Ireland Subsea, Electrical, `PSN` & 5G HRV Grid** | **9 Subsea Corridors** (`Kelvin` Ulster, North Channel, `CeltixConnect-1/2`, `Fastnet`, `AEC-1`, `IRIS` Galway, `Bude`, Northern Britain) + **6 Interconnectors** (`Moyle`, `North–South`, `EWIC`, `Greenlink`, `Celtic`, ~£1B Summit / Doncaster HVDC) | 4-Layer Subsea Defence (`Ed25519` `OptiBarrier` DFOS, Hybrid `X25519+ML-KEM-768`, `DNSSEC`/RPKI, disconnected local control plane), `MA378` monotone `PCHIP` outage curves, Cameron-era `PSN` → Zero-Trust Datasites, & Phase-2 Google UK / Apple UK hooks. |
+
 ---
 
 ## 1. Why Cianchosaint's Software Stack & Pipeline Combination Works (4 Axes)
@@ -97,8 +115,9 @@ Full per-persona walkthroughs live in [`docs/HOW-BRITISH-ISLES-INTELLIGENCE-DEFE
 ## 5. Deep-Dive Handbooks & Worked Case Studies (`docs/`)
 
 - **Architecture & Intranet Deployment:** [`docs/ARCHITECTURE-DIAGRAMS-AND-PIPELINES.md`](docs/ARCHITECTURE-DIAGRAMS-AND-PIPELINES.md) · [`docs/SECURE-INTRANET-CLONE-AND-TANGENTS-PLAYBOOK.md`](docs/SECURE-INTRANET-CLONE-AND-TANGENTS-PLAYBOOK.md) · [`docs/TANGENT-FORK-PROMPT-TEMPLATE.md`](docs/TANGENT-FORK-PROMPT-TEMPLATE.md) · [`docs/USAGE-GUIDELINES.md`](docs/USAGE-GUIDELINES.md)
-- **Policy, Cryptographic Bastion & Sovereign Hardware:** [`docs/BRITISH-ISLES-CRYPTOGRAPHIC-BASTION-DEEPMIND-UKIC-ROI.md`](docs/BRITISH-ISLES-CRYPTOGRAPHIC-BASTION-DEEPMIND-UKIC-ROI.md) · [`docs/DEEPMIND-UK-ROI-POLICY-SUMMIT-AND-TITANIUM-CARBON-SAFETY.md`](docs/DEEPMIND-UK-ROI-POLICY-SUMMIT-AND-TITANIUM-CARBON-SAFETY.md) · [`docs/UK-ROI-NI-ENGLAND-CYBER-GEMINI-CONTRAST-CONVERGE.md`](docs/UK-ROI-NI-ENGLAND-CYBER-GEMINI-CONTRAST-CONVERGE.md) · [`docs/GEMINI-APPLE-SOVEREIGN-DEFENCE-JUSTIFICATION.md`](docs/GEMINI-APPLE-SOVEREIGN-DEFENCE-JUSTIFICATION.md) · [`docs/SELF_DIRECTED_POLITICAL_RESEARCH.md`](docs/SELF_DIRECTED_POLITICAL_RESEARCH.md)
+- **Policy, Cryptographic Bastion & Sovereign Hardware:** [`docs/GOOGLE-UK-APPLE-UK-CORK-WHITEPAPER-BOTTLENECK-STUDY.md`](docs/GOOGLE-UK-APPLE-UK-CORK-WHITEPAPER-BOTTLENECK-STUDY.md) · [`docs/BRITISH-ISLES-CRYPTOGRAPHIC-BASTION-DEEPMIND-UKIC-ROI.md`](docs/BRITISH-ISLES-CRYPTOGRAPHIC-BASTION-DEEPMIND-UKIC-ROI.md) · [`docs/DEEPMIND-UK-ROI-POLICY-SUMMIT-AND-TITANIUM-CARBON-SAFETY.md`](docs/DEEPMIND-UK-ROI-POLICY-SUMMIT-AND-TITANIUM-CARBON-SAFETY.md) · [`docs/UK-ROI-NI-ENGLAND-CYBER-GEMINI-CONTRAST-CONVERGE.md`](docs/UK-ROI-NI-ENGLAND-CYBER-GEMINI-CONTRAST-CONVERGE.md) · [`docs/GEMINI-APPLE-SOVEREIGN-DEFENCE-JUSTIFICATION.md`](docs/GEMINI-APPLE-SOVEREIGN-DEFENCE-JUSTIFICATION.md) · [`docs/SELF_DIRECTED_POLITICAL_RESEARCH.md`](docs/SELF_DIRECTED_POLITICAL_RESEARCH.md)
 - **Worked Case Studies (`docs/case-study/`):**
+  - [`three-tier-uk-ireland-subsea-energy-5g-galway-bangor-case-study.md`](docs/case-study/three-tier-uk-ireland-subsea-energy-5g-galway-bangor-case-study.md)
   - [`garda-psni-geospatial-phone-and-checkpoint-5-case-studies.md`](docs/case-study/garda-psni-geospatial-phone-and-checkpoint-5-case-studies.md)
   - [`epicentre-cascade-5g-mast-and-cni-protective-atlas-case-studies.md`](docs/case-study/epicentre-cascade-5g-mast-and-cni-protective-atlas-case-studies.md)
   - [`gemini-context-theft-and-british-isles-bastion-case-studies.md`](docs/case-study/gemini-context-theft-and-british-isles-bastion-case-studies.md)

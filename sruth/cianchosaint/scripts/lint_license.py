@@ -161,6 +161,11 @@ BRITISH_ISLES_DOMAINS: frozenset[str] = frozenset(
         "rte.ie",
         "oireachtas.ie",
         "dataprotection.ie",
+        # Statutory British Isles telecoms, energy & marine infrastructure regulators
+        "comreg.ie",
+        "ofcom.org.uk",
+        "cru.ie",
+        "marine.ie",
     }
 )
 

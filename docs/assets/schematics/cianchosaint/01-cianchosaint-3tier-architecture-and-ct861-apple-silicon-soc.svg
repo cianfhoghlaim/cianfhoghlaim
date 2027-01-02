@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 720" width="1260" height="720" role="img" aria-label="1. Cianchosaint 3-Tier British Isles Cyber Architecture &amp; CT861 Apple Silicon Local AI SOC">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071921"/>
+      <stop offset="55%" stop-color="#0b2530"/>
+      <stop offset="100%" stop-color="#112f3b"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="50%" stop-color="#14b8a6"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <marker id="arrT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4bf"/>
+    </marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+  <rect width="1260" height="720" rx="16" fill="url(#bg)" stroke="#1e4e5f" stroke-width="2"/>
+  <rect x="24" y="16" width="1212" height="4" rx="2" fill="url(#bar)"/>
+  <text x="32" y="46" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18.5" font-weight="800">1. Cianchosaint 3-Tier British Isles Cyber Architecture &amp; CT861 Apple Silicon Local AI SOC</text>
+  <text x="32" y="66" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">Tier 1 Field Device (8 Subnations) -&gt; Tier 2 Twin Stations (Galway Mill St &lt;-&gt; Bangor NI) -&gt; Tier 3 UK-Ireland Subsea/Energy/PSN Grid</text>
+  <rect x="986" y="28" width="246" height="24" rx="6" fill="#162e39" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="1109" y="44" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="700">CT537 · CT861 · 3-TIER BASTION</text>
+
+  <text x="32" y="94" fill="#2dd4bf" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="800">A. THREE-TIER DEFENSIVE TOPOLOGY (TITANHQ ANTI-LATERALISATION + COARSE-H3 ZERO-PII CNI ATLAS)</text>
+  <rect x="32" y="106" width="378" height="262" rx="9" fill="#0d2b36" stroke="#14b8a6" stroke-width="1.5"/>
+  <rect x="32" y="106" width="378" height="26" rx="9" fill="#14b8a6" fill-opacity="0.22"/>
+  <text x="42" y="124" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">Tier 1: Individual Field Device (8 BI Subnations)</text>
+  <text x="42" y="149" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Fleets: PSNI Supervised iPhone/iPad + TETRA Airwave;</text>
+  <text x="42" y="165" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  Garda Samsung Knox Mobility + iOS; GB ESN Cradlepoint</text>
+  <text x="42" y="181" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  + Axon BWV; CDs (IM/JE/GG); Palace Barracks SEP L4.</text>
+  <text x="42" y="197" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">TitanHQ-Standard Ingress &amp; DNS Guard:</text>
+  <text x="42" y="213" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • SPF + DKIM (Ed25519 / RSA&gt;=2048) + DMARC(p=reject)</text>
+  <text x="42" y="229" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • IDN Punycode (xn--) &amp; homoglyph agency-domain guard</text>
+  <text x="42" y="245" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • DNSSEC (ECDSAP256/Ed25519) + pinned sovereign DoH</text>
+  <text x="42" y="261" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Shannon entropy + BH-FDR (q=0.05) DNS-tunnel check</text>
+  <text x="42" y="277" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Hardware &amp; RF Defences:</text>
+  <text x="42" y="293" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Apple SEP L4 + Lockdown Mode + USB Restricted Mode</text>
+  <text x="42" y="309" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • SUCI-&gt;2G car-boot SMS blaster &amp; Evil-Twin AP triage</text>
+  <text x="42" y="325" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Zero-pivot sandbox (allow_intranet_smb_pivot=False)</text>
+  <rect x="440" y="106" width="382" height="262" rx="9" fill="#0d2b36" stroke="#f59e0b" stroke-width="1.5"/>
+  <rect x="440" y="106" width="382" height="26" rx="9" fill="#f59e0b" fill-opacity="0.22"/>
+  <text x="450" y="124" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">Tier 2: Twin Station Perimeters (Galway &lt;-&gt; Bangor)</text>
+  <text x="450" y="149" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">ROI (Connacht): Mill St Garda Station (EPSG:2157 / H3)</text>
+  <text x="450" y="165" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Shantalla Rd (-9.2%) -&gt; Cooke&#x27;s Corner 30 km/h school</text>
+  <text x="450" y="181" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • ComReg SiteViewer (MCC 272, EU 5G Toolbox HRV gap)</text>
+  <text x="450" y="197" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Met Eireann (met.ie HARMONIE + TII RWIS, CC BY 4.0)</text>
+  <text x="450" y="213" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • GSI 1m LiDAR + ROI_DIRECT_RED_TO_GREEN phasing</text>
+  <text x="450" y="229" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">NI (Ulster): Bangor Police Station (EPSG:29903 / H3)</text>
+  <text x="450" y="245" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • A21 Bangor Rd Conlig (-4.5%, 60-&gt;40 mph) &amp; Craiganlet</text>
+  <text x="450" y="261" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Ofcom WTR/EMF (MCC 234/235, 2027 0-Huawei Act)</text>
+  <text x="450" y="277" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • UK Met Office DataHub (UKV + DfI TrafficwatchNI, OGL)</text>
+  <text x="450" y="293" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • OSNI 10m DTM + UK_NI_RED_AMBER_2S + North Channel</text>
+  <text x="450" y="309" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Micro-Segmentation Proof: R_eff = (beta/gamma)*lambda &lt; 1</text>
+  <rect x="852" y="106" width="376" height="262" rx="9" fill="#0d2b36" stroke="#38bdf8" stroke-width="1.5"/>
+  <rect x="852" y="106" width="376" height="26" rx="9" fill="#38bdf8" fill-opacity="0.22"/>
+  <text x="862" y="124" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">Tier 3: UK-Ireland Subsea, Energy, PSN &amp; 5G Grid</text>
+  <text x="862" y="149" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Subsea Corridors (4-Layer Cyber-Physical Defence):</text>
+  <text x="862" y="165" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Ulster: Project Kelvin (Portrush) &amp; North Channel</text>
+  <text x="862" y="181" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Irish Sea: CeltixConnect-1 (Holyhead) &amp; CC-2 (IoM)</text>
+  <text x="862" y="197" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Atlantic/North Sea: Fastnet, AEC-1, IRIS, Bude, Scot</text>
+  <text x="862" y="213" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Electrical Interconnectors (~£1B UK-IE Summit + SEM):</text>
+  <text x="862" y="229" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Moyle (500MW) · North-South (1500MW) · EWIC (500MW)</text>
+  <text x="862" y="245" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Greenlink (500MW) · Celtic (700MW) · Doncaster HVDC</text>
+  <text x="862" y="261" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Gov VPN &amp; National Risk Evolution:</text>
+  <text x="862" y="277" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • 2011 Cameron PSN -&gt; NCSC Zero-Trust + Hybrid PQC</text>
+  <text x="862" y="293" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • CTA Cross-Border Cyber Vetting / Remote SCIF Model</text>
+  <text x="862" y="309" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Dublin/Cork 21%+ DC Grid &amp; 5G HRV Percolation Atlas</text>
+  <line x1="410" y1="236" x2="437" y2="236" stroke="#2dd4bf" stroke-width="2.2" marker-end="url(#arrT)"/>
+  <line x1="822" y1="236" x2="849" y2="236" stroke="#f59e0b" stroke-width="2.2" marker-end="url(#arrG)"/>
+  <text x="32" y="402" fill="#fbbf24" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="800">B. CT861 COMPUTER ARCHITECTURE &amp; MEMORY HIERARCHY: SINGLE-LAPTOP APPLE SILICON STATION SOC (:8888)</text>
+  <rect x="32" y="414" width="584" height="274" rx="9" fill="#0d2b36" stroke="#a78bfa" stroke-width="1.5"/>
+  <rect x="32" y="414" width="584" height="26" rx="9" fill="#a78bfa" fill-opacity="0.22"/>
+  <text x="42" y="432" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">CT861 6-Tier Memory &amp; Hardware Root of Trust (M4 Max Station Node)</text>
+  <text x="42" y="457" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">L0 Hardware Root: Apple SEP (sepOS L4 microkernel) + UID TRNG + EMTE tagging</text>
+  <text x="42" y="473" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">L1/L2 On-Die SRAM + Neural Engine: Constant-time AES-GCM / SHA3 / Ed25519</text>
+  <text x="42" y="489" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">L3 Unified LPDDR5X (64-128 GB @ 546 GB/s, &lt;45W laptop thermal envelope):</text>
+  <text x="42" y="505" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">  • unsloth/gemma-4-26B-A4B-it-GGUF  (~15.5 GB 4-bit MoE, 4B active)</text>
+  <text x="42" y="521" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">  • unsloth/gemma-4-E4B-it-GGUF      (~3.1 GB multimodal RF/vision)</text>
+  <text x="42" y="537" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">  • google/embeddinggemma-2          (~0.6 GB 768-d Stroom/manual RAG)</text>
+  <text x="42" y="553" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">  =&gt; Total Unified Footprint = 19.2 GB (zero PCIe bottleneck, zero cloud API)</text>
+  <text x="42" y="569" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">L4 Volatile Secret Plane: Locket v0.4.0 0400 RAM-only tmpfs (&lt;=900s lease)</text>
+  <text x="42" y="585" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">L5 Durable Local Store: SQLite WAL (5x5x5 NIM + GCHQ Stroom JSONL chain)</text>
+  <text x="42" y="601" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">L6 Air-Gap Boundary: INTRANET_AIRGAP_MODE=1 survives total WAN/subsea cut</text>
+  <rect x="644" y="414" width="584" height="274" rx="9" fill="#0d2b36" stroke="#14b8a6" stroke-width="1.5"/>
+  <rect x="644" y="414" width="584" height="26" rx="9" fill="#14b8a6" fill-opacity="0.22"/>
+  <text x="654" y="432" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">MP307 Queueing Headroom &amp; Phase-2 Google UK / Apple UK Hooks</text>
+  <text x="654" y="457" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">Station Alert Stream (Mill St Garda or Bangor PSNI): lambda = 4.2 alerts/s</text>
+  <text x="654" y="473" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">Dual Local Gemma 4 Workers (:8888): c = 2, mu = 3.5 alerts/s -&gt; c*mu = 7.0/s</text>
+  <text x="654" y="489" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">Erlang-C Utilization: rho = lambda/(c*mu) = 0.60 &lt; 1.0 (asymptotically stable)</text>
+  <text x="654" y="505" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2"></text>
+  <text x="654" y="521" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">Pre-Wired Phase-2 Security Whitepaper Bottleneck Hooks:</text>
+  <text x="654" y="537" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">  1. BN_01 Subsea SLTE/HNDL -&gt; DeepMind Gemini Titanium / CodeMender + Apple PQ3</text>
+  <text x="654" y="553" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">  2. BN_02 5G MEC HRV &amp; UK TCN/ADP -&gt; DeepMind CaMeL + Apple PCC / SEP L4</text>
+  <text x="654" y="569" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">  3. BN_03 Headless Cloud &amp; CTA DV Gap -&gt; Apache-2.0 Gemma 4 + Apple Silicon</text>
+  <text x="654" y="585" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2"></text>
+  <text x="654" y="601" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">Guardrail: osint_ceiling_enforced=True · assert_h3_only_no_pii() · HITL required</text>
+</svg>

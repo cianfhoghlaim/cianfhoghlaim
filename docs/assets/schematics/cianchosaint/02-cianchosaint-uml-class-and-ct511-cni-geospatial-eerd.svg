@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 720" width="1260" height="720" role="img" aria-label="2. Formal CT537 UML 2.5 Class Hierarchy &amp; CT511 Crow&#x27;s-Foot Geospatial CNI EERD">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071921"/>
+      <stop offset="55%" stop-color="#0b2530"/>
+      <stop offset="100%" stop-color="#112f3b"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="50%" stop-color="#14b8a6"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <marker id="arrT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4bf"/>
+    </marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+  <rect width="1260" height="720" rx="16" fill="url(#bg)" stroke="#1e4e5f" stroke-width="2"/>
+  <rect x="24" y="16" width="1212" height="4" rx="2" fill="url(#bar)"/>
+  <text x="32" y="46" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18.5" font-weight="800">2. Formal CT537 UML 2.5 Class Hierarchy &amp; CT511 Crow&#x27;s-Foot Geospatial CNI EERD</text>
+  <text x="32" y="66" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">Typed Domain Models across TitanHQ Guards, Galway/Bangor Twin Corridors, Subsea 4-Layer Threats &amp; Electrical Interconnectors</text>
+  <rect x="986" y="28" width="246" height="24" rx="6" fill="#162e39" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="1109" y="44" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="700">CT537 UML · CT511 EERD</text>
+
+  <text x="32" y="94" fill="#2dd4bf" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="800">A. CT537 FORMAL UML 2.5 DOMAIN CLASS DIAGRAM (ZERO CROSS-SRUTH IMPORTS -> PACKAGES/WEB3-CREDENTIALS)</text>
+  <rect x="32" y="106" width="378" height="262" rx="9" fill="#0d2b36" stroke="#14b8a6" stroke-width="1.5"/>
+  <rect x="32" y="106" width="378" height="26" rx="9" fill="#14b8a6" fill-opacity="0.22"/>
+  <text x="42" y="124" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">&lt;&lt;module&gt;&gt; TitanHQIngressAndDnsGuard</text>
+  <text x="42" y="149" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">+ protected_agency_domains: tuple[str, ...]</text>
+  <text x="42" y="165" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">+ approved_doh_resolvers: tuple[str, ...]</text>
+  <text x="42" y="181" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">--------------------------------------------</text>
+  <text x="42" y="197" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">+ verify_email_ingress_and_anti_phishing()</text>
+  <text x="42" y="213" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    -&gt; checks SPF, DKIM(Ed25519/RSA2048), DMARC</text>
+  <text x="42" y="229" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    -&gt; blocks xn-- Punycode, .xlsm, hidden tabs</text>
+  <text x="42" y="245" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    -&gt; sets allow_intranet_smb_or_ad_pivot=False</text>
+  <text x="42" y="261" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">+ audit_dnssec_doh_and_covert_exfiltration()</text>
+  <text x="42" y="277" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    -&gt; blocks plaintext UDP/53 &amp; bogus RRSIG</text>
+  <text x="42" y="293" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    -&gt; runs Shannon H + BH-FDR (q=0.05) tunnel test</text>
+  <text x="42" y="309" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">+ evaluate_tier1_british_isles_field_device_matrix()</text>
+  <rect x="440" y="106" width="382" height="262" rx="9" fill="#0d2b36" stroke="#f59e0b" stroke-width="1.5"/>
+  <rect x="440" y="106" width="382" height="26" rx="9" fill="#f59e0b" fill-opacity="0.22"/>
+  <text x="450" y="124" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">&lt;&lt;module&gt;&gt; GalwayBangorTwinComparator</text>
+  <text x="450" y="149" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">+ GALWAY_MILL_STREET_GARDA_PROFILE (EPSG:2157)</text>
+  <text x="450" y="165" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">+ BANGOR_POLICE_STATION_PROFILE (EPSG:29903)</text>
+  <text x="450" y="181" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">--------------------------------------------</text>
+  <text x="450" y="197" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">+ compare_roi_and_ni_measurement_and_5g_systems()</text>
+  <text x="450" y="213" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    -&gt; assert_dataset_allowed() quarantine gate</text>
+  <text x="450" y="229" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    -&gt; met.ie vs Met Office · ComReg vs Ofcom</text>
+  <text x="450" y="245" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">+ evaluate_shantalla_cookes_corner_and_conlig_physics()</text>
+  <text x="450" y="261" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    -&gt; compute_stopping_distance(-9.2% vs -4.5%)</text>
+  <text x="450" y="277" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    -&gt; compute_amber_dilemma_zone(IE vs NI)</text>
+  <text x="450" y="293" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">+ evaluate_twin_station_cyber_rf_and_apple_silicon_soc()</text>
+  <text x="450" y="309" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    -&gt; R_eff &lt; 1 + Erlang-C M/M/c (:8888 Gemma 4)</text>
+  <rect x="852" y="106" width="376" height="262" rx="9" fill="#0d2b36" stroke="#38bdf8" stroke-width="1.5"/>
+  <rect x="852" y="106" width="376" height="26" rx="9" fill="#38bdf8" fill-opacity="0.22"/>
+  <text x="862" y="124" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">&lt;&lt;dlt.source&gt;&gt; UkIrelandSubseaEnergy5gGrid</text>
+  <text x="862" y="149" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">+ FOUR_LAYER_SUBSEA_THREAT_TAXONOMY (L1..L4)</text>
+  <text x="862" y="165" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">+ PUBLIC_SUBSEA_CABLE_CORRIDORS (9 corridors)</text>
+  <text x="862" y="181" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">+ UK_IRELAND_ELECTRICAL_INTERCONNECTORS (6 links)</text>
+  <text x="862" y="197" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">--------------------------------------------</text>
+  <text x="862" y="213" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">+ subsea_cable_corridors_resource()</text>
+  <text x="862" y="229" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">+ uk_ireland_electrical_interconnectors_resource()</text>
+  <text x="862" y="245" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">+ gov_network_and_geospatial_risk_resource()</text>
+  <text x="862" y="261" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">+ tech_sovereign_whitepaper_hooks_resource()</text>
+  <text x="862" y="277" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">+ evaluate_uk_ireland_tier3_grid_resilience()</text>
+  <text x="862" y="293" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    -&gt; assert_british_isles_url_allowlisted()</text>
+  <text x="862" y="309" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    -&gt; assert_h3_only_no_pii() + custody_sha256</text>
+  <text x="32" y="402" fill="#fbbf24" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="800">B. CT511 ENHANCED ENTITY-RELATIONSHIP DIAGRAM (CROW&apos;S-FOOT EERD — H3_HEXAGON SPATIAL JOIN KEY)</text>
+  <rect x="32" y="414" width="280" height="274" rx="9" fill="#0d2b36" stroke="#14b8a6" stroke-width="1.5"/>
+  <rect x="32" y="414" width="280" height="26" rx="9" fill="#14b8a6" fill-opacity="0.22"/>
+  <text x="42" y="432" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">H3_HEXAGON_CELL (Strong Entity)</text>
+  <text x="42" y="457" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">PK  h3_res8 : VARCHAR(16)</text>
+  <text x="42" y="473" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    h3_res7 : VARCHAR(16)</text>
+  <text x="42" y="489" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    h3_res9 : VARCHAR(16)</text>
+  <text x="42" y="505" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    jurisdiction : ENUM(8 BI)</text>
+  <text x="42" y="521" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    native_crs_epsg : INT</text>
+  <text x="42" y="537" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    easting_m / northing_m</text>
+  <text x="42" y="553" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">-------------------------------</text>
+  <text x="42" y="569" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">Invariant: ZERO PII columns;</text>
+  <text x="42" y="585" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">joins Road, 5G, Weather &amp; CNI</text>
+  <text x="42" y="601" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">across EPSG:2157 &amp; EPSG:29903.</text>
+  <rect x="344" y="414" width="284" height="274" rx="9" fill="#0d2b36" stroke="#f59e0b" stroke-width="1.5"/>
+  <rect x="344" y="414" width="284" height="26" rx="9" fill="#f59e0b" fill-opacity="0.22"/>
+  <text x="354" y="432" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">STATION_AND_CORRIDOR (1:N)</text>
+  <text x="354" y="457" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">PK  station_id : VARCHAR</text>
+  <text x="354" y="473" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">FK  station_h3_res8 -&gt; H3</text>
+  <text x="354" y="489" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">FK  corridor_h3_res9 -&gt; H3</text>
+  <text x="354" y="505" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    downhill_grade_pct : FLOAT</text>
+  <text x="354" y="521" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    signal_phasing_mode : ENUM</text>
+  <text x="354" y="537" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    mcc : CHAR(3) (272|234|235)</text>
+  <text x="354" y="553" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    wet_creep_stopping_m : FLOAT</text>
+  <text x="354" y="569" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    nilsson_fatal_ratio : FLOAT</text>
+  <text x="354" y="585" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    segmented_r_eff : FLOAT (&lt;1)</text>
+  <text x="354" y="601" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    soc_mmc_rho : FLOAT (&lt;1)</text>
+  <rect x="660" y="414" width="284" height="274" rx="9" fill="#0d2b36" stroke="#38bdf8" stroke-width="1.5"/>
+  <rect x="660" y="414" width="284" height="26" rx="9" fill="#38bdf8" fill-opacity="0.22"/>
+  <text x="670" y="432" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">CNI_GRID_ASSET (Disjoint Subtypes)</text>
+  <text x="670" y="457" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">PK  asset_id : VARCHAR</text>
+  <text x="670" y="473" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">FK  h3_res8 -&gt; H3_HEXAGON_CELL</text>
+  <text x="670" y="489" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    asset_subtype : {d}</text>
+  <text x="670" y="505" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">      |- SUBSEA_CABLE (L1..L4)</text>
+  <text x="670" y="521" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">      |- HVDC_INTERCONNECTOR (MW)</text>
+  <text x="670" y="537" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">      |- DATACENTRE_CLUSTER (21%)</text>
+  <text x="670" y="553" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">      |- 5G_MEC_HRV_ZONE (2027)</text>
+  <text x="670" y="569" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    source_url : ALLOWLIST_URI</text>
+  <text x="670" y="585" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    custody_sha256 : CHAR(64)</text>
+  <text x="670" y="601" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    nis2_warning_hours : INT(24)</text>
+  <rect x="976" y="414" width="252" height="274" rx="9" fill="#0d2b36" stroke="#a78bfa" stroke-width="1.5"/>
+  <rect x="976" y="414" width="252" height="26" rx="9" fill="#a78bfa" fill-opacity="0.22"/>
+  <text x="986" y="432" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">WHITEPAPER_HOOK (Weak Entity)</text>
+  <text x="986" y="457" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">PK,FK bottleneck_id : VARCHAR</text>
+  <text x="986" y="473" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">      tier_affected : VARCHAR</text>
+  <text x="986" y="489" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">      google_uk_hook : TEXT</text>
+  <text x="986" y="505" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">      apple_uk_cork_hook : TEXT</text>
+  <text x="986" y="521" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">      codeolas_catalog_ref</text>
+  <text x="986" y="537" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">---------------------------</text>
+  <text x="986" y="553" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">Feeds Phase-2 DeepMind UK</text>
+  <text x="986" y="569" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">&amp; Apple Cork/UK security</text>
+  <text x="986" y="585" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">whitepaper synthesis.</text>
+  <line x1="312" y1="550" x2="341" y2="550" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrT)"/>
+  <line x1="628" y1="550" x2="657" y2="550" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrG)"/>
+  <line x1="944" y1="550" x2="973" y2="550" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrB)"/>
+</svg>

@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 720" width="1260" height="720" role="img" aria-label="4. UoG Honours Mathematics (CS402 · CS4423 · ST311/312 · MA378 · MP491/307) -&gt; 3-Tier Cyber Proofs">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071921"/>
+      <stop offset="55%" stop-color="#0b2530"/>
+      <stop offset="100%" stop-color="#112f3b"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="50%" stop-color="#14b8a6"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <marker id="arrT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4bf"/>
+    </marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+  <rect width="1260" height="720" rx="16" fill="url(#bg)" stroke="#1e4e5f" stroke-width="2"/>
+  <rect x="24" y="16" width="1212" height="4" rx="2" fill="url(#bar)"/>
+  <text x="32" y="46" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18.5" font-weight="800">4. UoG Honours Mathematics (CS402 · CS4423 · ST311/312 · MA378 · MP491/307) -&gt; 3-Tier Cyber Proofs</text>
+  <text x="32" y="66" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">How Pure Mathematical &amp; Statistical Verification Hardens Field Devices, Galway/Bangor Stations &amp; UK-Ireland Subsea/Energy CNI</text>
+  <rect x="986" y="28" width="246" height="24" rx="6" fill="#162e39" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="1109" y="44" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="700">UOG MATHS · 6-PILLAR PROOFS</text>
+
+  <rect x="32" y="96" width="382" height="282" rx="9" fill="#0d2b36" stroke="#14b8a6" stroke-width="1.5"/>
+  <rect x="32" y="96" width="382" height="26" rx="9" fill="#14b8a6" fill-opacity="0.22"/>
+  <text x="42" y="114" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">1. CS402 Cryptography &amp; Number Theory</text>
+  <text x="42" y="139" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Mathematical Primitives:</text>
+  <text x="42" y="155" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Shamir over Mersenne GF(2^521 - 1):</text>
+  <text x="42" y="171" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">    f(x) = a_0 + sum_{k=1}^{t-1} a_k x^k mod p</text>
+  <text x="42" y="187" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Dual-PRF X25519 + ML-KEM-768 &amp; Ed25519 + ML-DSA-65</text>
+  <text x="42" y="203" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Miller-Rabin (&lt;=4^-16), Shannon H &amp; chi^2 (df=255)</text>
+  <text x="42" y="219" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">3-Tier Cyber Realisation:</text>
+  <text x="42" y="235" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Blocks Dec 2026 single-credential test-env theft</text>
+  <text x="42" y="251" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">    via auto-elevated 3-of-4 holiday quorum (0 bits leak)</text>
+  <text x="42" y="267" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Protects transatlantic/Irish Sea fibres against</text>
+  <text x="42" y="283" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">    Harvest-Now-Decrypt-Later &amp; Dual_EC trapdoors</text>
+  <text x="42" y="299" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Validates Ed25519 DKIM, DNSSEC RRSIG &amp; DFOS alerts</text>
+  <rect x="438" y="96" width="384" height="282" rx="9" fill="#0d2b36" stroke="#38bdf8" stroke-width="1.5"/>
+  <rect x="438" y="96" width="384" height="26" rx="9" fill="#38bdf8" fill-opacity="0.22"/>
+  <text x="448" y="114" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">2. CS4423 Complex Networks &amp; Graph Percolation</text>
+  <text x="448" y="139" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Mathematical Primitives:</text>
+  <text x="448" y="155" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Adjacency spectral radius lambda_max(A)</text>
+  <text x="448" y="171" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Power-iteration eigenvector centrality Av = lambda v</text>
+  <text x="448" y="187" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • BFS connected-component blast-radius fraction</text>
+  <text x="448" y="203" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">3-Tier Cyber Realisation:</text>
+  <text x="448" y="219" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Replaces flat Cameron-era PSN VPNs &amp; flat station</text>
+  <text x="448" y="235" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">    VLANs (blast radius = 100%) with isolated brokered</text>
+  <text x="448" y="251" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">    Zero-Trust micro-enclaves (blast radius &lt;= 11%)</text>
+  <text x="448" y="267" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Quantifies cross-border 5G HRV percolation across</text>
+  <text x="448" y="283" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">    Irish Sea links &amp; stratifies Art. 8 ECHR inner rings</text>
+  <rect x="846" y="96" width="382" height="282" rx="9" fill="#0d2b36" stroke="#f59e0b" stroke-width="1.5"/>
+  <rect x="846" y="96" width="382" height="26" rx="9" fill="#f59e0b" fill-opacity="0.22"/>
+  <text x="856" y="114" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">3. ST311 / ST312 Applied Statistics &amp; BH-FDR</text>
+  <text x="856" y="139" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Mathematical Primitives:</text>
+  <text x="856" y="155" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Welch two-sample t &amp; Mann-Whitney U timing tests</text>
+  <text x="856" y="171" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • One-Way ANOVA F-test across query entropy groups</text>
+  <text x="856" y="187" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Benjamini-Hochberg FDR: p_(k) &lt;= (k/m) * q (q=0.05)</text>
+  <text x="856" y="203" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">3-Tier Cyber Realisation:</text>
+  <text x="856" y="219" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Catches covert DNS-tunneling exfiltration &amp; GTIG</text>
+  <text x="856" y="235" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">    API model-distillation without false-alarm fatigue</text>
+  <text x="856" y="251" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Verifies constant-time cryptographic comparisons</text>
+  <text x="856" y="267" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">    against remote timing side-channels on field gear</text>
+  <rect x="32" y="404" width="382" height="282" rx="9" fill="#0d2b36" stroke="#a78bfa" stroke-width="1.5"/>
+  <rect x="32" y="404" width="382" height="26" rx="9" fill="#a78bfa" fill-opacity="0.22"/>
+  <text x="42" y="422" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">4. MA378 Numerical Analysis (Anailis Uimhriuil)</text>
+  <text x="42" y="447" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Mathematical Primitives:</text>
+  <text x="42" y="463" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Fritsch-Carlson Monotone PCHIP interpolation</text>
+  <text x="42" y="479" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Chebyshev nodes &amp; quadratic Newton-Raphson</text>
+  <text x="42" y="495" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • 4-bit GGUF quantization conditioning bounds</text>
+  <text x="42" y="511" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">3-Tier Cyber Realisation:</text>
+  <text x="42" y="527" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Models UK-Ireland subsea (Bude/Holyhead/Kelvin) &amp;</text>
+  <text x="42" y="543" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">    HVDC interconnector (EWIC/Moyle/Greenlink/Celtic)</text>
+  <text x="42" y="559" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">    multi-cut capacity degradation monotonically with</text>
+  <text x="42" y="575" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">    zero Runge cubic-spline overshoot</text>
+  <text x="42" y="591" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Bounds local Gemma 4 4-bit MoE numerical drift</text>
+  <rect x="438" y="404" width="384" height="282" rx="9" fill="#0d2b36" stroke="#14b8a6" stroke-width="1.5"/>
+  <rect x="438" y="404" width="384" height="26" rx="9" fill="#14b8a6" fill-opacity="0.22"/>
+  <text x="448" y="422" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">5. MP491 Nonlinear ODEs &amp; MP307 Queueing</text>
+  <text x="448" y="447" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Mathematical Primitives:</text>
+  <text x="448" y="463" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Lateralisation Jacobian threshold:</text>
+  <text x="448" y="479" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">    R_eff = (beta / gamma) * lambda_max(A) &lt; 1</text>
+  <text x="448" y="495" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Erlang-C M/M/c utilization rho = lambda / (c * mu)</text>
+  <text x="448" y="511" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">3-Tier Cyber Realisation:</text>
+  <text x="448" y="527" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Proves HSE-Conti / Stryker-Intune lateral worms</text>
+  <text x="448" y="543" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">    decay exponentially inside segmented stations</text>
+  <text x="448" y="559" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Proves 1 Apple Silicon M4 Max laptop (c=2, rho=0.60)</text>
+  <text x="448" y="575" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">    triages Mill St Garda &amp; Bangor station RF/DNS/Stroom</text>
+  <text x="448" y="591" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">    streams in &lt;380 ms mean latency with 0 cloud egress</text>
+  <rect x="846" y="404" width="382" height="282" rx="9" fill="#0d2b36" stroke="#f59e0b" stroke-width="1.5"/>
+  <rect x="846" y="404" width="382" height="26" rx="9" fill="#f59e0b" fill-opacity="0.22"/>
+  <text x="856" y="422" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">6. Deterministic SI Road-Harm Kinematics</text>
+  <text x="856" y="447" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Physical Equations (road_physics.py):</text>
+  <text x="856" y="463" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • d_stop = v*(t_r + t_lag) + v^2 / (2g*(mu*cos + sin))</text>
+  <text x="856" y="479" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Nilsson fatal risk = (v / v_target)^4</text>
+  <text x="856" y="495" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • 44t HGV vs 1.4t car KE &amp; 3.0s amber dilemma zone</text>
+  <text x="856" y="511" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Galway (Shantalla) &lt;-&gt; Bangor (A21 Conlig) Twin Proof:</text>
+  <text x="856" y="527" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • Shantalla (-9.2% -&gt; 30 km/h Cooke&#x27;s Corner school):</text>
+  <text x="856" y="543" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">    65 km/h wet creep -&gt; 22.0x Nilsson fatal risk &amp;</text>
+  <text x="856" y="559" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">    near-runaway gravity on black ice (mu=0.12)</text>
+  <text x="856" y="575" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">  • A21 Conlig (-4.5%, 60-&gt;40 mph): harmonized across</text>
+  <text x="856" y="591" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">    met.ie/GSI/ComReg vs Met Office/OSNI/Ofcom in H3</text>
+</svg>

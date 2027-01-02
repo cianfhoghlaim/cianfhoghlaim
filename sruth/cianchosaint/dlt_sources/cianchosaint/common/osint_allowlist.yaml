@@ -977,3 +977,53 @@ entries:
   jurisdiction: "uk"
   cohort: "british_isles_cyber_defence"
   note: "Public BBC News incident reference documenting standalone testing-environment code theft without weight tampering or customer data breach."
+
+# === TIER-3 UK-IRELAND SUBSEA, ELECTRICAL INTERCONNECTOR, METEOROLOGY & 5G REGULATORS ===
+- url: "https://www.ncsc.gov.ie/"
+  category: intelligence_cybersecurity
+  body: "National Cyber Security Centre Ireland (NCSC-IE / DECC)"
+  jurisdiction: "ireland"
+  cohort: "british_isles_cyber_defence"
+  note: "Official Republic of Ireland national cyber authority (National Cyber Security Bill 2026 & EU NIS2)."
+
+- url: "https://www.ofgem.gov.uk/"
+  category: agency
+  body: "Ofgem (Office of Gas and Electricity Markets, Great Britain)"
+  jurisdiction: "uk"
+  cohort: "british_isles_cyber_defence"
+  note: "Public GB electricity interconnector cap-and-floor & HVDC transmission regulator (EWIC, Greenlink, Eastern Green Link)."
+
+- url: "https://www.uregni.gov.uk/"
+  category: agency
+  body: "Utility Regulator Northern Ireland (UREGNI)"
+  jurisdiction: "ni"
+  cohort: "british_isles_cyber_defence"
+  note: "Public Northern Ireland electricity, gas & water regulator (Moyle HVDC & North-South 400 kV SEM spine)."
+
+- url: "https://www.marine.ie/"
+  category: agency
+  body: "Marine Institute Ireland (Foras na Mara)"
+  jurisdiction: "ireland"
+  cohort: "british_isles_cyber_defence"
+  note: "Public Irish marine & seabed INFOMAR bathymetric open-data agency."
+
+- url: "https://www.met.ie/"
+  category: agency
+  body: "Met Éireann (Irish National Meteorological Service)"
+  jurisdiction: "ireland"
+  cohort: "british_isles_cyber_defence"
+  note: "Official Irish meteorological, radar & weather-warning authority (CC BY 4.0)."
+
+- url: "https://www.metoffice.gov.uk/"
+  category: agency
+  body: "UK Met Office"
+  jurisdiction: "uk"
+  cohort: "british_isles_cyber_defence"
+  note: "Official UK & Northern Ireland meteorological, radar & severe-weather authority (OGL v3.0)."
+
+- url: "https://www.cso.ie/"
+  category: agency
+  body: "Central Statistics Office Ireland (CSO)"
+  jurisdiction: "ireland"
+  cohort: "british_isles_cyber_defence"
+  note: "Official Republic of Ireland statistical office publishing data-centre metered electricity share (21%+)."

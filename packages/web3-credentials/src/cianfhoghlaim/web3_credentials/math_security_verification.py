@@ -133,7 +133,7 @@ def audit_byte_entropy_and_uniformity(
         and abs(lag1_corr) < 0.05
     )
     return {
-        "sample_bytes": int(len(raw)),
+        "sample_bytes": len(raw),
         "shannon_entropy_bits_per_byte": round(shannon_entropy, 6),
         "min_entropy_threshold": min_entropy_bits_per_byte,
         "chi2_statistic": round(float(chi2_stat), 4),
@@ -180,8 +180,8 @@ def verify_constant_time_resistance(
     timing_leak_detected = bool(t_p_f < alpha and u_p_f < alpha)
 
     return {
-        "n_match": int(len(a)),
-        "n_mismatch": int(len(b)),
+        "n_match": len(a),
+        "n_mismatch": len(b),
         "mean_match_ns": round(float(np.mean(a)), 3),
         "mean_mismatch_ns": round(float(np.mean(b)), 3),
         "welch_t_stat": 0.0 if math.isnan(float(t_stat)) else round(float(t_stat), 4),
@@ -213,7 +213,7 @@ def anova_and_fdr_security_audit(
     m = len(items)
     bh_results: list[dict[str, Any]] = []
     max_sig_rank = 0
-    for rank, (name, pval) in enumerate(items, start=1):
+    for rank, (_name, pval) in enumerate(items, start=1):
         threshold = (rank / m) * fdr_q if m > 0 else fdr_q
         if pval <= threshold:
             max_sig_rank = rank
@@ -578,6 +578,131 @@ def spectral_centrality_and_sybil_audit(
     }
 
 
+def evaluate_network_lateralisation_and_epidemic_threshold(
+    num_nodes: int,
+    edges: Sequence[tuple[int, int]],
+    *,
+    transmission_rate_beta: float = 0.28,
+    containment_rate_gamma: float = 0.65,
+) -> dict[str, Any]:
+    """Evaluate SIS/SIRS lateral-movement spectral reproduction threshold (CS4423 + MP491).
+
+    In networked epidemic / worm / ransomware lateralisation over adjacency matrix ``A``,
+    linearized Jacobian stability around the infection-free equilibrium holds iff
+    ``R_eff = (beta / gamma) * lambda_max(A) < 1`` (equivalently ``beta * lambda_max(A) - gamma < 0``).
+    Also computes worst-case connected-component blast-radius fraction from any single compromised host.
+    """
+    if num_nodes < 2:
+        raise ValueError("num_nodes must be >= 2")
+    if transmission_rate_beta < 0.0 or containment_rate_gamma <= 0.0:
+        raise ValueError("transmission_rate_beta must be >= 0 and containment_rate_gamma must be > 0")
+
+    adj = np.zeros((num_nodes, num_nodes), dtype=np.float64)
+    adj_list: dict[int, set[int]] = {i: set() for i in range(num_nodes)}
+    for u, v in edges:
+        if 0 <= u < num_nodes and 0 <= v < num_nodes and u != v:
+            adj[u, v] = 1.0
+            adj[v, u] = 1.0
+            adj_list[u].add(v)
+            adj_list[v].add(u)
+
+    eigvals = np.linalg.eigvalsh(adj)
+    lambda_max = max(0.0, float(np.max(eigvals)))
+    r_eff = (transmission_rate_beta / containment_rate_gamma) * lambda_max
+    dominant_jacobian_eigenvalue = transmission_rate_beta * lambda_max - containment_rate_gamma
+
+    # BFS reachability for worst-case lateral blast-radius fraction
+    visited_global: set[int] = set()
+    max_component = 1
+    for start in range(num_nodes):
+        if start in visited_global:
+            continue
+        comp: set[int] = {start}
+        queue = [start]
+        while queue:
+            curr = queue.pop()
+            for nxt in adj_list[curr]:
+                if nxt not in comp:
+                    comp.add(nxt)
+                    queue.append(nxt)
+        visited_global.update(comp)
+        max_component = max(max_component, len(comp))
+
+    # Blast radius = fraction of OTHER nodes reachable from worst-case single compromise
+    max_other_fraction = (max_component - 1) / float(num_nodes - 1)
+    return {
+        "num_nodes": num_nodes,
+        "edge_count": int(np.sum(adj) // 2),
+        "spectral_radius_lambda_max": round(lambda_max, 6),
+        "transmission_rate_beta": transmission_rate_beta,
+        "containment_rate_gamma": containment_rate_gamma,
+        "effective_reproduction_r_eff": round(r_eff, 6),
+        "dominant_jacobian_eigenvalue": round(dominant_jacobian_eigenvalue, 6),
+        "lateral_spread_dies_out": bool(r_eff < 1.0),
+        "max_reachable_component_nodes": max_component,
+        "max_lateral_blast_radius_fraction": round(max_other_fraction, 6),
+    }
+
+
+def evaluate_mmc_queue_and_pchip_degradation(
+    *,
+    arrival_rate_per_sec: float,
+    service_rate_per_worker_per_sec: float,
+    workers_c: int = 2,
+    lost_corridor_fractions: Sequence[float] = (0.0, 0.20, 0.40, 0.60, 0.80, 1.0),
+    remaining_capacity_pcts: Sequence[float] = (100.0, 88.0, 71.0, 46.0, 21.0, 5.0),
+    query_loss_fractions: Sequence[float] = (0.15, 0.35, 0.50),
+) -> dict[str, Any]:
+    """Compute MP307 Erlang-C M/M/c SOC queue stability and MA378 monotone PCHIP capacity retention."""
+    if arrival_rate_per_sec < 0.0 or service_rate_per_worker_per_sec <= 0.0 or workers_c < 1:
+        raise ValueError("arrival_rate_per_sec >= 0, service_rate_per_worker_per_sec > 0, workers_c >= 1 required")
+
+    traffic_a = arrival_rate_per_sec / service_rate_per_worker_per_sec
+    rho = traffic_a / float(workers_c)
+    stable = rho < 1.0
+
+    if not stable:
+        erlang_c_pq = 1.0
+        mean_wait_wq_s = float("inf")
+        mean_sojourn_w_s = float("inf")
+    elif arrival_rate_per_sec == 0.0:
+        erlang_c_pq = 0.0
+        mean_wait_wq_s = 0.0
+        mean_sojourn_w_s = round(1.0 / service_rate_per_worker_per_sec, 6)
+    else:
+        sum_terms = sum((traffic_a**k) / math.factorial(k) for k in range(workers_c))
+        tail_term = ((traffic_a**workers_c) / math.factorial(workers_c)) * (1.0 / (1.0 - rho))
+        p0 = 1.0 / (sum_terms + tail_term)
+        erlang_c_pq = tail_term * p0
+        mean_wait_wq_s = erlang_c_pq / (workers_c * service_rate_per_worker_per_sec - arrival_rate_per_sec)
+        mean_sojourn_w_s = mean_wait_wq_s + (1.0 / service_rate_per_worker_per_sec)
+
+    interp_vals = pchip_monotone_interp(
+        lost_corridor_fractions,
+        remaining_capacity_pcts,
+        query_loss_fractions,
+    )
+    monotone_non_increasing = all(
+        interp_vals[i] >= interp_vals[i + 1] - 1e-9
+        for i in range(len(interp_vals) - 1)
+    ) if sorted(query_loss_fractions) == list(query_loss_fractions) else True
+
+    return {
+        "arrival_rate_per_sec": arrival_rate_per_sec,
+        "service_rate_per_worker_per_sec": service_rate_per_worker_per_sec,
+        "workers_c": workers_c,
+        "offered_traffic_erlangs": round(traffic_a, 6),
+        "utilization_rho": round(rho, 6),
+        "queue_stable": stable,
+        "erlang_c_queue_probability": round(float(erlang_c_pq), 6),
+        "mean_queue_wait_ms": round(float(mean_wait_wq_s) * 1000.0, 3) if stable else None,
+        "mean_total_triage_ms": round(float(mean_sojourn_w_s) * 1000.0, 3) if stable else None,
+        "pchip_query_loss_fractions": [round(float(x), 4) for x in query_loss_fractions],
+        "pchip_remaining_capacity_pct": [round(float(y), 4) for y in interp_vals],
+        "pchip_monotone_preserved": monotone_non_increasing,
+    }
+
+
 __all__ = [
     "analyze_2d_equilibrium_stability",
     "anova_and_fdr_security_audit",
@@ -586,6 +711,8 @@ __all__ = [
     "chebyshev_nodes_and_barycentric_interp",
     "chinese_remainder_solve",
     "evaluate_educational_token_sink_faucet_stability",
+    "evaluate_mmc_queue_and_pchip_degradation",
+    "evaluate_network_lateralisation_and_epidemic_threshold",
     "evaluate_peg_collateral_dynamics",
     "extended_gcd",
     "logistic_risk_probability",

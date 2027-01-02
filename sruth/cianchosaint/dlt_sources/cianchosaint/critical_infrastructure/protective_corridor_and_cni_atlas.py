@@ -23,7 +23,11 @@ import dlt
 import yaml
 
 try:
-    from ...road_safety.crs_and_h3 import build_h3_hierarchy, get_native_crs_epsg, wgs84_to_native_metres
+    from ...road_safety.crs_and_h3 import (
+        build_h3_hierarchy,
+        get_native_crs_epsg,
+        wgs84_to_native_metres,
+    )
     from ...road_safety.risk_scoring import ENTITY_SCOPE_H3, assert_h3_only_no_pii
 except ImportError:  # pragma: no cover
     from sruth.cianchosaint.dlt_sources.road_safety.crs_and_h3 import (
@@ -88,12 +92,14 @@ def _parse_no_code_dropin(raw_text: str, fmt: str = "csv") -> list[dict[str, Any
         loaded = yaml.safe_load(raw_text)
         items = loaded.get("assets", loaded) if isinstance(loaded, dict) else loaded
         if not isinstance(items, list):
-            raise ValueError("YAML drop-in must be a list or contain an 'assets' list.")
+            msg = "YAML drop-in must be a list or contain an 'assets' list."
+            raise ValueError(msg)
         return [dict(x) for x in items]
     if kind == "csv":
         reader = csv.DictReader(io.StringIO(raw_text.strip()))
         return [dict(row) for row in reader]
-    raise ValueError(f"Unsupported drop-in format={fmt!r}; expected 'csv' or 'yaml'.")
+    msg = f"Unsupported drop-in format={fmt!r}; expected 'csv' or 'yaml'."
+    raise ValueError(msg)
 
 
 def build_protective_situational_atlas(

@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 720" width="1260" height="720" role="img" aria-label="3. Formal CT537 5-Swimlane Incident Response Activity &amp; Orthogonal Air-Gap State Machine">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071921"/>
+      <stop offset="55%" stop-color="#0b2530"/>
+      <stop offset="100%" stop-color="#112f3b"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="50%" stop-color="#14b8a6"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <marker id="arrT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4bf"/>
+    </marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+  <rect width="1260" height="720" rx="16" fill="url(#bg)" stroke="#1e4e5f" stroke-width="2"/>
+  <rect x="24" y="16" width="1212" height="4" rx="2" fill="url(#bar)"/>
+  <text x="32" y="46" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18.5" font-weight="800">3. Formal CT537 5-Swimlane Incident Response Activity &amp; Orthogonal Air-Gap State Machine</text>
+  <text x="32" y="66" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">4-Layer Subsea / 5G RF / TitanHQ Email-DNS Attack Detection -&gt; Zero-Pivot Quarantine -&gt; Cork Summit Cross-Border Attestation</text>
+  <rect x="986" y="28" width="246" height="24" rx="6" fill="#162e39" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="1109" y="44" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="700">CT537 SWIMLANE · STATE MACHINE</text>
+
+  <text x="32" y="94" fill="#2dd4bf" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="800">A. CT537 5-SWIMLANE DEFENSIVE ACTIVITY PIPELINE (FORK / JOIN ACROSS TIERS 1, 2 &amp; 3)</text>
+  <rect x="32" y="106" width="228" height="268" rx="9" fill="#0d2b36" stroke="#14b8a6" stroke-width="1.5"/>
+  <rect x="32" y="106" width="228" height="26" rx="9" fill="#14b8a6" fill-opacity="0.22"/>
+  <text x="42" y="124" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">Lane 1: Field Edge (Tier 1)</text>
+  <text x="42" y="149" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">1. Officer handset / vehicle</text>
+  <text x="42" y="165" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   router observes:</text>
+  <text x="42" y="181" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   • Phishing / .xlsm email</text>
+  <text x="42" y="197" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   • UDP/53 or high-H DNS</text>
+  <text x="42" y="213" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   • 5G NR -&gt; 2G SMS blaster</text>
+  <text x="42" y="229" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   • Evil-Twin EAP-TLS AP</text>
+  <text x="42" y="245" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">2. Local SEP + Gemma 4 E2B</text>
+  <text x="42" y="261" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   blocks pivot offline.</text>
+  <rect x="274" y="106" width="232" height="268" rx="9" fill="#0d2b36" stroke="#f59e0b" stroke-width="1.5"/>
+  <rect x="274" y="106" width="232" height="26" rx="9" fill="#f59e0b" fill-opacity="0.22"/>
+  <text x="284" y="124" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">Lane 2: TitanHQ &amp; RF Guard</text>
+  <text x="284" y="149" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">3. Cryptographic Triage:</text>
+  <text x="284" y="165" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   • SPF/DKIM(Ed25519)/DMARC</text>
+  <text x="284" y="181" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   • Punycode homoglyph gate</text>
+  <text x="284" y="197" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   • DNSSEC RRSIG + DoH pin</text>
+  <text x="284" y="213" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   • BH-FDR (q=0.05) tunnel</text>
+  <text x="284" y="229" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">4. Enforces:</text>
+  <text x="284" y="245" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   allow_intranet_pivot=False</text>
+  <text x="284" y="261" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   R_eff &lt; 1 enclave lock.</text>
+  <rect x="520" y="106" width="236" height="268" rx="9" fill="#0d2b36" stroke="#a78bfa" stroke-width="1.5"/>
+  <rect x="520" y="106" width="236" height="26" rx="9" fill="#a78bfa" fill-opacity="0.22"/>
+  <text x="530" y="124" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">Lane 3: Station M4 SOC (:8888)</text>
+  <text x="530" y="149" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">5. Mill St Garda / Bangor</text>
+  <text x="530" y="165" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   Apple Silicon Laptop:</text>
+  <text x="530" y="181" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   • Fuses met.ie / Met Office</text>
+  <text x="530" y="197" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   • Shantalla / Conlig physics</text>
+  <text x="530" y="213" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   • ComReg / Ofcom 5G H3</text>
+  <text x="530" y="229" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">6. Logs hash-chained GCHQ</text>
+  <text x="530" y="245" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   Stroom JSONL + SQLite WAL</text>
+  <text x="530" y="261" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   (0 bytes cloud egress).</text>
+  <rect x="770" y="106" width="228" height="268" rx="9" fill="#0d2b36" stroke="#38bdf8" stroke-width="1.5"/>
+  <rect x="770" y="106" width="228" height="26" rx="9" fill="#38bdf8" fill-opacity="0.22"/>
+  <text x="780" y="124" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">Lane 4: Shamir &amp; PQC Bastion</text>
+  <text x="780" y="149" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">7. High-impact action gate:</text>
+  <text x="780" y="165" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   • Holiday 3-of-4 Shamir</text>
+  <text x="780" y="181" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">     over GF(2^521-1)</text>
+  <text x="780" y="197" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   • 2-Person MDM/5G-MEC</text>
+  <text x="780" y="213" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">     circuit breaker (&gt;5 hosts)</text>
+  <text x="780" y="229" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   • Hybrid X25519+ML-KEM-768</text>
+  <text x="780" y="245" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">     RFC 8949 CBOR envelope</text>
+  <text x="780" y="261" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   • Ed25519 DFOS H3 sign.</text>
+  <rect x="1012" y="106" width="216" height="268" rx="9" fill="#0d2b36" stroke="#14b8a6" stroke-width="1.5"/>
+  <rect x="1012" y="106" width="216" height="26" rx="9" fill="#14b8a6" fill-opacity="0.22"/>
+  <text x="1022" y="124" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">Lane 5: UK-IE Joint Response</text>
+  <text x="1022" y="149" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">8. Statutory &amp; Bilateral:</text>
+  <text x="1022" y="165" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   • auto_submitted = False</text>
+  <text x="1022" y="181" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   • NIS2 / CAF 24h &amp; 72h</text>
+  <text x="1022" y="197" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">   • Cork Mar 2026 Summit</text>
+  <text x="1022" y="213" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">     Garda &lt;-&gt; PSNI &lt;-&gt;</text>
+  <text x="1022" y="229" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">     Palace Barracks / NCSC</text>
+  <text x="1022" y="245" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">     keyed HMAC-SHA256 H3</text>
+  <text x="1022" y="261" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">     PSI &amp; Datasite sync.</text>
+  <line x1="260" y1="240" x2="271" y2="240" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrT)"/>
+  <line x1="506" y1="240" x2="517" y2="240" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrG)"/>
+  <line x1="756" y1="240" x2="767" y2="240" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrB)"/>
+  <line x1="998" y1="240" x2="1009" y2="240" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrT)"/>
+  <text x="32" y="406" fill="#fbbf24" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="800">B. CT537 ORTHOGONAL BEHAVIORAL STATE MACHINE (SUBSEA / WAN CONNECTIVITY x LATERALISATION CONTAINMENT)</text>
+  <rect x="32" y="418" width="584" height="268" rx="9" fill="#0d2b36" stroke="#38bdf8" stroke-width="1.5"/>
+  <rect x="32" y="418" width="584" height="26" rx="9" fill="#38bdf8" fill-opacity="0.22"/>
+  <text x="42" y="436" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">Region 1: Subsea &amp; Transatlantic Control-Plane State</text>
+  <text x="42" y="461" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">[*] --&gt; CONNECTED_DUAL_PATH</text>
+  <text x="42" y="477" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">CONNECTED_DUAL_PATH --&gt; DEGRADED_PCHIP_REROUTE :</text>
+  <text x="42" y="493" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    when [DFOS L1 loiter OR single cable/HVDC trip]</text>
+  <text x="42" y="509" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    / compute MA378 PCHIP capacity &amp; shift CeltixConnect-2 / Kelvin / Greenlink</text>
+  <text x="42" y="525" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">DEGRADED_PCHIP_REROUTE --&gt; DISCONNECTED_SOVEREIGN_FORTRESS :</text>
+  <text x="42" y="541" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    when [Bude + Holyhead cut OR foreign us-east-1 IAM unreachable]</text>
+  <text x="42" y="557" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    / engage INTRANET_AIRGAP_MODE=1 + local Gemma 4 (:8888) + Locket RAM tmpfs</text>
+  <text x="42" y="573" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">DISCONNECTED_SOVEREIGN_FORTRESS --&gt; CONNECTED_DUAL_PATH :</text>
+  <text x="42" y="589" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    when [3-of-4 Shamir quorum + Bailo SHA-256 parity verified]</text>
+  <rect x="644" y="418" width="584" height="268" rx="9" fill="#0d2b36" stroke="#f59e0b" stroke-width="1.5"/>
+  <rect x="644" y="418" width="584" height="26" rx="9" fill="#f59e0b" fill-opacity="0.22"/>
+  <text x="654" y="436" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">Region 2: Station &amp; Endpoint Lateralisation State</text>
+  <text x="654" y="461" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">[*] --&gt; ENCLAVE_NOMINAL (R_eff = 0.42 &lt; 1.0)</text>
+  <text x="654" y="477" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">ENCLAVE_NOMINAL --&gt; INGRESS_QUARANTINED :</text>
+  <text x="654" y="493" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    when [DMARC/DKIM fail OR xn-- Punycode OR BH-FDR DNS tunnel]</text>
+  <text x="654" y="509" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    / sandbox payload; block SMB/AD/PSN lateral bridge</text>
+  <text x="654" y="525" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">ENCLAVE_NOMINAL --&gt; RF_DOWNGRADE_SHIELDED :</text>
+  <text x="654" y="541" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    when [SUCI-&gt;2G SMS blaster OR EAP-TLS Evil-Twin detected]</text>
+  <text x="654" y="557" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    / lock Per-App WireGuard + Hybrid X25519+ML-KEM-768 tunnel</text>
+  <text x="654" y="573" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">INGRESS_QUARANTINED --&gt; ATTESTED_STROOM_EVIDENCE :</text>
+  <text x="654" y="589" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2">    when [Human analyst HITL review == True] / emit RFC 8949 CBOR receipt</text>
+</svg>
