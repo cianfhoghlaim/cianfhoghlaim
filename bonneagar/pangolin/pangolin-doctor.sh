@@ -358,6 +358,7 @@ check_cross_plane_convergence() {
   bp_file="$repo_root/bonneagar/pangolin/private-resources.blueprint.yaml"
   pid_file="$repo_root/bonneagar/pangolin/pocketid-clients.yaml"
   cf_file="$repo_root/bonneagar/iac/pulumi/cloudflare/index.ts"
+  cf_zones_file="$repo_root/bonneagar/iac/pulumi/cloudflare/zones.ts"
   arm_sync="$repo_root/bonneagar/komodo/resource-syncs/arm1-oci.toml"
 
   # 14a. Wave-0 security stacks: 6-file GOLD_STANDARD + arm1-oci Komodo ResourceSync enrollment
@@ -385,8 +386,8 @@ check_cross_plane_convergence() {
       bad "private-resources.blueprint.yaml missing full-domain: ${sub}.cianfhoghlaim.ie"
       parity_err=$((parity_err+1))
     fi
-    if ! grep -qF "\`${sub}.\${domain}\`" "$cf_file"; then
-      bad "cloudflare/index.ts PANGOLIN_PRIVATE_SUBDOMAINS missing ${sub}.\${domain}"
+    if ! grep -qF "\`${sub}.\${domain}\`" "$cf_file" && ! grep -qF "\`${sub}.\${domain}\`" "$cf_zones_file"; then
+      bad "cloudflare/{index,zones}.ts PANGOLIN_PRIVATE_SUBDOMAINS missing ${sub}.\${domain}"
       parity_err=$((parity_err+1))
     fi
   done
@@ -405,6 +406,59 @@ check_cross_plane_convergence() {
     else
       bad "pocketid-clients.yaml has ${non_s256} non-S256 PKCE entries (expected <= 1)"
     fi
+  fi
+}
+
+# -----------------------------------------------------------------------------
+check_cloudflare_perimeter_and_origin_lockdown() {
+  hdr "15. Cloudflare Free-Plan Perimeter, Zero-DNS-Leak & DOCKER-USER ipset Lockdown"
+
+  local raw_ip
+  raw_ip="$(ssh -n -o BatchMode=yes "$SSH_TARGET" "curl -fsSL --max-time 5 https://api.ipify.org 2>/dev/null || true" 2>/dev/null)"
+  local base_ep
+  base_ep="$(ssh -n -o BatchMode=yes "$SSH_TARGET" "sudo awk '/base_endpoint:/ {gsub(/\"/,\"\",\$2); print \$2; exit}' /opt/pangolin/config/config.yml 2>/dev/null || true" 2>/dev/null)"
+
+  if [[ -n "$base_ep" && "$base_ep" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    ok "gerbil.base_endpoint is decoupled raw IP ($base_ep — safe behind orange-cloud)"
+  else
+    bad "gerbil.base_endpoint is '$base_ep' (must be raw VPS IP, never an orange-clouded hostname)"
+  fi
+
+  local wg_dns
+  wg_dns="$(dig +short wg.cianfhoghlaim.ie 2>/dev/null | tr '\n' ' ')"
+  if [[ -z "${wg_dns//[[:space:]]/}" ]]; then
+    ok "wg.cianfhoghlaim.ie absent in public DNS (100% VPN DNS obscurity)"
+  elif [[ -n "$raw_ip" && "$wg_dns" == *"$raw_ip"* ]]; then
+    bad "wg.cianfhoghlaim.ie leaks raw origin IP ($raw_ip) in public DNS!"
+  else
+    ok "wg.cianfhoghlaim.ie proxied/obscured ($wg_dns)"
+  fi
+
+  local leaked=0
+  for h in pangolin.cianfhoghlaim.ie auth.cianfhoghlaim.ie tinyauth.cianfhoghlaim.ie api.cianfhoghlaim.ie docs.cianfhoghlaim.ie infisical.cianfhoghlaim.ie komodo.cianfhoghlaim.ie git.cianfhoghlaim.ie demo.cianfhoghlaim.ie demo.carlcashman.org.uk; do
+    local resolved
+    resolved="$(dig +short "$h" 2>/dev/null | tr '\n' ' ')"
+    if [[ -n "$raw_ip" && "$resolved" == *"$raw_ip"* ]]; then
+      bad "DNS ORIGIN LEAK: $h resolves publicly to raw OCI IP ($raw_ip) instead of Cloudflare proxy!"
+      leaked=$((leaked+1))
+    fi
+  done
+  [[ $leaked -eq 0 ]] && ok "0 public DNS records expose raw origin IP across core & private subdomains"
+
+  local ipset_ok
+  ipset_ok="$(ssh -n -o BatchMode=yes "$SSH_TARGET" "sudo iptables -S DOCKER-USER 2>/dev/null | grep -c 'cf_ipv4' || true" 2>/dev/null)"
+  if [[ "${ipset_ok:-0}" -ge 1 ]]; then
+    ok "DOCKER-USER enforces Cloudflare cf_ipv4 ipset allowlist on 80/443 ($ipset_ok rule(s))"
+  else
+    bad "DOCKER-USER is NOT enforcing cf_ipv4 ipset on 80/443 (direct-to-origin bypass possible)"
+  fi
+
+  local cf_hdr
+  cf_hdr="$(curl -sSI --max-time 8 https://pangolin.cianfhoghlaim.ie/ 2>/dev/null | grep -ic '^cf-ray:' || true)"
+  if [[ "${cf_hdr:-0}" -ge 1 ]]; then
+    ok "https://pangolin.cianfhoghlaim.ie/ traverses Cloudflare Edge (cf-ray present)"
+  else
+    warn "https://pangolin.cianfhoghlaim.ie/ missing cf-ray header (not yet orange-clouded or local split-DNS)"
   fi
 }
 
@@ -430,6 +484,7 @@ run_check 11 check_public_resources_auth
 run_check 12 check_admin_mfa
 run_check 13 check_stale_clients
 run_check 14 check_cross_plane_convergence
+run_check 15 check_cloudflare_perimeter_and_origin_lockdown
 
 printf '\n\033[1mSummary:\033[0m %d passed, %d failed, %d warnings\n' "$PASS" "$FAIL" "$WARN"
 [[ $FAIL -eq 0 ]] || exit 1

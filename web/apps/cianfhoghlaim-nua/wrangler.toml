@@ -4,13 +4,17 @@ compatibility_date = "2026-12-01"
 workers_dev = true
 routes = [
   { pattern = "demo.cianfhoghlaim.ie", custom_domain = true },
+  { pattern = "cianchosaint.cianfhoghlaim.ie", custom_domain = true },
+  { pattern = "ciandlithe.cianfhoghlaim.ie", custom_domain = true },
+  { pattern = "ciancheiltis.cianfhoghlaim.ie", custom_domain = true },
+  { pattern = "bonneagar.cianfhoghlaim.ie", custom_domain = true },
 ]
 
 [assets]
 directory = "dist"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
-run_worker_first = ["/api/*", "/edge-docs/*", "/notebooks/*"]
+run_worker_first = ["/api/*", "/edge-docs/*", "/edge-geo/*", "/edge-parquet/*", "/notebooks/*", "/policing-pdfs", "/policing-pdfs/*"]
 
 [vars]
 PUBLIC_DOCS_FALLBACK_ORIGIN = "https://docs.cianfhoghlaim.ie"

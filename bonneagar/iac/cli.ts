@@ -81,6 +81,7 @@ export async function dispatch(command: string) {
     case "sync:pangolin-observability": return (await import("./commands/sync-pangolin-observability.ts")).syncPangolinObservability();
     case "sync:ai-gateway": return (await import("./commands/sync-ai-gateway.ts")).syncAiGateway();
     case "sync:cloudflare": return (await import("./commands/sync-cloudflare.ts")).syncCloudflare();
+    case "cloudflare:under-attack": return (await import("./commands/cloudflare-under-attack.ts")).cloudflareUnderAttack();
     case "sync:split-dns": return (await import("./commands/sync-split-dns.ts")).syncSplitDns();
     case "sync:pangolin-mtls": return (await import("./commands/sync-pangolin-mtls.ts")).syncPangolinMtls();
     case "stack:adopt": return (await import("./commands/stack-adopt.ts")).stackAdopt();
@@ -144,6 +145,7 @@ Commands:
   sync:pangolin-observability        Sync Pangolin 1.18+ standalone health checks & alert rules
   sync:ai-gateway                    Sync Pangolin overlapping AI Gateway (Unsloth Gemma 4 + LiteLLM)
   sync:cloudflare                    Audit & sync Cloudflare Free-Tier WAF/Cache/Transform/Tunnel rulesets
+  cloudflare:under-attack            Break-glass toggle for Cloudflare 'Under Attack Mode' (--zone=<domain|all> --enable|--disable|--status)
   reconcile                         5-plane reconcile: deployment-choice.yaml -> Docker/Komodo -> Pangolin -> Cloudflare -> DuckLake
 
 Flags:

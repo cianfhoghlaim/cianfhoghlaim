@@ -35,11 +35,20 @@ ZONE_PERMISSION_NAMES: tuple[str, ...] = (
     "Zone Transform Rules Write",
     "Cache Settings Write",
     "Config Settings Write",
+    "Bot Management Write",
+    "SSL and Certificates Write",
+    "Workers Routes Write",
+    "Analytics Read",
 )
 
 ACCOUNT_PERMISSION_NAMES: tuple[str, ...] = (
     "Cloudflare Tunnel Write",
     "Workers Scripts Write",
+    "Pages Write",
+    "Access: Organizations, Identity Providers, and Groups Write",
+    "Access: Apps and Policies Write",
+    "Access: Service Tokens Write",
+    "Account Analytics Read",
 )
 
 
@@ -73,6 +82,19 @@ def cf_request(
         raise RuntimeError(f"Cloudflare API {method} {path} failed: {detail}") from None
     except urllib.error.URLError as exc:
         raise RuntimeError(f"Cloudflare API {method} {path} network error: {exc.reason}") from None
+
+
+def resolve_all_zones(api_key: str, email: str, account_id: str) -> list[tuple[str, str]]:
+    q = urllib.parse.urlencode({"per_page": 50, **({"account.id": account_id} if account_id else {})})
+    resp = cf_request("GET", f"/zones?{q}", api_key, email)
+    results = resp.get("result")
+    if not resp.get("success") or not isinstance(results, list) or not results:
+        raise RuntimeError("Could not resolve active Cloudflare zones for account")
+    out: list[tuple[str, str]] = []
+    for item in results:
+        if isinstance(item, dict) and isinstance(item.get("id"), str) and isinstance(item.get("name"), str):
+            out.append((str(item["name"]), str(item["id"])))
+    return out
 
 
 def resolve_zone_id(api_key: str, email: str, domain: str, explicit_zone_id: str) -> str:
@@ -154,6 +176,7 @@ def build_parser() -> argparse.ArgumentParser:
     mode.add_argument("--apply", action="store_true", help="Create the token via POST /user/tokens.")
     parser.add_argument("--name", default=DEFAULT_TOKEN_NAME, help=f"Token name (default: {DEFAULT_TOKEN_NAME}).")
     parser.add_argument("--domain", default=DEFAULT_DOMAIN, help=f"Zone domain (default: {DEFAULT_DOMAIN}).")
+    parser.add_argument("--all-zones", action="store_true", help="Scope token across all active zones in CLOUDFLARE_ACCOUNT_ID.")
     parser.add_argument("--write-env", type=Path, help="Update/append CLOUDFLARE_API_TOKEN=<value> in this .env file.")
     parser.add_argument("--show-token", action="store_true", help="Opt-in: print minted token value to stdout.")
     return parser
@@ -184,8 +207,14 @@ def main(argv: list[str] | None = None) -> int:
     print(f"[cloudflare:token:mint] name={args.name} domain={args.domain} dry_run={dry_run}")
     print("  auth               : CLOUDFLARE_API_KEY (SET), CLOUDFLARE_EMAIL (SET), CLOUDFLARE_ACCOUNT_ID (SET)")
 
-    zone_id = resolve_zone_id(api_key, email, args.domain, explicit_zone_id)
-    print(f"  zone               : {args.domain} (id={zone_id})")
+    if args.all_zones:
+        zones = resolve_all_zones(api_key, email, account_id)
+        zone_resources = {f"com.cloudflare.api.account.zone.{zid}": "*" for _, zid in zones}
+        print(f"  zones ({len(zones)})          : " + ", ".join(f"{zname} ({zid})" for zname, zid in zones))
+    else:
+        zone_id = resolve_zone_id(api_key, email, args.domain, explicit_zone_id)
+        zone_resources = {f"com.cloudflare.api.account.zone.{zone_id}": "*"}
+        print(f"  zone               : {args.domain} (id={zone_id})")
 
     all_groups = fetch_permission_groups(api_key, email)
     print(f"  permission groups  : fetched {len(all_groups)} live groups")
@@ -218,7 +247,7 @@ def main(argv: list[str] | None = None) -> int:
         "policies": [
             {
                 "effect": "allow",
-                "resources": {f"com.cloudflare.api.account.zone.{zone_id}": "*"},
+                "resources": zone_resources,
                 "permission_groups": [{"id": g["id"], "name": g["name"]} for g in zone_matched],
             },
             {

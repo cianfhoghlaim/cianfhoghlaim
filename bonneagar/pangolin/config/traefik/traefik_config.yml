@@ -1,138 +1,102 @@
 # =============================================================================
-# TRAEFIK STATIC CONFIGURATION
+# TRAEFIK STATIC CONFIGURATION — arm1-oci (Unified Pangolin EE 1.29.1)
 # =============================================================================
-
 api:
   insecure: false
-  dashboard: false
+  dashboard: true
 
-# -----------------------------------------------------------------------------
-# Providers Configuration
-# -----------------------------------------------------------------------------
 providers:
-  # Pangolin dynamic configuration via HTTP polling
   http:
-    endpoint: "http://pangolin:3001/api/v1/traefik-config"
-    pollInterval: "5s"
-  # File-based configuration (dynamic_config.yml + Middleware Manager rules)
+    endpoint: http://pangolin:3001/api/v1/traefik-config
+    pollInterval: 5s
   file:
-    directory: "/etc/traefik"
+    filename: /etc/traefik/dynamic_config.yml
     watch: true
 
-# -----------------------------------------------------------------------------
-# Experimental Plugins
-# -----------------------------------------------------------------------------
 experimental:
   plugins:
     badger:
-      moduleName: "github.com/fosrl/badger"
-      version: "v1.7.0"
-    crowdsec:
-      moduleName: "github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin"
-      version: "v1.3.5"
+      moduleName: github.com/fosrl/badger
+      version: v1.8.0
 
-# -----------------------------------------------------------------------------
-# Logging Configuration
-# -----------------------------------------------------------------------------
 log:
-  level: "INFO"
-  format: "common"
-  filePath: "/var/log/traefik/traefik.log"
+  level: INFO
+  format: common
+  maxSize: 100
+  maxBackups: 3
+  maxAge: 3
+  compress: true
 
-accessLog:
-  filePath: "/var/log/traefik/access.log"
-  format: "json"
-  bufferingSize: 100
-  filters:
-    statusCodes:
-      - "400-499"
-      - "500-599"
-
-# -----------------------------------------------------------------------------
-# Certificate Resolvers
-# -----------------------------------------------------------------------------
 certificatesResolvers:
-  # HTTP-01 challenge for individual domains (backup)
   letsencrypt:
     acme:
       httpChallenge:
         entryPoint: web
       email: admin@cianfhoghlaim.ie
-      storage: "/letsencrypt/acme.json"
-      caServer: "https://acme-v02.api.letsencrypt.org/directory"
-  # DNS-01 challenge for wildcard certs (primary)
+      storage: /letsencrypt/acme.json
+      caServer: https://acme-v02.api.letsencrypt.org/directory
   letsencrypt-wildcard:
     acme:
       dnsChallenge:
         provider: cloudflare
-        delayBeforeCheck: 30
+        delayBeforeCheck: 15
         resolvers:
           - "1.1.1.1:53"
           - "8.8.8.8:53"
       email: admin@cianfhoghlaim.ie
-      storage: "/letsencrypt/acme-wildcard.json"
-      caServer: "https://acme-v02.api.letsencrypt.org/directory"
-  # DNS-01 challenge for aleyum.com wildcard certs
-  letsencrypt-aleyum:
-    acme:
-      dnsChallenge:
-        provider: cloudflare
-        delayBeforeCheck: 30
-        resolvers:
-          - "1.1.1.1:53"
-          - "8.8.8.8:53"
-      email: admin@aleyum.com
-      storage: "/letsencrypt/acme-aleyum.json"
-      caServer: "https://acme-v02.api.letsencrypt.org/directory"
+      storage: /letsencrypt/acme-wildcard.json
+      caServer: https://acme-v02.api.letsencrypt.org/directory
 
-# -----------------------------------------------------------------------------
-# Entry Points
-# -----------------------------------------------------------------------------
 entryPoints:
   web:
     address: ":80"
     http:
       aliasHeadersStrategy: delete
-      redirections:
-        entryPoint:
-          to: websecure
-          scheme: https
   websecure:
     address: ":443"
-    http:
-      aliasHeadersStrategy: delete
-  # Internal entrypoint for OLM/Newt auth (bypasses Cloudflare)
-  # Use direct IP access: http://132.145.27.89:8443
-  internal:
-    address: ":8443"
     transport:
       respondingTimeouts:
-        readTimeout: "30m"
+        readTimeout: 30m
+    forwardedHeaders:
+      trustedIPs:
+        - "127.0.0.1/32"
+        - "10.0.0.0/8"
+        - "172.16.0.0/12"
+        # Official Cloudflare Edge IPv4 CIDRs (https://www.cloudflare.com/ips-v4)
+        - "173.245.48.0/20"
+        - "103.21.244.0/22"
+        - "103.22.200.0/22"
+        - "103.31.4.0/22"
+        - "141.101.64.0/18"
+        - "108.162.192.0/18"
+        - "190.93.240.0/20"
+        - "188.114.96.0/20"
+        - "197.234.240.0/22"
+        - "198.41.128.0/17"
+        - "162.158.0.0/15"
+        - "104.16.0.0/13"
+        - "104.24.0.0/14"
+        - "172.64.0.0/13"
+        - "131.0.72.0/22"
+        # Official Cloudflare Edge IPv6 CIDRs (https://www.cloudflare.com/ips-v6)
+        - "2400:cb00::/32"
+        - "2606:4700::/32"
+        - "2803:f800::/32"
+        - "2405:b500::/32"
+        - "2405:8100::/32"
+        - "2a06:98c0::/29"
+        - "2c0f:f248::/32"
     http:
+      aliasHeadersStrategy: delete
       tls:
-        certResolver: "letsencrypt-wildcard"
+        certResolver: letsencrypt-wildcard
         domains:
           - main: "cianfhoghlaim.ie"
             sans:
               - "*.cianfhoghlaim.ie"
-      middlewares:
-        - secure-headers@file
 
-# -----------------------------------------------------------------------------
-# OpenTelemetry Tracing (for Log Dashboard)
-# -----------------------------------------------------------------------------
-tracing:
-  otlp:
-    http:
-      endpoint: "http://log-dashboard-backend:4318/v1/traces"
-    grpc:
-      endpoint: "log-dashboard-backend:4317"
-      insecure: true
-
-# -----------------------------------------------------------------------------
-# Server Transport
-# -----------------------------------------------------------------------------
-# NOTE: insecureSkipVerify is true for internal container communication
-# Backend services use HTTP internally; TLS terminates at Traefik
 serversTransport:
   insecureSkipVerify: true
+
+ping:
+  entryPoint: web

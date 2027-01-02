@@ -52,7 +52,7 @@ server:
 domains:
   primary:
     base_domain: cianfhoghlaim.ie
-    cert_resolver: letsencrypt
+    cert_resolver: letsencrypt-wildcard
     prefer_wildcard_cert: true
 
 # -----------------------------------------------------------------------------
@@ -61,7 +61,7 @@ domains:
 traefik:
   http_entrypoint: web
   https_entrypoint: websecure
-  cert_resolver: letsencrypt
+  cert_resolver: letsencrypt-wildcard
   prefer_wildcard_cert: true
   additional_middlewares:
     - "secure-headers@file"
@@ -79,9 +79,10 @@ traefik:
 # Gerbil Tunnel Controller
 # -----------------------------------------------------------------------------
 gerbil:
-  # Use actual VPS IP since Cloudflare proxy obscures the destination
+  # Raw VPS public IP (rendered on arm1-oci via OCI_PUBLIC_IP; zero public wg.* DNS record
+  # for 100% DNS obscurity behind Cloudflare orange-cloud proxy).
   # See: https://docs.pangolin.net/self-host/advanced/cloudflare-proxy#wireguard-configuration
-  base_endpoint: 132.145.27.89
+  base_endpoint: "${OCI_PUBLIC_IP}"
   start_port: 51820
   use_subdomain: false
   subnet_group: 10.0.0.0/8

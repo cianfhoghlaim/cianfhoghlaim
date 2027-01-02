@@ -46,6 +46,8 @@ echo "=== [web:deploy:edge] 2.5/4 Generate Sanitized Edge Showcase Snapshot (Zer
 (cd "$REPO_ROOT" && uv run python scripts/generate_leabharlann_edge_catalog.py)
 (cd "$REPO_ROOT" && uv run python scripts/build_elections_2027_edge_bundle.py --verify)
 (cd "$REPO_ROOT" && node scripts/generate-repo-explorer-snapshot.mjs)
+# Notebook Run Gallery: refuse to deploy if the committed output snapshot exceeds the edge budget.
+(cd "$REPO_ROOT" && uv run python scripts/notebooks/run_notebook_snapshots.py --check)
 
 echo "=== [web:deploy:edge] 3/4 Build cianfhoghlaim-nua ==="
 (cd "$APP_DIR" && bun run typecheck && bunx biome check --formatter-enabled=false --diagnostic-level=error src && bun run build)
@@ -84,7 +86,7 @@ else
   fi
 
   echo "=== [web:deploy:edge] Post-deploy smoke check ==="
-  for smoke_url in "https://demo.cianfhoghlaim.ie/" "https://demo.cianfhoghlaim.ie/structured-lab" "https://demo.cianfhoghlaim.ie/provenance" "https://demo.cianfhoghlaim.ie/api/edge/schemas" "https://demo.cianfhoghlaim.ie/api/provenance/catalog" "https://demo.cianfhoghlaim.ie/elections" "https://demo.cianfhoghlaim.ie/api/edge/elections/atlas?contest=liverpool_2027" "https://demo.cianfhoghlaim.ie/api/edge/elections/atlas?contest=ni_2027_assembly" "https://demo.cianfhoghlaim.ie/api/edge/politics/parties" "https://demo.cianfhoghlaim.ie/edge-geo/liverpool-2027-wards-64.geojson" "https://demo.cianfhoghlaim.ie/repo-explorer/tree.v1.json" "https://demo.cianfhoghlaim.ie/edge-snapshots/leabharlann-catalog.v1.json" "https://demo.cianfhoghlaim.ie/notebooks/manifest.json"; do
+  for smoke_url in "https://demo.cianfhoghlaim.ie/" "https://demo.cianfhoghlaim.ie/structured-lab" "https://demo.cianfhoghlaim.ie/provenance" "https://demo.cianfhoghlaim.ie/api/edge/schemas" "https://demo.cianfhoghlaim.ie/api/provenance/catalog" "https://demo.cianfhoghlaim.ie/elections" "https://demo.cianfhoghlaim.ie/api/edge/elections/atlas?contest=liverpool_2027" "https://demo.cianfhoghlaim.ie/api/edge/elections/atlas?contest=ni_2027_assembly" "https://demo.cianfhoghlaim.ie/api/edge/politics/parties" "https://demo.cianfhoghlaim.ie/edge-geo/liverpool-2027-wards-64.geojson" "https://demo.cianfhoghlaim.ie/repo-explorer/tree.v1.json" "https://demo.cianfhoghlaim.ie/edge-snapshots/leabharlann-catalog.v1.json" "https://demo.cianfhoghlaim.ie/notebooks/manifest.json" "https://demo.cianfhoghlaim.ie/notebook-outputs/manifest.v1.json" "https://cianchosaint.cianfhoghlaim.ie/" "https://ciandlithe.cianfhoghlaim.ie/" "https://ciancheiltis.cianfhoghlaim.ie/" "https://bonneagar.cianfhoghlaim.ie/"; do
     code="$(curl -sS -o /dev/null -w "%{http_code}" --max-time 10 "$smoke_url" || echo "000")"
     echo "  $smoke_url -> HTTP $code"
     if [[ "$code" -lt 200 || "$code" -ge 400 ]]; then

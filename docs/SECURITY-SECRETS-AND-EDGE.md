@@ -519,15 +519,18 @@ When `check_site_404s.py` flags a failing route or soft-404, inspect it live wit
 3. **`list_console_messages`** — Look for router fallback warnings, hydration crashes, CSP blocks, or `SyntaxError: Unexpected token '<'` (SPA HTML returned on a missing JS/API path).
 4. **`take_snapshot`** — Inspect the accessibility tree to distinguish a genuine rendered view from a soft-404 `"page not found"` component or empty shell.
 
-### 7.4 Pangolin Integration API & Cloudflare `splitHorizonDns` Alignment
+### 7.4 Pangolin Integration API & Multi-Zone Cloudflare Zero-DNS-Leak Perimeter
 
 1. **Pangolin Resource Check (`--pangolin-api`):** Confirm the resource is enabled, bound to the expected `full-domain`, pointing to the exact container hostname and port (`docker ps`), and configured with the intended auth posture (`tinyauth` / Pocket ID vs public).
-2. **Cloudflare Tunnel & Pulumi `splitHorizonDns` Check:** Inspect [`../bonneagar/iac/pulumi/cloudflare/index.ts`](../bonneagar/iac/pulumi/cloudflare/index.ts):
-   - HTTP hostnames exist in `splitHorizonDns` (orange-cloud proxied); `wg` WireGuard UDP (`:51820/:21820`) MUST remain **grey-cloud** (`proxied: false`).
-   - `ZeroTrustTunnelCloudflaredConfig` `ingressRules` maps each public hostname to its loopback/container origin *before* the `http_status:404` catch-all.
-   - Run a read-only Cloudflare drift check:
+2. **Multi-Zone Cloudflare Free-Plan Hardening ([`../bonneagar/iac/pulumi/cloudflare/`](../bonneagar/iac/pulumi/cloudflare/)):**
+   - **100% Orange-Clouded DNS & Zero `wg.*` DNS Leak:** Every HTTP/HTTPS record across `cianfhoghlaim.ie`, `cianlyons.co.uk`, `ciandeacy.co.uk`, `crypteolas.ie`, and `carlcashman.org.uk` is orange-clouded (`proxied: true`) with DNSSEC and tags. `wg.cianfhoghlaim.ie` is intentionally absent from public DNS: `gerbil.base_endpoint` advertises the raw `arm1-oci` IP exclusively over authenticated control-plane sessions, while Traefik issues a single `*.cianfhoghlaim.ie` DNS-01 wildcard certificate (`letsencrypt-wildcard`) so private `siteResources` names never appear in Certificate Transparency logs.
+   - **Cloudflare-Only Origin Ingress (`ufw` + `DOCKER-USER` `ipset` + Authenticated Origin Pulls):** [`../bonneagar/scripts/sync-cloudflare-origin-ips.sh`](../bonneagar/scripts/sync-cloudflare-origin-ips.sh) populates atomic `cf_ipv4`/`cf_ipv6` kernel `ipset`s enforced inside both `ufw` and `DOCKER-USER` (refreshed weekly via `cloudflare-ip-refresh.timer`), dropping all non-Cloudflare TCP `80`/`443` packets before Docker DNAT, paired with `AuthenticatedOriginPullsSettings` and Traefik `origin-pull.cloudflare.net` client-cert verification.
+   - **5-Slot WAF + 1/1 Rate Limit + Bot Fight Mode + Cache Rules + Zero Trust Access:** Out-of-region browser navigation receives a `managed_challenge` (`demo.*` and vertical subdomains remain globally readable; OIDC/API/Newt machine endpoints are exempted), all 56 Pangolin private `siteResources` are hard-blocked at Cloudflare Edge (Slot 2), Bot Fight Mode (`BotManagement`) is active, and `demo.carlcashman.org.uk` is gated by Cloudflare Zero Trust Access + Pocket ID OIDC (`<= 50` free seats).
+   - **Audit & Break-Glass Under Attack Mode CLI:**
      ```bash
-     cd bonneagar && bun run iac/cli.ts sync:cloudflare --dry-run
+     cd bonneagar && bun run iac/cli.ts sync:cloudflare
+     mise run devops:cloudflare:under-attack -- --zone=all --status
+     bash bonneagar/pangolin/pangolin-doctor.sh 14
      ```
 3. **Origin Loopback Probe:** On `arm1-oci`, verify the upstream listener directly (e.g. `curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:2718/` for `oci-marimo-public`).
 

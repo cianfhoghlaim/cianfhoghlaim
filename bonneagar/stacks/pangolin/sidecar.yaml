@@ -1,21 +1,27 @@
 # =============================================================================
-# pangolin — Locket Infisical-injection sidecar (v0.2.2 / v0.18.0-rc.1)
+# pangolin — Locket Infisical-injection sidecar (v0.3.0)
 # =============================================================================
 services:
   locket:
-    image: ${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2}
+    image: ${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.3.0}
     environment:
-      INFISICAL_URL: ${INFISICAL_URL:-http://host.docker.internal:8081}
+      INFISICAL_URL: ${INFISICAL_URL:-http://infisical-backend:8080}
       INFISICAL_CLIENT_ID: ${INFISICAL_CLIENT_ID}
       INFISICAL_DEFAULT_PROJECT_ID: ${INFISICAL_PROJECT_ID}
       INFISICAL_DEFAULT_ENVIRONMENT: ${INFISICAL_ENVIRONMENT:-dev}
       INFISICAL_DEFAULT_PATH: ${INFISICAL_DEFAULT_PATH:-/pangolin}
       LOCKET_CLIENT_SECRET_FILE: /run/secrets/infisical_secret
       LOCKET_MODE: ${LOCKET_MODE:-watch}
+      LOCKET_FILE_MODE: ${LOCKET_FILE_MODE:-0400}
       LOCKET_FALLBACK_FILE: /run/secrets/locket/env-fallback.env
-      LOCKET_ALLOW_OFFLINE: ${LOCKET_ALLOW_OFFLINE:-true}
+      LOCKET_ALLOW_OFFLINE: ${LOCKET_ALLOW_OFFLINE:-false}
     container_name: pangolin-locket
     user: 65532:65532
+    read_only: true
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
     restart: unless-stopped
     command:
     - --mode=watch
@@ -37,6 +43,7 @@ services:
       start_period: 5s
     networks:
     - pangolin
+    - newt_default
   pangolin:
     depends_on:
       locket:
@@ -50,6 +57,10 @@ services:
     - 'set -a
 
       . /run/secrets/locket/secrets.env
+
+      export CLOUDFLARE_DNS_API_TOKEN="${CLOUDFLARE_DNS_API_TOKEN:-${CF_DNS_API_TOKEN:-}}"
+
+      export CLOUDFLARE_ZONE_API_TOKEN="${CLOUDFLARE_ZONE_API_TOKEN:-${CLOUDFLARE_DNS_API_TOKEN:-}}"
 
       set +a
 
@@ -70,6 +81,10 @@ services:
 
       . /run/secrets/locket/secrets.env
 
+      export CLOUDFLARE_DNS_API_TOKEN="${CLOUDFLARE_DNS_API_TOKEN:-${CF_DNS_API_TOKEN:-}}"
+
+      export CLOUDFLARE_ZONE_API_TOKEN="${CLOUDFLARE_ZONE_API_TOKEN:-${CLOUDFLARE_DNS_API_TOKEN:-}}"
+
       set +a
 
       exec docker-entrypoint.sh postgres
@@ -89,9 +104,36 @@ services:
 
       . /run/secrets/locket/secrets.env
 
+      export CLOUDFLARE_DNS_API_TOKEN="${CLOUDFLARE_DNS_API_TOKEN:-${CF_DNS_API_TOKEN:-}}"
+
+      export CLOUDFLARE_ZONE_API_TOKEN="${CLOUDFLARE_ZONE_API_TOKEN:-${CLOUDFLARE_DNS_API_TOKEN:-}}"
+
       set +a
 
       exec tinyauth
+
+      '
+    volumes:
+    - stack-secrets:/run/secrets/locket:ro
+  traefik:
+    depends_on:
+      locket:
+        condition: service_healthy
+    entrypoint:
+    - /bin/sh
+    - -c
+    command:
+    - 'set -a
+
+      . /run/secrets/locket/secrets.env
+
+      export CLOUDFLARE_DNS_API_TOKEN="${CLOUDFLARE_DNS_API_TOKEN:-${CF_DNS_API_TOKEN:-}}"
+
+      export CLOUDFLARE_ZONE_API_TOKEN="${CLOUDFLARE_ZONE_API_TOKEN:-${CLOUDFLARE_DNS_API_TOKEN:-}}"
+
+      set +a
+
+      exec traefik --configFile=/etc/traefik/traefik_config.yml
 
       '
     volumes:
@@ -105,4 +147,7 @@ volumes:
     driver_opts:
       type: tmpfs
       device: tmpfs
-      o: uid=65532,gid=65532,mode=755
+      o: uid=65532,gid=65532,mode=0700,size=4m
+networks:
+  newt_default:
+    external: true

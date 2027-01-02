@@ -77,7 +77,11 @@ http:
         - badger
         - secure-headers
       tls:
-        certResolver: letsencrypt
+        certResolver: letsencrypt-wildcard
+        domains:
+          - main: "cianfhoghlaim.ie"
+            sans:
+              - "*.cianfhoghlaim.ie"
 
     api-router:
       rule: "Host(`pangolin.cianfhoghlaim.ie`) && PathPrefix(`/api/v1`)"
@@ -89,7 +93,11 @@ http:
         - secure-headers
         - rate-limit-api
       tls:
-        certResolver: letsencrypt
+        certResolver: letsencrypt-wildcard
+        domains:
+          - main: "cianfhoghlaim.ie"
+            sans:
+              - "*.cianfhoghlaim.ie"
 
     ws-router:
       rule: "Host(`pangolin.cianfhoghlaim.ie`) && HeaderRegexp(`Connection`, `(?i).*upgrade.*`)"
@@ -100,7 +108,11 @@ http:
       middlewares:
         - badger
       tls:
-        certResolver: letsencrypt
+        certResolver: letsencrypt-wildcard
+        domains:
+          - main: "cianfhoghlaim.ie"
+            sans:
+              - "*.cianfhoghlaim.ie"
 
     integration-api-router:
       rule: "Host(`pangolin.cianfhoghlaim.ie`) && PathPrefix(`/v1`)"
@@ -113,7 +125,11 @@ http:
         - secure-headers
         - rate-limit-api
       tls:
-        certResolver: letsencrypt
+        certResolver: letsencrypt-wildcard
+        domains:
+          - main: "cianfhoghlaim.ie"
+            sans:
+              - "*.cianfhoghlaim.ie"
 
     # -------------------------------------------------------------------------
     # Pocket ID v3.0.0 (:1411) + Infisical CE OAuth2 Bridge (:1412)
@@ -136,7 +152,11 @@ http:
         - secure-headers
         - rate-limit-auth
       tls:
-        certResolver: letsencrypt
+        certResolver: letsencrypt-wildcard
+        domains:
+          - main: "cianfhoghlaim.ie"
+            sans:
+              - "*.cianfhoghlaim.ie"
 
     pocket-id-router:
       rule: "Host(`auth.cianfhoghlaim.ie`)"
@@ -147,7 +167,11 @@ http:
         - secure-headers
         - rate-limit-auth
       tls:
-        certResolver: letsencrypt
+        certResolver: letsencrypt-wildcard
+        domains:
+          - main: "cianfhoghlaim.ie"
+            sans:
+              - "*.cianfhoghlaim.ie"
 
     # -------------------------------------------------------------------------
     # TinyAuth v5.2.0 ForwardAuth (:10000)
@@ -170,7 +194,11 @@ http:
         - secure-headers
         - rate-limit-auth
       tls:
-        certResolver: letsencrypt
+        certResolver: letsencrypt-wildcard
+        domains:
+          - main: "cianfhoghlaim.ie"
+            sans:
+              - "*.cianfhoghlaim.ie"
 
     # -------------------------------------------------------------------------
     # Infisical CE v0.167.32 — STRICTLY PRIVATE (siteResource #12)
@@ -203,7 +231,11 @@ http:
         - tinyauth-browser
         - secure-headers
       tls:
-        certResolver: letsencrypt
+        certResolver: letsencrypt-wildcard
+        domains:
+          - main: "cianfhoghlaim.ie"
+            sans:
+              - "*.cianfhoghlaim.ie"
 
   services:
     integration-api-service:
@@ -245,3 +277,18 @@ tls:
       minVersion: VersionTLS12
       maxVersion: VersionTLS13
       sniStrict: true
+      clientAuth:
+        caFiles:
+          - /etc/traefik/certs/cloudflare-origin-pull-ca.pem
+        # VerifyClientCertIfGiven validates Cloudflare Origin Pull certs immediately
+        # while allowing internal Docker-network OIDC backchannel calls ongerbil:443;
+        # external non-Cloudflare TCP 443 connections are dropped at netfilter DOCKER-USER ipset.
+        clientAuthType: VerifyClientCertIfGiven
+    cloudflare-strict-mtls:
+      minVersion: VersionTLS12
+      maxVersion: VersionTLS13
+      sniStrict: true
+      clientAuth:
+        caFiles:
+          - /etc/traefik/certs/cloudflare-origin-pull-ca.pem
+        clientAuthType: RequireAndVerifyClientCert

@@ -113,22 +113,44 @@ const FORBIDDEN_EDGE_KEY_MARKERS = [
   ".strokes.json",
 ];
 
-const EDGE_CORS_HEADERS: Record<string, string> = {
-  "Access-Control-Allow-Origin": "https://demo.cianfhoghlaim.ie",
+const ALLOWED_EDGE_ORIGINS = new Set([
+  "https://demo.cianfhoghlaim.ie",
+  "https://cianchosaint.cianfhoghlaim.ie",
+  "https://ciandlithe.cianfhoghlaim.ie",
+  "https://ciancheiltis.cianfhoghlaim.ie",
+  "https://bonneagar.cianfhoghlaim.ie",
+  "https://crypteolas.cianfhoghlaim.ie",
+]);
+
+const BASE_EDGE_SECURITY_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
   "Access-Control-Expose-Headers": "Accept-Ranges, Content-Range, Content-Length, ETag",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "X-Frame-Options": "SAMEORIGIN",
+  "Permissions-Policy": "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), payment=(), usb=()",
 };
+
+let activeRequestOrigin = "https://demo.cianfhoghlaim.ie";
 
 function withEdgeCors(headers: HeadersInit = {}): Headers {
   const out = new Headers(headers);
-  for (const [k, v] of Object.entries(EDGE_CORS_HEADERS)) {
-    out.set(k, v);
+  out.set("Access-Control-Allow-Origin", activeRequestOrigin);
+  if (activeRequestOrigin !== "https://demo.cianfhoghlaim.ie") {
+    out.set("Vary", "Origin");
+  }
+  for (const [k, v] of Object.entries(BASE_EDGE_SECURITY_HEADERS)) {
+    if (!out.has(k)) out.set(k, v);
   }
   return out;
 }
 
 export default {
   async fetch(request: Request, env: EdgeEnv): Promise<Response> {
+    const reqOrigin = request.headers.get("Origin") ?? "";
+    activeRequestOrigin = ALLOWED_EDGE_ORIGINS.has(reqOrigin)
+      ? reqOrigin
+      : "https://demo.cianfhoghlaim.ie";
     const url = new URL(request.url);
     const pathname = url.pathname;
 
@@ -139,6 +161,7 @@ export default {
       "ciandlithe.cianfhoghlaim.ie": "/ciandlithe",
       "ciancheiltis.cianfhoghlaim.ie": "/cianfhoghlaim?tab=languages",
       "bonneagar.cianfhoghlaim.ie": "/bonneagar",
+      "crypteolas.cianfhoghlaim.ie": "/crypteolas",
     };
     if (pathname === "/" && host in subdomainRoutes) {
       return Response.redirect(new URL(subdomainRoutes[host] ?? "/", url.origin).toString(), 302);

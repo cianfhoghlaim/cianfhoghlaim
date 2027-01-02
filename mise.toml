@@ -2511,6 +2511,10 @@ run = "cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bash scripts/start-macbook-newt.s
 description = "DEVOPS cloudflare plan — Audit Cloudflare Free-Tier 5-slot WAF, Rate Limit, PDF Cache/CORS Transform Rules & Zero Trust Tunnel config"
 run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts sync:cloudflare --dry-run "$@"'
 
+[tasks."devops:cloudflare:under-attack"]
+description = "DEVOPS cloudflare under-attack — Break-glass toggle for Cloudflare Under Attack Mode (--zone=<domain|all> --enable|--disable|--status)"
+run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts cloudflare:under-attack "$@"'
+
 [tasks."data:cloudflare:sync-edge"]
 description = "DATA cloudflare sync-edge — Zero-leak, quota-guarded (<=8.5 GB R2 / <=4 GB D1) public blank SEC exam & catalog edge manifest builder"
 run = '.venv/bin/python3 scripts/sync_cloudflare_edge_data.py --dry-run "$@"'
@@ -2809,7 +2813,18 @@ run = 'bash bonneagar/scripts/deploy-oci-data-services.sh "$@"'
 
 [tasks."ai:local-vlm:up"]
 description = "AI local-vlm:up — Start native Apple Silicon Metal llama-server on 127.0.0.1:8888 (Unsloth Gemma 4 GGUF) for zero-egress vaults, Photos & Irish HTR"
+alias = ["llm:gemma4:serve"]
 run = 'bash bonneagar/scripts/start-local-metal-vlm.sh up'
+
+[tasks."ai:local-vlm:bootstrap"]
+description = "AI local-vlm:bootstrap — Download Unsloth Gemma 4 E4B GGUF + mmproj weights into stedding/models/gguf/"
+alias = ["llm:gemma4:bootstrap"]
+run = 'bash bonneagar/scripts/start-local-metal-vlm.sh ensure-weights'
+
+[tasks."ai:local-vlm:verify"]
+description = "AI local-vlm:verify — Verify Gemma 4 Metal server (:8888) health and strict JSON Schema structured generation"
+alias = ["llm:gemma4:verify"]
+run = 'bash bonneagar/scripts/start-local-metal-vlm.sh verify'
 
 [tasks."ai:local-vlm:down"]
 description = "AI local-vlm:down — Stop native Apple Silicon Metal VLM server on :8888"

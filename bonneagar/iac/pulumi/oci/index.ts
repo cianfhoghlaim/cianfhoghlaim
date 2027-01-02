@@ -1,6 +1,23 @@
 import * as pulumi from "@pulumi/pulumi";
 import * as oci from "@pulumi/oci";
-import * as cloudflare from "@pulumi/cloudflare";
+
+const CLOUDFLARE_IPV4_CIDRS = [
+    "173.245.48.0/20",
+    "103.21.244.0/22",
+    "103.22.200.0/22",
+    "103.31.4.0/22",
+    "141.101.64.0/18",
+    "108.162.192.0/18",
+    "190.93.240.0/20",
+    "188.114.96.0/20",
+    "197.234.240.0/22",
+    "198.41.128.0/17",
+    "162.158.0.0/15",
+    "104.16.0.0/13",
+    "104.24.0.0/14",
+    "172.64.0.0/13",
+    "131.0.72.0/22",
+] as const;
 
 // This program provisions an ARM-based OCI instance (VM.Standard.A1.Flex) with 4 OCPUs and 24 GB RAM.
 // Networking can be bootstrapped if a subnet OCID is not provided.
@@ -15,10 +32,8 @@ const maybeImageOcid = cfg.get("imageOcid");
 const allowedSshCidr = cfg.require("allowedSshCidr"); // Explicit operator CIDR (e.g. "203.0.113.10/32") — never 0.0.0.0/0
 const exposeDirectHttp = cfg.getBoolean("exposeDirectHttp") ?? false; // Default false: use outbound cloudflared tunnel (0 open HTTP ports)
 
-// Cloudflare configuration
-const cloudflareConfig = new pulumi.Config("cloudflare");
+// Domain output (single DNS owner is bonneagar/iac/pulumi/cloudflare/index.ts)
 const cloudflareDomain = cfg.get("cloudflareDomain") ?? "cianfhoghlaim.ie";
-const cloudflareZoneId = cfg.get("cloudflareZoneId") ?? ""; // Set via config or env
 
 // Get availability domain if not provided
 const availabilityDomain = maybeAd
@@ -79,20 +94,20 @@ if (!maybeSubnetOcid) {
                     max: 22,
                 },
             },
-            // Direct HTTP/HTTPS only when explicitly opted-in (default: closed, served via cloudflared)
+            // Direct HTTP/HTTPS strictly restricted to official Cloudflare Edge CIDRs (never 0.0.0.0/0)
             ...(exposeDirectHttp
-                ? [
+                ? CLOUDFLARE_IPV4_CIDRS.flatMap((cfCidr) => [
                       {
                           protocol: "6",
-                          source: "0.0.0.0/0",
+                          source: cfCidr,
                           tcpOptions: { min: 80, max: 80 },
                       },
                       {
                           protocol: "6",
-                          source: "0.0.0.0/0",
+                          source: cfCidr,
                           tcpOptions: { min: 443, max: 443 },
                       },
-                  ]
+                  ])
                 : []),
             // WireGuard server (UDP)
             {
@@ -183,75 +198,7 @@ const instance = new oci.core.Instance("arm-free-instance", {
     },
 });
 
-// =============================================================================
-// CLOUDFLARE DNS RECORDS
-// =============================================================================
-// Create DNS records pointing the domain to the instance public IP.
-// Requires CLOUDFLARE_API_TOKEN environment variable.
-
-// Create DNS records only when explicitly opted into legacy OCI ownership.
-// Single DNS owner is bonneagar/iac/pulumi/cloudflare/index.ts.
-const manageLegacyDns = cfg.getBoolean("manageLegacyDns") ?? false;
-const dnsRecords = manageLegacyDns && cloudflareZoneId ? (() => {
-    // Dedicated unproxied A record for WireGuard UDP (:51820 / :21820) & Gerbil/Newt/Olm tunnels
-    const wireguardRecord = new cloudflare.Record("wireguard-dns", {
-        zoneId: cloudflareZoneId,
-        name: "wg",
-        content: instance.publicIp,
-        type: "A",
-        ttl: 300,
-        proxied: false, // UDP WireGuard requires direct grey-cloud DNS
-    });
-
-    // Orange-Cloud proxied public web records (WAF, Bot Fight, DDoS, Full Strict TLS + mTLS)
-    const rootRecord = new cloudflare.Record("root-dns", {
-        zoneId: cloudflareZoneId,
-        name: "@",
-        content: instance.publicIp,
-        type: "A",
-        ttl: 1,
-        proxied: true,
-    });
-
-    const appRecord = new cloudflare.Record("app-dns", {
-        zoneId: cloudflareZoneId,
-        name: "app",
-        content: instance.publicIp,
-        type: "A",
-        ttl: 1,
-        proxied: true,
-    });
-
-    const apiRecord = new cloudflare.Record("api-dns", {
-        zoneId: cloudflareZoneId,
-        name: "api",
-        content: instance.publicIp,
-        type: "A",
-        ttl: 1,
-        proxied: true,
-    });
-
-    const docsRecord = new cloudflare.Record("docs-dns", {
-        zoneId: cloudflareZoneId,
-        name: "docs",
-        content: instance.publicIp,
-        type: "A",
-        ttl: 1,
-        proxied: true,
-    });
-
-    // Proxied wildcard A record so arbitrary subdomains never expose the OCI origin IP
-    const wildcardRecord = new cloudflare.Record("wildcard-dns", {
-        zoneId: cloudflareZoneId,
-        name: "*",
-        content: instance.publicIp,
-        type: "A",
-        ttl: 1,
-        proxied: true,
-    });
-
-    return { wireguardRecord, rootRecord, appRecord, apiRecord, docsRecord, wildcardRecord };
-})() : null;
+// Single DNS owner is bonneagar/iac/pulumi/cloudflare/index.ts (zero duplicate DNS drift).
 
 // Outputs
 export const instanceOcid = instance.id;
@@ -261,4 +208,3 @@ export const availabilityDomainOut = instance.availabilityDomain;
 export const sshHint = pulumi.interpolate`ssh ubuntu@${publicIp}`;
 export const subnetIdOut = subnetId;
 export const domain = cloudflareDomain;
-export const dnsConfigured = !!dnsRecords;
